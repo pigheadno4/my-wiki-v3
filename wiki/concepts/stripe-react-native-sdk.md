@@ -9,7 +9,7 @@ tags: [stripe, react-native, mobile, sdk, payments, apple-pay, google-pay, payme
 
 `@stripe/stripe-react-native` is Stripe's official React Native SDK for building native payment UIs on iOS and Android. It wraps Stripe's native iOS/Android SDKs, provides PCI-compliant card collection (data goes directly to Stripe, not your server), automatic 3DS/SCA handling, and prebuilt UI components including PaymentSheet.
 
-Latest ingested version: **0.84.0**. The cumulative history preserves the legacy `0.65.1` manual capsule and the approved `0.72.0` full baseline.
+Latest ingested version: **0.85.1**. The cumulative history preserves the legacy `0.65.1` manual capsule and the approved `0.72.0` full baseline.
 
 ## Platform requirements
 
@@ -18,6 +18,7 @@ At `0.84.0`, React Native >=0.75 and the new architecture are required. Native S
 | Platform | Minimum |
 |---|---|
 | Android | API 23 (Android 6.0), `compileSdkVersion` 36, `targetSdkVersion` 36, Kotlin 2.x |
+| iOS | 15.0 or later at 0.85.1, per the wrapper README and podspec |
 | Expo | `expo install @stripe/stripe-react-native` (version-pinned per Expo SDK) |
 
 ## Important limitation
@@ -119,6 +120,18 @@ The `0.74.0` snapshot contains an experimental `ConnectNotificationBanner` imple
 - `canAddCardToWallet(params)` — check Apple/Google wallet eligibility
 
 ## Migration notes
+
+### 0.85.1 iOS Deployment Target and Bridge Fixes
+
+Set the app's iOS deployment target to at least 15.0 before upgrading; the wrapper README and podspec now agree. Native pins are iOS `26.16.1` and Android `23.26.0`. Keep the RN new architecture and SPM/dynamic frameworks setup. Expo web-server imports can resolve through stand-ins; payment calls and mounted native UI remain unsupported on web (`WebUnsupported`).
+
+Re-test deferred PaymentSheet and Embedded Payment Element callbacks, Android CustomerSheet and form updates, multi-instance Messaging, and [[stripe-3d-secure]]. The low-level Embedded update is still unsupported on Android and now resolves a `Failed` result instead of hanging; use the hook's update. Android Platform Pay dismissal and sheet updates now settle but remain no-ops there. Internal Android Express Checkout rendering does not restore public Checkout exports. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+### 0.85.0 Onramp, Messaging, and Internal Checkout
+
+Native pins are iOS `26.16.0` and Android `23.25.1` (unchanged on Android); the prior RN/new architecture and SPM setup still applies. The wrapper's iOS 13 podspec declaration does not establish compatibility with its pinned native SDK. Crypto Onramp gains additional KYC and conditional terms APIs on both platforms; see [[stripe-crypto-onramp]]. iOS Payment Method Messaging discards stale async initialization results when props change; see [[stripe-payment-method-messaging-element]].
+
+Internal Checkout moves to `CheckoutElements`, but the package-root and types-barrel exports removed in 0.84.0 are not restored. Express Checkout configuration is rejected and the inline view throws at this SHA. The experimental, non-exported Connect notification banner is deleted; this is not a public component removal. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]] for exact-version evidence.
 
 ### 0.84.0 Mandatory SPM and Internal Checkout Boundary
 
@@ -228,5 +241,5 @@ The package root now exports `useCheckout`, `createCheckout` and `CheckoutPaymen
 
 ## Sources
 
-- [[source-github-stripe-react-native]] — cumulative GitHub source through v0.84.0; private-preview currency selector, compatibility/mutation changes and Onramp prefill at 0.82.0; older knowledge preserved
+- [[source-github-stripe-react-native]] — cumulative GitHub source through v0.85.1, including iOS 15 migration, bridge settlement, Messaging and versioned Checkout preview boundaries
 - [[changelog-github-stripe-react-native]] — package-qualified release history and migration impact

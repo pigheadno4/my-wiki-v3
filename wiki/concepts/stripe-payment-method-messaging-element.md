@@ -64,6 +64,14 @@ Direct charge Connect platforms must set `stripeAccount` on the Stripe instance 
 
 Uses Appearance API. `.PaymentMethodMessaging` CSS rule controls layout (e.g., `textAlign`). Variables control color, font size, font family, and spacing.
 
+## React Native 0.85.1 Per-View Events and Errors
+
+Configuration and state results arrive on each mounted native view instead of the old shared SDK event. React reports its own `loading`, `loaded`, `no_content` or `failed` state; failed results preserve a supplied native message and code and otherwise use a fallback. Android reports invalid configuration or appearance instead of letting parsing throw out of the view. The undeclared iOS `onLoadComplete` export is removed. These are React Native event changes, not changes to web Elements or BNPL eligibility. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+## React Native 0.85.0 iOS Prop Update Fix
+
+The iOS bridge cancels an in-flight create task before validating replacement configuration and checks cancellation before and after async creation. Rapid appearance/configuration updates therefore cannot let a superseded task publish its stale result. Invalid replacement input is not shown to clear an already-rendered message. This is an iOS wrapper fix, not a change to web styling, eligibility, or Android events. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
 ## React Native 0.82.0 Android Font Fix
 
 The `@stripe/stripe-react-native@0.82.0` release announces the underscore-name validation fix for PaymentSheet and PaymentMethodMessagingElement. The shared retained validator now allows alphanumeric characters and underscores, then resolves the named resource from `android/app/src/main/res/font`; unknown resources still fail. The Messaging font contract documents that filename, while iOS continues to use a PostScript font name. This is not a change to web Elements CSS, BNPL eligibility or a device-tested guarantee. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].

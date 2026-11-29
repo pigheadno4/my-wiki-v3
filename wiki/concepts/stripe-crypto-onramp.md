@@ -109,6 +109,12 @@ The May 11, 2026 [[source-stripe-crypto-onramp|overview]] and [[source-stripe-cr
 
 **`performCheckout` last_error codes**: `action_required` (3DS — retry), `missing_kyc`, `missing_document_verification`, `charged_with_expired_quote`, `missing_consumer_wallet` (all retriable); `transaction_limit_reached`, `location_not_supported`, `transaction_failed` (terminal — do not retry).
 
+## React Native 0.85.0 Additional KYC and Terms
+
+After Link authentication, `useOnramp()` exposes `fulfillKycRequirements()` for additional documents and questionnaire answers, `presentTermsOfServiceIfNeeded()` for partner terms during onboarding, and `presentTermsAndConditionsIfNeeded()` for transaction terms before checkout. KYC returns `Submitted`, `PendingVerification`, or `NotRequired`; **submission does not mean verification has completed**. Terms return `Accepted` or `NotRequired`. Handle cancellation (`Canceled`) separately from failure; the demo's separate handlers do not automatically gate checkout.
+
+Both native bridges implement these methods. Android requires a resumed activity and clears each stored promise after its callback; iOS uses the configured Onramp coordinator on the main actor. The wrapper adds `CryptoNetwork.celo`; Android still delegates string matching to its pinned native SDK, so the enum does not establish end-to-end Celo availability. Both exact-SHA Android supplements and implementation limits are recorded in [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
 ## React Native 0.82.0 Contact Prefill and Country Hint
 
 `Onramp.Configuration.countryHint` accepts an optional merchant-provided ISO alpha-2 country to help merchant-of-record selection before a KYC region is established; the established region takes precedence. The retained iOS configuration mapper forwards it to coordinator creation; Android forwarding appears in comparison hunks, not a complete retained Onramp mapper. This does not establish backend selection rules or eligibility.

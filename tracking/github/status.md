@@ -2948,6 +2948,32 @@
   Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.82.0/2026-10-21/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.81.0--0.82.0/comparison.json)
 
+## `github-6ebdf693e502a471a68c`
+
+- Repository: `stripe/stripe-react-native`
+- SHA: `7d0ac623544e4722b315e08c31ca50bae67e6b4d`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-react-native/snapshots/2026-11-29-7d0ac62/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-react-native/ingest-packets/github-6ebdf693e502a471a68c/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-react-native/evidence-attachments/github-6ebdf693e502a471a68c/attachment.json)
+- Review priority: `high`
+- Required reading: `54` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-react-native@0.85.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.85.0/2026-11-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.84.0--0.85.0/comparison.json)
+
 ## `github-6f28a665749d03e55161`
 
 - Repository: `stripe/stripe-cli`
@@ -4870,6 +4896,31 @@
 - `braintree@3.39.0` (recommended `full`)
   Release: [manifest](../../raw/github/braintree/braintree_node/releases/braintree/3.39.0/2026-08-09/manifest.json)
   Comparison: Not applicable
+
+## `github-a4b431da086bafbfe2d5`
+
+- Repository: `stripe/stripe-react-native`
+- SHA: `6e14c2f6294f4872f2ee9f2eb27bebc500f1ee06`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-react-native/ingest-packets/github-a4b431da086bafbfe2d5/packet.md)
+- Review priority: `high`
+- Required reading: `85` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-react-native@0.85.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.85.1/2026-11-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.0--0.85.1/comparison.json)
 
 ## `github-a67f34a9fcf4438cc133`
 

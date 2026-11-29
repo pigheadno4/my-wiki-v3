@@ -1,0 +1,267 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-react-native`
+- Package: `@stripe/stripe-react-native`
+- From: `0.85.0` (`7d0ac623544e4722b315e08c31ca50bae67e6b4d`)
+- To: `0.85.1` (`6e14c2f6294f4872f2ee9f2eb27bebc500f1ee06`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `.github/workflows/bump-native-sdks.yml`
+- `.github/workflows/minion-on-native-sdk-bump-ci-failure.yml`
+- `.github/workflows/update-podfile-lock.yml`
+- `CHANGELOG.md`
+- `README.md`
+- `android/build.gradle`
+- `android/gradle.properties`
+- `android/robolectricDownloader.gradle`
+- `android/src/main/java/com/reactnativestripesdk/AuBECSDebitFormView.kt`
+- `android/src/main/java/com/reactnativestripesdk/CardFieldView.kt`
+- `android/src/main/java/com/reactnativestripesdk/EmbeddedPaymentElementView.kt`
+- `android/src/main/java/com/reactnativestripesdk/EmbeddedPaymentElementViewManager.kt`
+- `android/src/main/java/com/reactnativestripesdk/PaymentMethodCreateParamsFactory.kt`
+- `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementConfig.kt`
+- `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementView.kt`
+- `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementViewManager.kt`
+- `android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt`
+- `android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt`
+- `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutConfigurationMapper.kt`
+- `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutExpressCheckoutElementView.kt`
+- `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutExpressCheckoutElementViewManager.kt`
+- `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt`
+- `android/src/main/java/com/reactnativestripesdk/checkout/ExpressCheckoutConfigurationMapper.kt`
+- `android/src/main/java/com/reactnativestripesdk/checkout/NativeCheckoutControllerInstance.kt`
+- `android/src/main/java/com/reactnativestripesdk/customersheet/CustomerSheetManager.kt`
+- `android/src/main/java/com/reactnativestripesdk/pushprovisioning/AddToWalletButtonView.kt`
+- `android/src/main/java/com/reactnativestripesdk/utils/Mappers.kt`
+- `android/src/test/java/com/reactnativestripesdk/AuBECSDebitFormViewTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/CardFieldViewTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/EmbeddedPaymentElementViewManagerTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/PaymentMethodCreateParamsFactoryTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/PaymentMethodMessagingElementConfigTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/PaymentMethodMessagingElementViewManagerTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/StripeSdkModulePromiseTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutConfigurationMapperTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutTestFixtures.kt`
+- `android/src/test/java/com/reactnativestripesdk/checkout/ExpressCheckoutConfigurationMapperTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/checkout/NativeCheckoutControllerInstanceTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/checkout/NativeCheckoutFixtures.java`
+- `android/src/test/java/com/reactnativestripesdk/checkout/StripeSdkModuleCheckoutTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/mappers/MappersTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/pushprovisioning/AddToWalletButtonViewTest.kt`
+- `bitrise.yml`
+- `e2e-tests/android-only/checkout-express-checkout.yml`
+- `etc/stripe-react-native.api.md`
+- `example/Gemfile`
+- `example/ios/Podfile`
+- `example/ios/Podfile.lock`
+- `example/src/screens/Checkout/CheckoutCartScreen.tsx`
+- `example/src/screens/Checkout/CheckoutPlaygroundScreen.tsx`
+- `example/src/screens/Checkout/__tests__/playgroundConfig.test.ts`
+- `example/src/screens/Checkout/playgroundConfig.ts`
+- `ios/AuBECSDebitFormView.swift`
+- `ios/CardFormView.swift`
+- `ios/Checkout/CheckoutConfigurationMapper.swift`
+- `ios/Checkout/CheckoutSessionSerializer.swift`
+- `ios/Checkout/NativeCheckoutControllerInstance.swift`
+- `ios/CustomerSheet/ReactNativeCustomerAdapter.swift`
+- `ios/NewArch/CardFormComponentView.mm`
+- `ios/NewArch/PaymentMethodMessagingElementViewComponentView.h`
+- `ios/NewArch/PaymentMethodMessagingElementViewComponentView.mm`
+- `ios/PMMEDirectEventQueue.swift`
+- `ios/PaymentMethodFactory.swift`
+- `ios/PaymentMethodMessagingElementHandler.m`
+- `ios/PaymentMethodMessagingElementView.swift`
+- `ios/StripeSdkImpl+Checkout.swift`
+- `ios/StripeSdkImpl+CustomerSheet.swift`
+- `ios/StripeSdkImpl.swift`
+- `ios/Tests/AuBECSDebitFormViewTests.swift`
+- `ios/Tests/CardFormViewTests.swift`
+- `ios/Tests/CheckoutConfigurationMapperTests.swift`
+- `ios/Tests/CheckoutSessionSerializerTests.swift`
+- `ios/Tests/IntentCreationCallbackPromiseTests.swift`
+- `ios/Tests/NativeCheckoutControllerInstanceTests.swift`
+- `ios/Tests/PMMEDirectEventQueueTests.swift`
+- `ios/Tests/PaymentMethodFactoryTests.swift`
+- `ios/Tests/PaymentMethodMessagingElementComponentViewTests.m`
+- `ios/Tests/PaymentMethodMessagingElementViewTests.swift`
+- `ios/Tests/ThreeDSecureConfigurationTests.swift`
+- `package.json`
+- `scripts/ci/install-maestro.sh`
+- `scripts/ci/retry.sh`
+- `scripts/run-maestro-tests`
+- `src/checkout/__tests__/CheckoutElements.test.tsx`
+- `src/checkout/__tests__/ExpressCheckoutElementView.test.tsx`
+- `src/checkout/__tests__/useCheckoutElements.test.ts`
+- `src/checkout/createCheckoutElements.ts`
+- `src/components/ExpressCheckoutElementView.tsx`
+- `src/components/PaymentMethodMessagingElement.tsx`
+- `src/components/__tests__/PaymentMethodMessagingElement.test.tsx`
+- `src/connect/EmbeddedComponent.tsx`
+- `src/connect/__tests__/EmbeddedComponent.test.tsx`
+- `src/helpers.web.ts`
+- `src/specs/NativeAddToWalletButton.web.ts`
+- `src/specs/NativeAddressSheet.web.ts`
+- `src/specs/NativeApplePayButton.web.ts`
+- `src/specs/NativeAuBECSDebitForm.web.ts`
+- `src/specs/NativeCardField.web.ts`
+- `src/specs/NativeCardForm.web.ts`
+- `src/specs/NativeCheckoutCurrencySelectorElement.web.ts`
+- `src/specs/NativeCheckoutExpressCheckoutElement.ts`
+- `src/specs/NativeCheckoutExpressCheckoutElement.web.ts`
+- `src/specs/NativeCheckoutPaymentElement.web.ts`
+- `src/specs/NativeConnectAccountOnboardingView.web.ts`
+- `src/specs/NativeEmbeddedPaymentElement.web.ts`
+- `src/specs/NativeGooglePayButton.web.ts`
+- `src/specs/NativeNavigationBar.web.ts`
+- `src/specs/NativeOnrampSdkModule.web.ts`
+- `src/specs/NativePaymentMethodMessagingElement.ts`
+- `src/specs/NativePaymentMethodMessagingElement.web.ts`
+- `src/specs/NativeStripeContainer.web.ts`
+- `src/specs/NativeStripeSdkModule.ts`
+- `src/specs/NativeStripeSdkModule.web.ts`
+- `src/specs/__tests__/webStandIns.test.ts`
+- `src/specs/webUnsupported.ts`
+- `src/types/CheckoutElements.ts`
+- `src/types/CustomerSheet.ts`
+- `src/types/EmbeddedPaymentElement.tsx`
+- `src/types/Onramp.ts`
+- `src/types/PaymentIntent.ts`
+- `src/types/PaymentMethod.ts`
+- `src/types/PaymentSheet.ts`
+- `src/types/ThreeDSecure.ts`
+- `src/types/index.ts`
+- `stripe-react-native.podspec`
+- `yarn.lock`
+
+## Upstream changes
+
+- `deleted`: `.github/workflows/bump-native-sdks.yml`
+- `deleted`: `.github/workflows/minion-on-native-sdk-bump-ci-failure.yml`
+- `deleted`: `.github/workflows/update-podfile-lock.yml`
+- `modified`: `CHANGELOG.md`
+- `modified`: `README.md`
+- `modified`: `android/build.gradle`
+- `modified`: `android/gradle.properties`
+- `added`: `android/robolectricDownloader.gradle`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/AuBECSDebitFormView.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/CardFieldView.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/EmbeddedPaymentElementView.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/EmbeddedPaymentElementViewManager.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/PaymentMethodCreateParamsFactory.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementConfig.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementView.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementViewManager.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutConfigurationMapper.kt`
+- `added`: `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutExpressCheckoutElementView.kt`
+- `added`: `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutExpressCheckoutElementViewManager.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt`
+- `added`: `android/src/main/java/com/reactnativestripesdk/checkout/ExpressCheckoutConfigurationMapper.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/checkout/NativeCheckoutControllerInstance.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/customersheet/CustomerSheetManager.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/pushprovisioning/AddToWalletButtonView.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/utils/Mappers.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/AuBECSDebitFormViewTest.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/CardFieldViewTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/EmbeddedPaymentElementViewManagerTest.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/PaymentMethodCreateParamsFactoryTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/PaymentMethodMessagingElementConfigTest.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/PaymentMethodMessagingElementViewManagerTest.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/StripeSdkModulePromiseTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutConfigurationMapperTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutTestFixtures.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/checkout/ExpressCheckoutConfigurationMapperTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/checkout/NativeCheckoutControllerInstanceTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/checkout/NativeCheckoutFixtures.java`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/checkout/StripeSdkModuleCheckoutTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/mappers/MappersTest.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/pushprovisioning/AddToWalletButtonViewTest.kt`
+- `modified`: `bitrise.yml`
+- `added`: `e2e-tests/android-only/checkout-express-checkout.yml`
+- `modified`: `etc/stripe-react-native.api.md`
+- `modified`: `example/Gemfile`
+- `modified`: `example/ios/Podfile`
+- `modified`: `example/ios/Podfile.lock`
+- `modified`: `example/src/screens/Checkout/CheckoutCartScreen.tsx`
+- `modified`: `example/src/screens/Checkout/CheckoutPlaygroundScreen.tsx`
+- `modified`: `example/src/screens/Checkout/__tests__/playgroundConfig.test.ts`
+- `modified`: `example/src/screens/Checkout/playgroundConfig.ts`
+- `modified`: `ios/AuBECSDebitFormView.swift`
+- `modified`: `ios/CardFormView.swift`
+- `modified`: `ios/Checkout/CheckoutConfigurationMapper.swift`
+- `modified`: `ios/Checkout/CheckoutSessionSerializer.swift`
+- `modified`: `ios/Checkout/NativeCheckoutControllerInstance.swift`
+- `modified`: `ios/CustomerSheet/ReactNativeCustomerAdapter.swift`
+- `modified`: `ios/NewArch/CardFormComponentView.mm`
+- `added`: `ios/NewArch/PaymentMethodMessagingElementViewComponentView.h`
+- `added`: `ios/NewArch/PaymentMethodMessagingElementViewComponentView.mm`
+- `added`: `ios/PMMEDirectEventQueue.swift`
+- `modified`: `ios/PaymentMethodFactory.swift`
+- `modified`: `ios/PaymentMethodMessagingElementHandler.m`
+- `modified`: `ios/PaymentMethodMessagingElementView.swift`
+- `modified`: `ios/StripeSdkImpl+Checkout.swift`
+- `modified`: `ios/StripeSdkImpl+CustomerSheet.swift`
+- `modified`: `ios/StripeSdkImpl.swift`
+- `added`: `ios/Tests/AuBECSDebitFormViewTests.swift`
+- `added`: `ios/Tests/CardFormViewTests.swift`
+- `modified`: `ios/Tests/CheckoutConfigurationMapperTests.swift`
+- `modified`: `ios/Tests/CheckoutSessionSerializerTests.swift`
+- `added`: `ios/Tests/IntentCreationCallbackPromiseTests.swift`
+- `modified`: `ios/Tests/NativeCheckoutControllerInstanceTests.swift`
+- `added`: `ios/Tests/PMMEDirectEventQueueTests.swift`
+- `added`: `ios/Tests/PaymentMethodFactoryTests.swift`
+- `added`: `ios/Tests/PaymentMethodMessagingElementComponentViewTests.m`
+- `added`: `ios/Tests/PaymentMethodMessagingElementViewTests.swift`
+- `added`: `ios/Tests/ThreeDSecureConfigurationTests.swift`
+- `modified`: `package.json`
+- `added`: `scripts/ci/install-maestro.sh`
+- `added`: `scripts/ci/retry.sh`
+- `modified`: `scripts/run-maestro-tests`
+- `modified`: `src/checkout/__tests__/CheckoutElements.test.tsx`
+- `modified`: `src/checkout/__tests__/ExpressCheckoutElementView.test.tsx`
+- `modified`: `src/checkout/__tests__/useCheckoutElements.test.ts`
+- `modified`: `src/checkout/createCheckoutElements.ts`
+- `modified`: `src/components/ExpressCheckoutElementView.tsx`
+- `modified`: `src/components/PaymentMethodMessagingElement.tsx`
+- `added`: `src/components/__tests__/PaymentMethodMessagingElement.test.tsx`
+- `modified`: `src/connect/EmbeddedComponent.tsx`
+- `modified`: `src/connect/__tests__/EmbeddedComponent.test.tsx`
+- `added`: `src/helpers.web.ts`
+- `added`: `src/specs/NativeAddToWalletButton.web.ts`
+- `added`: `src/specs/NativeAddressSheet.web.ts`
+- `added`: `src/specs/NativeApplePayButton.web.ts`
+- `added`: `src/specs/NativeAuBECSDebitForm.web.ts`
+- `added`: `src/specs/NativeCardField.web.ts`
+- `added`: `src/specs/NativeCardForm.web.ts`
+- `added`: `src/specs/NativeCheckoutCurrencySelectorElement.web.ts`
+- `added`: `src/specs/NativeCheckoutExpressCheckoutElement.ts`
+- `added`: `src/specs/NativeCheckoutExpressCheckoutElement.web.ts`
+- `added`: `src/specs/NativeCheckoutPaymentElement.web.ts`
+- `added`: `src/specs/NativeConnectAccountOnboardingView.web.ts`
+- `added`: `src/specs/NativeEmbeddedPaymentElement.web.ts`
+- `added`: `src/specs/NativeGooglePayButton.web.ts`
+- `added`: `src/specs/NativeNavigationBar.web.ts`
+- `added`: `src/specs/NativeOnrampSdkModule.web.ts`
+- `modified`: `src/specs/NativePaymentMethodMessagingElement.ts`
+- `added`: `src/specs/NativePaymentMethodMessagingElement.web.ts`
+- `added`: `src/specs/NativeStripeContainer.web.ts`
+- `modified`: `src/specs/NativeStripeSdkModule.ts`
+- `added`: `src/specs/NativeStripeSdkModule.web.ts`
+- `added`: `src/specs/__tests__/webStandIns.test.ts`
+- `added`: `src/specs/webUnsupported.ts`
+- `modified`: `src/types/CheckoutElements.ts`
+- `modified`: `src/types/CustomerSheet.ts`
+- `modified`: `src/types/EmbeddedPaymentElement.tsx`
+- `modified`: `src/types/Onramp.ts`
+- `modified`: `src/types/PaymentIntent.ts`
+- `modified`: `src/types/PaymentMethod.ts`
+- `modified`: `src/types/PaymentSheet.ts`
+- `modified`: `src/types/ThreeDSecure.ts`
+- `modified`: `src/types/index.ts`
+- `modified`: `stripe-react-native.podspec`
+- `modified`: `yarn.lock`

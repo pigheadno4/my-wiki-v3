@@ -180,6 +180,14 @@ PHP `stripe-php@21.3.0` exposes `payment_method_options.card.restrictions.fundin
 
 `stripe@22.6.0` adds `payment_method_options.card.restrictions.funding_types_blocked` to Checkout Session create parameters and response typing, with documented values `credit`, `debit` and `prepaid`. Its generated `permissions.update_shipping_details` comments now limit that setting to `ui_mode=elements`, reinforcing the version boundary on the historical Embedded Checkout guidance above. SDK declaration availability does not establish merchant eligibility or hosted runtime rollout. Source: [[source-github-stripe-node]].
 
+## React Native 0.85.1 Android Express Checkout Boundary
+
+The internal Android path now passes configuration to the native Checkout controller and mounts a measured view for an SDK-owned element. Creation requires configuration and a nonempty native availability list for the handle; the separately serialized per-wallet fields still use unavailable placeholders. The supplied JavaScript `onResult` is stripped before bridging, and the retained React Native source does not show it being invoked. iOS rejects Express configuration, and neither platform restores public Checkout exports. Do not treat this as a supported merchant integration or as web [[stripe-express-checkout-element]] parity. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+## React Native 0.85.0 Internal Checkout Elements
+
+The wrapper renames its internal factory/hook to `createCheckoutElements` and `useCheckoutElements`, without restoring package-root or types-barrel exports. Express Checkout is scaffolding: supplying its configuration is rejected before native creation, the element handle is null without it, and the view throws. Both bridge serializers report Apple Pay, Google Pay and Link as unavailable placeholders in the new Express Checkout field, not runtime eligibility checks. This is separate from ordinary PaymentSheet and web [[stripe-express-checkout-element]]. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
 ## React Native 0.84.0 Public-Export Boundary
 
 At `0.84.0`, the React Native package root removes `useCheckout`, `createCheckout` and both Checkout element-view exports, while its types barrel removes Checkout exports. Implementations remain internal/private preview; this is not removal of ordinary Intent-based PaymentSheet. Preserve the following earlier-version integration history, but do not treat its root imports as a supported 0.84.0 API or prescribe deep internal imports. Internal code adds shipping appearance and an iOS Apple Pay hide option, not general-availability access. See [[source-github-stripe-react-native]] and [[stripe-react-native-sdk]].

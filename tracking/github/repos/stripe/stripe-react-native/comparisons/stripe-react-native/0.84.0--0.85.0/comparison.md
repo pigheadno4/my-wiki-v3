@@ -1,0 +1,158 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-react-native`
+- Package: `@stripe/stripe-react-native`
+- From: `0.84.0` (`33ef1ee27ad7b7dc6be86e80b9830ab7daa696ed`)
+- To: `0.85.0` (`7d0ac623544e4722b315e08c31ca50bae67e6b4d`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `CHANGELOG.md`
+- `android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt`
+- `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt`
+- `android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt`
+- `android/src/onramp/java/com/reactnativestripesdk/OnrampSdkModule.kt`
+- `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt`
+- `e2e-tests/checkout-currency-selector.yml`
+- `etc/stripe-react-native.api.md`
+- `example-stripe-connect/app/_layout.tsx`
+- `example-stripe-connect/app/index.tsx`
+- `example-stripe-connect/app/notification-banner.tsx`
+- `example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx`
+- `example/ios/Podfile.lock`
+- `example/src/screens/Checkout/CheckoutCartScreen.tsx`
+- `example/src/screens/Checkout/playgroundConfig.ts`
+- `example/src/screens/Onramp/CryptoOnrampFlow.tsx`
+- `example/src/screens/Onramp/sections/VerifyIdentitySection.tsx`
+- `ios/Checkout/CheckoutConfigurationMapper.swift`
+- `ios/Checkout/CheckoutCurrencySelectorElementContainerView.swift`
+- `ios/Checkout/CheckoutErrorMapper.swift`
+- `ios/Checkout/CheckoutPaymentElementContainerView.swift`
+- `ios/Checkout/CheckoutSessionSerializer.swift`
+- `ios/Checkout/NativeCheckoutControllerInstance.swift`
+- `ios/CustomerSheet/CustomerSheetUtils.swift`
+- `ios/CustomerSheet/ReactNativeCustomerAdapter.swift`
+- `ios/Errors.swift`
+- `ios/Mappers.swift`
+- `ios/PaymentMethodMessagingElementConfig.swift`
+- `ios/PaymentMethodMessagingElementView.swift`
+- `ios/StripeOnrampSdk.mm`
+- `ios/StripeSdk.mm`
+- `ios/StripeSdkImpl+Checkout.swift`
+- `ios/StripeSdkImpl+CustomerSheet.swift`
+- `ios/StripeSdkImpl+Embedded.swift`
+- `ios/StripeSdkImpl+PaymentSheet.swift`
+- `ios/StripeSdkImpl.swift`
+- `ios/Tests/CheckoutConfigurationMapperTests.swift`
+- `ios/Tests/CheckoutSessionSerializerTests.swift`
+- `ios/Tests/CheckoutTestFixtures.swift`
+- `ios/Tests/CustomerSheetUtilsTests.swift`
+- `ios/Tests/MappersTests.swift`
+- `ios/Tests/NativeCheckoutControllerInstanceTests.swift`
+- `ios/Tests/OnrampMappersTests.swift`
+- `ios/Tests/PaymentMethodMessagingElementConfigTests.swift`
+- `ios/Tests/PaymentSheetUtilsTests.swift`
+- `ios/Tests/ShippingAddressAppearanceMapperTests.swift`
+- `jest/setup.js`
+- `package.json`
+- `src/checkout/CheckoutControllerEventEmitter.ts`
+- `src/checkout/__fixtures__/session.ts`
+- `src/checkout/__tests__/Checkout.test.tsx`
+- `src/checkout/__tests__/CheckoutCurrencySelectorElementView.test.tsx`
+- `src/checkout/__tests__/CheckoutElements.test.tsx`
+- `src/checkout/__tests__/CheckoutPaymentElementView.test.tsx`
+- `src/checkout/__tests__/ExpressCheckoutElementView.test.tsx`
+- `src/checkout/__tests__/useCheckout.test.ts`
+- `src/checkout/__tests__/useCheckoutElements.test.ts`
+- `src/checkout/createCheckout.ts`
+- `src/checkout/createCheckoutElements.ts`
+- `src/components/CheckoutCurrencySelectorElementView.tsx`
+- `src/components/CheckoutPaymentElementView.tsx`
+- `src/components/ExpressCheckoutElementView.tsx`
+- `src/connect/EmbeddedComponent.tsx`
+- `src/connect/NotificationBanner.tsx`
+- `src/connect/__tests__/EmbeddedComponent.test.tsx`
+- `src/hooks/useCheckout.ts`
+- `src/hooks/useCheckoutElements.ts`
+- `src/hooks/useOnramp.tsx`
+- `src/specs/NativeOnrampSdkModule.ts`
+- `src/specs/NativeStripeSdkModule.ts`
+- `src/types/Checkout.ts`
+- `src/types/CheckoutElements.ts`
+- `src/types/Onramp.ts`
+- `stripe-react-native.podspec`
+
+## Upstream changes
+
+- `modified`: `CHANGELOG.md`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt`
+- `modified`: `android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt`
+- `modified`: `android/src/onramp/java/com/reactnativestripesdk/OnrampSdkModule.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt`
+- `modified`: `e2e-tests/checkout-currency-selector.yml`
+- `modified`: `etc/stripe-react-native.api.md`
+- `modified`: `example-stripe-connect/app/_layout.tsx`
+- `modified`: `example-stripe-connect/app/index.tsx`
+- `deleted`: `example-stripe-connect/app/notification-banner.tsx`
+- `deleted`: `example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx`
+- `modified`: `example/ios/Podfile.lock`
+- `modified`: `example/src/screens/Checkout/CheckoutCartScreen.tsx`
+- `modified`: `example/src/screens/Checkout/playgroundConfig.ts`
+- `modified`: `example/src/screens/Onramp/CryptoOnrampFlow.tsx`
+- `modified`: `example/src/screens/Onramp/sections/VerifyIdentitySection.tsx`
+- `modified`: `ios/Checkout/CheckoutConfigurationMapper.swift`
+- `modified`: `ios/Checkout/CheckoutCurrencySelectorElementContainerView.swift`
+- `modified`: `ios/Checkout/CheckoutErrorMapper.swift`
+- `modified`: `ios/Checkout/CheckoutPaymentElementContainerView.swift`
+- `modified`: `ios/Checkout/CheckoutSessionSerializer.swift`
+- `modified`: `ios/Checkout/NativeCheckoutControllerInstance.swift`
+- `modified`: `ios/CustomerSheet/CustomerSheetUtils.swift`
+- `modified`: `ios/CustomerSheet/ReactNativeCustomerAdapter.swift`
+- `modified`: `ios/Errors.swift`
+- `modified`: `ios/Mappers.swift`
+- `modified`: `ios/PaymentMethodMessagingElementConfig.swift`
+- `modified`: `ios/PaymentMethodMessagingElementView.swift`
+- `modified`: `ios/StripeOnrampSdk.mm`
+- `modified`: `ios/StripeSdk.mm`
+- `modified`: `ios/StripeSdkImpl+Checkout.swift`
+- `modified`: `ios/StripeSdkImpl+CustomerSheet.swift`
+- `modified`: `ios/StripeSdkImpl+Embedded.swift`
+- `modified`: `ios/StripeSdkImpl+PaymentSheet.swift`
+- `modified`: `ios/StripeSdkImpl.swift`
+- `modified`: `ios/Tests/CheckoutConfigurationMapperTests.swift`
+- `modified`: `ios/Tests/CheckoutSessionSerializerTests.swift`
+- `modified`: `ios/Tests/CheckoutTestFixtures.swift`
+- `modified`: `ios/Tests/CustomerSheetUtilsTests.swift`
+- `modified`: `ios/Tests/MappersTests.swift`
+- `modified`: `ios/Tests/NativeCheckoutControllerInstanceTests.swift`
+- `modified`: `ios/Tests/OnrampMappersTests.swift`
+- `modified`: `ios/Tests/PaymentMethodMessagingElementConfigTests.swift`
+- `modified`: `ios/Tests/PaymentSheetUtilsTests.swift`
+- `modified`: `ios/Tests/ShippingAddressAppearanceMapperTests.swift`
+- `modified`: `jest/setup.js`
+- `modified`: `package.json`
+- `modified`: `src/checkout/CheckoutControllerEventEmitter.ts`
+- `modified`: `src/checkout/__fixtures__/session.ts`
+- `modified`: `src/checkout/__tests__/CheckoutCurrencySelectorElementView.test.tsx`
+- `renamed`: `src/checkout/__tests__/Checkout.test.tsx` -> `src/checkout/__tests__/CheckoutElements.test.tsx`
+- `modified`: `src/checkout/__tests__/CheckoutPaymentElementView.test.tsx`
+- `added`: `src/checkout/__tests__/ExpressCheckoutElementView.test.tsx`
+- `renamed`: `src/checkout/__tests__/useCheckout.test.ts` -> `src/checkout/__tests__/useCheckoutElements.test.ts`
+- `renamed`: `src/checkout/createCheckout.ts` -> `src/checkout/createCheckoutElements.ts`
+- `modified`: `src/components/CheckoutCurrencySelectorElementView.tsx`
+- `modified`: `src/components/CheckoutPaymentElementView.tsx`
+- `added`: `src/components/ExpressCheckoutElementView.tsx`
+- `modified`: `src/connect/EmbeddedComponent.tsx`
+- `deleted`: `src/connect/NotificationBanner.tsx`
+- `modified`: `src/connect/__tests__/EmbeddedComponent.test.tsx`
+- `renamed`: `src/hooks/useCheckout.ts` -> `src/hooks/useCheckoutElements.ts`
+- `modified`: `src/hooks/useOnramp.tsx`
+- `modified`: `src/specs/NativeOnrampSdkModule.ts`
+- `modified`: `src/specs/NativeStripeSdkModule.ts`
+- `renamed`: `src/types/Checkout.ts` -> `src/types/CheckoutElements.ts`
+- `modified`: `src/types/Onramp.ts`
+- `modified`: `stripe-react-native.podspec`

@@ -6,6 +6,14 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-29] ingest | Stripe React Native `0.85.1`
+
+Additive full ingest at `6e14c2f` with focused reading. Recorded iOS 15, native pins, bridge settlement, per-view Messaging, Expo import-only compatibility and Android-only internal Express Checkout. Verified both snapshot inventories and preserved the earlier release blocks, supplements and source count. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+## [2026-11-29] ingest | Stripe React Native `0.85.0`
+
+Focused delta at `7d0ac62`, including both exact-SHA Android Onramp supplements. Recorded KYC/terms outcomes, Celo evidence limits, the iOS Messaging fix, internal Checkout Elements scaffolding and the Connect banner removal. Preserved earlier releases and the source count. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
 ## [2026-11-25] ingest | Stripe Android `23.26.0`
 
 Delta at `e65b11a` with approved focused reading after `23.25.2`. Recorded public-preview PaymentSheet API configuration and beta copying, private-preview Klarna declarations, and the bank visibility and warm-up lifecycle announcements. Preserved all earlier history. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].

@@ -1,0 +1,229 @@
+# GitHub ingest packet
+
+- Repository: `stripe/stripe-react-native`
+- Work item: `github-a4b431da086bafbfe2d5`
+- Snapshot: `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `high`
+
+## `@stripe/stripe-react-native`
+
+- Version: `0.85.0` -> `0.85.1`
+- Recommendation: `delta` / `high`
+- Unchanged retained files: `202`
+
+### Required reading
+
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.85.1/2026-11-29/manifest.json`
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.85.1/2026-11-29/release-notes.md`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/CHANGELOG.md`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/README.md`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/build.gradle`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/gradle.properties`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/AuBECSDebitFormView.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/CardFieldView.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/EmbeddedPaymentElementView.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/EmbeddedPaymentElementViewManager.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/PaymentMethodCreateParamsFactory.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementConfig.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementView.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementViewManager.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/checkout/CheckoutConfigurationMapper.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/checkout/CheckoutExpressCheckoutElementView.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/checkout/CheckoutExpressCheckoutElementViewManager.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/checkout/ExpressCheckoutConfigurationMapper.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/checkout/NativeCheckoutControllerInstance.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/customersheet/CustomerSheetManager.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/pushprovisioning/AddToWalletButtonView.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/android/src/main/java/com/reactnativestripesdk/utils/Mappers.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/AuBECSDebitFormView.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/CardFormView.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/Checkout/CheckoutConfigurationMapper.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/Checkout/CheckoutSessionSerializer.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/Checkout/NativeCheckoutControllerInstance.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/CustomerSheet/ReactNativeCustomerAdapter.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/NewArch/CardFormComponentView.mm`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/NewArch/PaymentMethodMessagingElementViewComponentView.h`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/NewArch/PaymentMethodMessagingElementViewComponentView.mm`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/PMMEDirectEventQueue.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/PaymentMethodFactory.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/PaymentMethodMessagingElementHandler.m`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/PaymentMethodMessagingElementView.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/StripeSdkImpl+Checkout.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/StripeSdkImpl+CustomerSheet.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/ios/StripeSdkImpl.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/package.json`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/checkout/createCheckoutElements.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/components/ExpressCheckoutElementView.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/components/PaymentMethodMessagingElement.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/connect/EmbeddedComponent.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/helpers.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeAddToWalletButton.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeAddressSheet.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeApplePayButton.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeAuBECSDebitForm.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeCardField.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeCardForm.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeCheckoutCurrencySelectorElement.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeCheckoutExpressCheckoutElement.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeCheckoutExpressCheckoutElement.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeCheckoutPaymentElement.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeConnectAccountOnboardingView.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeEmbeddedPaymentElement.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeGooglePayButton.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeNavigationBar.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeOnrampSdkModule.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativePaymentMethodMessagingElement.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativePaymentMethodMessagingElement.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeStripeContainer.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeStripeSdkModule.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/NativeStripeSdkModule.web.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/specs/webUnsupported.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/CheckoutElements.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/CustomerSheet.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/EmbeddedPaymentElement.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/Onramp.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/PaymentIntent.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/PaymentMethod.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/PaymentSheet.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/ThreeDSecure.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/types/index.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/stripe-react-native.podspec`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-7d0ac62/manifest.json`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.0--0.85.1/comparison.json`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.0--0.85.1/comparison.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.0--0.85.1/diff.patch`
+
+### Upstream changes
+
+- `deleted` `.github/workflows/bump-native-sdks.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `deleted` `.github/workflows/minion-on-native-sdk-bump-ci-failure.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `deleted` `.github/workflows/update-podfile-lock.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `README.md`: `retained-evidence` (snapshot-file)
+- `modified` `android/build.gradle`: `retained-evidence` (snapshot-file)
+- `modified` `android/gradle.properties`: `retained-evidence` (snapshot-file)
+- `added` `android/robolectricDownloader.gradle`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `android/src/main/java/com/reactnativestripesdk/AuBECSDebitFormView.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/CardFieldView.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/EmbeddedPaymentElementView.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/EmbeddedPaymentElementViewManager.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/PaymentMethodCreateParamsFactory.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementConfig.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementView.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/PaymentMethodMessagingElementViewManager.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutConfigurationMapper.kt`: `retained-evidence` (snapshot-file)
+- `added` `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutExpressCheckoutElementView.kt`: `retained-evidence` (snapshot-file)
+- `added` `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutExpressCheckoutElementViewManager.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt`: `retained-evidence` (snapshot-file)
+- `added` `android/src/main/java/com/reactnativestripesdk/checkout/ExpressCheckoutConfigurationMapper.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/checkout/NativeCheckoutControllerInstance.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/customersheet/CustomerSheetManager.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/pushprovisioning/AddToWalletButtonView.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/utils/Mappers.kt`: `retained-evidence` (snapshot-file)
+- `added` `android/src/test/java/com/reactnativestripesdk/AuBECSDebitFormViewTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `android/src/test/java/com/reactnativestripesdk/CardFieldViewTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/EmbeddedPaymentElementViewManagerTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `android/src/test/java/com/reactnativestripesdk/PaymentMethodCreateParamsFactoryTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/PaymentMethodMessagingElementConfigTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `android/src/test/java/com/reactnativestripesdk/PaymentMethodMessagingElementViewManagerTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `android/src/test/java/com/reactnativestripesdk/StripeSdkModulePromiseTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutConfigurationMapperTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/checkout/CheckoutTestFixtures.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `android/src/test/java/com/reactnativestripesdk/checkout/ExpressCheckoutConfigurationMapperTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/checkout/NativeCheckoutControllerInstanceTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/checkout/NativeCheckoutFixtures.java`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/checkout/StripeSdkModuleCheckoutTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `android/src/test/java/com/reactnativestripesdk/mappers/MappersTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `android/src/test/java/com/reactnativestripesdk/pushprovisioning/AddToWalletButtonViewTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `bitrise.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `e2e-tests/android-only/checkout-express-checkout.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `etc/stripe-react-native.api.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/Gemfile`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/Podfile`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/Podfile.lock`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/Checkout/CheckoutCartScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/Checkout/CheckoutPlaygroundScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/Checkout/__tests__/playgroundConfig.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `example/src/screens/Checkout/playgroundConfig.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `ios/AuBECSDebitFormView.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/CardFormView.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Checkout/CheckoutConfigurationMapper.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Checkout/CheckoutSessionSerializer.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Checkout/NativeCheckoutControllerInstance.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/CustomerSheet/ReactNativeCustomerAdapter.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/NewArch/CardFormComponentView.mm`: `retained-evidence` (snapshot-file)
+- `added` `ios/NewArch/PaymentMethodMessagingElementViewComponentView.h`: `retained-evidence` (snapshot-file)
+- `added` `ios/NewArch/PaymentMethodMessagingElementViewComponentView.mm`: `retained-evidence` (snapshot-file)
+- `added` `ios/PMMEDirectEventQueue.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/PaymentMethodFactory.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/PaymentMethodMessagingElementHandler.m`: `retained-evidence` (snapshot-file)
+- `modified` `ios/PaymentMethodMessagingElementView.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/StripeSdkImpl+Checkout.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/StripeSdkImpl+CustomerSheet.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/StripeSdkImpl.swift`: `retained-evidence` (snapshot-file)
+- `added` `ios/Tests/AuBECSDebitFormViewTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `ios/Tests/CardFormViewTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `ios/Tests/CheckoutConfigurationMapperTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `ios/Tests/CheckoutSessionSerializerTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `ios/Tests/IntentCreationCallbackPromiseTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `ios/Tests/NativeCheckoutControllerInstanceTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `ios/Tests/PMMEDirectEventQueueTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `ios/Tests/PaymentMethodFactoryTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `ios/Tests/PaymentMethodMessagingElementComponentViewTests.m`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `ios/Tests/PaymentMethodMessagingElementViewTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `ios/Tests/ThreeDSecureConfigurationTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `package.json`: `retained-evidence` (snapshot-file)
+- `added` `scripts/ci/install-maestro.sh`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `scripts/ci/retry.sh`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `scripts/run-maestro-tests`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/checkout/__tests__/CheckoutElements.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `src/checkout/__tests__/ExpressCheckoutElementView.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `src/checkout/__tests__/useCheckoutElements.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `src/checkout/createCheckoutElements.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/components/ExpressCheckoutElementView.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `src/components/PaymentMethodMessagingElement.tsx`: `retained-evidence` (snapshot-file)
+- `added` `src/components/__tests__/PaymentMethodMessagingElement.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `src/connect/EmbeddedComponent.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `src/connect/__tests__/EmbeddedComponent.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `src/helpers.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeAddToWalletButton.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeAddressSheet.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeApplePayButton.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeAuBECSDebitForm.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeCardField.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeCardForm.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeCheckoutCurrencySelectorElement.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeCheckoutExpressCheckoutElement.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeCheckoutExpressCheckoutElement.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeCheckoutPaymentElement.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeConnectAccountOnboardingView.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeEmbeddedPaymentElement.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeGooglePayButton.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeNavigationBar.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeOnrampSdkModule.web.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/specs/NativePaymentMethodMessagingElement.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativePaymentMethodMessagingElement.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeStripeContainer.web.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/specs/NativeStripeSdkModule.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/NativeStripeSdkModule.web.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/__tests__/webStandIns.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `src/specs/webUnsupported.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/CheckoutElements.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/CustomerSheet.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/EmbeddedPaymentElement.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/Onramp.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/PaymentIntent.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/PaymentMethod.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/PaymentSheet.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/ThreeDSecure.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/index.ts`: `retained-evidence` (snapshot-file)
+- `modified` `stripe-react-native.podspec`: `retained-evidence` (snapshot-file)
+- `modified` `yarn.lock`: `intentional-policy-exclusion` (outside-capsule-policy)

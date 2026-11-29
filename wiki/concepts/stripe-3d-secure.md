@@ -89,6 +89,8 @@ Check `three_d_secure.authentication_flow` on Charge/SetupAttempt for actual flo
 
 **React Native** (`threeDSecureParams` in `StripeProvider`): timeout ≥ 5 min; `urlScheme` for auto-dismiss.
 
+At `@stripe/stripe-react-native@0.85.1`, iOS forwards the supplied timeout in minutes to native authentication settings, and Android applies the `textField` customization to the native challenge UI. These are wrapper mapping fixes, not changes to when a bank issues a challenge or how liability shifts. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
 ## Test Cards (Web)
 
 | Number | 3DS | Notes |

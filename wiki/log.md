@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-11-29] ingest | Stripe React Native `0.85.1`
+
+Added the iOS 15 baseline, native dependency pins, callback and Messaging fixes, and the internal Android Express Checkout boundary. Earlier history is unchanged. Details in [[stripe-log]].
+
+## [2026-11-29] ingest | Stripe React Native `0.85.0`
+
+Recorded additional Onramp KYC and terms, the iOS Messaging fix, and the internal Checkout Elements boundary. Included both Android supplements and preserved earlier history. Details in [[stripe-log]].
+
 ## [2026-11-25] ingest | Stripe Android `23.26.0`
 
 Recorded public-preview PaymentSheet API configuration and beta copying, private-preview Klarna declarations, and the bank visibility and warm-up lifecycle announcements. Details in [[stripe-log]].

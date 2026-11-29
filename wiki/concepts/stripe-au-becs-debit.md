@@ -89,6 +89,8 @@ May 2, 2026 overview labeled Billing Retries a private preview. The November 7 o
 
 **React Native (2026-05-02 full guide)**: `AuBECSDebitForm` collects details and mandate acknowledgement; its shown client path calls `useConfirmPayment().confirmPayment` using a server-created PaymentIntent client secret. `processing` is distinct from final `succeeded`.
 
+At `@stripe/stripe-react-native@0.85.1`, iOS style-only updates preserve entered bank details; Android converts border width and radius from density-independent units. Recheck Android styling if it was tuned around the old scaling. This does not change mandate or settlement behavior. See [[source-github-stripe-react-native]].
+
 **Test BSB `000000`**: 10 test accounts covering success, delayed success, closed account, no account, refer-to-customer, debit-not-authorized, dispute, weekly/transaction limit.
 
 ## Subscription integration

@@ -1,0 +1,4108 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 3acff67..f99f879 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,21 @@
+ # CHANGELOG
+ 
++## 0.85.0 - 2026-11-03
++
++**Features**
++
++* [Added] Added `fulfillKycRequirements` to Crypto Onramp for collecting additional KYC documents and questionnaire answers.
++* [Added] Added `presentTermsAndConditionsIfNeeded` and `presentTermsOfServiceIfNeeded` to Crypto Onramp for collecting acceptance of transaction terms and partner terms of service.
++* [Added] Added Celo network support to Crypto Onramp.
++
++**Changes**
++
++* Updated Stripe iOS SDK from 26.15.1 to 26.16.0.
++
++**Fixes**
++
++* [Fixed] iOS: Fixed a race condition where `PaymentMethodMessagingElement` could render with a stale `appearance` or `configuration` when both props updated in quick succession. ([#2779](https://github.com/stripe/stripe-react-native/pull/2779))
++
+ ## 0.84.0 - 2026-10-27
+ 
+ **Breaking changes**
+diff --git a/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt b/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt
+index 9ebbfaa..9e4d674 100644
+--- a/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt
++++ b/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt
+@@ -1833,33 +1833,6 @@ class StripeSdkModule(
+     }
+   }
+ 
+-  @ReactMethod
+-  override fun presentExternalWebPage(
+-    url: String,
+-    promise: Promise,
+-  ) {
+-    val activity = getCurrentActivityOrResolveWithError(promise) ?: return
+-    val uri = url.toUri()
+-    if (uri.scheme?.lowercase() !in setOf("http", "https")) {
+-      promise.reject(ErrorType.Failed.toString(), "Invalid web URL")
+-      return
+-    }
+-
+-    UiThreadUtil.runOnUiThread {
+-      try {
+-        androidx.browser.customtabs.CustomTabsIntent
+-          .Builder()
+-          .setShowTitle(true)
+-          .setUrlBarHidingEnabled(true)
+-          .build()
+-          .launchUrl(activity, uri)
+-        promise.resolve(null)
+-      } catch (e: Exception) {
+-        promise.reject(ErrorType.Failed.toString(), "Failed to open web URL", e)
+-      }
+-    }
+-  }
+-
+   @ReactMethod
+   override fun downloadAndShareFile(
+     url: String,
+diff --git a/android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt b/android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt
+index 1dcfcc9..82f8a64 100644
+--- a/android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt
++++ b/android/src/main/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializer.kt
+@@ -23,6 +23,21 @@ internal object CheckoutSessionSerializer {
+   suspend fun serialize(session: Session, context: Context): WritableMap =
+     Arguments.createMap().apply {
+       putString("id", session.id)
++      // Default availability for the Express Checkout API stub.
++      putMap(
++        "availableExpressCheckoutPaymentMethods",
++        Arguments.createMap().apply {
++          for ((key, type) in mapOf("applePay" to "apple_pay", "googlePay" to "google_pay", "link" to "link")) {
++            putMap(
++              key,
++              Arguments.createMap().apply {
++                putBoolean("available", false)
++                putString("type", type)
++              },
++            )
++          }
++        },
++      )
+       putBoolean("livemode", session.livemode)
+       putString("currency", session.currency)
+       session.email?.let { putString("email", it) }
+diff --git a/android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt b/android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt
+index 725f976..d9da4a4 100644
+--- a/android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt
++++ b/android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt
+@@ -8,6 +8,8 @@ import com.facebook.react.bridge.Arguments
+ import com.facebook.react.bridge.ReadableArray
+ import com.facebook.react.bridge.ReadableMap
+ import com.facebook.react.bridge.WritableArray
++import com.facebook.react.bridge.WritableMap
++import com.reactnativestripesdk.utils.createCanceledError
+ import com.reactnativestripesdk.utils.getIntegerList
+ import com.reactnativestripesdk.utils.mapToPreferredNetworks
+ import com.stripe.android.core.model.CountryCode
+@@ -19,6 +21,8 @@ import com.stripe.android.crypto.onramp.exception.SDKVersion
+ import com.stripe.android.crypto.onramp.model.IdType
+ import com.stripe.android.crypto.onramp.model.KycInfo
+ import com.stripe.android.crypto.onramp.model.OnrampConfiguration
++import com.stripe.android.crypto.onramp.model.OnrampKycResult
++import com.stripe.android.crypto.onramp.model.OnrampPartnerTermsResult
+ import com.stripe.android.crypto.onramp.model.PaymentMethodDisplayData
+ import com.stripe.android.crypto.onramp.model.PaymentMethodSelection
+ import com.stripe.android.crypto.onramp.model.WalletOwnershipChallenge
+@@ -390,6 +394,24 @@ internal fun mapFromSubmitIdentifiersResult(
+   putArray("invalidIdentifiers", mapFromComplianceIdentifierTypes(result.invalidIdentifiers))
+ }
+ 
++@SuppressLint("RestrictedApi")
++internal fun mapFromOnrampKycResult(result: OnrampKycResult): WritableMap =
++  when (result) {
++    is OnrampKycResult.Submitted -> Arguments.createMap().apply { putString("status", "Submitted") }
++    is OnrampKycResult.PendingVerification -> Arguments.createMap().apply { putString("status", "PendingVerification") }
++    is OnrampKycResult.NotRequired -> Arguments.createMap().apply { putString("status", "NotRequired") }
++    is OnrampKycResult.Cancelled -> createCanceledError("KYC collection was canceled")
++    is OnrampKycResult.Failed -> createOnrampFailedError(result.error)
++  }
++
++internal fun mapFromOnrampPartnerTermsResult(result: OnrampPartnerTermsResult): WritableMap =
++  when (result) {
++    is OnrampPartnerTermsResult.Accepted -> Arguments.createMap().apply { putString("status", "Accepted") }
++    is OnrampPartnerTermsResult.NotRequired -> Arguments.createMap().apply { putString("status", "NotRequired") }
++    is OnrampPartnerTermsResult.Cancelled -> createCanceledError("Partner terms were canceled")
++    is OnrampPartnerTermsResult.Failed -> createOnrampFailedError(result.error)
++  }
++
+ private fun mapFromComplianceIdentifierRequirementsList(
+   requirements: List<ComplianceIdentifierRequirement>,
+ ): WritableArray =
+diff --git a/android/src/onramp/java/com/reactnativestripesdk/OnrampSdkModule.kt b/android/src/onramp/java/com/reactnativestripesdk/OnrampSdkModule.kt
+index fad99e4..a7db120 100644
+--- a/android/src/onramp/java/com/reactnativestripesdk/OnrampSdkModule.kt
++++ b/android/src/onramp/java/com/reactnativestripesdk/OnrampSdkModule.kt
+@@ -10,7 +10,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
+ import androidx.lifecycle.Lifecycle
+ import androidx.lifecycle.LifecycleOwner
+ import androidx.lifecycle.SavedStateHandle
+-import com.stripe.android.core.model.CountryCode
+ import com.facebook.react.bridge.Arguments
+ import com.facebook.react.bridge.LifecycleEventListener
+ import com.facebook.react.bridge.Promise
+@@ -31,6 +30,7 @@ import com.reactnativestripesdk.utils.createResult
+ import com.reactnativestripesdk.utils.getStringList
+ import com.reactnativestripesdk.utils.getValOr
+ import com.reactnativestripesdk.utils.mapToPaymentSheetAddress
++import com.stripe.android.core.model.CountryCode
+ import com.stripe.android.crypto.onramp.ExperimentalCryptoOnramp
+ import com.stripe.android.crypto.onramp.OnrampCoordinator
+ import com.stripe.android.crypto.onramp.exception.SDKVersion
+@@ -46,7 +46,6 @@ import com.stripe.android.crypto.onramp.model.OnrampConfigurationResult
+ import com.stripe.android.crypto.onramp.model.OnrampCreateCryptoPaymentTokenResult
+ import com.stripe.android.crypto.onramp.model.OnrampDeleteWalletAddressResult
+ import com.stripe.android.crypto.onramp.model.OnrampGetWalletOwnershipChallengeResult
+-import com.stripe.android.crypto.onramp.model.OnrampUserAttestationResult
+ import com.stripe.android.crypto.onramp.model.OnrampHasLinkAccountResult
+ import com.stripe.android.crypto.onramp.model.OnrampLogOutResult
+ import com.stripe.android.crypto.onramp.model.OnrampRegisterLinkUserResult
+@@ -56,6 +55,7 @@ import com.stripe.android.crypto.onramp.model.OnrampSubmitIdentifiersResult
+ import com.stripe.android.crypto.onramp.model.OnrampSubmitWalletOwnershipSignatureResult
+ import com.stripe.android.crypto.onramp.model.OnrampTokenAuthenticationResult
+ import com.stripe.android.crypto.onramp.model.OnrampUpdatePhoneNumberResult
++import com.stripe.android.crypto.onramp.model.OnrampUserAttestationResult
+ import com.stripe.android.crypto.onramp.model.OnrampVerifyIdentityResult
+ import com.stripe.android.crypto.onramp.model.OnrampVerifyKycInfoResult
+ import com.stripe.android.link.LinkController.PaymentMethodPreview
+@@ -106,6 +106,9 @@ class OnrampSdkModule(
+   private var checkoutPromise: Promise? = null
+   private var verifyKycPromise: Promise? = null
+   private var userAttestationPromise: Promise? = null
++  private var fulfillKycRequirementsPromise: Promise? = null
++  private var termsAndConditionsPromise: Promise? = null
++  private var termsOfServicePromise: Promise? = null
+   private var samsungPayAvailability = CompletableDeferred(false)
+ 
+   private var checkoutClientSecretDeferred: CompletableDeferred<String>? = null
+@@ -185,34 +188,7 @@ class OnrampSdkModule(
+       return
+     }
+ 
+-    val onrampCallbacks =
+-      OnrampCallbacks()
+-        .verifyIdentityCallback { result ->
+-          handleOnrampIdentityVerificationResult(result, identityVerificationPromise!!)
+-        }.collectPaymentCallback { result ->
+-          handleOnrampCollectPaymentResult(result, collectPaymentPromise!!)
+-        }.authorizeCallback { result ->
+-          handleOnrampAuthorizationResult(result, authorizePromise!!)
+-        }.checkoutCallback { result ->
+-          handleOnrampCheckoutResult(result, checkoutPromise!!)
+-        }.verifyKycCallback { result ->
+-          handleOnrampKycVerificationResult(result, verifyKycPromise!!)
+-        }.userAttestationCallback { result ->
+-          userAttestationPromise?.let {
+-            handleUserAttestationResult(result, it)
+-          }
+-        }.samsungPayIsReadyCallback { isReady, _ ->
+-          samsungPayAvailability.complete(isReady)
+-        }.onrampSessionClientSecretProvider { sessionId ->
+-          checkoutClientSecretDeferred = CompletableDeferred()
+-
+-          val params = Arguments.createMap()
+-          params.putString("onrampSessionId", sessionId)
+-
+-          eventEmitterCompat.emitOnCheckoutClientSecretRequested(params)
+-
+-          checkoutClientSecretDeferred!!.await()
+-        }
++    val onrampCallbacks = createOnrampCallbacks()
+ 
+     this.onrampCallbacks = onrampCallbacks
+ 
+@@ -239,6 +215,44 @@ class OnrampSdkModule(
+     }
+   }
+ 
++  private fun createOnrampCallbacks(): OnrampCallbacks =
++    OnrampCallbacks()
++      .verifyIdentityCallback { result ->
++        handleOnrampIdentityVerificationResult(result, identityVerificationPromise!!)
++      }.collectPaymentCallback { result ->
++        handleOnrampCollectPaymentResult(result, collectPaymentPromise!!)
++      }.authorizeCallback { result ->
++        handleOnrampAuthorizationResult(result, authorizePromise!!)
++      }.checkoutCallback { result ->
++        handleOnrampCheckoutResult(result, checkoutPromise!!)
++      }.verifyKycCallback { result ->
++        handleOnrampKycVerificationResult(result, verifyKycPromise!!)
++      }.userAttestationCallback { result ->
++        userAttestationPromise?.let {
++          handleUserAttestationResult(result, it)
++        }
++      }.kycCallback { result ->
++        fulfillKycRequirementsPromise?.resolve(mapFromOnrampKycResult(result))
++        fulfillKycRequirementsPromise = null
++      }.termsAndConditionsCallback { result ->
++        termsAndConditionsPromise?.resolve(mapFromOnrampPartnerTermsResult(result))
++        termsAndConditionsPromise = null
++      }.termsOfServiceCallback { result ->
++        termsOfServicePromise?.resolve(mapFromOnrampPartnerTermsResult(result))
++        termsOfServicePromise = null
++      }.samsungPayIsReadyCallback { isReady, _ ->
++        samsungPayAvailability.complete(isReady)
++      }.onrampSessionClientSecretProvider { sessionId ->
++        checkoutClientSecretDeferred = CompletableDeferred()
++
++        val params = Arguments.createMap()
++        params.putString("onrampSessionId", sessionId)
++
++        eventEmitterCompat.emitOnCheckoutClientSecretRequested(params)
++
++        checkoutClientSecretDeferred!!.await()
++      }
++
+   @ReactMethod
+   override fun isSamsungPaySupported(promise: Promise) {
+     rnScope.launch {
+@@ -599,6 +613,30 @@ class OnrampSdkModule(
+     }
+   }
+ 
++  @ReactMethod
++  override fun fulfillKycRequirements(promise: Promise) {
++    withOnrampPresenter(promise) { presenter ->
++      fulfillKycRequirementsPromise = promise
++      presenter.fulfillKycRequirements()
++    }
++  }
++
++  @ReactMethod
++  override fun presentTermsAndConditionsIfNeeded(promise: Promise) {
++    withOnrampPresenter(promise) { presenter ->
++      termsAndConditionsPromise = promise
++      presenter.presentTermsAndConditionsIfNeeded()
++    }
++  }
++
++  @ReactMethod
++  override fun presentTermsOfServiceIfNeeded(promise: Promise) {
++    withOnrampPresenter(promise) { presenter ->
++      termsOfServicePromise = promise
++      presenter.presentTermsOfServiceIfNeeded()
++    }
++  }
++
+   @ReactMethod
+   override fun updatePhoneNumber(
+     phone: String,
+diff --git a/android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt b/android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt
+index e71e244..3b1a18d 100644
+--- a/android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt
++++ b/android/src/test/java/com/reactnativestripesdk/checkout/CheckoutSessionSerializerTest.kt
+@@ -25,6 +25,19 @@ import java.util.concurrent.atomic.AtomicReference
+ class CheckoutSessionSerializerTest {
+   private val context = ApplicationProvider.getApplicationContext<Context>()
+ 
++  @Test
++  fun `serialize includes unavailable express payment methods`() = runTest {
++    val result = CheckoutSessionSerializer.serialize(checkoutSession(), context)
++    val methods = result.getMap("availableExpressCheckoutPaymentMethods")!!
++
++    assertEquals(setOf("applePay", "googlePay", "link"), methods.toHashMap().keys)
++    for ((key, type) in mapOf("applePay" to "apple_pay", "googlePay" to "google_pay", "link" to "link")) {
++      val method = methods.getMap(key)!!
++      assertFalse(method.getBoolean("available"))
++      assertEquals(type, method.getString("type"))
++    }
++  }
++
+   @Test
+   fun `confirmation results preserve native outcomes and completed payment status`() {
+     val completed = NativeCheckoutFixtures.completedResult()
+diff --git a/android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt b/android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt
+index 6739c86..039d816 100644
+--- a/android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt
++++ b/android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt
+@@ -10,6 +10,8 @@ import com.reactnativestripesdk.mapAppearance
+ import com.reactnativestripesdk.mapConfig
+ import com.reactnativestripesdk.mapFromCryptoConsumerWallet
+ import com.reactnativestripesdk.mapFromKycInfo
++import com.reactnativestripesdk.mapFromOnrampKycResult
++import com.reactnativestripesdk.mapFromOnrampPartnerTermsResult
+ import com.reactnativestripesdk.mapFromWalletOwnershipChallenge
+ import com.reactnativestripesdk.mapGooglePayConfig
+ import com.reactnativestripesdk.mapOnrampPaymentMethodSelection
+@@ -24,6 +26,8 @@ import com.stripe.android.crypto.onramp.ExperimentalCryptoOnramp
+ import com.stripe.android.crypto.onramp.model.CryptoNetwork
+ import com.stripe.android.crypto.onramp.model.IdType
+ import com.stripe.android.crypto.onramp.model.KycInfo
++import com.stripe.android.crypto.onramp.model.OnrampKycResult
++import com.stripe.android.crypto.onramp.model.OnrampPartnerTermsResult
+ import com.stripe.android.crypto.onramp.model.PaymentMethodDisplayData
+ import com.stripe.android.crypto.onramp.model.PaymentMethodSelection
+ import com.stripe.android.googlepaylauncher.GooglePayEnvironment
+@@ -926,4 +930,62 @@ class OnrampMappersTest {
+       error.message,
+     )
+   }
++
++  @Test
++  fun mapFromOnrampKycResult_preservesOutcomes() {
++    val submitted = mapFromOnrampKycResult(nativeResult(OnrampKycResult.Submitted::class.java))
++    assertEquals("Submitted", submitted.getString("status"))
++    assertFalse(submitted.hasKey("error"))
++
++    val pendingVerification = mapFromOnrampKycResult(
++      nativeResult(OnrampKycResult.PendingVerification::class.java),
++    )
++    assertEquals("PendingVerification", pendingVerification.getString("status"))
++    assertFalse(pendingVerification.hasKey("error"))
++
++    val notRequired = mapFromOnrampKycResult(nativeResult(OnrampKycResult.NotRequired::class.java))
++    assertEquals("NotRequired", notRequired.getString("status"))
++    assertFalse(notRequired.hasKey("error"))
++
++    val canceled = mapFromOnrampKycResult(nativeResult(OnrampKycResult.Cancelled::class.java))
++    assertEquals("Canceled", canceled.getMap("error")!!.getString("code"))
++    assertFalse(canceled.hasKey("status"))
++
++    val failed = mapFromOnrampKycResult(
++      nativeResult(OnrampKycResult.Failed::class.java, IllegalStateException("Upload failed")),
++    )
++    assertEquals("Failed", failed.getMap("error")!!.getString("code"))
++    assertEquals("Upload failed", failed.getMap("error")!!.getString("message"))
++    assertFalse(failed.hasKey("status"))
++  }
++
++  @Test
++  fun mapFromOnrampPartnerTermsResult_preservesOutcomes() {
++    val accepted = mapFromOnrampPartnerTermsResult(nativeResult(OnrampPartnerTermsResult.Accepted::class.java))
++    assertEquals("Accepted", accepted.getString("status"))
++    assertFalse(accepted.hasKey("error"))
++
++    val notRequired = mapFromOnrampPartnerTermsResult(
++      nativeResult(OnrampPartnerTermsResult.NotRequired::class.java),
++    )
++    assertEquals("NotRequired", notRequired.getString("status"))
++    assertFalse(notRequired.hasKey("error"))
++
++    val canceled = mapFromOnrampPartnerTermsResult(nativeResult(OnrampPartnerTermsResult.Cancelled::class.java))
++    assertEquals("Canceled", canceled.getMap("error")!!.getString("code"))
++    assertFalse(canceled.hasKey("status"))
++
++    val failed = mapFromOnrampPartnerTermsResult(
++      nativeResult(OnrampPartnerTermsResult.Failed::class.java, IllegalStateException("Acceptance failed")),
++    )
++    assertEquals("Failed", failed.getMap("error")!!.getString("code"))
++    assertEquals("Acceptance failed", failed.getMap("error")!!.getString("message"))
++    assertFalse(failed.hasKey("status"))
++  }
++
++  @Suppress("UNCHECKED_CAST")
++  private fun <T> nativeResult(type: Class<T>, vararg arguments: Any): T =
++    type.declaredConstructors.single { !it.isSynthetic && it.parameterCount == arguments.size }
++      .apply { isAccessible = true }
++      .newInstance(*arguments) as T
+ }
+diff --git a/e2e-tests/checkout-currency-selector.yml b/e2e-tests/checkout-currency-selector.yml
+index 4b71d11..af90688 100644
+--- a/e2e-tests/checkout-currency-selector.yml
++++ b/e2e-tests/checkout-currency-selector.yml
+@@ -28,9 +28,11 @@ appId: ${APP_ID}
+     timeout: 30000
+ - assertVisible:
+     id: 'checkout-currency-selector'
++# The details toggle only renders when the server returns disclosure details.
+ - runFlow:
+     when:
+       platform: iOS
++      visible: '.*Show details'
+     commands:
+       - tapOn:
+           text: '.*Show details'
+diff --git a/etc/stripe-react-native.api.md b/etc/stripe-react-native.api.md
+index ac8ffac..1fe15e2 100644
+--- a/etc/stripe-react-native.api.md
++++ b/etc/stripe-react-native.api.md
+@@ -1449,6 +1449,8 @@ enum CryptoNetwork {
+     // (undocumented)
+     bitcoin = "bitcoin",
+     // (undocumented)
++    celo = "celo",
++    // (undocumented)
+     ethereum = "ethereum",
+     // (undocumented)
+     optimism = "optimism",
+@@ -1929,6 +1931,15 @@ interface FpxResult {
+     bank?: string;
+ }
+ 
++// @public
++type FulfillKycRequirementsResult = {
++    status: 'Submitted' | 'PendingVerification' | 'NotRequired';
++    error?: undefined;
++} | {
++    status?: undefined;
++    error: CryptoOnrampError;
++};
++
+ // @public (undocumented)
+ type FutureUsage = 'OffSession' | 'OnSession' | 'None';
+ 
+@@ -2714,6 +2725,8 @@ declare namespace Onramp {
+         UncategorizedApiError,
+         AppAttestationUnavailableError,
+         CryptoOnrampError,
++        FulfillKycRequirementsResult,
++        PartnerTermsResult,
+         RetrieveMissingIdentifiersResult,
+         SubmitIdentifiersResult,
+         UserAttestationResult,
+@@ -2849,6 +2862,15 @@ interface P24Params_2 {
+     paymentMethodType: 'P24';
+ }
+ 
++// @public
++type PartnerTermsResult = {
++    status: 'Accepted' | 'NotRequired';
++    error?: undefined;
++} | {
++    status?: undefined;
++    error: CryptoOnrampError;
++};
++
+ // @public (undocumented)
+ type PayByBankParams = {
+     paymentMethodType: 'PayByBank';
+@@ -4240,6 +4262,9 @@ export function useOnramp(): {
+     retrieveMissingIdentifiers: () => Promise<Onramp.RetrieveMissingIdentifiersResult>;
+     submitIdentifiers: (identifiers: Onramp.ComplianceIdentifier[]) => Promise<Onramp.SubmitIdentifiersResult>;
+     presentUserAttestation: () => Promise<Onramp.UserAttestationResult>;
++    fulfillKycRequirements: () => Promise<Onramp.FulfillKycRequirementsResult>;
++    presentTermsAndConditionsIfNeeded: () => Promise<Onramp.PartnerTermsResult>;
++    presentTermsOfServiceIfNeeded: () => Promise<Onramp.PartnerTermsResult>;
+     presentKycInfoVerification: (updatedAddress: Address | null) => Promise<Onramp.VerifyKycResult>;
+     updatePhoneNumber: (phone: string) => Promise<{
+         error?: Onramp.CryptoOnrampError;
+diff --git a/example-stripe-connect/app/_layout.tsx b/example-stripe-connect/app/_layout.tsx
+index f4c4380..08fc4ff 100644
+--- a/example-stripe-connect/app/_layout.tsx
++++ b/example-stripe-connect/app/_layout.tsx
+@@ -94,14 +94,6 @@ function RootLayoutNav() {
+               isModal && showComponentHeader ? renderCloseButton : undefined,
+           }}
+         />
+-        <Stack.Screen
+-          name="notification-banner"
+-          options={{
+-            title: 'Notification banner',
+-            presentation: 'card',
+-            headerShown: true,
+-          }}
+-        />
+         <Stack.Screen
+           name="payouts"
+           options={{
+diff --git a/example-stripe-connect/app/index.tsx b/example-stripe-connect/app/index.tsx
+index 50339f3..8bc5e51 100644
+--- a/example-stripe-connect/app/index.tsx
++++ b/example-stripe-connect/app/index.tsx
+@@ -31,12 +31,6 @@ export default function HomeScreen() {
+           }
+         },
+       },
+-      {
+-        title: 'Notification banner',
+-        description: 'Show account notifications inline with your app content.',
+-        badge: 'EXPERIMENTAL',
+-        onPress: () => router.push('/notification-banner'),
+-      },
+       {
+         title: 'Payouts',
+         description: 'Show payouts and allow your users to perform payouts.',
+diff --git a/example-stripe-connect/app/notification-banner.tsx b/example-stripe-connect/app/notification-banner.tsx
+deleted file mode 100644
+index f3ee23b..0000000
+--- a/example-stripe-connect/app/notification-banner.tsx
++++ /dev/null
+@@ -1,51 +0,0 @@
+-import { Stack, useRouter } from 'expo-router';
+-import { SymbolView } from 'expo-symbols';
+-import React from 'react';
+-import { Platform, StyleSheet, Text, TouchableOpacity } from 'react-native';
+-import ConnectNotificationBannerView from '../src/connect/ConnectNotificationBannerView';
+-import { Colors } from '../src/constants/colors';
+-
+-export default function NotificationBannerScreen() {
+-  const router = useRouter();
+-
+-  return (
+-    <>
+-      <Stack.Screen
+-        options={{
+-          title: 'Notification banner',
+-          headerRight: () => (
+-            <TouchableOpacity
+-              onPress={() => router.push('/configure-appearance')}
+-              style={styles.headerButton}
+-            >
+-              {Platform.OS === 'ios' ? (
+-                <SymbolView
+-                  name="paintpalette"
+-                  size={22}
+-                  tintColor={Colors.icon.primary}
+-                  style={styles.symbolView}
+-                />
+-              ) : (
+-                <Text style={styles.headerIcon}>🎨</Text>
+-              )}
+-            </TouchableOpacity>
+-          ),
+-        }}
+-      />
+-      <ConnectNotificationBannerView />
+-    </>
+-  );
+-}
+-
+-const styles = StyleSheet.create({
+-  headerButton: {
+-    padding: 8,
+-  },
+-  headerIcon: {
+-    fontSize: 24,
+-  },
+-  symbolView: {
+-    width: 22,
+-    height: 22,
+-  },
+-});
+diff --git a/example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx b/example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx
+deleted file mode 100644
+index 837a891..0000000
+--- a/example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx
++++ /dev/null
+@@ -1,343 +0,0 @@
+-import {
+-  ConnectNotificationBanner,
+-  type NotificationBannerInitialLoadState,
+-} from '../../../src/connect/NotificationBanner';
+-import React, { useEffect, useMemo, useRef, useState } from 'react';
+-import {
+-  Alert,
+-  Animated,
+-  Easing,
+-  ScrollView,
+-  StyleSheet,
+-  Text,
+-  View,
+-} from 'react-native';
+-import { APPEARANCE_PRESETS } from '../constants/appearancePresets';
+-import { useSettings } from '../contexts/SettingsContext';
+-import ConnectScreen from '../screens/ConnectScreen';
+-
+-export default function ConnectNotificationBannerView() {
+-  return (
+-    <ConnectScreen>
+-      <NotificationBannerContent />
+-    </ConnectScreen>
+-  );
+-}
+-
+-function NotificationBannerContent() {
+-  const { appearancePreset } = useSettings();
+-  const [loadState, setLoadState] =
+-    useState<NotificationBannerInitialLoadState>('loading');
+-  const [total, setTotal] = useState(0);
+-  const [actionRequired, setActionRequired] = useState(0);
+-  const [height, setHeight] = useState(0);
+-  const [transitionComplete, setTransitionComplete] = useState(false);
+-  const transitionHeight = useRef(new Animated.Value(SKELETON_HEIGHT)).current;
+-  const skeletonOpacity = useRef(new Animated.Value(1)).current;
+-  const bannerOpacity = useRef(new Animated.Value(0)).current;
+-  const didCompleteInitialTransition = useRef(false);
+-  const theme = useMemo(() => {
+-    const variables = APPEARANCE_PRESETS[appearancePreset] ?? {};
+-    return {
+-      background: variables.colorBackground ?? '#FFFFFF',
+-      surface: variables.offsetBackgroundColor ?? '#F6F8FA',
+-      text: variables.colorText ?? '#1F2937',
+-      secondaryText: variables.colorSecondaryText ?? '#667085',
+-      border: variables.colorBorder ?? '#D0D5DD',
+-      radius: parsePixels(variables.borderRadius, 8),
+-    };
+-  }, [appearancePreset]);
+-
+-  useEffect(() => {
+-    if (loadState === 'loading') {
+-      didCompleteInitialTransition.current = false;
+-      setTransitionComplete(false);
+-      transitionHeight.setValue(SKELETON_HEIGHT);
+-      skeletonOpacity.setValue(1);
+-      bannerOpacity.setValue(0);
+-      return;
+-    }
+-
+-    if (didCompleteInitialTransition.current) return;
+-
+-    const animation = Animated.parallel([
+-      Animated.timing(transitionHeight, {
+-        toValue: loadState === 'loaded' ? height : 0,
+-        duration: 240,
+-        easing: Easing.out(Easing.cubic),
+-        useNativeDriver: false,
+-      }),
+-      Animated.timing(skeletonOpacity, {
+-        toValue: 0,
+-        duration: 160,
+-        useNativeDriver: true,
+-      }),
+-      Animated.timing(bannerOpacity, {
+-        toValue: loadState === 'loaded' ? 1 : 0,
+-        duration: 200,
+-        delay: 40,
+-        useNativeDriver: true,
+-      }),
+-    ]);
+-
+-    animation.start(({ finished }) => {
+-      if (!finished) return;
+-      didCompleteInitialTransition.current = true;
+-      setTransitionComplete(true);
+-    });
+-
+-    return () => animation.stop();
+-  }, [bannerOpacity, height, loadState, skeletonOpacity, transitionHeight]);
+-
+-  return (
+-    <ScrollView
+-      style={{ backgroundColor: theme.background }}
+-      contentInsetAdjustmentBehavior="automatic"
+-      contentContainerStyle={styles.content}
+-    >
+-      <Animated.View
+-        style={[
+-          styles.bannerTransition,
+-          transitionComplete ? null : { height: transitionHeight },
+-        ]}
+-      >
+-        <Animated.View style={{ opacity: bannerOpacity }}>
+-          <ConnectNotificationBanner
+-            taskTitle="Update information"
+-            onInitialLoadStateChange={setLoadState}
+-            onContentHeightChange={setHeight}
+-            onNotificationsChange={(change) => {
+-              setTotal(change.total);
+-              setActionRequired(change.actionRequired);
+-            }}
+-            onLoadError={(error) => {
+-              Alert.alert(
+-                'Notification banner failed to load',
+-                error.error.message
+-              );
+-            }}
+-          />
+-        </Animated.View>
+-        {!transitionComplete ? (
+-          <Animated.View
+-            pointerEvents="none"
+-            style={[styles.skeletonOverlay, { opacity: skeletonOpacity }]}
+-          >
+-            <BannerSkeleton theme={theme} />
+-          </Animated.View>
+-        ) : null}
+-      </Animated.View>
+-      <Text style={[styles.debugText, { color: theme.secondaryText }]}>
+-        {`loadState → ${loadState}\nnotifications → total: ${total}, actionRequired: ${actionRequired}\nheight → ${height}`}
+-      </Text>
+-      <Text style={[styles.eyebrow, { color: theme.secondaryText }]}>
+-        YOUR APP CONTENT
+-      </Text>
+-      <HostCard theme={theme}>
+-        <Text style={{ color: theme.secondaryText }}>Available balance</Text>
+-        <Text style={[styles.balance, { color: theme.text }]}>$2,438.19</Text>
+-      </HostCard>
+-      {SAMPLE_PAYMENTS.map(([description, date, amount]) => (
+-        <HostCard key={description} theme={theme}>
+-          <View style={styles.paymentRow}>
+-            <View>
+-              <Text style={{ color: theme.text }}>{description}</Text>
+-              <Text style={[styles.caption, { color: theme.secondaryText }]}>
+-                {date}
+-              </Text>
+-            </View>
+-            <Text style={{ color: theme.text }}>{amount}</Text>
+-          </View>
+-        </HostCard>
+-      ))}
+-    </ScrollView>
+-  );
+-}
+-
+-function BannerSkeleton({ theme }: { theme: Theme }) {
+-  const pulseOpacity = useRef(new Animated.Value(0.45)).current;
+-
+-  useEffect(() => {
+-    const animation = Animated.loop(
+-      Animated.sequence([
+-        Animated.timing(pulseOpacity, {
+-          toValue: 1,
+-          duration: 800,
+-          easing: Easing.inOut(Easing.quad),
+-          useNativeDriver: true,
+-        }),
+-        Animated.timing(pulseOpacity, {
+-          toValue: 0.45,
+-          duration: 800,
+-          easing: Easing.inOut(Easing.quad),
+-          useNativeDriver: true,
+-        }),
+-      ])
+-    );
+-
+-    animation.start();
+-    return () => animation.stop();
+-  }, [pulseOpacity]);
+-
+-  return (
+-    <View
+-      style={[
+-        styles.skeleton,
+-        {
+-          backgroundColor: theme.background,
+-          borderColor: theme.border,
+-          borderRadius: theme.radius,
+-        },
+-      ]}
+-    >
+-      <Animated.View
+-        style={[styles.skeletonContent, { opacity: pulseOpacity }]}
+-      >
+-        <View style={styles.skeletonText}>
+-          <SkeletonBar width="62%" theme={theme} />
+-          <SkeletonBar width="82%" theme={theme} />
+-        </View>
+-        <View
+-          style={[
+-            styles.skeletonButton,
+-            { backgroundColor: withOpacity(theme.secondaryText, 0.14) },
+-          ]}
+-        />
+-      </Animated.View>
+-    </View>
+-  );
+-}
+-
+-function SkeletonBar({ width, theme }: { width: `${number}%`; theme: Theme }) {
+-  return (
+-    <View
+-      style={[
+-        styles.skeletonBar,
+-        { width, backgroundColor: withOpacity(theme.secondaryText, 0.14) },
+-      ]}
+-    />
+-  );
+-}
+-
+-function HostCard({
+-  theme,
+-  children,
+-}: {
+-  theme: Theme;
+-  children: React.ReactNode;
+-}) {
+-  return (
+-    <View
+-      style={[
+-        styles.card,
+-        {
+-          backgroundColor: theme.surface,
+-          borderColor: theme.border,
+-          borderRadius: theme.radius,
+-        },
+-      ]}
+-    >
+-      {children}
+-    </View>
+-  );
+-}
+-
+-function parsePixels(value: string | undefined, fallback: number): number {
+-  const parsed = value ? Number.parseFloat(value) : Number.NaN;
+-  return Number.isFinite(parsed) ? parsed : fallback;
+-}
+-
+-function withOpacity(color: string, opacity: number): string {
+-  if (color.startsWith('#') && color.length === 7) {
+-    const alpha = Math.round(opacity * 255)
+-      .toString(16)
+-      .padStart(2, '0');
+-    return `${color}${alpha}`;
+-  }
+-  return color;
+-}
+-
+-type Theme = {
+-  background: string;
+-  surface: string;
+-  text: string;
+-  secondaryText: string;
+-  border: string;
+-  radius: number;
+-};
+-
+-const SAMPLE_PAYMENTS = [
+-  ['Northstar Coffee', 'Today', '+$84.00'],
+-  ['Juniper Market', 'Yesterday', '+$126.50'],
+-  ['Lighthouse Books', 'Jul 29', '+$42.75'],
+-] as const;
+-
+-const SKELETON_HEIGHT = 104;
+-
+-const styles = StyleSheet.create({
+-  content: {
+-    padding: 16,
+-    gap: 16,
+-  },
+-  bannerTransition: {
+-    overflow: 'hidden',
+-    position: 'relative',
+-  },
+-  skeletonOverlay: {
+-    position: 'absolute',
+-    top: 0,
+-    left: 0,
+-    right: 0,
+-  },
+-  debugText: {
+-    fontFamily: 'Courier',
+-    fontSize: 12,
+-    lineHeight: 18,
+-  },
+-  eyebrow: {
+-    fontSize: 12,
+-    fontWeight: '600',
+-  },
+-  balance: {
+-    fontSize: 32,
+-    fontWeight: '700',
+-    marginTop: 6,
+-  },
+-  card: {
+-    borderWidth: StyleSheet.hairlineWidth,
+-    padding: 16,
+-  },
+-  paymentRow: {
+-    flexDirection: 'row',
+-    alignItems: 'center',
+-    justifyContent: 'space-between',
+-  },
+-  caption: {
+-    fontSize: 12,
+-    marginTop: 4,
+-  },
+-  skeleton: {
+-    height: SKELETON_HEIGHT,
+-    borderWidth: StyleSheet.hairlineWidth,
+-    padding: 16,
+-  },
+-  skeletonContent: {
+-    flex: 1,
+-    flexDirection: 'row',
+-    alignItems: 'center',
+-  },
+-  skeletonText: {
+-    flex: 1,
+-    gap: 10,
+-  },
+-  skeletonBar: {
+-    height: 12,
+-    borderRadius: 6,
+-  },
+-  skeletonButton: {
+-    width: 72,
+-    height: 36,
+-    borderRadius: 8,
+-    marginLeft: 16,
+-  },
+-});
+diff --git a/example/ios/Podfile.lock b/example/ios/Podfile.lock
+index dcefcc1..cebe743 100644
+--- a/example/ios/Podfile.lock
++++ b/example/ios/Podfile.lock
+@@ -1748,7 +1748,9 @@ PODS:
+     - ReactNativeDependencies
+     - Yoga
+   - ReactTestApp-DevSupport (4.4.12):
++    - hermes-engine
+     - React-Core
++    - React-Core-prebuilt
+     - React-jsi
+   - ReactTestApp-Resources (1.0.0-dev)
+   - RNCAsyncStorage (2.2.0):
+@@ -1842,7 +1844,7 @@ PODS:
+     - ReactCommon/turbomodule/core
+     - ReactNativeDependencies
+     - Yoga
+-  - stripe-react-native (0.84.0):
++  - stripe-react-native (0.85.0):
+     - hermes-engine
+     - RCTRequired
+     - RCTTypeSafety
+@@ -1863,10 +1865,10 @@ PODS:
+     - ReactCommon/turbomodule/bridging
+     - ReactCommon/turbomodule/core
+     - ReactNativeDependencies
+-    - stripe-react-native/Core (= 0.84.0)
+-    - stripe-react-native/NewArch (= 0.84.0)
++    - stripe-react-native/Core (= 0.85.0)
++    - stripe-react-native/NewArch (= 0.85.0)
+     - Yoga
+-  - stripe-react-native/Core (0.84.0):
++  - stripe-react-native/Core (0.85.0):
+     - hermes-engine
+     - RCTRequired
+     - RCTTypeSafety
+@@ -1888,7 +1890,7 @@ PODS:
+     - ReactCommon/turbomodule/core
+     - ReactNativeDependencies
+     - Yoga
+-  - stripe-react-native/NewArch (0.84.0):
++  - stripe-react-native/NewArch (0.85.0):
+     - hermes-engine
+     - RCTRequired
+     - RCTTypeSafety
+@@ -1910,7 +1912,7 @@ PODS:
+     - ReactCommon/turbomodule/core
+     - ReactNativeDependencies
+     - Yoga
+-  - stripe-react-native/Onramp (0.84.0):
++  - stripe-react-native/Onramp (0.85.0):
+     - hermes-engine
+     - RCTRequired
+     - RCTTypeSafety
+@@ -2178,76 +2180,76 @@ SPEC CHECKSUMS:
+   RCTTypeSafety: 16a4144ca3f959583ab019b57d5633df10b5e97c
+   React: 914f8695f9bf38e6418228c2ffb70021e559f92f
+   React-callinvoker: 1c0808402aee0c6d4a0d8e7220ce6547af9fba71
+-  React-Core: 4ae98f9e8135b8ddbd7c98730afb6fdae883db90
+-  React-Core-prebuilt: 8f4cca589c14e8cf8fc6db4587ef1c2056b5c151
+-  React-CoreModules: e878a90bb19b8f3851818af997dbae3b3b0a27ac
+-  React-cxxreact: 28af9844f6dc87be1385ab521fbfb3746f19563c
++  React-Core: c61410ef0ca6055e204a963992e363227e0fd1c5
++  React-Core-prebuilt: 02f0ad625ddd47463c009c2d0c5dd35c0d982599
++  React-CoreModules: 1f6d1744b5f9f2ec684a4bb5ced25370f87e5382
++  React-cxxreact: 3af79478e8187b63ffc22b794cd42d3fc1f1f2da
+   React-debug: dfe7f2f01b36058f2a9b94872e071eb40e063a3c
+-  React-defaultsnativemodule: 97a21185f62a12ee43066962e4786ef784de609c
+-  React-domnativemodule: 7e6146dd8f6ea1b2ef0ae445d6c074291dde9e55
+-  React-Fabric: 5e75e04864d4112ec1a97aa5367a9f68c91abb99
+-  React-FabricComponents: 1d6b2f485acff0b79a10b9b637c70fea8359bed7
+-  React-FabricImage: 19d5e71d52febd292a560369482c7d19958494f5
+-  React-featureflags: 2ac1f10be17bd846f58746796697e8611a1d9f5b
+-  React-featureflagsnativemodule: 02fa160389138c7142b88c946dc3c1917a90197e
+-  React-graphics: b3688efb708952b76f9b282fefe1c54938724ae1
+-  React-hermes: fcfad3b917400f49026f3232561e039c9d1c34bf
+-  React-idlecallbacksnativemodule: 10b74cbc6b2f8bb249696ed2fb352d12d384ecee
+-  React-ImageManager: c02958d614171f56612393b35c355206780bf3a5
+-  React-jserrorhandler: 8e063c4be9723e87445dbcb22ac46e849c50e2e1
+-  React-jsi: d2c3f8555175371c02da6dfe7ed1b64b55a9d6c0
+-  React-jsiexecutor: ba537434eb45ee018b590ed7d29ee233fddb8669
+-  React-jsinspector: b9b6058146d39b1b8989b0d8b60f95746b5c9b66
+-  React-jsinspectorcdp: 603914629da96f3916e527a213913ac285466867
+-  React-jsinspectornetwork: 8c280e193c0b163905532ef6b6925c1a9b53d668
+-  React-jsinspectortracing: 76168f616aa2c0bcf0de4a999efab5f68f8d6f5c
+-  React-jsitooling: c788e7fad8459826c6c692dc94d802bca85669b6
+-  React-jsitracing: bf304b323bc5f7cd6dfcc10e90298a02cb60ba0b
+-  React-logger: c3e2f8a2e284341205f61eef3d4677ab5a309dfd
+-  React-Mapbuffer: abad17e497845ba728b779e2fac123ee961d4545
+-  React-microtasksnativemodule: 90dfab2adb37c8c90da7afffcec427d7c90acb29
+-  react-native-safe-area-context: 3f031fa5a6c36a3731f6fa2202bfa8f411850c6b
+-  react-native-webview: e90afced564d2c18c2d814f9e8d3d922fe11cfd7
+-  React-NativeModulesApple: 1664340b8750d64e0ef3907c5e53d9481f74bcbd
++  React-defaultsnativemodule: 414bc0a2e02166cd7fa0a41e104434935ae01708
++  React-domnativemodule: 9ec14a7fed0d3e4e76fd48e07d911f8934ab282d
++  React-Fabric: a2c0c50b9f0ea1f67e6b4bbde55589cacb8c3213
++  React-FabricComponents: 796f19e3beb5e44bcdd72bd4d8a5954d6a61d225
++  React-FabricImage: f75d4b23f449364c3aeae684cd2995c2be68149a
++  React-featureflags: 3285df1e581749640b797db0ab2120e9c6974da5
++  React-featureflagsnativemodule: 181e9aa5afcdbc27ca560a6872d9510e0f7d9179
++  React-graphics: 22b2dce86291d73fe7e37c7492d44865d9077a67
++  React-hermes: e875778b496c86d07ab2ccaa36a9505d248a254b
++  React-idlecallbacksnativemodule: db0dae0874018750aedb4f6f574d68c05c6478cd
++  React-ImageManager: c659ddac4e196a28cefd036f5881b2c355363882
++  React-jserrorhandler: 23a4e4e66c95a68300a4d01f359f9b8a5500aaa3
++  React-jsi: 89d43d1e7d4d0663f8ba67e0b39eb4e4672c27de
++  React-jsiexecutor: abe4874aaab90dfee5dec480680220b2f8af07e3
++  React-jsinspector: 91f19a57032075d0f820fdee080080a21c4afabe
++  React-jsinspectorcdp: 20537446838cf73f826cb1f78ec1180c58da6eb5
++  React-jsinspectornetwork: fc9a317f3a57c33da6252c9cc160d321b85a3a48
++  React-jsinspectortracing: 9dcf5dd0b7a4373704c4804cac75790b7d7977b4
++  React-jsitooling: 65c430d41f8df1e5014863dbc569068d0458359b
++  React-jsitracing: 12d9474cefa6ce0ac4d0affde93dddabb17ea343
++  React-logger: 50fdb9a8236da90c0b1072da5c32ee03aeb5bf28
++  React-Mapbuffer: 0164bc6ba0866e6314d86851620e6f1f95a1b4fb
++  React-microtasksnativemodule: f5972fb404f7c363ff34b2292e72a716956c590c
++  react-native-safe-area-context: c5d42c4294aa175415947e23c2ac956253abfc7d
++  react-native-webview: 6b41d44f853c7f8dd8b685d8d289fe33349e4e1b
++  React-NativeModulesApple: 8969913947d5b576de4ed371a939455a8daf28aa
+   React-oscompat: ce47230ed20185e91de62d8c6d139ae61763d09c
+-  React-perflogger: b1af3cfb3f095f819b2814910000392a8e17ba9f
+-  React-performancetimeline: 856a78d5841c3abee88376291315ac8a0c48a13e
++  React-perflogger: 02b010e665772c7dcb859d85d44c1bfc5ac7c0e4
++  React-performancetimeline: bdad83ed66209c5cd252a38ed2c7b16c535c2286
+   React-RCTActionSheet: 0b14875b3963e9124a5a29a45bd1b22df8803916
+-  React-RCTAnimation: 60f6eca214a62b9673f64db6df3830cee902b5af
+-  React-RCTAppDelegate: 37734b39bac108af30a0fd9d3e1149ec68b82c28
+-  React-RCTBlob: 83fbcbd57755caf021787324aac2fe9b028cc264
+-  React-RCTFabric: 31bf00d2759294baecbcb75643eeddd23163b9e4
+-  React-RCTFBReactNativeSpec: f8cd2d6381702b2039f3b9b3de025dbf36dbbc54
+-  React-RCTImage: 47aba3be7c6c64f956b7918ab933769602406aac
+-  React-RCTLinking: 2dbaa4df2e4523f68baa07936bd8efdfa34d5f31
+-  React-RCTNetwork: 1fca7455f9dedf7de2b95bec438da06680f3b000
+-  React-RCTRuntime: 69ff58e90dbdb17160734f0df16527c18ff61f0c
+-  React-RCTSettings: 01bf91c856862354d3d2f642ccb82f3697a4284a
+-  React-RCTText: cb576a3797dcb64933613c522296a07eaafc0461
+-  React-RCTVibration: 560af8c086741f3525b8456a482cdbe27f9d098e
++  React-RCTAnimation: a7b90fd2af7bb9c084428867445a1481a8cb112e
++  React-RCTAppDelegate: 3262bedd01263f140ec62b7989f4355f57cec016
++  React-RCTBlob: c17531368702f1ebed5d0ada75a7cf5915072a53
++  React-RCTFabric: 14cd088b95d6c00c9dadad25cf946fb1770cc898
++  React-RCTFBReactNativeSpec: 8948374e74e37e65923abfffeb12bf78e0aa7318
++  React-RCTImage: c68078a120d0123f4f07a5ac77bea3bb10242f32
++  React-RCTLinking: cf8f9391fe7fe471f96da3a5f0435235eca18c5b
++  React-RCTNetwork: ca31f7c879355760c2d9832a06ee35f517938a20
++  React-RCTRuntime: 9669e40cc60ac65f09e75730e925c4a6a66debd4
++  React-RCTSettings: e0e140b2ff4bf86d34e9637f6316848fc00be035
++  React-RCTText: 75915bace6f7877c03a840cc7b6c622fb62bfa6b
++  React-RCTVibration: 25f26b85e5e432bb3c256f8b384f9269e9529f25
+   React-rendererconsistency: 51d190444383ec3b4c87321c700d1f6513c751c9
+-  React-renderercss: 71b1849846dd0c1765bafd2392e56e19d197bd48
+-  React-rendererdebug: 4cb736002d8dcaf2abcab40c71b2a5ec75c54b72
+-  React-RuntimeApple: 3db10ad73c93b61f5544d92dea7e47585850d3c8
+-  React-RuntimeCore: 5352d1df7bcca57c82b2b8d5f9e43e1206e0b3c3
+-  React-runtimeexecutor: 99c6e2de25a17554fd096d9150459a5b0a6e66b4
+-  React-RuntimeHermes: cbd16cf2df1f2c681fbbd7b88d5ee99c88cab8e3
+-  React-runtimescheduler: 390a9e98b919d165d6f9f9d08535ff65bcc75631
+-  React-timing: b4d33249d3105a9f890f271383bf02e07dbbe524
+-  React-utils: 0beba7df8da743c0703bbb24f0cbda1b1d03aaba
+-  ReactAppDependencyProvider: c277c5b231881ad4f00cd59e3aa0671b99d7ebee
+-  ReactCodegen: 8cdd5dde550463bc215652a888a61c8ca8f1e787
+-  ReactCommon: e6e232202a447d353e5531f2be82f50f47cbaa9a
++  React-renderercss: 876db927db3e30259c47be13bfa36d2c646b6c13
++  React-rendererdebug: c1056f8c458501ef6022a076d47bcc9fd1a84b01
++  React-RuntimeApple: 0766031d217ff53b8c5bb3a90a114c698890ccbb
++  React-RuntimeCore: b3c96e5eaa457d8f5680e7986d8694a8329bcfea
++  React-runtimeexecutor: d1f52523b0b66051e22be1aabd8dd5de1dbf5eef
++  React-RuntimeHermes: 2396631900bdb9fb05667de66345365d0d394e2b
++  React-runtimescheduler: 2032e7fa094a7494809b478ef4434588b5ab992a
++  React-timing: 32f695c27e3896d6f1bef77de042781b1bc999b3
++  React-utils: 9f498dae9ce2da37772ab680a37ba516a4ea0a7e
++  ReactAppDependencyProvider: 1bcd3527ac0390a1c898c114f81ff954be35ed79
++  ReactCodegen: 9a5f0d4c80fe9bb1ff29309a76392825aabe68c7
++  ReactCommon: 08810150b1206cc44aecf5f6ae19af32f29151a8
+   ReactNativeDependencies: 71ce9c28beb282aa720ea7b46980fff9669f428a
+-  ReactNativeHost: b1fac5896238a0956833aa1b3c60277663deb271
+-  ReactTestApp-DevSupport: 467513802464ac48223177b7aa5e0b1b58d3ac20
++  ReactNativeHost: c8e2848a9d0d07b42bb915760f07e747937ed491
++  ReactTestApp-DevSupport: 4d6eaeeb6c023b757ba42010104c1b0228b82e32
+   ReactTestApp-Resources: 49fb7249af8203b9c74fd85de8c6f5bbb77a41df
+-  RNCAsyncStorage: 0574155b95b96b89a51717c4dd42fb6057926bbc
+-  RNCPicker: 8857af4403867e2d81b8e8149e3e5c66282f1ee9
+-  RNScreens: e3ad77a0b586f4910e4f4c30ec05d91a2c506075
+-  stripe-react-native: b23aba15b830bda7ef2e9dc87e96cbab4e39fb28
++  RNCAsyncStorage: c8407cc394627a3a4cf56b457d594bfa822b6ab8
++  RNCPicker: 0a2e0c924f89d88878cbda326b0fe1655e35967f
++  RNScreens: 30e3e86744e6dd0c46ebee546f7f79d70b382c69
++  stripe-react-native: 3ed890830f4b4daec969df93b67b5a5ace239446
+   Yoga: 65431d43277b661ebc7289c6c5d82f64ce42cfe0
+ 
+ PODFILE CHECKSUM: 865bd37bc8f1b842d6d516040eb0f9e7504c60bb
+ 
+-COCOAPODS: 1.17.0
++COCOAPODS: 1.16.2
+diff --git a/example/src/screens/Checkout/CheckoutCartScreen.tsx b/example/src/screens/Checkout/CheckoutCartScreen.tsx
+index 5e0dcb8..a1094e1 100644
+--- a/example/src/screens/Checkout/CheckoutCartScreen.tsx
++++ b/example/src/screens/Checkout/CheckoutCartScreen.tsx
+@@ -1,7 +1,7 @@
+ import { CheckoutCurrencySelectorElementView } from '@stripe/stripe-react-native/src/components/CheckoutCurrencySelectorElementView';
+ import { CheckoutPaymentElementView } from '@stripe/stripe-react-native/src/components/CheckoutPaymentElementView';
+-import { useCheckout } from '@stripe/stripe-react-native/src/hooks/useCheckout';
+-import type { Checkout } from '@stripe/stripe-react-native/src/types/Checkout';
++import { useCheckoutElements } from '@stripe/stripe-react-native/src/hooks/useCheckoutElements';
++import type { CheckoutElements } from '@stripe/stripe-react-native/src/types/CheckoutElements';
+ import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+ import {
+   ActivityIndicator,
+@@ -112,7 +112,9 @@ function EditorModal({
+   );
+ }
+ 
+-function formatAddress(shippingAddress: Checkout.ShippingAddress): string {
++function formatAddress(
++  shippingAddress: CheckoutElements.ShippingAddress
++): string {
+   const { address, name } = shippingAddress;
+   const locality = [address.city, address.state, address.postalCode]
+     .filter(Boolean)
+@@ -128,7 +130,7 @@ export default function CheckoutCartScreen({ route, navigation }: Props) {
+     async () => checkoutConfiguration(route.params),
+     [route.params]
+   );
+-  const checkout = useCheckout({ getConfiguration });
++  const checkout = useCheckoutElements({ getConfiguration });
+   const [paymentElementVisible, setPaymentElementVisible] = useState(false);
+   const [emailEditorVisible, setEmailEditorVisible] = useState(false);
+   const [diagnosticsVisible, setDiagnosticsVisible] = useState(false);
+@@ -180,11 +182,11 @@ export default function CheckoutCartScreen({ route, navigation }: Props) {
+     if (!result) {
+       return;
+     }
+-    switch ((result as Checkout.Result).status) {
++    switch ((result as CheckoutElements.Result).status) {
+       case 'completed':
+         Alert.alert(
+           'Success',
+-          `Payment status: ${(result as Extract<Checkout.Result, { status: 'completed' }>).paymentStatus}`,
++          `Payment status: ${(result as Extract<CheckoutElements.Result, { status: 'completed' }>).paymentStatus}`,
+           [{ text: 'OK', onPress: () => navigation.goBack() }]
+         );
+         break;
+@@ -194,8 +196,8 @@ export default function CheckoutCartScreen({ route, navigation }: Props) {
+       case 'failed':
+         Alert.alert(
+           'Unable to complete checkout',
+-          (result as Extract<Checkout.Result, { status: 'failed' }>).error
+-            .message
++          (result as Extract<CheckoutElements.Result, { status: 'failed' }>)
++            .error.message
+         );
+         break;
+     }
+diff --git a/example/src/screens/Checkout/playgroundConfig.ts b/example/src/screens/Checkout/playgroundConfig.ts
+index 304b896..ab5dbf0 100644
+--- a/example/src/screens/Checkout/playgroundConfig.ts
++++ b/example/src/screens/Checkout/playgroundConfig.ts
+@@ -1,4 +1,4 @@
+-import type { Checkout } from '@stripe/stripe-react-native/src/types/Checkout';
++import type { CheckoutElements } from '@stripe/stripe-react-native/src/types/CheckoutElements';
+ import { hostedBackendURL } from './backend';
+ 
+ export type PaymentElementMode = 'sheet' | 'view';
+@@ -239,13 +239,13 @@ export function buildSessionParameters(
+ 
+ export function checkoutConfiguration(
+   params: CheckoutCartParams
+-): Checkout.CreateOptions {
++): CheckoutElements.CreateOptions {
+   const { clientSecret, settings } = params;
+   const address =
+     settings.defaultShippingAddressOption === 'usTestAddress'
+       ? usTestAddress
+       : settings.customShippingAddress;
+-  const defaults: Checkout.Defaults = {};
++  const defaults: CheckoutElements.Defaults = {};
+   if (settings.emailSource === 'local') {
+     defaults.email = resolvedEmail(settings) ?? undefined;
+   }
+diff --git a/example/src/screens/Onramp/CryptoOnrampFlow.tsx b/example/src/screens/Onramp/CryptoOnrampFlow.tsx
+index ef3a1b0..faf9b4d 100644
+--- a/example/src/screens/Onramp/CryptoOnrampFlow.tsx
++++ b/example/src/screens/Onramp/CryptoOnrampFlow.tsx
+@@ -100,6 +100,9 @@ export default function CryptoOnrampFlow() {
+     getWalletOwnershipChallenge,
+     submitWalletOwnershipSignature,
+     presentUserAttestation,
++    presentTermsOfServiceIfNeeded,
++    presentTermsAndConditionsIfNeeded,
++    fulfillKycRequirements,
+     presentKycInfoVerification,
+     updatePhoneNumber,
+     collectPaymentMethod,
+@@ -546,6 +549,87 @@ export default function CryptoOnrampFlow() {
+     showSuccess('User attestation confirmed.');
+   }, [presentUserAttestation, withReauth, authorize, linkAuthIntentId]);
+ 
++  const handlePresentTermsOfService = useCallback(async () => {
++    const result = await withReauth(
++      () => presentTermsOfServiceIfNeeded(),
++      () => authorize(linkAuthIntentId)
++    );
++
++    if (result.error) {
++      if (result.error.code === 'Canceled') {
++        showCanceled('Terms of service canceled.');
++      } else {
++        showError(
++          `Failed to present terms of service: ${result.error.message}.`
++        );
++      }
++      return;
++    }
++
++    showSuccess(
++      result.status === 'Accepted'
++        ? 'Terms of service accepted.'
++        : 'Terms of service acceptance is not required.'
++    );
++  }, [presentTermsOfServiceIfNeeded, withReauth, authorize, linkAuthIntentId]);
++
++  const handlePresentTermsAndConditions = useCallback(async () => {
++    const result = await withReauth(
++      () => presentTermsAndConditionsIfNeeded(),
++      () => authorize(linkAuthIntentId)
++    );
++
++    if (result.error) {
++      if (result.error.code === 'Canceled') {
++        showCanceled('Terms and conditions canceled.');
++      } else {
++        showError(
++          `Failed to present terms and conditions: ${result.error.message}.`
++        );
++      }
++      return;
++    }
++
++    showSuccess(
++      result.status === 'Accepted'
++        ? 'Terms and conditions accepted.'
++        : 'Terms and conditions acceptance is not required.'
++    );
++  }, [
++    presentTermsAndConditionsIfNeeded,
++    withReauth,
++    authorize,
++    linkAuthIntentId,
++  ]);
++
++  const handleFulfillKycRequirements = useCallback(async () => {
++    const result = await withReauth(
++      () => fulfillKycRequirements(),
++      () => authorize(linkAuthIntentId)
++    );
++
++    if (result.error) {
++      if (result.error.code === 'Canceled') {
++        showCanceled('Additional KYC collection canceled.');
++      } else {
++        showError(`Failed to fulfill additional KYC: ${result.error.message}.`);
++      }
++      return;
++    }
++
++    switch (result.status) {
++      case 'Submitted':
++        showSuccess('Additional KYC submitted for verification.');
++        break;
++      case 'PendingVerification':
++        showSuccess('Additional KYC verification is pending.');
++        break;
++      case 'NotRequired':
++        showSuccess('No additional KYC is required.');
++        break;
++    }
++  }, [fulfillKycRequirements, withReauth, authorize, linkAuthIntentId]);
++
+   const handlePresentKycVerification = useCallback(
+     async (updatedAddress: Address | null) => {
+       const result = await withReauth(
+@@ -1355,6 +1439,9 @@ export default function CryptoOnrampFlow() {
+             handleVerifyIdentity={handleVerifyIdentity}
+             handlePresentUserAttestation={handlePresentUserAttestation}
+             userAttestationStatus={userAttestationStatus}
++            handlePresentTermsOfService={handlePresentTermsOfService}
++            handlePresentTermsAndConditions={handlePresentTermsAndConditions}
++            handleFulfillKycRequirements={handleFulfillKycRequirements}
+           />
+           <PaymentCollectionSection
+             isPlatformPaySupported={isPlatformPayAvailable}
+diff --git a/example/src/screens/Onramp/sections/VerifyIdentitySection.tsx b/example/src/screens/Onramp/sections/VerifyIdentitySection.tsx
+index 24925ff..508cf42 100644
+--- a/example/src/screens/Onramp/sections/VerifyIdentitySection.tsx
++++ b/example/src/screens/Onramp/sections/VerifyIdentitySection.tsx
+@@ -8,12 +8,18 @@ interface VerifyIdentitySectionProps {
+   handleVerifyIdentity: () => void;
+   handlePresentUserAttestation: () => void;
+   userAttestationStatus: string | null;
++  handlePresentTermsOfService: () => void;
++  handlePresentTermsAndConditions: () => void;
++  handleFulfillKycRequirements: () => void;
+ }
+ 
+ export function VerifyIdentitySection({
+   handleVerifyIdentity,
+   handlePresentUserAttestation,
+   userAttestationStatus,
++  handlePresentTermsOfService,
++  handlePresentTermsAndConditions,
++  handleFulfillKycRequirements,
+ }: VerifyIdentitySectionProps) {
+   return (
+     <Collapse title="Verification" initialExpanded={false}>
+@@ -22,6 +28,11 @@ export function VerifyIdentitySection({
+         onPress={handleVerifyIdentity}
+         variant="primary"
+       />
++      <Button
++        title="Fulfill Additional KYC"
++        onPress={handleFulfillKycRequirements}
++        variant="primary"
++      />
+       <Button
+         title="Present User Attestation"
+         onPress={handlePresentUserAttestation}
+@@ -32,6 +43,16 @@ export function VerifyIdentitySection({
+           {`User attestation status: ${userAttestationStatus}`}
+         </Text>
+       ) : null}
++      <Button
++        title="Terms of Service"
++        onPress={handlePresentTermsOfService}
++        variant="primary"
++      />
++      <Button
++        title="Terms and Conditions"
++        onPress={handlePresentTermsAndConditions}
++        variant="primary"
++      />
+     </Collapse>
+   );
+ }
+diff --git a/ios/Checkout/CheckoutConfigurationMapper.swift b/ios/Checkout/CheckoutConfigurationMapper.swift
+index 647f424..a403dc6 100644
+--- a/ios/Checkout/CheckoutConfigurationMapper.swift
++++ b/ios/Checkout/CheckoutConfigurationMapper.swift
+@@ -1,6 +1,6 @@
+ import Foundation
+ import PassKit
+-@_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ 
+ enum CheckoutConfigurationMapperError: LocalizedError, Equatable {
+     case unsupportedValue(path: String, value: String)
+@@ -22,11 +22,11 @@ enum CheckoutConfigurationMapper {
+         params: NSDictionary,
+         merchantIdentifier: String?,
+         didSelectPaymentOption: @escaping () -> Void
+-    ) throws -> CheckoutController.Configuration {
++    ) throws -> CheckoutElementsController.Configuration {
+         let clientSecret = params["clientSecret"] as? String ?? ""
+         let returnURL = params["returnURL"] as? String ?? ""
+ 
+-        var configuration = CheckoutController.Configuration(
++        var configuration = CheckoutElementsController.Configuration(
+             clientSecret: clientSecret,
+             returnURL: returnURL
+         )
+@@ -191,18 +191,18 @@ enum CheckoutConfigurationMapper {
+ 
+     private static func mapDefaults(
+         _ params: NSDictionary?
+-    ) -> CheckoutController.Configuration.Defaults {
+-        var defaults = CheckoutController.Configuration.Defaults()
++    ) -> CheckoutElementsController.Configuration.Defaults {
++        var defaults = CheckoutElementsController.Configuration.Defaults()
+ 
+         if let billingParams = params?["billingDetails"] as? NSDictionary {
+-            var billingDetails = CheckoutController.Configuration.Defaults.BillingDetails()
++            var billingDetails = CheckoutElementsController.Configuration.Defaults.BillingDetails()
+             billingDetails.name = billingParams["name"] as? String
+             billingDetails.address = mapAddress(billingParams["address"] as? NSDictionary)
+             defaults.billingDetails = billingDetails
+         }
+ 
+         if let shippingParams = params?["shippingDetails"] as? NSDictionary {
+-            var shippingDetails = CheckoutController.Configuration.Defaults.ShippingDetails()
++            var shippingDetails = CheckoutElementsController.Configuration.Defaults.ShippingDetails()
+             shippingDetails.name = shippingParams["name"] as? String
+             shippingDetails.address = mapAddress(shippingParams["address"] as? NSDictionary)
+             defaults.shippingDetails = shippingDetails
+@@ -216,11 +216,11 @@ enum CheckoutConfigurationMapper {
+ 
+     static func mapAddress(
+         _ params: NSDictionary?
+-    ) -> CheckoutController.Address? {
++    ) -> CheckoutElementsController.Address? {
+         guard let params else {
+             return nil
+         }
+-        return CheckoutController.Address(
++        return CheckoutElementsController.Address(
+             country: params["country"] as? String ?? "",
+             line1: params["line1"] as? String,
+             line2: params["line2"] as? String,
+diff --git a/ios/Checkout/CheckoutCurrencySelectorElementContainerView.swift b/ios/Checkout/CheckoutCurrencySelectorElementContainerView.swift
+index d0110d5..2cefd65 100644
+--- a/ios/Checkout/CheckoutCurrencySelectorElementContainerView.swift
++++ b/ios/Checkout/CheckoutCurrencySelectorElementContainerView.swift
+@@ -1,6 +1,6 @@
+ import Combine
+ import React
+-@_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import UIKit
+ 
+ /// Hosts the Currency Selector Element owned by a registered Checkout controller.
+diff --git a/ios/Checkout/CheckoutErrorMapper.swift b/ios/Checkout/CheckoutErrorMapper.swift
+index f76c36f..af07d02 100644
+--- a/ios/Checkout/CheckoutErrorMapper.swift
++++ b/ios/Checkout/CheckoutErrorMapper.swift
+@@ -1,5 +1,5 @@
+ import Foundation
+-@_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ 
+ enum CheckoutBridgeError: LocalizedError {
+     case confirmationInProgress
+diff --git a/ios/Checkout/CheckoutPaymentElementContainerView.swift b/ios/Checkout/CheckoutPaymentElementContainerView.swift
+index 0e8a258..9fcebbc 100644
+--- a/ios/Checkout/CheckoutPaymentElementContainerView.swift
++++ b/ios/Checkout/CheckoutPaymentElementContainerView.swift
+@@ -1,6 +1,6 @@
+ import Combine
+ import React
+-@_spi(STP) import StripePaymentSheet
++@_spi(InternalOnlyAPI) import StripePaymentSheet
+ import UIKit
+ 
+ /// Hosts the UIKit view owned by a registered Checkout controller.
+diff --git a/ios/Checkout/CheckoutSessionSerializer.swift b/ios/Checkout/CheckoutSessionSerializer.swift
+index 52f56dd..84d000d 100644
+--- a/ios/Checkout/CheckoutSessionSerializer.swift
++++ b/ios/Checkout/CheckoutSessionSerializer.swift
+@@ -1,11 +1,17 @@
+ import Foundation
+-@_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ 
+ @MainActor
+ enum CheckoutSessionSerializer {
+-    static func serialize(_ session: CheckoutController.Session) -> [String: Any] {
++    static func serialize(_ session: CheckoutElementsController.Session) -> [String: Any] {
+         var result: [String: Any] = [
+             "id": session.id,
++            // Default availability for the Express Checkout API stub.
++            "availableExpressCheckoutPaymentMethods": [
++                "applePay": ["available": false, "type": "apple_pay"],
++                "googlePay": ["available": false, "type": "google_pay"],
++                "link": ["available": false, "type": "link"],
++            ],
+             "livemode": session.livemode,
+             "orderSummaryItems": session.orderSummaryItems.map(serialize),
+             "discountAmounts": session.discountAmounts.map(serialize),
+@@ -27,7 +33,7 @@ enum CheckoutSessionSerializer {
+         return result
+     }
+ 
+-    static func serialize(_ result: CheckoutController.ConfirmResult) -> [String: Any] {
++    static func serialize(_ result: CheckoutElementsController.ConfirmResult) -> [String: Any] {
+         switch result {
+         case .completed(let paymentStatus):
+             return ["status": "completed", "paymentStatus": serialize(paymentStatus)]
+@@ -41,7 +47,7 @@ enum CheckoutSessionSerializer {
+     }
+ 
+     private static func serialize(
+-        _ item: CheckoutController.Session.OrderSummaryItem
++        _ item: CheckoutElementsController.Session.OrderSummaryItem
+     ) -> [String: Any] {
+         switch item {
+         case .oneTimePrice(let oneTimePrice):
+@@ -56,7 +62,7 @@ enum CheckoutSessionSerializer {
+     }
+ 
+     private static func serialize(
+-        _ item: CheckoutController.Session.OrderSummaryItem.OneTimePrice.Item
++        _ item: CheckoutElementsController.Session.OrderSummaryItem.OneTimePrice.Item
+     ) -> [String: Any] {
+         var result: [String: Any] = [
+             "key": item.key,
+@@ -75,7 +81,7 @@ enum CheckoutSessionSerializer {
+     }
+ 
+     private static func serialize(
+-        _ details: CheckoutController.Session.OrderSummaryItem.OneTimePrice.Item.AmountDetails
++        _ details: CheckoutElementsController.Session.OrderSummaryItem.OneTimePrice.Item.AmountDetails
+     ) -> [String: Any] {
+         var result: [String: Any] = [
+             "total": serialize(details.total),
+@@ -87,14 +93,14 @@ enum CheckoutSessionSerializer {
+         return result
+     }
+ 
+-    private static func serialize(_ amount: CheckoutController.Session.Amount) -> [String: Any] {
++    private static func serialize(_ amount: CheckoutElementsController.Session.Amount) -> [String: Any] {
+         [
+             "amount": amount.amount,
+             "minorUnitsAmount": amount.minorUnitsAmount,
+         ]
+     }
+ 
+-    private static func serialize(_ amount: CheckoutController.Session.TaxAmount) -> [String: Any] {
++    private static func serialize(_ amount: CheckoutElementsController.Session.TaxAmount) -> [String: Any] {
+         var result: [String: Any] = [
+             "amount": amount.amount,
+             "minorUnitsAmount": amount.minorUnitsAmount,
+@@ -105,7 +111,7 @@ enum CheckoutSessionSerializer {
+         return result
+     }
+ 
+-    private static func serialize(_ amount: CheckoutController.Session.DiscountAmount) -> [String: Any] {
++    private static func serialize(_ amount: CheckoutElementsController.Session.DiscountAmount) -> [String: Any] {
+         var result: [String: Any] = [
+             "amount": amount.amount,
+             "minorUnitsAmount": amount.minorUnitsAmount,
+@@ -116,7 +122,7 @@ enum CheckoutSessionSerializer {
+         return result
+     }
+ 
+-    private static func serialize(_ totals: CheckoutController.Session.Totals) -> [String: Any] {
++    private static func serialize(_ totals: CheckoutElementsController.Session.Totals) -> [String: Any] {
+         [
+             "subtotal": serialize(totals.subtotal),
+             "taxExclusive": serialize(totals.taxExclusive),
+@@ -126,7 +132,7 @@ enum CheckoutSessionSerializer {
+         ]
+     }
+ 
+-    private static func serialize(_ status: CheckoutController.Session.Status) -> [String: Any] {
++    private static func serialize(_ status: CheckoutElementsController.Session.Status) -> [String: Any] {
+         switch status {
+         case .open:
+             return ["type": "open"]
+@@ -141,7 +147,7 @@ enum CheckoutSessionSerializer {
+     }
+ 
+     private static func serialize(
+-        _ paymentStatus: CheckoutController.Session.Status.PaymentStatus
++        _ paymentStatus: CheckoutElementsController.Session.Status.PaymentStatus
+     ) -> String {
+         switch paymentStatus {
+         case .paid: return "paid"
+@@ -150,7 +156,7 @@ enum CheckoutSessionSerializer {
+         }
+     }
+ 
+-    private static func serialize(_ taxStatus: CheckoutController.Session.Tax.Status) -> [String: Any] {
++    private static func serialize(_ taxStatus: CheckoutElementsController.Session.Tax.Status) -> [String: Any] {
+         switch taxStatus {
+         case .ready:
+             return ["status": "ready"]
+@@ -162,7 +168,7 @@ enum CheckoutSessionSerializer {
+     }
+ 
+     private static func serialize(
+-        _ paymentOption: CheckoutController.Session.PaymentOptionDisplayData
++        _ paymentOption: CheckoutElementsController.Session.PaymentOptionDisplayData
+     ) -> [String: Any] {
+         var result: [String: Any] = [
+             "image": paymentOption.image.pngData()?.base64EncodedString() ?? "",
+@@ -176,7 +182,7 @@ enum CheckoutSessionSerializer {
+     }
+ 
+     private static func serialize(
+-        _ billingDetails: CheckoutController.Session.PaymentOptionDisplayData.BillingDetails
++        _ billingDetails: CheckoutElementsController.Session.PaymentOptionDisplayData.BillingDetails
+     ) -> [String: Any] {
+         var result: [String: Any] = [:]
+         result.setIfPresent("name", billingDetails.name)
+@@ -187,7 +193,7 @@ enum CheckoutSessionSerializer {
+     }
+ 
+     private static func serialize(
+-        _ address: CheckoutController.Session.PaymentOptionDisplayData.BillingDetails.Address
++        _ address: CheckoutElementsController.Session.PaymentOptionDisplayData.BillingDetails.Address
+     ) -> [String: Any] {
+         var result: [String: Any] = [:]
+         result.setIfPresent("country", address.country)
+@@ -199,13 +205,13 @@ enum CheckoutSessionSerializer {
+         return result
+     }
+ 
+-    private static func serialize(_ shippingAddress: CheckoutController.Session.ShippingAddress) -> [String: Any] {
++    private static func serialize(_ shippingAddress: CheckoutElementsController.Session.ShippingAddress) -> [String: Any] {
+         var result: [String: Any] = ["address": serialize(shippingAddress.address)]
+         result.setIfPresent("name", shippingAddress.name)
+         return result
+     }
+ 
+-    private static func serialize(_ address: CheckoutController.Address) -> [String: Any] {
++    private static func serialize(_ address: CheckoutElementsController.Address) -> [String: Any] {
+         var result: [String: Any] = ["country": address.country]
+         result.setIfPresent("line1", address.line1)
+         result.setIfPresent("line2", address.line2)
+diff --git a/ios/Checkout/NativeCheckoutControllerInstance.swift b/ios/Checkout/NativeCheckoutControllerInstance.swift
+index 41a1338..ec7edb8 100644
+--- a/ios/Checkout/NativeCheckoutControllerInstance.swift
++++ b/ios/Checkout/NativeCheckoutControllerInstance.swift
+@@ -1,6 +1,6 @@
+ import Combine
+ import Foundation
+-@_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import UIKit
+ 
+ /// Owns a native Checkout controller and its session observation for the bridge.
+@@ -13,7 +13,7 @@ final class NativeCheckoutControllerInstance {
+         case confirming
+     }
+ 
+-    let checkout: CheckoutController
++    let checkout: CheckoutElementsController
+     let currencySelectorElement: CurrencySelectorElement?
+     let shippingAddressElement: ShippingAddressElement?
+     private(set) lazy var session = CheckoutSessionSerializer.serialize(checkout.session)
+@@ -25,12 +25,12 @@ final class NativeCheckoutControllerInstance {
+     private var isDestroyed = false
+     private var confirmation: (
+         task: Task<Void, Never>,
+-        completion: (Result<CheckoutController.ConfirmResult, Error>) -> Void
++        completion: (Result<CheckoutElementsController.ConfirmResult, Error>) -> Void
+     )?
+     private var serverUpdateContinuations: [String: CheckedContinuation<Void, Error>] = [:]
+ 
+     init(
+-        checkout: CheckoutController,
++        checkout: CheckoutElementsController,
+         currencySelectorElement: CurrencySelectorElement? = nil,
+         shippingAddressElement: ShippingAddressElement? = nil,
+         emitEvent: @escaping ([String: Any]) -> Void
+@@ -59,7 +59,7 @@ final class NativeCheckoutControllerInstance {
+     /// Adapts native confirmation to the lifetime of this bridge controller.
+     func confirm(
+         from presenter: UIViewController,
+-        completion: @escaping (Result<CheckoutController.ConfirmResult, Error>) -> Void
++        completion: @escaping (Result<CheckoutElementsController.ConfirmResult, Error>) -> Void
+     ) throws {
+         guard !isDestroyed else { throw CheckoutBridgeError.destroyed }
+         guard confirmation == nil else { throw CheckoutBridgeError.confirmationInProgress }
+diff --git a/ios/CustomerSheet/CustomerSheetUtils.swift b/ios/CustomerSheet/CustomerSheetUtils.swift
+index 38d8ddb..00ebef6 100644
+--- a/ios/CustomerSheet/CustomerSheetUtils.swift
++++ b/ios/CustomerSheet/CustomerSheetUtils.swift
+@@ -6,7 +6,7 @@
+ //
+ 
+ import Foundation
+-@_spi(PrivateBetaCustomerSheet) @_spi(STP) import StripePaymentSheet
++@_spi(PrivateBetaCustomerSheet) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ 
+ class CustomerSheetUtils {
+     internal class func buildCustomerSheetConfiguration(
+diff --git a/ios/CustomerSheet/ReactNativeCustomerAdapter.swift b/ios/CustomerSheet/ReactNativeCustomerAdapter.swift
+index 6e8dc36..8967431 100644
+--- a/ios/CustomerSheet/ReactNativeCustomerAdapter.swift
++++ b/ios/CustomerSheet/ReactNativeCustomerAdapter.swift
+@@ -6,7 +6,7 @@
+ //
+ 
+ import Foundation
+-@_spi(PrivateBetaCustomerSheet) @_spi(STP) import StripePaymentSheet
++@_spi(PrivateBetaCustomerSheet) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ 
+ class ReactNativeCustomerAdapter: StripeCustomerAdapter {
+     var overridesFetchPaymentMethods: Bool
+diff --git a/ios/Errors.swift b/ios/Errors.swift
+index 182d356..ec14a40 100644
+--- a/ios/Errors.swift
++++ b/ios/Errors.swift
+@@ -1,5 +1,5 @@
+ import Stripe
+-@_spi(STP) import StripeCore
++@_spi(InternalOnlyAPI) import StripeCore
+ 
+ enum ErrorType {
+     static let Failed = "Failed"
+diff --git a/ios/Mappers.swift b/ios/Mappers.swift
+index dc2c982..5967766 100644
+--- a/ios/Mappers.swift
++++ b/ios/Mappers.swift
+@@ -1181,6 +1181,30 @@ class Mappers {
+     }
+ 
+ #if canImport(StripeCryptoOnramp)
++    class func mapFromFulfillKYCRequirementsResult(_ result: FulfillKYCRequirementsResult) -> NSDictionary {
++        switch result {
++        case .submitted:
++            return ["status": "Submitted"]
++        case .pendingVerification:
++            return ["status": "PendingVerification"]
++        case .notRequired:
++            return ["status": "NotRequired"]
++        case .canceled:
++            return Errors.createError(ErrorType.Canceled, "KYC collection was canceled")
++        }
++    }
++
++    class func mapFromPartnerTermsResult(_ result: PartnerTermsResult) -> NSDictionary {
++        switch result {
++        case .accepted:
++            return ["status": "Accepted"]
++        case .notRequired:
++            return ["status": "NotRequired"]
++        case .canceled:
++            return Errors.createError(ErrorType.Canceled, "Partner terms were canceled")
++        }
++    }
++
+     struct OnrampConfiguration {
+         let appearance: LinkAppearance
+         let cryptoCustomerId: String?
+diff --git a/ios/PaymentMethodMessagingElementConfig.swift b/ios/PaymentMethodMessagingElementConfig.swift
+index b1a6c9d..37adc9b 100644
+--- a/ios/PaymentMethodMessagingElementConfig.swift
++++ b/ios/PaymentMethodMessagingElementConfig.swift
+@@ -5,7 +5,7 @@
+ //  Created by Tyler Clawson on 2/18/26.
+ //
+ 
+-@_spi(PaymentMethodMessagingElementPreview) @_spi(STP) import StripePaymentSheet
++@_spi(PaymentMethodMessagingElementPreview) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ 
+ internal class PaymentMethodMessagingElementConfig {
+     class func buildAppearanceFromParams(params: NSDictionary?) -> PaymentMethodMessagingElement.Appearance {
+diff --git a/ios/PaymentMethodMessagingElementView.swift b/ios/PaymentMethodMessagingElementView.swift
+index 68a828f..3ae6c43 100644
+--- a/ios/PaymentMethodMessagingElementView.swift
++++ b/ios/PaymentMethodMessagingElementView.swift
+@@ -1,6 +1,6 @@
+ import Foundation
+ import React
+-@_spi(PaymentMethodMessagingElementPreview) @_spi(STP) import StripePaymentSheet
++@_spi(PaymentMethodMessagingElementPreview) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import UIKit
+ 
+ @objc(PaymentMethodMessagingElementView)
+@@ -25,6 +25,11 @@ public class PaymentMethodMessagingElementContainerView: UIView, UIGestureRecogn
+     // Used to track height updates
+     private var previousHeight: CGFloat?
+ 
++    // The in-flight initMessagingElement task, if any. Cancelled and replaced
++    // whenever a newer `appearance`/`configuration` prop update arrives, since
++    // those are independently-dispatched RN props that can race each other.
++    private var pendingCreateTask: Task<Void, Never>?
++
+     @objc var appearance: NSDictionary? {
+         didSet {
+             if let appearance = appearance {
+@@ -113,6 +118,13 @@ public class PaymentMethodMessagingElementContainerView: UIView, UIGestureRecogn
+     }
+ 
+     private func initMessagingElement(config: NSDictionary) {
++        // Cancel any in-flight request unconditionally, before validating the
++        // new config. Otherwise an invalid update would return early without
++        // cancelling an older, still-running (and now stale) request, letting
++        // it complete and commit its result later.
++        pendingCreateTask?.cancel()
++        pendingCreateTask = nil
++
+         let configResult = PaymentMethodMessagingElementConfig.buildPaymentMethodMessagingElementConfiguration(params: config)
+ 
+         if let error = configResult.error {
+@@ -135,9 +147,20 @@ public class PaymentMethodMessagingElementContainerView: UIView, UIGestureRecogn
+         var resultMap: [String: String] = [:]
+         var height: CGFloat? = 0
+ 
+-        Task { @MainActor in
++        pendingCreateTask = Task { @MainActor in
++            // Bail out immediately if this task was already superseded before
++            // it got a chance to run, so we don't emit a spurious "loading"
++            // event or kick off an already-pointless create() call.
++            guard !Task.isCancelled else { return }
++
+             StripeSdkImpl.shared.emitter?.emitPaymentMethodMessagingElementConfigureResult(["status": "loading"])
+-            switch await PaymentMethodMessagingElement.create(configuration: configuration) {
++            let result = await PaymentMethodMessagingElement.create(configuration: configuration)
++
++            // Discard results from a request that's been superseded by a more
++            // recent `appearance` or `configuration` prop update.
++            guard !Task.isCancelled else { return }
++
++            switch result {
+             case .success(let paymentMethodMessagingElement):
+                 self.messagingInstance = paymentMethodMessagingElement
+                 height = self.messagingInstance?.view.systemLayoutSizeFitting(CGSize(width: paymentMethodMessagingElement.view.bounds.width, height: UIView.layoutFittingCompressedSize.height)).height
+diff --git a/ios/StripeOnrampSdk.mm b/ios/StripeOnrampSdk.mm
+index 53285d0..47358d0 100644
+--- a/ios/StripeOnrampSdk.mm
++++ b/ios/StripeOnrampSdk.mm
+@@ -113,6 +113,24 @@ RCT_EXPORT_METHOD(presentUserAttestation:(nonnull RCTPromiseResolveBlock)resolve
+   [StripeSdkImpl.shared presentUserAttestation:resolve rejecter:reject];
+ }
+ 
++RCT_EXPORT_METHOD(fulfillKycRequirements:(nonnull RCTPromiseResolveBlock)resolve
++                                  reject:(nonnull RCTPromiseRejectBlock)reject)
++{
++  [StripeSdkImpl.shared fulfillKycRequirements:resolve rejecter:reject];
++}
++
++RCT_EXPORT_METHOD(presentTermsAndConditionsIfNeeded:(nonnull RCTPromiseResolveBlock)resolve
++                                  reject:(nonnull RCTPromiseRejectBlock)reject)
++{
++  [StripeSdkImpl.shared presentTermsAndConditionsIfNeeded:resolve rejecter:reject];
++}
++
++RCT_EXPORT_METHOD(presentTermsOfServiceIfNeeded:(nonnull RCTPromiseResolveBlock)resolve
++                                  reject:(nonnull RCTPromiseRejectBlock)reject)
++{
++  [StripeSdkImpl.shared presentTermsOfServiceIfNeeded:resolve rejecter:reject];
++}
++
+ RCT_EXPORT_METHOD(presentKycInfoVerification:(NSDictionary *)updatedAddress
+                                      resolve:(nonnull RCTPromiseResolveBlock)resolve
+                                       reject:(nonnull RCTPromiseRejectBlock)reject)
+diff --git a/ios/StripeSdk.mm b/ios/StripeSdk.mm
+index 19b8397..c4bbe28 100644
+--- a/ios/StripeSdk.mm
++++ b/ios/StripeSdk.mm
+@@ -486,13 +486,6 @@ RCT_EXPORT_METHOD(openAuthenticatedWebView:(nonnull NSString *)id
+   [StripeSdkImpl.shared openAuthenticatedWebView:id url:url resolver:resolve rejecter:reject];
+ }
+ 
+-RCT_EXPORT_METHOD(presentExternalWebPage:(nonnull NSString *)url
+-                                 resolve:(nonnull RCTPromiseResolveBlock)resolve
+-                                  reject:(nonnull RCTPromiseRejectBlock)reject)
+-{
+-  [StripeSdkImpl.shared presentExternalWebPage:url resolver:resolve rejecter:reject];
+-}
+-
+ RCT_EXPORT_METHOD(downloadAndShareFile:(nonnull NSString *)url
+                               filename:(nullable NSString *)filename
+                                resolve:(nonnull RCTPromiseResolveBlock)resolve
+diff --git a/ios/StripeSdkImpl+Checkout.swift b/ios/StripeSdkImpl+Checkout.swift
+index 964ea91..6f75c9b 100644
+--- a/ios/StripeSdkImpl+Checkout.swift
++++ b/ios/StripeSdkImpl+Checkout.swift
+@@ -1,6 +1,6 @@
+ import Foundation
+ import React
+-@_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ 
+ extension StripeSdkImpl {
+ 
+@@ -38,7 +38,7 @@ extension StripeSdkImpl {
+                             ])
+                         }
+                     )
+-                    let checkout = try await CheckoutController(configuration: configuration)
++                    let checkout = try await CheckoutElementsController(configuration: configuration)
+                     try Task.checkCancellation()
+                     let currencySelectorElement = configuration.currencySelectorElement == nil
+                         ? nil
+diff --git a/ios/StripeSdkImpl+CustomerSheet.swift b/ios/StripeSdkImpl+CustomerSheet.swift
+index 5da9df2..be72d70 100644
+--- a/ios/StripeSdkImpl+CustomerSheet.swift
++++ b/ios/StripeSdkImpl+CustomerSheet.swift
+@@ -7,7 +7,7 @@
+ 
+ import Foundation
+ import React
+-@_spi(PrivateBetaCustomerSheet) @_spi(STP) import StripePaymentSheet
++@_spi(PrivateBetaCustomerSheet) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ extension StripeSdkImpl {
+     @MainActor
+     @objc(initCustomerSheet:customerAdapterOverrides:resolver:rejecter:)
+diff --git a/ios/StripeSdkImpl+Embedded.swift b/ios/StripeSdkImpl+Embedded.swift
+index 03d771a..005ef3c 100644
+--- a/ios/StripeSdkImpl+Embedded.swift
++++ b/ios/StripeSdkImpl+Embedded.swift
+@@ -7,7 +7,7 @@
+ 
+ import Foundation
+ import React
+-@_spi(ExperimentalAllowsRemovalOfLastSavedPaymentMethodAPI) @_spi(STP) @_spi(CustomPaymentMethodsBeta) @_spi(CardFundingFilteringPrivatePreview) import StripePaymentSheet
++@_spi(ExperimentalAllowsRemovalOfLastSavedPaymentMethodAPI) @_spi(InternalOnlyAPI) @_spi(CustomPaymentMethodsBeta) @_spi(CardFundingFilteringPrivatePreview) import StripePaymentSheet
+ 
+ @objc(StripeSdkImpl)
+ extension StripeSdkImpl {
+diff --git a/ios/StripeSdkImpl+PaymentSheet.swift b/ios/StripeSdkImpl+PaymentSheet.swift
+index 1bee7d3..b5b8d3c 100644
+--- a/ios/StripeSdkImpl+PaymentSheet.swift
++++ b/ios/StripeSdkImpl+PaymentSheet.swift
+@@ -7,7 +7,7 @@
+ 
+ import Foundation
+ import React
+-@_spi(ExperimentalAllowsRemovalOfLastSavedPaymentMethodAPI) @_spi(STP) @_spi(PaymentMethodOptionsSetupFutureUsagePreview) @_spi(CustomPaymentMethodsBeta) @_spi(ConfirmationTokensPublicPreview) @_spi(CardFundingFilteringPrivatePreview) import StripePaymentSheet
++@_spi(ExperimentalAllowsRemovalOfLastSavedPaymentMethodAPI) @_spi(InternalOnlyAPI) @_spi(PaymentMethodOptionsSetupFutureUsagePreview) @_spi(CustomPaymentMethodsBeta) @_spi(ConfirmationTokensPublicPreview) @_spi(CardFundingFilteringPrivatePreview) import StripePaymentSheet
+ 
+ extension StripeSdkImpl {
+     internal func buildPaymentSheetConfiguration(
+diff --git a/ios/StripeSdkImpl.swift b/ios/StripeSdkImpl.swift
+index fe4c5e7..fad3924 100644
+--- a/ios/StripeSdkImpl.swift
++++ b/ios/StripeSdkImpl.swift
+@@ -2,11 +2,10 @@ import AuthenticationServices
+ import Foundation
+ import PassKit
+ import React
+-import SafariServices
+-@_spi(DashboardOnly) @_spi(STP) import Stripe
+-@_spi(STP) @_spi(ReactNativeSDK) import StripeCore
++@_spi(DashboardOnly) @_spi(InternalOnlyAPI) import Stripe
++@_spi(InternalOnlyAPI) @_spi(ReactNativeSDK) import StripeCore
+ import StripeFinancialConnections
+-@_spi(STP) @_spi(ConfirmationTokensPublicPreview) import StripePayments
++@_spi(InternalOnlyAPI) @_spi(ConfirmationTokensPublicPreview) import StripePayments
+ import StripePaymentsUI
+ import UIKit
+ #if canImport(StripeCryptoOnramp)
+@@ -1650,6 +1649,66 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
+         }
+     }
+ 
++    @objc(fulfillKycRequirements:rejecter:)
++    public func fulfillKycRequirements(
++        resolver resolve: @escaping RCTPromiseResolveBlock,
++        rejecter reject: @escaping RCTPromiseRejectBlock
++    ) {
++        guard isPublishableKeyAvailable(resolve), let coordinator = requireOnrampCoordinator(resolve) else {
++            return
++        }
++
++        Task { @MainActor in
++            do {
++                let presenter = findViewControllerPresenter(from: RCTKeyWindow()?.rootViewController ?? UIViewController())
++                let result = try await coordinator.fulfillKYCRequirements(from: presenter)
++                resolve(Mappers.mapFromFulfillKYCRequirementsResult(result))
++            } catch {
++                resolve(OnrampErrors.createFailedError(error))
++            }
++        }
++    }
++
++    @objc(presentTermsAndConditionsIfNeeded:rejecter:)
++    public func presentTermsAndConditionsIfNeeded(
++        resolver resolve: @escaping RCTPromiseResolveBlock,
++        rejecter reject: @escaping RCTPromiseRejectBlock
++    ) {
++        guard isPublishableKeyAvailable(resolve), let coordinator = requireOnrampCoordinator(resolve) else {
++            return
++        }
++
++        Task { @MainActor in
++            do {
++                let presenter = findViewControllerPresenter(from: RCTKeyWindow()?.rootViewController ?? UIViewController())
++                let result = try await coordinator.presentTermsAndConditionsIfNeeded(from: presenter)
++                resolve(Mappers.mapFromPartnerTermsResult(result))
++            } catch {
++                resolve(OnrampErrors.createFailedError(error))
++            }
++        }
++    }
++
++    @objc(presentTermsOfServiceIfNeeded:rejecter:)
++    public func presentTermsOfServiceIfNeeded(
++        resolver resolve: @escaping RCTPromiseResolveBlock,
++        rejecter reject: @escaping RCTPromiseRejectBlock
++    ) {
++        guard isPublishableKeyAvailable(resolve), let coordinator = requireOnrampCoordinator(resolve) else {
++            return
++        }
++
++        Task { @MainActor in
++            do {
++                let presenter = findViewControllerPresenter(from: RCTKeyWindow()?.rootViewController ?? UIViewController())
++                let result = try await coordinator.presentTermsOfServiceIfNeeded(from: presenter)
++                resolve(Mappers.mapFromPartnerTermsResult(result))
++            } catch {
++                resolve(OnrampErrors.createFailedError(error))
++            }
++        }
++    }
++
+     @objc(presentKycInfoVerification:resolver:rejecter:)
+     public func presentKycInfoVerification(
+         updatedAddressDictionary: NSDictionary?,
+@@ -2079,33 +2138,6 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
+         }
+     }
+ 
+-    @objc(presentExternalWebPage:resolver:rejecter:)
+-    public func presentExternalWebPage(
+-        url: String,
+-        resolver resolve: @escaping RCTPromiseResolveBlock,
+-        rejecter reject: @escaping RCTPromiseRejectBlock
+-    ) {
+-        guard let url = URL(string: url),
+-              let scheme = url.scheme?.lowercased(),
+-              ["http", "https"].contains(scheme) else {
+-            reject(ErrorType.Failed, "Invalid web URL", nil)
+-            return
+-        }
+-
+-        DispatchQueue.main.async {
+-            let safariViewController = SFSafariViewController(url: url)
+-            safariViewController.dismissButtonStyle = .done
+-            safariViewController.modalPresentationStyle = .pageSheet
+-
+-            let presenter = findViewControllerPresenter(
+-                from: RCTKeyWindow()?.rootViewController ?? UIViewController()
+-            )
+-            presenter.present(safariViewController, animated: true) {
+-                resolve(nil)
+-            }
+-        }
+-    }
+-
+     @objc(downloadAndShareFile:filename:resolver:rejecter:)
+     public func downloadAndShareFile(
+         url: String,
+diff --git a/ios/Tests/CheckoutConfigurationMapperTests.swift b/ios/Tests/CheckoutConfigurationMapperTests.swift
+index 3cf6bd0..52057ed 100644
+--- a/ios/Tests/CheckoutConfigurationMapperTests.swift
++++ b/ios/Tests/CheckoutConfigurationMapperTests.swift
+@@ -1,6 +1,6 @@
+ import PassKit
+ @testable import stripe_react_native
+-@_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import XCTest
+ 
+ @MainActor
+diff --git a/ios/Tests/CheckoutSessionSerializerTests.swift b/ios/Tests/CheckoutSessionSerializerTests.swift
+index e16eb4d..745c4b0 100644
+--- a/ios/Tests/CheckoutSessionSerializerTests.swift
++++ b/ios/Tests/CheckoutSessionSerializerTests.swift
+@@ -1,10 +1,22 @@
+ @testable import stripe_react_native
+-@testable @_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@testable @_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import UIKit
+ import XCTest
+ 
+ @MainActor
+ final class CheckoutSessionSerializerTests: XCTestCase {
++    func test_serialize_includesUnavailableExpressPaymentMethods() throws {
++        let result = CheckoutSessionSerializer.serialize(try CheckoutTestFixtures.session())
++        let methods = try XCTUnwrap(result["availableExpressCheckoutPaymentMethods"] as? [String: Any])
++
++        XCTAssertEqual(methods as NSDictionary, [
++            "applePay": ["available": false, "type": "apple_pay"],
++            "googlePay": ["available": false, "type": "google_pay"],
++            "link": ["available": false, "type": "link"],
++        ] as NSDictionary)
++        XCTAssertTrue(JSONSerialization.isValidJSONObject(result))
++    }
++
+     func test_serialize_preservesNativeAmountsAndItemStructure() throws {
+         let session = try CheckoutTestFixtures.session()
+         let result = CheckoutSessionSerializer.serialize(session)
+@@ -32,7 +44,7 @@ final class CheckoutSessionSerializerTests: XCTestCase {
+     }
+ 
+     func test_serialize_preservesPartialBillingAddressesAndMandateLinks() throws {
+-        let billingDetails = CheckoutController.Session.PaymentOptionDisplayData.BillingDetails(
++        let billingDetails = CheckoutElementsController.Session.PaymentOptionDisplayData.BillingDetails(
+             address: .init(
+                 city: nil,
+                 country: nil,
+@@ -49,7 +61,7 @@ final class CheckoutSessionSerializerTests: XCTestCase {
+             UIColor.red.setFill()
+             context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+         }
+-        let option = CheckoutController.Session.PaymentOptionDisplayData(
++        let option = CheckoutElementsController.Session.PaymentOptionDisplayData(
+             image: image,
+             label: "Visa",
+             sublabel: "•••• 4242",
+@@ -78,21 +90,21 @@ final class CheckoutSessionSerializerTests: XCTestCase {
+     }
+ 
+     func test_serializeConfirmationResults() throws {
+-        let statuses: [(CheckoutController.Session.Status.PaymentStatus, String)] = [
++        let statuses: [(CheckoutElementsController.Session.Status.PaymentStatus, String)] = [
+             (.paid, "paid"), (.unpaid, "unpaid"), (.noPaymentRequired, "noPaymentRequired"),
+         ]
+         for (nativeStatus, expected) in statuses {
+             let result = CheckoutSessionSerializer.serialize(
+-                CheckoutController.ConfirmResult.completed(paymentStatus: nativeStatus)
++                CheckoutElementsController.ConfirmResult.completed(paymentStatus: nativeStatus)
+             )
+             XCTAssertEqual(result as NSDictionary, ["status": "completed", "paymentStatus": expected])
+         }
+         XCTAssertEqual(
+-            CheckoutSessionSerializer.serialize(CheckoutController.ConfirmResult.canceled) as NSDictionary,
++            CheckoutSessionSerializer.serialize(CheckoutElementsController.ConfirmResult.canceled) as NSDictionary,
+             ["status": "canceled"]
+         )
+         let error = NSError(domain: "CheckoutTest", code: 1, userInfo: [NSLocalizedDescriptionKey: "Payment failed"])
+-        let result = CheckoutSessionSerializer.serialize(CheckoutController.ConfirmResult.failed(error))
++        let result = CheckoutSessionSerializer.serialize(CheckoutElementsController.ConfirmResult.failed(error))
+         XCTAssertEqual(result["status"] as? String, "failed")
+         let mappedError = try XCTUnwrap(result["error"] as? [String: Any])
+         XCTAssertEqual(mappedError["code"] as? String, "Failed")
+diff --git a/ios/Tests/CheckoutTestFixtures.swift b/ios/Tests/CheckoutTestFixtures.swift
+index c222f1c..edb0ca0 100644
+--- a/ios/Tests/CheckoutTestFixtures.swift
++++ b/ios/Tests/CheckoutTestFixtures.swift
+@@ -1,19 +1,23 @@
+ import Foundation
+-@_spi(STP) import StripeCore
+-@testable @_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(InternalOnlyAPI) import StripeCore
++@testable @_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ 
+ /// Uses the native decoder so bridge tests exercise real Checkout session models.
+ enum CheckoutTestFixtures {
+     static func session(
+         status: String = "open",
+         paymentStatus: String = "unpaid"
+-    ) throws -> CheckoutController.Session {
++    ) throws -> CheckoutElementsController.Session {
+         let data = try JSONSerialization.data(withJSONObject: response(
+             status: status,
+             paymentStatus: paymentStatus
+         ))
+-        let response = try StripeJSONDecoder().decode(PaymentPagesAPIResponse.self, from: data)
+-        return CheckoutController.Session(apiResponse: response, localState: .empty)
++        let response = try StripeJSONDecoder().decode(CheckoutClientAPIResponse.self, from: data)
++        return CheckoutElementsController.Session(
++            apiResponse: response,
++            clientSecret: "cs_test_secret",
++            localState: .empty
++        )
+     }
+ 
+     static func response(
+@@ -21,39 +25,44 @@ enum CheckoutTestFixtures {
+         paymentStatus: String = "unpaid"
+     ) -> [String: Any] {
+         [
+-            "session_id": "cs_test",
++            "id": "cs_test",
++            "ui_mode": "mobile_elements",
+             "livemode": false,
+-            "mode": "modeless",
+             "status": status,
+             "payment_status": paymentStatus,
+-            "currency": "usd",
+-            "checkout_items": [[
++            "presentment_currency": "usd",
++            "integration_currency": "usd",
++            "items": [[
+                 "key": "group_1",
+                 "type": "one_time_price",
+-                "one_time_price": ["items": [[
+-                    "inner_item_key": "item_1",
+-                    "quantity": 2,
++                "one_time_price": [
++                    "items": [[
++                        "inner_item_key": "item_1",
++                        "quantity": 2,
++                        "unit_amount": 1050,
++                        "unit_amount_decimal": "1050.25",
++                        "amount_details": [
++                            "subtotal": 2100,
++                            "total": 2250,
++                            "tax_amounts": [],
++                            "tax_inclusive": 0,
++                            "tax_exclusive": 150,
++                        ],
++                        "adjustable_quantity": ["enabled": true, "minimum": 1, "maximum": 5],
++                        "price": [
++                            "id": "price_1",
++                            "currency": "usd",
++                            "unit_amount": 1050,
++                            "product": ["name": "Test item", "images": ["https://example.com/item.png"]],
++                        ],
++                    ], ],
+                     "subtotal": 2100,
+                     "total": 2250,
+-                    "unit_amount": 1050,
+-                    "unit_amount_decimal": "1050.25",
+-                    "tax_amounts": [],
+-                    "tax_inclusive": 0,
+-                    "tax_exclusive": 150,
+-                    "adjustable_quantity": ["enabled": true, "minimum": 1, "maximum": 5],
+-                    "price": [
+-                        "id": "price_1",
+-                        "currency": "usd",
+-                        "unit_amount": 1050,
+-                        "product": ["name": "Test item", "images": ["https://example.com/item.png"]],
+-                    ],
+-                ], ], ],
++                ],
+             ], ],
+-            "elements_session": [
+-                "session_id": "es_test",
+-                "merchant_country": "US",
+-                "payment_method_preference": ["ordered_payment_method_types": ["card"]],
+-            ],
++            "merchant_info": ["country": "US"],
++            "elements_session_id": "es_test",
++            "ordered_payment_method_types_and_wallets": ["card"],
+         ]
+     }
+ }
+diff --git a/ios/Tests/CustomerSheetUtilsTests.swift b/ios/Tests/CustomerSheetUtilsTests.swift
+index 18b6ce3..bd19837 100644
+--- a/ios/Tests/CustomerSheetUtilsTests.swift
++++ b/ios/Tests/CustomerSheetUtilsTests.swift
+@@ -4,7 +4,7 @@
+ //
+ 
+ @testable import stripe_react_native
+-@_spi(PrivateBetaCustomerSheet) @_spi(STP) import StripePaymentSheet
++@_spi(PrivateBetaCustomerSheet) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import XCTest
+ 
+ class CustomerSheetUtilsTests: XCTestCase {
+diff --git a/ios/Tests/MappersTests.swift b/ios/Tests/MappersTests.swift
+index 203b8af..6d9b313 100644
+--- a/ios/Tests/MappersTests.swift
++++ b/ios/Tests/MappersTests.swift
+@@ -1,7 +1,7 @@
+ import PassKit
+ import Stripe
+ @testable import stripe_react_native
+-@_spi(STP) import StripeCore
++@_spi(InternalOnlyAPI) import StripeCore
+ import StripePaymentSheet
+ import XCTest
+ 
+diff --git a/ios/Tests/NativeCheckoutControllerInstanceTests.swift b/ios/Tests/NativeCheckoutControllerInstanceTests.swift
+index 3fa1a32..439b420 100644
+--- a/ios/Tests/NativeCheckoutControllerInstanceTests.swift
++++ b/ios/Tests/NativeCheckoutControllerInstanceTests.swift
+@@ -1,7 +1,7 @@
+ import Foundation
+ @testable import stripe_react_native
+-@_spi(STP) import StripeCore
+-@testable @_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(InternalOnlyAPI) import StripeCore
++@testable @_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import XCTest
+ 
+ @MainActor
+@@ -134,7 +134,7 @@ final class NativeCheckoutControllerInstanceTests: XCTestCase {
+             statuses.append(event["status"] as! String)
+         }
+         instance.start(controllerId: "confirming")
+-        var results: [Result<CheckoutController.ConfirmResult, Error>] = []
++        var results: [Result<CheckoutElementsController.ConfirmResult, Error>] = []
+         let presenter = UIViewController()
+ 
+         try instance.confirm(from: presenter) { results.append($0) }
+@@ -156,19 +156,19 @@ final class NativeCheckoutControllerInstanceTests: XCTestCase {
+         })
+     }
+ 
+-    private func makeCheckout() async throws -> CheckoutController {
++    private func makeCheckout() async throws -> CheckoutElementsController {
+         let sessionConfiguration = URLSessionConfiguration.ephemeral
+         sessionConfiguration.protocolClasses = [CheckoutFixtureURLProtocol.self]
+         let apiClient = STPAPIClient(publishableKey: "pk_test_123")
+         apiClient.apiURL = URL(string: "https://checkout.test")!
+         apiClient.urlSession = URLSession(configuration: sessionConfiguration)
+-        var configuration = CheckoutController.Configuration(
++        var configuration = CheckoutElementsController.Configuration(
+             clientSecret: "cs_test_secret_123",
+             returnURL: "https://example.com/checkout"
+         )
+         configuration.apiClient = apiClient
+         configuration.paymentElement = .init()
+-        return try await CheckoutController(configuration: configuration)
++        return try await CheckoutElementsController(configuration: configuration)
+     }
+ }
+ 
+diff --git a/ios/Tests/OnrampMappersTests.swift b/ios/Tests/OnrampMappersTests.swift
+index 8d1132d..ea5b979 100644
+--- a/ios/Tests/OnrampMappersTests.swift
++++ b/ios/Tests/OnrampMappersTests.swift
+@@ -734,6 +734,40 @@ class OnrampMappersTests: XCTestCase {
+         )
+     }
+ 
++    func test_mapFromFulfillKYCRequirementsResult_preservesOutcomes() throws {
++        let submitted = Mappers.mapFromFulfillKYCRequirementsResult(.submitted)
++        XCTAssertEqual(submitted["status"] as? String, "Submitted")
++        XCTAssertNil(submitted["error"])
++
++        let pendingVerification = Mappers.mapFromFulfillKYCRequirementsResult(.pendingVerification)
++        XCTAssertEqual(pendingVerification["status"] as? String, "PendingVerification")
++        XCTAssertNil(pendingVerification["error"])
++
++        let notRequired = Mappers.mapFromFulfillKYCRequirementsResult(.notRequired)
++        XCTAssertEqual(notRequired["status"] as? String, "NotRequired")
++        XCTAssertNil(notRequired["error"])
++
++        let canceled = Mappers.mapFromFulfillKYCRequirementsResult(.canceled)
++        let error = try XCTUnwrap(canceled["error"] as? NSDictionary)
++        XCTAssertEqual(error["code"] as? String, "Canceled")
++        XCTAssertNil(canceled["status"])
++    }
++
++    func test_mapFromPartnerTermsResult_preservesOutcomes() throws {
++        let accepted = Mappers.mapFromPartnerTermsResult(.accepted)
++        XCTAssertEqual(accepted["status"] as? String, "Accepted")
++        XCTAssertNil(accepted["error"])
++
++        let notRequired = Mappers.mapFromPartnerTermsResult(.notRequired)
++        XCTAssertEqual(notRequired["status"] as? String, "NotRequired")
++        XCTAssertNil(notRequired["error"])
++
++        let canceled = Mappers.mapFromPartnerTermsResult(.canceled)
++        let error = try XCTUnwrap(canceled["error"] as? NSDictionary)
++        XCTAssertEqual(error["code"] as? String, "Canceled")
++        XCTAssertNil(canceled["status"])
++    }
++
+     private func assertPaymentMethodDisplayDataMap(
+         type: PaymentMethodDisplayData.PaymentMethodType,
+         label: String,
+diff --git a/ios/Tests/PaymentMethodMessagingElementConfigTests.swift b/ios/Tests/PaymentMethodMessagingElementConfigTests.swift
+index 511fe58..c9e0151 100644
+--- a/ios/Tests/PaymentMethodMessagingElementConfigTests.swift
++++ b/ios/Tests/PaymentMethodMessagingElementConfigTests.swift
+@@ -1,5 +1,5 @@
+ @testable import stripe_react_native
+-@_spi(PaymentMethodMessagingElementPreview) @_spi(STP) import StripePaymentSheet
++@_spi(PaymentMethodMessagingElementPreview) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import XCTest
+ 
+ class PaymentMethodMessagingElementConfigTests: XCTestCase {
+diff --git a/ios/Tests/PaymentSheetUtilsTests.swift b/ios/Tests/PaymentSheetUtilsTests.swift
+index 7e6c2a4..d13ff2d 100644
+--- a/ios/Tests/PaymentSheetUtilsTests.swift
++++ b/ios/Tests/PaymentSheetUtilsTests.swift
+@@ -1,5 +1,5 @@
+ @testable import stripe_react_native
+-@_spi(ExperimentalAllowsRemovalOfLastSavedPaymentMethodAPI) @_spi(STP) @_spi(PaymentMethodOptionsSetupFutureUsagePreview) @_spi(CustomPaymentMethodsBeta) @_spi(CardFundingFilteringPrivatePreview) import StripePaymentSheet
++@_spi(ExperimentalAllowsRemovalOfLastSavedPaymentMethodAPI) @_spi(InternalOnlyAPI) @_spi(PaymentMethodOptionsSetupFutureUsagePreview) @_spi(CustomPaymentMethodsBeta) @_spi(CardFundingFilteringPrivatePreview) import StripePaymentSheet
+ import XCTest
+ 
+ class PaymentSheetUtilsTests: XCTestCase {
+diff --git a/ios/Tests/ShippingAddressAppearanceMapperTests.swift b/ios/Tests/ShippingAddressAppearanceMapperTests.swift
+index a14ac5c..d6415b4 100644
+--- a/ios/Tests/ShippingAddressAppearanceMapperTests.swift
++++ b/ios/Tests/ShippingAddressAppearanceMapperTests.swift
+@@ -6,7 +6,7 @@
+ //
+ 
+ @testable import stripe_react_native
+-@_spi(ReactNativeSDK) @_spi(STP) import StripePaymentSheet
++@_spi(ReactNativeSDK) @_spi(InternalOnlyAPI) import StripePaymentSheet
+ import UIKit
+ import XCTest
+ 
+diff --git a/jest/setup.js b/jest/setup.js
+index 4eb0153..c836443 100644
+--- a/jest/setup.js
++++ b/jest/setup.js
+@@ -16,6 +16,9 @@ jest.mock('../src/specs/NativeOnrampSdkModule', () => ({
+     getWalletOwnershipChallenge: jest.fn(),
+     submitWalletOwnershipSignature: jest.fn(),
+     attachKycInfo: jest.fn(),
++    fulfillKycRequirements: jest.fn(),
++    presentTermsAndConditionsIfNeeded: jest.fn(),
++    presentTermsOfServiceIfNeeded: jest.fn(),
+     presentKycInfoVerification: jest.fn(),
+     updatePhoneNumber: jest.fn(),
+     authenticateUserWithToken: jest.fn(),
+diff --git a/package.json b/package.json
+index 7032e37..d89307c 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/stripe-react-native",
+-  "version": "0.84.0",
++  "version": "0.85.0",
+   "author": "Stripe",
+   "description": "Stripe SDK for React Native",
+   "main": "lib/commonjs/index",
+diff --git a/src/checkout/CheckoutControllerEventEmitter.ts b/src/checkout/CheckoutControllerEventEmitter.ts
+index 3860b0c..a0d7a65 100644
+--- a/src/checkout/CheckoutControllerEventEmitter.ts
++++ b/src/checkout/CheckoutControllerEventEmitter.ts
+@@ -1,10 +1,10 @@
+ import { addListener } from '../events';
+-import type { Checkout, CheckoutController } from '../types/Checkout';
++import type { CheckoutElements } from '../types/CheckoutElements';
+ 
+ export interface CheckoutControllerUpdate {
+   controllerId: string;
+-  status: CheckoutController['status'];
+-  session: Checkout.Session;
++  status: CheckoutElements['status'];
++  session: CheckoutElements.Session;
+ }
+ 
+ /** Creates identifiers for controllers and server-update operations. */
+diff --git a/src/checkout/__fixtures__/session.ts b/src/checkout/__fixtures__/session.ts
+index 57844d6..d9274c2 100644
+--- a/src/checkout/__fixtures__/session.ts
++++ b/src/checkout/__fixtures__/session.ts
+@@ -1,9 +1,14 @@
+-import type { Checkout } from '../../types/Checkout';
++import type { CheckoutElements } from '../../types/CheckoutElements';
+ 
+ const zero = { amount: '$0.00', minorUnitsAmount: 0 };
+ 
+-export const checkoutSession: Checkout.Session = {
++export const checkoutSession: CheckoutElements.Session = {
+   id: 'cs_test',
++  availableExpressCheckoutPaymentMethods: {
++    applePay: { available: false, type: 'apple_pay' },
++    googlePay: { available: false, type: 'google_pay' },
++    link: { available: false, type: 'link' },
++  },
+   currency: 'usd',
+   livemode: false,
+   status: { type: 'open' },
+diff --git a/src/checkout/__tests__/CheckoutCurrencySelectorElementView.test.tsx b/src/checkout/__tests__/CheckoutCurrencySelectorElementView.test.tsx
+index f3efde0..429d50d 100644
+--- a/src/checkout/__tests__/CheckoutCurrencySelectorElementView.test.tsx
++++ b/src/checkout/__tests__/CheckoutCurrencySelectorElementView.test.tsx
+@@ -2,8 +2,8 @@ import { checkoutSession as session } from '../__fixtures__/session';
+ import React from 'react';
+ import { fireEvent, render } from '@testing-library/react-native';
+ import { CheckoutCurrencySelectorElementView } from '../../components/CheckoutCurrencySelectorElementView';
+-import { createCheckout } from '../createCheckout';
+-import type { Checkout } from '../../types/Checkout';
++import { createCheckoutElements } from '../createCheckoutElements';
++import type { CheckoutElements } from '../../types/CheckoutElements';
+ import NativeStripeSdk from '../../specs/NativeStripeSdkModule';
+ 
+ jest.mock('../../events', () => ({
+@@ -19,7 +19,7 @@ jest.mock('../../specs/NativeStripeSdkModule', () => ({
+ }));
+ 
+ it('exposes only available elements and follows their native height', async () => {
+-  const options: Checkout.CreateOptions = {
++  const options: CheckoutElements.CreateOptions = {
+     clientSecret: 'cs_test_secret',
+     returnURL: 'example://checkout',
+     currencySelectorElement: {},
+@@ -27,8 +27,8 @@ it('exposes only available elements and follows their native height', async () =
+   (NativeStripeSdk.createCheckout as jest.Mock)
+     .mockResolvedValueOnce({ session, isCurrencySelectorAvailable: true })
+     .mockResolvedValueOnce({ session, isCurrencySelectorAvailable: false });
+-  const available = await createCheckout(options);
+-  const unavailable = await createCheckout(options);
++  const available = await createCheckoutElements(options);
++  const unavailable = await createCheckoutElements(options);
+   expect(unavailable.currencySelectorElement).toBeNull();
+   const { UNSAFE_getByType } = render(
+     <CheckoutCurrencySelectorElementView
+diff --git a/src/checkout/__tests__/Checkout.test.tsx b/src/checkout/__tests__/CheckoutElements.test.tsx
+similarity index 75%
+rename from src/checkout/__tests__/Checkout.test.tsx
+rename to src/checkout/__tests__/CheckoutElements.test.tsx
+index e52da91..f6fbfcb 100644
+--- a/src/checkout/__tests__/Checkout.test.tsx
++++ b/src/checkout/__tests__/CheckoutElements.test.tsx
+@@ -1,8 +1,8 @@
+ import { checkoutSession as session } from '../__fixtures__/session';
+ import { addListener } from '../../events';
+ import NativeStripeSdk from '../../specs/NativeStripeSdkModule';
+-import type { Checkout } from '../../types/Checkout';
+-import { createCheckout } from '../createCheckout';
++import type { CheckoutElements } from '../../types/CheckoutElements';
++import { createCheckoutElements } from '../createCheckoutElements';
+ 
+ jest.mock('../../events', () => ({ addListener: jest.fn() }));
+ jest.mock('../../specs/NativeStripeSdkModule', () => ({
+@@ -20,7 +20,7 @@ jest.mock('../../specs/NativeStripeSdkModule', () => ({
+   },
+ }));
+ 
+-const options: Checkout.CreateOptions = {
++const options: CheckoutElements.CreateOptions = {
+   clientSecret: 'cs_test_secret',
+   returnURL: 'example://checkout',
+ };
+@@ -48,9 +48,61 @@ beforeEach(() => {
+   create.mockImplementation(async () => ({ session }));
+ });
+ 
++it('rejects Express Checkout configuration before invoking native or subscribing', async () => {
++  const onResult = jest.fn<void, [CheckoutElements.Result]>();
++  await expect(
++    createCheckoutElements({
++      ...options,
++      expressCheckoutElement: {
++        applePay: { buttonType: 'checkout' },
++        googlePay: {
++          display: 'automatic',
++          label: 'Total',
++          buttonType: 'pay',
++          additionalEnabledNetworks: ['INTERAC'],
++        },
++        link: { display: 'never' },
++        appearance: {
++          buttonTheme: 'dark',
++          buttonLayout: { maxColumns: 2, maxRows: 1 },
++        },
++        onResult,
++      },
++    })
++  ).rejects.toThrow(
++    'does not include native support for Express Checkout Element'
++  );
++  expect(create).not.toHaveBeenCalled();
++  expect(addListener).not.toHaveBeenCalled();
++  expect(onResult).not.toHaveBeenCalled();
++});
++
++it('preserves native session snapshots and their express payment method availability', async () => {
++  const controller = await createCheckoutElements(options);
++  expect(controller.expressCheckoutElement).toBeNull();
++  expect(controller.session).toBe(session);
++
++  const updated = {
++    ...session,
++    email: 'updated@example.com',
++    availableExpressCheckoutPaymentMethods: {
++      ...session.availableExpressCheckoutPaymentMethods,
++      link: { available: true, type: 'link' },
++    },
++  };
++
++  emit('checkoutControllerDidUpdate', {
++    controllerId: create.mock.calls[0][1],
++    status: 'updating',
++    session: updated,
++  });
++  expect(controller.session).toBe(updated);
++  await controller.destroy();
++});
++
+ it('keeps one nullable Currency Selector handle for the controller lifetime', async () => {
+   create.mockResolvedValueOnce({ session, isCurrencySelectorAvailable: true });
+-  const controller = await createCheckout({
++  const controller = await createCheckoutElements({
+     ...options,
+     currencySelectorElement: {},
+   });
+@@ -72,7 +124,7 @@ it('keeps initial snapshots and routes updates and selection to the owning contr
+     });
+     return { session };
+   });
+-  const first = await createCheckout({
++  const first = await createCheckoutElements({
+     ...options,
+     paymentElement: {
+       rowSelectionBehavior: {
+@@ -81,7 +133,7 @@ it('keeps initial snapshots and routes updates and selection to the owning contr
+       },
+     },
+   });
+-  const second = await createCheckout(options);
++  const second = await createCheckoutElements(options);
+   const firstId = create.mock.calls[0][1];
+   expect(firstId).not.toBe(create.mock.calls[1][1]);
+   expect(first.session).toBe(updated);
+@@ -108,7 +160,7 @@ it('keeps initial snapshots and routes updates and selection to the owning contr
+ });
+ 
+ it('forwards mutations and preserves native errors', async () => {
+-  const controller = await createCheckout(options);
++  const controller = await createCheckoutElements(options);
+   const id = create.mock.calls[0][1];
+   const address = { address: { country: 'US' } };
+   await controller.updateEmail(null);
+@@ -156,14 +208,14 @@ it('forwards mutations and preserves native errors', async () => {
+ it('removes listeners when creation fails', async () => {
+   const error = new Error('Invalid client secret');
+   create.mockRejectedValueOnce(error);
+-  await expect(createCheckout(options)).rejects.toBe(error);
++  await expect(createCheckoutElements(options)).rejects.toBe(error);
+   expect(
+     [...listeners.values()].every((callbacks) => callbacks.size === 0)
+   ).toBe(true);
+ });
+ 
+ it('returns native confirmation outcomes and preserves rejection errors', async () => {
+-  const controller = await createCheckout(options);
++  const controller = await createCheckoutElements(options);
+   const id = create.mock.calls[0][1];
+   const confirm = NativeStripeSdk.confirmCheckout as jest.Mock;
+   const failure = { code: 'Failed', message: 'Payment declined' };
+diff --git a/src/checkout/__tests__/CheckoutPaymentElementView.test.tsx b/src/checkout/__tests__/CheckoutPaymentElementView.test.tsx
+index 4dcf979..52050ad 100644
+--- a/src/checkout/__tests__/CheckoutPaymentElementView.test.tsx
++++ b/src/checkout/__tests__/CheckoutPaymentElementView.test.tsx
+@@ -3,8 +3,8 @@ import React from 'react';
+ import { fireEvent, render } from '@testing-library/react-native';
+ import { LayoutAnimation } from 'react-native';
+ import { CheckoutPaymentElementView } from '../../components/CheckoutPaymentElementView';
+-import { createCheckout } from '../createCheckout';
+-import type { Checkout } from '../../types/Checkout';
++import { createCheckoutElements } from '../createCheckoutElements';
++import type { CheckoutElements } from '../../types/CheckoutElements';
+ import NativeStripeSdk from '../../specs/NativeStripeSdkModule';
+ 
+ jest.mock('../../events', () => ({
+@@ -23,15 +23,15 @@ it('routes the controller ID and resets native height when the element changes',
+   const configureNext = jest
+     .spyOn(LayoutAnimation, 'configureNext')
+     .mockImplementation(() => {});
+-  const options: Checkout.CreateOptions = {
++  const options: CheckoutElements.CreateOptions = {
+     clientSecret: 'cs_test_secret',
+     returnURL: 'example://checkout',
+   };
+   (NativeStripeSdk.createCheckout as jest.Mock)
+     .mockResolvedValueOnce({ controllerId: 'controller-1', session })
+     .mockResolvedValueOnce({ controllerId: 'controller-2', session });
+-  const first = await createCheckout(options);
+-  const second = await createCheckout(options);
++  const first = await createCheckoutElements(options);
++  const second = await createCheckoutElements(options);
+   const { UNSAFE_getByType, rerender, unmount } = render(
+     <CheckoutPaymentElementView element={first.paymentElement} />
+   );
+diff --git a/src/checkout/__tests__/ExpressCheckoutElementView.test.tsx b/src/checkout/__tests__/ExpressCheckoutElementView.test.tsx
+new file mode 100644
+index 0000000..8a5d836
+--- /dev/null
++++ b/src/checkout/__tests__/ExpressCheckoutElementView.test.tsx
+@@ -0,0 +1,13 @@
++import {
++  CheckoutExpressCheckoutElementView,
++  ExpressCheckoutElementView,
++} from '../../components/ExpressCheckoutElementView';
++import type { CheckoutExpressCheckoutElement } from '../../types/CheckoutElements';
++
++it('exposes the Checkout alias and rejects rendering until native support is implemented', () => {
++  const element: CheckoutExpressCheckoutElement = {};
++  expect(CheckoutExpressCheckoutElementView).toBe(ExpressCheckoutElementView);
++  expect(() => ExpressCheckoutElementView({ element })).toThrow(
++    'does not include native support for Express Checkout Element'
++  );
++});
+diff --git a/src/checkout/__tests__/useCheckout.test.ts b/src/checkout/__tests__/useCheckoutElements.test.ts
+similarity index 84%
+rename from src/checkout/__tests__/useCheckout.test.ts
+rename to src/checkout/__tests__/useCheckoutElements.test.ts
+index 5033399..822046b 100644
+--- a/src/checkout/__tests__/useCheckout.test.ts
++++ b/src/checkout/__tests__/useCheckoutElements.test.ts
+@@ -1,8 +1,8 @@
+ import { act, renderHook, waitFor } from '@testing-library/react-native';
+ import { addListener } from '../../events';
+-import { useCheckout } from '../../hooks/useCheckout';
++import { useCheckoutElements } from '../../hooks/useCheckoutElements';
+ import NativeStripeSdk from '../../specs/NativeStripeSdkModule';
+-import type { Checkout } from '../../types/Checkout';
++import type { CheckoutElements } from '../../types/CheckoutElements';
+ import { checkoutSession as session } from '../__fixtures__/session';
+ import type { CheckoutControllerUpdate } from '../CheckoutControllerEventEmitter';
+ 
+@@ -18,7 +18,7 @@ jest.mock('../../specs/NativeStripeSdkModule', () => ({
+   },
+ }));
+ 
+-const options: Checkout.CreateOptions = {
++const options: CheckoutElements.CreateOptions = {
+   clientSecret: 'cs_test_secret',
+   returnURL: 'example://checkout',
+ };
+@@ -31,13 +31,14 @@ const startServerUpdate = NativeStripeSdk.runCheckoutServerUpdate as jest.Mock;
+ const completeServerUpdate =
+   NativeStripeSdk.completeCheckoutServerUpdate as jest.Mock;
+ 
+-function renderCheckout(overrides: Partial<Checkout.UseOptions> = {}) {
+-  const initialProps: Checkout.UseOptions = {
++function renderCheckout(overrides: Partial<CheckoutElements.UseOptions> = {}) {
++  const initialProps: CheckoutElements.UseOptions = {
+     getConfiguration,
+     ...overrides,
+   };
+   return renderHook(
+-    (hookOptions: Checkout.UseOptions) => useCheckout(hookOptions),
++    (hookOptions: CheckoutElements.UseOptions) =>
++      useCheckoutElements(hookOptions),
+     { initialProps }
+   );
+ }
+@@ -86,11 +87,13 @@ it('loads while enabled and follows native updates', async () => {
+   });
+ 
+   expect(hook.result.current.status).toBe('idle');
++  expect(hook.result.current.expressCheckoutElement).toBeNull();
+   await hook.result.current.reload();
+   expect(configuration).not.toHaveBeenCalled();
+ 
+   hook.rerender({ enabled: true, getConfiguration: configuration });
+   await waitFor(() => expect(hook.result.current.status).toBe('ready'));
++  expect(hook.result.current.expressCheckoutElement).toBeNull();
+   const firstUpdateEmail = hook.result.current.updateEmail;
+   const updated = { ...session, email: 'native@example.com' };
+   act(() =>
+@@ -137,7 +140,7 @@ it('reloads with the latest configuration and ignores old events', async () => {
+ });
+ 
+ it('ignores stale configuration results', async () => {
+-  const pending = deferred<Checkout.CreateOptions>();
++  const pending = deferred<CheckoutElements.CreateOptions>();
+   const configuration = jest
+     .fn()
+     .mockReturnValueOnce(pending.promise)
+@@ -155,7 +158,7 @@ it('ignores stale configuration results', async () => {
+ it('destroys a controller created after unmount', async () => {
+   const pending = deferred<{
+     controllerId: string;
+-    session: Checkout.Session;
++    session: CheckoutElements.Session;
+   }>();
+   create.mockReturnValueOnce(pending.promise);
+   const hook = renderCheckout();
+@@ -182,6 +185,26 @@ it('reports initialization errors and recovers on reload', async () => {
+   expect(hook.result.current).toMatchObject({ status: 'ready', error: null });
+ });
+ 
++it('reports unsupported Express Checkout configuration through its error state', async () => {
++  const hook = renderCheckout({
++    getConfiguration: async () => ({
++      ...options,
++      expressCheckoutElement: { onResult: jest.fn() },
++    }),
++  });
++  await waitFor(() => expect(hook.result.current.status).toBe('error'));
++  expect(hook.result.current).toMatchObject({
++    expressCheckoutElement: null,
++    error: {
++      code: 'Failed',
++      message:
++        'This version of @stripe/stripe-react-native does not include native support for Express Checkout Element.',
++    },
++  });
++  expect(create).not.toHaveBeenCalled();
++  hook.unmount();
++});
++
+ it('cancels an active server update during reload', async () => {
+   const native = deferred<void>();
+   const server = deferred<void>();
+diff --git a/src/checkout/createCheckout.ts b/src/checkout/createCheckoutElements.ts
+similarity index 86%
+rename from src/checkout/createCheckout.ts
+rename to src/checkout/createCheckoutElements.ts
+index 52d9d8e..ef46cb4 100644
+--- a/src/checkout/createCheckout.ts
++++ b/src/checkout/createCheckoutElements.ts
+@@ -1,9 +1,8 @@
+ import type {
+-  Checkout,
+-  CheckoutController,
++  CheckoutElements,
+   CheckoutCurrencySelectorElement,
+   CheckoutPaymentElement,
+-} from '../types/Checkout';
++} from '../types/CheckoutElements';
+ import type { StripeError } from '../types/Errors';
+ import { runServerUpdate } from './runServerUpdate';
+ import NativeStripeSdk from '../specs/NativeStripeSdkModule';
+@@ -43,9 +42,9 @@ export function getCheckoutPaymentElementId(
+ 
+ const CHECKOUT_DESTROYED_MESSAGE = 'This Checkout controller was destroyed.';
+ 
+-type CheckoutOperationError = Error & StripeError<Checkout.ErrorCode>;
++type CheckoutOperationError = Error & StripeError<CheckoutElements.ErrorCode>;
+ 
+-const checkoutErrorCodes = new Set<Checkout.ErrorCode>([
++const checkoutErrorCodes = new Set<CheckoutElements.ErrorCode>([
+   'Failed',
+   'InvalidClientSecret',
+   'SessionNotOpen',
+@@ -55,7 +54,7 @@ const checkoutErrorCodes = new Set<Checkout.ErrorCode>([
+ ]);
+ 
+ function checkoutError(
+-  code: Checkout.ErrorCode,
++  code: CheckoutElements.ErrorCode,
+   message: string
+ ): CheckoutOperationError {
+   const error = new Error(message) as CheckoutOperationError;
+@@ -76,8 +75,8 @@ export function normalizeCheckoutError(error: unknown): CheckoutOperationError {
+ }
+ 
+ function nativeCreateOptions(
+-  options: Checkout.CreateOptions
+-): Checkout.CreateOptions {
++  options: CheckoutElements.CreateOptions
++): CheckoutElements.CreateOptions {
+   const rowSelectionBehavior = options.paymentElement?.rowSelectionBehavior;
+   if (!rowSelectionBehavior || rowSelectionBehavior.type === 'default') {
+     return options;
+@@ -102,22 +101,28 @@ function nativeCreateOptions(
+  * @internal
+  * @CheckoutSessionPrivatePreview
+  */
+-export async function createCheckout(
+-  options: Checkout.CreateOptions
+-): Promise<CheckoutController> {
++export async function createCheckoutElements(
++  options: CheckoutElements.CreateOptions
++): Promise<CheckoutElements> {
+   return createCheckoutController(options);
+ }
+ 
+-/** Creates a controller and reports its native state changes to useCheckout. */
++/** Creates a controller and reports its native state changes to useCheckoutElements. */
+ export async function createCheckoutController(
+-  options: Checkout.CreateOptions,
+-  onUpdate?: (controller: CheckoutController) => void
+-): Promise<CheckoutController> {
++  options: CheckoutElements.CreateOptions,
++  onUpdate?: (controller: CheckoutElements) => void
++): Promise<CheckoutElements> {
++  // TODO: Bridge Express Checkout configuration, availability, and payment results.
++  if (options.expressCheckoutElement) {
++    throw new Error(
++      'This version of @stripe/stripe-react-native does not include native support for Express Checkout Element.'
++    );
++  }
+   const controllerId = createCheckoutBridgeId();
+-  let status: CheckoutController['status'] = 'ready';
+-  let session: Checkout.Session | undefined;
++  let status: CheckoutElements['status'] = 'ready';
++  let session: CheckoutElements.Session | undefined;
+   let destroyPromise: Promise<void> | undefined;
+-  let controller: CheckoutController | undefined;
++  let controller: CheckoutElements | undefined;
+   // Subscribe before creating native so initial updates cannot be lost.
+   const subscription = addCheckoutControllerListener(controllerId, (update) => {
+     if (status !== 'destroyed') {
+@@ -194,6 +199,7 @@ export async function createCheckoutController(
+       paymentElement,
+       shippingAddressElement,
+       currencySelectorElement,
++      expressCheckoutElement: null,
+       updateEmail: (email) =>
+         performOperation(() =>
+           NativeStripeSdk.updateCheckoutEmail(controllerId, email)
+diff --git a/src/components/CheckoutCurrencySelectorElementView.tsx b/src/components/CheckoutCurrencySelectorElementView.tsx
+index 945cb52..7774914 100644
+--- a/src/components/CheckoutCurrencySelectorElementView.tsx
++++ b/src/components/CheckoutCurrencySelectorElementView.tsx
+@@ -1,7 +1,7 @@
+ import React, { useState } from 'react';
+-import { getCheckoutCurrencySelectorElementId } from '../checkout/createCheckout';
++import { getCheckoutCurrencySelectorElementId } from '../checkout/createCheckoutElements';
+ import NativeCheckoutCurrencySelectorElement from '../specs/NativeCheckoutCurrencySelectorElement';
+-import type { CheckoutCurrencySelectorElementViewProps } from '../types/Checkout';
++import type { CheckoutCurrencySelectorElementViewProps } from '../types/CheckoutElements';
+ 
+ /**
+  * Renders the Checkout-owned Currency Selector Element inline and follows its
+diff --git a/src/components/CheckoutPaymentElementView.tsx b/src/components/CheckoutPaymentElementView.tsx
+index 0564232..2f01d69 100644
+--- a/src/components/CheckoutPaymentElementView.tsx
++++ b/src/components/CheckoutPaymentElementView.tsx
+@@ -1,8 +1,8 @@
+ import React, { useState } from 'react';
+ import { LayoutAnimation } from 'react-native';
+-import { getCheckoutPaymentElementId } from '../checkout/createCheckout';
++import { getCheckoutPaymentElementId } from '../checkout/createCheckoutElements';
+ import NativeCheckoutPaymentElement from '../specs/NativeCheckoutPaymentElement';
+-import type { CheckoutPaymentElementViewProps } from '../types/Checkout';
++import type { CheckoutPaymentElementViewProps } from '../types/CheckoutElements';
+ 
+ /**
+  * Renders the Checkout-owned Payment Element inline and follows its native height.
+diff --git a/src/components/ExpressCheckoutElementView.tsx b/src/components/ExpressCheckoutElementView.tsx
+new file mode 100644
+index 0000000..651ca88
+--- /dev/null
++++ b/src/components/ExpressCheckoutElementView.tsx
+@@ -0,0 +1,27 @@
++import type React from 'react';
++import type { ExpressCheckoutElementViewProps } from '../types/CheckoutElements';
++
++/**
++ * Renders the Checkout-owned Express Checkout Element inline.
++ *
++ * @remarks
++ * This API is in private preview and can change without notice.
++ *
++ * @internal
++ * @CheckoutSessionPrivatePreview
++ */
++export function ExpressCheckoutElementView(
++  _props: ExpressCheckoutElementViewProps
++): React.JSX.Element {
++  // TODO: Render the Checkout-owned Express Checkout Element with a native component.
++  throw new Error(
++    'This version of @stripe/stripe-react-native does not include native support for Express Checkout Element.'
++  );
++}
++
++/**
++ * Alias for the Checkout-owned Express Checkout Element view.
++ * @internal
++ * @CheckoutSessionPrivatePreview
++ */
++export const CheckoutExpressCheckoutElementView = ExpressCheckoutElementView;
+diff --git a/src/connect/EmbeddedComponent.tsx b/src/connect/EmbeddedComponent.tsx
+index 52177a7..3723bc6 100644
+--- a/src/connect/EmbeddedComponent.tsx
++++ b/src/connect/EmbeddedComponent.tsx
+@@ -17,10 +17,7 @@ import {
+   ViewStyle,
+ } from 'react-native';
+ import type { WebView, WebViewMessageEvent } from 'react-native-webview';
+-import type {
+-  ShouldStartLoadRequest,
+-  WebViewOpenWindowEvent,
+-} from 'react-native-webview/lib/WebViewTypes';
++import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
+ import type { EventSubscription } from 'react-native';
+ import pjson from '../../package.json';
+ import NativeStripeSdk from '../specs/NativeStripeSdkModule';
+@@ -154,10 +151,6 @@ type EmbeddedComponentProps = CommonComponentProps & {
+   componentProps?: Record<string, unknown>;
+ 
+   callbacks?: Record<string, ((data: any) => void) | undefined>;
+-  sizeToContent?: boolean;
+-  onContentHeightChange?: (height: number) => void;
+-  onOpenNotificationBannerForm?: (form: Record<string, unknown>) => void;
+-  presentExternalLinksInApp?: boolean;
+ };
+ 
+ type StripeConnectInitParamsInternal = StripeConnectInitParams & {
+@@ -363,10 +356,6 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+     onPageDidLoad,
+     callbacks,
+     style,
+-    sizeToContent,
+-    onContentHeightChange,
+-    onOpenNotificationBannerForm,
+-    presentExternalLinksInApp,
+   } = props;
+ 
+   // Initialize component analytics client
+@@ -574,23 +563,8 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+       } else if (message.type === 'componentLoaded') {
+         // Connect JS fully initialized
+         componentAnalytics.logComponentLoaded();
+-      } else if (message.type === 'contentHeightChanged') {
+-        const height = (message.data as { height?: unknown })?.height;
+-        if (
+-          typeof height === 'number' &&
+-          Number.isFinite(height) &&
+-          height >= 0
+-        ) {
+-          onContentHeightChange?.(height);
+-        }
+       } else if (message.type === 'accountSessionClaimed') {
+         // message.data is of type {elementTagName: string, merchantId: string}
+-      } else if (message.type === 'openNotificationBannerForm') {
+-        if (message.data && typeof message.data === 'object') {
+-          onOpenNotificationBannerForm?.(
+-            message.data as Record<string, unknown>
+-          );
+-        }
+       } else if (message.type === 'openFinancialConnections') {
+         const messageData = message.data as {
+           clientSecret: string;
+@@ -795,31 +769,10 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+       handleUnexpectedError,
+       onLoadError,
+       onLoaderStart,
+-      onContentHeightChange,
+-      onOpenNotificationBannerForm,
+       onPageDidLoad,
+     ]
+   );
+ 
+-  const openUrlOutsideComponent = useCallback(
+-    (url: string) => {
+-      const result =
+-        presentExternalLinksInApp && isValidUrl(url)
+-          ? NativeStripeSdk.presentExternalWebPage(url)
+-          : Linking.openURL(url);
+-
+-      result.catch(handleUnexpectedError);
+-    },
+-    [handleUnexpectedError, presentExternalLinksInApp]
+-  );
+-
+-  const onOpenWindow = useCallback(
+-    (event: WebViewOpenWindowEvent) => {
+-      openUrlOutsideComponent(event.nativeEvent.targetUrl);
+-    },
+-    [openUrlOutsideComponent]
+-  );
+-
+   const onShouldStartLoadWithRequest = useCallback(
+     (event: ShouldStartLoadRequest) => {
+       const { url, navigationType } = event;
+@@ -845,11 +798,14 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+         return true; // Allow in-WebView navigation
+       }
+ 
+-      openUrlOutsideComponent(url);
++      // Open external links in system browser
++      Linking.openURL(url).catch((error) => {
++        handleUnexpectedError(error);
++      });
+ 
+       return false; // Block in-WebView navigation for external links
+     },
+-    [handleUnexpectedError, openUrlOutsideComponent]
++    [handleUnexpectedError]
+   );
+ 
+   const backgroundColor = appearance?.variables?.colorBackground || '#FFFFFF';
+@@ -902,11 +858,7 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+       injectedJavaScriptObject={injectedObject}
+       // Fixes injectedJavaScriptObject in Android https://github.com/react-native-webview/react-native-webview/issues/3326#issuecomment-3048111789
+       injectedJavaScriptBeforeContentLoaded={injectedObjectScript}
+-      injectedJavaScript={
+-        sizeToContent ? CONTENT_HEIGHT_OBSERVER_SCRIPT : undefined
+-      }
+       onMessage={onMessageCallback}
+-      onOpenWindow={presentExternalLinksInApp ? onOpenWindow : undefined}
+       onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+       onLayout={handleLayout}
+       // Camera/Media Permissions - matches iOS SDK behavior
+@@ -917,26 +869,6 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+   );
+ }
+ 
+-const CONTENT_HEIGHT_OBSERVER_SCRIPT = `
+-  (function() {
+-    if (window.__stripeConnectHeightObserver || !document.body) return;
+-    window.__stripeConnectHeightObserver = true;
+-    var lastHeight = -1;
+-    var reportHeight = function() {
+-      var height = document.body.getBoundingClientRect().height;
+-      if (Math.abs(height - lastHeight) < 0.5) return;
+-      lastHeight = height;
+-      window.ReactNativeWebView.postMessage(JSON.stringify({
+-        type: 'contentHeightChanged',
+-        data: { height: height }
+-      }));
+-    };
+-    new ResizeObserver(reportHeight).observe(document.body);
+-    reportHeight();
+-  })();
+-  true;
+-`;
+-
+ const DEFAULT_FONT =
+   "-apple-system, 'system-ui', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'";
+ 
+diff --git a/src/connect/NotificationBanner.tsx b/src/connect/NotificationBanner.tsx
+deleted file mode 100644
+index 53424e3..0000000
+--- a/src/connect/NotificationBanner.tsx
++++ /dev/null
+@@ -1,350 +0,0 @@
+-import React, {
+-  forwardRef,
+-  useCallback,
+-  useEffect,
+-  useImperativeHandle,
+-  useMemo,
+-  useRef,
+-  useState,
+-} from 'react';
+-import {
+-  Modal,
+-  Platform,
+-  SafeAreaView,
+-  StatusBar,
+-  StyleSheet,
+-  View,
+-} from 'react-native';
+-import type { CollectionOptions } from './connectTypes';
+-import {
+-  EmbeddedComponent,
+-  type CommonComponentProps,
+-} from './EmbeddedComponent';
+-import { NavigationBar } from './NavigationBar';
+-import { useConnectComponents } from './ConnectComponentsProvider';
+-
+-/** The notification banner's current initial loading state. @experimental */
+-export type NotificationBannerInitialLoadState =
+-  | 'loading'
+-  | 'loaded'
+-  | 'failed';
+-
+-/** Notification counts emitted by the banner. @experimental */
+-export type NotificationBannerChange = {
+-  /** Total visible notifications. */
+-  total: number;
+-  /** Notifications that require user action. */
+-  actionRequired: number;
+-};
+-
+-/** An imperative snapshot of notification banner state. @experimental */
+-export type ConnectNotificationBannerRef = {
+-  /** The banner's current initial loading state. */
+-  readonly initialLoadState: NotificationBannerInitialLoadState;
+-};
+-
+-/** Props for {@link ConnectNotificationBanner}. @experimental */
+-export type ConnectNotificationBannerProps = CommonComponentProps & {
+-  /** Controls which account requirements are collected by notification tasks. */
+-  collectionOptions?: CollectionOptions;
+-  /** Navigation title for full-screen tasks opened from the banner. */
+-  taskTitle?: string;
+-  /** Called when total or action-required notification counts change. */
+-  onNotificationsChange?: (change: NotificationBannerChange) => void;
+-  /** Called when the banner publishes a new content height. */
+-  onContentHeightChange?: (height: number) => void;
+-  /** Called immediately with `loading`, then once with `loaded` or `failed`. */
+-  onInitialLoadStateChange?: (
+-    state: NotificationBannerInitialLoadState
+-  ) => void;
+-};
+-
+-/**
+- * An inline notification banner that sizes itself to its rendered content.
+- *
+- * @experimental
+- * @category Connect
+- */
+-export const ConnectNotificationBanner = forwardRef<
+-  ConnectNotificationBannerRef,
+-  ConnectNotificationBannerProps
+->(function ConnectNotificationBanner(
+-  {
+-    collectionOptions,
+-    taskTitle,
+-    onNotificationsChange,
+-    onContentHeightChange,
+-    onInitialLoadStateChange,
+-    onLoaderStart,
+-    onLoadError,
+-    onPageDidLoad,
+-    style,
+-  },
+-  ref
+-) {
+-  const { appearance } = useConnectComponents();
+-  const [initialLoadState, setInitialLoadState] =
+-    useState<NotificationBannerInitialLoadState>('loading');
+-  const [publishedHeight, setPublishedHeight] = useState(0);
+-  const [webViewHeight, setWebViewHeight] = useState(1);
+-  const [isWebContentVisible, setWebContentVisible] = useState(false);
+-  const [task, setTask] = useState<Record<string, unknown> | null>(null);
+-  const [bannerWebViewKey, setBannerWebViewKey] = useState(0);
+-
+-  const initialLoadStateRef = useRef(initialLoadState);
+-  const didReceiveInitialNotifications = useRef(false);
+-  const pendingContentHeight = useRef<number | undefined>(undefined);
+-  const lastPublishedHeight = useRef<number | undefined>(undefined);
+-  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+-    undefined
+-  );
+-
+-  useImperativeHandle(ref, () => ({ initialLoadState }), [initialLoadState]);
+-
+-  useEffect(() => {
+-    initialLoadStateRef.current = initialLoadState;
+-    onInitialLoadStateChange?.(initialLoadState);
+-  }, [initialLoadState, onInitialLoadStateChange]);
+-
+-  useEffect(() => {
+-    return () => {
+-      if (settleTimer.current) clearTimeout(settleTimer.current);
+-    };
+-  }, []);
+-
+-  const publishHeight = useCallback(
+-    (height: number) => {
+-      setPublishedHeight(height);
+-      if (lastPublishedHeight.current !== height) {
+-        lastPublishedHeight.current = height;
+-        onContentHeightChange?.(height);
+-      }
+-    },
+-    [onContentHeightChange]
+-  );
+-
+-  const finishLoadingWhenSettled = useCallback(() => {
+-    if (
+-      initialLoadStateRef.current !== 'loading' ||
+-      !didReceiveInitialNotifications.current ||
+-      pendingContentHeight.current === undefined
+-    ) {
+-      return;
+-    }
+-
+-    if (settleTimer.current) clearTimeout(settleTimer.current);
+-    settleTimer.current = setTimeout(() => {
+-      if (initialLoadStateRef.current !== 'loading') return;
+-      publishHeight(pendingContentHeight.current ?? 0);
+-      setWebContentVisible(true);
+-      setInitialLoadState('loaded');
+-    }, SETTLE_DELAY_MS);
+-  }, [publishHeight]);
+-
+-  const handleContentHeightChange = useCallback(
+-    (height: number) => {
+-      const roundedHeight = Math.max(0, Math.ceil(height));
+-      pendingContentHeight.current = roundedHeight;
+-      setWebViewHeight(Math.max(1, roundedHeight));
+-
+-      if (initialLoadStateRef.current === 'loaded') {
+-        publishHeight(roundedHeight);
+-      } else {
+-        finishLoadingWhenSettled();
+-      }
+-    },
+-    [finishLoadingWhenSettled, publishHeight]
+-  );
+-
+-  const handleNotificationsChange = useCallback(
+-    (change: NotificationBannerChange) => {
+-      if (initialLoadStateRef.current === 'loading') {
+-        didReceiveInitialNotifications.current = true;
+-        finishLoadingWhenSettled();
+-      }
+-      onNotificationsChange?.(change);
+-    },
+-    [finishLoadingWhenSettled, onNotificationsChange]
+-  );
+-
+-  const handleLoadError = useCallback(
+-    (
+-      error: Parameters<NonNullable<CommonComponentProps['onLoadError']>>[0]
+-    ) => {
+-      if (initialLoadStateRef.current === 'loading') {
+-        if (settleTimer.current) clearTimeout(settleTimer.current);
+-        setInitialLoadState('failed');
+-      }
+-      onLoadError?.(error);
+-    },
+-    [onLoadError]
+-  );
+-
+-  const dismissTask = useCallback(() => {
+-    setTask(null);
+-    didReceiveInitialNotifications.current = false;
+-    pendingContentHeight.current = undefined;
+-    if (settleTimer.current) clearTimeout(settleTimer.current);
+-    initialLoadStateRef.current = 'loading';
+-    setInitialLoadState('loading');
+-    setWebContentVisible(false);
+-    setWebViewHeight(1);
+-    publishHeight(0);
+-    setBannerWebViewKey((key) => key + 1);
+-  }, [publishHeight]);
+-
+-  const componentProps = useMemo(
+-    () => ({ setCollectionOptions: collectionOptions }),
+-    [collectionOptions]
+-  );
+-  const callbacks = useMemo(
+-    () => ({ onNotificationsChange: handleNotificationsChange }),
+-    [handleNotificationsChange]
+-  );
+-  const borderRadius = parsePixels(
+-    appearance?.variables?.borderRadius,
+-    DEFAULT_BORDER_RADIUS
+-  );
+-
+-  return (
+-    <>
+-      <View
+-        style={[
+-          style,
+-          styles.inlineContainer,
+-          { height: publishedHeight, borderRadius },
+-        ]}
+-      >
+-        <EmbeddedComponent
+-          key={bannerWebViewKey}
+-          component="notification-banner"
+-          componentProps={componentProps}
+-          callbacks={callbacks}
+-          onLoaderStart={onLoaderStart}
+-          onLoadError={handleLoadError}
+-          onPageDidLoad={onPageDidLoad}
+-          onContentHeightChange={handleContentHeightChange}
+-          onOpenNotificationBannerForm={(form) => {
+-            setTask((currentTask) => currentTask ?? form);
+-          }}
+-          presentExternalLinksInApp
+-          sizeToContent
+-          style={[
+-            styles.inlineWebView,
+-            { height: webViewHeight },
+-            isWebContentVisible ? styles.visible : styles.hidden,
+-          ]}
+-        />
+-      </View>
+-      <NotificationTaskModal
+-        task={task}
+-        title={taskTitle}
+-        collectionOptions={collectionOptions}
+-        backgroundColor={
+-          appearance?.variables?.colorBackground ?? DEFAULT_BACKGROUND_COLOR
+-        }
+-        onDismiss={dismissTask}
+-        onLoadError={onLoadError}
+-      />
+-    </>
+-  );
+-});
+-
+-function NotificationTaskModal({
+-  task,
+-  title,
+-  collectionOptions,
+-  backgroundColor,
+-  onDismiss,
+-  onLoadError,
+-}: {
+-  task: Record<string, unknown> | null;
+-  title?: string;
+-  collectionOptions?: CollectionOptions;
+-  backgroundColor: string;
+-  onDismiss: () => void;
+-  onLoadError?: CommonComponentProps['onLoadError'];
+-}) {
+-  const componentProps = useMemo(
+-    () => ({
+-      setCollectionOptions: collectionOptions,
+-      setMobileNotificationBannerForm: task,
+-    }),
+-    [collectionOptions, task]
+-  );
+-  const callbacks = useMemo(() => ({ onCloseWebView: onDismiss }), [onDismiss]);
+-
+-  return (
+-    <Modal
+-      visible={task !== null}
+-      animationType="slide"
+-      presentationStyle="fullScreen"
+-      onRequestClose={onDismiss}
+-    >
+-      <SafeAreaView style={[styles.taskContainer, { backgroundColor }]}>
+-        <View
+-          style={
+-            Platform.OS === 'android'
+-              ? { paddingTop: StatusBar.currentHeight ?? 0 }
+-              : undefined
+-          }
+-        >
+-          <NavigationBar
+-            title={title}
+-            onCloseButtonPress={onDismiss}
+-            style={styles.navigationBar}
+-          />
+-        </View>
+-        {task ? (
+-          <EmbeddedComponent
+-            component="notification-banner"
+-            componentProps={componentProps}
+-            callbacks={callbacks}
+-            onLoadError={onLoadError}
+-            presentExternalLinksInApp
+-            style={styles.taskWebView}
+-          />
+-        ) : null}
+-      </SafeAreaView>
+-    </Modal>
+-  );
+-}
+-
+-function parsePixels(value: string | undefined, fallback: number): number {
+-  if (!value) return fallback;
+-  const parsed = Number.parseFloat(value);
+-  return Number.isFinite(parsed) ? parsed : fallback;
+-}
+-
+-const SETTLE_DELAY_MS = 200;
+-const DEFAULT_BORDER_RADIUS = 8;
+-const DEFAULT_BACKGROUND_COLOR = '#FFFFFF';
+-
+-const styles = StyleSheet.create({
+-  inlineContainer: {
+-    flexGrow: 0,
+-    flexShrink: 0,
+-    overflow: 'hidden',
+-  },
+-  inlineWebView: {
+-    position: 'absolute',
+-    top: 0,
+-    left: 0,
+-    right: 0,
+-  },
+-  visible: {
+-    opacity: 1,
+-  },
+-  hidden: {
+-    opacity: 0,
+-  },
+-  taskContainer: {
+-    flex: 1,
+-  },
+-  navigationBar: {
+-    height: 56,
+-  },
+-  taskWebView: {
+-    flex: 1,
+-  },
+-});
+diff --git a/src/connect/__tests__/EmbeddedComponent.test.tsx b/src/connect/__tests__/EmbeddedComponent.test.tsx
+index abf6b74..a140340 100644
+--- a/src/connect/__tests__/EmbeddedComponent.test.tsx
++++ b/src/connect/__tests__/EmbeddedComponent.test.tsx
+@@ -45,7 +45,6 @@ jest.mock('../../specs/NativeStripeSdkModule', () =>
+     collectFinancialConnectionsAccounts: jest.fn(),
+     openAuthenticatedWebView: jest.fn(),
+     downloadAndShareFile: jest.fn(),
+-    presentExternalWebPage: jest.fn(),
+   })
+ );
+ 
+@@ -421,31 +420,6 @@ describe('EmbeddedComponent', () => {
+       }
+     });
+ 
+-    it('uses the configured in-app browser for Android external navigations', async () => {
+-      const previousPlatform = Platform.OS;
+-      Platform.OS = 'android' as any;
+-      const openInApp = NativeStripeSdk.presentExternalWebPage as jest.Mock;
+-      openInApp.mockResolvedValue(undefined);
+-      const openUrl = jest.spyOn(Linking, 'openURL');
+-
+-      try {
+-        const onShouldStartLoad = await getNavigationHandler({
+-          presentExternalLinksInApp: true,
+-        });
+-        const shouldLoad = onShouldStartLoad({
+-          url: 'https://example.com/help',
+-          navigationType: 'other',
+-        });
+-
+-        expect(shouldLoad).toBe(false);
+-        expect(openInApp).toHaveBeenCalledWith('https://example.com/help');
+-        expect(openUrl).not.toHaveBeenCalled();
+-      } finally {
+-        openUrl.mockRestore();
+-        Platform.OS = previousPlatform;
+-      }
+-    });
+-
+     it('keeps Android navigation to an allowed Connect host in the component', async () => {
+       const previousPlatform = Platform.OS;
+       Platform.OS = 'android' as any;
+diff --git a/src/hooks/useCheckout.ts b/src/hooks/useCheckoutElements.ts
+similarity index 88%
+rename from src/hooks/useCheckout.ts
+rename to src/hooks/useCheckoutElements.ts
+index 0695d6d..2bc857f 100644
+--- a/src/hooks/useCheckout.ts
++++ b/src/hooks/useCheckoutElements.ts
+@@ -2,16 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import {
+   createCheckoutController,
+   normalizeCheckoutError,
+-} from '../checkout/createCheckout';
+-import type { Checkout, CheckoutController } from '../types/Checkout';
++} from '../checkout/createCheckoutElements';
++import type { CheckoutElements } from '../types/CheckoutElements';
+ 
+ type State = Pick<
+-  Checkout.UseResult,
++  CheckoutElements.UseResult,
+   | 'status'
+   | 'session'
+   | 'paymentElement'
+   | 'shippingAddressElement'
+   | 'currencySelectorElement'
++  | 'expressCheckoutElement'
+   | 'error'
+ >;
+ const idle: State = {
+@@ -20,10 +21,11 @@ const idle: State = {
+   paymentElement: null,
+   shippingAddressElement: null,
+   currencySelectorElement: null,
++  expressCheckoutElement: null,
+   error: null,
+ };
+ 
+-function stateForController(controller: CheckoutController): State {
++function stateForController(controller: CheckoutElements): State {
+   if (controller.status === 'destroyed') {
+     return {
+       ...idle,
+@@ -40,6 +42,7 @@ function stateForController(controller: CheckoutController): State {
+     paymentElement: controller.paymentElement,
+     shippingAddressElement: controller.shippingAddressElement,
+     currencySelectorElement: controller.currencySelectorElement,
++    expressCheckoutElement: controller.expressCheckoutElement,
+     error: null,
+   };
+ }
+@@ -55,13 +58,15 @@ function stateForController(controller: CheckoutController): State {
+  * @internal
+  * @CheckoutSessionPrivatePreview
+  */
+-export function useCheckout(options: Checkout.UseOptions): Checkout.UseResult {
++export function useCheckoutElements(
++  options: CheckoutElements.UseOptions
++): CheckoutElements.UseResult {
+   const enabled = options.enabled ?? true;
+   const configuration = useRef(options.getConfiguration);
+   configuration.current = options.getConfiguration;
+   const active = useRef(false);
+   const generation = useRef(0);
+-  const controller = useRef<CheckoutController | undefined>(undefined);
++  const controller = useRef<CheckoutElements | undefined>(undefined);
+   const destruction = useRef<Promise<void> | undefined>(undefined);
+   const [state, setState] = useState<State>(idle);
+ 
+@@ -134,7 +139,7 @@ export function useCheckout(options: Checkout.UseOptions): Checkout.UseResult {
+     };
+   }, [destroy, enabled, reload]);
+ 
+-  const methods = useMemo<Omit<Checkout.UseResult, keyof State>>(() => {
++  const methods = useMemo<Omit<CheckoutElements.UseResult, keyof State>>(() => {
+     const currentController = () => {
+       if (!active.current || !controller.current) {
+         throw new Error('Checkout has not loaded a controller.');
+diff --git a/src/hooks/useOnramp.tsx b/src/hooks/useOnramp.tsx
+index 48516bd..deef303 100644
+--- a/src/hooks/useOnramp.tsx
++++ b/src/hooks/useOnramp.tsx
+@@ -131,6 +131,21 @@ export function useOnramp() {
+       return requireOnrampModule().presentUserAttestation();
+     }, []);
+ 
++  const _fulfillKycRequirements =
++    useCallback(async (): Promise<Onramp.FulfillKycRequirementsResult> => {
++      return requireOnrampModule().fulfillKycRequirements();
++    }, []);
++
++  const _presentTermsAndConditionsIfNeeded =
++    useCallback(async (): Promise<Onramp.PartnerTermsResult> => {
++      return requireOnrampModule().presentTermsAndConditionsIfNeeded();
++    }, []);
++
++  const _presentTermsOfServiceIfNeeded =
++    useCallback(async (): Promise<Onramp.PartnerTermsResult> => {
++      return requireOnrampModule().presentTermsOfServiceIfNeeded();
++    }, []);
++
+   const _presentKycInfoVerification = useCallback(
+     async (updatedAddress: Address | null): Promise<Onramp.VerifyKycResult> => {
+       return requireOnrampModule().presentKycInfoVerification(updatedAddress);
+@@ -371,6 +386,29 @@ export function useOnramp() {
+      */
+     presentUserAttestation: _presentUserAttestation,
+ 
++    /**
++     * Retrieves additional KYC requirements and presents document and questionnaire
++     * collection when needed. Requires an authenticated Link user.
++     * Returns `Submitted`, `PendingVerification`, or `NotRequired`, or an error.
++     * Submission is asynchronous and does not mean verification has completed.
++     * Cancellation returns an error with code `Canceled`.
++     */
++    fulfillKycRequirements: _fulfillKycRequirements,
++
++    /**
++     * Presents transaction terms when acceptance is required. Call before checkout.
++     * Requires an authenticated Link user. Returns `Accepted` or `NotRequired`, or an error.
++     * Cancellation returns an error with code `Canceled`.
++     */
++    presentTermsAndConditionsIfNeeded: _presentTermsAndConditionsIfNeeded,
++
++    /**
++     * Presents partner terms of service when acceptance is required. Call during onboarding
++     * after Link authentication. Returns `Accepted` or `NotRequired`, or an error.
++     * Cancellation returns an error with code `Canceled`.
++     */
++    presentTermsOfServiceIfNeeded: _presentTermsOfServiceIfNeeded,
++
+     /**
+      * Presents UI to verify KYC information for the current Link user.
+      * Requires the user to be authenticated with prior calls to either `authenticateUserWithToken` or `authorize`,
+diff --git a/src/specs/NativeOnrampSdkModule.ts b/src/specs/NativeOnrampSdkModule.ts
+index 4fb53d7..597e81f 100644
+--- a/src/specs/NativeOnrampSdkModule.ts
++++ b/src/specs/NativeOnrampSdkModule.ts
+@@ -34,6 +34,9 @@ export interface Spec extends TurboModule {
+     identifiers: ReadonlyArray<UnsafeObject<Onramp.ComplianceIdentifier>>
+   ): Promise<Onramp.SubmitIdentifiersResult>;
+   presentUserAttestation(): Promise<Onramp.UserAttestationResult>;
++  fulfillKycRequirements(): Promise<Onramp.FulfillKycRequirementsResult>;
++  presentTermsAndConditionsIfNeeded(): Promise<Onramp.PartnerTermsResult>;
++  presentTermsOfServiceIfNeeded(): Promise<Onramp.PartnerTermsResult>;
+   presentKycInfoVerification: (
+     updatedAddress: UnsafeObject<Address> | null
+   ) => Promise<Onramp.VerifyKycResult>;
+diff --git a/src/specs/NativeStripeSdkModule.ts b/src/specs/NativeStripeSdkModule.ts
+index a11c90b..93fd84f 100644
+--- a/src/specs/NativeStripeSdkModule.ts
++++ b/src/specs/NativeStripeSdkModule.ts
+@@ -41,7 +41,7 @@ import type {
+   EmbeddedPaymentElementResult,
+ } from '../types/EmbeddedPaymentElement';
+ import type { IntentConfiguration } from '../types/PaymentSheet';
+-import type { Checkout } from '../types/Checkout';
++import type { CheckoutElements } from '../types/CheckoutElements';
+ import type { UnsafeObject } from './utils';
+ 
+ type CustomerSheetInitResult = UnsafeObject<{
+@@ -49,7 +49,7 @@ type CustomerSheetInitResult = UnsafeObject<{
+ }>;
+ 
+ type CheckoutCreateResult = UnsafeObject<{
+-  session: Checkout.Session;
++  session: CheckoutElements.Session;
+   isCurrencySelectorAvailable: boolean;
+ }>;
+ 
+@@ -225,8 +225,6 @@ export interface Spec extends TurboModule {
+     url: string
+   ): Promise<{ url?: string } | null>;
+ 
+-  presentExternalWebPage(url: string): Promise<void>;
+-
+   downloadAndShareFile(
+     url: string,
+     filename?: string | null
+@@ -255,7 +253,7 @@ export interface Spec extends TurboModule {
+ 
+   /** @CheckoutSessionPrivatePreview */
+   createCheckout(
+-    params: UnsafeObject<Checkout.CreateOptions>,
++    params: UnsafeObject<CheckoutElements.CreateOptions>,
+     controllerId: string
+   ): Promise<CheckoutCreateResult>;
+ 
+@@ -268,7 +266,7 @@ export interface Spec extends TurboModule {
+   /** @CheckoutSessionPrivatePreview */
+   updateCheckoutShippingAddress(
+     controllerId: string,
+-    params: UnsafeObject<Checkout.UpdateShippingAddressParams>
++    params: UnsafeObject<CheckoutElements.UpdateShippingAddressParams>
+   ): Promise<void>;
+ 
+   /** @CheckoutSessionPrivatePreview */
+@@ -284,7 +282,9 @@ export interface Spec extends TurboModule {
+   clearCheckoutPaymentOption(controllerId: string): Promise<void>;
+ 
+   /** @CheckoutSessionPrivatePreview */
+-  confirmCheckout(controllerId: string): Promise<UnsafeObject<Checkout.Result>>;
++  confirmCheckout(
++    controllerId: string
++  ): Promise<UnsafeObject<CheckoutElements.Result>>;
+ 
+   /** @CheckoutSessionPrivatePreview */
+   presentCheckoutPaymentElement(controllerId: string): Promise<void>;
+diff --git a/src/types/Checkout.ts b/src/types/CheckoutElements.ts
+similarity index 79%
+rename from src/types/Checkout.ts
+rename to src/types/CheckoutElements.ts
+index caea541..2438616 100644
+--- a/src/types/Checkout.ts
++++ b/src/types/CheckoutElements.ts
+@@ -19,25 +19,27 @@ import type { EmbeddedRowSelectionBehavior } from './EmbeddedPaymentElement';
+  * @internal
+  * @CheckoutSessionPrivatePreview
+  */
+-export interface CheckoutController {
++export interface CheckoutElements {
+   /**
+    * The controller lifecycle status. Disable mutation and confirmation UI
+    * unless this is `ready`.
+    */
+   readonly status: 'ready' | 'updating' | 'confirming' | 'destroyed';
+   /** The latest snapshot of the customer's Checkout Session. */
+-  readonly session: Checkout.Session;
++  readonly session: CheckoutElements.Session;
+   /** The Payment Element owned by this controller. */
+   readonly paymentElement: CheckoutPaymentElement;
+   /** The Shipping Address Element, or `null` when it is not configured. */
+   readonly shippingAddressElement: CheckoutShippingAddressElement | null;
+   /** The Currency Selector Element, or `null` when unavailable. */
+   readonly currencySelectorElement: CheckoutCurrencySelectorElement | null;
++  /** The Express Checkout Element, or `null` when unavailable. */
++  readonly expressCheckoutElement: ExpressCheckoutElement | null;
+   /** Updates the customer's email address. Pass `null` to clear it. */
+   updateEmail(email: string | null): Promise<void>;
+   /** Sets or clears the customer's shipping address. */
+   updateShippingAddress(
+-    params: Checkout.UpdateShippingAddressParams
++    params: CheckoutElements.UpdateShippingAddressParams
+   ): Promise<void>;
+   /** Applies a promotion code after trimming leading and trailing whitespace. */
+   applyPromotionCode(promotionCode: string): Promise<void>;
+@@ -48,7 +50,7 @@ export interface CheckoutController {
+   /** Clears the customer's currently selected payment option. */
+   clearPaymentOption(): Promise<void>;
+   /** Confirms the Checkout Session for the selected payment option. */
+-  confirm(): Promise<Checkout.Result>;
++  confirm(): Promise<CheckoutElements.Result>;
+   /** Releases the controller's native resources and clears its loaded state. */
+   destroy(): Promise<void>;
+ }
+@@ -99,7 +101,7 @@ export interface CheckoutShippingAddressElement {
+  * @CheckoutSessionPrivatePreview
+  */
+ export interface CheckoutPaymentElementViewProps {
+-  /** The Payment Element owned by Checkout. */
++  /** The Payment Element owned by Checkout Elements. */
+   element: CheckoutPaymentElement;
+ }
+ 
+@@ -124,12 +126,12 @@ export interface CheckoutCurrencySelectorElement {}
+  * @CheckoutSessionPrivatePreview
+  */
+ export interface CheckoutCurrencySelectorElementViewProps {
+-  /** The Currency Selector Element owned by Checkout. */
++  /** The Currency Selector Element owned by Checkout Elements. */
+   element: CheckoutCurrencySelectorElement;
+ }
+ 
+ /**
+- * Types used by the Checkout private-preview APIs.
++ * A Checkout-owned Express Checkout Element.
+  *
+  * @remarks
+  * This API is in private preview and can change without notice.
+@@ -137,7 +139,39 @@ export interface CheckoutCurrencySelectorElementViewProps {
+  * @internal
+  * @CheckoutSessionPrivatePreview
+  */
+-export namespace Checkout {
++export interface ExpressCheckoutElement {}
++
++/**
++ * Alias for the Checkout-owned Express Checkout Element.
++ * @internal
++ * @CheckoutSessionPrivatePreview
++ */
++export type CheckoutExpressCheckoutElement = ExpressCheckoutElement;
++
++/**
++ * Props for the inline Express Checkout Element view.
++ *
++ * @remarks
++ * This API is in private preview and can change without notice.
++ *
++ * @internal
++ * @CheckoutSessionPrivatePreview
++ */
++export interface ExpressCheckoutElementViewProps {
++  /** The Express Checkout Element owned by Checkout Elements. */
++  element: ExpressCheckoutElement;
++}
++
++/**
++ * Types used by the Checkout Elements private-preview APIs.
++ *
++ * @remarks
++ * This API is in private preview and can change without notice.
++ *
++ * @internal
++ * @CheckoutSessionPrivatePreview
++ */
++export namespace CheckoutElements {
+   /**
+    * The appearance to use for Checkout UI.
+    * @internal
+@@ -146,7 +180,7 @@ export namespace Checkout {
+   export type UserInterfaceStyle = 'alwaysLight' | 'alwaysDark' | 'automatic';
+ 
+   /**
+-   * Configuration used to create Checkout.
++   * Configuration used to create Checkout Elements.
+    * @internal
+    * @CheckoutSessionPrivatePreview
+    */
+@@ -173,10 +207,15 @@ export namespace Checkout {
+      * to enable the element when Adaptive Pricing is available.
+      */
+     currencySelectorElement?: CurrencySelectorElementConfiguration;
++    /**
++     * Configuration for the Express Checkout Element. Provide this configuration
++     * to enable the element.
++     */
++    expressCheckoutElement?: ExpressCheckoutElementConfiguration;
+   }
+ 
+   /**
+-   * Options for loading and managing Checkout with `useCheckout`.
++   * Options for loading and managing Checkout with `useCheckoutElements`.
+    * @internal
+    * @CheckoutSessionPrivatePreview
+    */
+@@ -191,7 +230,7 @@ export namespace Checkout {
+   }
+ 
+   /**
+-   * Reactive Checkout state and controller methods returned by `useCheckout`.
++   * Reactive Checkout state and controller methods returned by `useCheckoutElements`.
+    * @internal
+    * @CheckoutSessionPrivatePreview
+    */
+@@ -218,6 +257,11 @@ export namespace Checkout {
+      * when it is unavailable for the Checkout Session.
+      */
+     readonly currencySelectorElement: CheckoutCurrencySelectorElement | null;
++    /**
++     * The Express Checkout Element, or `null` before Checkout is ready, when
++     * it is not configured, or when no express payment methods are available.
++     */
++    readonly expressCheckoutElement: ExpressCheckoutElement | null;
+     /** The initialization error when `status` is `error`; otherwise `null`. */
+     readonly error: StripeError<ErrorCode> | null;
+     /** Fetches fresh configuration and replaces the current native controller. */
+@@ -296,6 +340,191 @@ export namespace Checkout {
+     appearance?: CurrencySelectorElementConfiguration.Appearance;
+   }
+ 
++  /**
++   * Configuration for the Checkout-owned Express Checkout Element.
++   * @internal
++   * @CheckoutSessionPrivatePreview
++   */
++  export interface ExpressCheckoutElementConfiguration {
++    /**
++     * Apple Pay configuration. iOS only. Enabled when a merchantIdentifier is
++     * provided through StripeProvider.
++     */
++    applePay?: ExpressCheckoutElementConfiguration.ApplePayConfiguration;
++    /** Google Pay configuration. Android only. */
++    googlePay?: ExpressCheckoutElementConfiguration.GooglePayConfiguration;
++    /** Link configuration. */
++    link?: ExpressCheckoutElementConfiguration.LinkConfiguration;
++    /** Customizes the appearance of Express Checkout Element. */
++    appearance?: ExpressCheckoutElementConfiguration.Appearance;
++    /** Called when a payment is finalized through Express Checkout Element. */
++    onResult: (result: Result) => void;
++  }
++
++  /**
++   * Configuration types used by Express Checkout Element.
++   * @internal
++   * @CheckoutSessionPrivatePreview
++   */
++  export namespace ExpressCheckoutElementConfiguration {
++    /**
++     * Apple Pay configuration for Express Checkout Element.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface ApplePayConfiguration {
++      /** The type of Apple Pay button to display. */
++      buttonType?: ApplePayButtonType;
++    }
++
++    /**
++     * Apple Pay button type options for Express Checkout Element.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export type ApplePayButtonType =
++      | 'plain'
++      | 'buy'
++      | 'setUp'
++      | 'inStore'
++      | 'donate'
++      | 'checkout'
++      | 'book'
++      | 'subscribe'
++      | 'reload'
++      | 'addMoney'
++      | 'topUp'
++      | 'order'
++      | 'rent'
++      | 'support'
++      | 'contribute'
++      | 'tip'
++      | 'continue';
++
++    /**
++     * Google Pay configuration for Express Checkout Element.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface GooglePayConfiguration {
++      /** Controls when Google Pay is displayed. Defaults to `automatic`. */
++      display?: 'automatic' | 'never';
++      /** An optional label to display with the amount. Google Pay may omit it. */
++      label?: string;
++      /** The type of Google Pay button to display. Defaults to `pay`. */
++      buttonType?: GooglePayButtonType;
++      /** Additional card networks to enable, for example `INTERAC`. */
++      additionalEnabledNetworks?: string[];
++    }
++
++    /**
++     * Google Pay button type options for Express Checkout Element.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export type GooglePayButtonType =
++      | 'buy'
++      | 'book'
++      | 'checkout'
++      | 'donate'
++      | 'order'
++      | 'pay'
++      | 'subscribe'
++      | 'plain';
++
++    /**
++     * Link configuration for Express Checkout Element.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface LinkConfiguration {
++      /** Controls when Link is displayed. Defaults to `automatic`. */
++      display?: 'automatic' | 'never';
++    }
++
++    /**
++     * Theme of the express payment buttons.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export type ButtonTheme = 'automatic' | 'light' | 'dark';
++
++    /**
++     * Determines how express payment buttons are arranged.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface ButtonLayout {
++      /** Maximum number of columns. Must be an integer between 1 and 10, inclusive. */
++      maxColumns?: number;
++      /** Maximum number of rows. Must be an integer between 1 and 10, inclusive. */
++      maxRows?: number;
++    }
++
++    /**
++     * Appearance configuration for Express Checkout Element.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface Appearance {
++      /** Theme of the express payment buttons. Defaults to `automatic`. */
++      buttonTheme?: ButtonTheme;
++      /** Arranges the express payment buttons in a grid. */
++      buttonLayout?: ButtonLayout;
++      /**
++       * Border radius of the express payment buttons, in density-independent pixels.
++       * Omit to use the platform default.
++       */
++      borderRadius?: number;
++    }
++  }
++
++  /**
++   * Payment method availability types for Express Checkout Element.
++   * @internal
++   * @CheckoutSessionPrivatePreview
++   */
++  export namespace ExpressCheckoutElement {
++    /**
++     * A payment method supported by Express Checkout Element.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface PaymentMethod {
++      available: boolean;
++      type: string;
++    }
++
++    /**
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface ApplePayPaymentMethod extends PaymentMethod {}
++
++    /**
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface GooglePayPaymentMethod extends PaymentMethod {}
++
++    /**
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface LinkPaymentMethod extends PaymentMethod {}
++
++    /**
++     * Payment methods available after applying configuration and device eligibility.
++     * @internal
++     * @CheckoutSessionPrivatePreview
++     */
++    export interface PaymentMethods {
++      applePay: ApplePayPaymentMethod;
++      googlePay: GooglePayPaymentMethod;
++      link: LinkPaymentMethod;
++    }
++  }
++
+   /**
+    * Configuration for the Checkout-owned Shipping Address Element.
+    * @internal
+@@ -629,6 +858,8 @@ export namespace Checkout {
+   export interface Session {
+     /** The Checkout Session ID. */
+     id: string;
++    /** Express payment method availability after applying configuration and device eligibility. */
++    availableExpressCheckoutPaymentMethods: ExpressCheckoutElement.PaymentMethods;
+     /** The business name configured in Stripe Business Public Details. */
+     businessName?: string;
+     /** Whether the Checkout Session is in live mode. */
+diff --git a/src/types/Onramp.ts b/src/types/Onramp.ts
+index 91cac2d..5e910da 100644
+--- a/src/types/Onramp.ts
++++ b/src/types/Onramp.ts
+@@ -189,6 +189,7 @@ export enum CryptoNetwork {
+   sui = 'sui',
+   arbitrum = 'arbitrum',
+   tempo = 'tempo',
++  celo = 'celo',
+ }
+ 
+ /**
+@@ -449,6 +450,25 @@ export type CryptoOnrampError =
+   | UncategorizedApiError
+   | AppAttestationUnavailableError;
+ 
++/**
++ * Outcome of collecting additional KYC documents and questionnaire answers.
++ * Cancellation is returned as an error with code `Canceled`.
++ */
++export type FulfillKycRequirementsResult =
++  | {
++      status: 'Submitted' | 'PendingVerification' | 'NotRequired';
++      error?: undefined;
++    }
++  | { status?: undefined; error: CryptoOnrampError };
++
++/**
++ * Outcome of checking and presenting partner terms.
++ * Cancellation is returned as an error with code `Canceled`.
++ */
++export type PartnerTermsResult =
++  | { status: 'Accepted' | 'NotRequired'; error?: undefined }
++  | { status?: undefined; error: CryptoOnrampError };
++
+ /**
+  * Result of retrieving missing compliance identifiers.
+  */
+diff --git a/stripe-react-native.podspec b/stripe-react-native.podspec
+index 0f89d5a..20f3a80 100644
+--- a/stripe-react-native.podspec
++++ b/stripe-react-native.podspec
+@@ -3,7 +3,7 @@ require_relative 'stripe_spm'
+ 
+ package = JSON.parse(File.read(File.join(__dir__, 'package.json')))
+ # Keep stripe_version in sync with https://github.com/stripe/stripe-identity-react-native/blob/main/stripe-identity-react-native.podspec
+-stripe_version = '26.15.1'
++stripe_version = '26.16.0'
+ 
+ if ENV['RCT_NEW_ARCH_ENABLED'] == '0'
+   raise 'stripe-react-native requires the React Native new architecture. Use RCT_NEW_ARCH_ENABLED=1 in your Podfile.'

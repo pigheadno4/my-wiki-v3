@@ -2,9 +2,13 @@
 title: "GitHub changelog: stripe/stripe-react-native"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-10-29
+date_updated: 2026-11-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json"
+  - "github/stripe/stripe-react-native/snapshots/2026-11-29-7d0ac62/manifest.json"
+  - "github/stripe/stripe-react-native/supplements/2026-11-29-7d0ac62-e11dc93d/manifest.json"
+  - "github/stripe/stripe-react-native/supplements/2026-11-29-33ef1ee-2570577d/manifest.json"
   - "github/stripe/stripe-react-native/snapshots/2026-10-29-33ef1ee/manifest.json"
   - "github/stripe/stripe-react-native/supplements/2026-10-29-33ef1ee-3282c040/manifest.json"
   - "github/stripe/stripe-react-native/snapshots/2026-10-29-0f28895/manifest.json"
@@ -26,6 +30,37 @@ tags: [stripe, react-native, mobile, sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-react-native`. Cumulative implementation knowledge belongs in [[source-github-stripe-react-native]] and the linked immutable evidence.
+
+## `@stripe/stripe-react-native@0.85.1` - Change Set `6e14c2f`
+
+- From `@stripe/stripe-react-native@0.85.0`; exact SHA `6e14c2f6294f4872f2ee9f2eb27bebc500f1ee06`. Published November 10 UTC / November 11 Asia/Shanghai. Approved additive full ingest with focused reading.
+- **Migration:** wrapper README and podspec now require iOS 15.0 instead of 13.0. Pins: iOS `26.16.1`, Android `23.26.0`. Keep the new architecture and SPM/dynamic linkage. Expo web stand-ins fix imports, not web payments.
+- **Bridge fixes:** deferred payment replies settle on both platforms. Android Embedded Payment Element and CustomerSheet error/reply paths improved; Android Platform Pay no-ops now resolve. Per-view Messaging errors preserve native details. Test lifecycle and concurrent UI behavior on the target devices rather than assuming every route is covered.
+- **Internal Checkout:** Android can render a private-preview Express Checkout element, but per-wallet session flags remain placeholders and the retained source does not dispatch the declared JS result callback. iOS remains unsupported and package-root Checkout exports stay absent. Confirmation reply handling survives disposal after native launch; that does not prove payment cancellation.
+- **Other findings:** iOS 3DS timeout, Android challenge text-field mapping, platform-scoped card metadata and form fixes. Native iOS card-entry wording and Android bank/CAPTCHA changes are upstream announcements, not wrapper runtime tests.
+- Updated related concepts, cumulative source, company/index and logs. Verified 530 snapshot files; 202 current paths were unchanged. All earlier release entries and supplements remain intact. No SDK build, live payment test, commit or push.
+
+Evidence:
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.85.1/2026-11-29/manifest.json` - release identity and adjacent notes
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json` - current snapshot
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.0--0.85.1/comparison.json` - exact comparison and adjacent narrative/patch
+- [[source-github-stripe-react-native]] - implementation findings and limits
+
+## `@stripe/stripe-react-native@0.85.0` - Change Set `7d0ac62`
+
+- From `@stripe/stripe-react-native@0.84.0`; exact SHA `7d0ac623544e4722b315e08c31ca50bae67e6b4d`. Published November 3 UTC / November 4 Asia/Shanghai. Approved delta with focused reading and both Android supplements.
+- Announced: additional Onramp KYC, conditional transaction/partner terms, Celo, iOS Messaging stale-prop fix and iOS SDK `26.16.0`. Android remains `23.25.1`.
+- Verified: Android requires a resumed Activity for the three new Onramp methods; both platforms distinguish KYC submission from verification and cancellation from failure. Celo is a wrapper enum addition, not end-to-end availability evidence.
+- Additional retained changes: internal Checkout Elements rename, nonfunctional Express Checkout scaffolding, and deletion of the unexported Connect notification-banner wrapper. Root Checkout imports were not restored. Do not substitute these internal APIs for ordinary PaymentSheet.
+- Updated React Native, Crypto Onramp, Checkout and Messaging concepts, cumulative source, Stripe company/index and logs. Earlier release blocks/raw changelog history preserved; no new source count, native build or live payment check.
+
+Evidence:
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.85.0/2026-11-29/manifest.json` - adjacent release notes
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-7d0ac62/manifest.json`
+- `raw/github/stripe/stripe-react-native/supplements/2026-11-29-33ef1ee-2570577d/manifest.json` - prior Kotlin evidence
+- `raw/github/stripe/stripe-react-native/supplements/2026-11-29-7d0ac62-e11dc93d/manifest.json` - current Kotlin evidence
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.84.0--0.85.0/comparison.json` - adjacent narrative and patch
+- [[source-github-stripe-react-native]] - exact source references and implementation limits
 
 ## `@stripe/stripe-react-native@0.84.0` - Change Set `33ef1ee`
 

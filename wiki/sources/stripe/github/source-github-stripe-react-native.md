@@ -2,9 +2,13 @@
 title: "GitHub: stripe/stripe-react-native"
 type: source
 date_ingested: 2026-05-13
-date_updated: 2026-10-29
+date_updated: 2026-11-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json"
+  - "github/stripe/stripe-react-native/snapshots/2026-11-29-7d0ac62/manifest.json"
+  - "github/stripe/stripe-react-native/supplements/2026-11-29-7d0ac62-e11dc93d/manifest.json"
+  - "github/stripe/stripe-react-native/supplements/2026-11-29-33ef1ee-2570577d/manifest.json"
   - "github/stripe/stripe-react-native/snapshots/2026-10-29-33ef1ee/manifest.json"
   - "github/stripe/stripe-react-native/supplements/2026-10-29-33ef1ee-3282c040/manifest.json"
   - "github/stripe/stripe-react-native/snapshots/2026-10-29-0f28895/manifest.json"
@@ -25,12 +29,14 @@ tags: [stripe, react-native, mobile, sdk, payments, payment-sheet, embedded-paym
 
 ## Overview
 
-`stripe/stripe-react-native` publishes `@stripe/stripe-react-native`, Stripe's official React Native bridge to its native iOS and Android payment SDKs. This cumulative page preserves the legacy `0.65.1` manual capsule, the approved `0.72.0` baseline and subsequent history through the additive full `0.84.0` ingest at `33ef1ee27ad7b7dc6be86e80b9830ab7daa696ed`.
+`stripe/stripe-react-native` publishes `@stripe/stripe-react-native`, Stripe's official React Native bridge to its native iOS and Android payment SDKs. This cumulative page preserves the legacy `0.65.1` manual capsule, the approved `0.72.0` baseline, and subsequent history through the `0.85.1` additive full ingest.
 
 Repository: <https://github.com/stripe/stripe-react-native>
 
 ## Evidence Boundary
 
+- `0.85.1` is an approved additive full ingest with focused reading: changed retained code, affected prior code, release notes and cumulative wiki history were reviewed; unchanged source, generated inventories, duplicated diff and older raw changelog were mechanically verified. The full assignment is 287 paths. Both exact-SHA snapshots contain 530 verified files in total (278 current and 252 prior); the current snapshot has 26 added, 50 modified and 202 unchanged paths. The comparison classifies all 127 upstream changes (76 retained, 51 policy exclusions). No native build, device or payment execution.
+- `0.85.0` uses approved focused delta reading of changed retained implementation, affected prior code, release notes, both Android Onramp supplements and cumulative wiki history. Current and prior snapshots contain 252 files each (4 added, 33 modified, 4 removed, 215 unchanged across the retained paths). Both inventories and the four supplemental Kotlin files passed size, SHA-256 and Git blob checks. Generated artifacts and unchanged raw changelog history were mechanically verified. This is not a whole-repository read, a native build or a device test.
 - `0.84.0` is an approved full additive override with focused reading. All 18 changed retained files were read (new raw changelog block; unchanged history mechanically checked), alongside affected prior code, cumulative wiki context and the approved exact-SHA `stripe_spm.rb` supplement. Current/prior snapshots each retain 252 files, with 18 modified/234 unchanged; all 504 snapshot identities plus the supplement's size/SHA-256/Git blob match. Effective full assignment remains 264 paths. All 45 upstream changes have dispositions (18 retained, 27 policy exclusions); the helper exclusion is separately covered by the attachment. Unchanged source/generated inventories/duplicated diff are mechanically verified, not a semantic whole-repository read. No native build, device or payment execution. Native delegation, excluded tests/examples and historical limitations remain explicit.
 - `0.83.0` is an approved full additive override for preview API incompatibilities and broader shipping/lifecycle plumbing. The user approved focused reading: all 27 added/changed retained files (new raw changelog block, unchanged history checked mechanically), affected prior code, release/comparison and cumulative wiki history. Both snapshots pass size/SHA-256/Git blob checks: 252 current/251 prior, one added, 26 modified, 225 unchanged. Full assignment remains 261 paths. All 41 upstream changes have dispositions (27 retained, 14 excluded); empty machine API/gap arrays are not semantic Swift/TypeScript review. Native address-launcher/autocomplete, delegated payment/Checkout internals and excluded examples/tests are not full-file evidence. No fresh read of unchanged source, SDK/device/payment execution or full-repository claim.
 - `0.82.0` is a user-approved additive full override for incompatible Checkout preview contracts and broad implementation changes, with a one-release focused-reading exception. All 37 added/changed retained files were read fully, except unchanged cumulative changelog history mechanically verified as authorized; affected prior code, release notes and cumulative wiki history were read. Current/prior capsules retain 251/244 files: seven added, 30 modified, 214 unchanged. All 495 file sizes/SHA-256/Git blob IDs and inventories match; all retained comparison hunks match their old/new files. The expanded full list is 260 paths/2,273,704 bytes. All 81 upstream changes are dispositioned (37 retained, 44 intentional exclusions), with no packet gaps/unclassified changes. Manifests, unchanged source and duplicated diff were checked mechanically, not claimed as a semantic full-repository read. No SDK build/device/payment test.
@@ -95,7 +101,7 @@ Repository: <https://github.com/stripe/stripe-react-native>
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `@stripe/stripe-react-native` | `0.84.0` | `33ef1ee27ad7b7dc6be86e80b9830ab7daa696ed` | Approved additive full with focused reading and SPM supplement; all older history retained |
+| `@stripe/stripe-react-native` | `0.85.1` | `6e14c2f6294f4872f2ee9f2eb27bebc500f1ee06` | Additive full ingest with focused reading; all prior records and supplements retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
 
@@ -109,7 +115,7 @@ The package exposes CommonJS, ES module, and TypeScript declaration outputs from
 
 The Android and iOS modules map native result objects and errors back into stable React Native return shapes. Native implementation remains authoritative when TypeScript declarations and platform behavior diverge.
 
-The newer `0.84.0` pins are Android `23.25.1` and iOS `26.15.1`; the numbered architecture baseline above remains historical, not the current dependency pin.
+The `0.84.0` pins were Android `23.25.1` and iOS `26.15.1`. At `0.85.0`, Android stayed at `23.25.1` while iOS advanced to `26.16.0`. At `0.85.1` the pins advance to Android `23.26.0` and iOS `26.16.1`. The numbered architecture baseline above remains historical.
 
 ## Core Payment Surfaces
 
@@ -137,7 +143,7 @@ These client APIs consume client secrets and ephemeral configuration created by 
 
 ### Checkout Private Preview
 
-**Current 0.84.0 boundary:** the package root no longer exports the Checkout hook, creator or element views, and the types barrel no longer exports Checkout types. Internal implementations remain, marked private preview and `@internal`. The following older-version implementation history is preserved, not a supported current root-import recipe. Ordinary Intent-based PaymentSheet is separate and remains exported.
+**Public boundary since 0.84.0:** the package root no longer exports the Checkout hook, creator or element views, and the types barrel no longer exports Checkout types. At 0.85.0 the internal naming changes and Express Checkout is a stub. At 0.85.1 internal Android rendering is added, but the public exports are not restored and iOS Express Checkout remains unsupported. The older-version implementation history is not a supported current root-import recipe. Ordinary Intent-based PaymentSheet is separate and remains exported.
 
 The Checkout private preview is separate from ordinary Intent-based PaymentSheet. At 0.78.0 imperative creation/session/mutations become partially bridged; 0.79.0 adds the reactive hook and server-update handshake. Payment presentation, confirmation and the embedded view remain unimplemented through 0.79.0. Platform-specific mutation gaps and earlier stubs remain version-qualified below; this is not a complete merchant-ready Checkout integration.
 
@@ -210,14 +216,14 @@ From 0.77.0, enable TurboModules/Fabric on Android, iOS and Expo. The older plat
 | Platform | Minimum |
 | --- | --- |
 | Android | API 23, `compileSdkVersion` 36, `targetSdkVersion` 36, Kotlin 2.x |
-| iOS | Wrapper README/podspec declare 13; this is not proof that the pinned native SDK supports 13. Verify the selected native SDK deployment target. |
+| iOS | 15.0 as of 0.85.1, in both the wrapper README and podspec. The older 13.0 wrapper declaration never proved the pinned native SDK supported 13. |
 | Expo | Use `expo install @stripe/stripe-react-native`; each Expo SDK pins a compatible package version |
 
 If an Android app cannot move to SDK 36, the migration guide directs it to pin a package release based on Stripe Android SDK 22.x or earlier. `CardForm` additionally requires a Material Components theme.
 
 Historically, 0.78.0 through 0.83.0 default native iOS dependency resolution to SPM on RN >=0.75 and require dynamic frameworks. The wrapper remains a development pod: still run `pod install`. Configure `use_frameworks! :linkage => :dynamic`, or Expo `expo-build-properties` with `ios.useFrameworks: 'dynamic'`. In those older releases RN <0.75 falls back to CocoaPods, and temporary opt-out uses `$StripeDisableSPM = true` or `disableSPM: true`; both fallback paths are deprecated. Their README directs Identity SDK co-users to opt out until Identity supports SPM. This is historical guidance, not a valid 0.84.0 workaround.
 
-At 0.84.0, RN >=0.75 is mandatory and SPM/dynamic frameworks are required for native Stripe iOS dependencies. Remove both legacy opt-outs: the Expo plugin rejects truthy `disableSPM` before registering project modifications, and the helper rejects `$StripeDisableSPM == true`. Keep `pod install` and `react_native_post_install`; the wrapper still uses a local development pod. Expo precompiled-module users require Expo >=58.0.19 per the migration guide. The removed Identity workaround does not establish that Identity coexistence is fixed. Native iOS deployment requirements must be checked independently of the wrapper's retained iOS 13 declaration.
+At 0.84.0, RN >=0.75 is mandatory and SPM/dynamic frameworks are required for native Stripe iOS dependencies. Remove both legacy opt-outs: the Expo plugin rejects truthy `disableSPM` before registering project modifications, and the helper rejects `$StripeDisableSPM == true`. Keep `pod install` and `react_native_post_install`; the wrapper still uses a local development pod. Expo precompiled-module users require Expo >=58.0.19 per the migration guide. The removed Identity workaround does not establish that Identity coexistence is fixed. At 0.85.1 the wrapper declares iOS 15, aligning with the native requirement.
 
 ## Initialization
 
@@ -234,6 +240,38 @@ await initStripe({ publishableKey: 'pk_...', merchantIdentifier: 'merchant.com.a
 For digital goods and services sold inside the app, including subscriptions, in-game currency, premium content, and app unlocking, the repository directs developers to Apple or Google in-app purchase APIs. This Stripe SDK is for scenarios allowed under the applicable app-store rules.
 
 ## Version History
+
+### `@stripe/stripe-react-native@0.85.1` - Additive Full Ingest
+
+**Identity and migration:** tag `v0.85.1`, SHA `6e14c2f6294f4872f2ee9f2eb27bebc500f1ee06`, published 2026-11-10 23:18:22 UTC (November 11 in Asia/Shanghai). The README and podspec raise the wrapper iOS deployment target from 13.0 to 15.0. Native pins advance to iOS `26.16.1` and Android `23.26.0`; RN >=0.75, new architecture and native iOS SPM/dynamic linking still apply. The release notes announce the iOS "Add a card" title and Android bank-option visibility/passive CAPTCHA host-lifecycle fixes from the native upgrades; the wrapper evidence does not independently test these behaviors.
+
+**Callback settlement:** both platforms now settle deferred Intent and ConfirmationToken callbacks after forwarding the result. Android also completes Embedded waiters without requiring PaymentSheet initialization; settlement acknowledges delivery, not payment success or guaranteed concurrent isolation. Android's low-level Embedded update now returns `Failed` and directs callers to the hook's update. Invalid Embedded props emit a loading-failure result. CustomerSheet settles adapter replies and avoids double-resolving conflicting initialization; `paymentMethodOrder` is now declared for Android. Android Platform Pay dismissal/update methods settle but remain no-ops there (`false` and an empty map, respectively).
+
+**Messaging:** per-native-view configure and height events replace the shared SDK event. React emits state and retains a supplied failure message/code. Android surfaces configuration and appearance failures rather than allowing them to escape parsing. iOS Fabric keeps the latest pending state and height until its emitter attaches and clears them on reuse. The old undeclared iOS `onLoadComplete` export is removed. Invalid replacement configuration is not shown to clear an already-rendered iOS message.
+
+**Internal Checkout:** Android now bridges a native Express Checkout view with measured height and an Activity-bound presenter. With configuration and a nonempty initial native method list it can return a handle; the mapper handles Google Pay and Link, not Apple Pay. The wrapper still hard-codes unavailable per-wallet fields in its serialized session; it strips the declared JS `onResult` from native configuration, with no matching result dispatch shown in the retained React Native code. iOS rejects Express configuration, and package-root/type-barrel Checkout exports remain absent. The wrapper allows an already-started native confirmation result to return after controller disposal; iOS returns canceled if disposed before the native call. This is not server payment cancellation. Keep fulfillment based on authoritative payment state. Session currency can be absent, and adjustable-quantity entries now use presence plus minimum/maximum rather than an enabled flag.
+
+**3DS, forms and inputs:** iOS passes `threeDSecureParams.timeout` to native authentication timeout in minutes; Android applies `textField` customization. Android forwards card metadata in the inspected creation/confirmation paths and iOS adds it to the CardField-backed params branch. TypeScript adds card metadata and card shipping details declarations. iOS reuses CardForm/AU BECS views for style-only changes; despite the broader notes, the Fabric CardForm bridge drops empty/unknown focus values, so blur delivery is not established. Android CardField clear resets validation; AU BECS borders now use density-independent units. Android Add To Wallet serializes the ephemeral key as JSON rather than Kotlin map text.
+
+**Expo and packaging:** web stand-ins prevent native-spec imports from breaking web-server bundling, including the Expo SDK 58 template described by Stripe. On web, result-style calls may return a `WebUnsupported` error, direct calls throw, and native UI remains unsupported. TypeScript documents platform-specific options; those comments do not create platform parity. The package tightens npm test exclusions and updates its development WebView dependency to `^14.0.1`; the peer range remains broad. Connect omits the legacy injected-object prop on iOS and on Android with parsed WebView versions 13.13.1 or above, keeping the before-content script. Its stricter host check applies only to navigation reaching that branch.
+
+**Grounding excerpts** (relative to the 0.85.1 snapshot): `stripe-react-native.podspec:20`: `s.platforms = { ios: '15.0' }` (spacing condensed); `android/gradle.properties:6`: `StripeSdk_stripeVersion=23.26.0`; `StripeSdkModule.kt:1811`: "not supported on Android; use the hook's update"; `src/checkout/createCheckoutElements.ts:102`: `const { onResult: _onResult, ...configuration } = expressCheckoutElement;`; `src/specs/webUnsupported.ts:23`: `code = 'WebUnsupported';`.
+
+### `@stripe/stripe-react-native@0.85.0` - Delta Ingest
+
+**Identity:** tag `v0.85.0`, SHA `7d0ac623544e4722b315e08c31ca50bae67e6b4d`, published 2026-11-03 21:20:40 UTC (November 4 in Asia/Shanghai). Compared with `0.84.0` at `33ef1ee27ad7b7dc6be86e80b9830ab7daa696ed`. Native iOS advances to `26.16.0`; Android stays at `23.25.1`. The wrapper still declares iOS 13 in its podspec, which does not establish the pinned SDK's deployment minimum or a successfully resolved build. Several iOS PaymentSheet, Embedded and CustomerSheet diffs change SPI imports, not JavaScript behavior.
+
+**Crypto Onramp:** the public `useOnramp()` hook adds `fulfillKycRequirements()` for documents/questionnaires, `presentTermsOfServiceIfNeeded()` for partner terms after Link authentication during onboarding, and `presentTermsAndConditionsIfNeeded()` for transaction terms before checkout. KYC resolves `Submitted`, `PendingVerification` or `NotRequired`; submission is asynchronous, not KYC approval. Terms resolve `Accepted` or `NotRequired`. Both bridges map cancellation to a `Canceled` error result and distinguish failures. The demo invokes these through separate, reauthenticated handlers, not automatic checkout gating.
+
+**Android supplement comparison:** the three Kotlin entry points and callbacks do not exist at 0.84.0. In 0.85.0 a resumed Activity is required, each operation calls the native presenter, and its callback resolves and clears the corresponding stored promise. On iOS the ObjC exports forward to Swift, which requires a publishable key and configured coordinator and presents on the main actor. The new `CryptoNetwork.celo` value is confirmed in TypeScript. Android wallet registration/challenge creation still matches values against the native enum, returning an invalid-network error when no match exists. No Celo-specific native bridge branch, backend eligibility, or working device transaction was established. See [[stripe-crypto-onramp]].
+
+**Internal Checkout Elements:** the factory, hook and types become `createCheckoutElements`, `useCheckoutElements` and `CheckoutElements`; the iOS wrapper switches to the native `CheckoutElementsController`. The package root and types barrel are unchanged. Express Checkout configuration is rejected before native creation, the element handle is null without it, and the inline view throws. Android and iOS session serializers report Apple Pay, Google Pay and Link as hard-coded unavailable placeholders. That is not a wallet availability check and does not disable separate PaymentSheet or Platform Pay integrations.
+
+**iOS Payment Method Messaging:** replacement appearance or configuration cancels the previous create task before validating the replacement. Cancellation checks before and after async creation prevent a superseded result from replacing the message or publishing its completion. Invalid replacement input is not shown to clear an already-rendered message. See [[stripe-payment-method-messaging-element]].
+
+**Connect:** the experimental, non-exported notification-banner wrapper is deleted, along with its task-form, sizing and opt-in in-app external-page wiring. The shared code still recognizes the internal component key, and external links that reach its external-navigation branch use `Linking.openURL`. The separate authenticated web-view method remains. This does not establish any change to hosted Connect component availability.
+
+**Grounding excerpts:** `src/hooks/useOnramp.tsx:393`: "Submission is asynchronous and does not mean verification has completed."; `src/types/Onramp.ts:192`: `celo = 'celo'`; current supplement `OnrampSdkModule.kt:314`: `Lifecycle.State.RESUMED`; `ios/PaymentMethodMessagingElementView.swift:125`: `pendingCreateTask?.cancel()`; `src/components/ExpressCheckoutElementView.tsx:18`: "does not include native support for Express Checkout Element." Paths without a supplement label are within the 0.85.0 snapshot.
 
 ### `@stripe/stripe-react-native@0.84.0` - Additive Full Ingest
 
@@ -497,6 +535,17 @@ The May 2026 manual capsule established PaymentSheet, Platform Pay, CardField/Ca
 
 ## Raw Sources
 
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json` - exact 0.85.1 source, including README/podspec and Android Gradle pins
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/checkout/createCheckoutElements.ts` - Android-only Express Checkout guard, configuration and handle
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/components/PaymentMethodMessagingElement.tsx` - per-view state and error decoding
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.85.1/2026-11-29/manifest.json` - identity and adjacent release notes
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.0--0.85.1/comparison.json` - exact comparison and adjacent narrative/patch
+- `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-7d0ac62/manifest.json` - exact 0.85.0 snapshot; see `files/src/hooks/useOnramp.tsx`, `files/src/checkout/createCheckoutElements.ts`, and `files/ios/PaymentMethodMessagingElementView.swift`
+- `raw/github/stripe/stripe-react-native/supplements/2026-11-29-7d0ac62-e11dc93d/manifest.json` - current Android Onramp module and result mappers
+- `raw/github/stripe/stripe-react-native/supplements/2026-11-29-33ef1ee-2570577d/manifest.json` - prior Android Onramp module and result mappers, used for the exact comparison
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.85.0/2026-11-29/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.84.0--0.85.0/comparison.json` - exact comparison and adjacent narrative/patch
+- `tracking/github/repos/stripe/stripe-react-native/evidence-attachments/github-6ebdf693e502a471a68c/attachment.json` - canonical current supplement linkage
 - `raw/github/stripe/stripe-react-native/snapshots/2026-10-29-33ef1ee/manifest.json` - 252-file exact-SHA 0.84.0 capsule
 - `raw/github/stripe/stripe-react-native/supplements/2026-10-29-33ef1ee-3282c040/manifest.json` - immutable one-file SPM helper supplement
 - `raw/github/stripe/stripe-react-native/supplements/2026-10-29-33ef1ee-3282c040/files/stripe_spm.rb` - exact-SHA helper implementation
