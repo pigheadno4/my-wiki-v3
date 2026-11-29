@@ -1775,6 +1775,56 @@
   To SHA: `c4333b444368a67ad54fa4786fccb57021c5abdd`
   Comparison: [manifest](repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a318bcf--c4333b4/comparison.json)
 
+## `github-4224d1a655f43a55daee`
+
+- Repository: `stripe/react-stripe-js`
+- SHA: `d6670a276b1271b934b3fd58359ec554a6fe30ec`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/manifest.json)
+- Packet: [review packet](repos/stripe/react-stripe-js/ingest-packets/github-4224d1a655f43a55daee/packet.md)
+- Review priority: `high`
+- Required reading: `21` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/react-stripe-js@7.1.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/7.1.0/2026-11-29/manifest.json)
+  Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.0.1--7.1.0/comparison.json)
+
+## `github-42fd69df688e9591e773`
+
+- Repository: `stripe/react-stripe-js`
+- SHA: `ee4edbcd46348fd5ac8818de5267369f2a6265b3`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/manifest.json)
+- Packet: [review packet](repos/stripe/react-stripe-js/ingest-packets/github-42fd69df688e9591e773/packet.md)
+- Review priority: `high`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/react-stripe-js@7.0.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/7.0.1/2026-11-29/manifest.json)
+  Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.0.0--7.0.1/comparison.json)
+
 ## `github-436c32c59360977be8fa`
 
 - Repository: `stripe/stripe-node`

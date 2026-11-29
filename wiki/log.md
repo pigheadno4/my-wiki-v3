@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-11-29] ingest | React Stripe.js `7.1.0`
+
+Recorded the Stripe.js 10.3.0 peer minimum, beta Pricing provider/hooks, and beta Payment Element field events. Preserved previous release history. Details in [[stripe-log]].
+
+## [2026-11-29] ingest | React Stripe.js `7.0.1`
+
+Recorded the Embedded Checkout wrapper attribution fix; no payment-flow or peer-range change. Details in [[stripe-log]].
+
 ## [2026-11-29] ingest | Stripe.js `10.4.0`
 
 Delta ingest records billing-name payloads and the Checkout Sessions Express Checkout availability event type. See [[stripe-log]].

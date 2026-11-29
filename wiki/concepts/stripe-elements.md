@@ -171,6 +171,8 @@ const error = await actions.confirm();
 
 ### Retained React package baseline
 
+`@stripe/react-stripe-js@7.1.0` adds the beta `onFieldChange` prop to both the root and `/checkout` Payment Element wrappers. The shared factory subscribes to Stripe.js `fieldchange` and detaches on cleanup. The payload is Stripe.js field state, not raw field values or payment outcome. The wrapper requires `@stripe/stripe-js >=10.3.0 <11.0.0`; React and React DOM peers are unchanged. See [[source-github-react-stripe-js]].
+
 The additive full baseline `@stripe/react-stripe-js@7.0.0` requires `@stripe/stripe-js >=10.0.0 <11.0.0`, while React and React DOM peers remain `>=16.8.0 <20.0.0`. React 19.1 and its types are development dependencies, not a React-19-only consumer requirement. The root `PaymentRequestButtonElement`, its props/component types and React `getElement` overload are removed, along with both demo/story pairs. `ExpressCheckoutElement` remains, but migration requires its own initialization, events and confirmation flow, not just a component rename. Older v6 evidence remains valid for that version. See [[source-github-react-stripe-js]], [[changelog-github-react-stripe-js]] and [[stripe-express-checkout-element]].
 
 The v7 standard `Elements` provider adds a ref guard around context-population calls to `stripe.elements(options)` for React 19 StrictMode; cleanup resets the ref. This is not a global exactly-once guarantee, a change to the existing synchronous state initializer, or permission to replace an established Stripe prop. Provider-specific Checkout hooks now compute their memoized result before checking the successful state's SDK kind; wrong-provider calls still throw.

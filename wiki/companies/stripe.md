@@ -237,6 +237,14 @@ Adds optional billing-name types to Payment Element and Checkout Form, and the a
 
 `@stripe/stripe-js@9.17.0` adds optional beta pre-collected consent evidence to four Financial Connections/bank-account collection methods. It does not guarantee skipping the consent pane, establish an ACH mandate, or change the loader. See [[source-github-stripe-js]] and [[stripe-ach-direct-debit]].
 
+## React Stripe.js 7.0.1 Update
+
+Fixes wrapper attribution for Embedded Checkout by passing the Stripe instance rather than its ref to registration. Public entrypoints and peer ranges are unchanged. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
+
+## React Stripe.js 7.1.0 Update
+
+Adds beta React pricing providers/hooks and Payment Element field state callbacks. Stripe.js peers rise to `>=10.3.0 <11.0.0`; React/React DOM ranges are unchanged. See [[stripe-pricing-sdk]] and [[stripe-elements]]. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
+
 ## React Stripe.js 7.0.0 Update
 
 The full `@stripe/react-stripe-js@7.0.0` baseline removes the Payment Request Button React wrapper/types/demos and requires Stripe JS `>=10.0.0 <11.0.0`. React/React DOM peers still permit `>=16.8.0 <20.0.0`; React 19 is the development baseline, not the sole allowed consumer version. Standard Elements gains a scoped initialization guard and Checkout hooks retain provider-kind errors. Deprecated `useCheckout()` is still exported despite its stale promised-v7-removal comment; prefer provider-specific hooks. Migration to retained Express Checkout is not just a component rename. Prior history, source count and underlying hosted-runtime/eligibility limits remain intact. See [[source-github-react-stripe-js]], [[changelog-github-react-stripe-js]] and [[stripe-express-checkout-element]].
@@ -707,7 +715,7 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[source-stripe-react-stripejs]] — React Stripe.js Elements and Checkout providers with navigation to the November documentation variants.
 - [[source-github-stripe-node]] — cumulative `stripe` Node SDK through `23.0.0`: Endive migration, context fix, webhook/transport and checkout/Billing contracts; v22 retained
 - [[changelog-github-stripe-node]] — package-qualified stripe-node release history through `23.0.0`, preserving all ingested v22 entries
-- [[source-github-react-stripe-js]] — cumulative react-stripe-js history through `@stripe/react-stripe-js@7.0.0`: wrapper removal, Stripe JS v10 peer contract, React 19 lifecycle guard and preserved v6 knowledge
+- [[source-github-react-stripe-js]] — cumulative React Stripe.js through `7.1.0`: Stripe.js 10.3.0 peer minimum, beta pricing and field events, and retained v6/v7 history
 - [[changelog-github-react-stripe-js]] — package-qualified react-stripe-js release history
 - [[source-stripe-bizum]] — Bizum is a customer-initiated, real-time payment method for customers in Spain: the customer enters a Bizum-registered phone number and approves the payment in their bank app. (S03 reviewed update, 2026-11-15; capture-dated qualifications apply.)
 - [[source-stripe-declines-overview]] — Stripe's May 9 and November 7, 2026 guides distinguish issuer or payment-provider declines, Stripe-blocked payments, and invalid API calls. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)

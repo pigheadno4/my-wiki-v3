@@ -1,0 +1,2895 @@
+diff --git a/package.json b/package.json
+index 4f7678c..8a3cf45 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/react-stripe-js",
+-  "version": "7.0.1",
++  "version": "7.1.0",
+   "description": "React components for Stripe.js and Stripe Elements",
+   "main": "dist/react-stripe.js",
+   "module": "dist/react-stripe.esm.mjs",
+@@ -21,12 +21,21 @@
+       "import": "./dist/checkout.esm.mjs",
+       "default": "./dist/checkout.esm.mjs",
+       "types": "./dist/checkout.d.ts"
++    },
++    "./pricing": {
++      "require": "./dist/pricing.js",
++      "import": "./dist/pricing.esm.mjs",
++      "default": "./dist/pricing.esm.mjs",
++      "types": "./dist/pricing.d.ts"
+     }
+   },
+   "typesVersions": {
+     "*": {
+       "checkout": [
+         "dist/checkout.d.ts"
++      ],
++      "pricing": [
++        "dist/pricing.d.ts"
+       ]
+     }
+   },
+@@ -60,7 +69,9 @@
+     "dist",
+     "src",
+     "checkout.js",
+-    "checkout.d.ts"
++    "checkout.d.ts",
++    "pricing.js",
++    "pricing.d.ts"
+   ],
+   "jest": {
+     "preset": "ts-jest/presets/js-with-ts",
+@@ -95,7 +106,7 @@
+     "@rollup/plugin-terser": "^0.4.4",
+     "@storybook/react": "^10.2.3",
+     "@storybook/react-webpack5": "^10.2.3",
+-    "@stripe/stripe-js": "^10.0.0",
++    "@stripe/stripe-js": "^10.3.0",
+     "@testing-library/dom": "^10.4.0",
+     "@testing-library/jest-dom": "^5.16.4",
+     "@testing-library/react": "^16.1.0",
+@@ -137,7 +148,7 @@
+     "@types/react": "^19.0.0"
+   },
+   "peerDependencies": {
+-    "@stripe/stripe-js": ">=10.0.0 <11.0.0",
++    "@stripe/stripe-js": ">=10.3.0 <11.0.0",
+     "react": ">=16.8.0 <20.0.0",
+     "react-dom": ">=16.8.0 <20.0.0"
+   }
+diff --git a/pricing.d.ts b/pricing.d.ts
+new file mode 100644
+index 0000000..ffe4cfc
+--- /dev/null
++++ b/pricing.d.ts
+@@ -0,0 +1 @@
++export * from './dist/pricing';
+diff --git a/pricing.js b/pricing.js
+new file mode 100644
+index 0000000..55327ec
+--- /dev/null
++++ b/pricing.js
+@@ -0,0 +1,2 @@
++'use strict';
++module.exports = require('./dist/pricing.js');
+diff --git a/rollup.config.js b/rollup.config.js
+index 485e6b7..208269f 100644
+--- a/rollup.config.js
++++ b/rollup.config.js
+@@ -40,6 +40,16 @@ export default [
+     ],
+     plugins: PLUGINS,
+   },
++  // Pricing subpath build
++  {
++    input: 'src/pricing/index.ts',
++    external: ['react', 'prop-types'],
++    output: [
++      {file: 'dist/pricing.js', format: 'cjs'},
++      {file: 'dist/pricing.esm.mjs', format: 'es'},
++    ],
++    plugins: PLUGINS,
++  },
+   // UMD build with inline PropTypes
+   {
+     input: 'src/index.ts',
+diff --git a/scripts/publish b/scripts/publish
+index c4ff601..eca7577 100755
+--- a/scripts/publish
++++ b/scripts/publish
+@@ -4,6 +4,7 @@ set -euo pipefail
+ IFS=$'\n\t'
+ 
+ RELEASE_TYPE=${1:-}
++NPM_REGISTRY="https://registry.npmjs.org/"
+ IS_RELEASE_CANDIDATE=$(node scripts/is_release_candidate.js)
+ 
+ echo_help() {
+@@ -21,14 +22,14 @@ verify_prerequisites() {
+   echo "Verifying prerequisites..."
+   
+   # Check npm login status
+-  if ! npm whoami &> /dev/null; then
++  if ! npm whoami --registry "$NPM_REGISTRY" &> /dev/null; then
+     echo "Error! You are not logged in to npm."
+     echo "Please run 'npm login' and try again."
+     exit 1
+   fi
+   
+   # Check yarn login status
+-  if ! yarn login --silent &> /dev/null; then
++  if ! yarn login --silent --registry "$NPM_REGISTRY" &> /dev/null; then
+     echo "Error! You are not logged in to yarn."
+     echo "Please run 'yarn login' and try again."
+     exit 1
+@@ -275,9 +276,9 @@ fi
+ 
+ echo "Publishing release"
+ if [ "$IS_RELEASE_CANDIDATE" -eq 1 ]; then
+-  yarn --ignore-scripts publish --tag=rc --non-interactive --access=public
++  yarn --ignore-scripts publish --registry "$NPM_REGISTRY" --tag=rc --non-interactive --access=public
+ else
+-  yarn --ignore-scripts publish --non-interactive --access=public
++  yarn --ignore-scripts publish --registry "$NPM_REGISTRY" --non-interactive --access=public
+ fi
+ 
+ echo "Publish successful!"
+diff --git a/src/components/createElementComponent.test.tsx b/src/components/createElementComponent.test.tsx
+index 8b88a1c..20d40d7 100644
+--- a/src/components/createElementComponent.test.tsx
++++ b/src/components/createElementComponent.test.tsx
+@@ -943,6 +943,26 @@ describe('createElementComponent', () => {
+       expect(mockHandler).not.toHaveBeenCalled();
+     });
+ 
++    it('propagates the Element`s fieldchange event to the current onFieldChange prop', () => {
++      const mockHandler = jest.fn();
++      const mockHandler2 = jest.fn();
++      const {rerender} = render(
++        <Elements stripe={mockStripe}>
++          <PaymentElement onFieldChange={mockHandler} />
++        </Elements>
++      );
++      rerender(
++        <Elements stripe={mockStripe}>
++          <PaymentElement onFieldChange={mockHandler2} />
++        </Elements>
++      );
++
++      const fieldChangeEventMock = Symbol('fieldchange');
++      simulateEvent('fieldchange', fieldChangeEventMock);
++      expect(mockHandler2).toHaveBeenCalledWith(fieldChangeEventMock);
++      expect(mockHandler).not.toHaveBeenCalled();
++    });
++
+     it('propagates the Element`s availablepaymentmethodschange event to the current onAvailablePaymentMethodsChange prop for PaymentElement', () => {
+       const mockHandler = jest.fn();
+       const mockHandler2 = jest.fn();
+diff --git a/src/components/createElementComponent.tsx b/src/components/createElementComponent.tsx
+index 6d1e817..955f6c9 100644
+--- a/src/components/createElementComponent.tsx
++++ b/src/components/createElementComponent.tsx
+@@ -36,6 +36,7 @@ interface PrivateElementProps {
+   onSavedPaymentMethodRemove?: UnknownCallback;
+   onSavedPaymentMethodUpdate?: UnknownCallback;
+   onAvailablePaymentMethodsChange?: UnknownCallback;
++  onFieldChange?: UnknownCallback;
+   options?: UnknownOptions;
+ }
+ 
+@@ -68,6 +69,7 @@ const createElementComponent = (
+     onSavedPaymentMethodRemove,
+     onSavedPaymentMethodUpdate,
+     onAvailablePaymentMethodsChange,
++    onFieldChange,
+   }) => {
+     const ctx = useElementsOrCheckoutContextWithUseCase(
+       `mounts <${displayName}>`
+@@ -109,6 +111,7 @@ const createElementComponent = (
+       'availablepaymentmethodschange',
+       onAvailablePaymentMethodsChange
+     );
++    useAttachEvent(element, 'fieldchange', onFieldChange);
+     useAttachEvent(element, 'change', onChange);
+ 
+     let readyCallback: UnknownCallback | undefined;
+@@ -271,6 +274,7 @@ const createElementComponent = (
+     onSavedPaymentMethodRemove: PropTypes.func,
+     onSavedPaymentMethodUpdate: PropTypes.func,
+     onAvailablePaymentMethodsChange: PropTypes.func,
++    onFieldChange: PropTypes.func,
+     options: PropTypes.object as any,
+   };
+ 
+diff --git a/src/pricing/PricingContext.tsx b/src/pricing/PricingContext.tsx
+new file mode 100644
+index 0000000..6135be2
+--- /dev/null
++++ b/src/pricing/PricingContext.tsx
+@@ -0,0 +1,30 @@
++import React from 'react';
++
++import * as stripeJs from '@stripe/stripe-js';
++
++export type PricingState =
++  | {type: 'loading'}
++  | {type: 'success'; pricing: stripeJs.Pricing; changeVersion: number}
++  | {type: 'error'; error: Error};
++
++export type PricingContextValue = {
++  state: PricingState;
++  pricingPromise: Promise<stripeJs.Pricing>;
++};
++
++export const PricingContext = React.createContext<PricingContextValue | null>(
++  null
++);
++PricingContext.displayName = 'PricingContext';
++
++export const usePricingContext = (hookName: string): PricingContextValue => {
++  const context = React.useContext(PricingContext);
++
++  if (!context) {
++    throw new Error(
++      `Could not find Pricing context. You need to wrap the part of your app that calls ${hookName}() in a <PricingProvider>.`
++    );
++  }
++
++  return context;
++};
+diff --git a/src/pricing/PricingProvider.server.test.tsx b/src/pricing/PricingProvider.server.test.tsx
+new file mode 100644
+index 0000000..bbb827b
+--- /dev/null
++++ b/src/pricing/PricingProvider.server.test.tsx
+@@ -0,0 +1,33 @@
++/**
++ * @jest-environment node
++ */
++
++import React from 'react';
++import {renderToString} from 'react-dom/server';
++
++import * as mocks from '../../test/mocks';
++import {PricingProvider} from './PricingProvider';
++import {usePricingContext} from './PricingContext';
++
++describe('PricingProvider on the server', () => {
++  it('remains loading and does not initialize pricing', () => {
++    const mockStripe: any = mocks.mockStripe();
++    const TestComponent = () => {
++      const state = usePricingContext('usePricing').state;
++      expect(state).toEqual({type: 'loading'});
++      return <div>{state.type}</div>;
++    };
++
++    const result = renderToString(
++      <PricingProvider
++        stripe={mockStripe}
++        options={{pricingPolicy: 'pricing_policy_123'}}
++      >
++        <TestComponent />
++      </PricingProvider>
++    );
++
++    expect(result).toBe('<div>loading</div>');
++    expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++  });
++});
+diff --git a/src/pricing/PricingProvider.test.tsx b/src/pricing/PricingProvider.test.tsx
+new file mode 100644
+index 0000000..edcec7a
+--- /dev/null
++++ b/src/pricing/PricingProvider.test.tsx
+@@ -0,0 +1,699 @@
++import React, {StrictMode} from 'react';
++import {act, render, renderHook, waitFor} from '@testing-library/react';
++import * as stripeJs from '@stripe/stripe-js';
++
++import * as mocks from '../../test/mocks';
++import makeDeferred from '../../test/makeDeferred';
++import {PricingProvider} from './PricingProvider';
++import {usePricingContext} from './PricingContext';
++
++describe('PricingProvider', () => {
++  let mockStripe: any;
++  let mockStripePromise: any;
++  let mockPricing: any;
++  let consoleError: any;
++  let consoleWarn: any;
++
++  beforeEach(() => {
++    mockPricing = mocks.mockPricing();
++
++    mockStripe = mocks.mockStripe();
++    mockStripe.initializePricing.mockResolvedValue(mockPricing);
++    mockStripePromise = Promise.resolve(mockStripe);
++
++    jest.spyOn(console, 'error');
++    jest.spyOn(console, 'warn');
++    consoleError = console.error;
++    consoleWarn = console.warn;
++  });
++
++  afterEach(() => {
++    jest.restoreAllMocks();
++  });
++
++  const defaultOptions: stripeJs.InitializePricingOptions = {
++    pricingPolicy: 'pricing_policy_123',
++  };
++
++  const expectContextValueSuccess = (state: unknown) => {
++    expect(state).toEqual({
++      type: 'success',
++      pricing: mockPricing,
++      changeVersion: 0,
++    });
++  };
++
++  it('initializes a synchronous Stripe exactly once and cleans up its listener', async () => {
++    const options = {...defaultOptions, detectedCurrencyOverride: 'eur'};
++    const rendered = render(
++      <StrictMode>
++        <PricingProvider stripe={mockStripe} options={options}>
++          <div />
++        </PricingProvider>
++      </StrictMode>
++    );
++
++    await waitFor(() => expect(mockPricing.on).toHaveBeenCalledTimes(1));
++    const changeHandler = mockPricing.on.mock.calls[0][1];
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(mockStripe.initializePricing).toHaveBeenCalledWith(options);
++
++    rendered.unmount();
++    expect(mockPricing.off).toHaveBeenCalledTimes(1);
++    expect(mockPricing.off).toHaveBeenCalledWith('change', changeHandler);
++  });
++
++  it('validates stripe prop type', async () => {
++    consoleError.mockImplementation(() => {});
++
++    const renderWithStripeProp = (stripeProp: unknown) => () => {
++      render(
++        <PricingProvider stripe={stripeProp as any} options={defaultOptions}>
++          <div />
++        </PricingProvider>
++      );
++    };
++
++    expect(renderWithStripeProp(undefined)).toThrow(
++      'Invalid prop `stripe` supplied to `PricingProvider`'
++    );
++    expect(renderWithStripeProp(false)).toThrow(
++      'Invalid prop `stripe` supplied to `PricingProvider`.'
++    );
++    expect(renderWithStripeProp('foo')).toThrow(
++      'Invalid prop `stripe` supplied to `PricingProvider`.'
++    );
++    expect(renderWithStripeProp({foo: 'bar'})).toThrow(
++      'Invalid prop `stripe` supplied to `PricingProvider`.'
++    );
++  });
++
++  it('works when stripe is a promise', async () => {
++    const deferredStripe = makeDeferred<stripeJs.Stripe | null>();
++    const deferredPricing = makeDeferred();
++    mockStripe.initializePricing.mockReturnValue(deferredPricing.promise);
++    const {result} = renderHook(() => usePricingContext('usePricing').state, {
++      wrapper: ({children}) => (
++        <PricingProvider
++          stripe={deferredStripe.promise}
++          options={defaultOptions}
++        >
++          {children}
++        </PricingProvider>
++      ),
++    });
++
++    expect(result.current).toEqual({type: 'loading'});
++    expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++
++    await act(() => deferredStripe.resolve(mockStripe));
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(mockStripe.initializePricing).toHaveBeenCalledWith(defaultOptions);
++    expect(result.current).toEqual({type: 'loading'});
++
++    await act(() => deferredPricing.resolve(mockPricing));
++    expectContextValueSuccess(result.current);
++  });
++
++  it('works when stripe changes from null to a promise', async () => {
++    const deferred = makeDeferred<stripeJs.Stripe | null>();
++    let stripeProp: any = null;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={stripeProp} options={defaultOptions}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++
++    stripeProp = deferred.promise;
++    rerender();
++    expect(result.current).toEqual({type: 'loading'});
++    expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++
++    await act(() => deferred.resolve(mockStripe));
++
++    expectContextValueSuccess(result.current);
++  });
++
++  it('works when stripe is a promise resolving to null', async () => {
++    const deferred = makeDeferred<stripeJs.Stripe | null>();
++    const {result} = renderHook(() => usePricingContext('usePricing').state, {
++      wrapper: ({children}) => (
++        <PricingProvider stripe={deferred.promise} options={defaultOptions}>
++          {children}
++        </PricingProvider>
++      ),
++    });
++
++    await act(() => deferred.resolve(null));
++
++    expect(result.current).toEqual({type: 'loading'});
++    expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++  });
++
++  it('does not allow changes to an already set Stripe object', async () => {
++    consoleWarn.mockImplementation(() => {});
++    let stripeProp: any = mockStripe;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={stripeProp} options={defaultOptions}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++    await waitFor(() => expectContextValueSuccess(result.current));
++
++    const otherStripe = mocks.mockStripe();
++    stripeProp = otherStripe;
++    rerender();
++    await act(async () => {});
++
++    expectContextValueSuccess(result.current);
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(otherStripe.initializePricing).not.toHaveBeenCalled();
++    expect(consoleWarn).toHaveBeenCalledWith(
++      'Unsupported prop change on PricingProvider. You cannot change the `stripe` prop after setting it.'
++    );
++  });
++
++  it('does not allow changes to options.pricingPolicy once Stripe is set', async () => {
++    consoleWarn.mockImplementation(() => {});
++    let optionsProp: stripeJs.InitializePricingOptions = defaultOptions;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={mockStripe} options={optionsProp}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++    await waitFor(() => expectContextValueSuccess(result.current));
++
++    optionsProp = {...defaultOptions, pricingPolicy: 'pricing_policy_456'};
++    rerender();
++    await act(async () => {});
++
++    expectContextValueSuccess(result.current);
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(consoleWarn).toHaveBeenCalledWith(
++      'Unsupported prop change on PricingProvider: You cannot change `options.pricingPolicy` after setting it.'
++    );
++  });
++
++  it('does not allow changes to options.detectedCurrencyOverride once Stripe is set', async () => {
++    consoleWarn.mockImplementation(() => {});
++    let optionsProp: stripeJs.InitializePricingOptions = defaultOptions;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={mockStripe} options={optionsProp}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++    await waitFor(() => expectContextValueSuccess(result.current));
++
++    optionsProp = {...defaultOptions, detectedCurrencyOverride: 'eur'};
++    rerender();
++    await act(async () => {});
++
++    expectContextValueSuccess(result.current);
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(consoleWarn).toHaveBeenCalledWith(
++      'Unsupported prop change on PricingProvider: You cannot change `options.detectedCurrencyOverride` after setting it.'
++    );
++  });
++
++  it('allows changes to options while stripe is null', async () => {
++    consoleWarn.mockImplementation(() => {});
++    let stripeProp: any = null;
++    let optionsProp: stripeJs.InitializePricingOptions = defaultOptions;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={stripeProp} options={optionsProp}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++
++    const options = {
++      pricingPolicy: 'pricing_policy_456',
++      detectedCurrencyOverride: 'eur',
++    };
++
++    optionsProp = options;
++    rerender();
++    expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++
++    stripeProp = mockStripe;
++    rerender();
++    await waitFor(() => expectContextValueSuccess(result.current));
++
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(mockStripe.initializePricing).toHaveBeenCalledWith(options);
++    expect(consoleWarn).not.toHaveBeenCalled();
++  });
++
++  it('allows changes to options while the Stripe promise is pending', async () => {
++    consoleWarn.mockImplementation(() => {});
++    const deferred = makeDeferred<stripeJs.Stripe | null>();
++    let optionsProp: stripeJs.InitializePricingOptions = defaultOptions;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={deferred.promise} options={optionsProp}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++    const options = {
++      pricingPolicy: 'pricing_policy_456',
++      detectedCurrencyOverride: 'eur',
++    };
++
++    optionsProp = options;
++    rerender();
++    expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++
++    await act(() => deferred.resolve(mockStripe));
++    expectContextValueSuccess(result.current);
++
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(mockStripe.initializePricing).toHaveBeenCalledWith(options);
++    expect(consoleWarn).not.toHaveBeenCalled();
++  });
++
++  it('uses updated options when Stripe becomes available in the same render', async () => {
++    let stripeProp: any = null;
++    let optionsProp = defaultOptions;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={stripeProp} options={optionsProp}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++
++    stripeProp = mockStripe;
++    optionsProp = {
++      pricingPolicy: 'pricing_policy_456',
++      detectedCurrencyOverride: 'eur',
++    };
++    rerender();
++    await waitFor(() => expectContextValueSuccess(result.current));
++
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(mockStripe.initializePricing).toHaveBeenCalledWith(optionsProp);
++    expect(consoleWarn).not.toHaveBeenCalled();
++  });
++
++  it('ignores options changes while initialization is pending in StrictMode', async () => {
++    consoleWarn.mockImplementation(() => {});
++    const deferred = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(deferred.promise);
++    let optionsProp = defaultOptions;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        reactStrictMode: true,
++        wrapper: ({children}) => (
++          <PricingProvider stripe={mockStripe} options={optionsProp}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(result.current).toEqual({type: 'loading'});
++
++    optionsProp = {
++      pricingPolicy: 'pricing_policy_456',
++      detectedCurrencyOverride: 'eur',
++    };
++    rerender();
++
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(mockStripe.initializePricing).toHaveBeenCalledWith(defaultOptions);
++    expect(consoleWarn).toHaveBeenCalledTimes(2);
++    expect(consoleWarn).toHaveBeenCalledWith(
++      'Unsupported prop change on PricingProvider: You cannot change `options.pricingPolicy` after setting it.'
++    );
++    expect(consoleWarn).toHaveBeenCalledWith(
++      'Unsupported prop change on PricingProvider: You cannot change `options.detectedCurrencyOverride` after setting it.'
++    );
++
++    await act(() => deferred.resolve(mockPricing));
++    expectContextValueSuccess(result.current);
++    act(() => mockPricing._emitChange());
++    expect(result.current).toEqual({
++      type: 'success',
++      pricing: mockPricing,
++      changeVersion: 1,
++    });
++  });
++
++  it('reports initialization errors after options change', async () => {
++    consoleWarn.mockImplementation(() => {});
++    const deferred = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(deferred.promise);
++    let optionsProp = defaultOptions;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={mockStripe} options={optionsProp}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++
++    optionsProp = {...defaultOptions, pricingPolicy: 'pricing_policy_456'};
++    rerender();
++    const error = new Error('initializePricing rejected');
++    await act(() => deferred.reject(error));
++
++    expect(result.current).toEqual({type: 'error', error});
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++  });
++
++  describe('initialization errors in StrictMode', () => {
++    it('reports a rejected Stripe promise through state and readiness', async () => {
++      const deferred = makeDeferred<stripeJs.Stripe | null>();
++      const error = new Error('Failed to load Stripe.js');
++      const {result} = renderHook(() => usePricingContext('usePricing'), {
++        reactStrictMode: true,
++        wrapper: ({children}) => (
++          <PricingProvider stripe={deferred.promise} options={defaultOptions}>
++            {children}
++          </PricingProvider>
++        ),
++      });
++
++      expect(result.current.state).toEqual({type: 'loading'});
++      const rejected = expect(result.current.pricingPromise).rejects.toBe(
++        error
++      );
++      await act(() => deferred.reject(error));
++      await rejected;
++
++      expect(result.current.state).toEqual({type: 'error', error});
++      expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++    });
++
++    it('reports an invalid resolved Stripe value through state and readiness', async () => {
++      const deferred = makeDeferred<any>();
++      const {result} = renderHook(() => usePricingContext('usePricing'), {
++        reactStrictMode: true,
++        wrapper: ({children}) => (
++          <PricingProvider stripe={deferred.promise} options={defaultOptions}>
++            {children}
++          </PricingProvider>
++        ),
++      });
++
++      const rejected = expect(result.current.pricingPromise).rejects.toThrow(
++        'Invalid prop `stripe` supplied to `PricingProvider`'
++      );
++      await act(() => deferred.resolve({foo: 'bar'}));
++      await rejected;
++
++      expect(result.current.state).toEqual({
++        type: 'error',
++        error: expect.any(Error),
++      });
++      if (result.current.state.type === 'error') {
++        expect(result.current.state.error.message).toContain(
++          'Invalid prop `stripe` supplied to `PricingProvider`'
++        );
++      }
++      expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++    });
++
++    describe('with a synchronous Stripe prop', () => {
++      it('reports a synchronous initialization exception through state and readiness', async () => {
++        const error = new Error('initializePricing threw');
++        mockStripe.initializePricing.mockImplementation(() => {
++          throw error;
++        });
++        const {result} = renderHook(() => usePricingContext('usePricing'), {
++          reactStrictMode: true,
++          wrapper: ({children}) => (
++            <PricingProvider stripe={mockStripe} options={defaultOptions}>
++              {children}
++            </PricingProvider>
++          ),
++        });
++
++        await waitFor(() =>
++          expect(result.current.state).toEqual({type: 'error', error})
++        );
++        await expect(result.current.pricingPromise).rejects.toBe(error);
++        expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++      });
++
++      it('reports a rejected initialization promise through state and readiness', async () => {
++        const deferred = makeDeferred();
++        const error = new Error('initializePricing rejected');
++        mockStripe.initializePricing.mockReturnValue(deferred.promise);
++        const {result} = renderHook(() => usePricingContext('usePricing'), {
++          reactStrictMode: true,
++          wrapper: ({children}) => (
++            <PricingProvider stripe={mockStripe} options={defaultOptions}>
++              {children}
++            </PricingProvider>
++          ),
++        });
++
++        await waitFor(() =>
++          expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1)
++        );
++        expect(result.current.state).toEqual({type: 'loading'});
++        const rejected = expect(result.current.pricingPromise).rejects.toBe(
++          error
++        );
++        await act(() => deferred.reject(error));
++        await rejected;
++
++        expect(result.current.state).toEqual({type: 'error', error});
++      });
++    });
++
++    describe('with a promised Stripe prop', () => {
++      it('reports a synchronous initialization exception through state and readiness', async () => {
++        const error = new Error('initializePricing threw');
++        mockStripe.initializePricing.mockImplementation(() => {
++          throw error;
++        });
++        const {result} = renderHook(() => usePricingContext('usePricing'), {
++          reactStrictMode: true,
++          wrapper: ({children}) => (
++            <PricingProvider
++              stripe={mockStripePromise}
++              options={defaultOptions}
++            >
++              {children}
++            </PricingProvider>
++          ),
++        });
++
++        await waitFor(() =>
++          expect(result.current.state).toEqual({type: 'error', error})
++        );
++        await expect(result.current.pricingPromise).rejects.toBe(error);
++        expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++      });
++
++      it('reports a rejected initialization promise through state and readiness', async () => {
++        const deferred = makeDeferred();
++        const error = new Error('initializePricing rejected');
++        mockStripe.initializePricing.mockReturnValue(deferred.promise);
++        const {result} = renderHook(() => usePricingContext('usePricing'), {
++          reactStrictMode: true,
++          wrapper: ({children}) => (
++            <PricingProvider
++              stripe={mockStripePromise}
++              options={defaultOptions}
++            >
++              {children}
++            </PricingProvider>
++          ),
++        });
++
++        await waitFor(() =>
++          expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1)
++        );
++        expect(result.current.state).toEqual({type: 'loading'});
++        const rejected = expect(result.current.pricingPromise).rejects.toBe(
++          error
++        );
++        await act(() => deferred.reject(error));
++        await rejected;
++
++        expect(result.current.state).toEqual({type: 'error', error});
++      });
++    });
++  });
++
++  it('increments changeVersion for each pricing change', async () => {
++    const {result} = renderHook(() => usePricingContext('usePricing').state, {
++      wrapper: ({children}) => (
++        <PricingProvider stripe={mockStripe} options={defaultOptions}>
++          {children}
++        </PricingProvider>
++      ),
++    });
++    await waitFor(() => expectContextValueSuccess(result.current));
++
++    act(() => {
++      mockPricing._emitChange();
++      mockPricing._emitChange();
++    });
++
++    expect(result.current).toEqual({
++      type: 'success',
++      pricing: mockPricing,
++      changeVersion: 2,
++    });
++  });
++
++  it('keeps its change listener when options are replaced with equivalent values', async () => {
++    let optionsProp: stripeJs.InitializePricingOptions = defaultOptions;
++    const {result, rerender} = renderHook(
++      () => usePricingContext('usePricing').state,
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={mockStripe} options={optionsProp}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++    await waitFor(() => expectContextValueSuccess(result.current));
++
++    optionsProp = {...defaultOptions};
++    rerender();
++    act(() => mockPricing._emitChange());
++
++    expect(result.current).toEqual({
++      type: 'success',
++      pricing: mockPricing,
++      changeVersion: 1,
++    });
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++    expect(consoleWarn).not.toHaveBeenCalled();
++  });
++
++  it('does not initialize if the Stripe promise resolves after unmount', async () => {
++    const deferred = makeDeferred<stripeJs.Stripe | null>();
++    const {result, unmount} = renderHook(
++      () => usePricingContext('usePricing'),
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={deferred.promise} options={defaultOptions}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++
++    const rejected = expect(result.current.pricingPromise).rejects.toThrow(
++      'PricingProvider unmounted before initialization completed.'
++    );
++    unmount();
++    await rejected;
++    await act(() => deferred.resolve(mockStripe));
++
++    expect(mockStripe.initializePricing).not.toHaveBeenCalled();
++  });
++
++  it('does not attach a change listener if initialization resolves after unmount', async () => {
++    const deferred = makeDeferred();
++    mockStripe.initializePricing.mockReturnValue(deferred.promise);
++    const {result, unmount} = renderHook(
++      () => usePricingContext('usePricing'),
++      {
++        wrapper: ({children}) => (
++          <PricingProvider stripe={mockStripe} options={defaultOptions}>
++            {children}
++          </PricingProvider>
++        ),
++      }
++    );
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++
++    const rejected = expect(result.current.pricingPromise).rejects.toThrow(
++      'PricingProvider unmounted before initialization completed.'
++    );
++    unmount();
++    await rejected;
++    await act(() => deferred.resolve(mockPricing));
++
++    expect(mockPricing._changeListeners.size).toBe(0);
++  });
++
++  describe('readiness promise', () => {
++    it('stays pending until Stripe and pricing are available and keeps the same promise across updates', async () => {
++      const stripe = makeDeferred<stripeJs.Stripe | null>();
++      const pricing = makeDeferred<stripeJs.Pricing>();
++      mockStripe.initializePricing.mockReturnValue(pricing.promise);
++      let stripeProp: any = null;
++      const {result, rerender, unmount} = renderHook(
++        () => usePricingContext('usePricing'),
++        {
++          reactStrictMode: true,
++          wrapper: ({children}) => (
++            <PricingProvider stripe={stripeProp} options={defaultOptions}>
++              {children}
++            </PricingProvider>
++          ),
++        }
++      );
++      const pricingPromise = result.current.pricingPromise;
++      const settled = jest.fn();
++      pricingPromise.then(settled);
++      await act(async () => {});
++      expect(settled).not.toHaveBeenCalled();
++
++      stripeProp = stripe.promise;
++      rerender();
++      await act(() => stripe.resolve(mockStripe));
++      expect(result.current.state).toEqual({type: 'loading'});
++      expect(result.current.pricingPromise).toBe(pricingPromise);
++      expect(settled).not.toHaveBeenCalled();
++
++      await act(() => pricing.resolve(mockPricing));
++      await expect(pricingPromise).resolves.toBe(mockPricing);
++      expectContextValueSuccess(result.current.state);
++      expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++
++      act(() => mockPricing._emitChange());
++      expect(result.current.pricingPromise).toBe(pricingPromise);
++      expect(result.current.state).toMatchObject({changeVersion: 1});
++
++      unmount();
++      await act(async () => {});
++      await expect(pricingPromise).resolves.toBe(mockPricing);
++    });
++  });
++});
+diff --git a/src/pricing/PricingProvider.tsx b/src/pricing/PricingProvider.tsx
+new file mode 100644
+index 0000000..b59f3e9
+--- /dev/null
++++ b/src/pricing/PricingProvider.tsx
+@@ -0,0 +1,234 @@
++import {FunctionComponent, PropsWithChildren, ReactNode} from 'react';
++import * as stripeJs from '@stripe/stripe-js';
++
++import React from 'react';
++import PropTypes from 'prop-types';
++
++import {parseStripeProp} from '../utils/parseStripeProp';
++import {createDeferred} from '../utils/createDeferred';
++import {PricingContext, PricingState} from './PricingContext';
++import {registerWithStripeJs} from '../utils/registerWithStripeJs';
++import {usePrevious} from '../utils/usePrevious';
++import {normalizeError} from './normalizeError';
++
++export interface PricingProviderProps {
++  /**
++   * A [Stripe object](https://stripe.com/docs/js/initializing) or a `Promise` resolving to a `Stripe` object.
++   * The easiest way to initialize a `Stripe` object is with the the [Stripe.js wrapper module](https://github.com/stripe/stripe-js/blob/master/README.md#readme).
++   * Once this prop has been set, it can not be changed.
++   *
++   * You can also pass in `null` or a `Promise` resolving to `null` if you are performing an initial server-side render or when generating a static site.
++   */
++  stripe: PromiseLike<stripeJs.Stripe | null> | stripeJs.Stripe | null;
++  options: stripeJs.InitializePricingOptions;
++}
++
++interface PrivatePricingProviderProps {
++  stripe: unknown;
++  options: stripeJs.InitializePricingOptions;
++  children?: ReactNode;
++}
++
++const INVALID_STRIPE_ERROR =
++  'Invalid prop `stripe` supplied to `PricingProvider`. We recommend using the `loadStripe` utility from `@stripe/stripe-js`.';
++
++export const PricingProvider: FunctionComponent<
++  PropsWithChildren<PricingProviderProps>
++> = (({
++  stripe: rawStripeProp,
++  options,
++  children,
++}: PrivatePricingProviderProps) => {
++  const parsed = React.useMemo(() => {
++    const result = parseStripeProp(rawStripeProp, INVALID_STRIPE_ERROR);
++    if (result.tag === 'async') {
++      // StrictMode can create two derived promises; only one reaches the effect.
++      // Observe both so the discarded promise cannot reject unhandled. The
++      // retained promise still rejects into the effect's error handler.
++      result.stripePromise.catch(() => {});
++    }
++    return result;
++  }, [rawStripeProp]);
++
++  const [state, setState] = React.useState<PricingState>({type: 'loading'});
++  const [stripe, setStripe] = React.useState<stripeJs.Stripe | null>(null);
++
++  // Expose a promise so context consumers can imperatively await the pricing
++  // object before initialization is complete/rejected.
++  const [pricingReadiness] = React.useState(() => {
++    const deferred = createDeferred<stripeJs.Pricing>();
++    deferred.promise.catch(() => {});
++    return deferred;
++  });
++
++  // We want to lock the options once initialization starts, so they can't be
++  // changed. This acts as a signal as to whether initialization has been started.
++  const initializedOptionsRef =
++    React.useRef<stripeJs.InitializePricingOptions | null>(null);
++  const isMountedRef = React.useRef(false);
++
++  // Provide a ref to track whether the component is mounted to avoid
++  // setting state on an unmounted component
++  React.useEffect(() => {
++    isMountedRef.current = true;
++    return () => {
++      isMountedRef.current = false;
++      // Let StrictMode set up effects again before treating cleanup as an
++      // actual provider unmount. Settled promises are unaffected by rejection.
++      Promise.resolve().then(() => {
++        if (!isMountedRef.current) {
++          pricingReadiness.reject(
++            new Error(
++              'PricingProvider unmounted before initialization completed.'
++            )
++          );
++        }
++      });
++    };
++  }, [pricingReadiness]);
++
++  // Initialize the Pricing SDK once when the stripe prop becomes valid for the first time
++  React.useEffect(() => {
++    if (initializedOptionsRef.current) {
++      return undefined;
++    }
++
++    let isCurrent = true;
++
++    const handleError = (reason: unknown) => {
++      if (isMountedRef.current) {
++        const error = normalizeError(reason);
++        pricingReadiness.reject(error);
++        setState({type: 'error', error});
++      }
++    };
++
++    const initialize = ({stripe}: {stripe: stripeJs.Stripe}) => {
++      if (isCurrent && !initializedOptionsRef.current) {
++        initializedOptionsRef.current = options;
++
++        stripe
++          .initializePricing(options)
++          .then((pricing) => {
++            // Initialization may outlive this effect when options change or
++            // StrictMode replays effects. Only an actual unmount discards it.
++            if (isMountedRef.current) {
++              pricingReadiness.resolve(pricing);
++              setState({type: 'success', pricing, changeVersion: 0});
++            }
++          })
++          .catch(handleError);
++      }
++    };
++
++    if (parsed.tag === 'async') {
++      parsed.stripePromise
++        .then((stripe) => {
++          if (!isCurrent) {
++            return;
++          }
++          setStripe(stripe);
++          // Allow a null Stripe instance for SSR; initialize only when set.
++          if (stripe) {
++            initialize({stripe});
++          }
++        })
++        .catch((error) => {
++          if (isCurrent) {
++            handleError(error);
++          }
++        });
++    } else if (parsed.tag === 'sync') {
++      setStripe(parsed.stripe);
++      try {
++        initialize({stripe: parsed.stripe});
++      } catch (error) {
++        handleError(error);
++      }
++    }
++
++    return () => {
++      isCurrent = false;
++    };
++  }, [parsed, options, pricingReadiness]);
++
++  // When the pricing instance is available, listen to changes so
++  // that consumers of the PricingContext can react to updates
++  const pricing = state.type === 'success' ? state.pricing : null;
++  React.useEffect(() => {
++    if (!pricing) {
++      return undefined;
++    }
++
++    const handleChange = () => {
++      setState((current) =>
++        current.type === 'success'
++          ? {...current, changeVersion: current.changeVersion + 1}
++          : current
++      );
++    };
++
++    pricing.on('change', handleChange);
++    return () => {
++      pricing.off('change', handleChange);
++    };
++  }, [pricing]);
++
++  // Warn on changes to props
++  const prevStripe = usePrevious(rawStripeProp);
++  const prevOptions = usePrevious(options);
++  React.useEffect(() => {
++    if (prevStripe !== null && prevStripe !== rawStripeProp) {
++      console.warn(
++        'Unsupported prop change on PricingProvider. You cannot change the `stripe` prop after setting it.'
++      );
++    }
++
++    // Options can change freely until the call to initializePricing. This
++    // also allows options and stripe to become available in the same render.
++    if (
++      !initializedOptionsRef.current ||
++      initializedOptionsRef.current === options
++    ) {
++      return;
++    }
++
++    if (prevOptions.pricingPolicy !== options.pricingPolicy) {
++      console.warn(
++        'Unsupported prop change on PricingProvider: You cannot change `options.pricingPolicy` after setting it.'
++      );
++    }
++
++    if (
++      prevOptions.detectedCurrencyOverride !== options.detectedCurrencyOverride
++    ) {
++      console.warn(
++        'Unsupported prop change on PricingProvider: You cannot change `options.detectedCurrencyOverride` after setting it.'
++      );
++    }
++  }, [prevStripe, rawStripeProp, prevOptions, options]);
++
++  // Attach react-stripe-js version to stripe.js instance
++  React.useEffect(() => {
++    registerWithStripeJs(stripe);
++  }, [stripe]);
++
++  const context = React.useMemo(
++    () => ({state, pricingPromise: pricingReadiness.promise}),
++    [state, pricingReadiness]
++  );
++
++  return (
++    <PricingContext.Provider value={context}>
++      {children}
++    </PricingContext.Provider>
++  );
++}) as FunctionComponent<PropsWithChildren<PricingProviderProps>>;
++
++PricingProvider.propTypes = {
++  stripe: PropTypes.any,
++  options: PropTypes.shape({
++    pricingPolicy: PropTypes.string.isRequired,
++    detectedCurrencyOverride: PropTypes.string,
++  }).isRequired,
++} as PropTypes.ValidationMap<PricingProviderProps>;
+diff --git a/src/pricing/index.ts b/src/pricing/index.ts
+new file mode 100644
+index 0000000..80e5875
+--- /dev/null
++++ b/src/pricing/index.ts
+@@ -0,0 +1,11 @@
++export {PricingProvider} from './PricingProvider';
++export type {PricingProviderProps} from './PricingProvider';
++
++export {useResolvedPrice} from './useResolvedPrice';
++export type {ResolvedPriceResult} from './useResolvedPrice';
++
++export {useCurrencySelection} from './useCurrencySelection';
++export type {CurrencySelectionResult} from './useCurrencySelection';
++
++export {usePricingToken} from './usePricingToken';
++export type {PricingTokenResult} from './usePricingToken';
+diff --git a/src/pricing/normalizeError.ts b/src/pricing/normalizeError.ts
+new file mode 100644
+index 0000000..ae31cc9
+--- /dev/null
++++ b/src/pricing/normalizeError.ts
+@@ -0,0 +1,2 @@
++export const normalizeError = (error: unknown): Error =>
++  error instanceof Error ? error : new Error(String(error));
+diff --git a/src/pricing/useCurrencySelection.test.tsx b/src/pricing/useCurrencySelection.test.tsx
+new file mode 100644
+index 0000000..f7b3405
+--- /dev/null
++++ b/src/pricing/useCurrencySelection.test.tsx
+@@ -0,0 +1,568 @@
++import React from 'react';
++import {act, renderHook, waitFor} from '@testing-library/react';
++import * as stripeJs from '@stripe/stripe-js';
++
++import * as mocks from '../../test/mocks';
++import makeDeferred from '../../test/makeDeferred';
++import {PricingContext, PricingState} from './PricingContext';
++import {PricingProvider} from './PricingProvider';
++import {useCurrencySelection} from './useCurrencySelection';
++
++describe('useCurrencySelection', () => {
++  let mockStripe: any;
++  let mockPricing: any;
++  let pricingState: PricingState;
++  let pricingPromise: Promise<stripeJs.Pricing>;
++  const availableCurrencies = [{currency: 'usd'}, {currency: 'eur'}];
++  const selectedCurrency = {currency: 'usd'};
++  const data = {availableCurrencies, selectedCurrency};
++  const options = {pricingPolicy: 'pricing_policy_123'};
++
++  const ContextWrapper = ({children}: React.PropsWithChildren) => (
++    <PricingContext.Provider value={{state: pricingState, pricingPromise}}>
++      {children}
++    </PricingContext.Provider>
++  );
++
++  const ProviderWrapper = ({children}: React.PropsWithChildren) => (
++    <PricingProvider stripe={mockStripe} options={options}>
++      {children}
++    </PricingProvider>
++  );
++
++  beforeEach(() => {
++    mockStripe = mocks.mockStripe();
++    mockPricing = mocks.mockPricing();
++    mockPricing.getAvailableCurrencies.mockResolvedValue(availableCurrencies);
++    mockPricing.getSelectedCurrency.mockResolvedValue(selectedCurrency);
++    mockPricing.setSelectedCurrency.mockResolvedValue(undefined);
++    mockStripe.initializePricing.mockResolvedValue(mockPricing);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 0};
++    pricingPromise = Promise.resolve(mockPricing);
++  });
++
++  afterEach(() => {
++    jest.restoreAllMocks();
++  });
++
++  it('requires a PricingProvider and names the hook in the error', () => {
++    jest.spyOn(console, 'error').mockImplementation(() => {});
++
++    expect(() => renderHook(() => useCurrencySelection())).toThrow(
++      'Could not find Pricing context. You need to wrap the part of your app that calls useCurrencySelection() in a <PricingProvider>.'
++    );
++  });
++
++  it('waits for initialization and both currency reads before returning data', async () => {
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(initialized.promise);
++    const available = makeDeferred<stripeJs.CurrencyInfo[]>();
++    const selected = makeDeferred<stripeJs.CurrencyInfo>();
++    mockPricing.getAvailableCurrencies.mockReturnValue(available.promise);
++    mockPricing.getSelectedCurrency.mockReturnValue(selected.promise);
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ProviderWrapper,
++    });
++
++    expect(result.current).toEqual({
++      loading: true,
++      setSelectedCurrency: expect.any(Function),
++    });
++    expect(mockPricing.getAvailableCurrencies).not.toHaveBeenCalled();
++    expect(mockPricing.getSelectedCurrency).not.toHaveBeenCalled();
++
++    await act(() => initialized.resolve(mockPricing));
++    expect(mockPricing.getAvailableCurrencies).toHaveBeenCalledTimes(1);
++
++    await act(() => available.resolve(availableCurrencies));
++    expect(mockPricing.getSelectedCurrency).toHaveBeenCalledTimes(1);
++    expect(result.current.loading).toBe(true);
++    await act(() => selected.resolve(selectedCurrency));
++    expect(result.current).toEqual({
++      loading: false,
++      data,
++      setSelectedCurrency: expect.any(Function),
++    });
++  });
++
++  it('waits for initialization before forwarding a currency change', async () => {
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(initialized.promise);
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ProviderWrapper,
++    });
++    const pending = result.current.setSelectedCurrency('eur');
++    const settled = jest.fn();
++    pending.then(settled, settled);
++    await act(async () => {});
++    expect(settled).not.toHaveBeenCalled();
++    expect(mockPricing.setSelectedCurrency).not.toHaveBeenCalled();
++
++    await act(() => initialized.resolve(mockPricing));
++
++    await expect(pending).resolves.toBeUndefined();
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledTimes(1);
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledWith('eur');
++  });
++
++  it('forwards concurrent currency changes and waits for each SDK result independently', async () => {
++    const change = makeDeferred<void>();
++    mockPricing.setSelectedCurrency.mockReturnValueOnce(change.promise);
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() => expect(result.current).toMatchObject({data}));
++
++    const setSelectedCurrency = result.current.setSelectedCurrency;
++    const first = setSelectedCurrency('eur');
++    const second = setSelectedCurrency('usd');
++    const settled = jest.fn();
++    first.then(settled, settled);
++
++    await expect(second).resolves.toBeUndefined();
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledTimes(2);
++    expect(mockPricing.setSelectedCurrency).toHaveBeenNthCalledWith(1, 'eur');
++    expect(mockPricing.setSelectedCurrency).toHaveBeenNthCalledWith(2, 'usd');
++    expect(settled).not.toHaveBeenCalled();
++
++    await change.resolve(undefined);
++    await expect(first).resolves.toBeUndefined();
++    expect(settled).toHaveBeenCalledTimes(1);
++  });
++
++  it('rejects waiting calls when initialization fails', async () => {
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(initialized.promise);
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ProviderWrapper,
++    });
++    const rejected = expect(
++      result.current.setSelectedCurrency('eur')
++    ).rejects.toThrow('Initialization failed');
++
++    await act(() => initialized.reject(new Error('Initialization failed')));
++    await rejected;
++    expect(mockPricing.setSelectedCurrency).not.toHaveBeenCalled();
++  });
++
++  it('preserves a pending call across StrictMode effect replay and executes it once', async () => {
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(initialized.promise);
++    let pending: Promise<void> | undefined;
++    const {result} = renderHook(
++      () => {
++        const selection = useCurrencySelection();
++        const {setSelectedCurrency} = selection;
++        React.useEffect(() => {
++          if (!pending) {
++            pending = setSelectedCurrency('eur');
++          }
++        }, [setSelectedCurrency]);
++        return selection;
++      },
++      {
++        reactStrictMode: true,
++        wrapper: ProviderWrapper,
++      }
++    );
++    await act(async () => {});
++    expect(result.current.loading).toBe(true);
++    expect(mockPricing.setSelectedCurrency).not.toHaveBeenCalled();
++
++    await act(() => initialized.resolve(mockPricing));
++    await expect(pending).resolves.toBeUndefined();
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledTimes(1);
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledWith('eur');
++    expect(mockStripe.initializePricing).toHaveBeenCalledTimes(1);
++  });
++
++  it('executes a pending currency change after its consumer unmounts while the provider stays mounted', async () => {
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(initialized.promise);
++    let showConsumer = true;
++    const {result, rerender} = renderHook(() => useCurrencySelection(), {
++      wrapper: ({children}) => (
++        <ProviderWrapper>{showConsumer ? children : null}</ProviderWrapper>
++      ),
++    });
++    const pending = result.current.setSelectedCurrency('eur');
++
++    showConsumer = false;
++    rerender();
++    expect(mockPricing.setSelectedCurrency).not.toHaveBeenCalled();
++    await act(() => initialized.resolve(mockPricing));
++
++    await expect(pending).resolves.toBeUndefined();
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledTimes(1);
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledWith('eur');
++  });
++
++  it('reports provider initialization errors and rejects currency changes', async () => {
++    const error = new Error('Initialization failed');
++    pricingState = {type: 'error', error};
++    pricingPromise = Promise.reject(new Error(error.message));
++    pricingPromise.catch(() => {});
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++
++    expect(result.current).toEqual({
++      loading: false,
++      error,
++      setSelectedCurrency: expect.any(Function),
++    });
++    await expect(result.current.setSelectedCurrency('eur')).rejects.toThrow(
++      error.message
++    );
++    expect(mockPricing.getAvailableCurrencies).not.toHaveBeenCalled();
++    expect(mockPricing.getSelectedCurrency).not.toHaveBeenCalled();
++    expect(mockPricing.setSelectedCurrency).not.toHaveBeenCalled();
++  });
++
++  it('reports errors from getAvailableCurrencies', async () => {
++    const error = new Error(`getAvailableCurrencies failed`);
++    mockPricing.getAvailableCurrencies.mockRejectedValueOnce(error);
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++
++    await waitFor(() =>
++      expect(result.current).toEqual({
++        loading: false,
++        error: new Error(error.message),
++        setSelectedCurrency: expect.any(Function),
++      })
++    );
++  });
++
++  it('reports errors from getSelectedCurrency', async () => {
++    const error = new Error(`getSelectedCurrency failed`);
++    mockPricing.getSelectedCurrency.mockRejectedValueOnce(error);
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++
++    await waitFor(() =>
++      expect(result.current).toEqual({
++        loading: false,
++        error: new Error(error.message),
++        setSelectedCurrency: expect.any(Function),
++      })
++    );
++  });
++
++  it('reports synchronous errors from getAvailableCurrencies', () => {
++    const error = new Error(`getAvailableCurrencies threw`);
++    mockPricing.getAvailableCurrencies.mockImplementationOnce(() => {
++      throw error;
++    });
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++
++    return waitFor(() =>
++      expect(result.current).toEqual({
++        loading: false,
++        error: new Error(error.message),
++        setSelectedCurrency: expect.any(Function),
++      })
++    );
++  });
++
++  it('reports synchronous errors from getSelectedCurrency', () => {
++    const error = new Error(`getSelectedCurrency threw`);
++    mockPricing.getSelectedCurrency.mockImplementationOnce(() => {
++      throw error;
++    });
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++
++    return waitFor(() =>
++      expect(result.current).toEqual({
++        loading: false,
++        error: new Error(error.message),
++        setSelectedCurrency: expect.any(Function),
++      })
++    );
++  });
++
++  it('reports synchronous refresh errors from getAvailableCurrencies and recovers on retry', () => {
++    const {result, rerender} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++    const error = new Error(`getAvailableCurrencies threw during refresh`);
++
++    return waitFor(() => expect(result.current).toMatchObject({data}))
++      .then(() => {
++        mockPricing.getAvailableCurrencies.mockImplementationOnce(() => {
++          throw error;
++        });
++        pricingState = {
++          type: 'success',
++          pricing: mockPricing,
++          changeVersion: 1,
++        };
++        rerender();
++        expect(result.current).toMatchObject({loading: true, data});
++
++        return waitFor(() =>
++          expect(result.current).toEqual({
++            loading: false,
++            error: new Error(error.message),
++            setSelectedCurrency: expect.any(Function),
++          })
++        );
++      })
++      .then(() => {
++        pricingState = {
++          type: 'success',
++          pricing: mockPricing,
++          changeVersion: 2,
++        };
++        rerender();
++        expect(result.current).toEqual({
++          loading: true,
++          setSelectedCurrency: expect.any(Function),
++        });
++
++        return waitFor(() =>
++          expect(result.current).toMatchObject({loading: false, data})
++        );
++      });
++  });
++
++  it('reports synchronous refresh errors from getSelectedCurrency and recovers on retry', () => {
++    const {result, rerender} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++    const error = new Error(`getSelectedCurrency threw during refresh`);
++
++    return waitFor(() => expect(result.current).toMatchObject({data}))
++      .then(() => {
++        mockPricing.getSelectedCurrency.mockImplementationOnce(() => {
++          throw error;
++        });
++        pricingState = {
++          type: 'success',
++          pricing: mockPricing,
++          changeVersion: 1,
++        };
++        rerender();
++        expect(result.current).toMatchObject({loading: true, data});
++
++        return waitFor(() =>
++          expect(result.current).toEqual({
++            loading: false,
++            error: new Error(error.message),
++            setSelectedCurrency: expect.any(Function),
++          })
++        );
++      })
++      .then(() => {
++        pricingState = {
++          type: 'success',
++          pricing: mockPricing,
++          changeVersion: 2,
++        };
++        rerender();
++        expect(result.current).toEqual({
++          loading: true,
++          setSelectedCurrency: expect.any(Function),
++        });
++
++        return waitFor(() =>
++          expect(result.current).toMatchObject({loading: false, data})
++        );
++      });
++  });
++
++  it('rejects synchronous currency selection errors and allows another attempt', () => {
++    const error = new Error('Currency selection threw');
++    mockPricing.setSelectedCurrency.mockImplementationOnce(() => {
++      throw error;
++    });
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++
++    return waitFor(() => expect(result.current).toMatchObject({data}))
++      .then(() =>
++        expect(result.current.setSelectedCurrency('invalid')).rejects.toBe(
++          error
++        )
++      )
++      .then(() => {
++        expect(result.current).toMatchObject({loading: false, data});
++        return expect(
++          result.current.setSelectedCurrency('eur')
++        ).resolves.toBeUndefined();
++      });
++  });
++
++  it('forwards currency changes and refreshes both reads on change events', async () => {
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ProviderWrapper,
++    });
++    await waitFor(() => expect(result.current).toMatchObject({data}));
++    const previousData = result.current.data;
++    const setSelectedCurrency = result.current.setSelectedCurrency;
++
++    await expect(setSelectedCurrency('eur')).resolves.toBeUndefined();
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledWith('eur');
++    expect(mockPricing.setSelectedCurrency).toHaveBeenCalledTimes(1);
++    expect(result.current).toMatchObject({data});
++
++    const updatedCurrencies = [{currency: 'eur'}];
++    const selected = makeDeferred<stripeJs.CurrencyInfo>();
++    mockPricing.getAvailableCurrencies.mockResolvedValue(updatedCurrencies);
++    mockPricing.getSelectedCurrency.mockReturnValueOnce(selected.promise);
++    act(() => mockPricing._emitChange());
++    expect(result.current).toMatchObject({loading: true, data});
++    expect(result.current.data).toBe(previousData);
++    expect(result.current.setSelectedCurrency).toBe(setSelectedCurrency);
++
++    await act(() => selected.resolve({currency: 'eur'}));
++    expect(result.current).toMatchObject({
++      loading: false,
++      data: {
++        availableCurrencies: updatedCurrencies,
++        selectedCurrency: {currency: 'eur'},
++      },
++    });
++    expect(mockPricing.getAvailableCurrencies).toHaveBeenCalledTimes(2);
++    expect(mockPricing.getSelectedCurrency).toHaveBeenCalledTimes(2);
++    expect(result.current.setSelectedCurrency).toBe(setSelectedCurrency);
++  });
++
++  it('clears retained data when getAvailableCurrencies fails during refresh and recovers on the next change', async () => {
++    const {result, rerender} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() => expect(result.current).toMatchObject({data}));
++    const previousData = result.current.data;
++    const refresh = makeDeferred<never>();
++    mockPricing.getAvailableCurrencies.mockReturnValueOnce(refresh.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    expect(result.current).toMatchObject({loading: true, data});
++    expect(result.current.data).toBe(previousData);
++
++    await act(() => refresh.reject(new Error('Currency refresh failed')));
++    expect(result.current).toEqual({
++      loading: false,
++      error: new Error('Currency refresh failed'),
++      setSelectedCurrency: expect.any(Function),
++    });
++
++    const retry = makeDeferred<stripeJs.CurrencyInfo>();
++    mockPricing.getSelectedCurrency.mockReturnValueOnce(retry.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 2};
++    rerender();
++    expect(result.current).toEqual({
++      loading: true,
++      setSelectedCurrency: expect.any(Function),
++    });
++
++    await act(() => retry.resolve({currency: 'eur'}));
++    expect(result.current).toMatchObject({
++      loading: false,
++      data: {availableCurrencies, selectedCurrency: {currency: 'eur'}},
++    });
++  });
++
++  it('clears retained data when getSelectedCurrency fails during refresh and recovers on the next change', async () => {
++    const {result, rerender} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() => expect(result.current).toMatchObject({data}));
++    const previousData = result.current.data;
++    const refresh = makeDeferred<never>();
++    mockPricing.getSelectedCurrency.mockReturnValueOnce(refresh.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    expect(result.current).toMatchObject({loading: true, data});
++    expect(result.current.data).toBe(previousData);
++
++    await act(() => refresh.reject(new Error('Currency refresh failed')));
++    expect(result.current).toEqual({
++      loading: false,
++      error: new Error('Currency refresh failed'),
++      setSelectedCurrency: expect.any(Function),
++    });
++
++    const retry = makeDeferred<stripeJs.CurrencyInfo>();
++    mockPricing.getSelectedCurrency.mockReturnValueOnce(retry.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 2};
++    rerender();
++    expect(result.current).toEqual({
++      loading: true,
++      setSelectedCurrency: expect.any(Function),
++    });
++
++    await act(() => retry.resolve({currency: 'eur'}));
++    expect(result.current).toMatchObject({
++      loading: false,
++      data: {availableCurrencies, selectedCurrency: {currency: 'eur'}},
++    });
++  });
++
++  it('propagates currency selection errors without replacing the displayed data', async () => {
++    const error = new Error('Unsupported currency');
++    mockPricing.setSelectedCurrency.mockRejectedValueOnce(error);
++    const {result} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() => expect(result.current).toMatchObject({data}));
++
++    await expect(result.current.setSelectedCurrency('invalid')).rejects.toBe(
++      error
++    );
++    expect(result.current).toMatchObject({loading: false, data});
++  });
++
++  it('handles StrictMode replay without repeating currency reads on unrelated rerenders', async () => {
++    const selected = makeDeferred<stripeJs.CurrencyInfo>();
++    mockPricing.getSelectedCurrency.mockReturnValue(selected.promise);
++    const {result, rerender} = renderHook(() => useCurrencySelection(), {
++      reactStrictMode: true,
++      wrapper: ContextWrapper,
++    });
++    expect(result.current.loading).toBe(true);
++    await act(() => selected.resolve(selectedCurrency));
++    expect(result.current).toMatchObject({loading: false, data});
++    const setSelectedCurrency = result.current.setSelectedCurrency;
++
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 0};
++    rerender();
++    expect(mockPricing.getAvailableCurrencies).toHaveBeenCalledTimes(2);
++    expect(mockPricing.getSelectedCurrency).toHaveBeenCalledTimes(2);
++    expect(mockPricing.setSelectedCurrency).not.toHaveBeenCalled();
++    expect(result.current.setSelectedCurrency).toBe(setSelectedCurrency);
++  });
++
++  it('keeps the latest currency data when an older response arrives afterward', async () => {
++    const first = makeDeferred<stripeJs.CurrencyInfo>();
++    const second = makeDeferred<stripeJs.CurrencyInfo>();
++    mockPricing.getSelectedCurrency
++      .mockReturnValueOnce(first.promise)
++      .mockReturnValueOnce(second.promise);
++    const {result, rerender} = renderHook(() => useCurrencySelection(), {
++      wrapper: ContextWrapper,
++    });
++
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    await act(() => second.resolve({currency: 'eur'}));
++    expect(result.current).toMatchObject({
++      loading: false,
++      data: {availableCurrencies, selectedCurrency: {currency: 'eur'}},
++    });
++
++    await act(() => first.resolve(selectedCurrency));
++    expect(result.current).toMatchObject({
++      loading: false,
++      data: {availableCurrencies, selectedCurrency: {currency: 'eur'}},
++    });
++  });
++});
+diff --git a/src/pricing/useCurrencySelection.ts b/src/pricing/useCurrencySelection.ts
+new file mode 100644
+index 0000000..445d8b4
+--- /dev/null
++++ b/src/pricing/useCurrencySelection.ts
+@@ -0,0 +1,41 @@
++import React from 'react';
++import * as stripeJs from '@stripe/stripe-js';
++
++import {usePricingContext} from './PricingContext';
++import {PricingDataResult, useRequestOnChange} from './useRequestOnChange';
++import {normalizeError} from './normalizeError';
++
++export type CurrencySelectionResult = PricingDataResult<{
++  availableCurrencies: stripeJs.CurrencyInfo[];
++  selectedCurrency: stripeJs.CurrencyInfo;
++}> & {
++  setSelectedCurrency: (currency: string) => Promise<void>;
++};
++
++const getCurrencySelection = (pricing: stripeJs.Pricing) =>
++  pricing.getAvailableCurrencies().then((availableCurrencies) =>
++    pricing.getSelectedCurrency().then((selectedCurrency) => ({
++      availableCurrencies,
++      selectedCurrency,
++    }))
++  );
++
++export const useCurrencySelection = (): CurrencySelectionResult => {
++  const {pricingPromise} = usePricingContext('useCurrencySelection');
++  const result = useRequestOnChange(
++    'useCurrencySelection',
++    getCurrencySelection
++  );
++
++  const setSelectedCurrency = React.useCallback(
++    (currency: string) =>
++      pricingPromise
++        .then((pricing) => pricing.setSelectedCurrency(currency))
++        .catch((error) => {
++          throw normalizeError(error);
++        }),
++    [pricingPromise]
++  );
++
++  return {...result, setSelectedCurrency};
++};
+diff --git a/src/pricing/usePricingToken.test.tsx b/src/pricing/usePricingToken.test.tsx
+new file mode 100644
+index 0000000..761e366
+--- /dev/null
++++ b/src/pricing/usePricingToken.test.tsx
+@@ -0,0 +1,146 @@
++import React from 'react';
++import {act, renderHook} from '@testing-library/react';
++import * as stripeJs from '@stripe/stripe-js';
++
++import makeDeferred from '../../test/makeDeferred';
++import * as mocks from '../../test/mocks';
++
++import {PricingContext, PricingState} from './PricingContext';
++import {PricingProvider} from './PricingProvider';
++import {usePricingToken} from './usePricingToken';
++
++describe('usePricingToken', () => {
++  let mockStripe: any;
++  let mockPricing: any;
++  let pricingState: PricingState;
++  let pricingPromise: Promise<stripeJs.Pricing>;
++  const options = {pricingPolicy: 'pricing_policy_123'};
++
++  const ContextWrapper = ({children}: React.PropsWithChildren) => (
++    <PricingContext.Provider value={{state: pricingState, pricingPromise}}>
++      {children}
++    </PricingContext.Provider>
++  );
++
++  const ProviderWrapper = ({children}: React.PropsWithChildren) => (
++    <PricingProvider stripe={mockStripe} options={options}>
++      {children}
++    </PricingProvider>
++  );
++
++  beforeEach(() => {
++    mockStripe = mocks.mockStripe();
++    mockPricing = mocks.mockPricing();
++    mockPricing.createPricingToken.mockResolvedValue({id: 'prctok_123'});
++    mockStripe.initializePricing.mockResolvedValue(mockPricing);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 0};
++    pricingPromise = Promise.resolve(mockPricing);
++  });
++
++  afterEach(() => {
++    jest.restoreAllMocks();
++  });
++
++  it('requires a PricingProvider and names the hook in the error', () => {
++    jest.spyOn(console, 'error').mockImplementation(() => {});
++
++    expect(() => renderHook(() => usePricingToken())).toThrow(
++      'Could not find Pricing context. You need to wrap the part of your app that calls usePricingToken() in a <PricingProvider>.'
++    );
++  });
++
++  it('waits while loading and creates a token after initialization', async () => {
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(initialized.promise);
++    const {result} = renderHook(() => usePricingToken(), {
++      wrapper: ProviderWrapper,
++    });
++
++    const createPricingToken = result.current.createPricingToken;
++    const pending = createPricingToken();
++    const settled = jest.fn();
++    pending.then(settled, settled);
++    await act(async () => {});
++    expect(settled).not.toHaveBeenCalled();
++    expect(mockPricing.createPricingToken).not.toHaveBeenCalled();
++
++    await act(() => initialized.resolve(mockPricing));
++
++    await expect(pending).resolves.toEqual({
++      id: 'prctok_123',
++    });
++    expect(mockPricing.createPricingToken).toHaveBeenCalledTimes(1);
++  });
++
++  it('rejects pending and subsequent token calls with the initialization error', async () => {
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(initialized.promise);
++    const {result} = renderHook(() => usePricingToken(), {
++      wrapper: ProviderWrapper,
++    });
++    const error = new Error('Initialization failed');
++    const rejected = expect(result.current.createPricingToken()).rejects.toBe(
++      error
++    );
++
++    await act(() => initialized.reject(error));
++
++    await rejected;
++    await expect(result.current.createPricingToken()).rejects.toBe(error);
++    expect(mockPricing.createPricingToken).not.toHaveBeenCalled();
++  });
++
++  it('creates a requested token after its consumer unmounts while the provider stays mounted', async () => {
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    mockStripe.initializePricing.mockReturnValue(initialized.promise);
++    let showConsumer = true;
++    const {result, rerender} = renderHook(() => usePricingToken(), {
++      wrapper: ({children}) => (
++        <ProviderWrapper>{showConsumer ? children : null}</ProviderWrapper>
++      ),
++    });
++    const pending = result.current.createPricingToken();
++
++    showConsumer = false;
++    rerender();
++    expect(mockPricing.createPricingToken).not.toHaveBeenCalled();
++    await act(() => initialized.resolve(mockPricing));
++
++    await expect(pending).resolves.toEqual({id: 'prctok_123'});
++    expect(mockPricing.createPricingToken).toHaveBeenCalledTimes(1);
++  });
++
++  it('only creates tokens on explicit calls, including in StrictMode and after changes', async () => {
++    const {result, rerender} = renderHook(() => usePricingToken(), {
++      reactStrictMode: true,
++      wrapper: ContextWrapper,
++    });
++    const createPricingToken = result.current.createPricingToken;
++
++    rerender();
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    expect(result.current.createPricingToken).toBe(createPricingToken);
++    expect(mockPricing.createPricingToken).not.toHaveBeenCalled();
++
++    await expect(createPricingToken()).resolves.toEqual({id: 'prctok_123'});
++    mockPricing.createPricingToken.mockResolvedValueOnce({id: 'prctok_456'});
++    await expect(createPricingToken()).resolves.toEqual({id: 'prctok_456'});
++    expect(mockPricing.createPricingToken).toHaveBeenCalledTimes(2);
++    expect(mockPricing.createPricingToken).toHaveBeenCalledWith();
++  });
++
++  it('propagates token creation errors and allows another attempt', async () => {
++    const error = new Error('Token creation failed');
++    mockPricing.createPricingToken.mockRejectedValueOnce(error);
++    const {result} = renderHook(() => usePricingToken(), {
++      wrapper: ContextWrapper,
++    });
++
++    await expect(result.current.createPricingToken()).rejects.toBe(error);
++    await expect(result.current.createPricingToken()).resolves.toEqual({
++      id: 'prctok_123',
++    });
++    expect(mockPricing.createPricingToken).toHaveBeenCalledTimes(2);
++  });
++});
+diff --git a/src/pricing/usePricingToken.ts b/src/pricing/usePricingToken.ts
+new file mode 100644
+index 0000000..3042bc1
+--- /dev/null
++++ b/src/pricing/usePricingToken.ts
+@@ -0,0 +1,25 @@
++import React from 'react';
++import * as stripeJs from '@stripe/stripe-js';
++
++import {usePricingContext} from './PricingContext';
++import {normalizeError} from './normalizeError';
++
++export type PricingTokenResult = {
++  createPricingToken: () => Promise<stripeJs.PricingToken>;
++};
++
++export const usePricingToken = (): PricingTokenResult => {
++  const {pricingPromise} = usePricingContext('usePricingToken');
++
++  const createPricingToken = React.useCallback(
++    () =>
++      pricingPromise
++        .then((pricing) => pricing.createPricingToken())
++        .catch((error) => {
++          throw normalizeError(error);
++        }),
++    [pricingPromise]
++  );
++
++  return {createPricingToken};
++};
+diff --git a/src/pricing/useRequestOnChange.tsx b/src/pricing/useRequestOnChange.tsx
+new file mode 100644
+index 0000000..ef2e2b1
+--- /dev/null
++++ b/src/pricing/useRequestOnChange.tsx
+@@ -0,0 +1,92 @@
++import React from 'react';
++
++import * as stripeJs from '@stripe/stripe-js';
++import {usePricingContext} from './PricingContext';
++import {normalizeError} from './normalizeError';
++
++export type PricingDataResult<T> =
++  | {loading: true; data?: T; error?: never}
++  | {loading: false; data: T; error?: never}
++  | {loading: false; data?: never; error: Error};
++
++type Request<T> = (pricing: stripeJs.Pricing) => Promise<T>;
++
++// There are a couple of hooks that need to automatically refresh data whenever the
++// pricing object emits a change event (e.g. useResolvedPrice, useCurrencySelection).
++// This hook manages that lifecyle, and ensures loading/error state reflects the
++// state of those data requests.
++export const useRequestOnChange = <T,>(
++  hookName: string,
++  request: Request<T>
++): PricingDataResult<T> => {
++  const {state: context} = usePricingContext(hookName);
++  const [state, setState] = React.useState<{
++    pricing: stripeJs.Pricing;
++    changeVersion: number;
++    request: Request<T>;
++    result: PricingDataResult<T>;
++  } | null>(null);
++
++  const pricing = context.type === 'success' ? context.pricing : null;
++  const changeVersion =
++    context.type === 'success' ? context.changeVersion : null;
++
++  // Trigger a new request each time the pricing object, change version, or request function changes
++  React.useEffect(() => {
++    if (!pricing || changeVersion === null) {
++      return undefined;
++    }
++
++    let isActive = true;
++
++    Promise.resolve()
++      .then(() => request(pricing))
++      .then(
++        (data) => {
++          // Ignore results if the hook has since been unmounted
++          if (isActive) {
++            const result: PricingDataResult<T> = {loading: false, data};
++            setState({pricing, changeVersion, request, result});
++          }
++        },
++        (error) => {
++          if (isActive) {
++            // Ignore results if the hook has since been unmounted
++            const result: PricingDataResult<T> = {
++              loading: false,
++              error: normalizeError(error),
++            };
++            setState({pricing, changeVersion, request, result});
++          }
++        }
++      );
++
++    return () => {
++      isActive = false;
++    };
++  }, [pricing, changeVersion, request]);
++
++  if (context.type === 'error') {
++    return {
++      loading: false,
++      error: context.error,
++    };
++  }
++
++  // If we still don't have a valid state for the current pricing and request, show loading
++  // Also show loading if the request function has changed (e.g. new price id specified in useResolvedPrice)
++  if (!state || state.pricing !== pricing || state.request !== request) {
++    return {loading: true};
++  }
++
++  // On the initial render, we want to show `loading: true` with no data. But
++  // once we have some data, we'll keep exposing it, even if stale, while the new
++  // data loads in.
++  if (state.changeVersion !== changeVersion) {
++    return state.result.data === undefined
++      ? {loading: true}
++      : {loading: true, data: state.result.data};
++  }
++
++  return state.result;
++};
+diff --git a/src/pricing/useResolvedPrice.test.tsx b/src/pricing/useResolvedPrice.test.tsx
+new file mode 100644
+index 0000000..f83bcaf
+--- /dev/null
++++ b/src/pricing/useResolvedPrice.test.tsx
+@@ -0,0 +1,557 @@
++import React from 'react';
++import {act, renderHook, waitFor} from '@testing-library/react';
++import * as stripeJs from '@stripe/stripe-js';
++
++import * as mocks from '../../test/mocks';
++import makeDeferred from '../../test/makeDeferred';
++import {PricingContext, PricingState} from './PricingContext';
++import {PricingProvider} from './PricingProvider';
++import {useResolvedPrice} from './useResolvedPrice';
++
++describe('useResolvedPrice', () => {
++  let mockPricing: any;
++  let pricingState: PricingState;
++  let pricingPromise: Promise<stripeJs.Pricing>;
++
++  const price = 'price_123';
++  const resolvedPrice: stripeJs.ResolvedPrice = {
++    currency: 'usd',
++    unitAmount: {amount: '$10.00', minorUnitsAmount: 1000},
++    unitAmountDecimal: null,
++    minorUnitsAmountDivisor: 100,
++  };
++  const updatedPrice: stripeJs.ResolvedPrice = {
++    currency: 'eur',
++    unitAmount: {amount: '€9.00', minorUnitsAmount: 900},
++    unitAmountDecimal: null,
++    minorUnitsAmountDivisor: 100,
++  };
++
++  const ContextWrapper = ({children}: React.PropsWithChildren) => (
++    <PricingContext.Provider value={{state: pricingState, pricingPromise}}>
++      {children}
++    </PricingContext.Provider>
++  );
++
++  beforeEach(() => {
++    mockPricing = mocks.mockPricing();
++    mockPricing.resolvePrice.mockResolvedValue(resolvedPrice);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 0};
++    pricingPromise = Promise.resolve(mockPricing);
++  });
++
++  afterEach(() => {
++    jest.restoreAllMocks();
++  });
++
++  it('requires a PricingProvider and names the hook in the error', () => {
++    jest.spyOn(console, 'error').mockImplementation(() => {});
++
++    expect(() => renderHook(() => useResolvedPrice(price))).toThrow(
++      'Could not find Pricing context. You need to wrap the part of your app that calls useResolvedPrice() in a <PricingProvider>.'
++    );
++  });
++
++  it('waits for pricing initialization and price resolution before returning data', async () => {
++    pricingState = {type: 'loading'};
++    const initialized = makeDeferred<stripeJs.Pricing>();
++    pricingPromise = initialized.promise;
++    const deferred = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice.mockReturnValue(deferred.promise);
++    const {result, rerender} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++
++    expect(result.current).toEqual({loading: true});
++    expect(mockPricing.resolvePrice).not.toHaveBeenCalled();
++
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 0};
++    await act(async () => {
++      rerender();
++      await initialized.resolve(mockPricing);
++    });
++    expect(mockPricing.resolvePrice).toHaveBeenCalledWith(price);
++    expect(result.current).toEqual({loading: true});
++
++    await act(() => deferred.resolve(resolvedPrice));
++    expect(result.current).toEqual({loading: false, data: resolvedPrice});
++  });
++
++  it('reports provider initialization errors', () => {
++    const error = new Error('Failed to initialize pricing');
++    pricingState = {type: 'error', error};
++    pricingPromise = Promise.reject(new Error(error.message));
++    pricingPromise.catch(() => {});
++    const {result} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++
++    expect(result.current).toEqual({loading: false, error});
++    expect(mockPricing.resolvePrice).not.toHaveBeenCalled();
++  });
++
++  it('reports price resolution errors', async () => {
++    mockPricing.resolvePrice.mockRejectedValueOnce(
++      new Error('Price was not found')
++    );
++    const {result} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++
++    await waitFor(() =>
++      expect(result.current).toEqual({
++        loading: false,
++        error: new Error('Price was not found'),
++      })
++    );
++  });
++
++  it('reports synchronous price resolution errors', () => {
++    mockPricing.resolvePrice.mockImplementationOnce(() => {
++      throw new Error('Price resolution threw');
++    });
++    const {result} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++
++    return waitFor(() =>
++      expect(result.current).toEqual({
++        loading: false,
++        error: new Error('Price resolution threw'),
++      })
++    );
++  });
++
++  it('reports synchronous refresh errors and recovers on retry', () => {
++    const {result, rerender} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++
++    return waitFor(() => expect(result.current.data).toBe(resolvedPrice))
++      .then(() => {
++        mockPricing.resolvePrice.mockImplementationOnce(() => {
++          throw new Error('Refresh threw');
++        });
++        pricingState = {
++          type: 'success',
++          pricing: mockPricing,
++          changeVersion: 1,
++        };
++        rerender();
++        expect(result.current).toEqual({loading: true, data: resolvedPrice});
++
++        return waitFor(() =>
++          expect(result.current).toEqual({
++            loading: false,
++            error: new Error('Refresh threw'),
++          })
++        );
++      })
++      .then(() => {
++        pricingState = {
++          type: 'success',
++          pricing: mockPricing,
++          changeVersion: 2,
++        };
++        rerender();
++        expect(result.current).toEqual({loading: true});
++
++        return waitFor(() =>
++          expect(result.current).toEqual({loading: false, data: resolvedPrice})
++        );
++      });
++  });
++
++  it('returns loading while resolving a new price after a successful request', async () => {
++    const {result, rerender} = renderHook(
++      ({priceId}) => useResolvedPrice(priceId),
++      {
++        initialProps: {priceId: price},
++        wrapper: ContextWrapper,
++      }
++    );
++    await waitFor(() =>
++      expect(result.current).toEqual({loading: false, data: resolvedPrice})
++    );
++
++    const deferred = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice.mockReturnValue(deferred.promise);
++    rerender({priceId: 'price_456'});
++    expect(result.current).toEqual({loading: true});
++
++    await waitFor(() =>
++      expect(mockPricing.resolvePrice).toHaveBeenLastCalledWith('price_456')
++    );
++
++    await act(() => deferred.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('returns loading for a new price after the previous request failed', async () => {
++    mockPricing.resolvePrice.mockRejectedValueOnce(
++      new Error('Old price failed')
++    );
++    const {result, rerender} = renderHook(
++      ({priceId}) => useResolvedPrice(priceId),
++      {
++        initialProps: {priceId: price},
++        wrapper: ContextWrapper,
++      }
++    );
++    await waitFor(() =>
++      expect(result.current).toEqual({
++        loading: false,
++        error: new Error('Old price failed'),
++      })
++    );
++
++    const deferred = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice.mockReturnValue(deferred.promise);
++    rerender({priceId: 'price_456'});
++    expect(result.current).toEqual({loading: true});
++
++    await act(() => deferred.reject(new Error('New price failed')));
++    expect(result.current).toEqual({
++      loading: false,
++      error: new Error('New price failed'),
++    });
++  });
++
++  it('does not request the price again on an unrelated rerender', async () => {
++    const {result, rerender} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() =>
++      expect(result.current).toEqual({loading: false, data: resolvedPrice})
++    );
++
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 0};
++    rerender();
++    await act(async () => {});
++
++    expect(mockPricing.resolvePrice).toHaveBeenCalledTimes(1);
++  });
++
++  it('initializes and refreshes the resolved price through PricingProvider in StrictMode', async () => {
++    const mockStripe: any = mocks.mockStripe();
++    mockStripe.initializePricing.mockResolvedValue(mockPricing);
++    const {result} = renderHook(() => useResolvedPrice(price), {
++      reactStrictMode: true,
++      wrapper: ({children}) => (
++        <PricingProvider
++          stripe={mockStripe}
++          options={{pricingPolicy: 'pricing_policy_123'}}
++        >
++          {children}
++        </PricingProvider>
++      ),
++    });
++    await waitFor(() =>
++      expect(result.current).toEqual({loading: false, data: resolvedPrice})
++    );
++
++    const refresh = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice.mockReturnValueOnce(refresh.promise);
++    act(() => mockPricing._emitChange());
++    expect(result.current).toEqual({loading: true, data: resolvedPrice});
++
++    await act(() => refresh.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('clears retained data on refresh failure and clears the error on retry', async () => {
++    const {result, rerender} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() => expect(result.current.data).toBe(resolvedPrice));
++
++    const refresh = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice.mockReturnValueOnce(refresh.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    expect(result.current).toEqual({loading: true, data: resolvedPrice});
++
++    await act(() => refresh.reject(new Error('Refresh failed')));
++    expect(result.current).toEqual({
++      loading: false,
++      error: new Error('Refresh failed'),
++    });
++
++    const retry = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice.mockReturnValueOnce(retry.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 2};
++    rerender();
++    expect(result.current).toEqual({loading: true});
++
++    await act(() => retry.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('marks data as loading in the first render after invalidation', async () => {
++    const renderResult = jest.fn();
++    const {rerender} = renderHook(
++      () => {
++        const result = useResolvedPrice(price);
++        renderResult(result);
++        return result;
++      },
++      {wrapper: ContextWrapper}
++    );
++    await waitFor(() =>
++      expect(renderResult).toHaveBeenLastCalledWith({
++        loading: false,
++        data: resolvedPrice,
++      })
++    );
++
++    const refresh = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice.mockReturnValueOnce(refresh.promise);
++    renderResult.mockClear();
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    expect(renderResult).toHaveBeenNthCalledWith(1, {
++      loading: true,
++      data: resolvedPrice,
++    });
++    await act(() => refresh.resolve(updatedPrice));
++  });
++
++  it('ignores a refresh completing after the consumer unmounts', async () => {
++    const renderResult = jest.fn();
++    const {rerender, unmount} = renderHook(
++      () => {
++        const result = useResolvedPrice(price);
++        renderResult(result);
++        return result;
++      },
++      {wrapper: ContextWrapper}
++    );
++    await waitFor(() =>
++      expect(renderResult).toHaveBeenLastCalledWith({
++        loading: false,
++        data: resolvedPrice,
++      })
++    );
++
++    const refresh = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice.mockReturnValueOnce(refresh.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    unmount();
++    renderResult.mockClear();
++    await act(() => refresh.resolve(updatedPrice));
++    expect(renderResult).not.toHaveBeenCalled();
++  });
++
++  it('keeps retained data when a stale refresh resolves while the latest refresh is pending', async () => {
++    const {result, rerender} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() => expect(result.current.data).toBe(resolvedPrice));
++
++    const staleRefresh = makeDeferred<stripeJs.ResolvedPrice>();
++    const latestRefresh = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice
++      .mockReturnValueOnce(staleRefresh.promise)
++      .mockReturnValueOnce(latestRefresh.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 2};
++    rerender();
++
++    await act(() => staleRefresh.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: true, data: resolvedPrice});
++
++    await act(() => latestRefresh.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('keeps retained data when a stale refresh rejects while the latest refresh is pending', async () => {
++    const {result, rerender} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() => expect(result.current.data).toBe(resolvedPrice));
++
++    const staleRefresh = makeDeferred<stripeJs.ResolvedPrice>();
++    const latestRefresh = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice
++      .mockReturnValueOnce(staleRefresh.promise)
++      .mockReturnValueOnce(latestRefresh.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender();
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 2};
++    rerender();
++
++    await act(() => staleRefresh.reject(new Error('Stale refresh failed')));
++    expect(result.current).toEqual({loading: true, data: resolvedPrice});
++
++    await act(() => latestRefresh.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('clears retained data when the price changes during a refresh', async () => {
++    const {result, rerender} = renderHook(
++      ({priceId}) => useResolvedPrice(priceId),
++      {initialProps: {priceId: price}, wrapper: ContextWrapper}
++    );
++    await waitFor(() => expect(result.current.data).toBe(resolvedPrice));
++
++    const refresh = makeDeferred<stripeJs.ResolvedPrice>();
++    const newPrice = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice
++      .mockReturnValueOnce(refresh.promise)
++      .mockReturnValueOnce(newPrice.promise);
++    pricingState = {type: 'success', pricing: mockPricing, changeVersion: 1};
++    rerender({priceId: price});
++    expect(result.current).toEqual({loading: true, data: resolvedPrice});
++
++    rerender({priceId: 'price_456'});
++    expect(result.current).toEqual({loading: true});
++    await act(() => refresh.resolve(resolvedPrice));
++    expect(result.current).toEqual({loading: true});
++
++    await act(() => newPrice.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('clears retained data when the pricing instance changes', async () => {
++    const {result, rerender} = renderHook(() => useResolvedPrice(price), {
++      wrapper: ContextWrapper,
++    });
++    await waitFor(() => expect(result.current.data).toBe(resolvedPrice));
++
++    const nextPricing: any = mocks.mockPricing();
++    const nextPrice = makeDeferred<stripeJs.ResolvedPrice>();
++    nextPricing.resolvePrice.mockReturnValue(nextPrice.promise);
++    pricingState = {type: 'success', pricing: nextPricing, changeVersion: 0};
++    rerender();
++    expect(result.current).toEqual({loading: true});
++
++    await act(() => nextPrice.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('ignores a stale price request that resolves after the current price resolves', async () => {
++    const staleRequest = makeDeferred<stripeJs.ResolvedPrice>();
++    const currentRequest = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice
++      .mockReturnValueOnce(staleRequest.promise)
++      .mockReturnValueOnce(currentRequest.promise);
++    const {result, rerender} = renderHook(
++      ({priceId}) => useResolvedPrice(priceId),
++      {initialProps: {priceId: price}, wrapper: ContextWrapper}
++    );
++
++    rerender({priceId: 'price_456'});
++    await act(() => currentRequest.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++
++    await act(() => staleRequest.resolve(resolvedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('ignores a stale price request that rejects after the current price resolves', async () => {
++    const staleRequest = makeDeferred<stripeJs.ResolvedPrice>();
++    const currentRequest = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice
++      .mockReturnValueOnce(staleRequest.promise)
++      .mockReturnValueOnce(currentRequest.promise);
++    const {result, rerender} = renderHook(
++      ({priceId}) => useResolvedPrice(priceId),
++      {initialProps: {priceId: price}, wrapper: ContextWrapper}
++    );
++
++    rerender({priceId: 'price_456'});
++    await act(() => currentRequest.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++
++    await act(() =>
++      staleRequest.reject(new Error('Stale price request failed'))
++    );
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('stays loading if a stale price request resolves while the current price is pending', async () => {
++    const staleRequest = makeDeferred<stripeJs.ResolvedPrice>();
++    const currentRequest = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice
++      .mockReturnValueOnce(staleRequest.promise)
++      .mockReturnValueOnce(currentRequest.promise);
++    const {result, rerender} = renderHook(
++      ({priceId}) => useResolvedPrice(priceId),
++      {initialProps: {priceId: price}, wrapper: ContextWrapper}
++    );
++
++    rerender({priceId: 'price_456'});
++    await act(() => staleRequest.resolve(resolvedPrice));
++    expect(result.current).toEqual({loading: true});
++
++    await act(() => currentRequest.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  it('stays loading if a stale price request rejects while the current price is pending', async () => {
++    const staleRequest = makeDeferred<stripeJs.ResolvedPrice>();
++    const currentRequest = makeDeferred<stripeJs.ResolvedPrice>();
++    mockPricing.resolvePrice
++      .mockReturnValueOnce(staleRequest.promise)
++      .mockReturnValueOnce(currentRequest.promise);
++    const {result, rerender} = renderHook(
++      ({priceId}) => useResolvedPrice(priceId),
++      {initialProps: {priceId: price}, wrapper: ContextWrapper}
++    );
++
++    rerender({priceId: 'price_456'});
++    await act(() =>
++      staleRequest.reject(new Error('Stale price request failed'))
++    );
++    expect(result.current).toEqual({loading: true});
++
++    await act(() => currentRequest.resolve(updatedPrice));
++    expect(result.current).toEqual({loading: false, data: updatedPrice});
++  });
++
++  describe('StrictMode effect replay', () => {
++    it('ignores the first effect request and receives the replayed request result', async () => {
++      const first = makeDeferred<stripeJs.ResolvedPrice>();
++      const second = makeDeferred<stripeJs.ResolvedPrice>();
++      mockPricing.resolvePrice
++        .mockReturnValueOnce(first.promise)
++        .mockReturnValueOnce(second.promise);
++      const {result} = renderHook(() => useResolvedPrice(price), {
++        reactStrictMode: true,
++        wrapper: ContextWrapper,
++      });
++
++      await waitFor(() =>
++        expect(mockPricing.resolvePrice).toHaveBeenCalledTimes(2)
++      );
++      await act(() => first.resolve(resolvedPrice));
++      expect(result.current).toEqual({loading: true});
++
++      await act(() => second.resolve(updatedPrice));
++      expect(result.current).toEqual({loading: false, data: updatedPrice});
++    });
++
++    it('ignores the first effect rejection and reports the replayed request error', async () => {
++      const first = makeDeferred<stripeJs.ResolvedPrice>();
++      const second = makeDeferred<stripeJs.ResolvedPrice>();
++      mockPricing.resolvePrice
++        .mockReturnValueOnce(first.promise)
++        .mockReturnValueOnce(second.promise);
++      const {result} = renderHook(() => useResolvedPrice(price), {
++        reactStrictMode: true,
++        wrapper: ContextWrapper,
++      });
++
++      await act(() => first.reject(new Error('Discarded request failed')));
++      expect(result.current).toEqual({loading: true});
++
++      await act(() => second.reject(new Error('Price was not found')));
++      expect(result.current).toEqual({
++        loading: false,
++        error: new Error('Price was not found'),
++      });
++    });
++  });
++});
+diff --git a/src/pricing/useResolvedPrice.tsx b/src/pricing/useResolvedPrice.tsx
+new file mode 100644
+index 0000000..775b83e
+--- /dev/null
++++ b/src/pricing/useResolvedPrice.tsx
+@@ -0,0 +1,17 @@
++import React from 'react';
++
++import * as stripeJs from '@stripe/stripe-js';
++import {PricingDataResult, useRequestOnChange} from './useRequestOnChange';
++
++export type ResolvedPriceResult = PricingDataResult<stripeJs.ResolvedPrice>;
++
++export const useResolvedPrice = (price: string): ResolvedPriceResult => {
++  const getResolvedPrice = React.useCallback(
++    (pricing: stripeJs.Pricing) => pricing.resolvePrice(price),
++    [price]
++  );
++
++  const result = useRequestOnChange('useResolvedPrice', getResolvedPrice);
++
++  return result;
++};
+diff --git a/src/types/index.ts b/src/types/index.ts
+index 5646223..f9cf888 100644
+--- a/src/types/index.ts
++++ b/src/types/index.ts
+@@ -439,6 +439,14 @@ export interface PaymentElementProps extends ElementProps {
+   onAvailablePaymentMethodsChange?: (
+     event: stripeJs.StripePaymentElementAvailablePaymentMethodsChangeEvent
+   ) => any;
++
++  /**
++   * Requires beta access:
++   * Contact [Stripe support](https://support.stripe.com/) for more information.
++   *
++   * Triggered when the state of a field in the Payment Element changes.
++   */
++  onFieldChange?: (event: stripeJs.StripePaymentElementFieldChangeEvent) => any;
+ }
+ 
+ export type PaymentElementComponent = FunctionComponent<PaymentElementProps>;
+diff --git a/src/utils/createDeferred.test.ts b/src/utils/createDeferred.test.ts
+new file mode 100644
+index 0000000..4695f18
+--- /dev/null
++++ b/src/utils/createDeferred.test.ts
+@@ -0,0 +1,20 @@
++import {createDeferred} from './createDeferred';
++
++describe('createDeferred', () => {
++  it('resolves with the provided value', async () => {
++    const deferred = createDeferred<string>();
++
++    deferred.resolve('ready');
++
++    await expect(deferred.promise).resolves.toBe('ready');
++  });
++
++  it('rejects with the provided reason', async () => {
++    const deferred = createDeferred<string>();
++    const error = new Error('Initialization failed');
++
++    deferred.reject(error);
++
++    await expect(deferred.promise).rejects.toBe(error);
++  });
++});
+diff --git a/src/utils/createDeferred.ts b/src/utils/createDeferred.ts
+new file mode 100644
+index 0000000..cd5c571
+--- /dev/null
++++ b/src/utils/createDeferred.ts
+@@ -0,0 +1,15 @@
++export interface Deferred<T> {
++  promise: Promise<T>;
++  resolve: (value: T) => void;
++  reject: (reason?: unknown) => void;
++}
++
++export const createDeferred = <T>(): Deferred<T> => {
++  let resolve!: (value: T) => void;
++  let reject!: (reason?: unknown) => void;
++  const promise = new Promise<T>((res, rej) => {
++    resolve = res;
++    reject = rej;
++  });
++  return {promise, resolve, reject};
++};
+diff --git a/test/mocks.js b/test/mocks.js
+index e926cab..0e205af 100644
+--- a/test/mocks.js
++++ b/test/mocks.js
+@@ -171,6 +171,33 @@ export const mockEmbeddedCheckout = () => ({
+   destroy: jest.fn(),
+ });
+ 
++export const mockPricing = () => {
++  const changeListeners = new Set();
++
++  return {
++    resolvePrice: jest.fn(),
++    getAvailableCurrencies: jest.fn(),
++    getSelectedCurrency: jest.fn(),
++    setSelectedCurrency: jest.fn(),
++    createPricingToken: jest.fn(),
++    on: jest.fn((event, listener) => {
++      if (event === 'change') {
++        changeListeners.add(listener);
++      }
++    }),
++    off: jest.fn((event, listener) => {
++      if (event === 'change') {
++        changeListeners.delete(listener);
++      }
++    }),
++
++    _emitChange: (event = {}) => {
++      changeListeners.forEach((listener) => listener(event));
++    },
++    _changeListeners: changeListeners,
++  };
++};
++
+ export const mockStripe = () => {
+   const checkoutSdk = mockCheckoutSdk();
+ 
+@@ -186,6 +213,7 @@ export const mockStripe = () => {
+     _registerWrapper: jest.fn(),
+     initCheckoutElementsSdk: jest.fn(() => checkoutSdk),
+     initCheckoutFormSdk: jest.fn(() => checkoutSdk),
++    initializePricing: jest.fn(() => Promise.resolve(mockPricing())),
+     createEmbeddedCheckoutPage: jest.fn(() =>
+       Promise.resolve(mockEmbeddedCheckout())
+     ),
+diff --git a/yarn.lock b/yarn.lock
+index eef26cb..036d23d 100644
+--- a/yarn.lock
++++ b/yarn.lock
+@@ -2282,10 +2282,10 @@
+     react-docgen "^8.0.2"
+     react-docgen-typescript "^2.2.2"
+ 
+-"@stripe/stripe-js@^10.0.0":
+-  version "10.0.0"
+-  resolved "https://registry.yarnpkg.com/@stripe/stripe-js/-/stripe-js-10.0.0.tgz#8a87cc8cb7e30749fe44a5d580184dfa5514764f"
+-  integrity sha512-y5LKFTtnz1ciM+IQfrDfHcpjGlsm5Ao4onaUn4scurI/B6rNhrmV+ScTPDo+3Ges5oF8ol4tBkBAIZyVXVBIXw==
++"@stripe/stripe-js@^10.3.0":
++  version "10.3.0"
++  resolved "https://registry.yarnpkg.com/@stripe/stripe-js/-/stripe-js-10.3.0.tgz#36b99e0765b12ab54837c940a6a9a9702b1384ab"
++  integrity sha512-/C+qwO7bkDIYbIHypxppg8qGnWXdqQEOM855lJ8wTkd2VPoRAYLTGDOFTpJ8B7kso3o9cjMy2r1KPw8WQregNA==
+ 
+ "@testing-library/dom@^10.4.0", "@testing-library/dom@^10.4.1":
+   version "10.4.1"
+@@ -3431,17 +3431,17 @@ boolbase@^1.0.0:
+   integrity sha1-aN/1++YMUes3cl6p4+0xDcwed24=
+ 
+ brace-expansion@^1.1.7:
+-  version "1.1.11"
+-  resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-1.1.11.tgz#3c7fcbf529d87226f3d2f52b966ff5271eb441dd"
+-  integrity sha512-iCuPHDFgrHX7H2vEI/5xpz07zSHB00TpugqhmYtVmMO6518mCuRMoOYFldEBl0g187ufozdaHgWKcYFb61qGiA==
++  version "1.1.22"
++  resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-1.1.22.tgz#82f87655acd0bae5c8a717bb0a81573e43ab42c0"
++  integrity sha512-CKLDTuSsN0+r1ThM0WkzzBI7dnPI6xEGfa/JnVYIK9JNBA1N1NyPwXVHor//NKD/y3sDxp764sZdLhFK7pH8XQ==
+   dependencies:
+     balanced-match "^1.0.0"
+     concat-map "0.0.1"
+ 
+ brace-expansion@^2.0.1:
+-  version "2.0.1"
+-  resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-2.0.1.tgz#1edc459e0f0c548486ecf9fc99f2221364b9a0ae"
+-  integrity sha512-XnAIvQ8eM+kC6aULx6wuQiwVsnzsi9d3WxzV3FpWTGA19F621kwdbsAcFKXgKUHZWsy+mY6iL1sHTxWEFCytDA==
++  version "2.1.8"
++  resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-2.1.8.tgz#b4cf1e18069418e97732d5f30b39bb321c41bd9b"
++  integrity sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==
+   dependencies:
+     balanced-match "^1.0.0"
+ 

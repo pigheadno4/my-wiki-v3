@@ -107,6 +107,14 @@ The React wrapper now requires Stripe JS `>=10.0.0 <11.0.0`, with React/React DO
 > [!warning] Contradiction
 > The 7.0.0 JSDoc still says `useCheckout()` will be removed in 7.0.0, yet that release implements and re-exports it. Keep the older plan as historical evidence, not an actual removal. Prefer the provider-specific hooks; no new payment capability, beta eligibility or hosted-runtime behavior is proven. See [[stripe-elements]], [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
 
+### React Stripe.js 7.0.1 Embedded Checkout registration
+
+`@stripe/react-stripe-js@7.0.1` fixes the root `EmbeddedCheckoutProvider`'s wrapper registration. The effect depends on the embedded Checkout instance and passes the Stripe object, not its React ref container. This restores wrapper attribution when the Stripe instance exposes the registration methods; it does not change the Session, client-secret, or payment flow. See [[source-github-react-stripe-js]].
+
+### React Stripe.js 7.1.0 Payment Element and pricing
+
+The `/checkout` `PaymentElement` inherits the beta `onFieldChange` prop, but the separate `CheckoutForm` does not gain that prop. The beta `PricingProvider` and hooks are in the distinct `/pricing` subpath, not a new Checkout provider in `/checkout`. `@stripe/react-stripe-js@7.1.0` requires Stripe.js `>=10.3.0 <11.0.0`. See [[source-github-react-stripe-js]] and [[stripe-pricing-sdk]].
+
 ## Checkout Sessions vs Payment Intents (for Elements)
 
 Both integrate with Elements + Appearance API. **Use Checkout Sessions for most integrations** — it handles the same payment flows as Payment Intents with significantly less code.

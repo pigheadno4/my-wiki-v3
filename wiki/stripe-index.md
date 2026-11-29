@@ -484,8 +484,8 @@ Operations history: [[stripe-log]]
 - [[changelog-github-stripe-apps]] — commit-qualified Stripe Apps baseline, schema/example drift, SDK-history boundary, and future comparison rule (github-repo, 2026-08-28)
 - [[source-github-stripe-php]] — cumulative Stripe PHP through `22.0.0`: PHP7.4/Endive, event context, request/Billing migrations and retained v21 history (github-repo, updated 2026-10-18)
 - [[changelog-github-stripe-php]] — package-qualified Stripe PHP history through `22.0.0`, preserving every retained full/delta ingest (github-repo, updated 2026-10-18)
-- [[source-github-react-stripe-js]] — `@stripe/react-stripe-js` history through v7.0.0: Payment Request Button removal, Stripe JS v10 peers, React 19 lifecycle guard and preserved v6 knowledge (github-repo, updated 2026-10-16)
-- [[changelog-github-react-stripe-js]] — package-qualified `stripe/react-stripe-js` history through v7.0.0 with migration, retained deprecated hook and runtime boundaries (github-repo, updated 2026-10-16)
+- [[source-github-react-stripe-js]] — `@stripe/react-stripe-js` history through v7.1.0: Embedded Checkout registration, beta pricing and field events, and the Stripe.js 10.3.0 peer minimum (github-repo, updated 2026-11-29)
+- [[changelog-github-react-stripe-js]] — package-qualified `stripe/react-stripe-js` history through v7.1.0 with migration and exact-source evidence (github-repo, updated 2026-11-29)
 - [[stripe-financial-account-disclosures]] — React TreasuryDisclosure contract, error/lifecycle limits and eligibility boundary
 - [[source-github-stripe-js]] — cumulative `@stripe/stripe-js` through v10.4.0: Endive loader history, Payment Element migration and events, beta Pricing SDK, tax ID and Checkout Sessions availability types (github-repo, updated 2026-11-29)
 - [[changelog-github-stripe-js]] — package-qualified `stripe/stripe-js` history through v10.4.0 with migration and exact evidence boundaries (github-repo, updated 2026-11-29)

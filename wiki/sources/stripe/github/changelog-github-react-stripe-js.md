@@ -2,9 +2,11 @@
 title: "GitHub changelog: stripe/react-stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-10-16
+date_updated: 2026-11-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/manifest.json"
+  - "github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-10-16-3b42f3d/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-09-27-fd7981c/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-09-27-1a31984/manifest.json"
@@ -20,6 +22,28 @@ tags: [stripe, react, stripe-js, elements, checkout, changelog, github-repositor
 ## Overview
 
 Chronological release synthesis for `stripe/react-stripe-js`. Cumulative implementation knowledge belongs in [[source-github-react-stripe-js]] and the linked immutable evidence.
+
+## `@stripe/react-stripe-js@7.1.0` - Change Set `d6670a2` (2026-11-13 UTC)
+
+Full additive ingest on 2026-11-29 from `@stripe/react-stripe-js@7.0.1` (`ee4edbcd46348fd5ac8818de5267369f2a6265b3`) to `@stripe/react-stripe-js@7.1.0` (`d6670a276b1271b934b3fd58359ec554a6fe30ec`).
+
+Raises the Stripe.js peer floor to 10.3.0 while preserving React and React DOM ranges. The beta `/pricing` subpath adds a provider and localized price, currency, and token hooks; beta `onFieldChange` reaches the standard and Checkout Elements Payment Element wrappers. Full mode records the compatibility change and new integration surface without replacing v6 or earlier v7 entries. Nine retained files added, three modified, 54 unchanged. Manifest and source evidence do not prove published bundle behavior or hosted rollout.
+
+- [7.1.0 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/manifest.json)
+- [Release identity](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/7.1.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/7.1.0/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.0.1--7.1.0/comparison.json) and [exact patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.0.1--7.1.0/diff.patch)
+- [Package manifest](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/files/package.json), [Pricing provider](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/files/src/pricing/PricingProvider.tsx), [Pricing hooks](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/files/src/pricing/index.ts), [Hook refresh logic](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/files/src/pricing/useRequestOnChange.tsx), [Element event binding](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/files/src/components/createElementComponent.tsx), [React props](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/files/src/types/index.ts)
+
+## `@stripe/react-stripe-js@7.0.1` - Change Set `ee4edbc` (2026-10-26 UTC)
+
+Delta ingest on 2026-11-29 from `@stripe/react-stripe-js@7.0.0` (`3b42f3d838c5f2279e719a4faac93b617c7e83af`) to `@stripe/react-stripe-js@7.0.1` (`ee4edbcd46348fd5ac8818de5267369f2a6265b3`).
+
+Fixes wrapper attribution by passing the actual Stripe instance to registration after the Embedded Checkout context updates. The internal helper now guards both registration methods. No public export, Stripe.js peer-range, or checkout-flow change was found. Three retained files changed and 54 were unchanged. Tests were not executed. Prior history is preserved.
+
+- [7.0.1 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/manifest.json)
+- [Release identity](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/7.0.1/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/7.0.1/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.0.0--7.0.1/comparison.json) and [exact patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.0.0--7.0.1/diff.patch)
+- [Provider](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/files/src/components/EmbeddedCheckoutProvider.tsx), [Registration helper](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/files/src/utils/registerWithStripeJs.ts), [Package manifest](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/files/package.json)
 
 ## `@stripe/react-stripe-js@7.0.0` - Change Set `3b42f3d` (2026-10-01)
 

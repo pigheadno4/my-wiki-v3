@@ -6,6 +6,14 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-29] ingest | React Stripe.js `7.1.0`
+
+Full additive ingest at `d6670a2` using approved focused reading. Recorded the Stripe.js 10.3.0 peer minimum, beta Pricing provider/hooks, and beta Payment Element field events. Preserved previous release history. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
+
+## [2026-11-29] ingest | React Stripe.js `7.0.1`
+
+Delta ingest at `ee4edbc` using approved focused reading. Recorded the Embedded Checkout wrapper attribution fix; no payment-flow or peer-range change. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
+
 ## [2026-11-29] ingest | Stripe.js `10.4.0`
 
 Delta ingest at `62262ed` with approved focused reading. Adds optional billing name to Payment Element change events and Checkout Form values, plus Checkout Sessions Express Checkout payment-method availability overloads. Four retained files modified and 76 unchanged. Focused reading covered changed contracts, comparison and affected prior declarations; unchanged files and generated inventories were verified mechanically. No SDK, hosted browser, or payment test was run. The Endive loader and all older history are unchanged. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
