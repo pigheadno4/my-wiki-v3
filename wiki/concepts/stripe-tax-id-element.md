@@ -11,6 +11,10 @@ The Tax ID Element is a Stripe UI component for collecting customer business tax
 
 > [!warning] Contradiction: the prior 100+ country and current beta claims exceed the captured evidence. The April 21, 2026 examples show path-specific beta flags, while the November 7 index contains only variant links. Current beta status and flag requirements need the separately linked variant bodies.
 
+## Stripe.js 10.2.1 tax ID typing
+
+`@stripe/stripe-js@10.2.1` adds Canary Islands NIF (`ic_nif`) to `StripeCheckoutTaxIdType`, `TaxIdType`, and `ExternalTaxIdType`. This extends the declared values; it does not establish server verification rules or current beta or account requirements. See [[source-github-stripe-js]].
+
 ## API Paths
 
 The following are **April 21, 2026 captured examples**, not verified current initialization requirements. Checkout Sessions uses `custom_checkout_tax_id_1`; Payment Intents uses `elements_tax_id_1` in that dated code.

@@ -165,6 +165,10 @@ Options passed when creating the ECE:
 | `cancel` | Customer dismisses UI | Reset amount: `elements.update({amount: original})` |
 | `click` | Customer clicks a button | Request Apple Pay merchant tokens for MIT |
 
+### Checkout Sessions availability typing in Stripe.js 10.4.0
+
+`@stripe/stripe-js@10.4.0` adds `on`, `once`, and `off` overloads for `availablepaymentmethodschange` on the Express Checkout Element returned by the Checkout Sessions SDK. It reuses the standard Elements payload (`elementType: 'expressCheckout'` and potentially undefined `paymentMethods` with per-method `available` flags). The standard Elements event was already declared. This addition proves Checkout Sessions typing, not wallet eligibility or callback timing. See [[source-github-stripe-js]].
+
 ## Custom Payment Methods in v9.14
 
 The `@stripe/stripe-js@9.14.0` type contract allows a `cpmt_` Custom Payment Method to define an `expressCheckout` configuration with `type: 'embedded'`, a required `handleRender(container)` callback, and optional `handleDestroy()` cleanup. The `availablepaymentmethodschange` event can report dynamically keyed custom payment-method IDs alongside the six built-in method keys.

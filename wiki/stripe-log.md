@@ -6,6 +6,22 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-29] ingest | Stripe.js `10.4.0`
+
+Delta ingest at `62262ed` with approved focused reading. Adds optional billing name to Payment Element change events and Checkout Form values, plus Checkout Sessions Express Checkout payment-method availability overloads. Four retained files modified and 76 unchanged. Focused reading covered changed contracts, comparison and affected prior declarations; unchanged files and generated inventories were verified mechanically. No SDK, hosted browser, or payment test was run. The Endive loader and all older history are unchanged. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
+## [2026-11-29] ingest | Stripe.js `10.3.0`
+
+Delta ingest at `b4d68b6` with approved focused reading. Adds beta `fieldchange` overloads and a typed Payment Element state payload, including validation at `state.error`. Two retained files changed and 78 were unchanged. The comparison classifies upstream type tests and publishing tooling outside the retained scope. Focused reading verified the changed contract and affected prior declarations; unchanged evidence and generated inventories were checked mechanically. No hosted event, beta eligibility, or React callback was tested. Earlier history is retained. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
+## [2026-11-29] ingest | Stripe.js `10.2.1`
+
+Delta ingest at `6287f71` with approved focused reading. Adds beta Pricing SDK initialization, currency selection, price resolution and token types, plus Canary Islands NIF across Checkout and Tax ID Element declarations. Additive TypeScript changes: one retained file added, five modified and 74 unchanged. Focused reading used the changed contracts, comparison and affected prior declarations; unchanged evidence and generated inventories were verified mechanically. No hosted rollout, pricing-token use, or server-side tax validation was verified. Prior history and source count are retained. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
+## [2026-11-29] ingest | Stripe.js `10.2.0`
+
+Full additive ingest at `fc91eff` with approved focused reading. Narrows typed Payment Element layout updates, adds Checkout Elements name actions, nullable name state and Contact Details lookup, types the promotion minimum error, and adds Messaging currency RON. Full-mode override for a potentially breaking TypeScript correction. Four retained files changed and 75 were unchanged. Focused reading used changed declarations, the prior affected code and exact comparison; unchanged files and generated inventories were verified mechanically. No loader, hosted runtime, account eligibility, or React-wrapper change was established. Earlier history and source count remain intact. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
 ## [2026-11-29] ingest | Stripe S07 documentation
 
 Added 47 source summaries and updated three existing summaries. The three Billing Alerts API drafts share [[source-stripe-usage-based-billing-alerts-setup]]. The November captures cover Connect accounts, Apps, balances, usage alerts, and agentic commerce. All 52 captures are attached as dated factual evidence. See [[stripe-index]] for the sources.

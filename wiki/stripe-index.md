@@ -487,8 +487,8 @@ Operations history: [[stripe-log]]
 - [[source-github-react-stripe-js]] — `@stripe/react-stripe-js` history through v7.0.0: Payment Request Button removal, Stripe JS v10 peers, React 19 lifecycle guard and preserved v6 knowledge (github-repo, updated 2026-10-16)
 - [[changelog-github-react-stripe-js]] — package-qualified `stripe/react-stripe-js` history through v7.0.0 with migration, retained deprecated hook and runtime boundaries (github-repo, updated 2026-10-16)
 - [[stripe-financial-account-disclosures]] — React TreasuryDisclosure contract, error/lifecycle limits and eligibility boundary
-- [[source-github-stripe-js]] — cumulative `@stripe/stripe-js` through v10.1.0: Endive full baseline, loader concurrency fix, accordion trigger colors, WeChat mobile_web typing and preserved v8/v9 (github-repo, updated 2026-10-18)
-- [[changelog-github-stripe-js]] — package-qualified `stripe/stripe-js` history through v10.1.0 with migration and exact evidence boundaries (github-repo, updated 2026-10-18)
+- [[source-github-stripe-js]] — cumulative `@stripe/stripe-js` through v10.4.0: Endive loader history, Payment Element migration and events, beta Pricing SDK, tax ID and Checkout Sessions availability types (github-repo, updated 2026-11-29)
+- [[changelog-github-stripe-js]] — package-qualified `stripe/stripe-js` history through v10.4.0 with migration and exact evidence boundaries (github-repo, updated 2026-11-29)
 - [[source-stripe-declines-overview]] — Stripe's May 9 and November 7, 2026 guides distinguish issuer or payment-provider declines, Stripe-blocked payments, and invalid API calls. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-card-declines]] — The May 9 and November 7, 2026 [[stripe]] guide captures explain card-issuer declines, their network and Stripe advice fields, retry guidance, and on-session versus off-session handling. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-decline-codes]] — This is Stripe's decline-code reference for card and local payment method (LPM) failures, captured on May 9 and November 7, 2026. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
@@ -859,6 +859,7 @@ Operations history: [[stripe-log]]
 - [[stripe-tax]] — Stripe Tax; reviewed source routes and dated qualifications (S03, 2026-11-15).
 - [[stripe-subscriptions]] — Stripe Subscriptions — reviewed source routes and dated qualifications (S02, 2026-11-09)
 - [[stripe-adaptive-pricing]] — Stripe Adaptive Pricing; reviewed source routes and dated qualifications (S03, 2026-11-15).
+- [[stripe-pricing-sdk]] — beta browser Pricing SDK type contract, currency selection and pricing token evidence boundaries.
 - [[stripe-fx-quotes-api]] — Stripe FX Quotes API; reviewed source routes and dated qualifications (S03, 2026-11-15).
 - [[stripe-paypal]] — Stripe PayPal Integration — reviewed source routes and dated qualifications (S01, 2026-11-08)
 

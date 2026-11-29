@@ -1,0 +1,277 @@
+diff --git a/package.json b/package.json
+index 653a2db..04bbe71 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/stripe-js",
+-  "version": "10.1.0",
++  "version": "10.2.0",
+   "description": "Stripe.js loading utility",
+   "repository": "github:stripe/stripe-js",
+   "main": "lib/index.js",
+diff --git a/tests/types/src/invalid.ts b/tests/types/src/invalid.ts
+index 751f81d..61a54e1 100644
+--- a/tests/types/src/invalid.ts
++++ b/tests/types/src/invalid.ts
+@@ -246,6 +246,22 @@ paymentElement.update({
+   },
+ });
+ 
++paymentElement.update({
++  layout: {
++    type: 'accordion',
++    // @ts-expect-error: `layout.defaultCollapsed` option can't be updated
++    defaultCollapsed: true,
++  },
++});
++
++paymentElement.update({
++  layout: {
++    type: 'accordion',
++    // @ts-expect-error: `layout.paymentMethodLogoPosition` option can't be updated
++    paymentMethodLogoPosition: 'end',
++  },
++});
++
+ paymentElement.on('change', (e) => {
+   // @ts-expect-error: `error` is not present on PaymentElement "change" event.
+   if (e.error) {
+@@ -763,11 +779,32 @@ checkoutElementsSdk.loadActions().then((loadActionsResult) => {
+     const {actions} = loadActionsResult;
+     // @ts-expect-error Type 'StripeCheckoutAmount' is not assignable to type 'number'.
+     const subtotal: number = actions.getSession().total.subtotal;
++
++    // @ts-expect-error Argument of type 'number' is not assignable to parameter of type 'string | null'.
++    actions.updateIndividualName(42);
++    // @ts-expect-error Argument of type '{}' is not assignable to parameter of type 'string | null'.
++    actions.updateIndividualName({});
++    // @ts-expect-error Expected 1 arguments, but got 0.
++    actions.updateIndividualName();
++
++    // @ts-expect-error Argument of type 'number' is not assignable to parameter of type 'string | null'.
++    actions.updateBusinessName(42);
++    // @ts-expect-error Argument of type '{}' is not assignable to parameter of type 'string | null'.
++    actions.updateBusinessName({});
++    // @ts-expect-error Expected 1 arguments, but got 0.
++    actions.updateBusinessName();
++
++    const session = actions.getSession();
++    // @ts-expect-error Object is possibly 'null'.
++    const individualName: string | null = session.nameCollection.individualName;
+   } else {
+     const {error} = loadActionsResult;
+   }
+ });
+ 
++// @ts-expect-error Property 'getContactDetailsElement' does not exist on type 'StripeCheckoutFormSdk'.
++checkoutFormSdk.getContactDetailsElement();
++
+ // StripeCheckoutElementsSdk does not have form methods
+ // @ts-expect-error Property 'createForm' does not exist on type 'StripeCheckoutElementsSdk'.
+ checkoutElementsSdk.createForm();
+@@ -923,6 +960,10 @@ checkoutFormSdk.loadActions().then((loadActionsResult) => {
+     actions.updateEmail('test@example.com');
+     // @ts-expect-error Property 'updatePhoneNumber' does not exist on StripeCheckoutFormLoadActionsSuccess.
+     actions.updatePhoneNumber('+1234567890');
++    // @ts-expect-error Property 'updateIndividualName' does not exist on StripeCheckoutFormLoadActionsSuccess.
++    actions.updateIndividualName('Jane Doe');
++    // @ts-expect-error Property 'updateBusinessName' does not exist on StripeCheckoutFormLoadActionsSuccess.
++    actions.updateBusinessName('Acme Inc');
+     // @ts-expect-error Property 'updateShippingAddress' does not exist on StripeCheckoutFormLoadActionsSuccess.
+     actions.updateShippingAddress(null);
+     // @ts-expect-error Property 'updateBillingAddress' does not exist on StripeCheckoutFormLoadActionsSuccess.
+diff --git a/tests/types/src/valid.ts b/tests/types/src/valid.ts
+index 408f1af..66bf0af 100644
+--- a/tests/types/src/valid.ts
++++ b/tests/types/src/valid.ts
+@@ -562,6 +562,15 @@ paymentElement.update({
+   },
+ });
+ 
++paymentElement.update({
++  layout: {
++    type: 'accordion',
++    visibleAccordionItemsCount: 2,
++    radios: 'always',
++    spacedAccordionItems: true,
++  },
++});
++
+ let paymentElementDefaults: StripePaymentElement = elements.create('payment');
+ paymentElementDefaults = elements.create('payment', {});
+ 
+@@ -3876,11 +3885,51 @@ checkoutElementsSdk.loadActions().then((loadActionsResult) => {
+         const {error} = result;
+       }
+     });
++
++    // Name update methods
++    actions.updateIndividualName('Jane Doe').then((result) => {
++      if (result.type === 'success') {
++        const {session} = result;
++      }
++    });
++    actions.updateIndividualName(null);
++    actions.updateBusinessName('Acme Inc').then((result) => {
++      if (result.type === 'success') {
++        const {session} = result;
++      }
++    });
++    actions.updateBusinessName(null);
++
++    // nameCollection on session
++    const session2 = actions.getSession();
++    if (session2.nameCollection) {
++      const individualName: string | null =
++        session2.nameCollection.individualName;
++      const bizName: string | null = session2.nameCollection.businessName;
++    }
++
++    // Apply promotion code error narrowing including promotionCodeAmountInsufficient
++    actions.applyPromotionCode('code').then((promoResult) => {
++      if (promoResult.type === 'error') {
++        const {error} = promoResult;
++        if (error.code === 'invalidCode') {
++          const msg: string = error.message;
++        } else if (error.code === 'promotionCodeAmountInsufficient') {
++          const msg: string = error.message;
++        } else {
++          const msg: string = error.message;
++        }
++      }
++    });
+   } else {
+     const {error} = loadActionsResult;
+   }
+ });
+ 
++// Contact Details getter on Elements SDK
++const checkoutContactDetailsElement: StripeContactDetailsElement | null = checkoutElementsSdk.getContactDetailsElement();
++checkoutContactDetailsElement?.destroy();
++
+ // savedPaymentMethod variations for initCheckoutElementsSdk:
+ stripe.initCheckoutElementsSdk({
+   clientSecret: 'cs_test_foo',
+diff --git a/types/stripe-js/checkout.d.ts b/types/stripe-js/checkout.d.ts
+index cea35f4..8419d42 100644
+--- a/types/stripe-js/checkout.d.ts
++++ b/types/stripe-js/checkout.d.ts
+@@ -405,6 +405,10 @@ export type StripeCheckoutTaxIdInfo = {
+ export interface StripeCheckoutSession {
+   billingAddress: StripeCheckoutContact | null;
+   businessName: string | null;
++  nameCollection: {
++    individualName: string | null;
++    businessName: string | null;
++  } | null;
+   canConfirm: boolean;
+   currency: string;
+   currencyOptions: Array<StripeCheckoutCurrencyOption> | null;
+@@ -671,6 +675,7 @@ export type StripeCheckoutExpressCheckoutElement = StripeElementBase & {
+ type AnyBuyerError = {message: string; code: null};
+ type ApplyPromotionCodeError =
+   | {message: string; code: 'invalidCode'}
++  | {message: string; code: 'promotionCodeAmountInsufficient'}
+   | AnyBuyerError;
+ export type StripeCheckoutApplyPromotionCodeResult =
+   | {type: 'success'; session: StripeCheckoutSession}
+@@ -688,6 +693,14 @@ export type StripeCheckoutUpdatePhoneNumberResult =
+   | {type: 'success'; session: StripeCheckoutSession}
+   | {type: 'error'; error: never};
+ 
++export type StripeCheckoutUpdateIndividualNameResult =
++  | {type: 'success'; session: StripeCheckoutSession}
++  | {type: 'error'; error: never};
++
++export type StripeCheckoutUpdateBusinessNameResult =
++  | {type: 'success'; session: StripeCheckoutSession}
++  | {type: 'error'; error: never};
++
+ type UpdateEmailError =
+   | {message: string; code: 'incompleteEmail'}
+   | {message: string; code: 'invalidEmail'};
+@@ -789,6 +802,12 @@ export type StripeCheckoutLoadActionsSuccess = {
+   updateEmail: (
+     email: string | null
+   ) => Promise<StripeCheckoutUpdateEmailResult>;
++  updateIndividualName: (
++    individualName: string | null
++  ) => Promise<StripeCheckoutUpdateIndividualNameResult>;
++  updateBusinessName: (
++    businessName: string | null
++  ) => Promise<StripeCheckoutUpdateBusinessNameResult>;
+   updateLineItemQuantity: (args: {
+     lineItem: string;
+     quantity: number;
+@@ -837,6 +856,8 @@ export type StripeCheckoutFormLoadActionsSuccess = Omit<
+   StripeCheckoutLoadActionsSuccess,
+   | 'updateEmail'
+   | 'updatePhoneNumber'
++  | 'updateIndividualName'
++  | 'updateBusinessName'
+   | 'updateShippingAddress'
+   | 'updateBillingAddress'
+   | 'updateTaxIdInfo'
+@@ -857,6 +878,7 @@ export interface StripeCheckoutElementsSdk {
+   getShippingAddressElement(): StripeAddressElement | null;
+   getExpressCheckoutElement(): StripeCheckoutExpressCheckoutElement | null;
+   getCurrencySelectorElement(): StripeCurrencySelectorElement | null;
++  getContactDetailsElement(): StripeContactDetailsElement | null;
+   /* Requires beta header when initializing Stripe: @docs https://docs.stripe.com/tax/advanced/tax-ids?payment-ui=embedded-components#render-tax-id-element */
+   getTaxIdElement(): StripeTaxIdElement | null;
+   /* Requires beta access: Contact [Stripe support](https://support.stripe.com/) for more information. */
+diff --git a/types/stripe-js/elements/payment-method-messaging.d.ts b/types/stripe-js/elements/payment-method-messaging.d.ts
+index 26bb79f..3f1a923 100644
+--- a/types/stripe-js/elements/payment-method-messaging.d.ts
++++ b/types/stripe-js/elements/payment-method-messaging.d.ts
+@@ -40,6 +40,7 @@ export interface StripePaymentMethodMessagingElementOptions {
+ 
+   /**
+    * The currency to display.
++   * @docs https://docs.stripe.com/js/elements_object/create_element?type=paymentMethodMessaging#elements_create-options-currency
+    */
+   currency:
+     | 'AUD'
+@@ -52,6 +53,7 @@ export interface StripePaymentMethodMessagingElementOptions {
+     | 'NOK'
+     | 'NZD'
+     | 'PLN'
++    | 'RON'
+     | 'SEK'
+     | 'USD';
+ 
+diff --git a/types/stripe-js/elements/payment.d.ts b/types/stripe-js/elements/payment.d.ts
+index 73cbeb3..f476259 100644
+--- a/types/stripe-js/elements/payment.d.ts
++++ b/types/stripe-js/elements/payment.d.ts
+@@ -413,6 +413,11 @@ export interface StripePaymentElementOptions {
+   applePay?: ApplePayOption;
+ }
+ 
++type PaymentElementLayoutObjectUpdateOptions = Omit<
++  LayoutObject,
++  'defaultCollapsed' | 'paymentMethodLogoPosition'
++>;
++
+ /**
+  * The subset of `StripePaymentElementOptions` that can be updated after the
+  * `PaymentElement` has been created.
+@@ -427,10 +432,15 @@ export type StripePaymentElementUpdateOptions = Pick<
+   | 'fields'
+   | 'readOnly'
+   | 'terms'
+-  | 'layout'
+   | 'applePay'
+   | 'walletOptions'
+->;
++> & {
++  /**
++   * Specify a layout to use when rendering a Payment Element.
++   * `defaultCollapsed` and `paymentMethodLogoPosition` can't be updated.
++   */
++  layout?: Layout | PaymentElementLayoutObjectUpdateOptions;
++};
+ 
+ export interface StripePaymentElementChangeEvent {
+   /**

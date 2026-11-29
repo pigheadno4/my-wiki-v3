@@ -2,9 +2,13 @@
 title: "GitHub changelog: stripe/stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-10-18
+date_updated: 2026-11-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
+  - "github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json"
+  - "github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json"
+  - "github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-10-18-3de39c5/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-10-18-857e6cd/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-09-27-ad7bd52/manifest.json"
@@ -20,6 +24,62 @@ tags: [stripe, stripe-js, javascript, typescript, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-js`. Cumulative implementation knowledge belongs in [[source-github-stripe-js]] and the linked immutable snapshots.
+
+## `@stripe/stripe-js@10.4.0` - Change Set `62262ed` (2026-11-24 UTC)
+
+Delta ingested 2026-11-29 from `@stripe/stripe-js@10.3.0` (`b4d68b60a9a7b62e7d0c283dbe07a62f2ee0da37`) to `@stripe/stripe-js@10.4.0` (`62262ed3bfac32c81e44539d2c3046393dec7072`).
+
+**Changes:** Adds optional billing name to Payment Element change events and Checkout Form values, plus Checkout Sessions Express Checkout payment-method availability overloads.
+
+**Impact and evidence:** Four retained files modified and 76 unchanged. Focused reading covered changed contracts, comparison and affected prior declarations; unchanged files and generated inventories were verified mechanically. No SDK, hosted browser, or payment test was run. The Endive loader and all older history are unchanged.
+
+- [Snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json)
+- [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/diff.patch)
+- [Checkout SDK](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/checkout.d.ts), [Payment Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/payment.d.ts), [Checkout Form](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/payment-form.d.ts), [Express Checkout event payload](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/express-checkout.d.ts)
+- [[source-github-stripe-js]] - exact-source grounding and cumulative history
+
+## `@stripe/stripe-js@10.3.0` - Change Set `b4d68b6` (2026-11-12 UTC)
+
+Delta ingested 2026-11-29 from `@stripe/stripe-js@10.2.1` (`6287f71df6b1c27e1921c6e39b32ce7a21a89641`) to `@stripe/stripe-js@10.3.0` (`b4d68b60a9a7b62e7d0c283dbe07a62f2ee0da37`).
+
+**Changes:** Adds beta `fieldchange` overloads and a typed Payment Element state payload, including validation at `state.error`.
+
+**Impact and evidence:** Two retained files changed and 78 were unchanged. The comparison classifies upstream type tests and publishing tooling outside the retained scope. Focused reading verified the changed contract and affected prior declarations; unchanged evidence and generated inventories were checked mechanically. No hosted event, beta eligibility, or React callback was tested. Earlier history is retained.
+
+- [Snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json)
+- [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.3.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.3.0/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.2.1--10.3.0/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.2.1--10.3.0/diff.patch)
+- [Payment Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/files/types/stripe-js/elements/payment.d.ts)
+- [[source-github-stripe-js]] - exact-source grounding and cumulative history
+
+## `@stripe/stripe-js@10.2.1` - Change Set `6287f71` (2026-11-02 UTC)
+
+Delta ingested 2026-11-29 from `@stripe/stripe-js@10.2.0` (`fc91efffad469b8d669b2561458251148e8c8668`) to `@stripe/stripe-js@10.2.1` (`6287f71df6b1c27e1921c6e39b32ce7a21a89641`).
+
+**Changes:** Adds beta Pricing SDK initialization, currency selection, price resolution and token types, plus Canary Islands NIF across Checkout and Tax ID Element declarations.
+
+**Impact and evidence:** Additive TypeScript changes: one retained file added, five modified and 74 unchanged. Focused reading used the changed contracts, comparison and affected prior declarations; unchanged evidence and generated inventories were verified mechanically. No hosted rollout, pricing-token use, or server-side tax validation was verified. Prior history and source count are retained.
+
+- [Snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json)
+- [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.1/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.1/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.2.0--10.2.1/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.2.0--10.2.1/diff.patch)
+- [Pricing SDK](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/pricing.d.ts), [Stripe client](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/stripe.d.ts), [Tax ID Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/elements/tax-id.d.ts), [Checkout SDK](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/checkout.d.ts)
+- [[source-github-stripe-js]] - exact-source grounding and cumulative history
+
+## `@stripe/stripe-js@10.2.0` - Change Set `fc91eff` (2026-10-26 UTC)
+
+Full additive ingested 2026-11-29 from `@stripe/stripe-js@10.1.0` (`3de39c594529799c58d589e9260559db1249a173`) to `@stripe/stripe-js@10.2.0` (`fc91efffad469b8d669b2561458251148e8c8668`).
+
+**Changes:** Narrows typed Payment Element layout updates, adds Checkout Elements name actions, nullable name state and Contact Details lookup, types the promotion minimum error, and adds Messaging currency RON.
+
+**Impact and evidence:** Full-mode override for a potentially breaking TypeScript correction. Four retained files changed and 75 were unchanged. Focused reading used changed declarations, the prior affected code and exact comparison; unchanged files and generated inventories were verified mechanically. No loader, hosted runtime, account eligibility, or React-wrapper change was established. Earlier history and source count remain intact.
+
+- [Snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/manifest.json)
+- [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.0/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.1.0--10.2.0/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.1.0--10.2.0/diff.patch)
+- [Payment Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/elements/payment.d.ts), [Checkout SDK](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/checkout.d.ts), [Messaging Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/elements/payment-method-messaging.d.ts)
+- [[source-github-stripe-js]] - exact-source grounding and cumulative history
 
 ## `@stripe/stripe-js@10.1.0` - Change Set `3de39c5` (2026-10-13)
 

@@ -1,0 +1,161 @@
+diff --git a/package.json b/package.json
+index d01205a..95f5151 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/stripe-js",
+-  "version": "10.3.0",
++  "version": "10.4.0",
+   "description": "Stripe.js loading utility",
+   "repository": "github:stripe/stripe-js",
+   "main": "lib/index.js",
+diff --git a/tests/types/src/valid.ts b/tests/types/src/valid.ts
+index 251ff07..9a8b39f 100644
+--- a/tests/types/src/valid.ts
++++ b/tests/types/src/valid.ts
+@@ -27,6 +27,7 @@ import {
+   StripeAuBankAccountElement,
+   StripeAuBankAccountElementChangeEvent,
+   StripePaymentElement,
++  StripePaymentElementChangeEvent,
+   StripePaymentMethodMessagingElement,
+   StripeLinkAuthenticationElementChangeEvent,
+   StripeLinkAuthenticationElement,
+@@ -738,6 +739,20 @@ paymentElement
+ 
+ paymentElement.collapse();
+ 
++// billingDetails.name on the Payment Element change event's value
++paymentElement.on('change', (e: StripePaymentElementChangeEvent) => {
++  const billingName: string | undefined = e.value.billingDetails?.name;
++  // address remains required whenever billingDetails is present, so no
++  // extra optional chain is needed before `.country`.
++  const billingCountry: string | null | undefined =
++    e.value.billingDetails?.address.country;
++});
++
++const paymentElementBillingDetails: StripePaymentElementChangeEvent['value']['billingDetails'] = {
++  name: '',
++  address: {},
++};
++
+ // Test Payment Method Messaging Element
+ paymentMethodMessagingElement.on(
+   'ready',
+@@ -1467,7 +1482,10 @@ checkoutForm
+     'loaderror',
+     (e: {elementType: 'checkoutForm'; error: {type: string}}) => {}
+   )
+-  .on('change', (e: StripeCheckoutFormChangeEvent) => {})
++  .on('change', (e: StripeCheckoutFormChangeEvent) => {
++    const billingName: string | undefined =
++      e.value.payment?.billingDetails?.name;
++  })
+   .on('confirm', (e: StripeCheckoutFormConfirmEvent) => {})
+   .on('cancel', (e: {elementType: 'checkoutForm'}) => {});
+ 
+@@ -1478,7 +1496,10 @@ checkoutForm.off('change');
+ checkoutForm.once('confirm', (e: StripeCheckoutFormConfirmEvent) => {});
+ checkoutForm.off('confirm');
+ 
+-checkoutForm.getValue().then((result) => {});
++checkoutForm.getValue().then((result) => {
++  const billingName: string | undefined =
++    result.value.payment?.billingDetails?.name;
++});
+ 
+ checkoutForm.setView(0);
+ auBankAccountElement.destroy();
+@@ -3835,7 +3856,25 @@ const checkoutAddressElement: StripeAddressElement = checkoutElementsSdk.createB
+ checkoutElementsSdk.getBillingAddressElement();
+ checkoutElementsSdk.createShippingAddressElement();
+ checkoutElementsSdk.getShippingAddressElement();
+-checkoutElementsSdk.createExpressCheckoutElement();
++const checkoutExpressCheckoutElement = checkoutElementsSdk.createExpressCheckoutElement();
++checkoutExpressCheckoutElement.on(
++  'availablepaymentmethodschange',
++  (e: {
++    elementType: 'expressCheckout';
++    paymentMethods:
++      | Record<string, {available: boolean} | undefined>
++      | undefined;
++  }) => {}
++);
++checkoutExpressCheckoutElement.once('availablepaymentmethodschange', () => {});
++checkoutExpressCheckoutElement.off('availablepaymentmethodschange');
++checkoutPaymentElement.on(
++  'availablepaymentmethodschange',
++  (e: {
++    elementType: 'payment';
++    paymentMethods: Record<string, {available: boolean}> | undefined;
++  }) => {}
++);
+ checkoutElementsSdk.getExpressCheckoutElement();
+ checkoutElementsSdk.createCurrencySelectorElement();
+ checkoutElementsSdk.getCurrencySelectorElement();
+diff --git a/types/stripe-js/checkout.d.ts b/types/stripe-js/checkout.d.ts
+index 68e19d3..0a2a816 100644
+--- a/types/stripe-js/checkout.d.ts
++++ b/types/stripe-js/checkout.d.ts
+@@ -13,6 +13,7 @@ import {
+   FieldsOption,
+   StripeElementBase,
+   StripeExpressCheckoutElement,
++  StripeExpressCheckoutElementAvailablePaymentMethodsChangeEvent,
+   StripeExpressCheckoutElementConfirmEvent,
+   StripeExpressCheckoutElementOptions,
+   StripeExpressCheckoutElementReadyEvent,
+@@ -666,6 +667,28 @@ export type StripeCheckoutExpressCheckoutElement = StripeElementBase & {
+     handler?: (event: {elementType: 'expressCheckout'}) => any
+   ): StripeCheckoutExpressCheckoutElement;
+ 
++  /**
++   * Triggered when the available payment methods change.
++   */
++  on(
++    eventType: 'availablepaymentmethodschange',
++    handler: (
++      event: StripeExpressCheckoutElementAvailablePaymentMethodsChangeEvent
++    ) => any
++  ): StripeCheckoutExpressCheckoutElement;
++  once(
++    eventType: 'availablepaymentmethodschange',
++    handler: (
++      event: StripeExpressCheckoutElementAvailablePaymentMethodsChangeEvent
++    ) => any
++  ): StripeCheckoutExpressCheckoutElement;
++  off(
++    eventType: 'availablepaymentmethodschange',
++    handler?: (
++      event: StripeExpressCheckoutElementAvailablePaymentMethodsChangeEvent
++    ) => any
++  ): StripeCheckoutExpressCheckoutElement;
++
+   /**
+    * Updates the options the `ExpressCheckoutElement` was initialized with.
+    * Updates are merged into the existing configuration.
+diff --git a/types/stripe-js/elements/payment-form.d.ts b/types/stripe-js/elements/payment-form.d.ts
+index 7bc605c..7974050 100644
+--- a/types/stripe-js/elements/payment-form.d.ts
++++ b/types/stripe-js/elements/payment-form.d.ts
+@@ -50,6 +50,7 @@ export type CheckoutFormValues = {
+     type: string;
+     country?: string | null;
+     billingDetails?: {
++      name?: string;
+       address?: {
+         country?: string;
+         postal_code?: string;
+diff --git a/types/stripe-js/elements/payment.d.ts b/types/stripe-js/elements/payment.d.ts
+index 2285e53..7b89bf5 100644
+--- a/types/stripe-js/elements/payment.d.ts
++++ b/types/stripe-js/elements/payment.d.ts
+@@ -491,6 +491,7 @@ export interface StripePaymentElementChangeEvent {
+     type: string;
+     savePaymentMethod?: boolean;
+     billingDetails?: {
++      name?: string;
+       address: {
+         country?: null | string;
+         postalCode?: null | string;

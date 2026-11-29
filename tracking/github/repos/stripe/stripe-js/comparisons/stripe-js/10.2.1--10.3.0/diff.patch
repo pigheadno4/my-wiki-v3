@@ -1,0 +1,239 @@
+diff --git a/package.json b/package.json
+index e62a4fc..d01205a 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/stripe-js",
+-  "version": "10.2.1",
++  "version": "10.3.0",
+   "description": "Stripe.js loading utility",
+   "repository": "github:stripe/stripe-js",
+   "main": "lib/index.js",
+diff --git a/scripts/publish b/scripts/publish
+index 57d3b62..a1a12c3 100755
+--- a/scripts/publish
++++ b/scripts/publish
+@@ -4,6 +4,7 @@ set -euo pipefail
+ IFS=$'\n\t'
+ 
+ RELEASE_TYPE=${1:-}
++NPM_REGISTRY="https://registry.npmjs.org/"
+ IS_RELEASE_CANDIDATE=$(node scripts/is_release_candidate.js)
+ 
+ echo_help() {
+@@ -21,14 +22,14 @@ verify_prerequisites() {
+   echo "Verifying prerequisites..."
+   
+   # Check npm login status
+-  if ! npm whoami &> /dev/null; then
++  if ! npm whoami --registry "$NPM_REGISTRY" &> /dev/null; then
+     echo "Error! You are not logged in to npm."
+     echo "Please run 'npm login' and try again."
+     exit 1
+   fi
+   
+   # Check yarn login status
+-  if ! yarn login --silent &> /dev/null; then
++  if ! yarn login --silent --registry "$NPM_REGISTRY" &> /dev/null; then
+     echo "Error! You are not logged in to yarn."
+     echo "Please run 'yarn login' and try again."
+     exit 1
+@@ -275,9 +276,9 @@ fi
+ 
+ echo "Publishing release"
+ if [ "$IS_RELEASE_CANDIDATE" -eq 1 ]; then
+-  yarn --ignore-scripts publish --tag=rc --non-interactive --access=public
++  yarn --ignore-scripts publish --registry "$NPM_REGISTRY" --tag=rc --non-interactive --access=public
+ else
+-  yarn --ignore-scripts publish --non-interactive --access=public
++  yarn --ignore-scripts publish --registry "$NPM_REGISTRY" --non-interactive --access=public
+ fi
+ 
+ echo "Publish successful!"
+diff --git a/tests/types/src/invalid.ts b/tests/types/src/invalid.ts
+index 7a2c2fd..0f2f48e 100644
+--- a/tests/types/src/invalid.ts
++++ b/tests/types/src/invalid.ts
+@@ -278,6 +278,11 @@ paymentElement.on('carddetailschange', (e) => {
+   if (e.error) {
+   }
+ });
++paymentElement.on('fieldchange', (e) => {
++  // @ts-expect-error: `error` is not present on PaymentElement "fieldchange" event.
++  if (e.error) {
++  }
++});
+ paymentElement.on('savedpaymentmethodupdate', (e) => {
+   // @ts-expect-error: `loading` is not present on PaymentElement "savedpaymentmethodupdate" event.
+   if (e.loading) {
+diff --git a/tests/types/src/valid.ts b/tests/types/src/valid.ts
+index 39b6e77..251ff07 100644
+--- a/tests/types/src/valid.ts
++++ b/tests/types/src/valid.ts
+@@ -644,6 +644,47 @@ paymentElement
+       };
+     }) => {}
+   )
++  .on(
++    'fieldchange',
++    (e: {
++      elementType: 'payment';
++      fieldId: string;
++      type:
++        | 'displayed'
++        | 'hidden'
++        | 'focused'
++        | 'blurred'
++        | 'autofilled'
++        | 'autofill_overwritten'
++        | 'completed'
++        | 'completion_lost'
++        | 'value_cleared'
++        | 'value_entered'
++        | 'disabled'
++        | 'enabled'
++        | 'errored'
++        | 'corrected';
++      paymentMethodType: string;
++      state: {
++        displayed: boolean;
++        focused: boolean;
++        autofilled: boolean;
++        complete: boolean;
++        empty: boolean;
++        disabled: boolean;
++        error: {
++          code:
++            | 'incomplete'
++            | 'invalid'
++            | 'expired'
++            | 'mismatch'
++            | 'unsupported'
++            | 'blocked';
++          message: string;
++        } | null;
++      };
++    }) => {}
++  )
+   .on(
+     'savedpaymentmethodupdate',
+     (e: {
+diff --git a/types/stripe-js/elements/payment.d.ts b/types/stripe-js/elements/payment.d.ts
+index f476259..2285e53 100644
+--- a/types/stripe-js/elements/payment.d.ts
++++ b/types/stripe-js/elements/payment.d.ts
+@@ -116,6 +116,26 @@ export type StripePaymentElement = StripeElementBase & {
+     handler?: (event: {elementType: 'payment'}) => any
+   ): StripePaymentElement;
+ 
++  /**
++   * Requires beta access:
++   * Contact [Stripe support](https://support.stripe.com/) for more information.
++   *
++   * Triggered when a field within the Payment Element changes state,
++   * for example becoming displayed, focused, completed, or errored.
++   */
++  on(
++    eventType: 'fieldchange',
++    handler: (event: StripePaymentElementFieldChangeEvent) => any
++  ): StripePaymentElement;
++  once(
++    eventType: 'fieldchange',
++    handler: (event: StripePaymentElementFieldChangeEvent) => any
++  ): StripePaymentElement;
++  off(
++    eventType: 'fieldchange',
++    handler?: (event: StripePaymentElementFieldChangeEvent) => any
++  ): StripePaymentElement;
++
+   /**
+    * The change event is triggered when the `Element`'s value changes.
+    * Represents the details of a selected Card payment method.
+@@ -496,6 +516,86 @@ export interface StripePaymentElementChangeEvent {
+   };
+ }
+ 
++/**
++ * Requires beta access:
++ * Contact [Stripe support](https://support.stripe.com/) for more information.
++ */
++export interface StripePaymentElementFieldChangeEvent {
++  /**
++   * The type of element that emitted this event.
++   */
++  elementType: 'payment';
++
++  /**
++   * The ID of the field whose state changed.
++   */
++  fieldId: string;
++
++  /**
++   * The type of state change that occurred on the field.
++   */
++  type: // displayed false -> true
++  | 'displayed'
++    // displayed true -> false
++    | 'hidden'
++    // focused false -> true
++    | 'focused'
++    // focused true -> false
++    | 'blurred'
++    // autofilled false -> true
++    | 'autofilled'
++    // autofilled true -> false
++    | 'autofill_overwritten'
++    // complete false -> true
++    | 'completed'
++    // complete true -> false
++    | 'completion_lost'
++    // empty false -> true
++    | 'value_cleared'
++    // empty true -> false
++    | 'value_entered'
++    // disabled false -> true
++    | 'disabled'
++    // disabled true -> false
++    | 'enabled'
++    // error null -> non-null
++    | 'errored'
++    // error non-null -> null
++    | 'corrected';
++
++  /**
++   * The payment method type that the field belongs to.
++   */
++  paymentMethodType: PaymentElementPaymentMethodType;
++
++  /**
++   * The current state of the field.
++   */
++  state: {
++    displayed: boolean;
++    focused: boolean;
++    autofilled: boolean;
++    complete: boolean;
++    empty: boolean;
++    disabled: boolean;
++    error: {
++      code: // The field is required or has not been completed
++      | 'incomplete'
++        // The field’s value is not valid. This is the fallback when no more specific public code applies
++        | 'invalid'
++        // The value represents an expired date or credential
++        | 'expired'
++        // The value does not match another corresponding field
++        | 'mismatch'
++        // The value is structurally valid but is not supported for the current flow
++        | 'unsupported'
++        // Stripe or the merchant has explicitly disallowed the value’s category
++        | 'blocked';
++      message: string;
++    } | null;
++  };
++}
++
+ type CardBrand =
+   | 'amex'
+   | 'diners'

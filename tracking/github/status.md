@@ -2109,6 +2109,31 @@
   Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.3/2026-10-30/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.2--1.55.3/comparison.json)
 
+## `github-545f53898fe4dbf0a110`
+
+- Repository: `stripe/stripe-js`
+- SHA: `62262ed3bfac32c81e44539d2c3046393dec7072`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-js/ingest-packets/github-545f53898fe4dbf0a110/packet.md)
+- Review priority: `high`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-js@10.4.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/comparison.json)
+
 ## `github-54919ba63e5200390b6d`
 
 - Repository: `paypal/paypal-checkout-components`
@@ -2874,6 +2899,31 @@
 - `@paypal/messaging-components@1.101.0` (recommended `delta`)
   Release: [manifest](../../raw/github/paypal/paypal-messaging-components/releases/messaging-components/1.101.0/2026-10-25/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-messaging-components/comparisons/messaging-components/1.100.0--1.101.0/comparison.json)
+
+## `github-693ac689f28fa8030374`
+
+- Repository: `stripe/stripe-js`
+- SHA: `6287f71df6b1c27e1921c6e39b32ce7a21a89641`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-js/ingest-packets/github-693ac689f28fa8030374/packet.md)
+- Review priority: `high`
+- Required reading: `15` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-js@10.2.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.1/2026-11-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/10.2.0--10.2.1/comparison.json)
 
 ## `github-6a609899adaa579e3c22`
 
@@ -4146,6 +4196,31 @@
   Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.1/2026-10-30/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.0--1.55.1/comparison.json)
 
+## `github-8f8d7fec0b5f7a8d2642`
+
+- Repository: `stripe/stripe-js`
+- SHA: `b4d68b60a9a7b62e7d0c283dbe07a62f2ee0da37`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-js/ingest-packets/github-8f8d7fec0b5f7a8d2642/packet.md)
+- Review priority: `normal`
+- Required reading: `11` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-js@10.3.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/10.3.0/2026-11-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/10.2.1--10.3.0/comparison.json)
+
 ## `github-9124967f62dc0a34c4ec`
 
 - Repository: `stripe/stripe-terminal-ios`
@@ -4300,6 +4375,31 @@
 - `@paypal/messaging-components@1.98.0` (recommended `full`)
   Release: [manifest](../../raw/github/paypal/paypal-messaging-components/releases/messaging-components/1.98.0/2026-10-04/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-messaging-components/comparisons/messaging-components/1.97.0--1.98.0/comparison.json)
+
+## `github-949a898bb362e4623b3f`
+
+- Repository: `stripe/stripe-js`
+- SHA: `fc91efffad469b8d669b2561458251148e8c8668`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-js/ingest-packets/github-949a898bb362e4623b3f/packet.md)
+- Review priority: `high`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-js@10.2.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.0/2026-11-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/10.1.0--10.2.0/comparison.json)
 
 ## `github-94b1577d10e409c59120`
 

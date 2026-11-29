@@ -1,5 +1,21 @@
 # Wiki Log
 
+## [2026-11-29] ingest | Stripe.js `10.4.0`
+
+Delta ingest records billing-name payloads and the Checkout Sessions Express Checkout availability event type. See [[stripe-log]].
+
+## [2026-11-29] ingest | Stripe.js `10.3.0`
+
+Delta ingest records the beta Payment Element field-state event and its validation payload. See [[stripe-log]].
+
+## [2026-11-29] ingest | Stripe.js `10.2.1`
+
+Delta ingest records the beta Pricing SDK and Canary Islands NIF declaration changes. See [[stripe-log]].
+
+## [2026-11-29] ingest | Stripe.js `10.2.0`
+
+Full additive ingest preserves previous releases and records the Payment Element creation-versus-update boundary. See [[stripe-log]].
+
 ## [2026-11-29] ingest | Stripe S07 documentation
 
 Promoted 52 reviewed Stripe documentation captures across 50 source summaries. See [[stripe-log]] for the catalog changes.

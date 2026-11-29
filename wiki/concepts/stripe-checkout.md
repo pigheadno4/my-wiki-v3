@@ -66,6 +66,14 @@ Checkout Elements SDK gains beta `createLinkSignupElement` and `getLinkSignupEle
 
 These are response/display contracts for merchant-built summaries, not a pricing engine or client-side price-setting API. The earlier "no order summary" description concerns prebuilt UI, not absence of session data. Typed mocks need the new fields (null when inapplicable), and readers must handle nullable pricing/tier values. No server pricing, runtime rollout or eligibility was verified. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
 
+## Stripe.js 10.2.0 Checkout Elements Actions
+
+`@stripe/stripe-js@10.2.0` adds `updateIndividualName(string | null)` and `updateBusinessName(string | null)` to the successful `loadActions()` result from `initCheckoutElementsSdk()`. The session has a required-but-nullable `nameCollection` whose individual and business name fields are also nullable. The separate Checkout Form SDK omits these imperative actions and does not expose the new `getContactDetailsElement()` getter. `applyPromotionCode()` now has a typed `promotionCodeAmountInsufficient` error branch. These declarations do not prove hosted runtime rollout or React binding changes. See [[source-github-stripe-js]].
+
+## Stripe.js 10.4.0 Checkout Value and Availability Types
+
+`@stripe/stripe-js@10.4.0` adds optional `value.payment?.billingDetails?.name` to Checkout Form's `change` and `getValue()` types. It also adds `availablepaymentmethodschange` to the Checkout Sessions Express Checkout Element. These are typed client observations, not authoritative payment status or independent React-wrapper changes. See [[source-github-stripe-js]] and [[stripe-express-checkout-element]].
+
 ## React Stripe.js v6.8 Binding
 
 `@stripe/react-stripe-js@6.8.0` binds the v9 Checkout contracts into two provider-specific React surfaces:

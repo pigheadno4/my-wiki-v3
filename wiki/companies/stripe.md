@@ -209,6 +209,22 @@ See [[source-stripe-legacy-apis]] for exact dates, source discrepancies, and mig
 
 The API tour links five guides—Payment Links, Checkout, Subscriptions, Invoicing and Payment Intents—and describes Elements separately as UI within integrations. The table groups products for orientation; it is not an exhaustive taxonomy. See [[source-stripe-api-tour]].
 
+### Stripe.js 10.2.0 Payment Element layout migration and Checkout actions
+
+The typed `update()` layout no longer accepts `defaultCollapsed` or `paymentMethodLogoPosition` in inline objects; set those at creation. Checkout Elements gains name actions and Contact Details lookup without adding those APIs to Checkout Form. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
+### Stripe.js 10.2.1 Beta Pricing SDK and Canary Islands tax ID
+
+The beta browser Pricing SDK adds typed currency selection, localized price lookup and pricing tokens; Canary Islands NIF enters the Checkout and Tax ID Element unions. See [[stripe-pricing-sdk]] and [[stripe-tax-id-element]]. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
+### Stripe.js 10.3.0 Beta Payment Element field state
+
+The beta Payment Element `fieldchange` declaration exposes field state and nested validation errors, not raw values or payment success. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
+### Stripe.js 10.4.0 Billing names and Checkout Sessions Express Checkout availability
+
+Adds optional billing-name types to Payment Element and Checkout Form, and the availability-change overload to Checkout Sessions Express Checkout. The Endive loader remains unchanged. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
 ### Stripe.js 10.1.0 Loader and Typed Delta
 
 `@stripe/stripe-js@10.1.0` fixes 10.0.0 shared-loader concurrency by caching the in-flight constructor load including its single retry. Public calls still create separate Stripe instances; payment operations are not retried. Adds accordion trigger normal/selected/hover appearance colors and WeChat Pay direct-confirmation `mobile_web` typing. Endive and runtime/eligibility boundaries remain unchanged. README train table is corrected but its manual Dahlia URL remains stale. See [[source-github-stripe-js]], [[changelog-github-stripe-js]], [[stripe-elements]] and [[stripe-wallets]].

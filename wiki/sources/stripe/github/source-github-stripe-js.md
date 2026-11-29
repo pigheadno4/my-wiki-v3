@@ -2,9 +2,13 @@
 title: "GitHub: stripe/stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-10-18
+date_updated: 2026-11-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
+  - "github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json"
+  - "github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json"
+  - "github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-10-18-3de39c5/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-10-18-857e6cd/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-09-27-ad7bd52/manifest.json"
@@ -21,7 +25,7 @@ tags: [stripe, stripe-js, javascript, typescript, elements, checkout, github-rep
 
 `stripe/stripe-js` publishes `@stripe/stripe-js`, the CommonJS and ES module loader plus TypeScript declarations for Stripe.js. This cumulative page preserves the approved `@stripe/stripe-js@8.11.0` baseline, the full major-version transition to `@stripe/stripe-js@9.12.1`, and approved declaration deltas through `9.16.0` at commit `e03ec565455178cd2b236f6b495ddc952397c3f0`.
 
-The latest additive full baseline is `10.0.0` at `857e6cd8e0f308e0f685fa1d3eb9c7e5fcb5b784`, following `9.17.0` at `ad7bd52fd1d38edd60968874b1c9546c0134c798`. The subsequent `10.1.0` delta at `3de39c594529799c58d589e9260559db1249a173` fixes shared script-load concurrency and extends appearance/WeChat typing; all earlier sections remain retained.
+The initial v10 additive full baseline is `10.0.0` at `857e6cd8e0f308e0f685fa1d3eb9c7e5fcb5b784`, following `9.17.0` at `ad7bd52fd1d38edd60968874b1c9546c0134c798`. The `10.1.0` delta at `3de39c594529799c58d589e9260559db1249a173` fixes shared script-load concurrency and extends appearance/WeChat typing. The subsequent `10.2.0` additive full ingest records a Payment Element type migration and Checkout Elements name actions; all earlier sections remain retained.
 
 Repository: <https://github.com/stripe/stripe-js>
 
@@ -120,7 +124,7 @@ Repository: <https://github.com/stripe/stripe-js>
 
 | Package | Latest ingested release | Stripe.js train | Evidence status |
 | --- | --- | --- | --- |
-| `@stripe/stripe-js` | `10.1.0` | `endive` | Approved delta after 10.0.0 full baseline; prior v9 and v8 retained |
+| `@stripe/stripe-js` | `10.4.0` | `endive` | Approved delta ingest; earlier history retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
 
@@ -426,6 +430,80 @@ Released 2026-10-13, delta-ingested 2026-10-18 from `@stripe/stripe-js@10.0.0` (
 
 > `| v10                   | endive        |` - `README.md:46`.
 
+### `@stripe/stripe-js@10.2.0` - Payment Element layout migration and Checkout actions
+
+Released 2026-10-26 UTC; Full additive ingested 2026-11-29 from `@stripe/stripe-js@10.1.0` (`3de39c594529799c58d589e9260559db1249a173`) to `@stripe/stripe-js@10.2.0` (`fc91efffad469b8d669b2561458251148e8c8668`).
+
+**Migration:** `StripePaymentElementUpdateOptions.layout` now uses `Layout | Omit<LayoutObject, 'defaultCollapsed' | 'paymentMethodLogoPosition'>`. Keep those two options in the creation configuration for standard or Checkout Sessions Payment Elements, not in inline post-creation update objects. `radios`, `spacedAccordionItems`, and `visibleAccordionItemsCount` remain updateable. This is a TypeScript compatibility correction, not evidence of a new hosted behavior change.
+
+**Checkout Elements:** The successful `loadActions()` result adds `updateIndividualName(string | null)` and `updateBusinessName(string | null)`, each with a success result carrying a session. `StripeCheckoutSession.nameCollection` is required but nullable; both name values are nullable. The existing top-level `businessName` remains. The beta Checkout Form SDK omits both actions. Checkout Elements also gains `getContactDetailsElement(): StripeContactDetailsElement | null` alongside the existing factory. The Form SDK does not gain this getter.
+
+**Other contract changes:** `applyPromotionCode()` adds the `promotionCodeAmountInsufficient` discriminant with a message, distinct from the preexisting optional-item removal error with minimum-amount metadata. Payment Method Messaging now accepts `currency: 'RON'`; this does not establish buyer or BNPL eligibility. Existing Endive loader, package entrypoints and dependencies are unchanged. See [[stripe-elements]] and [[stripe-checkout]].
+
+**Grounding** (files in the [exact snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/manifest.json)):
+
+> `'defaultCollapsed' | 'paymentMethodLogoPosition'` - [`types/stripe-js/elements/payment.d.ts:418`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/elements/payment.d.ts#L418).
+
+> `nameCollection: {` - [`types/stripe-js/checkout.d.ts:408`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/checkout.d.ts#L408).
+
+> `getContactDetailsElement(): StripeContactDetailsElement | null;` - [`types/stripe-js/checkout.d.ts:881`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/checkout.d.ts#L881).
+
+> `| 'RON'` - [`types/stripe-js/elements/payment-method-messaging.d.ts:56`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/elements/payment-method-messaging.d.ts#L56).
+
+### `@stripe/stripe-js@10.2.1` - Beta Pricing SDK and Canary Islands tax ID
+
+Released 2026-11-02 UTC; Delta ingested 2026-11-29 from `@stripe/stripe-js@10.2.0` (`fc91efffad469b8d669b2561458251148e8c8668`) to `@stripe/stripe-js@10.2.1` (`6287f71df6b1c27e1921c6e39b32ce7a21a89641`).
+
+**Beta pricing:** `stripe.initializePricing()` requires a string `pricingPolicy`, allows an optional `detectedCurrencyOverride` and returns `Promise<Pricing>`. `Pricing` exposes asynchronous currency listing, selection and assignment, `resolvePrice(priceId)`, and `createPricingToken()` (result with `id`). `ResolvedPrice` includes a currency, nullable regular and decimal amounts (formatted `amount` plus numeric `minorUnitsAmount`), and `minorUnitsAmountDivisor`. The `change` event is typed as an empty object, so reread the selected currency rather than extracting it from the event. The `on`, `once` and `off` declarations are chainable. Token acceptance, rollout and account eligibility are not shown, and these declarations do not establish parity with [[stripe-adaptive-pricing]]. See [[stripe-pricing-sdk]].
+
+**Tax ID:** `ic_nif` is now in `StripeCheckoutTaxIdType`, `TaxIdType`, and `ExternalTaxIdType`. This is Canary Islands NIF typing, not proof of server-side validation or eligibility. See [[stripe-tax-id-element]]. Loader and package entrypoints are unchanged.
+
+**Grounding** (files in the [exact snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json)):
+
+> `pricingPolicy: string;` - [`types/stripe-js/pricing.d.ts:21`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/pricing.d.ts#L21).
+
+> `createPricingToken(): Promise<PricingToken>;` - [`types/stripe-js/pricing.d.ts:37`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/pricing.d.ts#L37).
+
+> `initializePricing(options: InitializePricingOptions): Promise<Pricing>;` - [`types/stripe-js/stripe.d.ts:1350`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/stripe.d.ts#L1350).
+
+> `| 'ic_nif'` - [`types/stripe-js/elements/tax-id.d.ts:205`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/elements/tax-id.d.ts#L205).
+
+### `@stripe/stripe-js@10.3.0` - Beta Payment Element field state
+
+Released 2026-11-12 UTC; Delta ingested 2026-11-29 from `@stripe/stripe-js@10.2.1` (`6287f71df6b1c27e1921c6e39b32ce7a21a89641`) to `@stripe/stripe-js@10.3.0` (`b4d68b60a9a7b62e7d0c283dbe07a62f2ee0da37`).
+
+`StripePaymentElement` adds `on`, `once`, and `off` overloads for `fieldchange`. The typed payload contains `elementType: 'payment'`, `fieldId`, `paymentMethodType`, a transition `type`, and the current `state`. Transitions include display, focus, autofill, completion, value entry/clearing, enablement and error/correction. The event reports flags, not raw field values. Validation is nested as `state.error`, either `null` or a code/message pair. The declaration explicitly requires beta access even though release notes call the types public. Do not treat field completion as payment success or infer a React callback from this package. See [[stripe-elements]].
+
+The upstream patch also pins the npm registry in Stripe's internal publish script. That script is outside the capsule policy and unrelated to merchant checkout. The Endive loader is unchanged.
+
+**Grounding** (files in the [exact snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json)):
+
+> `eventType: 'fieldchange',` - [`types/stripe-js/elements/payment.d.ts:127`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/files/types/stripe-js/elements/payment.d.ts#L127).
+
+> `fieldId: string;` - [`types/stripe-js/elements/payment.d.ts:532`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/files/types/stripe-js/elements/payment.d.ts#L532).
+
+> `paymentMethodType: PaymentElementPaymentMethodType;` - [`types/stripe-js/elements/payment.d.ts:569`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/files/types/stripe-js/elements/payment.d.ts#L569).
+
+> `state: {` - [`types/stripe-js/elements/payment.d.ts:574`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/files/types/stripe-js/elements/payment.d.ts#L574).
+
+### `@stripe/stripe-js@10.4.0` - Billing names and Checkout Sessions Express Checkout availability
+
+Released 2026-11-24 UTC; Delta ingested 2026-11-29 from `@stripe/stripe-js@10.3.0` (`b4d68b60a9a7b62e7d0c283dbe07a62f2ee0da37`) to `@stripe/stripe-js@10.4.0` (`62262ed3bfac32c81e44539d2c3046393dec7072`).
+
+**Billing details:** `StripePaymentElementChangeEvent.value.billingDetails` gains `name?: string`; its `address` remains required when `billingDetails` is present. Checkout Form adds `CheckoutFormValues.payment.billingDetails.name?: string` to the value shared by `change` and `getValue()`, with `payment` and `billingDetails` still optional. Neither field is a replacement for Checkout Session `nameCollection` or proof of persisted billing details. See [[stripe-elements]] and [[stripe-checkout]].
+
+**Express Checkout:** `StripeCheckoutExpressCheckoutElement` gains `on`, `once`, and `off` for `availablepaymentmethodschange`. The preexisting general `StripeExpressCheckoutElementAvailablePaymentMethodsChangeEvent` is reused: `paymentMethods` may be undefined, and built-in and custom method keys can be absent. This is not a new event on the Payment Element or the preexisting standard Express Checkout Element. No account eligibility, event timing, hosted runtime, or React change is proven; loader remains unchanged. See [[stripe-express-checkout-element]].
+
+**Grounding** (files in the [exact snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json)):
+
+> `name?: string;` - [`types/stripe-js/elements/payment.d.ts:494`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/payment.d.ts#L494).
+
+> `name?: string;` - [`types/stripe-js/elements/payment-form.d.ts:53`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/payment-form.d.ts#L53).
+
+> `eventType: 'availablepaymentmethodschange',` - [`types/stripe-js/checkout.d.ts:674`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/checkout.d.ts#L674).
+
+> `export interface StripeExpressCheckoutElementAvailablePaymentMethodsChangeEvent {` - [`types/stripe-js/elements/express-checkout.d.ts:600`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/express-checkout.d.ts#L600).
+
 ## Compatibility and Operational Notes
 
 - Stripe.js must be loaded from `js.stripe.com` for the documented PCI boundary.
@@ -443,11 +521,27 @@ Released 2026-10-13, delta-ingested 2026-10-18 from `@stripe/stripe-js@10.0.0` (
 ## Related
 
 - Company: [[stripe]]
-- Concepts: [[stripe-elements]], [[stripe-checkout]], [[stripe-link]], [[stripe-express-checkout-element]], [[stripe-payment-intents]], [[stripe-radar]]
+- Concepts: [[stripe-elements]], [[stripe-checkout]], [[stripe-link]], [[stripe-express-checkout-element]], [[stripe-payment-intents]], [[stripe-radar]], [[stripe-pricing-sdk]], [[stripe-tax-id-element]]
 - History: [[changelog-github-stripe-js]]
 
 ## Raw Sources
 
+- [10.4.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json)
+- [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/diff.patch)
+- [Checkout SDK](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/checkout.d.ts), [Payment Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/payment.d.ts), [Checkout Form](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/payment-form.d.ts), [Express Checkout event payload](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/express-checkout.d.ts)
+- [10.3.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json)
+- [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.3.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.3.0/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.2.1--10.3.0/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.2.1--10.3.0/diff.patch)
+- [Payment Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/files/types/stripe-js/elements/payment.d.ts)
+- [10.2.1 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json)
+- [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.1/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.1/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.2.0--10.2.1/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.2.0--10.2.1/diff.patch)
+- [Pricing SDK](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/pricing.d.ts), [Stripe client](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/stripe.d.ts), [Tax ID Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/elements/tax-id.d.ts), [Checkout SDK](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-6287f71/files/types/stripe-js/checkout.d.ts)
+- [10.2.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/manifest.json)
+- [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.0/2026-11-29/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.1.0--10.2.0/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.1.0--10.2.0/diff.patch)
+- [Payment Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/elements/payment.d.ts), [Checkout SDK](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/checkout.d.ts), [Messaging Element](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-fc91eff/files/types/stripe-js/elements/payment-method-messaging.d.ts)
 - [10.1.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-10-18-3de39c5/manifest.json)
 - [10.1.0 release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.1.0/2026-10-18/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.1.0/2026-10-18/release-notes.md)
 - [10.0.0 to 10.1.0 comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.0.0--10.1.0/comparison.json) and [exact patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.0.0--10.1.0/diff.patch)
