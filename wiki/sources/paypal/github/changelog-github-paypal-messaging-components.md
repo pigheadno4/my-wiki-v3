@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal/paypal-messaging-components"
 type: source
 date_ingested: 2026-08-29
-date_updated: 2026-11-03
+date_updated: 2026-11-29
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-10-25-f1092bb/manifest.json"
   - "github/paypal/paypal-messaging-components/supplements/2026-10-25-f1092bb-8f31dd39/manifest.json"
@@ -22,6 +23,14 @@ tags: [paypal, pay-later, paypal-credit, messaging, changelog, github-repository
 ## Overview
 
 Package-qualified release history for `paypal/paypal-messaging-components`. Durable implementation behavior belongs in [[source-github-paypal-messaging-components]]; this page records version transitions and their evidence.
+
+## Unreleased `default-branch@8ebcac2` (ingested 2026-11-29)
+
+- **Transition:** `develop` from `b0a201e92d95a384c2af1ceb9ab25583a0fc4df9` to `8ebcac2c65950900a2a4db6984d6bf94bcd1447d`; approved focused delta `github-108f7a1c9071b4244e74`. Six retained files modified and 720 unchanged. The separate upstream comparison identifies 26 policy-excluded test paths outside the retained-path packet.
+- **Changes:** message refresh forwards existing `integrationType` when a tracked prop triggers re-render; four UK text layouts adjust compact fallback and headline wrapping; the v2 modal PayPal logo becomes a data-URL image with alt text. Header, close icon and Escape behavior remain unchanged in source.
+- **Impact:** no identified new public merchant prop, dependency, checkout or React API change. The package manifest and upstream changelog are unchanged; stable `1.101.0` is unaffected. No claim of hosted rollout, screen-reader results, changed eligibility or financing terms.
+- **Updated:** Pay Later concept, cumulative source and changelog, PayPal company/index and logs. Earlier release and unreleased history preserved.
+- **Evidence:** [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json), [exact-ref comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/b0a201e--8ebcac2/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/b0a201e--8ebcac2/diff.patch). See [[source-github-paypal-messaging-components]].
 
 ## Unreleased `default-branch@b0a201e` (ingested 2026-11-03)
 

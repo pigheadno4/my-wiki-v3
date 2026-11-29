@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-11-29] ingest | PayPal Messaging unreleased `8ebcac2`
+
+Recorded message-refresh context, UK layout rules and the modal logo markup. Stable `1.101.0` and earlier history are unchanged. Details in [[paypal-log]].
+
 ## [2026-11-29] ingest | Stripe React Native `0.85.1`
 
 Added the iOS 15 baseline, native dependency pins, callback and Messaging fixes, and the internal Android Express Checkout boundary. Earlier history is unchanged. Details in [[stripe-log]].

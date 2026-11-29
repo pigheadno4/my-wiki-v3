@@ -402,6 +402,33 @@
   Release: [manifest](../../raw/github/stripe/stripe-php/releases/stripe-php/21.2.0/2026-08-15/manifest.json)
   Comparison: Not applicable
 
+## `github-108f7a1c9071b4244e74`
+
+- Repository: `paypal/paypal-messaging-components`
+- SHA: `8ebcac2c65950900a2a4db6984d6bf94bcd1447d`
+- Collection date: `2026-11-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-messaging-components/ingest-packets/github-108f7a1c9071b4244e74/packet.md)
+- Review priority: `normal`
+- Required reading: `17` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@8ebcac2` (recommended `delta`)
+  Ref: `develop`
+  From SHA: `b0a201e92d95a384c2af1ceb9ab25583a0fc4df9`
+  To SHA: `8ebcac2c65950900a2a4db6984d6bf94bcd1447d`
+  Comparison: [manifest](repos/paypal/paypal-messaging-components/comparisons/default-branch/b0a201e--8ebcac2/comparison.json)
+
 ## `github-118cf7cd94ffcd51ebd3`
 
 - Repository: `braintree/braintree_php`

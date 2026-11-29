@@ -2,9 +2,10 @@
 title: "GitHub: paypal/paypal-messaging-components"
 type: source
 date_ingested: 2026-08-29
-date_updated: 2026-11-03
+date_updated: 2026-11-29
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-10-25-f1092bb/manifest.json"
   - "github/paypal/paypal-messaging-components/supplements/2026-10-25-f1092bb-8f31dd39/manifest.json"
@@ -26,6 +27,8 @@ tags: [paypal, pay-later, paypal-credit, messaging, javascript, github-repositor
 The latest locally ingested release here is `@paypal/messaging-components@1.101.0`, released October 22, 2026, at `f1092bb9c89377399bed184a786fde81bfa8b901`. It adds TikTok PayLater information sections, with an approved exact-SHA component/style supplement. The `1.95.1` baseline and all intervening release history below remain preserved. This is not a live upstream-latest or hosted-rollout assertion.
 
 Separately, the unreleased `develop` checkpoint `default-branch@b0a201e`, exact SHA `b0a201e92d95a384c2af1ceb9ab25583a0fc4df9`, was delta ingested on November 3, 2026. It forwards prequalification payer context and changes modal presentment/content; unchanged package metadata and changelog do not establish a new release.
+
+The November 29 delta adds a second unreleased checkpoint, `default-branch@8ebcac2`, for message-refresh context, UK responsive rendering and modal logo markup. It does not replace the released `1.101.0` or prior unreleased evidence.
 
 Repository: <https://github.com/paypal/paypal-messaging-components>
 
@@ -374,6 +377,20 @@ Grounding in the current snapshot: `utils.js:157` contains `const { offer, amoun
 
 Evidence: [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/manifest.json), [comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/f1092bb--b0a201e/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/f1092bb--b0a201e/diff.patch). Older release sections and existing contradiction warnings remain intact. No build, browser, screen-reader, payment or hosted-rollout result was established; older supplements remain evidence only for their own SHAs.
 
+## Unreleased `default-branch@8ebcac2`: Message Refresh, UK Layout, And Modal Logo
+
+**Boundary:** `develop` advances from `b0a201e92d95a384c2af1ceb9ab25583a0fc4df9` to `8ebcac2c65950900a2a4db6984d6bf94bcd1447d`, three upstream commits. Delta ingested November 29, 2026 with focused reading. Both 726-file inventories match file bytes, size and Git blob identity; six retained paths changed and 720 are unchanged. Package metadata and raw changelog are byte-identical. This is not a new package release.
+
+**Message refresh:** `Message.js` reads the existing build-target-derived `integrationType` from the update callback's xprops and includes that exact camel-case key in the same-origin `/credit-presentment/smart/message` GET query. The existing serializer omits falsy values and URL-encodes included values. Initial iframe rendering already included this query prop. Because the field is not in tracked state, changing it alone does not trigger a render; it is forwarded when another tracked prop causes a refresh. No new merchant prop or observed hosted-server behavior is established.
+
+**UK layout:** `gpl`, `gplq`, `pi30nq`, and `pi30q` update text-layout mutations. Default compact fallback thresholds change from `textSize * 16` to `textSize * 20` for GPL and `textSize * 18` for the other three variants. Selected logo branches have different thresholds and placement; the non-qualified Pay in 30 no-logo threshold decreases. Several medium-headline rules use `Credit` as a conditional break marker, not a forced line break: none of the four retained medium templates contains that substring. Flex rules and retained templates are unchanged. These are layout rules, not new offer terms or eligibility logic, and do not resolve historical campaign-copy discrepancies.
+
+**Modal logo:** the built-in PayPal logo switches from labeled inline SVG to a 45-by-45 image backed by a percent-encoded SVG data URL and `alt="PayPal"`. Artwork and dimensions are unchanged. The old logo already had an accessible name; the close icon, header buttons and Escape handling are unchanged. Despite the upstream commit subject, the retained implementation does not show a direct close-button change or a tested Windows screen-reader improvement.
+
+**Grounding** (paths relative to the current snapshot): `src/components/message/Message.js:183` adds `integrationType,` to the query; `src/components/modal/v2/parts/Icon.jsx:19` returns `<img src={paypalLogoSrc} alt="PayPal" width="45" height="45" />`; `src/server/locale/GB/mutations/gpl.js:19` uses `xSmallFallback(textSize * 20)`; line 26 sets `br: ['Credit']`.
+
+**Evidence scope:** the generated packet is scoped to retained paths. GitHub's [full upstream comparison](https://github.com/paypal/paypal-messaging-components/compare/b0a201e92d95a384c2af1ceb9ab25583a0fc4df9...8ebcac2c65950900a2a4db6984d6bf94bcd1447d) separately identifies 26 changes under policy-excluded `tests/`; none were retained or run. No browser, screen-reader, payment or hosted-rollout verification. See the [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json), [comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/b0a201e--8ebcac2/comparison.json) and [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/b0a201e--8ebcac2/diff.patch).
+
 ## Version-Qualified Use
 
 Use this source and [[changelog-github-paypal-messaging-components]] for the `1.95.1` baseline and exact `1.96.0` through `1.101.0` changes. Earlier behavior remains version-qualified rather than overwritten by the newer release. Use official Pay Later documentation for current eligibility and product availability, [[source-github-paypal-js]] for loader and React contracts, and [[source-github-paypal-sdk-release]] for the version assembled into a particular combined SDK release.
@@ -388,6 +405,7 @@ Use this source and [[changelog-github-paypal-messaging-components]] for the `1.
 
 ## Raw Sources
 
+- Unreleased `8ebcac2`: [manifest](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json), [Message.js](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/components/message/Message.js), [modal Icon.jsx](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/components/modal/v2/parts/Icon.jsx), [UK GPL layout](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/server/locale/GB/mutations/gpl.js).
 - Unreleased `b0a201e`: [manifest](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/manifest.json), [prequalification helper](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/src/components/modal/v2/lib/utils.js), [LongTerm](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/src/components/modal/v2/parts/views/LongTerm/Content.jsx), [ShortTerm](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/src/components/modal/v2/parts/views/ShortTerm/Content.jsx).
 - Unreleased content: [FR](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/content/modals/FR/short_term.json), [FR English](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/content/modals/FR/short_term_en.json), [US Credit](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/content/modals/US/v2_ppc_ni.json).
 

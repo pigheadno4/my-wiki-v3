@@ -1,0 +1,356 @@
+diff --git a/src/components/message/Message.js b/src/components/message/Message.js
+index 8518e7f5..d184a00d 100644
+--- a/src/components/message/Message.js
++++ b/src/components/message/Message.js
+@@ -132,6 +132,7 @@ const Message = function ({ markup, meta, parentStyles, warnings }) {
+                     contextualComponents,
+                     treatmentsHash,
+                     deviceID,
++                    integrationType,
+                     disableSetCookie,
+                     features,
+                     pageType
+@@ -179,6 +180,7 @@ const Message = function ({ markup, meta, parentStyles, warnings }) {
+                     channel,
+                     contextual_components: contextualComponents,
+                     deviceID,
++                    integrationType,
+                     treatments: treatmentsHash,
+                     disableSetCookie,
+                     features,
+diff --git a/src/components/modal/v2/parts/Icon.jsx b/src/components/modal/v2/parts/Icon.jsx
+index f95d9158..c6bc589f 100644
+--- a/src/components/modal/v2/parts/Icon.jsx
++++ b/src/components/modal/v2/parts/Icon.jsx
+@@ -1,6 +1,13 @@
+ /** @jsx h */
+ import { h } from 'preact';
+ 
++const paypalLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 258" fill="none">
++    <path d="M140.871 45.9625C140.871 70.5804 118.151 99.625 83.7759 99.625H50.666L49.0398 109.879L41.3157 159.25H0.165413L24.9188 0.25H91.5904C114.04 0.25 131.702 12.7622 138.206 30.1528C140.058 35.0764 140.962 40.4065 140.871 45.9625Z" fill="#002991" />
++    <path d="M164.586 91.6749C160.024 119.229 136.309 139.375 108.258 139.375H85.2666L75.6904 199H34.766L41.3157 159.25L49.0399 109.879L50.666 99.6249H83.7759C118.105 99.6249 140.871 70.5803 140.871 45.9624C157.765 54.6803 167.612 72.2968 164.586 91.6749Z" fill="#60CDFF" />
++    <path d="M140.871 45.9625C133.78 42.2585 125.197 40 115.847 40H60.0163L50.666 99.625H83.7759C118.105 99.625 140.871 70.5804 140.871 45.9625Z" fill="#008CFF" />
++</svg>`;
++const paypalLogoSrc = `data:image/svg+xml,${encodeURIComponent(paypalLogo)}`;
++
+ const Icon = ({ name = '', content }) => {
+     if (content) {
+         // eslint-disable-next-line react/no-danger
+@@ -9,31 +16,7 @@ const Icon = ({ name = '', content }) => {
+ 
+     switch (name) {
+         case 'logo':
+-            return (
+-                <svg
+-                    role="img"
+-                    aria-label="PayPal"
+-                    width="45"
+-                    height="45"
+-                    viewBox="0 0 258 258"
+-                    fill="none"
+-                    xmlns="http://www.w3.org/2000/svg"
+-                >
+-                    <title>PayPal</title>
+-                    <path
+-                        d="M140.871 45.9625C140.871 70.5804 118.151 99.625 83.7759 99.625H50.666L49.0398 109.879L41.3157 159.25H0.165413L24.9188 0.25H91.5904C114.04 0.25 131.702 12.7622 138.206 30.1528C140.058 35.0764 140.962 40.4065 140.871 45.9625Z"
+-                        fill="#002991"
+-                    />
+-                    <path
+-                        d="M164.586 91.6749C160.024 119.229 136.309 139.375 108.258 139.375H85.2666L75.6904 199H34.766L41.3157 159.25L49.0399 109.879L50.666 99.6249H83.7759C118.105 99.6249 140.871 70.5803 140.871 45.9624C157.765 54.6803 167.612 72.2968 164.586 91.6749Z"
+-                        fill="#60CDFF"
+-                    />
+-                    <path
+-                        d="M140.871 45.9625C133.78 42.2585 125.197 40 115.847 40H60.0163L50.666 99.625H83.7759C118.105 99.625 140.871 70.5804 140.871 45.9625Z"
+-                        fill="#008CFF"
+-                    />
+-                </svg>
+-            );
++            return <img src={paypalLogoSrc} alt="PayPal" width="45" height="45" />;
+         case 'pay-in-4-card':
+             return (
+                 <svg width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg">
+diff --git a/src/server/locale/GB/mutations/gpl.js b/src/server/locale/GB/mutations/gpl.js
+index 336eaa5c..79bb8064 100644
+--- a/src/server/locale/GB/mutations/gpl.js
++++ b/src/server/locale/GB/mutations/gpl.js
+@@ -15,15 +15,15 @@ export default {
+             'default',
+             ({ textSize }) => ({
+                 styles: [
+-                    textWrap(textSize * 85, textSize, 'GB'),
+-                    xSmallFallback(textSize * 16),
++                    textWrap(textSize * 87, textSize, 'GB'),
++                    xSmallFallback(textSize * 20),
+                     messageLogoWidth(false, textSize * 4, textSize * 1.25)
+                 ],
+                 logo: Logo.PP_PAYPAL.COLOR,
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['Later?']
++                        br: ['Credit']
+                     },
+                     { tag: 'xsmall' }
+                 ],
+@@ -34,8 +34,8 @@ export default {
+             'logo.type:primary && logo.position:right',
+             ({ textSize }) => ({
+                 styles: [
+-                    xSmallFallback(textSize * 16),
+-                    setLogoTop(textSize * 64 + 10),
++                    xSmallFallback(textSize * 24),
++                    setLogoTop(textSize * 74 + 10),
+                     messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25)
+                 ]
+             })
+@@ -43,7 +43,7 @@ export default {
+         [
+             'logo.type:primary && logo.position:top',
+             ({ textSize }) => ({
+-                styles: [xSmallFallback(textSize * 16), messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25)]
++                styles: [xSmallFallback(textSize * 20), messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25)]
+             })
+         ],
+         [
+@@ -51,8 +51,8 @@ export default {
+             ({ textSize }) => ({
+                 styles: [
+                     `@media screen and (max-width: ${textSize * 10.6}px) { .message__content { white-space: nowrap; }}`,
+-                    textWrap(textSize * 64, textSize, 'GB'),
+-                    xSmallFallback(textSize * 16),
++                    textWrap(textSize * 68, textSize, 'GB'),
++                    xSmallFallback(textSize * 20),
+                     altNoWrap(textSize * 10.6),
+                     messageLogoWidth(textSize * 1.75, textSize * 4, textSize * 1.25)
+                 ],
+@@ -72,7 +72,7 @@ export default {
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['0.'],
++                        br: ['Credit'],
+                         replace: [
+                             [/\.$/, ''],
+                             ['later.', 'later']
+@@ -90,7 +90,7 @@ export default {
+             'logo.type:inline',
+             ({ textSize }) => ({
+                 styles: [
+-                    xSmallFallback(textSize * 16),
++                    xSmallFallback(textSize * 20),
+                     `.message__logo { width: ${textSize * 4}px }`,
+                     `@media screen and (max-width: ${textSize * 21}px) {
+                         .message__messaging span.br { white-space: normal }
+@@ -100,7 +100,7 @@ export default {
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['0.'],
++                        br: ['Credit'],
+                         replace: [
+                             [/\.$/, ''],
+                             ['later.', 'later']
+diff --git a/src/server/locale/GB/mutations/gplq.js b/src/server/locale/GB/mutations/gplq.js
+index 88e0fb7f..99d1743c 100644
+--- a/src/server/locale/GB/mutations/gplq.js
++++ b/src/server/locale/GB/mutations/gplq.js
+@@ -16,8 +16,8 @@ export default {
+             'default',
+             ({ textSize }) => ({
+                 styles: [
+-                    xSmallFallback(textSize * 16),
+-                    textWrap(textSize * 62, textSize, 'GB'),
++                    xSmallFallback(textSize * 18),
++                    textWrap(textSize * 64, textSize, 'GB'),
+                     messageLogoWidth(false, textSize * 4, textSize * 1.25),
+                     `.weak { display: none}`,
+                     addPeriod()
+@@ -26,7 +26,7 @@ export default {
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['Later?']
++                        br: ['Credit']
+                     },
+                     { tag: 'xsmall' }
+                 ],
+@@ -40,8 +40,8 @@ export default {
+                     `@media screen and (max-width: ${
+                         textSize * 14.15
+                     }px) { .message__headline > .tag--medium > span > span:first-child { white-space: normal; } }`,
+-                    xSmallFallback(textSize * 10.75),
+-                    setLogoTop(textSize * 60 + 10),
++                    xSmallFallback(textSize * 18),
++                    setLogoTop(textSize * 62 + 10),
+                     messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25),
+                     `.weak { display: none}`,
+                     addPeriod()
+@@ -55,7 +55,7 @@ export default {
+                     `@media screen and (max-width: ${
+                         textSize * 14.15
+                     }px) { .message__headline > .tag--medium > span > span:first-child { white-space: normal; } }`,
+-                    xSmallFallback(textSize * 10.75),
++                    xSmallFallback(textSize * 18),
+                     messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25),
+                     `.weak { display: none}`,
+                     addPeriod()
+@@ -68,7 +68,7 @@ export default {
+                 styles: [
+                     `@media screen and (max-width: ${textSize * 10.6}px) { .message__content { white-space: nowrap; }}`,
+                     textWrap(textSize * 62, textSize, 'GB'),
+-                    xSmallFallback(textSize * 11.5),
++                    xSmallFallback(textSize * 18),
+                     altNoWrap(textSize * 10.6),
+                     messageLogoWidth(textSize * 1.75, textSize * 4, textSize * 1.25),
+                     `.weak { display: none}`,
+@@ -85,7 +85,7 @@ export default {
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['on'],
++                        br: ['Credit'],
+                         replace: [[/\.$/, '']]
+                     },
+                     {
+@@ -103,7 +103,7 @@ export default {
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['on'],
++                        br: ['Credit'],
+                         replace: [[/\.$/, '']]
+                     },
+                     {
+diff --git a/src/server/locale/GB/mutations/pi30nq.js b/src/server/locale/GB/mutations/pi30nq.js
+index bb679ca2..ca39a49b 100644
+--- a/src/server/locale/GB/mutations/pi30nq.js
++++ b/src/server/locale/GB/mutations/pi30nq.js
+@@ -16,14 +16,14 @@ export default {
+             ({ textSize }) => ({
+                 styles: [
+                     textWrap(textSize * 105, textSize, 'GB'),
+-                    xSmallFallback(textSize * 16),
++                    xSmallFallback(textSize * 18),
+                     messageLogoWidth(false, textSize * 4, textSize * 1.25)
+                 ],
+                 logo: Logo.PP_PAYPAL.COLOR,
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['Later?']
++                        br: ['Credit']
+                     },
+                     { tag: 'xsmall' }
+                 ],
+@@ -34,8 +34,8 @@ export default {
+             'logo.type:primary && logo.position:right',
+             ({ textSize }) => ({
+                 styles: [
+-                    xSmallFallback(textSize * 16),
+-                    setLogoTop(textSize * 64 + 10),
++                    xSmallFallback(textSize * 22),
++                    setLogoTop(textSize * 66 + 10),
+                     messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25)
+                 ]
+             })
+@@ -43,7 +43,7 @@ export default {
+         [
+             'logo.type:primary && logo.position:top',
+             ({ textSize }) => ({
+-                styles: [xSmallFallback(textSize * 16), messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25)]
++                styles: [xSmallFallback(textSize * 18), messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25)]
+             })
+         ],
+         [
+@@ -51,7 +51,7 @@ export default {
+             ({ textSize }) => ({
+                 styles: [
+                     textWrap(textSize * 64, textSize, 'GB'),
+-                    xSmallFallback(textSize * 16),
++                    xSmallFallback(textSize * 18),
+                     altNoWrap(textSize * 10.6),
+                     messageLogoWidth(textSize * 1.75, textSize * 4, textSize * 1.25)
+                 ],
+@@ -61,12 +61,12 @@ export default {
+         [
+             'logo.type:none',
+             ({ textSize }) => ({
+-                styles: [xSmallFallback(textSize * 20)],
++                styles: [xSmallFallback(textSize * 18)],
+                 logo: false,
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['Later?'],
++                        br: ['Credit'],
+                         replace: [[/\.$/, '']]
+                     },
+                     { tag: 'xsmall', replace: [['later.', 'later']] }
+@@ -76,12 +76,12 @@ export default {
+         [
+             'logo.type:inline',
+             ({ textSize }) => ({
+-                styles: [xSmallFallback(textSize * 16), `.message__logo { width: ${textSize * 4}px }`],
++                styles: [xSmallFallback(textSize * 18), `.message__logo { width: ${textSize * 4}px }`],
+                 logo: Logo.NO_PP_MONOGRAM.COLOR,
+                 headline: [
+                     {
+                         tag: 'medium',
+-                        br: ['Later?'],
++                        br: ['Credit'],
+                         replace: [[/\.$/, '']]
+                     },
+                     { tag: 'xsmall', replace: [['later.', 'later']] }
+diff --git a/src/server/locale/GB/mutations/pi30q.js b/src/server/locale/GB/mutations/pi30q.js
+index d01c6e57..f0089dfb 100644
+--- a/src/server/locale/GB/mutations/pi30q.js
++++ b/src/server/locale/GB/mutations/pi30q.js
+@@ -16,13 +16,19 @@ export default {
+             ({ textSize }) => ({
+                 styles: [
+                     textWrap(textSize * 62, textSize, 'GB'),
+-                    xSmallFallback(textSize * 16),
++                    xSmallFallback(textSize * 18),
+                     messageLogoWidth(false, textSize * 4, textSize * 1.25),
+                     `.weak { display: none}`,
+                     '.message__headline .tag--medium > span:first-child:after { content: "."; }'
+                 ],
+                 logo: Logo.PP_PAYPAL.COLOR,
+-                headline: [{ tag: 'medium' }, { tag: 'xsmall' }],
++                headline: [
++                    {
++                        tag: 'medium',
++                        br: ['Credit']
++                    },
++                    { tag: 'xsmall' }
++                ],
+                 disclaimer: ['extra', 'default']
+             })
+         ],
+@@ -30,7 +36,7 @@ export default {
+             'logo.type:primary && logo.position:right',
+             ({ textSize }) => ({
+                 styles: [
+-                    xSmallFallback(textSize * 10.75),
++                    xSmallFallback(textSize * 18),
+                     setLogoTop(textSize * 52 + 10),
+                     messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25),
+                     `.weak { display: none}`,
+@@ -42,7 +48,7 @@ export default {
+             'logo.type:primary && logo.position:top',
+             ({ textSize }) => ({
+                 styles: [
+-                    xSmallFallback(textSize * 10.75),
++                    xSmallFallback(textSize * 18),
+                     messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25),
+                     `.weak { display: none}`,
+                     '.message__headline .tag--medium > span:first-child:after { content: "."; }'
+@@ -54,7 +60,7 @@ export default {
+             ({ textSize }) => ({
+                 styles: [
+                     textWrap(textSize * 62, textSize, 'GB'),
+-                    xSmallFallback(textSize * 11.5),
++                    xSmallFallback(textSize * 13),
+                     altNoWrap(textSize * 10.6),
+                     messageLogoWidth(textSize * 1.75, textSize * 4, textSize * 1.25),
+                     `.weak { display: none}`,

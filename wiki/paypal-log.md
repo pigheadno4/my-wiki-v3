@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-29] ingest | Messaging unreleased `default-branch@8ebcac2`
+
+Focused delta `github-108f7a1c9071b4244e74` from `b0a201e`: six modified source files and 720 unchanged retained paths. Recorded message-refresh context, UK layout rules and the v2 logo markup. The six retained changes were reviewed; 26 upstream test-only changes remain excluded. Stable `1.101.0`, earlier history and source count preserved. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
+
 ## [2026-11-19] ingest | PayPal SDK Release `5.0.588`
 
 Checkout Components advances from `5.0.439` to exactly `5.0.440`; the other 11 direct pins are unchanged. The independently ingested component tag reverts the temporary buyer-IP masking signal and retains the protected Hosted Buttons fix. Serial focused delta; older assembly history preserved. Sources: [[source-github-paypal-sdk-release]], [[changelog-github-paypal-sdk-release]]. No deployment test or publication.

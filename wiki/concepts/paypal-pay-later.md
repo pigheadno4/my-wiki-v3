@@ -99,6 +99,8 @@ At `@paypal/messaging-components@1.101.0` (October 22, 2026), TikTok PayLater sh
 
 At the separate, unreleased Messaging Components checkpoint `default-branch@b0a201e` (delta ingested November 3, 2026), short-/long-term prequalification forwards server-provided `payerId` as URL parameter `payer_id`, alongside the existing offer and xprops amount. The shared ShortTerm renderer omits its donut row when no schedule entries exist; French-language and English-language FR content remove both schedule arrays, while retaining four-payment instructions. This is not evidence of changed repayment terms. US Credit modal content updates its new-account date and terms-link host. Package metadata and raw changelog remain at `1.101.0`; this checkpoint does not prove a released/hosted feature, new merchant prop, buyer identity contract, eligibility or checkout/React API. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
 
+At unreleased `default-branch@8ebcac2` (delta ingested November 29, 2026), tracked message prop changes forward the existing `integrationType` to the message-render request; changing that field alone does not trigger a rerender. Four UK text layout variants adjust compact fallback and wrapping rules, and the v2 modal PayPal logo uses image alt text instead of an inline SVG label. Stable Messaging Components remains `1.101.0`. These changes do not establish an eligibility change, legal approval of UK copy, or tested screen-reader behavior. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
+
 ### Native iOS Messages
 
 The independent `paypal-messages-ios@1.2.0` package renders Pay Later and PayPal Credit promotion in UIKit or through a SwiftUI wrapper. It accepts client ID, environment, amount, placement, preferred offer, buyer country, language/locale, and style context; PayPal's response can still select a generic message. Buyer-country override requires PayPal approval.
@@ -143,8 +145,8 @@ Pay Later offerings differ by country — Australia, France, Germany, Italy, Spa
 
 - [[source-paypal-pay-later]] — Pay Later by country (US, AU, CA, FR, DE): product tables, purchase ranges, eligibility, bilingual support (CA)
 - [[source-github-paypal-js]] — package-qualified React v10.1.2 Messages typing and v10.2.0 Braintree Messages hook behavior
-- [[source-github-paypal-messaging-components]] — web messaging through released `1.101.0` plus unreleased `b0a201e`: prequalification context and modal presentment; earlier evidence preserved
-- [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased `b0a201e` checkpoint
+- [[source-github-paypal-messaging-components]] — web messaging through released `1.101.0` and separate unreleased checkpoints through `8ebcac2`; earlier evidence preserved
+- [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased `b0a201e` and `8ebcac2` checkpoints
 - [[source-github-paypal-messages-ios]] — native iOS Pay Later and PayPal Credit message configuration, rendering, modal, and lifecycle
 - [[source-github-paypal-messages-android]] — native Android message view, modal, callbacks, caching, analytics, availability warning, and `1.3.0` source risks
 - [[changelog-github-paypal-messages-android]] — managed Android `1.3.0` release plus cumulative earlier stable context
