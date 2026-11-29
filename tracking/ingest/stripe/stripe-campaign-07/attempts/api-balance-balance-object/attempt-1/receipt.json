@@ -1,0 +1,83 @@
+{
+  "job_id": "api-balance-balance-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/balance/balance_object",
+  "raw_path": "raw/stripe-api-balance-balance-object-2026-11-07.md",
+  "raw_sha256": "778ab5f2557089821cd9de9b9a4c5071b06637254c422517b466b89e19708f6b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 64
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can find the available balance for each currency and payment type in the `source_types` property.",
+      "location": "raw/stripe-api-balance-balance-object-2026-11-07.md:46"
+    },
+    {
+      "text": "You can find the connect reserve balance for each currency and payment type in the `source_types` property.",
+      "location": "raw/stripe-api-balance-balance-object-2026-11-07.md:49"
+    },
+    {
+      "text": "Funds that you can pay out using Instant Payouts.",
+      "location": "raw/stripe-api-balance-balance-object-2026-11-07.md:52"
+    },
+    {
+      "text": "Funds that aren’t available in the balance yet.",
+      "location": "raw/stripe-api-balance-balance-object-2026-11-07.md:61"
+    },
+    {
+      "text": "Funds to cover future refunds, disputes, or a negative balance.",
+      "location": "raw/stripe-api-balance-balance-object-2026-11-07.md:64"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 7 and 51",
+      "finding": "Root entry routes to Stripe and generic reconciliation."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Payout source rows 549–557, payout concept 724 and separate Stripe Balance pay concept 765",
+      "finding": "Payout guides and the unrelated Pay with Stripe Balance feature are indexed. No Balance object field map resolves these related balances."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 8–33, 48–60 and 74–88",
+      "finding": "Payout concept explains ordinary availability timing and Instant Payout eligibility. It addresses payout minimums and reconciliation without a general Balance object locator."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "Lines 14–26 and 50–66",
+      "finding": "Available funds are discussed as payout inputs, not a map of this API object's funds categories."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-instant.md",
+      "scope": "Lines 18–50 and 72–84",
+      "finding": "Existing detailed `instant_available` eligibility and destination route covers one category of the API object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-minimum-balance.md",
+      "scope": "Lines 14–38 and 40–49",
+      "finding": "The payout minimum is a distinct settings/retention flow. This page does not establish `connect_reserved` or prefunding object semantics."
+    }
+  ],
+  "findings": [
+    "The `balance` object categorizes ordinary available and pending amounts, both with per-currency and payment-type breakdown, separately from direct payout availability, Connect reserve and other purpose-specific balances.",
+    "Nullable connect_reserved describes reserves for negative balances on connected accounts whose controller requirement_collection is application, including Custom. This is a documented field condition and should not be generalized to all connected accounts.",
+    "instant_available is nullable and specific to Instant Payouts. issuing and refund_and_dispute_prefunding are nullable with separate issued-card and refund/dispute/negative-balance roles."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Payout sources cover available/instant funds in depth, but no inspected route explains the Balance object's Connect reserve applicability and distinct nullable prefunding/issuing categories. The meaning of the buckets is durable and important for payout and balance reporting interpretation.",
+  "proposed_routing": "Add a concise dated Balance object source or factual attachment under the Stripe index's general payouts/balances route and cross-link the Stripe Payouts concept, eligible-funds detail and minimum balance settings. Keep this balance object distinct from BalanceTransaction, Balance Settings and Pay with Stripe Balance.",
+  "uncertainties": [
+    "The snapshot documents field semantics and nullable types, without exact feature enablement, live balances, sum or overlap accounting, or transition timing. The sample reserve lacks source_types and does not establish presence/omission guarantees.",
+    "Linked nested attribute, controller, Transfers, Payouts, Issuing and Add funds resources supply navigation; this object page provides no retrieval operation, version or payout result."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 Stripe API object reference at https://docs.stripe.com/api/balance/balance_object defines object=balance. It documents available funds for automatic Stripe payouts and explicit transfer/payout paths, and pending funds that are not available yet. Those arrays expose amount by currency and payment type through source_types (raw lines 42-46 and raw lines 60-61). Nullable connect_reserved represents funds held for negative balances on connected accounts with account.controller.requirement_collection=application, including Custom. It is documented with a currency and payment-type breakdown, though the zero reserve shown in the example omits source_types (raw lines 21-26 and raw lines 48-49). Nullable instant_available means funds eligible to pay out using Instant Payouts. Nullable issuing is funds for Issued Cards. Nullable refund_and_dispute_prefunding is funds to cover future refunds, disputes or a negative balance. livemode distinguishes the documented live and test modes (raw lines 51-58 and raw lines 63-64). The example values are illustrative (raw lines 9-38). The capture does not establish how categories overlap or add up, settlement timing, particular account eligibility or any payout having executed.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/balance/balance_object through wiki/index.md → wiki/stripe-index.md → stripe-payouts and its receiving/instant payout sources. Existing coverage already explains available and instant funds for paying out. It does not answer what connect_reserved represents, which controller condition applies, or how that nullable balance differs from prefunding and Issuing buckets (raw lines 48-64). A concise dated Balance object entry or factual attachment preserves those meanings and can route ordinary schema details to the raw. Payout, transfers, controller, nested fields and Add funds links are navigation (raw lines 45-55 and raw lines 60-64). Preserve currency and source-type scope, nullable fields, the distinction from payout settings and transaction records, and no inference of availability or actual payout outcome from the sample."
+  }
+}

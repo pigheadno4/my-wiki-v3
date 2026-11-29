@@ -49,6 +49,8 @@ Valid statuses: `requires_payment_method`, `requires_capture`, `requires_confirm
 - Direct charges → connected account debited
 - Destination / separate charges → platform debited (reverse transfers to recover from connected accounts)
 
+Stripe's November 7, 2026 [[source-stripe-api-application-fees|Application Fees overview]] says `application_fee.refunded` covers partial and full refunds of a platform application fee, whether the fee is refunded as part of a charge refund or directly.
+
 ## Key Events
 
 `refund.created`, `refund.updated` (ARN added here), `refund.failed`, `charge.refunded`, `review.closed`.

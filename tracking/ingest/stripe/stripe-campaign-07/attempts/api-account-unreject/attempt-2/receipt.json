@@ -1,0 +1,96 @@
+{
+  "job_id": "api-account-unreject",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/account/unreject",
+  "raw_path": "raw/stripe-api-account-unreject-2026-11-07.md",
+  "raw_sha256": "271a4852ba5598cf7d57f5d2e40d2936ebd1324d36e5604a0cb6208d28db39f7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 161
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only accounts that were rejected by your platform can be unrejected. This API cannot be used to unreject accounts that were rejected by Stripe.",
+      "location": "raw/stripe-api-account-unreject-2026-11-07.md:9"
+    },
+    {
+      "text": "Unreject will only enable charges and/or payouts if there are no other restrictions other than those placed by a previous rejection.",
+      "location": "raw/stripe-api-account-unreject-2026-11-07.md:11"
+    },
+    {
+      "text": "If you have separately paused charges and/or payouts outside of rejection, those pauses will remain in place after unrejection.",
+      "location": "raw/stripe-api-account-unreject-2026-11-07.md:11"
+    },
+    {
+      "text": "If the account was rejected by Stripe, or is not currently rejected, this call returns an error.",
+      "location": "raw/stripe-api-account-unreject-2026-11-07.md:161"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–24",
+      "finding": "Routes Stripe-specific account API material via the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 533–544 and 722–732",
+      "finding": "Lists Radar for Platforms and the Radar concept, with no independent Unreject source route."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Lines 104–125 and 251–259",
+      "finding": "Radar for Platforms distinguishes reject, pause and other risk actions but only calls rejection hard to reverse."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "Lines 1–17 and 42–73",
+      "finding": "The existing May source says contact Stripe Support to undo rejection without a November API qualification."
+    },
+    {
+      "path": "raw/stripe-radar-for-platforms-2026.md",
+      "scope": "Lines 1–200 inclusive, full numbered read",
+      "finding": "May Dashboard actions, particularly lines 116–141, ground the dated Stripe Support instruction and identify its Dashboard context."
+    },
+    {
+      "path": "raw/stripe-api-accounts-2026-11-07.md",
+      "scope": "Lines 1–48 inclusive, full numbered read",
+      "finding": "Accounts parent links both v1 reject/unreject methods and recommends Accounts v2 for new user representation, without a reversal contract."
+    },
+    {
+      "path": "raw/stripe-api-account-reject-2026-11-07.md",
+      "scope": "Lines 1–210 inclusive, full numbered read",
+      "finding": "The distinct Reject endpoint's actor eligibility and payout option describe creating a rejection, not which existing rejections or pauses this Unreject can reverse."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-account-risk-signals.md",
+      "scope": "Lines 32–44",
+      "finding": "Routes to the November Account Fraud Prevention Dashboard guide and captures its Stripe Support instruction without resolving scope against the API."
+    },
+    {
+      "path": "raw/stripe-radar-account-fraud-prevention-2026-11-07.md",
+      "scope": "Lines 1–185 inclusive, full numbered read",
+      "finding": "The co-dated Dashboard guide describes connected-account rejection at lines 128–144, says rejection disables payments and optionally payouts, and directs the platform to Stripe Support for reversal at line 142."
+    }
+  ],
+  "findings": [
+    "Connect Unreject applies only to currently rejected accounts where the calling platform made the rejection. Stripe-rejected accounts are outside this API's scope.",
+    "Charges and payouts can become enabled only if rejection was the sole applicable restriction. Independently paused charges/payouts survive the reversal.",
+    "Requires account ID and returns an Account; missing, Stripe-rejected and not-currently-rejected targets error. The sample uses 2026-10-28.endive and shows both flags true for that one result.",
+    "Both May and November Radar Dashboard guides direct platforms to contact Stripe Support for reversal. The November guide and same-date v1 endpoint coexist with distinct documented framing, and leave their applicability to a particular rejected account unresolved."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This endpoint is the specific reversal contract for a consequential Connect action. The parent Accounts listing offers only the link. Both May and contemporaneous November Dashboard guidance direct users to Stripe Support, while the November v1 endpoint documents a qualified platform route.",
+  "proposed_routing": "Add an indexed dated source for v1 Unreject and reciprocal link under wiki/concepts/stripe-radar.md Radar for Platforms. Cross-reference the May Radar for Platforms and November Account Fraud Prevention Dashboard guidance, with their Stripe Support instruction alongside the dated v1 API actor, state and separate-pause limits. Leave overlap and eligibility unresolved.",
+  "uncertainties": [
+    "The captured cURL version is example-specific. No exact first availability, broader API version coverage, Dashboard option, live account eligibility or runtime behavior was verified.",
+    "The same-date November Dashboard and API captures do not establish which procedure applies to particular Dashboard-originated rejections, whether one route supersedes the other, or live eligibility. The API explicitly excludes Stripe-initiated rejection.",
+    "The source lists three error cases without HTTP status, error codes, retry/idempotency behavior, or timing of restored charges/payouts."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/account/unreject documents a Connect platform reversing a current rejection that it previously placed. A platform cannot use the endpoint for Stripe-rejected accounts. Unrejection only re-enables charges or payouts where no other restrictions apply, and any separate pause survives (raw lines 5-11). The secret-key request example is POST /v1/accounts/{id}/unreject with Stripe-Version 2026-10-28.endive. The account ID is required, and the method returns an Account object; nonexistent, Stripe-rejected, and not currently rejected targets produce an error (raw lines 13-19, raw lines 154-161). The example returns charges_enabled and payouts_enabled both true, alongside a null requirements.disabled_reason, for that one response (raw lines 23-41, raw lines 85-96). The documented independent restriction rule governs other accounts. The capture does not specify error statuses/codes, first supported API version, restoration timing, or verified live results.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/account/unreject. The wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-radar.md Radar for Platforms route recognizes rejection and independent pauses. The fully read May Radar for Platforms Dashboard guide directs platforms to Stripe Support for reversal at its line 139. The co-dated November Account Fraud Prevention Dashboard guide repeats that instruction at its line 142 within the connected-account rejection discussion at lines 128-144, and the existing Radar Account Risk Signals source routes to that guide. Alongside those Dashboard sources, the November v1 capture documents a qualified reversal for the platform's own current rejection, keeps independent pauses in place, excludes Stripe rejection, and gives explicit error cases (raw lines 5-19, raw lines 154-161). The fully read Accounts parent is navigation to this endpoint, and the Reject peer documents imposing a rejection. Cross-link the Dashboard and API evidence through Radar for Platforms with their coexistence and applicability unresolved for an individual account. Preserve the sample-only Endive header and enabled flags (raw lines 13-19, raw line 41, raw lines 85-96). The captures do not verify live Dashboard or API eligibility or establish when either route first became available."
+  }
+}

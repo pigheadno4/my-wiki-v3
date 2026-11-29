@@ -1,0 +1,75 @@
+{
+  "job_id": "agentic-commerce-agents-link-agent-wallet-oauth",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/oauth",
+  "raw_path": "raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07.md",
+  "raw_sha256": "5d736c52221e98985e582b9dd315412955b01a1035fe5689d49d4b4ab3e9e08c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 163
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Hosted agents use the authorization code flow described here, which uses a registered OAuth client.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07.md:9"
+    },
+    {
+      "text": "Redirect URIs are matched exactly at authorization time, so register every one you need.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07.md:24"
+    },
+    {
+      "text": "A PKCE code challenge. Optional for confidential clients, but recommended.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07.md:50"
+    },
+    {
+      "text": "Refresh tokens rotate. Every response contains a new `refresh_token` and invalidates the one you sent, so persist the new value immediately.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07.md:124"
+    },
+    {
+      "text": "Revoking the refresh token ends the grant, which invalidates the access tokens issued from it.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07.md:149"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–11 and 44–55",
+      "finding": "Generic Agentic Commerce and AI Developer Tools are distinct from the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 473–482 and 724–733",
+      "finding": "Points to the Link CLI concept and versioned GitHub source, and separately identifies Stripe CLI."
+    },
+    {
+      "path": "wiki/concepts/stripe-link-cli.md",
+      "scope": "Lines 1–47",
+      "finding": "Retained 0.13.0 concept covers US-only package baseline, device authorization, auth upgrade and financial-insights source-action scopes; it lacks the hosted authorization-code flow."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-link-cli.md",
+      "scope": "Lines 1–13, 49–78 and 143–159",
+      "finding": "The retained @stripe/link-cli@0.13.0 GitHub source covers CLI OAuth device code, token injection and refresh controls. It is a separate versioned route from hosted confidential-client authorization."
+    }
+  ],
+  "findings": [
+    "Hosted agents need a registered confidential OAuth 2.0 authorization-code client and exact redirect URI registration. Customer geography is US/Canada generally and US for financial insights; business can be based outside the US.",
+    "The backend verifies returned state, exchanges single-use codes within 10 minutes, and should read the actually granted scope and authorization details. Decline or ineligible scope produces a callback error instead of a code.",
+    "Payment and financial-insights scopes serve distinct permissions. Financial insights require authorization_details in addition to matching scopes. The table labels PKCE optional/recommended for confidential clients, while Security requirements instructs always using PKCE with S256.",
+    "Refresh token rotation immediately invalidates the sent refresh token. On disconnection the refresh token is revoked as well as deleting local tokens; revocation ends the grant and invalidates the access tokens issued from it."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The November website gives a separate hosted OAuth authorization-code contract with enrollment, callback/scopes and grant lifecycle. The existing Link CLI pages cover a package-qualified device-code flow and partial overlap in runtime token management, but cannot answer this hosted workflow, or its geography and PKCE wording.",
+  "proposed_routing": "Create a dated website source for this exact OAuth URL, index it in wiki/stripe-index.md, and add a reciprocal source route from wiki/concepts/stripe-link-cli.md under Authentication and Data Access while retaining the date- and role-specific distinction from the GitHub device-code baseline.",
+  "uncertainties": [
+    "The PKCE parameter table and Security requirements use different strength. The guide requires S256 when submitting a challenge and instructs integrations always to send S256, but gives no execution evidence showing whether a confidential client can omit PKCE.",
+    "The 3600 value is an example and the guide points to expires_in as the actual token lifetime. No package/API release version, live OAuth behavior, account approval, or current geographic eligibility was verified.",
+    "The capture describes financial-insights authorization permissions and links to that integration. It does not supply the full financial-insights flow, its APIs or actual grants."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/oauth documents hosted agent access to a customer's Link wallet using a registered confidential OAuth 2.0 authorization-code client. Prerequisites include a Stripe account and US/Canada customers generally, with US-only customers for financial insights; the business can be outside the US. Register exact redirect URIs and keep credentials server-side (raw lines 5-30). Send the Stripe publishable key, client ID, exact redirect URI, response_type=code, requested scopes and random state. The parameter table calls a PKCE challenge optional but recommended for confidential clients and says a supplied challenge requires S256, while the Security requirements say always to send PKCE with S256 (raw lines 32-52, raw lines 151-158). Payment integrations require payment_methods.agentic for spend requests and their credentials; userinfo:read gives name/email. Financial insights scopes distinguish account sources, balances and transactions and require matching structured authorization_details (raw lines 48-66). Verify state at callback and exchange the single-use code within ten minutes. Decline or ineligibility for a requested scope produces an error at the redirect URI instead of a code. Token exchange uses the publishable key as bearer and the confidential client secret in the backend body, and the app reads the granted scope and authorization details, which may be a subset (raw lines 68-109). Refresh before expiry from expires_in, immediately persist the replacement rotating refresh token because the submitted one is invalidated, and keep credentials confidential. CLI/SDK can take LINK_ACCESS_TOKEN, with LINK_REFRESH_TOKEN permitting CLI refresh or LINK_NO_REFRESH delegating ownership to the application. On disconnect, revoke the refresh token as well as deleting local tokens. This ends the grant and invalidates access tokens from it (raw lines 111-158). The captured examples and requirements leave live enforcement of omitted PKCE, actual grant/approval, and any audience eligibility outside the documented scope unverified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/oauth. The root → Stripe index → Stripe Link CLI Authentication and Data Access route and retained GitHub source cover device-code authentication at @stripe/link-cli@0.13.0, with overlap in scopes and runtime token injection. Those routes lack the hosted confidential-client registration and consent callback, granted-scope handling, exact code lifetime, and service-side rotation and revocation details (raw lines 19-30, raw lines 42-82, raw lines 84-124, raw lines 136-158). Add a dated website source through the same Stripe concept. Preserve the hosted-agent versus package-baseline scope and their separately attributed customer geographies, US-only financial insights, the distinction between the PKCE parameter table and always-S256 security instruction, and consent-dependent grants (raw lines 9-17, raw lines 42-66, raw line 109, raw lines 151-158). The spending and financial-insights integration links lead to other documents. The capture establishes only the authorization interface and scope mapping described here, with no live OAuth run or package/API release version evidence (raw lines 54-66, raw lines 160-163)."
+  }
+}

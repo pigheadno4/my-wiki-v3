@@ -1,0 +1,95 @@
+{
+  "job_id": "api-application-fees-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/application_fees/list",
+  "raw_path": "raw/stripe-api-application-fees-list-2026-11-07.md",
+  "raw_sha256": "ba89c56abba815946af218e4e5c2f0882e37a4f4b28d8d535ed117bd1748554d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The application fees are returned in sorted order, with the most recent fees appearing first.",
+      "location": "raw/stripe-api-application-fees-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return application fees for the charge specified by this charge ID.",
+      "location": "raw/stripe-api-application-fees-list-2026-11-07.md:79"
+    },
+    {
+      "text": "in order to fetch the previous page of the list.",
+      "location": "raw/stripe-api-application-fees-list-2026-11-07.md:85"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-application-fees-list-2026-11-07.md:88"
+    },
+    {
+      "text": "If no more fees are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-application-fees-list-2026-11-07.md:95"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-23",
+      "finding": "Routes provider-specific documentation through Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 18-24, 438-444, 548-562 and 721-725",
+      "finding": "Lists the PaymentIntents, Connect payment method, payout reconciliation and general refund routes. No canonical endpoint or file-name match for this Application Fees List capture was located across wiki."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "Lines 78-92",
+      "finding": "Asynchronous capture section already references deferred application fees and application_fee.created for applicable Connect charges."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-connect-support.md",
+      "scope": "Lines 14-31",
+      "finding": "Documents Connect charge-type and merchant context with an ACH-specific application-fee refund example; it does not assert general fee list filters."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "Lines 82-102",
+      "finding": "Explains which balance is debited for payment refunds. It has separate scope from listing platform Application Fee objects."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "Lines 45-58",
+      "finding": "Routes relevant Connect refund scenarios, but does not replace fee-list documentation."
+    },
+    {
+      "path": "raw/stripe-api-application-fees-2026-11-07.md",
+      "scope": "Full numbered read lines 1-27",
+      "finding": "Parent explains Connect fee creation on the charging party's account, fee events and separately lists GET operations including this endpoint."
+    },
+    {
+      "path": "raw/stripe-api-application-fees-object-2026-11-07.md",
+      "scope": "Full numbered read lines 1-103",
+      "finding": "Object page supplies financial semantics and scoped fields. Its example overlaps the list's example and does not establish an arithmetic rule."
+    }
+  ],
+  "findings": [
+    "GET /v1/application_fees lists collected application fees newest first. Optional charge ID and created interval filters, ending_before and starting_after cursors, and limit 1–100 (default 10) control retrieval. Endive version is pinned in the example.",
+    "Returns data with up to limit separate Application Fee objects, and an empty array when no more are available. The example shows an outer list plus nested refunds. This is a read path without a documented mutation.",
+    "The example mixes a GBP enclosing fee with USD fee-refund entries and different sample amounts, so it does not support adding numbers or inferring a currency-conversion rule.",
+    "The parent already states that platforms use this fee list and points to the exact endpoint. A dated endpoint locator is sufficient for its filters, cursors, and response fields."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The endpoint adds meaningful but routine read-only filter, order, and pagination detail. The related parent already explains the Connect fee resource and links this exact list operation, and companion object documents the financial distinctions. A direct raw reference preserves implementation retrieval without a second standalone summary.",
+  "proposed_routing": "When later authorized, make the Application Fees parent/lifecycle route findable from the Stripe provider index and the asynchronous capture application-fee row in wiki/sources/source-stripe-payment-intents.md. From that route link the list capture explicitly as GET /v1/application_fees for newest-first order, date/charge filters and cursor pagination.",
+  "uncertainties": [
+    "Does not specify connected-account header setup, permission errors, expanded created-filter operators, cursor conflict handling, timestamp tie-breaking, or live results.",
+    "The 2026-10-28.endive request version is an example. GBP in the test fee and USD in nested illustrative fee-refund entries do not establish conversion or reconciliation behavior.",
+    "The parent and object raws were fully read. The linked Connect collecting-fees guide and query-specific references are navigation."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture for https://docs.stripe.com/api/application_fees/list describes GET /v1/application_fees as listing previously collected application fees newest first. Its example sends a secret-key request with a 2026-10-28.endive header and limit=3 (raw lines 5-16). Optional filters are charge ID and a created date interval. ending_before navigates backward and starting_after forward by object ID. limit defaults to 10 and allows 1–100 (raw lines 76-91). Returns are a dictionary whose data array holds up to limit Application Fee objects. An empty array means no more are available (raw lines 93-95). The illustrative response has outer list metadata and a test-mode fee with nested fee refunds. Its mixed example currencies and amounts do not establish a currency-conversion or reconciliation rule (raw lines 20-73). The separate parent scopes these to Connect transaction fees collected on a charge for the platform's user. The list capture supplies no observed merchant execution, complete authentication-scope/error contract, or exhaustive created filter schema.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/application_fees/list. wiki/index.md → wiki/stripe-index.md reaches source-stripe-payment-intents for Connect async fee creation and source-stripe-payment-method-connect-support for scoped Connect charge behavior. Those existing pages give related contexts. The fully read Application Fees parent supplies the platform resource and exact list-operation link, and the companion object supplies resource fields. Put an explicit GET /v1/application_fees raw pointer on the later Application Fees lifecycle route so users can recover factual ordering, charge/date filters, cursor direction, limit and empty-data details directly (raw line 7 and raw lines 76-95). The parent endpoint link and linked query destinations provide navigation, while the raw operation text is evidence. Preserve the version as an example (raw lines 11-16), the mixed-currency response limits (raw lines 20-73), and absence of demonstrated live access or mutation."
+  }
+}

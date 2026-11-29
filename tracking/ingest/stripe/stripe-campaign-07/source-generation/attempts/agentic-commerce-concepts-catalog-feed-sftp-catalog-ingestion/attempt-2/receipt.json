@@ -1,0 +1,53 @@
+{
+  "job_id": "agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe — ACS SFTP Catalog Ingestion (Agent Side)\"\ntype: source\ndate_ingested: 2026-05-12\ndate_updated: 2026-11-29\noriginal_format: webpage\nraw_files:\n  - \"stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md\"\n  - \"stripe-agentic-commerce-sftp-catalog-2026.md\"\ntags: [stripe, agentic-commerce, sftp, catalog, product-feed, agent, ingestion, manifest]\n---\n\n## Summary\n\n[[stripe|Stripe]] delivers seller catalogs to an agent’s SFTP server. The [May 12, 2026 SFTP guide](https://docs.stripe.com/agentic-commerce/product-feed/sftp-catalog-ingestion) and the [November 7, 2026 catalog ingestion guide](https://docs.stripe.com/agentic-commerce/concepts/catalog-feed/sftp-catalog-ingestion) both describe a daily full snapshot and an opt-in hourly delta for changing fields such as price, availability and stock. This is the receiving side of the [[stripe-agentic-commerce-product-feed|catalog feed]].\n\n## Delivery and validation\n\n- Stripe uses SFTP on port 22 with Ed25519 authentication and disables passwords. The agent places the generated verification token in `stripe-verification.txt` at the SFTP root during onboarding and keeps it there. Syndication follows seller enablement and successful verification. Stripe creates the business profile subdirectory and feed directories. Read `merchant_metadata.json` before ingestion to confirm the business.\n- Daily snapshots arrive in `/[stripe_profile_id]/catalog/`. Opt-in deltas arrive in the same profile’s `updates/`. Stripe overwrites each feed directory’s contents each cycle and does not retain previous batches. For catalogs over 100,000 rows Stripe might split the feed into shards.\n- Ingest after `manifest.json` arrives. Stripe uploads it last, after the data files. If data appears without the manifest, the guide directs readers to Stripe Support.\n\n## Manifest and CSV formats\n\nThe May manifest example shows `files` as an array of filename strings. The November manifest documents entries with `name`, `relative_path` and `absolute_path`, and directs readers to resolve each path using `relative_path` or `absolute_path`, since the filename alone lacks directory context. The capture comparison does not establish which existing deliveries have the newer shape. See May raw lines 66–85 and November raw lines 71–104.\n\nFiles are gzip-compressed UTF-8 CSVs with a header and standard quoting. Empty values are unset. Quote multi-value fields such as comma-separated image URLs. The November guide says to parse headers dynamically and ignore unknown columns (May raw lines 87–95 and November raw lines 106–116).\n\n## Synchronization and deletion\n\n- Treat the latest full Product Master Feed as authoritative. A full-feed row with `delete=true` removes the product or marks it inactive. A previously known product missing from that full feed is also removed or marked inactive. A product reappearing in a later full feed is active unless the delete flag is set.\n- A delta updates existing products. Absence from a delta implies no change. For a field shared with the master feed, the newer successfully processed batch takes precedence.\n- Deduplicate and record processed `batch_timestamp` values. Reprocessing a successful batch must not duplicate records or updates. When record-level timestamps are available, update a local record only if the incoming record is newer than the stored record (November raw line 237 and May raw line 213).\n\nSee November raw lines 186–205 and 207–239, and May raw lines 164–215.\n\n## Detail locators\n\n- Server setup, metadata examples and directories appear at November raw lines 11–69 and May raw lines 10–64.\n- The master and delta field lists are at November raw lines 118–205 and May raw lines 97–181. Seller upload fields and destructive replace behavior have separate [[source-stripe-agentic-commerce-product-feed|seller-side documentation]].\n- [[source-stripe-agentic-commerce-for-agents]] covers related agent onboarding.\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07|Stripe SFTP catalog ingestion guide, captured November 7, 2026]]\n- [[raw/stripe-agentic-commerce-sftp-catalog-2026|Stripe SFTP catalog ingestion guide, captured May 12, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Syndication begins only after Stripe verifies that the challenge token in `stripe-verification.txt` matches the token generated during onboarding.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:60"
+    },
+    {
+      "text": "Stripe uploads `manifest.json` last.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:73"
+    },
+    {
+      "text": "Use `relative_path` or `absolute_path` to resolve the location of each data file.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:104"
+    },
+    {
+      "text": "If a product is missing from a delta batch, assume nothing changed for that product.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:190"
+    },
+    {
+      "text": "If a product was previously known but is absent from the latest full Product Master Feed, remove the product or mark it inactive.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:230"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-sftp-ingestion-boundaries",
+        "target_path": "wiki/concepts/stripe-agentic-commerce-product-feed.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Agent-Side SFTP Ingestion",
+        "proposed_markdown": "A missing product in an hourly delta leaves its data unchanged. The November 2026 manifest documents file objects with paths, while the May example shows filename strings. See [[source-stripe-agentic-commerce-sftp-catalog]] for the two documented formats and full-feed deletion rules.",
+        "quote_indexes": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "May 12 raw lines 70–85 illustrate filename strings in files. November 7 raw lines 75–104 document entries with name and two paths. The snapshots do not establish delivery migration or fallback for any specific agent."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md",
+  "raw_sha256": "62432f2a20707abe216491ff3fe1de2cbc2163d119227c0cb575f47d5fbff126",
+  "status": "candidate_ready"
+}

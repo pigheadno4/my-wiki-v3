@@ -1,0 +1,78 @@
+{
+  "job_id": "api-billing-alert-notifications-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/alert/notifications/object",
+  "raw_path": "raw/stripe-api-billing-alert-notifications-object-2026-11-07.md",
+  "raw_sha256": "dadb0dbce68eb923ac5120ad8fd2e00b541357eb7bf48d3fd3e8e9acfc9962e7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The alert recovered below the threshold and a notification was sent.",
+      "location": "raw/stripe-api-billing-alert-notifications-object-2026-11-07.md:42"
+    },
+    {
+      "text": "Only present for usage threshold alerts.",
+      "location": "raw/stripe-api-billing-alert-notifications-object-2026-11-07.md:48"
+    },
+    {
+      "text": "Only present for spend and credit balance threshold alerts.",
+      "location": "raw/stripe-api-billing-alert-notifications-object-2026-11-07.md:69"
+    },
+    {
+      "text": "Retrievable via the Events API for a limited time; for long-term audit scenarios, capture the full event payload at webhook delivery time.",
+      "location": "raw/stripe-api-billing-alert-notifications-object-2026-11-07.md:81"
+    },
+    {
+      "text": "For usage threshold alerts, this is the meter event count. For credit balance and spend threshold alerts, this is the amount in the smallest currency unit.",
+      "location": "raw/stripe-api-billing-alert-notifications-object-2026-11-07.md:90"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 7 and 48",
+      "finding": "Root provider route to Stripe, with separate generic recurring payments concept."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Usage-based Billing rows 291–307 and provider concept row 768",
+      "finding": "The provider already routes to monitoring, usage-alert setup and the Stripe Billing Meters concept, but has no Notification object route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-alerts-setup.md",
+      "scope": "Lines 13–58",
+      "finding": "Setup guide covers creating a usage alert, billing.alert.triggered, signature checks and dated early-access invitations. It does not describe Notification object audit or recovery fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-monitor-usage-alerts.md",
+      "scope": "Lines 11–36",
+      "finding": "Monitoring hub distinguishes usage notifications from invoice thresholds, but provides neither notification record nor event audit guidance."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Usage alert and billing threshold sections, lines 151–165 and source routes 210–212",
+      "finding": "Existing concept documents meter threshold and triggered webhook, not recovered notification representation or event data retention."
+    }
+  ],
+  "findings": [
+    "The Notification resource identifies the alert, customer, delivery event and send time. Its action distinguishes threshold crossing and recovery below threshold with a notification sent. That action alone does not define an exact recovery webhook event type or its applicability across alert types.",
+    "Usage-specific aggregation timestamps and meter are nullable and scoped to usage thresholds. The value is a string and its semantics depend on alert type. Other attribute descriptions refer to spend or credit balance scopes, but the alert_type enum lists only usage_threshold.",
+    "Notification's event ID is only retrievable via Events API for a limited time. Stripe directs long-term audits to capture the full delivered webhook payload and does not specify the exact retention period here."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Object-level audit retention and recovery-vs-trigger semantics affect persistent integration decisions and are missing from existing setup/monitoring routes. A dated source attachment to the existing usage alert route can preserve those facts while routing exhaustive fields to raw.",
+  "proposed_routing": "Add a dated Billing Alert Notification API entry or source attachment reachable from wiki/sources/source-stripe-usage-based-billing-alerts-setup.md and wiki/concepts/stripe-usage-based-billing.md through the Stripe index. Preserve the distinction among the Billing Alert definition, this notification object, and the delivered event.",
+  "uncertainties": [
+    "The type enum lists only usage_threshold despite attribute prose for spend and credit-balance alerts. It does not establish those modes' API eligibility or current scope, or resolve the apparent documentation/schema mismatch.",
+    "The capture does not name a recovery-specific webhook event, specify exact retention duration, or establish delivery order, retries, notification eligibility and runtime behavior."
+  ],
+  "answers": {
+    "Q1": "The Billing Alert Notification object reference at https://docs.stripe.com/api/billing/alert/notifications/object, captured 2026-11-07, shows a notification record linked by IDs to its alert, customer and delivered event. action=triggered means the threshold was crossed and a notification sent. action=recovered means recovery below threshold and a notification sent. The example depicts a sandbox-or-legacy-test-mode usage notification and the object reference distinguishes live from sandbox and legacy test mode using livemode (raw lines 5-45 and raw lines 71-75). Usage threshold records can carry the meter ID and start/end of the aggregation period, and use a string value encoding meter event count. Attribute prose limits billing_group, cadence and subscription to their applicable spend groupings, and currency to spend/credit balance thresholds where value is the smallest currency unit. It also mentions decimal strings for custom pricing unit alerts. The alert_type enum shown lists only usage_threshold, so those other field descriptions don't establish types that an API caller can use (raw lines 47-69, raw lines 77-78 and raw lines 86-90). notified_at is Unix seconds, and notification_event is retrievable via Events API for a limited time. For longer audit retention, capture the full event payload at webhook delivery time (raw lines 80-84). This snapshot does not establish the retrieval duration, delivery ordering or retries, eligibility of spend/credit alerts, or a recovery-specific webhook name or guaranteed behavior.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/billing/alert/notifications/object. Use the route wiki/index.md → wiki/stripe-index.md → stripe-usage-based-billing and source-stripe-usage-based-billing-alerts-setup; a dated API-object source or factual attachment will keep nearby setup and schema facts together. Existing setup documents billing.alert.triggered, but leaves a query about recovered notification meaning, event-ID retention, and durable audit storage unanswered. The object definition answers these with factual schema evidence (raw lines 38-45 and raw lines 80-90), with usage-specific attributes and the shown enum recorded at raw lines 47-60 and raw lines 77-78. The Events API mention identifies the associated system, and the JSON is an example (raw lines 9-28 and raw lines 80-81). Preserve the alert/notification/event distinction, the shown usage-only enum despite other attribute prose (raw lines 56-69 and raw lines 86-90), and the unspecified retention, event naming, eligibility and delivery behavior."
+  }
+}

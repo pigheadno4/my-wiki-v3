@@ -28,6 +28,8 @@ Test with: `stripe.testHelpers.sharedPayment.grantedTokens.create({ payment_meth
 
 Seller webhook: `shared_payment.granted_token.deactivated`
 
+- [[source-stripe-agentic-commerce-sellers-use-cases-booking]] — November 2026 seller guide for agent booking interfaces, payment handlers and safe completion retries.
+
 ## Agent Flow
 
 ```js

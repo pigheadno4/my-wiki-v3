@@ -1,0 +1,69 @@
+{
+  "job_id": "api-application-fees",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/application_fees",
+  "raw_path": "raw/stripe-api-application-fees-2026-11-07.md",
+  "raw_sha256": "2e37921f6e406adeb61aea267f9218080b00453a79b9abccb4afae07a160f32f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 27
+    }
+  ],
+  "quotes": [
+    {
+      "text": "GET /v1/application_fees/:id",
+      "location": "raw/stripe-api-application-fees-2026-11-07.md:11"
+    },
+    {
+      "text": "Occurs whenever an application fee is created on a charge.",
+      "location": "raw/stripe-api-application-fees-2026-11-07.md:20"
+    },
+    {
+      "text": "This includes partial refunds.",
+      "location": "raw/stripe-api-application-fees-2026-11-07.md:23"
+    },
+    {
+      "text": "an `Application Fee` object is created in your account. You can list, retrieve, and refund application fees.",
+      "location": "raw/stripe-api-application-fees-2026-11-07.md:25"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Provider link line 7",
+      "finding": "Stripe index is the provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Refunds source row 559 and concept row 723",
+      "finding": "The provider has general refund and payout documentation, but no surfaced Connect Application Fee resource or events route."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "Lines 8–18 and 47–58",
+      "finding": "Existing refund concept distinguishes charge family and refund ledger owner and lists payment refund events. Its processing-fee wording is a different type of fee."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "Summary at line 16, refund/processing fee line 21 and Connect behavior lines 82–87",
+      "finding": "Existing source covers ordinary payment refunds and connected-account/platform debit scope, not Application Fee ownership or fee refund events."
+    }
+  ],
+  "findings": [
+    "Connect creates an Application Fee in the platform's account when it collects a fee on top of a user's charge. This is a separately addressable fee object.",
+    "The overview lists GET by ID and GET list routes, and says fees can be refunded. `application_fee.created` corresponds to creation on a charge; `application_fee.refunded` includes partial refunds and can follow a charge refund or direct fee refund.",
+    "The capture links detailed operations and fee collection guidance. It does not establish that every charge refund automatically refunds a fee, rules by charge model, refund permissions, exact state, payload or delivery guarantees."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The platform-owned object and fee-specific event coverage are durable and distinct from existing payment-refund guides. A reader coordinating partial fee refunds needs the fee-specific event scope and distinction from processing fees.",
+  "proposed_routing": "Add the dated Application Fees overview as a source or factual part of a future Connect Application Fees and refunds route under the Stripe index. Cross-link the Connect section of stripe-refunds for the relationship to charge refunds and distinguish Stripe processing fees.",
+  "uncertainties": [
+    "The overview does not settle how a charge refund configures a fee refund, which captures allow resource access, event delivery ordering, or account/version support. It documents when the event occurs if the application fee is refunded.",
+    "The endpoint list contains only retrieve and list. Direct fee refund and collection mechanics are linked for separate evidence."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 Application Fees capture at https://docs.stripe.com/api/application_fees says collecting a Connect fee on top of a user's charge creates an Application Fee object in the platform's account. It says fees can be listed, retrieved or refunded (raw line 25). The endpoint menu links GET /v1/application_fees/{id} and GET /v1/application_fees (raw lines 7-15). It describes application_fee.created when the fee is created on a charge and application_fee.refunded when the application fee is refunded, whether through a charge refund or directly. This includes partial refunds (raw lines 17-23). It routes to direct-charge collecting fees and to the direct fee refund reference (raw line 23 and raw line 27). This does not establish that every charge refund automatically refunds its fee, exact fee-refund input or failure rules, event delivery ordering, account eligibility or actual execution.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/application_fees through wiki/index.md and wiki/stripe-index.md, with a Connect Application Fees route linked from stripe-refunds' Connect section. Existing sources cover the debit side of ordinary charge refunds and payment refund events. They do not answer who owns the Connect fee object or which fee event also fires on partial fee refunds. Those are substantive facts here (raw lines 17-25), including the relationship between a direct application-fee refund and a fee refund made through charge refund. The list/retrieve and collect/direct refund references are navigational paths (raw lines 7-15, raw line 23 and raw line 27). Preserve the application fee versus processing fee scope and the lack of any promise about automatic fee refund, event delivery, version requirements or live outcomes."
+  }
+}

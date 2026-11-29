@@ -160,3 +160,5 @@ Stripe Node types always follow the latest API shape retained by that SDK releas
 
 - [[source-github-stripe-node]] — cumulative SDK repository evidence through `stripe@22.6.2`, preserving all earlier ingested versions
 - [[changelog-github-stripe-node]] — package-qualified retained release history
+
+- [[source-stripe-api-versions]] — Stripe's November 7, 2026 guide to header overrides, SDK-pinned request versions, account defaults, and webhook endpoint versions.

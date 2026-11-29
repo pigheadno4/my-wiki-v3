@@ -1,0 +1,80 @@
+{
+  "job_id": "api-application-fees-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/application_fees/retrieve",
+  "raw_path": "raw/stripe-api-application-fees-retrieve-2026-11-07.md",
+  "raw_sha256": "1db200436b82561f818ec837b5a1cdbc7d2f51c0b4180fe1ba9e21d3cf0ccee5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the details of an application fee that your account has collected.",
+      "location": "raw/stripe-api-application-fees-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "The same information is returned when refunding the application fee.",
+      "location": "raw/stripe-api-application-fees-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "Unique identifier for the object.",
+      "location": "raw/stripe-api-application-fees-retrieve-2026-11-07.md:71"
+    },
+    {
+      "text": "Returns an application fee object if a valid identifier was provided",
+      "location": "raw/stripe-api-application-fees-retrieve-2026-11-07.md:75"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–24",
+      "finding": "Routes to the Stripe provider index and company."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 437–443, 555–561 and 714–725; searched application fees",
+      "finding": "Indexes Connect payment context, refunds and multicapture. No first-class Application Fee route was identified."
+    },
+    {
+      "path": "wiki/concepts/stripe-multicapture.md",
+      "scope": "Lines 45–65",
+      "finding": "Describes Connect partial refund restrictions and refers to distinct application fee refund and transfer reversal endpoints."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "Lines 77–94",
+      "finding": "Asynchronous capture route covers temporarily unavailable application_fee fields and application_fee.created in applicable Connect flows, without the retrieval contract."
+    },
+    {
+      "path": "raw/stripe-api-application-fees-2026-11-07.md",
+      "scope": "Lines 1–27 inclusive, full numbered read",
+      "finding": "Defines the Connect fee resource in the collecting account and directly indexes the exact GET, separate List, and fee webhooks."
+    },
+    {
+      "path": "raw/stripe-api-application-fees-object-2026-11-07.md",
+      "scope": "Lines 1–103 inclusive, full numbered read",
+      "finding": "Provides the same example and explicit amount/refund, balance-transaction and polymorphic fee-source field semantics."
+    }
+  ],
+  "findings": [
+    "GET /v1/application_fees/{id} reads an application fee collected by the calling account; a valid fee ID returns an application_fee object and an invalid identifier raises an error.",
+    "The same information is described as returned when refunding the application fee. This retrieval request itself does not issue a refund or change state.",
+    "The response sample is test-mode and shows a fully refunded fee with account, app, charge, balance transaction, fee source and refund entries. Its fee currency is GBP while nested example refunds are USD, leaving sample reconciliation unestablished."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The parent Application Fees reference states collector scope, resource meaning and exact Retrieve route; the Object peer repeats the sample and defines its fields. The child adds the routine required ID and invalid-ID result, sufficient as a direct raw endpoint reference once routed from a shared Application Fees entry.",
+  "proposed_routing": "Route this exact GET from a shared Connect Application Fees API entry under wiki/stripe-index.md based on the parent and Object references. Cross-link the existing Stripe refunds/multicapture and PaymentIntents async capture material only where those routes help distinguish fee refunds and deferred fee visibility.",
+  "uncertainties": [
+    "No exact HTTP status/error code, wider authorization matrix, event delivery or current account access is established.",
+    "The example's 2026-10-28.endive header is not a universal API version prerequisite; the test sample does not prove currency or refund aggregation behavior.",
+    "The text about shared information when refunding does not specify a general envelope contract for separate fee_refund endpoints or address refund-specific errors."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/application_fees/retrieve documents reading the details of an application fee that your account collected. It states the same information is returned when refunding the application fee. The retrieve call is read-only (raw lines 5-15). The secret-key GET example uses /v1/application_fees/{id} with Stripe-Version 2026-10-28.endive. The required string id is the object identifier, and the method returns an application fee object for a valid ID or raises an error otherwise (raw lines 9-15, raw lines 68-75). The test-mode example shows account, Connect application, charge, balance transaction, refunded state and nested fee_refund records, and fee_source with type charge. The sample fee is in GBP and nested sample refunds are in USD, so the example does not establish a currency conversion or refund reconciliation rule (raw lines 17-66). The page does not specify a broader visibility matrix, error status/code or supported version range, and no retrieval or refund was executed.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/application_fees/retrieve. The root index → Stripe index routes to Connect payment-method material, refunds and multicapture, and the PaymentIntents async capture source explains deferred application fee availability. There is a general fee-retrieval routing gap. The fully read Application Fees parent documents collection and directly links Retrieve, and the Object reference has the same response example with field definitions. A shared family route should link this exact GET for the required ID and invalid-ID error (raw lines 5-15, raw lines 68-75), plus the sample shape and test scope (raw lines 17-66). Preserve the collector-account scope and sample-only Endive header, treat the errors link as additional navigation, and leave refund envelope equivalence, sample currency reconciliation and actual account authorization unverified (raw line 7, raw lines 12-15, raw lines 23-63, raw line 75)."
+  }
+}

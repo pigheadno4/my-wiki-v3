@@ -135,3 +135,5 @@ ACH takes precedence over Link Instant Bank Payments for the same eligible trans
 - [[source-stripe-ach-migrate-from-processor]] — migrate from another processor: Stripe-managed vs self-service, verification_method skip, raw bank details SetupIntent
 - [[source-stripe-ach-sec-codes]] — SEC codes: WEB/CCD/PPD/TEL definitions, defaults, PPD paper mandate examples, and November 7 private-preview TEL conditions
 - [[source-stripe-ach-nacha-compliance]] — Nacha compliance (2026-03-20): PURCHASE label requirement, transaction_purpose API field, Dashboard classification setting
+
+- [[source-stripe-ach-deprecated]] — November 2026 historical Charges guide for banking verification, legacy charge events, and disputes and refunds.

@@ -1,0 +1,75 @@
+{
+  "job_id": "api-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/balance",
+  "raw_path": "raw/stripe-api-balance-2026-11-07.md",
+  "raw_sha256": "3a7a5b6443e43565d7e4ddae7f7dbceed8d640d4235bb8a7969aa4941bb787e0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 22
+    }
+  ],
+  "quotes": [
+    {
+      "text": "GET /v1/balance",
+      "location": "raw/stripe-api-balance-2026-11-07.md:11"
+    },
+    {
+      "text": "This event is not fired for negative transactions.",
+      "location": "raw/stripe-api-balance-2026-11-07.md:16"
+    },
+    {
+      "text": "You can retrieve it to see the balance currently on your Stripe account.",
+      "location": "raw/stripe-api-balance-2026-11-07.md:18"
+    },
+    {
+      "text": "The top-level `available` and `pending` comprise your “payments balance.”",
+      "location": "raw/stripe-api-balance-2026-11-07.md:20"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 7 and 51",
+      "finding": "Root routes to Stripe and generic Payment Reconciliation and Reporting."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Rows 549–555 and 724",
+      "finding": "Payout routing supplies settlement and reconciliation guides but a reader cannot find the balance.available scope here."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 8–25, 48–52 and 74–88",
+      "finding": "The concept describes payout vs availability timing, positive instant funds, balance transaction list and a distinct payout.reconciliation_completed event."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "Lines 14–26 and 50–66, previously read on the same lane",
+      "finding": "Existing receiving guide covers available balance and country/schedule qualifications, not the balance webhook's negative-transaction exclusion."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-instant.md",
+      "scope": "Lines 16–50, previously read on the same lane",
+      "finding": "Existing API example retrieves Balance to check instant eligibility. It does not establish payments-balance fields or tell operators which negative transactions can trigger the event."
+    }
+  ],
+  "findings": [
+    "Balance is a snapshot of the Stripe account's current balance. The payments balance consists of top-level available and pending.",
+    "The account balance API is linked as GET /v1/balance. The related settlement and Connect balances guides are links.",
+    "`balance.available` describes an updated balance including availability of funds for payout; the capture excludes negative transactions. The described default daily bank transfer is schedule guidance, not proof of a particular payout or universal timing.",
+    "Negative-transaction omission means this event alone is not an exhaustive signal for account balance movements. Payload, configuration, connected account routing, ordering and settlement proof are not supplied."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This short API hub establishes a specific event exclusion and precise payments-balance definition absent from receiving-payouts, Instant Payouts and transaction reconciliation routes. That affects how a reader selects a ledger or monitoring signal.",
+  "proposed_routing": "Add this snapshot as the event and payments-balance evidence for a dated Stripe Balance API source under the payouts/balances area, with the object and retrieve references separately attributed and a link from the Stripe Payouts concept.",
+  "uncertainties": [
+    "The balance event text does not establish delivery volume, payload, retry semantics, Connect or account eligibility or when an individual payout settles.",
+    "The daily-transfer statement describes a default; retain payout schedule and country qualifications from the existing payout route. The page gives no version header or executed retrieval."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 Stripe Balances overview at https://docs.stripe.com/api/balance documents the Stripe account balance object and links GET /v1/balance for a current snapshot. The two top-level fields available and pending comprise the payments balance (raw lines 7-11 and raw lines 18-20). It describes balance.available on qualifying updates, for example when funds from a charge are available to pay out, and explicitly excludes negative transactions. Its daily bank transfer statement describes a default schedule (raw lines 13-16). It links the separate settlement and Connect account balances guides (raw line 22). The capture does not specify the event payload, delivery retries, positive or negative coverage beyond the stated qualification, Connect account access or actual completed payout.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/balance as factual evidence in a dated Balance API route from wiki/index.md → wiki/stripe-index.md → stripe-payouts. The existing payout, Instant Payout and reconciliation guides cover settlement timing and balance reads, but do not answer whether balance.available captures negative movements or which fields are the payments balance. The exclusion and exact fields are factual (raw lines 13-20). Point to the retrieval and linked settlement/Connect guides as navigation (raw lines 7-11 and raw line 22). Keep event-versus-bank-receipt scope, avoid turning daily defaults into universal payout rules, and preserve the lack of verified account access or exact delivery behavior."
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "job_id": "api-account-links-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/account_links/create",
+  "raw_path": "raw/stripe-api-account-links-create-2026-11-07.md",
+  "raw_sha256": "e940cbf782f117039e681e658988f9dbe566960d3fe50ee4e4ec78514838cf8b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates an AccountLink object that includes a single-use Stripe URL that the platform can redirect their user to in order to take them through the Connect Onboarding flow.",
+      "location": "raw/stripe-api-account-links-create-2026-11-07.md:7"
+    },
+    {
+      "text": "You can create Account Links of type `account_update` only for connected accounts where your platform is responsible for collecting requirements, including Custom accounts.",
+      "location": "raw/stripe-api-account-links-create-2026-11-07.md:40"
+    },
+    {
+      "text": "For an account without Stripe-hosted Dashboard access where Stripe is liable for negative balances, you must use embedded components.",
+      "location": "raw/stripe-api-account-links-create-2026-11-07.md:40"
+    },
+    {
+      "text": "The collect parameter is deprecated. Use `collection_options` instead.",
+      "location": "raw/stripe-api-account-links-create-2026-11-07.md:49"
+    },
+    {
+      "text": "The URL that the user will be redirected to upon leaving or completing the linked flow.",
+      "location": "raw/stripe-api-account-links-create-2026-11-07.md:61"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-23",
+      "finding": "Root routes to the Stripe catalog and company page."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1-26, 403-413 and 435-443, plus targeted Account Link and Connect onboarding search",
+      "finding": "Connect payment-method rollout and PayPal activation are indexed. No Stripe-hosted Connect Account Link endpoint route was located."
+    },
+    {
+      "path": "wiki/sources/source-stripe-paypal-activate.md",
+      "scope": "lines 13-42",
+      "finding": "Explains separate PayPal-on-Stripe onboarding and status steps, without defining Stripe Connect Account Links."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-connect-support.md",
+      "scope": "lines 14-36",
+      "finding": "Covers capability and charge ownership rules rather than hosted onboarding links."
+    },
+    {
+      "path": "wiki/sources/source-stripe-glossary.md",
+      "scope": "lines 61-72",
+      "finding": "Provides the Connect platform and charge vocabulary, not the onboarding redirect contract."
+    },
+    {
+      "path": "raw/stripe-api-account-links-2026-11-07.md",
+      "scope": "complete numbered read, lines 1-15",
+      "finding": "Family describes platform-granted access to hosted Stripe applications, maps POST /v1/account_links and links hosted onboarding."
+    },
+    {
+      "path": "raw/stripe-api-account-links-object-2026-11-07.md",
+      "scope": "complete numbered read, lines 1-30",
+      "finding": "Object reference duplicates the sample and defines created, expires_at and URL fields."
+    },
+    {
+      "path": "raw/stripe-api-accounts-login-link-2026-11-07.md",
+      "scope": "complete numbered read, lines 1-13",
+      "finding": "Login Links family explicitly distinguishes direct Express Dashboard login from an Account Link."
+    }
+  ],
+  "findings": [
+    "Full endpoint explains a single-use hosted Connect flow, eligibility and special embedded-component path, input modes, deprecation, and refresh/return semantics.",
+    "Return destination can be reached when leaving or completing, so redirect by itself cannot establish completion. Refresh should regenerate with the same parameters and surface a useful error when generation or redirect fails.",
+    "The family and object captures add succinct context and a field locator. Login Links are separately scoped to Express Dashboard access."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Current Connect references do not distinguish who can issue an update link from how a platform should respond to expired, used or invalid onboarding links. These endpoint-level conditions materially affect which integration path to choose, how to recover and how to interpret return.",
+  "proposed_routing": "Add a dated Connect Account Links creation source under the Stripe provider index, or use it as the factual center of an approved Connect onboarding route. Include family and object raw references and a distinct Express Dashboard Login Links cross-reference.",
+  "uncertainties": [
+    "The 2026-10-28.endive header and illustrative expires_at are sample data. No fixed TTL, error catalog, account-specific eligibility or completed onboarding is demonstrated.",
+    "Embedded components and the hosted onboarding guide require separate authorities for implementation detail. The capture does not show account state verification after return."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/account_links/create is the November 7, 2026 v1 creation reference for a platform redirect to Stripe-hosted Connect Onboarding via a single-use Stripe URL. Raw lines 5-30 give the secret-key POST /v1/account_links example using 2026-10-28.endive, with a sample object, timestamps and URL. Raw lines 32-55 require account and type, distinguish account_onboarding for outstanding requirements from account_update for editing supplied values, and deprecate collect in favor of collection_options. The platform must collect requirements to create account_update links, including eligible Custom accounts, and cannot issue them for accounts with Stripe-hosted Dashboard access. An account without that Dashboard where Stripe is liable for negative balances must use embedded components. Raw lines 57-65 require refresh_url for expired, already-visited or otherwise invalid links and advise generating a new link with original parameters before redirecting, or showing a useful error if generation or redirect fails. Required return_url is reached when leaving or completing. Success returns an AccountLink, and neither link creation nor the return redirect verifies completed onboarding. The capture gives no fixed TTL, exhaustive API errors or live account eligibility.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/account_links/create. The Stripe index reaches Connect payment-method and PayPal activation onboarding material but lacks a route to the hosted Stripe Account Link selection and recovery contract. Raw lines 34-55 and raw lines 57-65 capture factual account_update eligibility, the embedded alternative requirement, deprecation and invalid-link recovery distinct from ordinary account return. Route this endpoint from a dedicated or consolidated Connect onboarding source, link the separately read family and object raws for navigation and schema details, and distinguish the separately documented Express Dashboard Login Links. Keep the single-use behavior, 2026-10-28.endive example boundary and absent fixed TTL visible from raw lines 5-30, and never treat the return URL as a completed account state. The embedded and collection-options links in raw lines 40-55 are navigation for implementation detail."
+  }
+}

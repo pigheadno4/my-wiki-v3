@@ -1,0 +1,85 @@
+{
+  "job_id": "account-approvals",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/account/approvals",
+  "raw_path": "raw/stripe-account-approvals-2026-11-07.md",
+  "raw_sha256": "f92da560641ab36786f80c6068deaaaae60884ab127d437f906007712b75890d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 122
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Approved actions are completed automatically; denied actions are discarded with no changes made.",
+      "location": "raw/stripe-account-approvals-2026-11-07.md:11"
+    },
+    {
+      "text": "Only one active rule can apply to a given action.",
+      "location": "raw/stripe-account-approvals-2026-11-07.md:50"
+    },
+    {
+      "text": "Requests that haven’t been approved within 14 days expire automatically.",
+      "location": "raw/stripe-account-approvals-2026-11-07.md:60"
+    },
+    {
+      "text": "Stripe returns an `approval_required` error and automatically submits an approval request for review.",
+      "location": "raw/stripe-account-approvals-2026-11-07.md:77"
+    },
+    {
+      "text": "On single-user accounts, you can only save two-party approval rules where the actor condition is set to `agent-tagged API keys`",
+      "location": "raw/stripe-account-approvals-2026-11-07.md:117"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-23",
+      "finding": "Provider and company navigation leads to the Stripe index and company page."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 16-28, 475-478, 598-609, 771-776",
+      "finding": "Routes to AI developer tooling, Stripe CLI, agent payment protocols and Dashboard Apps. The exact canonical URL and approval_required yielded no matches across wiki. The core.approval_request search found the indexed Stripe CLI source's preview thin-event allowlist."
+    },
+    {
+      "path": "wiki/companies/stripe.md",
+      "scope": "Lines 102-115 and 195-206",
+      "finding": "AI Developer and Token-Billing Tooling covers hosted MCP direction, and Stripe Apps covers Dashboard extension permissions. Neither extends to an account approval lifecycle."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Lines 8-31",
+      "finding": "Manifest permissions and API-access models concern embedded applications, not two-party rules applied to sensitive actions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-building-with-ai.md",
+      "scope": "Lines 12-47",
+      "finding": "Agent skills, MCP and security documentation provide adjacent agent administration navigation but do not explain approval gates and execution outcomes."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-cli.md",
+      "scope": "Lines 295-305, especially Tooling and schema updates at 297-303",
+      "finding": "The documented CLI snapshot includes seven v2.core.approval_request.* names in the preview thin-event allowlist. This is adjacent tooling evidence for event-name eligibility, without rule semantics, execution behavior or general availability proof."
+    }
+  ],
+  "findings": [
+    "Rules can pause a supported action pending review or block it outright. Admins are default rule editors. Optional amount, actor or rate conditions combine with and/or; one active rule can apply to a given action.",
+    "Bank account changes, inviting admins, PaymentIntent and Refund creation, Subscription create/cancel, Credit Note creation and Customer Balance Transaction creation are listed. Currency conversion, outbound payment/transfer and payout creation require an agent-tagged API key. The separate default-rule list applies to agent-tagged keys and includes six actions.",
+    "Designated individual or role reviewers can review in web Dashboard or mobile v2.96.0+; only individually assigned team members get review emails. No self-approval. Request expiration is 14 days if not approved. Single-user accounts can save two-party rules only for the agent-tagged key actor condition.",
+    "A triggered agent-key request yields approval_required and automatically creates a request. The example adds reason via a v2 approval request update using a dated preview version pin. Webhooks report created, approved, rejected, canceled, expired, succeeded and failed; approved marks the reviewer choice, whereas succeeded/failed marks execution after approval."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This is substantive account-level governance with conditional action/actor coverage and an asynchronous workflow a developer must model to distinguish an approval_required response, a reviewer decision and execution. The existing app and agent tooling entries do not cover it.",
+  "proposed_routing": "After approval of source work, create a dedicated two-party approvals source reachable from wiki/stripe-index.md under account administration, with a discoverable pointer from the Stripe company page's agent-administration guidance. Cross-link AI tooling only for relevant agent operators and preserve separate API-reference navigation.",
+  "uncertainties": [
+    "The capture does not establish per-account availability, rule activation, availability outside listed actions, behavior for a non-agent API caller, or exact request retry/idempotency semantics.",
+    "The preview header is specific to the example; approval and execution are distinguishable without inferring event delivery guarantees, order or a safe resubmission contract.",
+    "API keys and user roles destinations in the capture are navigation only. No separate raw was relied on."
+  ],
+  "answers": {
+    "Q1": "The capture at https://docs.stripe.com/account/approvals documents conditional two-party approval on sensitive actions. A rule can pause an action and create a request, or block it outright; admin is the default editor role, conditions can combine by and/or, and only one active rule can apply to a given action (raw lines 5-11 and raw lines 34-50). General listed actions include bank-account add/update/delete, admin invite, creation of PaymentIntent, refund, credit note or customer balance transaction, and subscription create/cancel. Currency conversion, outbound payment/transfer and payout creation are agent-tagged-key-only actions, with a distinct default rule list (raw lines 13-32 and raw lines 62-73). Designated reviewers respond in web Dashboard or Dashboard mobile v2.96.0+. A requester cannot self-approve. Denial leaves no changes and requests expire if unapproved at 14 days. A single-user account can save two-party rules only where the actor condition selects agent-tagged API keys (raw lines 52-60 and raw lines 115-117). A triggering agent-key API request gets approval_required and automatically submits a request. The example programmatic justification updates a request with a reason under 2026-10-28.preview (raw lines 75-90). Approval dispatches the action automatically, and webhook outcomes distinguish reviewer approval from execution success or execution failure; rejection, cancellation and expiration have distinct events (raw lines 101-113). The capture gives no verified account access, action execution, retry/idempotency contract or general error contract for callers outside the documented key scope.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/account/approvals. wiki/index.md routes through wiki/stripe-index.md to the Stripe company, Stripe Apps and AI development tooling, whose Dashboard permission and agent-tool scope does not recover account-level action gates. The existing Stripe CLI route (wiki/stripe-index.md line 477 and source-github-stripe-cli.md lines 297-303) has a preview allowlist for seven v2.core.approval_request event names. This is adjacent tooling evidence on event-name eligibility, independent of the account rule and execution lifecycle documented here. The primary raw provides factual rule configuration and actor-action boundaries (raw lines 13-50), default rules (raw lines 62-73), the triggered API response and justification example (raw lines 75-90), and a separate reviewer-versus-execution event lifecycle and single-user limit (raw lines 101-117). A dedicated account-approvals source in the Stripe index can answer when to wait for adjudication instead of treating a failed API response as a final rejection, and when approval is insufficient evidence of successful execution. Preserve role and key scope, action-list limits, separate approval and execution events, and the dated mobile and preview example versions. The API-key and user-role links are navigation (raw lines 119-122); current entitlement and delivery or retry behavior remain unverified."
+  }
+}

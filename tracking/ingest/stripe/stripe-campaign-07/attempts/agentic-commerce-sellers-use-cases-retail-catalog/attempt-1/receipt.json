@@ -1,0 +1,79 @@
+{
+  "job_id": "agentic-commerce-sellers-use-cases-retail-catalog",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/catalog",
+  "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-retail-catalog-2026-11-07.md",
+  "raw_sha256": "d25143916606dbb850301ab3bf28bf30a26fffdc77f8532adbe455e0a2e60951",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 93
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Catalog imports can take up to 15 minutes to appear in the export.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-catalog-2026-11-07.md:15"
+    },
+    {
+      "text": "The `data_available_end` field in the response indicates the timestamp of the most recently available data:",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-catalog-2026-11-07.md:33"
+    },
+    {
+      "text": "The run starts with `status: \"pending\"`. Poll the report run until the `status` is either `succeeded` or `failed`:",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-catalog-2026-11-07.md:56"
+    },
+    {
+      "text": "If the hook times out, Stripe falls back to your feed data and continues checkout.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-catalog-2026-11-07.md:87"
+    },
+    {
+      "text": "Stripe ignores promotions that don’t match active product IDs.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-catalog-2026-11-07.md:91"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 7 and 49",
+      "finding": "Root routes to the Stripe provider and broad agentic commerce."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 596, 607–608 and 707–710",
+      "finding": "The seller integration, product feed and SFTP concepts are indexed. Exporting the reconciled Stripe snapshot is distinct from uploading or an agent receiving a syndicated snapshot."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-for-sellers.md",
+      "scope": "Lines 11–48",
+      "finding": "Existing older summary covers v2 feed import states, order fulfillment and approval/customization hooks. It lacks the export report ID and precheckout availability hook fallback."
+    },
+    {
+      "path": "wiki/concepts/stripe-agentic-commerce.md",
+      "scope": "Lines 8–42",
+      "finding": "Seller integration route focuses on initial imports and checkout; its optional hooks section lacks the pricing/availability timeout and fallback contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-agentic-commerce-product-feed.md",
+      "scope": "Lines 8–27 and 47–58",
+      "finding": "Covers seller feed modes and agent SFTP, but neither flow describes exporting the imported seller catalog for reconciliation."
+    }
+  ],
+  "findings": [
+    "Seller can export the live imported catalog from Feed history or Reporting API to reconcile and bulk edit. The snapshot can lag imports by up to 15 minutes.",
+    "Reporting API report type is catalog_feed.product.1. data_available_end is the latest available data timestamp. A report starts pending and is polled until succeeded or failed; on success download result.url with secret-key authentication on the files host.",
+    "For fast-moving stock, enable the independent product price and availability endpoint. It must respond within four seconds. Timeout falls back to feed data and continues checkout, unlike an approval hook timeout that declines checkout.",
+    "Keep unavailable-item checkout failures below 5% as guidance. Seller can combine feed refreshes with the hook. Promotions referencing the catalog can target a subset or all products; Stripe ignores promotions that do not match active product IDs."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The buyer-facing consequences of a real-time check timing out and the seller-facing export/report reconciliation procedure are functional facts absent from the existing inspected routes. They warrant an authored entry or source attachment covering the live seller catalog beyond initial import and specification.",
+  "proposed_routing": "Create a dated seller catalog operations source under the Stripe index, with the principal route from wiki/concepts/stripe-agentic-commerce-product-feed.md and a cross-link from the Stripe Agentic Commerce concept. Link the detailed schema, upload and checkout hooks as separate evidence routes.",
+  "uncertainties": [
+    "The capture doesn't give a specific version header or account eligibility, verify any live export or checkout, or explain failed report causes/retry semantics beyond terminal status.",
+    "Keep documented consequences of a timeout separate from seller recommendations and the product-availability hook details linked elsewhere. The page does not define the promotion feed's complete redemption constraints."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 seller guide at https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/catalog covers Stripe's already-live imported catalog, which Stripe shares with agents and checks for prices and availability. It delegates initial upload to the checkout guide (raw lines 5-9). Export the snapshot from Dashboard Feed history or the Commerce Reporting API to reconcile records or bulk edit and re-import. Imports can take up to 15 minutes to appear (raw lines 11-20). On the API path retrieve exact report type catalog_feed.product.1 and inspect data_available_end for latest available data. Create a /v1 Reporting report run with that type, then poll from pending to succeeded or failed. For success the result.url yields the CSV on a separate file host with secret-key authentication (raw lines 22-68). Stripe advises keeping unavailability failures under 5%, using regular and incremental updates and optionally a separate price and availability callback for fast-moving or multi-channel stock. Stripe calls this before checkout completion and may check low-stock items proactively. The hook has a four-second deadline. On timeout Stripe uses feed data and continues checkout, while the approval hook timeout declines checkout (raw lines 70-87). Promotions support code, percentage, fixed amount and free shipping options, with whole catalog or targeted products via id or item_group_id. Stripe ignores promotions that do not match active product IDs (raw lines 89-93). The snapshot supplies no API-version pin, actual account access or tested outcomes, and no failed-report retry guidance.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/catalog through wiki/index.md → wiki/stripe-index.md → stripe-agentic-commerce-product-feed, with a dated seller catalog operations route connected to stripe-agentic-commerce. Existing feed and seller guides cover input/import, same topic scope and adjacent hooks, but do not answer how to reconcile a live catalog through its exact report ID, what the visible export delay can be, or whether a price check timeout halts checkout (raw lines 11-68 and raw lines 70-87). These stand as factual operational evidence. Upload instructions, hook request/response schema and detailed promotion requirements are linked navigation (raw line 9, raw line 76 and raw line 93). Preserve seller-side scope, the distinction between timeout fallback and approval-hook decline, the 5% guidance versus the callback deadline, and the limits on live verification and version evidence."
+  }
+}

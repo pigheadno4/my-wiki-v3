@@ -1,0 +1,83 @@
+{
+  "job_id": "api-billing-credit-grant-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/credit-grant/create",
+  "raw_path": "raw/stripe-api-billing-credit-grant-create-2026-11-07.md",
+  "raw_sha256": "9b9536262bbe584132db1a2d65ab81997106e8403c62faf2778d4017789240f7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 105
+    }
+  ],
+  "quotes": [
+    {
+      "text": "We currently only support `metered` prices that have a [Billing Meter](https://docs.stripe.com/api/billing/meter.md) attached to them.",
+      "location": "raw/stripe-api-billing-credit-grant-create-2026-11-07.md:69"
+    },
+    {
+      "text": "The category of this credit grant. It defaults to `paid` if not specified.",
+      "location": "raw/stripe-api-billing-credit-grant-create-2026-11-07.md:72"
+    },
+    {
+      "text": "It defaults to the current timestamp if not specified.",
+      "location": "raw/stripe-api-billing-credit-grant-create-2026-11-07.md:87"
+    },
+    {
+      "text": "If not specified, the billing credits don’t expire.",
+      "location": "raw/stripe-api-billing-credit-grant-create-2026-11-07.md:90"
+    },
+    {
+      "text": "If not specified, it will be set to the default value of 50. The highest priority is 0 and the lowest is 100.",
+      "location": "raw/stripe-api-billing-credit-grant-create-2026-11-07.md:101"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 7 and 48",
+      "finding": "Root routes to Stripe and cross-provider recurring payments."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 295–307 and 768",
+      "finding": "Stripe index routes to credits setup, overview, pricing and the Billing Meters concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits-setup.md",
+      "scope": "Lines 11–37",
+      "finding": "Already supplies grant creation with a Customer, Billing Meter-backed scope, price-level targeting and funding workflow. The broader setup’s prerequisites should not be read as an exhaustive API validation rule."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits.md",
+      "scope": "Lines 13–44",
+      "finding": "Credit-based pricing already distinguishes Customer v1 and customer-configured Accounts v2 inputs, example/preview evidence, and scope limits."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits-overview.md",
+      "scope": "Lines 21–44",
+      "finding": "Existing credit lifecycle route covers effective and expiry semantics, application and priority, and retains the supplied-timestamp validation uncertainty."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Lines 99–134 and sources at 201 and 208–209",
+      "finding": "Existing concept already groups creation, timing, applicability, priorities and ledger conditions, with implementation and lifecycle cross-links."
+    }
+  ],
+  "findings": [
+    "Create a monetary credit grant via /v1/billing/credit_grants as illustrated. Amount and applicability configuration are required objects. Applicability is currently limited to metered prices backed by Billing Meters.",
+    "The reference labels both customer and customer_account individually optional and describes their roles. The example uses a Customer and first creates one; the capture does not define whether one recipient is jointly required, whether both may be used, or all validation.",
+    "Defaults are paid category, effective on current timestamp, no expiry if omitted, priority 50 with lower numbers first (range endpoints 0 and 100). Paid/promotional describe purchased/free category, not funding executed as part of this documented create call."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "Existing setup and concept routes explain how to create with a metered configuration and Customer, separately cover Accounts v2, and explain eligibility, dates and priority. Remaining individual required-field/default details are bounded and retrievable from the raw endpoint table.",
+  "proposed_routing": "Attach the exact create reference to the API creation section of wiki/sources/source-stripe-usage-based-billing-credits-setup.md, reached via stripe-usage-based-billing. Cross-route to the existing credit-based pricing source for Customer/Accounts v2 examples and to the overview for eligibility and timing.",
+  "uncertainties": [
+    "The reference lists both recipient fields as individually optional and does not document joint constraints or validate what happens when neither or both are supplied.",
+    "The sample version, prerequisite Customer call and test-shaped response do not establish all account/API-version prerequisites, timestamp validation for a provided effective_at, or successful runtime application to an invoice."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 API capture at https://docs.stripe.com/api/billing/credit-grant/create describes creating a Billing Credit Grant. Its example sets up a Customer, then posts to /v1/billing/credit_grants using a secret key and the illustrated 2026-10-28.endive header. It sends monetary currency and amount, metered price scope and paid category, and shows a billing.credit_grant object (raw lines 5-61). The required top-level objects are amount and applicability_config. The latter currently supports only metered prices with a Billing Meter (raw lines 63-69). Category defaults to paid, denoting purchased credits, and promotional denotes free credits. customer refers to a Customer ID and customer_account to the account representing the customer. Each field is individually marked optional, but the capture does not resolve joint requiredness or exclusivity (raw lines 71-84). The effective time defaults to the current timestamp, no expiry is set when omitted, the optional name has a 100-character maximum, and priority defaults to 50 with 0 highest and 100 lowest. The documented successful result is a credit grant (raw lines 86-105). The named prerequisite is for running the example. This API capture does not settle supplied-timestamp validation, exact failures, account eligibility or actual application of any credit.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/billing/credit-grant/create through wiki/index.md → wiki/stripe-index.md → stripe-usage-based-billing and the existing Set Up Billing Credits creation section. The setup page explains creation and price scoping, the credit-based pricing source shows separate Customer and Accounts v2 examples, and the credit overview covers effective dates, priority and invoice-time application. Use the raw reference for the exact metered scope, individually optional recipient fields and defaults (raw lines 63-101). The links to nested amount/applicability properties and the Meter reference are navigation (raw lines 65-69). Preserve the example's version and Customer-only setup boundary (raw lines 9-28), the absence of joint recipient and supplied timestamp rules, and the fact that the returned object does not verify invoice application or account eligibility."
+  }
+}

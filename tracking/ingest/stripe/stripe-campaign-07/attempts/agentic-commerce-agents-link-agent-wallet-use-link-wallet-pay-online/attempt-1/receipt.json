@@ -1,0 +1,75 @@
+{
+  "job_id": "agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/use-link-wallet-pay-online",
+  "raw_path": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md",
+  "raw_sha256": "29cc81c47c1563aa50eec3667e2f68d2f8c1ca07a28e9be5ed5eb93cbb9a0ec9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 457
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Agent payments are available to US and Canadian customers. The sellers your customers buy from can be outside those countries.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:9"
+    },
+    {
+      "text": "Customers have 30 minutes from the approval request to respond, after which the status becomes `expired`.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:196"
+    },
+    {
+      "text": "Periods start when the underlying credential is created, normally during approval, and use UTC.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:176"
+    },
+    {
+      "text": "Only `auto_resume` keeps the existing request alive. For all other types, the old request expires on its own.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:297"
+    },
+    {
+      "text": "Canceling a recurring request revokes its credential but doesn’t cancel the subscription with the seller.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:438"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe and agentic-commerce entries at lines 7 and 49",
+      "finding": "Root routes to the Stripe index and the cross-provider concept."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Link CLI source rows 479–480, related agentic rows 596–610 and Link CLI concept line 730",
+      "finding": "Stripe index routes to the August exact-release CLI source and concept. Those routes do not surface the November website spend-request contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-link-cli.md",
+      "scope": "Lines 1–47",
+      "finding": "Main concept already covers approval-gated CLI credentials, US-only one-time baseline, Link Pay Token as execution mode, polling actions and card-file protection. Version boundary explicitly pins those facts to v0.13.0."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-link-cli.md",
+      "scope": "Lines 12–126 and 142–148",
+      "finding": "Exact-release retrieval context gives US-only, a 10-minute approval window and Link Pay Token as a card execution method. It also documents protected card output and an older next-action contract. The November website requires separately dated attribution."
+    }
+  ],
+  "findings": [
+    "Consumer-agent spend requests require OAuth payment_methods.agentic and customer authorization. The November capture describes US/Canada customers with sellers potentially overseas, and three credential choices according to seller acceptance.",
+    "The approval window and CLI timeout have different clocks. Approval creates credential availability, not payment completion. A requires_action resolution decides whether the same request can resume. Terminal failure and later payment history are separate.",
+    "Supported recurring cards have approved per-period limits and UTC credential-created periods; retrieving a card does not reset the period. A recurring request stays approved across charges and cancellation stops its credential, not the seller's subscription.",
+    "Hosted agents should write payment details directly to the protected file instead of stdout. Raising a total after approval requires fresh approval before an unused one-time card can cover the higher amount."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The site guide supplies durable recurring credential, state-machine and amount-increase guidance plus directly different scope, approval timing, and Link Pay Token request labeling from the existing exact-version CLI route. A customer eligibility, retry, or recurring cancellation query needs the dated website source alongside the historical release evidence.",
+  "proposed_routing": "Add a dated website source route for Enable agents to spend under the Stripe index and wiki/concepts/stripe-link-cli.md. Cross-link Stripe Agentic Commerce and the existing @stripe/link-cli@0.13.0 GitHub source while keeping consumer-agent and seller integration evidence distinct.",
+  "uncertainties": [
+    "The November website capture does not identify the CLI package release or API version implementing these descriptions, or establish the rollout date of changes relative to v0.13.0.",
+    "The capture says recurring cards are for supported customers without specifying the recurring eligibility criteria and provides no live evidence about particular accounts or seller transactions.",
+    "The general test-mode section does not explicitly reconcile the older CLI baseline's Link Pay Token-specific test-mode rejection; keep version and credential scope."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 Stripe Link Agent Wallet guide at https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/use-link-wallet-pay-online describes consumer-agent spend requests for US and Canadian customers, with sellers potentially elsewhere. The agent needs OAuth payment_methods.agentic, creates one request per purchase intent and obtains a payment credential only after the customer approves (raw lines 7-23). Seller acceptance determines the credential: virtual card for a standard card form, a Shared Payment Token for a supporting API or Stripe-method MPP, or a Link Pay Token for a supporting Stripe checkout with Link enabled (raw lines 50-62). Creation needs minor-unit amount and context of at least 100 characters. Cards require seller name and URL. Tokens omit both and require the corresponding network ID or merchant account ID. Approval is requested by default but can be deferred, and a same-intent idempotency key returns the original response on repeat (raw lines 92-121 and raw lines 145-149). The approval window is 30 minutes from the request, while the CLI's default polling timeout is 600 seconds (raw lines 180-196). Approved makes credentials available. Submitted and succeeded describe payment progress/completion. Failed is terminal and exposes payment failure details; denied, expired and canceled have separate handling (raw lines 246-261 and raw lines 307-317). On requires_action, branch on resolution. Three-D Secure auto_resume keeps polling the same request after user action; the other resolutions require a new request and the prior one expires on its own (raw lines 263-305). For supported customers a recurring virtual card has a seller-charged, customer-approved per-period limit and UTC periods starting at credential creation. Retrieval leaves the period in place. Check individual charge outcomes at the seller and check both credential and request expiry (raw lines 160-178 and raw line 255). Canceling revokes future card use and leaves the seller subscription in place (raw line 438). Raising the total of an approved, unused one-time request needs approval again, and a failed increase leaves the original amount usable (raw lines 319-339). For hosted card retrieval the guide warns that full card data on stdout can persist in logs and recommends protected file output (raw lines 198-213). A supporting Link Pay Token checkout needs its token field and merchant account ID in the same frame, falls back to a card when either is absent, and uses a token valid for up to 30 minutes or the earlier request expiry (raw lines 341-385). The guide also documents optional outcome reporting and test credentials without charging the underlying method (raw lines 399-426 and raw lines 440-451). It names no package/API version or proven live execution and does not give recurring eligibility details.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/use-link-wallet-pay-online through wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-link-cli.md, with a separate dated website source beside the @stripe/link-cli@0.13.0 GitHub evidence. The existing exact-release scope is US-only with a 10-minute approval window and an execution-method representation for Link Pay Token. This site snapshot documents US and Canada (raw line 9), 30 minutes from approval request (raw line 196), explicit link_pay_token CLI credential selection for supporting checkouts (raw lines 104-110 and raw lines 341-370), and recurring limits, period semantics and distinct card revocation versus seller subscription cancellation (raw lines 160-178 and raw line 438). These are factual lookup changes where conflating website and release scope would mislead. The OAuth, machine payment and financial-insights references are navigation (raw line 15 and raw lines 453-457). Preserve the customer-agent role, eligibility and seller-support conditions, the separate polling clock, and the lack of documented package/API version or demonstrated execution."
+  }
+}

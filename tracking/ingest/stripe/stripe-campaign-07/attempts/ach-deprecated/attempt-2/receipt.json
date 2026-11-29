@@ -1,0 +1,94 @@
+{
+  "job_id": "ach-deprecated",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/ach-deprecated",
+  "raw_path": "raw/stripe-ach-deprecated-2026-11-07.md",
+  "raw_sha256": "e557b1dc606018c187dc551522e0eaa7ae365ea6a911b8b9aa7cd64e0200bf9d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 200
+    },
+    {
+      "start": 201,
+      "end": 294
+    }
+  ],
+  "quotes": [
+    {
+      "text": "New users are blocked from onboarding to this API.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:15"
+    },
+    {
+      "text": "the limit is three failed verification attempts.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:176"
+    },
+    {
+      "text": "the payment transitions to either `succeeded` or `failed` depending on the customer’s bank.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:234"
+    },
+    {
+      "text": "In rare situations, Stripe might receive an ACH failure from the bank after a payment has transitioned to `succeeded`.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:241"
+    },
+    {
+      "text": "You can refund ACH charges for up to 90 days from the date of the original payment",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:263"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-23",
+      "finding": "Routes Stripe source and concept discovery through stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 16-25, 236-250, and ACH concept at 744",
+      "finding": "Provides general legacy API, ACH Direct Debit and ACH migration routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "Lines 1-65",
+      "finding": "Legacy ACH bullet already cites the exact URL for the onboarding bar, current-method route and upgrade recommendation. The adjacent card-specific deprecation is distinct."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-migration.md",
+      "scope": "Lines 1-64",
+      "finding": "Existing source covers general migration and operational differences, including the legacy balance transaction, webhooks and T+6 figure in its comparison, but does not recover legacy charge-source verification status events or the 90-day legacy refund policy."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-direct-debit.md",
+      "scope": "Lines 13-68",
+      "finding": "Current-method documentation covers verification and failure/refund rules for its own path, including 180-day refund submission, so it cannot answer the legacy 90-day question."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "Lines 1-100",
+      "finding": "The current-method concept gives verification, disputes, refunds and Connect rules in the us_bank_account scope, with no dedicated historical Charges section in the inspected ranges."
+    }
+  ],
+  "findings": [
+    "Existing integrations only: legacy ACH Charges onboarding is blocked for new users. The capture points new integrations to current ACH Direct Debit and recommends migrating existing Charges integrations to Payment Intents. USD and US bank-account requirements are legacy scope.",
+    "A verified bank account and customer debit authorization precede the Charge. Plaid's flow obtains a verified Stripe token via server exchange; Stripe-only verification attaches a Stripe.js token to a Customer and uses two microdeposits with three failed attempts allowed. An unverified bank account produces an error. A Customer with multiple sources requires source selection as documented.",
+    "Historical charge flow creates a pending Balance Transaction net of fee alongside a pending Charge, followed by success or failure, reversal on failure, available-balance timing, and rare post-success failure generating a dispute with a failure fee.",
+    "Legacy ACH disputes cannot be contested and concurrent refunds risk double credit. When issuing a legacy ACH refund, immediately tell the customer that it might take 2-5 business days to appear. The Charge refund window is 90 days. Stripe sends no successful ACH refund notification, and refund.failed requires returning funds outside Stripe. The webhook section's success-event wording for the original charge must be interpreted alongside the distinct status/available-balance chronology.",
+    "The guide documents customer.source.updated with verified on successful verification and with verification_failed when either small deposit fails. It does not say exceeding the attempts limit emits the latter event. It also distinguishes Connect direct charges on the connected account from destination charges on the platform using transfer_data. The Plaid and Stripe illustrations are examples; the bank numbers and amount combinations are testing fixtures."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The wiki has a short exact-URL deprecation signpost plus a strong migration comparison, but it lacks a discoverable place for existing Charges operators to distinguish legacy refund windows, verification event states and Charge state/fund timing from the newer API behavior.",
+  "proposed_routing": "In a later approved summary, add a concise dedicated historical Charges ACH source or a clearly titled historical guide section in wiki/sources/source-stripe-legacy-apis.md, reachable from its Legacy ACH bullet and from wiki/sources/source-stripe-ach-migration.md. Keep the comparison and current ACH entry linked as separate API scopes, with thin pointers from the Stripe index and ACH concept as appropriate.",
+  "uncertainties": [
+    "The historical capture supplies no shutdown date, live merchant eligibility, executed charge, or version/customer-account guarantee. The text's Plaid environments and test fixtures only establish what the legacy snapshot documented.",
+    "The same capture says charge.succeeded or charge.failed can take up to five business days and also says the success webhook arrives when funds are available, while successful amounts reach the available balance after seven business days. The existing migration summary separately reports T+6 for its comparison. The sources do not reconcile the counting or event-emission timing.",
+    "The dedicated Stripe Charges migration, modern ACH, Plaid and support destinations referenced in the primary raw were used as link targets only. The reported wiki comparisons come from the listed reviewed summaries."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 guide at https://docs.stripe.com/ach-deprecated covers US-bank, USD ACH debits through the deprecated Charges API; it requires a US USD bank account for the merchant. It blocks new legacy onboarding, points new integrations to current ACH Direct Debit and recommends Payment Intents migration for existing users (raw lines 5-33). Before charging, collect account/routing and owner name/type, verify the bank account and get debit authorization. Plaid uses a server token exchange and returns a verified Stripe token; the Stripe-only path attaches a Stripe.js token to a Customer, verifies two deposits that take 1-2 business days to appear and caps failed verification attempts at three. Charging an unverified account errors; use the source parameter to select the bank account when the Customer has multiple sources (raw lines 35-207). The Charge and net balance entry start pending; the guide describes the 22:00 UTC cutoff, transition to success/failure and reversal of the pending entry on failure. Rare post-success bank failures create fee-bearing disputes (raw lines 227-247). Accepted disputes remove funds, with final reversals uncontestable and usual windows of 60 calendar days for personal accounts or two business days for businesses. A simultaneous refund and dispute can double-credit the customer. When issuing the refund, immediately tell the customer that it might take 2-5 business days for the funds to appear. Legacy refunds are available up to 90 days. Stripe gives no successful ACH refund notification, and processing failure emits refund.failed, requiring an alternate return of funds outside Stripe (raw lines 249-263). customer.source.updated reports verified upon successful verification and verification_failed if either small deposit fails. The guide gives no corresponding event rule for exceeding the three-attempt limit (raw lines 174-187 and raw lines 272-273). Connect direct charges create the customer on the connected account, whereas the destination-charge example creates it on the platform and sets transfer_data (raw lines 265-290). The capture says success/failure acknowledgment can take up to five business days and successful amounts reach available balance after seven, yet the webhook section both describes the up-to-five-day notification and ties the success notification to balance availability (raw lines 227-236 and raw lines 265-273). The timing is unreconciled. Test fixtures and Plaid sandbox examples do not establish live behavior (raw lines 134-157 and raw lines 209-225), and the text supplies no cutoff date or merchant-specific entitlement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/ach-deprecated. The route from wiki/index.md through wiki/stripe-index.md reaches the existing Legacy ACH bullet in source-stripe-legacy-apis, which already points to this guide and captures its deprecated scope and new-onboarding bar (raw lines 5-19). The ACH migration source covers the upgrade and broader comparison, and the ACH Direct Debit source and concept describe the modern mandate/product behavior. Those routes do not resolve legacy-only questions such as which verification statuses arrive in customer.source.updated, whether a historical Charges debit has a 90-day refund limit, or how the two balances and Charge state relate (raw lines 174-187, raw lines 227-247 and raw lines 261-273). Route historical detail from the existing Legacy ACH bullet and ACH migration page, preserving the deprecated existing-user scope, separate modern and migration timings, the unresolved success-webhook wording, and the absence of a verified live outcome or shutdown date. Linked modern, Payment Intents migration and Plaid pages in the raw are navigation unless separately read."
+  }
+}

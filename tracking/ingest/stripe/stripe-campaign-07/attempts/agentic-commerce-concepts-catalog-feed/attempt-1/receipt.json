@@ -1,0 +1,75 @@
+{
+  "job_id": "agentic-commerce-concepts-catalog-feed",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/concepts/catalog-feed",
+  "raw_path": "raw/stripe-agentic-commerce-concepts-catalog-feed-2026-11-07.md",
+  "raw_sha256": "3276ca15c37d2ed9521931c68ad58947c08bae1b83da066d4da4583804d952a4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 400
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Products that exist in your catalog but aren’t present in the uploaded file are permanently deleted.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-2026-11-07.md:33"
+    },
+    {
+      "text": "Products with `disable_checkout=true` are syndicated to AI agents for discovery, but they aren’t eligible for in-agent checkout.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-2026-11-07.md:46"
+    },
+    {
+      "text": "The `id` values in your price file must already exist in the main product feed.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-2026-11-07.md:313"
+    },
+    {
+      "text": "The promotion offers free shipping. Include a valid redemption code in the `promotion_code` field.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-2026-11-07.md:364"
+    },
+    {
+      "text": "When `true`, we remove the promotion identified by `promotion_id` and ignore all other columns in that row.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-2026-11-07.md:400"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–10 and 44–57",
+      "finding": "Root routes to Stripe index and the generic agentic commerce concept."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Agentic source rows 596–608 and concept routes 707–710",
+      "finding": "Provider index already routes to the dated Catalog Feed Specification source and Stripe ACS Catalog Feed concept, with a separate agent-side SFTP route."
+    },
+    {
+      "path": "wiki/concepts/stripe-agentic-commerce-product-feed.md",
+      "scope": "Lines 1–58",
+      "finding": "Existing concept already covers four feed families, permanent product replacement deletion, discovery-only and agent-side SFTP as a separate flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-product-feed.md",
+      "scope": "Lines 1–62",
+      "finding": "Existing source links the earlier product-feed capture and covers basic modes, but its promotion summary at lines 50–52 lists buy_x_get_y, categories and redemption limits. Those are outside the November snapshot's enumerated benefits, targeting and redemption schema."
+    }
+  ],
+  "findings": [
+    "Seller-side structured CSV feed for AI-agent syndication via Stripe's linked API v2 reference. Start with a full product catalog and use the sandbox endpoint to check parsing and requirements before submitting to production.",
+    "Product upsert defaults to preserving omitted rows, while product-only replace permanently deletes omitted products. Explicit deletion keys off product id and ignores other fields. Discovery remains enabled for disable_checkout=true while purchase routes to the seller's link. Omitted or false permits in-agent checkout only after business checkout configuration.",
+    "Inventory and price updates require IDs already in the catalog and preserve omitted SKUs. Promotion updates use existing product or group identifiers when targeting, preserve omitted promotions, and can delete by promotion_id with other fields ignored.",
+    "The primary snapshot establishes the feed's promotion benefit, targeting, redemption and deletion schema. The existing source page would mislead a reader using it to determine supported November promotion types."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing topic has a strong route, but the existing source's promotion summary conflicts with the dated specification on supported benefit types and fails to expose the required code for free shipping. The snapshot also documents promotion row deletion and product-only replacement, so it carries query-critical factual evidence that warrants a reviewed refresh to the existing source route.",
+  "proposed_routing": "Refresh wiki/sources/source-stripe-agentic-commerce-product-feed.md through the Stripe index and wiki/concepts/stripe-agentic-commerce-product-feed.md. Attribute November feed behavior and promotion schema to this URL and preserve the separate older capture provenance. Route exhaustive field tables to raw and keep agent-side SFTP separate.",
+  "uncertainties": [
+    "The capture gives feed-level processing and field rules, but links the API reference for endpoint mechanics and does not establish invalid-row error/partial-success semantics, account eligibility, live syndication or checkout execution.",
+    "The November schema requires a code for every free-shipping promotion but does not explain how that requirement interacts with an automatic free-shipping application choice. Preserve the explicit requirement without inferring how this combination runs.",
+    "The existing wiki promotion prose and November enumerations differ. This comparison does not establish a product release/change date or why the older summary differs."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 seller-side Catalog feed guide at https://docs.stripe.com/agentic-commerce/concepts/catalog-feed documents a full initial product or variant CSV through the linked Stripe Product Catalog Import API v2 reference, with sandbox submission to check parsing and requirements first (raw lines 9-17). Stable IDs identify rows. Default upsert creates or updates listed rows and leaves omitted products unchanged. Product-only replace permanently deletes omitted products. Explicit delete uses only id and delete (raw lines 19-42, and raw line 281). With disable_checkout=true the product is still syndicated for discovery and purchase redirects to its link. With the field false or omitted, in-agent checkout depends on the business having completed checkout configuration (raw lines 44-48, and raw line 282). The product-field tables document identity, images, variant grouping, availability and conditional requirements, including a preorder date and the tracked versus untracked quantity rule (raw lines 52-149). They also cover pricing/tax/fees, shippable-item fulfillment, aggregated ranking signals excluding user-level data, and removal of unresolved product relationships before syndication (raw lines 151-221 and raw lines 243-254). Inventory and price are partial updates keyed to existing product IDs, with unchanged omitted SKUs. Inventory requires availability and non-negative quantity, with a preorder date where applicable. Price requires currency amount, and a sale price without a window takes effect immediately until changed or removed (raw lines 286-330). Promotions are partial updates too, with stable promotion IDs, required time-zone-aware active-period timestamps and product/group IDs matching the main feed when used. Benefits are percent_off, amount_off or free_shipping. Target exclusions apply after inclusion, and free shipping requires a valid promo code. A delete row permanently removes by promotion_id and ignores the other columns (raw lines 332-400). The API link and sample download are navigation. The guide does not establish account access, checkout execution or import API error/partial-success semantics.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/concepts/catalog-feed, using the existing wiki/index.md → wiki/stripe-index.md → source-stripe-agentic-commerce-product-feed / stripe-agentic-commerce-product-feed route. The topic is covered, but a reader asking which benefit and redemption settings to submit would be misled by the existing source summary's buy_x_get_y, category and redemption-limit wording. The November source enumerates percent_off, amount_off and free_shipping, product/group inclusion and exclusion plus automatic/code application with a valid code required for free shipping (raw lines 355-392). Capture it as dated factual evidence in the existing source, preserve earlier provenance independently, and use raw locators for the full tables. Keep raw lines 19-42 and raw lines 275-338 accessible for the product-only permanent replace warning, the configured-checkout condition and partial update behavior, and raw line 400 for promotion deletion. API and sample links (raw line 16 and raw line 284) are navigation. Preserve the seller-side scope, the gap on API error and account eligibility evidence, and the fact that the page does not establish how automatic redemption interacts with the free-shipping code requirement."
+  }
+}

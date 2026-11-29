@@ -1,0 +1,83 @@
+{
+  "job_id": "activity-logs",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/activity-logs",
+  "raw_path": "raw/stripe-activity-logs-2026-11-07.md",
+  "raw_sha256": "776aec1365ba2c8d8e3afc00122c847e9ab20a8be3f82bd185cf938abad846c3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 177
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Include the `Stripe-Version: 2026-09-30.preview` header in all requests.",
+      "location": "raw/stripe-activity-logs-2026-11-07.md:20"
+    },
+    {
+      "text": "Stripe only returns the action types listed on this page. SDKs might define additional action types that the API doesn’t currently return.",
+      "location": "raw/stripe-activity-logs-2026-11-07.md:24"
+    },
+    {
+      "text": "Stripe retains activity logs for 6 months.",
+      "location": "raw/stripe-activity-logs-2026-11-07.md:144"
+    },
+    {
+      "text": "The response returns results in ascending order by the `created` timestamp. Events take at least 10 minutes to appear in a list response after they occur.",
+      "location": "raw/stripe-activity-logs-2026-11-07.md:152"
+    },
+    {
+      "text": "The list response always includes `next_page_url`, even at the end of the available logs.",
+      "location": "raw/stripe-activity-logs-2026-11-07.md:156"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-23 and 43-52",
+      "finding": "Routes to Stripe provider and company indexes. No dedicated account security-history concept in the relevant root entries."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1-30, 532-546, 722-733 and 771-780; targeted catalog search for Activity Logs and adjacent security terms",
+      "finding": "Stripe API tour, SDK/CLI and Radar signals are indexed. No Stripe Activity Logs guide or account security history source was located."
+    },
+    {
+      "path": "wiki/companies/stripe.md",
+      "scope": "lines 1-65 and heading/keyword search",
+      "finding": "Company covers payment infrastructure and adjacent developer operations, with no identified Activity Logs route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "lines 1-45",
+      "finding": "Workbench Logs is referenced only for Billing Meter Event Streams and does not fill the IAM activity history gap."
+    },
+    {
+      "path": "wiki/sources/metronome/source-metronome-api-reference-security-get-audit-logs.md",
+      "scope": "lines 1-42",
+      "finding": "Distinct Metronome Audit Logs contract. Provider index treats Metronome as an independent capsule."
+    }
+  ],
+  "findings": [
+    "Full factual guide to the preview IAM Activity Logs API, with account-level security-history use cases and action-group limits.",
+    "Documented retrieval constraints give a six-month history window, visibility lag, persistent cursor even at exhaustion, ten-day reuse and original-filter binding.",
+    "Returns listed provider-side actions only. Preserving category rollout dates, incomplete key rotation and live-only key reveal is important for interpreting missing events."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "No existing Stripe wiki source answers how to consume its IAM account security history, especially whether exhaustion is terminal, what to do when a cursor ages out, and how to interpret absent events or out-of-window records.",
+  "proposed_routing": "Add a dated Stripe Activity Logs source under the Stripe provider index with a Stripe company account-security route. Link any later list, retrieve and object raw/API references from that source, grouping the capability while keeping the detailed per-action list in raw.",
+  "uncertainties": [
+    "The capture describes a minimum list visibility lag without a maximum service-level guarantee or evidence of complete audit coverage.",
+    "The preview guide and its dated category cutoffs do not establish current account entitlement, presence of rotation records across accounts, all money-movement activity or runtime retrieval.",
+    "Linked endpoint schemas, platform security and release phases were not used as factual authority."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/activity-logs documents Stripe's programmatic account security history, including key, user, authentication and specified money-movement configuration actions. Raw lines 7-26 require a secret key with Activity logs Read permission and Stripe-Version 2026-09-30.preview. It returns only the listed action types despite possible extra SDK enum entries, with action_groups corresponding to details.type and actions to type. Raw lines 28-60 distinguish live key reveal from sandbox, make rotation coverage account-dependent with a delete/create pair when logged, and date key, invite and role actions April 1, 2026 with SCIM/SSO user-role sources from August 12. Raw lines 62-142 date SSO settings, SCIM groups, user profile, account security and authentication from October 5 and listed Issuing actions from October 9, with an affected Issuing resource reference for the specified categories. Raw lines 144-158 state six-month retention, actor/timestamp/resource/context, ascending created order, at least ten minutes before list visibility, next_page_url even at the current end, up to ten days to continue polling before restarting, and 400 invalid_fields if a page token is reused with changed filters. Raw lines 160-171 give retrieval by ID and not_found for nonexistent, out-of-retention or wrong-account records. Polling alerts are delayed. The capture gives this dated preview contract without account access, live reads, completeness or a maximum lag guarantee.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/activity-logs. The root and Stripe provider index route to APIs, SDK/CLI tooling and Radar, but existing Workbench log and separate Metronome audit log routes don't cover Stripe account-level IAM Activity Logs. Raw lines 18-26, raw lines 28-142 and raw lines 144-171 give factual evidence for authorization/version, documented date and event coverage, retained history, filtering, pagination reuse, list visibility and not_found semantics. This supports an identifiable source under the Stripe index and company route. Keep the account-specific key-rotation gap, live/sandbox key-view distinction, preview API and availability dates, and the lower-bound lag. Raw lines 175-177 are paths to the API reference, security and release phases. Consult those separately for details beyond the pinned guide."
+  }
+}

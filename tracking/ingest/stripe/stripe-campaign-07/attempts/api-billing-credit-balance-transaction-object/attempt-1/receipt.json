@@ -1,0 +1,74 @@
+{
+  "job_id": "api-billing-credit-balance-transaction-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/credit-balance-transaction/object",
+  "raw_path": "raw/stripe-api-billing-credit-balance-transaction-object-2026-11-07.md",
+  "raw_sha256": "e4a4b51d3692201111e6e7d9fdacaf4a7f541e6cb3a9130e8b62bc31c55a5b13",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 73
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only present if type is `credit`.",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-object-2026-11-07.md:49"
+    },
+    {
+      "text": "The credit grant associated with this credit balance transaction.",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-object-2026-11-07.md:52"
+    },
+    {
+      "text": "Only present if type is `debit`.",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-object-2026-11-07.md:55"
+    },
+    {
+      "text": "The effective time of this credit balance transaction.",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-object-2026-11-07.md:58"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10, PSP Indexes",
+      "finding": "Routes to Stripe Index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 291–305, usage billing and credit sources",
+      "finding": "Routes to Credit Grants, prepaid pricing and billing usage sources."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Lines 101–134, Credit Grants eligibility, ledger and transaction list",
+      "finding": "Explains the append-only ledger and gives a credit-balance transaction lookup route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits.md",
+      "scope": "Lines 13–50, pricing, routing, evidence conditions and locator for transaction list",
+      "finding": "Has Accounts v2 and Customers v1 integration examples and a transaction locator."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits-overview.md",
+      "scope": "Lines 13–54, grants, balance, ledger, application and limits",
+      "finding": "Provides the conceptual credit/debit and balance context that makes the raw schema discoverable."
+    }
+  ],
+  "findings": [
+    "The billing.credit_balance_transaction object has a nullable type with credit and debit members, and type-specific detail objects.",
+    "The concept's ledger entry links to a Credit Grant and distinguishes creation time from effective time. test_clock is nullable and livemode specifies mode.",
+    "A sample test debit shows credits_applied and links invoice and invoice line item in the sample only. It gives no full nested schema."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The snapshot contributes an object-field and example lookup to a credit-ledger flow already covered by the Credit Grants and credit-based pricing guides.",
+  "proposed_routing": "Add a raw object reference from wiki/sources/source-stripe-usage-based-billing-credits.md near the balance/transaction lookups, with a related pointer near the Credit Balance Transactions paragraph in wiki/concepts/stripe-usage-based-billing.md as needed.",
+  "uncertainties": [
+    "The sample shows credit as null while the prose says credit details are only present for credit. Treat the detail as type-specific, without implying omission versus null serialization for all responses.",
+    "No API version, nested enum and attribute exhaustiveness, posting transition, or ledger/charge execution is established."
+  ],
+  "answers": {
+    "Q1": "The November 7, 2026 capture of https://docs.stripe.com/api/billing/credit-balance-transaction/object is an attribute reference for billing.credit_balance_transaction. It defines a unique ID, Unix-seconds creation timestamp and a separate transaction effective time. The type is nullable with credit or debit enumerated; the corresponding credit/debit detail is nullable and documented as specific to that type. The associated Credit Grant is expandable, and so is the nullable test-clock reference. livemode explicitly distinguishes live and test objects (raw lines 37-73). The sample is livemode false, type debit, with credit null, a USD monetary amount, credits_applied subtype and IDs for an invoice and invoice line item, plus associated grant and a test clock (raw lines 9-34). The example does not enumerate every nested field or imply all debits have invoice IDs. The page supplies no version header, endpoint inputs/errors, posting/credit lifecycle, fund movement or live account execution.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/billing/credit-balance-transaction/object. The root wiki/index.md routes to wiki/stripe-index.md, which already leads to stripe-usage-based-billing and the credit-based pricing and Credits overview sources for the append-only ledger and transaction lookup. Add a direct raw object reference near the pricing source's transaction detail locator for reading nullable credit/debit data, effective time and Credit Grant/test clock expansion (raw lines 39-73). Keep the test debit and invoice identifiers illustrative (raw lines 9-34). Treat nested query links as navigation unless separately read, and do not turn type-specific detail into a universal serialization or claiming it is the Credit Balance Summary or posting contract (raw lines 48-65)."
+  }
+}

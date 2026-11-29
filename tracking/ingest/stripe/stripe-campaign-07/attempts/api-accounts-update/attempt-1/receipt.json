@@ -1,0 +1,93 @@
+{
+  "job_id": "api-accounts-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/accounts/update",
+  "raw_path": "raw/stripe-api-accounts-update-2026-11-07.md",
+  "raw_sha256": "1a0e735f6b489503daf3ccd3b7fbddda2d93f3426a278fc385c2884de692cec7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 200
+    },
+    {
+      "start": 201,
+      "end": 248
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided are left unchanged.",
+      "location": "raw/stripe-api-accounts-update-2026-11-07.md:7"
+    },
+    {
+      "text": "after which some properties can no longer be updated.",
+      "location": "raw/stripe-api-accounts-update-2026-11-07.md:11"
+    },
+    {
+      "text": "Each capability is inactive until you have provided its specific requirements and Stripe has verified them.",
+      "location": "raw/stripe-api-accounts-update-2026-11-07.md:208"
+    },
+    {
+      "text": "By default, providing an external account sets it as the new default external account for its currency, and deletes the old default if one exists.",
+      "location": "raw/stripe-api-accounts-update-2026-11-07.md:229"
+    },
+    {
+      "text": "Some validations will not raise an error but will instead populate the",
+      "location": "raw/stripe-api-accounts-update-2026-11-07.md:248"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-23",
+      "finding": "Routes Stripe documentation through the provider index and company entry."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 16-25, 438-444, 546-558, 720-725",
+      "finding": "Lists the general API Tour and related Connect payment-method and payouts routes. Exact canonical URL and account-update field searches across wiki produced no matches."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-connect-support.md",
+      "scope": "Lines 14-45",
+      "finding": "Provides method-specific capability activation, charge ownership and bank-transfer requirements, but no general Accounts v1 update/mutability rule or alternate validation channel."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "Lines 14-50",
+      "finding": "Provides destination, currency and connected-account payout eligibility/timing context, but not destructive external_account behavior on account update."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 8-43",
+      "finding": "Concept routes setup, currencies and bank types without endpoint-specific replacement or onboarding conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tour.md",
+      "scope": "Lines 15-24 and 34-53",
+      "finding": "Accounts v2 usage mentioned here concerns representing customers, not maintaining connected accounts with this v1 endpoint."
+    }
+  ],
+  "findings": [
+    "Accounts v1 updates the connected account with supplied parameters and preserves omitted parameters. For own account updates the API guide routes to Dashboard. An Account Link or Account Session marks restriction of some fields when Stripe collects requirements. The listed affected fields include business_type, company, external_account and individual. The ToS scope is application-collected regardless of the milestone.",
+    "The request uses an account ID and shows metadata update with a 2026-10-28.endive header. Success returns an Account, but some validations result in requirements.errors instead of an API error. Example response fields include charges_enabled and payouts_enabled false, metadata set, and past-due requirements.",
+    "An external_account is for payouts, not top-ups. Supplying it makes it default for its currency and deletes the old default if present. Creation APIs allow adding an account/card without replacing the existing default under the documented guidance.",
+    "capabilities is generally listed optional and conditionally required for stripe_dashboard.type none. Individual requests stay inactive until relevant requirements are provided and verified by Stripe, so one Account can have mixed capability states. Explicit empty values can unset metadata keys or all metadata, alongside omission preserving values."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This endpoint documents a destructive existing-default replacement, an onboarding-state authorization boundary and a successful response that may contain validation errors. The indexed payment-method and payout routes describe adjacent setup and activation, but do not answer these operational questions.",
+  "proposed_routing": "At a later approved summary step, add or route through an Accounts v1 connected-account maintenance source in wiki/stripe-index.md. Keep a short reciprocal pointer from the Bank accounts and currencies section of wiki/sources/source-stripe-payouts.md or the Supported Bank Account Types section of wiki/concepts/stripe-payouts.md. Route full parameter details to the pinned capture and retain distinct terminology from Accounts v2 customer models.",
+  "uncertainties": [
+    "The snapshot supplies an API version example, no complete nested-field mutability/error mapping, and no executed request or proof of an individual account permission or activation.",
+    "The capability requirement is conditional on Dashboard type none. The capture does not explain its interaction with all partial-update shapes.",
+    "Linked Connect, onboarding and external-account creation pages were navigation in the primary raw and were not used for independent factual claims."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture at https://docs.stripe.com/api/accounts/update documents a connected-account update via /v1/accounts/{ACCOUNT_ID}. Supplied values change and omissions remain unchanged. Own-account updates route to Dashboard. An application-collected account can update information subject to the endpoint's field rules; Stripe-collected accounts restrict some updates after creation of an Account Link or Account Session to start onboarding (raw lines 5-21). The metadata request illustrates version 2026-10-28.endive and its example response leaves charges and payouts disabled with due requirements (raw lines 24-127). Account ID is required. The affected post-onboarding fields include business_type, company, external_account and individual, while tos_acceptance is application-only (raw lines 186-244). The capabilities field is described as optional with a documented requirement for Dashboard type none; each capability stays inactive until its own requirements are provided and verified (raw lines 207-213). The external account is a payout destination, and this update defaults it for its currency and deletes the prior default if one exists. Separate bank-account/card creation routes are indicated for adding without replacing the default. Explicit empty metadata values clear keys or the whole map (raw lines 226-244). Success returns an Account. Invalid ID or another issue can yield an API error, and some validations instead populate requirements.errors (raw lines 246-248). The capture does not enumerate all field errors or verify any real account permission, mutation or activation.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/accounts/update. wiki/index.md leads to wiki/stripe-index.md, where the Connect payment-method source covers capability activation within method-specific scope and the payouts source and concept cover payout destinations and currencies. The API Tour's customer-configured Accounts v2 navigation has different subject scope. The endpoint's factual adoption boundary after an Account Link or Session (raw lines 7-13 and raw lines 194-235), external_account replacement and deletion by default (raw lines 226-229), and requirements.errors alongside successful Account returns (raw lines 246-248) are consequential and not discoverable through those routes. A later Accounts v1 maintenance source with a pointer from the payout destination route should preserve requirement collector and onboarding state, per-currency default deletion, capability verification, conditional parameters and version/example bounds. The raw's onboarding and creation links provide navigation and the endpoint capture is the behavioral evidence."
+  }
+}

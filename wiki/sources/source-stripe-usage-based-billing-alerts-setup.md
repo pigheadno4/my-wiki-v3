@@ -2,9 +2,13 @@
 title: "Stripe: Set Up Usage-Based Alerts"
 type: source
 date_ingested: 2026-11-08
+date_updated: 2026-11-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/subscriptions/usage-based/alerts"
 raw_files:
+  - "stripe-api-billing-alert-create-2026-11-07.md"
+  - "stripe-api-billing-alert-activate-2026-11-07.md"
+  - "stripe-api-billing-alert-archive-2026-11-07.md"
   - "stripe-billing-subscriptions-usage-based-alerts-2026-11-07.md"
   - "stripe-usage-based-billing-alerts-setup-2025.md"
 tags: [stripe, billing, usage-based, meters, alerts, webhooks, monitoring]
@@ -41,11 +45,23 @@ stripe.billing.alerts.create({
 
 The November cURL renders the same customer-filtered example at `POST /v1/billing/alerts`; its language change does not establish a behavior change.
 
+### Billing Alerts Create API reference (November 7, 2026)
+
+The separate [Billing Alerts Create API reference](https://docs.stripe.com/api/billing/alert/create) shows `POST /v1/billing/alerts` with `Stripe-Version: 2026-10-28.endive`. The parameter table requires `alert_type` and `title`, sets a 256-character maximum for `title` and labels the `usage_threshold` configuration object optional. The documented alert type is `usage_threshold`. Its example passes a meter, `gte=10000` and `recurrence=one_time` without `usage_threshold.filters` and shows an active `billing.alert` in the response. The example documents that request shape. It leaves the customer scope when filters are omitted unspecified (Create raw lines 13–62).
+
 ## Triggering, events, and verification
 
 `billing.alert.triggered` is the usage-alert event. The page directs an application receiving webhooks to verify the event signature. The November Ruby example verifies only when `STRIPE_WEBHOOK_SECRET` is nonempty; its fallback parses unsigned JSON. That fallback is not proof of authenticated delivery and should not be copied as a secure production pattern. The sample's generic comment about checking PaymentIntent status does not define this alert event.
 
 Stripe evaluates an alert when usage is **reported after alert creation**, and that evaluation includes usage reported before creation. The page does not say that historical usage fires an alert immediately at creation. The guide permits at most **25 alerts for each meter and customer combination** and says alerts currently do not work with **test clocks**.
+
+## Billing Alerts API activation (November 7, 2026)
+
+The separately captured [Billing Alerts Activate API reference](https://docs.stripe.com/api/billing/alert/activate) documents `POST /v1/billing/alerts/{id}/activate` to reactivate an alert so it can trigger again. The alert ID is required, and the endpoint returns the alert with its updated status. The request example uses `Stripe-Version: 2026-10-28.endive`. Its sample `billing.alert` is a one-time usage-threshold alert with `status: active`. The example does not specify how activation changes the firing history of a one-time alert or which previous states are eligible (Activate raw lines 5–7, 13–46).
+
+## Billing Alerts API archival (November 7, 2026)
+
+The separately captured [Billing Alerts Archive API reference](https://docs.stripe.com/api/billing/alert/archive) documents `POST /v1/billing/alerts/{id}/archive`. It says archival removes the alert from the list view and APIs and is irreversible. This operation requires the alert ID and returns the alert with its updated status. The example uses `Stripe-Version: 2026-10-28.endive` and returns `status: archived`. The capture does not enumerate how individual read operations respond after archival (Archive raw lines 5–7 and 13–46).
 
 ## Related pages
 
@@ -54,5 +70,8 @@ Stripe evaluates an alert when usage is **reported after alert creation**, and t
 
 ## Raw Sources
 
+- [[raw/stripe-api-billing-alert-create-2026-11-07|Billing Alerts Create API reference, captured 2026-11-07]]
+- [[raw/stripe-api-billing-alert-activate-2026-11-07|Billing Alerts Activate API reference, captured 2026-11-07]]
+- [[raw/stripe-api-billing-alert-archive-2026-11-07|Billing Alerts Archive API reference, captured 2026-11-07]]
 - [[raw/stripe-billing-subscriptions-usage-based-alerts-2026-11-07|November 7 usage-alert guide]] — updated full documentation with preview invitations
 - [[raw/stripe-usage-based-billing-alerts-setup-2025|May 5 usage-alert guide]] — earlier Node examples and retained alert behavior

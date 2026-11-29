@@ -1,0 +1,84 @@
+{
+  "job_id": "api-apps-installs-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/apps/installs/list",
+  "raw_path": "raw/stripe-api-apps-installs-list-2026-11-07.md",
+  "raw_sha256": "fed5131342fd18e0724be2997ca1194d12012d4e1c1e64d72bd2379ec377c4c1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 117
+    }
+  ],
+  "quotes": [
+    {
+      "text": "An app developer filtering by its own app with its own key sees that app’s installs across the accounts that installed it.",
+      "location": "raw/stripe-api-apps-installs-list-2026-11-07.md:7"
+    },
+    {
+      "text": "A live key lists live installs and a test key lists test installs; the key of an app’s managed sandbox filtering by `app` lists that app’s installs across every sandbox.",
+      "location": "raw/stripe-api-apps-installs-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only useful to an app developer filtering by its own app with its own key, whose list spans the accounts that installed the app; other lists only accept the authenticated account.",
+      "location": "raw/stripe-api-apps-installs-list-2026-11-07.md:68"
+    },
+    {
+      "text": "Only return installs whose installer must authorize pending permissions, content security policy entries, or endpoints.",
+      "location": "raw/stripe-api-apps-installs-list-2026-11-07.md:74"
+    },
+    {
+      "text": "If no more app installs are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-apps-installs-list-2026-11-07.md:117"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–24",
+      "finding": "Routes Stripe-specific API topics via the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 475–485 and 772–782",
+      "finding": "Indexes the Stripe Apps concept and GitHub source plus the Node SDK material, without an indexed App Install API contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Lines 1–32",
+      "finding": "Documents manifest permissions, distribution and sandbox compatibility, without REST list visibility or filters."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-apps.md",
+      "scope": "Lines 12–45 and 76–97",
+      "finding": "Exact-commit manifest and UI-extension evidence is separate from a REST app-install authorization policy."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-node.md",
+      "scope": "Lines 350–365",
+      "finding": "Apps Install appears as a newly exported resource for navigation, with detailed implementation outside the retained authority."
+    },
+    {
+      "path": "raw/stripe-api-apps-installs-2026-11-07.md",
+      "scope": "Lines 1–40 inclusive, full numbered read",
+      "finding": "Parent gives install identity, stages and event recipients and links List; it leaves list access and mode isolation to the child."
+    }
+  ],
+  "findings": [
+    "GET /v1/apps/installs documents different visibility for an app developer using its own key and app filter, that developer using Stripe-Account, an embedding platform acting on a connected account, and other callers.",
+    "Live/test installs are scoped by key type with a separately stated managed app sandbox plus app-filter rule spanning every sandbox for that app. The account filter does not add broad cross-account visibility outside the own-app/own-key case.",
+    "Optional approval_required filters pending permission, CSP or endpoint authorization and status filters five exact install states. Pagination uses cursors and limit up to 100; exhaustion produces empty data."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact List child governs cross-account and cross-sandbox visibility and the interaction of key, role, Stripe-Account and app/account filters. That is a high retrieval-value authority boundary absent from the parent signpost, the manifest material and SDK release-note coverage.",
+  "proposed_routing": "Index a dated source for this exact List endpoint and route reciprocally from wiki/concepts/stripe-apps.md under a new App Install API heading or a later approved family summary that explicitly surfaces this List authorization boundary and links its pinned capture.",
+  "uncertainties": [
+    "The capture gives no runtime proof, error payloads for denied caller contexts or broad auth/eligibility/availability guarantee.",
+    "The request example shows 2026-10-28.endive and a single test install. It does not establish first supported version, sorted order beyond the documented cursor directions, or defaults for per-install flags.",
+    "Filtering by approval_required, created_by, channel or status selects examples/states as documented; it grants no additional visibility or change to an install."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/apps/installs/list documents listing app installs with caller-scoped visibility. An app developer using its own key and filtering by its own app sees that app's installs across installing accounts. That developer acting on a connected account through Stripe-Account and filtering by its app sees that connected account's installs of the app. An embedding platform acting on a connected account sees only installs it created there, and other callers see installs on their own account. A live key lists live installs, a test key lists test installs, and an app's managed sandbox key with the app filter lists that app's installs across every sandbox (raw lines 5-7). The account filter is useful for the own-app/own-key cross-account list, while other lists only accept the authenticated account. App, approval_required, channel, creation date, embedding platform creator and status filters are optional. Pending permission, content security policy or endpoint authorization can make installer approval required. Status filters are installed, installing, install_failed, uninstalling and uninstall_failed (raw lines 65-95, raw lines 106-113). Cursors ending_before and starting_after page backward/forward, limit defaults to 10 and ranges from 1 to 100, and the dictionary returns up to that many installs in data, with an empty array on exhaustion (raw lines 97-104, raw lines 115-117). Its GET example uses a secret key and 2026-10-28.endive, and shows a test-mode public installed object with granted and pending detail fields and has_more false (raw lines 9-17, raw lines 19-63). This is a read operation with status values rather than a state transition. The capture establishes no denial/error response, globally required API version, eligibility or observed cross-account execution.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/apps/installs/list. The existing wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-apps.md route covers manifests, app distribution and sandbox compatibility. The GitHub Stripe Apps source retains manifest evidence and the Node SDK source gives the resource as navigation. The separately fully read parent App Installs reference links this GET and describes install objects and events but leaves caller visibility to the child. The child explicitly describes the developer, connected-account and embedding-platform role boundaries, live/test keys and a managed app sandbox exception, plus the account/app filter scope (raw lines 5-7, raw lines 65-74). Capture these on a dated source or explicitly routed Install API section under Stripe Apps. Keep the managed-sandbox rule scoped to its own app filter, distinguish approval and status filters from permission grants and mutations, and label the Endive header and sample test identity as example evidence (raw lines 9-17, raw lines 19-63, raw lines 94-117). The created query link is navigation to an uncaptured detail variant (raw lines 91-92). No denial behavior or actual cross-account/API execution was verified."
+  }
+}

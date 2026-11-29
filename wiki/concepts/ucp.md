@@ -30,3 +30,7 @@ The **Universal Commerce Protocol (UCP)** is an open standard for agentic commer
 ## Sources
 
 - [[source-stripe-ucp]] — Stripe's overview of UCP and their payment handler implementation
+
+- [[source-stripe-agentic-commerce-protocols-ucp-stripe-payments-handler]] — November 2026 Stripe UCP payment handler guide for card and wallet credentials and checkout completion responsibilities.
+
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp]] — Stripe's November 7, 2026 guide to accepting Stripe payments in a seller-run UCP checkout.

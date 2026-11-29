@@ -1,0 +1,84 @@
+{
+  "job_id": "agentic-commerce-sellers-use-cases-retail-ucp",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp",
+  "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md",
+  "raw_sha256": "c3f0868849aaf09cbb188e5ee02b8d124169ca9c41c4886241f73116b0acb1b7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 102
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A confirmed commerce relationship with each agent, in the same environment.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:24"
+    },
+    {
+      "text": "For Google Pay, advertise the `com.google.pay` handler instead, because `com.stripe.payments` doesn’t provide a Google Pay completion flow.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:30"
+    },
+    {
+      "text": "The SPT is scoped to your checkout, your Stripe profile, and the checkout total.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:34"
+    },
+    {
+      "text": "If it fails, return an error message with the `payment_failed` code and `recoverable` severity so the agent can ask the customer for another payment method.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:78"
+    },
+    {
+      "text": "Use a small amount, because live mode charges the payment method you select.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 7, 49 and 56",
+      "finding": "Root routes to the Stripe index, generic agentic commerce and the UCP protocol concept."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 596–610 and 707–710",
+      "finding": "Provider index routes sellers to ACS, the generic UCP overview and the separate SPT role guide."
+    },
+    {
+      "path": "wiki/concepts/ucp.md",
+      "scope": "Lines 8–32",
+      "finding": "Concept covers the open standard, four capabilities and Stripe payment-handler role, but not merchant-owned checkout integration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ucp.md",
+      "scope": "Lines 11–39",
+      "finding": "Existing UCP website source summarizes the standard and provides UCP implementation navigation without the seller processing or error contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-agentic-commerce.md",
+      "scope": "Lines 8–59",
+      "finding": "Concept covers Stripe-managed checkout and separate third-party processor hooks, neither the seller-owned UCP path accepting Stripe payments."
+    },
+    {
+      "path": "wiki/sources/source-stripe-shared-payment-tokens.md",
+      "scope": "Lines 12–35 and 41–51",
+      "finding": "Earlier SPT route covers merchant charging and sandbox/live test evidence. The November base URL was navigation and cannot replace the UCP checkout profile, completion or recovery details."
+    }
+  ],
+  "findings": [
+    "Seller operates a UCP-compliant checkout and uses Stripe only for payments. Setup needs a Stripe profile and a confirmed commerce relationship with each agent in the same environment before card tokenization.",
+    "Declare com.stripe.payments with business profile and sandbox/production. Apple Pay is an instrument in that handler. Google Pay needs com.google.pay, and wallet credentials are distinct from SPTs.",
+    "Card checkout completion supplies the checkout/profile/total-scoped token in credential.token and a handler_id matching the seller profile declaration. The seller server creates and confirms a PaymentIntent using a restricted key with write privileges. Failure returns payment_failed and recoverable.",
+    "Sandbox helper tests grant an SPT with limits and expects payment success plus a verified deactivation webhook. The separate live procedure actually charges the selected payment method."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Generic UCP and SPT summaries cover standards and token mechanics, but leave the seller-owned UCP path's cross-system prerequisites, handler selection, instrument field, recoverable error contract and test boundary undiscoverable.",
+  "proposed_routing": "Add a Stripe-specific website source under the Stripe seller/Agentic Commerce and UCP routes, with reciprocal navigation from wiki/concepts/stripe-agentic-commerce.md and wiki/concepts/ucp.md. Cross-link the separate SPT source for underlying token details.",
+  "uncertainties": [
+    "The preview API header is shown in the examples, with no claim that it is the universal minimum, that all accounts are enabled, or that payment succeeded in practice.",
+    "The guide links the UCP specification and wallet reference for complete endpoint/profile and wallet credential details. No complete UCP implementation or wallet outcome is established by this snapshot."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 seller guide at https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp covers the Stripe-specific payment stage of a seller-owned UCP checkout. UCP supports several transports including REST and MCP, and the guide delegates endpoint/profile implementation to the specification. To tokenize cards the integration requires a seller Stripe account and profile, a UCP checkout accepting an instrument at completion, and a confirmed commerce relationship with each agent in the same environment (raw lines 7-24). Advertise com.stripe.payments with config.business_profile and sandbox or production. Apple Pay is an instrument in that handler, whereas Google Pay uses com.google.pay. The wallet tokens are distinct from SPTs (raw lines 26-30). For cards the agent exchanges card details for an SPT scoped to the checkout, seller profile and total. The seller receives it in credential.token with the profile-declared handler_id and does not handle raw card data (raw lines 32-61). Use the checkout totals entry of type total as the amount and the SPT as payment_method_data[shared_payment_granted_token] when creating and confirming a PaymentIntent server-side with a restricted key that has PaymentIntents write access. The curl uses 2026-09-30.preview. On success complete checkout. On failure return payment_failed with recoverable severity so the agent can ask for a different method (raw lines 64-78). The sandbox helper can grant an SPT without an agent using simulated currency, amount and expiration limits. The guide calls for confirming PaymentIntent success and receipt of a signature-verified shared_payment.granted_token.deactivated webhook. The separate live flow uses a one-time SPT from the seller tester's Link account and actually charges the selected method (raw lines 80-96). The guide does not establish endpoint coverage, specific account access or successful live execution.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp through wiki/index.md → wiki/stripe-index.md → Stripe Agentic Commerce, with cross-links to ucp and stripe-shared-payment-tokens. The generic UCP and SPT pages do not answer which relationships and handler settings a seller-owned checkout must have, who tokenizes, or how a seller returns recoverable payment failures. These are factual programmatic boundaries (raw lines 18-38 and raw lines 64-78), as are the distinct sandbox and real-money test routes (raw lines 80-96). The spec, handler wallet reference and related checkout hooks are navigation (raw line 11, raw lines 28-30 and raw lines 98-102). Preserve checkout ownership, same-environment per-agent relationship, card-versus-wallet scope, the preview example version and the difference between prescribed tests and verified live operations."
+  }
+}

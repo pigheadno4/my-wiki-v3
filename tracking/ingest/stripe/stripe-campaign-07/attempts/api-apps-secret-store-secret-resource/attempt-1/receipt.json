@@ -1,0 +1,68 @@
+{
+  "job_id": "api-apps-secret-store-secret-resource",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/apps/secret_store/secret_resource",
+  "raw_path": "raw/stripe-api-apps-secret-store-secret-resource-2026-11-07.md",
+  "raw_sha256": "0a78eabc12401d39575b172175c003d5f3500d6c47267365210dcb26a915312b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If true, indicates that this secret has been deleted",
+      "location": "raw/stripe-api-apps-secret-store-secret-resource-2026-11-07.md:35"
+    },
+    {
+      "text": "after which the secret deletes.",
+      "location": "raw/stripe-api-apps-secret-store-secret-resource-2026-11-07.md:38"
+    },
+    {
+      "text": "A name for the secret that’s unique within the scope.",
+      "location": "raw/stripe-api-apps-secret-store-secret-resource-2026-11-07.md:44"
+    },
+    {
+      "text": "The plaintext secret value to be stored.",
+      "location": "raw/stripe-api-apps-secret-store-secret-resource-2026-11-07.md:47"
+    },
+    {
+      "text": "Requests originating from UI extensions can only access account-scoped secrets or secrets scoped to their own user.",
+      "location": "raw/stripe-api-apps-secret-store-secret-resource-2026-11-07.md:50"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10, PSP Indexes",
+      "finding": "Routes to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 480–487 and 772–777, Apps sources and concept",
+      "finding": "Routes to the Stripe Apps manifest/UI extension material, without a Secret Store object route."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Lines 8–32, app model, boundaries and repository route",
+      "finding": "Describes UI extension placement and app manifest permissions, but not secret scoping, deletion or plaintext return."
+    }
+  ],
+  "findings": [
+    "The Secret object documents per-scope name uniqueness, nullable expiry and deletion indicator, and test/live qualification.",
+    "Plaintext payload is nullable and excluded by default, with expand identified as the opt-in request mechanism.",
+    "UI-extension-originated requests may access account-scoped secrets or secrets scoped to the caller's own user."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Secret visibility by UI-origin and plaintext payload behavior are consequential and answer questions outside existing App manifest and permission routes.",
+  "proposed_routing": "Use this dated object capture in a Stripe Apps Secret Store source under wiki/stripe-index.md, with relationship to wiki/concepts/stripe-apps.md and links to separately verified endpoint captures.",
+  "uncertainties": [
+    "The capture does not enumerate nested scope parameters or how payload inclusion applies to individual endpoints. It provides no exact API version, credential/permission requirement, authorization errors or observed access.",
+    "The sample is an account-scoped test object with a null expiry and no default payload. Those fields do not prove an independently exercised secret lifecycle."
+  ],
+  "answers": {
+    "Q1": "The November 7, 2026 capture of https://docs.stripe.com/api/apps/secret_store/secret_resource defines apps.secret. The illustrative response is an account-scoped test-mode secret with a null expires_at and does not show payload. It describes an ID, creation time in Unix seconds and a nullable deleted field that indicates deletion when true. The nullable expiry timestamp is when the secret deletes after reaching expiry. livemode identifies live versus test, and name is unique within scope (raw lines 9-21 and raw lines 23-44). payload is the nullable plaintext secret value and is not returned by default. Its object reference identifies expand to request its inclusion. Requests from UI extensions can access only account-scoped or own-user secrets (raw lines 46-50). The nested scope URL is navigation. This capture establishes neither the endpoint/auth requirements or exact request errors nor a full scope schema, a security/storage guarantee, an exact API version or actual runtime access.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/apps/secret_store/secret_resource as evidence for a dated Stripe Apps Secret Store source. wiki/index.md → wiki/stripe-index.md leads to stripe-apps and repository manifest material, which does not answer who can read account/user secrets from a UI extension, how plaintext is returned, or when expiry deletes a secret (raw lines 34-50). Route the object through Stripe Apps alongside any separately verified operations. Preserve UI-extension origin as scope, own-user versus account distinction, per-scope naming, rules for opt-in plaintext, and test-versus-live scope. The sample at raw lines 9-21 is illustrative, and the nested scope field link at raw line 49 and any unconsulted operations are navigation. Exact entitlement, errors, per-endpoint expansion availability and actual secret access remain unresolved."
+  }
+}

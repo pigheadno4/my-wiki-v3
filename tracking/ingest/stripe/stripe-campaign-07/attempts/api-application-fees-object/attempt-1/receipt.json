@@ -1,0 +1,88 @@
+{
+  "job_id": "api-application-fees-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/application_fees/object",
+  "raw_path": "raw/stripe-api-application-fees-object-2026-11-07.md",
+  "raw_sha256": "a4d7e00cecd4c9e1ed6677644e19aab8fa338aada5e5f155dd30ae11ae563a20",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 103
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Amount earned, in the smallest currency unit.",
+      "location": "raw/stripe-api-application-fees-object-2026-11-07.md:70"
+    },
+    {
+      "text": "Amount in the smallest currency unit refunded (can be less than the amount attribute on the fee if a partial refund was issued)",
+      "location": "raw/stripe-api-application-fees-object-2026-11-07.md:73"
+    },
+    {
+      "text": "Balance transaction that describes the impact of this collected application fee on your account balance (not including refunds).",
+      "location": "raw/stripe-api-application-fees-object-2026-11-07.md:79"
+    },
+    {
+      "text": "Polymorphic source of the application fee. Includes the ID of the object the application fee was created from.",
+      "location": "raw/stripe-api-application-fees-object-2026-11-07.md:91"
+    },
+    {
+      "text": "Whether the fee has been fully refunded. If the fee is only partially refunded, this attribute will still be false.",
+      "location": "raw/stripe-api-application-fees-object-2026-11-07.md:100"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-23",
+      "finding": "Root routes through Stripe catalog and company."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1-24, 435-444, 719-725 and targeted application fee search",
+      "finding": "Catalog routes payment intent, Connect payment-method rules, and refunds, without a dedicated Application Fee object route located."
+    },
+    {
+      "path": "wiki/sources/source-stripe-glossary.md",
+      "scope": "lines 57-79",
+      "finding": "Supplies Connect platform definition and dated payment-or-payout application fee glossary meaning, without the object/ledger distinctions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 73-98",
+      "finding": "Routes deferred fee visibility and the applicable application_fee.created event in async capture."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "lines 36-58",
+      "finding": "Supplies charge refund and Connect charge debit allocation. It does not define Application Fee-level refund state."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-connect-support.md",
+      "scope": "lines 14-36",
+      "finding": "Includes specific ACH Connect refund context without defining the fee object."
+    },
+    {
+      "path": "raw/stripe-api-application-fees-2026-11-07.md",
+      "scope": "complete numbered read, lines 1-27",
+      "finding": "Family raw states the Connect charge-fee object is created in the platform account, with list/retrieve routes and full or partial application fee refund event semantics."
+    }
+  ],
+  "findings": [
+    "The object reference gives factual account, application, charge, fee source, balance and refund field meanings. Collected fee balance transaction excludes refunds, and a partial refund need not set refunded=true.",
+    "The illustrative sandbox data lists a GBP parent, USD child refunds and child numeric values that do not sum to the parent's amount_refunded; it cannot be used as a reconciliation rule.",
+    "A grouped charge-based Application Fees and Fee Refunds route should retain the accounting and partial-refund semantic boundary and link this object schema, in addition to adjacent glossary, payment and charge-refund entries."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "This capture supplies the object schema in the charge-based Application Fee family. The family overview supplies primary integration operation and event retrieval; a named raw entry with the key accounting and partial-refund locators can support the object query without a stand-alone field inventory.",
+  "proposed_routing": "Use a named Application Fee object reference inside a future approved Stripe Connect Application Fees and Fee Refunds route, reachable from the provider index and adjacent glossary and refunds contexts. Explicitly surface the partial/full refund flag and collected-fee-only balance transaction, with the inconsistent sample caveat.",
+  "uncertainties": [
+    "The sandbox example's parent and child currency/amounts do not reconcile and do not establish support for refund currency conversion or validate balance calculations.",
+    "The capture does not define supported fee_source subtypes exhaustively, refund request success/errors, settlement, or any API version. Keep the charge-scoped object from broadening the separate glossary's payment-or-payout definition."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/application_fees/object is the November 7, 2026 Application Fee object reference. Raw lines 58-88 define object ID/type, fee-paying Stripe account, Connect app earning the fee, charge source, smallest-unit amounts, nullable amount_refunded and nullable fee balance transaction that represents fee collection excluding refunds, plus time and currency. Raw lines 90-103 define nullable polymorphic fee_source, live/test status, the nullable originating_transaction as corresponding platform charge when the fee results from a charge using destination, and refunds plus refunded=true only when fully refunded. Partial refunds leave refunded false. Raw lines 9-56 are a sandbox sample with differing parent/child currencies and a non-matching numeric subtotal, so the sample cannot establish reconciliation or supported currency conversion. This page gives schema semantics, with no request, execution, fee timing or API-version proof.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/application_fees/object. The Stripe index and glossary provide the platform fee concept, payment-intent capture covers an applicable created event and charge-refund guidance covers Connect debit allocation. A grouped Application Fees route should carry the separate fully read family raw's capture-scoped charge-fee lifecycle and its partial/full refund notifications. Link this object schema by name for the factual fee-collected-only ledger reference and cumulative versus full-refund semantics in raw lines 66-103. Raw lines 9-56 illustrate fields and show the currency/amount inconsistency; retain that caveat with the locator. The field query links at raw lines 90-103 are navigation. Keep fee refunds distinct from customer charge refunds, and do not infer payout field behavior or live reconciliation from this charge-focused object."
+  }
+}

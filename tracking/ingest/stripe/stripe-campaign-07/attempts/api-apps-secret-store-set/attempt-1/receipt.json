@@ -1,0 +1,80 @@
+{
+  "job_id": "api-apps-secret-store-set",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/apps/secret_store/set",
+  "raw_path": "raw/stripe-api-apps-secret-store-set-2026-11-07.md",
+  "raw_sha256": "79bed7a8018224137b997f0b7e4ffdd415ea6b640af9214720a79e1d8c667dc5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 52
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Create or replace a secret in the secret store.",
+      "location": "raw/stripe-api-apps-secret-store-set-2026-11-07.md:7"
+    },
+    {
+      "text": "A name for the secret that’s unique within the scope.",
+      "location": "raw/stripe-api-apps-secret-store-set-2026-11-07.md:39"
+    },
+    {
+      "text": "Requests originating from UI extensions can only access account-scoped secrets or secrets scoped to their own user.",
+      "location": "raw/stripe-api-apps-secret-store-set-2026-11-07.md:45"
+    },
+    {
+      "text": "The Unix timestamp for the expiry time of the secret, after which the secret deletes.",
+      "location": "raw/stripe-api-apps-secret-store-set-2026-11-07.md:48"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–24",
+      "finding": "Stripe platform routes are in the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 475–485 and 772–782; searched for Apps Secrets/Secret Store",
+      "finding": "Indexes Stripe Apps and its GitHub manifest source without a Secret Store route."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Lines 1–32",
+      "finding": "Covers UI extensions and manifest permissions but not scoped persistent secrets or endpoint lifecycle."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-apps.md",
+      "scope": "Lines 12–42 and 80–97",
+      "finding": "Exact-commit manifest/schema and mocked extension example are adjacent context without evidence of REST Secret Store operations."
+    },
+    {
+      "path": "raw/stripe-stripe-apps-store-secrets-2026-11-07.md",
+      "scope": "Lines 1–218 inclusive, full numbered read",
+      "finding": "Full same-date guide sets scope/access, permitted use and expiry, documents secret_write and shows the user-scope UI extension operation with a link to this exact Set endpoint."
+    },
+    {
+      "path": "raw/stripe-api-apps-secret-store-secret-resource-2026-11-07.md",
+      "scope": "Lines 1–50 inclusive, full numbered read",
+      "finding": "Object reference repeats name uniqueness, expiry deletion and UI access scope. The value is not included by default and the Set sample omits it."
+    }
+  ],
+  "findings": [
+    "The write creates or replaces a named secret within a scope. name, plaintext payload and scope are required; expires_at is optional and the secret deletes after its specified Unix timestamp.",
+    "UI-extension requests may access account-scoped secrets and own-user-scoped secrets only. The illustrated cURL uses backend secret-key auth and account scope, while the companion guide separately covers a dashboard-authenticated, own-user UI extension.",
+    "The Endive test response returns apps.secret metadata without the sample plaintext payload. The capture supplies no atomics, universal authorization, or replace/failure timing."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The fully read Store Secrets guide is the stronger overall authority for permitted use, authorization/scope, prerequisites and lifecycle and directly links Set. The fully read object reference covers return shape. The child adds the exact server-side API write and explicit create-or-replace wording, best preserved as a labeled raw reference to support a shared Secret Store route.",
+  "proposed_routing": "Fill the wiki/stripe-index.md → wiki/concepts/stripe-apps.md scope gap with an approved Secret Store guide route. Attach the exact Set endpoint as a factual raw reference with a short create-or-replace, required inputs and optional expiry locator.",
+  "uncertainties": [
+    "No fixed supported API version, live eligibility, write execution, error contract or concurrency semantics are tested in the captured examples.",
+    "The mandatory scope object is documented; its linked query variant is not included. The example shows one account-scoped test response and is not a complete response inclusion contract.",
+    "General Secret Store permission, allowed-data and expiration limit guidance belongs to the separately cited integration guide."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/apps/secret_store/set documents creating or replacing a Secret Store value. The illustrated backend POST sends a secret key and Stripe-Version 2026-10-28.endive to /v1/apps/secrets, with a placeholder secret value and an account scope (raw lines 5-18). The API parameters require a name unique within the scope, plaintext payload and scope. Requests from UI extensions can access account-scoped or own-user-scoped secrets only. An optional expires_at Unix timestamp causes deletion after expiry (raw lines 36-48). The endpoint returns a secret object, and the test sample shows apps.secret metadata including name, scope and null expires_at, without displaying the payload (raw lines 20-34, raw lines 50-52). The separately fully read Store Secrets guide at its lines 45-95 covers expiration bounds and the secret_write prerequisite for its app workflow. This endpoint capture does not establish replacement concurrency, payload inclusion policy across requests, detailed errors or any executed write.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/apps/secret_store/set. The root → Stripe index → Stripe Apps concept and its GitHub source cover dashboard extensions and manifest permissions but leave a Secret Store gap. The fully read same-date Store Secrets guide gives the scope/limits and secret_write workflow and directly links Set, while the same-date Secret object defines the resource. Route the guide under Stripe Apps and link this exact API child for its create-or-replace semantics, required name/payload/scope and optional expiry deletion (raw lines 5-18, raw lines 36-52). Preserve the own-user/account scope boundary for UI-extension requests and distinguish the Endive backend and test-response example from the separate guide's dashboard-authenticated extension. The scope query link is navigation beyond the captured parameter text (raw lines 12-18, raw lines 20-34, raw lines 44-48). No live eligibility, errors, replacement timing or confidentiality behavior was exercised."
+  }
+}

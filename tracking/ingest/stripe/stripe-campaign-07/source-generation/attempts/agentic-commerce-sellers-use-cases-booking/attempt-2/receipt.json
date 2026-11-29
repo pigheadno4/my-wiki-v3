@@ -1,0 +1,67 @@
+{
+  "job_id": "agentic-commerce-sellers-use-cases-booking",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe — Service Bookings and Payments from Agents\"\ntype: source\ndate_ingested: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking\"\nraw_files:\n  - \"stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md\"\ntags: [stripe, agentic-commerce, booking, mcp, ucp, shared-payment-token]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes accepting agent bookings and payments through a seller’s existing API or MCP server. The seller needs a Stripe account and profile, plus a structured booking interface. Stripe specifies no mandatory endpoint names, tool names or payload schema. An agent partner can impose additional requirements (raw lines 9–28).\n\n## Booking and payment flow\n\n- Expose operations for searching availability, creating, retrieving, modifying, completing and canceling bookings. Use stable slot and booking identifiers. Return structured recoverable errors, such as a `409 slot_unavailable` in the guide’s example, so the agent can search again (raw lines 50–158).\n- Before payment completion, return supported handlers, the final amount/currency and credential expiry. The guide states a maximum expiry of 180 days from issuance. It recommends the [[ucp|UCP]] handler specification while allowing provider or bespoke handlers. The handler and booking payloads are examples.\n- Link Agent Wallet supplies either an SPT or a card credential for this flow (raw lines 160–164). An agent obtains a customer-approved credential and supplies the booking ID, handler ID, instrument type and credential. Process it, then return the booking and payment result. A Stripe [[stripe-shared-payment-tokens|SPT]] is scoped to the seller’s Stripe profile. The PaymentIntent example uses `payment_method_data[shared_payment_granted_token]` and `confirm=true`, with header `2026-09-30.preview`. For SPT resolution with another processor, the guide directs sellers to Stripe to discuss access. For a Stripe-tokenized card, use the Payment Intents API. If the seller’s or processor’s handler encrypted the credential, decrypt and process it according to that handler (raw lines 285–287). See raw lines 166–324 for the handler and booking examples.\n\n## Retries and testing\n\nFor the seller booking interface, the guide recommends using an `Idempotency-Key`: repeat the original response for the same key and payload, return HTTP 409 if the payload differs, and keep records for at least 24 hours. This is guidance for the seller’s interface (raw lines 326–330).\n\nA sandbox test helper can grant scoped test SPTs without an agent. The guide directs the seller to verify both the PaymentIntent outcome and the signed `shared_payment.granted_token.deactivated` event. Its live test uses a one-time SPT from the seller’s own Link account and charges the selected method (raw lines 332–348).\n\n## Related\n\n- [[stripe-agentic-commerce]] covers the other seller and agent-commerce paths.\n- [[source-stripe-shared-payment-tokens]] covers the separate SPT model.\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07|Stripe service booking guide, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Stripe doesn’t require a specific endpoint structure, tool naming convention, or payload schema.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md:28"
+    },
+    {
+      "text": "Use stable identifiers throughout the booking lifecycle.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md:109"
+    },
+    {
+      "text": "You can set the expiration to a maximum of 180 days after issuance.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md:168"
+    },
+    {
+      "text": "After you process the credential, return the booking state and payment result.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md:228"
+    },
+    {
+      "text": "Store idempotency records for at least 24 hours so agents can safely retry requests.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md:330"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "agentic-commerce-sellers-use-cases-booking-acs-source-route",
+        "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-agentic-commerce-sellers-use-cases-booking]] — November 2026 seller guide for agent booking interfaces, payment handlers and safe completion retries.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "agentic-commerce-sellers-use-cases-booking-spt-source-route",
+        "target_path": "wiki/concepts/stripe-shared-payment-tokens.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Seller Flow",
+        "proposed_markdown": "- [[source-stripe-agentic-commerce-sellers-use-cases-booking]] — November 2026 seller guide for agent booking interfaces, payment handlers and safe completion retries.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md",
+  "raw_sha256": "364f0b1785089a21504bee74c6cf8bcd49047d031e635909d2120235fbd969cb",
+  "status": "candidate_ready"
+}

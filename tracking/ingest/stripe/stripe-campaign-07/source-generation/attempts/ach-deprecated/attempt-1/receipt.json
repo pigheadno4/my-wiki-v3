@@ -1,0 +1,51 @@
+{
+  "job_id": "ach-deprecated",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Deprecated ACH Direct Debit with Charges\"\ntype: source\ndate_ingested: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/ach-deprecated\"\nraw_files:\n  - \"stripe-ach-deprecated-2026-11-07.md\"\ntags: [stripe, ach, charges, legacy, connect]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture documents the historical Charges API workflow for [[stripe-ach-direct-debit|ACH Direct Debit]]. The guide is deprecated and blocks new users from onboarding to this API. It recommends Payment Intents migration for existing Charges users. The separate [[source-stripe-ach-migration|migration guide]] says integrations still creating legacy ACH payments must move to Payment Intents or Checkout Sessions (migration raw lines 9–11).\n\n## Legacy collection and charge flow\n\nUse USD and US customer bank accounts. The merchant also needs a US USD bank account. Collect bank and routing details and the account holder’s name and ownership type. Verify the account and obtain authorization from the customer before debiting it. The guide describes Plaid instant verification or Stripe.js collection with two microdeposits. The manual path has a three-failed-attempt limit. An unverified account causes a charge error. The legacy charge can use a verified bank account on a Customer. When a Customer has multiple stored sources, supply the intended bank account as `source` (raw lines 25–39 and 159–207).\n\nA newly created charge and its net Balance Transaction start pending. The charge can transition to succeeded or failed after bank acknowledgment, and failure reverses the pending balance entry. The guide describes acknowledgment taking up to five business days and successful funds appearing in the available Stripe balance after seven business days. Its webhook section says `charge.succeeded` is sent after success and funds availability. The separate migration guide’s comparison instead lists legacy settlement as T+6 (migration raw line 22). The captures do not reconcile the timing descriptions (raw lines 227–247 and 265–273).\n\n## Disputes and refunds\n\nA bank can still send a failure after a charge has succeeded. The guide describes a dispute and failure fee in that case. Stripe removes funds if the bank accepts a return request, and the merchant cannot contest an ACH reversal through Stripe. Bank dispute windows are generally up to 60 calendar days for personal accounts and two business days for business accounts, with rare exceptions. A merchant refund and a bank dispute can both credit the customer.\n\nThe legacy guide describes requesting an ACH refund within 90 days. Notify the customer immediately when issuing it and say funds may take two to five business days to appear. It documents `refund.failed` if the refund cannot be processed and tells the merchant to return funds outside Stripe in that case (raw lines 241–263).\n\n## Detail locators\n\n- Plaid client/server exchange and environment examples appear at raw lines 41–157. Manual verification, authorization and test examples appear at raw lines 159–225.\n- Raw lines 265–273 cover Charge and bank source notifications. The historical Connect example distinguishes direct charges on the connected account and destination charges on the platform (raw lines 275–290).\n\n## Related\n\n- [[source-stripe-ach-direct-debit]] and [[source-stripe-ach-migration]] describe newer integration paths.\n- [[source-stripe-legacy-apis]] covers related older API guidance.\n\n## Raw Sources\n\n- [[raw/stripe-ach-deprecated-2026-11-07|Stripe legacy ACH with Charges guide, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "New users are blocked from onboarding to this API.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:15"
+    },
+    {
+      "text": "the limit is three failed verification attempts.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:176"
+    },
+    {
+      "text": "ACH charges have the initial status of `pending`.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:231"
+    },
+    {
+      "text": "Stripe might receive an ACH failure from the bank after a payment has transitioned to `succeeded`.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:241"
+    },
+    {
+      "text": "In failure cases, you must return the funds to your customer outside of Stripe.",
+      "location": "raw/stripe-ach-deprecated-2026-11-07.md:263"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "ach-deprecated-ach-source-route",
+        "target_path": "wiki/concepts/stripe-ach-direct-debit.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-ach-deprecated]] — November 2026 historical Charges guide for banking verification, legacy charge events, and disputes and refunds.",
+        "quote_indexes": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-ach-deprecated-2026-11-07.md",
+  "raw_sha256": "e557b1dc606018c187dc551522e0eaa7ae365ea6a911b8b9aa7cd64e0200bf9d",
+  "status": "candidate_ready"
+}

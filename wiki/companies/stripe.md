@@ -2,7 +2,7 @@
 title: "Stripe"
 type: company
 tags: [stripe, payment-gateway, payment-intents, checkout, subscriptions, elements, webhooks, payment-links]
-source_count: 666
+source_count: 715
 ---
 
 ## Stripe
@@ -517,7 +517,7 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[source-stripe-usage-based-billing-credits-overview]] — Stripe describes Credit Grants for prepaid or promotional billing credits allocated to a customer for usage-based merchant offerings. (S01 reviewed update, 2026-11-08; dated source qualifications apply.)
 - [[source-stripe-usage-based-billing-credits-setup]] — Billing credits setup: create grant, price-level scoping via billable_items, funding flow
 - [[source-stripe-usage-based-billing-monitor-usage-alerts]] — UBB monitoring: usage alerts vs billing thresholds, limits and constraints
-- [[source-stripe-usage-based-billing-alerts-setup]] — The November 7, 2026 guide describes **usage alerts** that notify an application when meter usage reaches a configured threshold. (S01 reviewed update, 2026-11-08; dated source qualifications apply.)
+- [[source-stripe-usage-based-billing-alerts-setup]] — Usage-alert setup and the November 2026 Billing Alerts Create, Activate and Archive references. See the distinct request examples and lifecycle limits.
 - [[source-stripe-usage-based-billing-thresholds-setup]] — Billing thresholds: monetary + usage APIs, reset_billing_cycle_anchor, volume tiers negative line item edge case
 - [[source-stripe-usage-based-billing-manage-setup]] — UBB management: transform_quantity, mid-cycle price updates, backdated subscriptions, cancellation
 - [[source-stripe-bank-transfers]] — Stripe's bank transfer overview describes a push-payment method. (S03 reviewed update, 2026-11-15; capture-dated qualifications apply.)
@@ -809,8 +809,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[source-stripe-machine-payments-x402-quickstart]] — x402 Base USDC quickstarts. Compare May deposit-mode payment with November precreated recipients and recording verified on-chain settlement.
 - [[source-stripe-machine-payments-x402]] — x402 integration guide: USDC contract addresses for Tempo/Base/Solana, CDP mainnet facilitator
 - [[source-stripe-shared-payment-tokens]] — The full 2026-05-12 Stripe guide describes Shared Payment Tokens (SPTs) from both roles: an agent issues a scoped grant of a customer's payment method to a seller, and the seller receives a granted token for payment processing. (S02 reviewed update, 2026-11-09; dated source qualifications apply.) The November capture supplies variant navigation; functional details remain attributed to earlier full captures.
-- [[source-stripe-agentic-commerce-product-feed]] — ACS catalog feed: 4 feed types, field reference (shipping/tax/variants/relationships/compliance), upsert vs replace
-- [[source-stripe-agentic-commerce-sftp-catalog]] — ACS SFTP ingestion (agent side): directory structure, manifest pattern, deletion rules, idempotency
+- [[source-stripe-agentic-commerce-product-feed]] — Catalog feed specifications from May and November 2026. See the dated sale-window and fee differences, product replacement rules, and promotion fields.
+- [[source-stripe-agentic-commerce-sftp-catalog]] — Agent-side SFTP catalog ingestion from May and November 2026. See the manifest formats, full and delta behavior, and deletion rules.
 - [[source-stripe-ucp]] — Universal Commerce Protocol: open standard, 4 capabilities, Stripe as UCP Tech Council member
 - [[source-stripe-acp]] — Agentic Commerce Protocol: co-built by Stripe/OpenAI/Meta, 5 capabilities (checkout/cart/payment/auth/orders)
 - [[source-stripe-billing-apis]] — Stripe's Billing API overview relates the 11 subscription, billing, payment, customer, and entitlement objects. (S01 reviewed update, 2026-11-08; dated source qualifications apply.)
@@ -872,6 +872,67 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[source-stripe-ideal-accept-payment]] — Stripe's archived iDEAL | Wero acceptance guide covers Checkout, iOS, Android, React Native, and web Elements. (S03 reviewed update, 2026-11-15; capture-dated qualifications apply.) November capture is variant navigation; detailed behavior remains dated to earlier full captures.
 - [[source-stripe-ideal-save-during-payment]] — The 2026-05-03 guide describes saving a customer's IBAN from an initial iDEAL | Wero payment as a generated SEPA Direct Debit PaymentMethod for later payments. (S03 reviewed update, 2026-11-15; capture-dated qualifications apply.) November capture is variant navigation; detailed behavior remains dated to earlier full captures.
 - [[source-stripe-ideal-set-up-payment]] — The detailed 2026-05-03 guide uses an iDEAL | Wero SetupIntent to collect a mandate and bank details for later SEPA Direct Debit. (S03 reviewed update, 2026-11-15; capture-dated qualifications apply.) November capture is variant navigation; detailed behavior remains dated to earlier full captures.
+
+### November 2026 Stripe documentation
+
+#### Account Sessions
+
+- [[source-stripe-api-account-sessions]] — Account Sessions for Connect embedded components
+- [[source-stripe-api-account-sessions-object]] — The Connect Account Session object
+
+#### App Installs
+
+- [[source-stripe-api-apps-installs]] — App Installs API overview
+- [[source-stripe-api-apps-installs-create]] — Create a Stripe App install
+- [[source-stripe-api-apps-installs-list]] — List Stripe App installs
+- [[source-stripe-api-apps-installs-object]] — The App Install object
+- [[source-stripe-api-apps-installs-retrieve]] — Retrieve a Stripe App install
+- [[source-stripe-api-apps-installs-update]] — Reauthorize a Stripe App install
+
+#### Balance
+
+- [[source-stripe-api-balance]] — Balances API overview
+- [[source-stripe-api-balance-balance-object]] — The Balance object
+
+#### Additional Stripe documentation
+
+- [[source-stripe-acceptable-verification-documents]] — Acceptable Verification Documents by Country
+- [[source-stripe-account-approvals]] — Two-Party Approvals
+- [[source-stripe-accounting-integrations]] — Accounting Integrations and QuickBooks Exports
+- [[source-stripe-accounts-v2-use-accounts-as-customers]] — Represent Customers with Accounts v2
+- [[source-stripe-ach-deprecated]] — Deprecated ACH Direct Debit with Charges
+- [[source-stripe-activity-logs]] — Activity Logs API
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet]] — Link Agent Wallet
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet-machine-payments]] — Pay Machine-Payment Businesses with Link Agent Wallet
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet-oauth]] — Link Agent Wallet OAuth for Hosted Agents
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online]] — Enable Agents to Spend with Link Agent Wallet
+- [[source-stripe-agentic-commerce-agents-webmcp]] — WebMCP for Browser Payments
+- [[source-stripe-agentic-commerce-monetize-mcp]] — Monetize an MCP Server with MPP
+- [[source-stripe-agentic-commerce-protocols-ucp-stripe-payments-handler]] — Payments Handler for UCP
+- [[source-stripe-agentic-commerce-sellers-use-cases-booking]] — Service Bookings and Payments from Agents
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-catalog]] — Share Your Retail Catalog with Agents
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout]] — Use Stripe to manage agentic retail checkout
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks]] — Customize agentic retail checkout with hooks
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-orders]] — Handle retail orders from agents
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-how-it-works]] — How Agentic Commerce Suite works for retail
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp]] — Accept Stripe payments in your own UCP checkout
+- [[source-stripe-agents-plugin]] — Agent plugins for Stripe
+- [[source-stripe-api-includable-response-values]] — Include-dependent response values in API v2
+- [[source-stripe-api-v2-overview]] — API v2 overview
+- [[source-stripe-api-versions]] — How API versioning works
+- [[source-stripe-api-account-reject]] — Reject a connected account
+- [[source-stripe-api-account-unreject]] — Unreject a connected account
+- [[source-stripe-api-account-links-create]] — Create a Connect Account Link
+- [[source-stripe-api-accounts]] — Connect Accounts v1 API overview
+- [[source-stripe-api-accounts-create]] — Create a Connect Account with Accounts v1
+- [[source-stripe-api-accounts-delete]] — Delete a Connect Account with Accounts v1
+- [[source-stripe-api-accounts-object]] — The Connect Accounts v1 Account object
+- [[source-stripe-api-accounts-update]] — Update a Connect Account with Accounts v1
+- [[source-stripe-api-application-fees]] — Connect Application Fees API overview
+- [[source-stripe-api-apps-secret-store-secret-resource]] — The Stripe Apps Secret Store object
+- [[source-stripe-api-authentication]] — API authentication
+- [[source-stripe-api-balance-transactions-object]] — The Balance Transaction object
+- [[source-stripe-api-billing-alert-notifications-object]] — The Billing Alert Notification object
 
 ## [2026-11-08] Stripe S01 documentation curation
 

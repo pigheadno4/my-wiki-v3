@@ -166,6 +166,14 @@ Tiers are maintained across threshold invoices (reset only at period end, unless
 
 **Billing threshold constraints**: not on trial subscriptions; not evaluated in last 24h before subscription ends; monetary threshold must exceed sum of flat rates; monetary threshold excludes taxes but includes discounts and billing credits; one monetary threshold per subscription, one usage threshold per subscription item; per-package tiered pricing unsupported; invoiced amount may slightly exceed threshold; threshold invoices don't include grace period usage.
 
+The November 7, 2026 [Billing Alerts Activate API reference](https://docs.stripe.com/api/billing/alert/activate) documents reactivating an alert so it can trigger again through `POST /v1/billing/alerts/{id}/activate`. The response is the alert with its updated status. See [[source-stripe-usage-based-billing-alerts-setup]] for the dated API reference and sample.
+
+The November 7, 2026 [Billing Alerts Archive API reference](https://docs.stripe.com/api/billing/alert/archive) says archiving an alert via `POST /v1/billing/alerts/{id}/archive` removes it from the list view and APIs and is irreversible. See [[source-stripe-usage-based-billing-alerts-setup]] for the example response.
+
+The November 7, 2026 [Billing Alerts Create API reference](https://docs.stripe.com/api/billing/alert/create) also shows a usage-threshold request with a meter, `gte=10000` and `recurrence=one_time` that omits `usage_threshold.filters`. Its sample response is active. The API reference leaves the resulting customer scope unspecified. See [[source-stripe-usage-based-billing-alerts-setup]] for both example routes.
+
+The November 7, 2026 [[source-stripe-api-billing-alert-notifications-object|Billing Alert Notification object reference]] distinguishes the notification record, its generating `alert` ID, and its delivered `notification_event` ID. Stripe describes limited Events API retrieval and recommends retaining the full event payload at webhook delivery time for long-term audit.
+
 ## Invoice Finalization Grace Period
 
 Default: **1 hour**. Configurable up to **72 hours (3 days)** via Dashboard → Invoice settings. Stripe advises against setting the grace period longer than the service period; for daily service, it says not to use a grace period of 24 hours or more.

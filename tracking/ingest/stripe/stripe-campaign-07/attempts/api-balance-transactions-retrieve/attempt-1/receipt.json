@@ -1,0 +1,80 @@
+{
+  "job_id": "api-balance-transactions-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/balance_transactions/retrieve",
+  "raw_path": "raw/stripe-api-balance-transactions-retrieve-2026-11-07.md",
+  "raw_sha256": "922f78fdfef6151ebd86655b3cec294f63c6bac48780a0f4e86cf6edd1104bfd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the balance transaction with the given ID.",
+      "location": "raw/stripe-api-balance-transactions-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "this endpoint previously used the path `/v1/balance/history/:id`.",
+      "location": "raw/stripe-api-balance-transactions-retrieve-2026-11-07.md:9"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-balance-transactions-retrieve-2026-11-07.md:43"
+    },
+    {
+      "text": "Returns a balance transaction if a valid balance transaction ID was provided.",
+      "location": "raw/stripe-api-balance-transactions-retrieve-2026-11-07.md:48"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-23",
+      "finding": "Provider route leads to Stripe index and company."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 20-25, 548-555 and 722-725",
+      "finding": "Catalog routes PaymentIntents, payout reconciliation and payouts concept. No existing exact retrieve URL identified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "Lines 14-54",
+      "finding": "Includes Balance Transactions List and expansion information for automatic payout reconciliation, an appropriate route for a sibling by-ID operation linked with a distinct label."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 74-86",
+      "finding": "Reconciliation section routes to the guide for payout membership and source objects, not individual retrieval."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "Lines 78-92",
+      "finding": "Explains a Charge's Balance Transaction ID can be missing initially under asynchronous capture, and when to consult charge.updated. It supplies no by-ID endpoint behavior."
+    },
+    {
+      "path": "raw/stripe-api-balance-transactions-2026-11-07.md",
+      "scope": "Full numbered read lines 1-19",
+      "finding": "Parent explicitly routes the retrieve and list paths and defines Stripe account balance movement semantics."
+    }
+  ],
+  "findings": [
+    "The direct Balance Transaction retrieval operation uses a required transaction ID and the currently captured /v1/balance_transactions/{id} path. The guide says an earlier path was /v1/balance/history/:id.",
+    "Returns the individual Balance Transaction for a valid ID and raises an error otherwise. Illustrated response is a transfer with negative amount and net, available status and source Transfer ID. The request's Endive version is illustrative.",
+    "The parent and reconciliations routes make a thin reference sufficient for the endpoint. Keep by-ID retrieval distinct from listing by payout or trying to infer when an asynchronously created ID becomes available."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The existing reconciliation route already explains the resource and use of List; the parent API page explicitly indexes by-ID GET. This endpoint adds simple read semantics, a historical alias note and sample response. An explicit raw locator handles that use case without a duplicate source.",
+  "proposed_routing": "When later authorized, add a labeled Retrieve by transaction ID raw link next to the List API raw link in wiki/sources/source-stripe-payouts-reconciliation.md, or from a linked Balance Transactions resource route. Preserve separate by-payout and by-transaction-ID paths.",
+  "uncertainties": [
+    "The old path's present behavior, specific HTTP codes, authorization scope, usage limits and ID availability timing are not documented here.",
+    "The Endive header is an example. One returned available transfer with negative amount does not support assumptions about all transactions, reconciliation status or bank receipt.",
+    "The primary errors link was navigation only."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 reference at https://docs.stripe.com/api/balance_transactions/retrieve documents a read by Balance Transaction ID. Its current captured GET request is /v1/balance_transactions/{BALANCE_TRANSACTION_ID}, with a secret key and an example 2026-10-28.endive version. It identifies /v1/balance/history/:id as an earlier path (raw lines 5-17). id is required and a valid Balance Transaction ID returns that object, otherwise the call raises an error (raw lines 41-48). The example is an available USD transfer balance transaction with a source Transfer ID, negative amount and net, and zero fee (raw lines 19-39). It establishes no status transition, availability deadline, back-compatibility for the old path or specific HTTP error/permissions contract. The separate parent confirms this is the GET-by-ID operation on the Balance Transactions API.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/balance_transactions/retrieve. wiki/index.md and wiki/stripe-index.md lead to source-stripe-payouts-reconciliation and the payouts concept, which already explain Balance Transaction use when listing entries of a payout and expanding source objects. The fully read API parent points to the individual GET operation. This focal endpoint has factual, routine lookup behavior (raw lines 5-17 and raw lines 41-48), so a labeled by-transaction-ID pointer next to the existing List reference preserves retrieval. Preserve the old path as historical, Endive as an example, and response field values as illustrative (raw lines 19-39). The errors destination is navigation; the endpoint does not establish error codes, old-path availability, payout membership or settlement."
+  }
+}

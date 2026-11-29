@@ -1,0 +1,84 @@
+{
+  "job_id": "api-billing-credit-balance-transaction-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/credit-balance-transaction/list",
+  "raw_path": "raw/stripe-api-billing-credit-balance-transaction-list-2026-11-07.md",
+  "raw_sha256": "25f2212d703b4c754bf0a17fc40a29795a699144b7031f2e4fd1efbea61c30ed",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 106
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieve a list of credit balance transactions.",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-list-2026-11-07.md:7"
+    },
+    {
+      "text": "The credit grant for which to fetch credit balance transactions.",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-list-2026-11-07.md:87"
+    },
+    {
+      "text": "The account representing the customer whose credit balance transactions you’re retrieving.",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-list-2026-11-07.md:93"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-list-2026-11-07.md:99"
+    },
+    {
+      "text": "\"url\": \"/v1/billing/credit_grants\"",
+      "location": "raw/stripe-api-billing-credit-balance-transaction-list-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–24",
+      "finding": "Routes Stripe through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 286–307 and matching route at line 768",
+      "finding": "Indexes credit pricing, credits overview/setup and the Stripe Usage-Based Billing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Lines 1–22, 97–134 and 195–209",
+      "finding": "Defines ledger versus available amounts and already shows a creditBalanceTransactions.list call filtered by customer and credit grant, then routes to the pricing guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits.md",
+      "scope": "Lines 1–55",
+      "finding": "The dated pricing source explicitly identifies Credit Balance Transaction examples for Accounts v2 versus Customers v1 and routes to the raw example locators."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits-overview.md",
+      "scope": "Search hits at lines 15 and 40–44",
+      "finding": "Provides the existing ledger versus available-balance route rather than endpoint-specific pagination."
+    },
+    {
+      "path": "raw/stripe-api-billing-credit-balance-transaction-2026-11-07.md",
+      "scope": "Lines 1–22 inclusive, full numbered read",
+      "finding": "Confirms the GET list URL, distinguishes retrieval by transaction ID, and describes these transactions as debits/credits against an existing credit grant."
+    }
+  ],
+  "findings": [
+    "The GET contract is a read of Billing credit balance transactions. Sample setup creates a Customer; the API reference marks customer, customer_account and credit_grant individually optional.",
+    "Starting/ending cursors page adjacent results; limit is 1–100 default 10. The example reports both grant and invoice-application data and includes separate created and effective times.",
+    "The example response's url is /v1/billing/credit_grants despite the request and parent using /v1/billing/credit_balance_transactions. It is an example discrepancy without an explanation or verification."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The existing Usage-Based Billing Credit Grants concept and dated pricing source already cover the core transaction lookup and customer identity routes. The endpoint adds exact filter and paging definitions, example fields, and a mismatched example response URL that can be made directly retrievable as a raw reference.",
+  "proposed_routing": "Attach the dated exact GET raw reference to the existing Credit Balance Transaction API route pair locator in wiki/sources/source-stripe-usage-based-billing-credits.md, reachable from the Credit Grants section of wiki/concepts/stripe-usage-based-billing.md. Annotate the sample response url discrepancy when surfacing the request path.",
+  "uncertainties": [
+    "Although the three scope filters are individually optional, the capture gives no proof of a successful unfiltered call or valid combinations/exclusivity across identity fields.",
+    "The sample development prerequisite and 2026-10-28.endive header are separate from absolute API requirements, cross-version behavior or user eligibility.",
+    "The mismatched response url cannot establish an alternate request path or predict the actual response url. The capture gives no runtime, invalid-input denial or error details."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/billing/credit-balance-transaction/list documents a read-only list of Billing credit balance transactions. The secret-key cURL sample sends GET /v1/billing/credit_balance_transactions with Stripe-Version 2026-10-28.endive, customer and credit_grant. Its preparatory Customer creation applies to running that example (raw lines 5-24). The contract separately describes optional credit_grant, customer and customer_account filters. It does not establish combinations or whether an unfiltered request succeeds. ending_before and starting_after are page cursors. limit ranges from 1 to 100 and defaults to 10 (raw lines 84-106). The test-mode list sample shows a credit with type credits_granted and a debit with type credits_applied linking invoice and invoice line item. Both have created/effective timestamps and a test clock. The example shows has_more false and its url points to /v1/billing/credit_grants, which conflicts with the documented transaction request route (raw lines 19-24, raw lines 26-82). The sample creates no new grant or transaction and does not establish endpoint error responses, a runtime response URL or behavior for other API versions.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/billing/credit-balance-transaction/list. wiki/index.md → wiki/stripe-index.md routes to wiki/concepts/stripe-usage-based-billing.md Credit Grants and wiki/sources/source-stripe-usage-based-billing-credits.md, which already cover listing by customer/grant and the scope of customer_account versus customer examples. The fully read parent API reference separately links this GET as its exact list child. Add the pinned raw to the existing transaction locator for direct endpoint detail: sample prerequisite and Endive request (raw lines 9-24), illustrative test ledger rows and response URL discrepancy (raw lines 26-82), and optional filters and pagination (raw lines 84-106). The example response url supplies no alternate request path, the setup step does not make Customer creation an unconditional prerequisite, and the capture supplies no runtime errors, supported filter-combination rules or eligibility verification."
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "job_id": "api-v2-overview",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api-v2-overview",
+  "raw_path": "raw/stripe-api-v2-overview-2026-11-07.md",
+  "raw_sha256": "b14b1928467b7f6107fafdaad3a8b78ced873c4130d1399d0c662586a1e45873",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 216
+    }
+  ],
+  "quotes": [
+    {
+      "text": "All API requests to the API `/v2` namespace must include the `Stripe-Version` header to specify the underlying API version.",
+      "location": "raw/stripe-api-v2-overview-2026-11-07.md:53"
+    },
+    {
+      "text": "You can’t change list filters after the first request.",
+      "location": "raw/stripe-api-v2-overview-2026-11-07.md:100"
+    },
+    {
+      "text": "If the first request failed (or partially failed), the API re-executes the failed requests and returns the new response.",
+      "location": "raw/stripe-api-v2-overview-2026-11-07.md:155"
+    },
+    {
+      "text": "They occur within 30 days of each other",
+      "location": "raw/stripe-api-v2-overview-2026-11-07.md:162"
+    },
+    {
+      "text": "Not all `/v2` APIs support the [test mode sandbox](https://docs.stripe.com/testing-use-cases.md#compare).",
+      "location": "raw/stripe-api-v2-overview-2026-11-07.md:214"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–10, provider directory",
+      "finding": "Root routes API topics to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1–28 and 720–733",
+      "finding": "API Tour and SDK/CLI implementations are indexed. The nearest API Tour index scope is object roles rather than namespace contracts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tour.md",
+      "scope": "Lines 1–57",
+      "finding": "Tours payment objects and edges between PaymentIntent, PaymentMethod, Charge and Event, with a dated Accounts v2 note. It does not supply namespace-wide idempotency, wire conventions or list semantics."
+    },
+    {
+      "path": "wiki/concepts/stripe-node-sdk.md",
+      "scope": "Version 23, Retry Logic, Webhook Verification, Pagination and Versioning Boundary at lines 14–23, 74–100 and 135–157",
+      "finding": "Node implementation covers particular release's transport retry, thin event parsing and pagination. These are distinct from API namespace rules and do not replace a product-level source."
+    }
+  ],
+  "findings": [
+    "Namespace and underlying Stripe-Version describe different things. An integration may combine v1 and v2. Direct calls use explicit paths and v2 version header, while SDK and CLI supply their version.",
+    "The overview documents JSON request encoding, eventual list consistency by default, opaque page navigation, fixed initial list filters, indexed array syntax, include on supported GETs and null metadata deletion for v2.",
+    "V2 replay scopes the stable key to same API and account or sandbox and a 30-day window. It supports POST/DELETE and may retry failures or partial failures. Successful replays update the response without new changes, and impossible replays can error.",
+    "Sandbox support has a test-mode limitation. Thin events are the documented v2 payload format. The snapshot also acknowledges some v1 thin events, so the limitation wording cannot safely rule them all out."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "No existing inspected overview answers the cross-namespace retry-safety and wire-contract queries together. The general guide is authoritative factual evidence distinct from an object tour or version-pinned SDK retry code.",
+  "proposed_routing": "Add a dated Stripe API v2 overview website source under Stripe index API fundamentals next to the API Tour, with a source route from the Stripe company API section. Cross-link the applicable Node/server SDK routes for version-specific client behavior and keep the source's examples explicitly illustrative.",
+  "uncertainties": [
+    "The snapshot does not establish support for any particular account, exact endpoint feature availability or live outcomes. The named Stripe-Version values are examples, including an explicitly preview example, and do not establish a minimum or universal version.",
+    "The comparison acknowledges v1 APIs that generate thin events, while the limitations section says Stripe only generates thin events using v2 endpoints and resources. Retain the v2 thin payload behavior and cite both locators where cross-namespace event coverage matters."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 Stripe API v2 overview at https://docs.stripe.com/api-v2-overview documents v1 and v2 as endpoint namespaces that can coexist in one integration. V2 uses JSON requests and responses whereas v1 requests use form encoding. V2 list responses are eventually consistent by default. V2 resource expansion uses include on supported endpoints instead of expand, and metadata key deletion uses null (raw lines 9-35). All v2 calls require Stripe-Version. Official server SDKs and CLI set version automatically; direct callers include the header and namespace explicitly. The shown version is an example (raw lines 37-89). V2 pagination follows next_page_url and previous_page_url, using null at a boundary. Official SDKs auto-paginate, and list filters cannot change after the initial request. Direct requests encode filter and include arrays with indexed brackets even for one element (raw lines 91-148). A v2 keyed replay needs the same key, API and account or sandbox within 30 days. POST and DELETE accept keys, GET is already idempotent, and Stripe generates a UUID if absent. A successful first call returns an updated response without new changes. Failure or partial failure re-executes failed work and can error if successful replay is no longer possible. The v1 comparison says POST and 24 hours with the stored original response even after an error (raw lines 150-178). Use Sandboxes, with test mode sandbox availability varying by endpoint. V2 request logs are in Workbench. The comparison establishes thin v2 payloads and acknowledges some thin v1 events, while the later limitations express the thin-event scope differently (raw line 25 and raw lines 212-216). This overview does not prove eligibility or runtime behavior for any particular endpoint or account.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api-v2-overview via wiki/index.md and wiki/stripe-index.md near source-stripe-api-tour, with a Stripe company API cross-link. The object tour and version-specific stripe-node-sdk route do not answer whether a partially failed keyed v2 write replays failed work or what scope and time window apply. Those are durable contractual differences from v1 (raw lines 150-178). Direct-call versioning, JSON wire shape, URL-based paging, filter immutability, default eventual consistency, and supported-only include also warrant retrieval (raw lines 18-35, raw lines 47-65 and raw lines 91-148). Retain the distinct sandbox/Workbench scope (raw lines 212-216) and qualify the event wording across raw line 25 and raw line 215. Links to Sandboxes, event formats, response fields and individual endpoints provide navigation (raw lines 19-45). Example API version strings neither settle the required version for every v2 endpoint nor verify live results."
+  }
+}

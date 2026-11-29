@@ -1,0 +1,79 @@
+{
+  "job_id": "agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/concepts/catalog-feed/sftp-catalog-ingestion",
+  "raw_path": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md",
+  "raw_sha256": "62432f2a20707abe216491ff3fe1de2cbc2163d119227c0cb575f47d5fbff126",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 239
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Syndication begins only after Stripe verifies that the challenge token in `stripe-verification.txt` matches the token generated during onboarding.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:60"
+    },
+    {
+      "text": "Don’t begin ingestion until `manifest.json` is present.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:73"
+    },
+    {
+      "text": "Use `relative_path` or `absolute_path` to resolve the location of each data file.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:104"
+    },
+    {
+      "text": "If a product is missing from a delta batch, assume nothing changed for that product.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:190"
+    },
+    {
+      "text": "If a product was previously known but is absent from the latest full Product Master Feed, remove the product or mark it inactive.",
+      "location": "raw/stripe-agentic-commerce-concepts-catalog-feed-sftp-catalog-ingestion-2026-11-07.md:230"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 7 and 49",
+      "finding": "Root routes to the Stripe index and generic agentic commerce."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 607–608 and 707",
+      "finding": "Provider index routes seller feed and agent SFTP separately within the catalog concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-agentic-commerce-product-feed.md",
+      "scope": "Lines 47–58",
+      "finding": "Catalog concept already surfaces agent-side SFTP cadence, manifest, deletion and previous source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-sftp-catalog.md",
+      "scope": "Lines 1–56",
+      "finding": "The existing dated website source summarizes host verification, batch readiness and cleanup but names files[] without explaining the November object shape."
+    },
+    {
+      "path": "raw/stripe-agentic-commerce-sftp-catalog-2026.md",
+      "scope": "Complete numbered lines 1–215",
+      "finding": "The May snapshot at the older URL shows manifest.files as a list of filename strings at lines 70–85; November shows path-bearing objects. May also covers the preexisting opt-in delta, manifest-ready, no retained batches and deletion rules."
+    }
+  ],
+  "findings": [
+    "The agent receiving seller catalogs provides an SFTP host, uses port 22 with Ed25519 and no password, retains the root challenge file, and waits for verified ownership and seller enablement. Stripe creates per-profile feed directories.",
+    "Full snapshots arrive daily; the hourly delta is opt-in and limited to changed existing products. Wait for manifest.json, resolve files using the manifest paths, tolerate new CSV headers, and contact Stripe Support if data files appear without the manifest.",
+    "SFTP retains only the latest batch for each stream. For overlapping fields, a newer successfully processed delta takes precedence. Omitted delta entries remain unchanged, whereas absence from the latest full snapshot or an explicit deletion can remove/deactivate a product.",
+    "The earlier snapshot illustrates files[] as plain filenames. November requires path-aware parsing of manifest entries with name, relative_path and absolute_path. It also directly says to parse CSV headers dynamically and ignore unknown columns."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing SFTP route is strong for conceptual ingestion but would send a parser implementer to an incompatible old manifest shape. A dated authoritative refresh at the same wiki route is needed for the November path-resolution and forward-compatible header requirements, with the old snapshot retained under its own date and URL.",
+  "proposed_routing": "Refresh wiki/sources/source-stripe-agentic-commerce-sftp-catalog.md from wiki/stripe-index.md and the Agent-Side SFTP Ingestion section of wiki/concepts/stripe-agentic-commerce-product-feed.md. Keep the older May URL cited distinctly; make manifest entry shape and full-versus-delta deletion easy to retrieve.",
+  "uncertainties": [
+    "The November guide does not establish the date the manifest shape changed, compatibility of all existing accounts, real ingestion success, or an API version for the feed.",
+    "The guide calls for support escalation when the manifest does not arrive but specifies no timeout, prior-batch recovery protocol or support response guarantee."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 Stripe guide at https://docs.stripe.com/agentic-commerce/concepts/catalog-feed/sftp-catalog-ingestion describes Stripe delivering seller catalogs to an agent’s SFTP server. Set up port 22 with Ed25519 key authentication and no passwords. Read per-business merchant metadata before importing. Seller enablement and verified Dashboard challenge token are prerequisites, and the agent retains stripe-verification.txt at the root (raw lines 7-60). Each profile has a full Product Master Feed every 24 hours and an hourly opt-in Delta Feed for price, availability and inventory. Larger than 100,000 rows may be sharded. Wait for manifest.json, uploaded last, and contact support if data files arrive without it. Its file entries have name, relative_path and absolute_path, and consumers resolve files using a path field (raw lines 62-104). Ingest gzip-compressed UTF-8 standard CSV by dynamic headers, ignore unknown columns, and use row id. Master rows describe products or variants and include core identity, price and availability fields. disable_checkout=true directs shoppers to the product link (raw lines 106-184). Delta delivery requires contacting Stripe to enable it. Deltas update existing master IDs, omit unchanged items and yield to the newer successfully processed batch for shared fields. Their schema requires ID, price, availability and inventory quantity, and requires availability_date for preorder (raw lines 186-205). Stripe overwrites each directory on publication and keeps no prior batches there. Use timestamps to identify processed batches and treat the latest full feed as authoritative. Remove or mark inactive explicit delete=true rows or products omitted from the latest full batch; a product reappearing in a later full batch is active unless explicitly deleted. Record-level freshness checks are conditional on record timestamps being available, with idempotency and retained batch audit values (raw lines 207-239). The snapshot does not establish runtime ingestion or metadata compatibility for all accounts and gives no recovery window for missing manifests.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/concepts/catalog-feed/sftp-catalog-ingestion through wiki/index.md → wiki/stripe-index.md → the existing source-stripe-agentic-commerce-sftp-catalog and stripe-agentic-commerce-product-feed routes. The older source already covers key verification, manifest-last, cadence and deletion, but its May raw shows manifest.files as filename strings. A parser implementing the newer guide needs each manifest entry's name and path fields, and the directive to resolve the path rather than use only the filename (raw lines 75-104). The capture also gives factual forward-compatible header parsing, delta omission, ordering, no retention and explicit versus implicit deletion (raw lines 106-116, raw lines 186-192 and raw lines 207-239). The support and tax reference links provide routes for escalation or wider format details (raw line 73 and raw line 174). Keep the agent-versus-seller role, seller enablement and challenge verification, opt-in scope, and both dated manifest representations. The guide gives neither an API version nor an account-by-account transition or runtime verification."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "job_id": "accounts-v2-use-accounts-as-customers",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/accounts-v2/use-accounts-as-customers",
+  "raw_path": "raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md",
+  "raw_sha256": "9e03f94c03eaa729a0ebd105d5b59efacce4dda2b0c037ef6d13254e40ec412f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 197
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The Accounts v2 API is GA for Connect users, and in public preview for other Stripe users.",
+      "location": "raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md:9"
+    },
+    {
+      "text": "A request that specifies `customer_account` returns both `customer` and `customer_account` properties, with correspondingly formatted values.",
+      "location": "raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md:69"
+    },
+    {
+      "text": "Webhooks for Accounts v2 send",
+      "location": "raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md:91"
+    },
+    {
+      "text": "To perform the following actions for an `Account` object, use the `v1/customers` endpoint and pass the `Account` ID (`acct_xxxxx`) as the path parameter.",
+      "location": "raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md:115"
+    },
+    {
+      "text": "Opting out doesn’t revert existing `Customer` objects that are already associated with v2 `Account` objects.",
+      "location": "raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md:197"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-25, provider indexes and companies",
+      "finding": "The root routes Stripe API documentation through stripe-index and Stripe's company entry."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1-41, 606-620, 712-731, 748-770, and subscription concept locator at 799",
+      "finding": "Routes the general API Tour, Checkout Tax and Billing API overview plus the subscription concept. Search for the exact canonical URL across wiki had no match."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tour.md",
+      "scope": "Lines 13-53",
+      "finding": "The prior capture supplies account-model and event substitution advice and a historical external guide link under /connect/. That link is navigation only in the reviewed source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "Lines 13-59",
+      "finding": "The existing overview already has customer model/parameter split, date-scoped preview availability, preview version and Dashboard toggle. See Customer model and Checkout scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-taxes.md",
+      "scope": "Lines 11-47",
+      "finding": "Checkout-specific route already has the two customer parameters, address paths, release scope and tax-capability status check."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Lines 203-222",
+      "finding": "Customer Models already distinguishes the two object types, Checkout parameter choices and dated release/version scope, and routes to the Billing API overview and Elements guide."
+    }
+  ],
+  "findings": [
+    "Role and scope: customer configuration makes an Accounts v2 Account usable as a customer. The capture identifies GA for Connect users and public preview for other Stripe users, and preview callers must specify a preview API version. The examples pin 2026-10-28.preview. Creating a customer-configured Account does not require the automatic_indirect_tax capability request.",
+    "Use customer_account with an acct_ ID instead of customer with a cus_ ID for documented requests, including the Subscriptions and SetupIntents examples. Requests specifying customer_account return both properties. A customer-configured Account can be retrieved or updated on /v1/customers using its acct_ ID. For listed balance and credit operations use the v1 paths even with Accounts v2.",
+    "Thin event routing separates account creation and customer-configuration updates, uses the identity update event for billing address updates and account.closed for deletion. Subscription actions still use the v1 event.",
+    "Stripe copies mapped values when generating an Account from an existing Customer except for the map's stated exceptions. The capture documents validation, unmapped fields, tax exceptions and API queries for subscriptions and tax IDs.",
+    "Preview opt-in syncs existing Customers with customer-configured Accounts and routes new Dashboard customers to Accounts, also enabling reusable payment credentials for Global Payouts. Preview exclusions include cloning, organization customer/payment method sharing and third-party tax. Opt-out leaves associations in place and unsupported needs require new Customer objects."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing pages answer how to identify Accounts v2 in Billing and Checkout, but a developer handling cutover, event migration, v1-only balance functions or rollback has no local route to this captured guide's concrete compatibility and lifecycle evidence.",
+  "proposed_routing": "At a later approved summary step, add a dedicated Accounts v2 customer-model source route in wiki/stripe-index.md near the API Tour and Billing API overview, and a reciprocal pointer from Customer Models in wiki/concepts/stripe-subscriptions.md. Cross-link the Billing API overview for its product scope and route exact field and endpoint tables to this pinned raw.",
+  "uncertainties": [
+    "No live eligibility, enrollment, successful API requests or exhaustive endpoint compatibility established. The documented example version must remain date-scoped.",
+    "The guide describes the association and opt-out effect but omits sync timing, rollout mechanics and exhaustive per-endpoint validation or error behavior.",
+    "The API Tour's older /connect/ href and linked API reference or Global Payouts pages were consulted as navigation only within reviewed wiki or primary raw, without assuming their bodies or same-canonical URL identity."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture for https://docs.stripe.com/accounts-v2/use-accounts-as-customers says a v2 Account represents a customer when given `configuration.customer`. Connect users are GA and other users are in public preview with a preview version required. The request to `POST /v2/core/accounts` pins `2026-10-28.preview` in its example and optionally requests automatic indirect tax (raw lines 9-42). With Accounts v2 enabled, Stripe-hosted integrations such as Checkout create customer-configured Accounts. Supported requests such as Subscriptions and SetupIntents take `customer_account=acct_…` or the v1 `customer=cus_…`; a request specifying `customer_account` returns both properties and `/v1/customers` accepts an Account ID for retrieval or update (raw lines 44-87). Accounts v2 sends thin events: creation and customer configuration have separate events, identity updates cover billing address changes, `v2.core.account.closed` is the v2 counterpart to customer deletion, and subscription actions still use v1 events (raw lines 89-100). Customer cash-balance and invoice-credit operations shown use v1 paths with the Account ID. The most recent finalized invoice's `ending_balance` corresponds to `invoice_credit_balance` for Accounts (raw lines 102-131). Mapped values stay synchronized subject to stated exceptions, including tax capability status/location, enum/address validation, no exposed v1 Customer ID on the Account and separate list routes for subscriptions and tax IDs (raw lines 133-170). Dashboard preview opt-in uses the Reusable payment methods for Global Payouts toggle or an access request if it is absent, syncs existing Customers, changes new Dashboard customer creation to v2 and enables reusable payout credentials. The preview excludes cloning, customer/payment-method sharing in an organization and third-party tax integrations, with Stripe Tax supported. Opt-out preserves existing associations and requires new Customer objects for those customers' unsupported needs (raw lines 172-197). The snapshot gives neither sync timing nor an exhaustive error contract, and it establishes no current access or successful call.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/accounts-v2/use-accounts-as-customers. `wiki/index.md` → `wiki/stripe-index.md` already points to `source-stripe-billing-apis`, `source-stripe-checkout-taxes` and `stripe-subscriptions` for their respective customer model scopes; the API Tour has an earlier `/connect/` external signpost. The new capture supplies factual evidence beyond those routes: dual response properties and legacy Customer endpoint compatibility (raw lines 67-87), thin versus retained v1 event mapping (raw lines 89-100), v1-only balance and invoice credit paths plus mapped/unmapped and unsynchronized values (raw lines 102-170), and opt-in/opt-out effects including the unsupported-feature exclusions and continuing associations (raw lines 178-197). A dedicated source entry discoverable from the Stripe index and Subscriptions Customer Models would answer these operational questions. Preserve the Connect/public-preview division, qualification for preview calls and example-only version (raw lines 9-42), the documented exclusions, the absence of verified eligibility or live execution, and the distinction between the primary guide's factual content and its linked destinations as navigation."
+  }
+}

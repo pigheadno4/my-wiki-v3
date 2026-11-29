@@ -1,0 +1,46 @@
+--- wiki/concepts/stripe-payouts.md
++++ wiki/concepts/stripe-payouts.md
+@@ -8,6 +8,8 @@
+ ## Overview
+ 
+ Stripe payouts transfer your available balance to your bank account. Stripe typically schedules the first payout to complete within 7–14 days after your first successful live payment, depending on industry, country and risk. Subsequent payouts follow your chosen schedule, while settlement timing controls when funds become available and the recipient bank can take additional time. See [[source-stripe-payouts]].
++
++The November 7, 2026 [[source-stripe-api-balance|Balance API overview]] defines the payments balance as its top-level `available` and `pending` fields. Stripe describes `balance.available` for applicable balance updates, such as charge funds becoming available for payout, and excludes negative transactions from that event.
+ 
+ ## Payout Schedule
+ 
+@@ -39,6 +41,8 @@
+ - Debit cards (instant payouts, if eligible)
+ - For eligible US businesses, payment proceeds settle into a Stripe financial account. Bank details are needed for payouts to an external account. The full guide separately describes an optional Stripe financial account destination for approved Stripe Capital financing.
+ 
++The November 7, 2026 [[source-stripe-api-accounts-update|Connect Accounts v1 update reference]] says that by default, supplying `external_account` sets the new default payout destination for its currency and deletes the prior default if present. To add a destination without replacing the existing per-currency default, Stripe points to the separate bank account or card creation APIs.
++
+ ## Country Coverage (80+ countries)
+ 
+ Major native (non-cross-border) markets: US, UK, EU, Australia, Canada, India, Japan, Singapore, Hong Kong, Mexico, Brazil, New Zealand, Thailand.
+@@ -50,6 +54,8 @@
+ The May and November 2026 Dashboard guides list 36 account countries. For eligible accounts, funds typically settle within 30 minutes, including weekends. The May guide quoted **1%** (CA/EU/UK/SG/NO/HK/MY) or **1.5%** (US/AU/NZ/AE). The November guide retains the per-payout fee and pre-deduction without percentages. Multi-currency settlement is unsupported. Daily limits use request time and regional resets, with up to 10 payouts and a separate daily maximum amount. `instant_available` is capped by the remaining daily limit and includes eligible card funds after charge completion and ACH/SEPA after settlement. The destination table allows debit cards or eligible bank accounts in the US, GB, Euro Area, SE, DK, AU and SG, bank accounts only in HK, and debit cards only in the other listed destination row. Use `method: 'instant'` with an eligible `destination` for API requests. See [[source-stripe-payouts-instant#Institution and rail directory|the dated institution directory]] for country, rail and destination details.
+ 
+ **Advance funding** (when payout exceeds available balance): Stripe pulls from pending balances, creating `advance_funding` transactions (one per day of pending funds pulled) and one `advance` transaction (credits available balance). Failed/canceled instant payouts reverse all transactions. Negative available balance: advance funding skips dates where cumulative balance is still negative. Filter via `stripe.balanceTransactions.list({ source: 'po_xxx' })`. See [[source-stripe-payouts-instant]].
++
++See the November 7, 2026 [[source-stripe-api-balance-balance-object|Balance object reference]] for the API's `instant_available` field and its relationship to the separate available and pending fields.
+ 
+ ## Next-Day Settlement
+ 
+@@ -75,7 +81,9 @@
+ 
+ **Automatic payouts**: reconcilable via Dashboard, payout reconciliation report, or API. **Manual payouts**: Stripe cannot identify included transactions — merchant responsible.
+ 
+-**API flow**: get payout ID (`po_xxx`) → `stripe.balanceTransactions.list({ payout: 'po_xxx' })` → optional `expand: ['data.source']` to inline Charge/Refund objects. Listen for `payout.reconciliation_completed` webhook. BalanceTransaction `type` values: `charge`, `refund`, `stripe_fee`, `payout`. See [[source-stripe-payouts-reconciliation]].
++**API flow**: get payout ID (`po_xxx`) → `stripe.balanceTransactions.list({ payout: 'po_xxx' })` → optional `expand: ['data.source']` to inline Charge/Refund objects. Listen for `payout.reconciliation_completed` webhook. This payout reconciliation flow lists `charge`, `refund`, `stripe_fee`, and `payout` as examples of BalanceTransaction `type` values. See [[source-stripe-payouts-reconciliation]].
++
++The November 7, 2026 [[source-stripe-api-balance-transactions-object|Balance Transaction object reference]] defines `net = amount - fee` in the smallest currency unit. Its `status` and `available_on` describe availability of the net funds in the Stripe balance. Stripe points to `reporting_category` for accounting classification.
+ 
+ ## Sources
+ 
+@@ -88,3 +96,5 @@
+ - [[source-stripe-payouts-instant]] — May and November Dashboard guides to 36 listed countries, typical payout arrival, fees and amount limits, eligible balance, and destinations
+ - [[source-stripe-payouts-start-of-day]] — Automatic payout grouping by local-day cutoff, dated direct and Connect availability, and original transaction settings
+ - [[source-stripe-payouts-minimum-balance]] — May and November 2026 guides for retaining a reserve on automatic payouts, reconciling it and configuring connected-account currency settings.
++
++- [[source-stripe-accounting-integrations]] — November 2026 accounting guide for QuickBooks Desktop IIF export and the distinct QuickBooks Online import route.

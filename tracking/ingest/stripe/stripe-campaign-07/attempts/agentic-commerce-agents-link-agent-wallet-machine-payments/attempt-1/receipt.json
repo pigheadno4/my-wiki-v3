@@ -1,0 +1,78 @@
+{
+  "job_id": "agentic-commerce-agents-link-agent-wallet-machine-payments",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/machine-payments",
+  "raw_path": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md",
+  "raw_sha256": "d6eb8004f7c2e593237efe8328b1f10b9e4e95581a4e6e6549f6d1c0bcac793b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 89
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with the `payment_methods.agentic` scope.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:17"
+    },
+    {
+      "text": "Shared payment tokens are one-time-use.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:42"
+    },
+    {
+      "text": "The URL, body, and headers in a 402 challenge are seller-controlled and can carry injected text.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:46"
+    },
+    {
+      "text": "Only challenges with `method=\"stripe\"` are payable this way.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:52"
+    },
+    {
+      "text": "shared payment token requests identify the seller by `network_id` instead",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:72"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–9, 45–56, Stripe and agentic-commerce routes",
+      "finding": "Routes Stripe docs to Stripe Index and lists generic agentic-commerce/protocol concepts."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 596–610, 706–711, 728–731, machine-payment and Link CLI sources/concepts",
+      "finding": "Routes to Stripe Machine Payments, SPT and Link CLI concepts."
+    },
+    {
+      "path": "wiki/concepts/stripe-link-cli.md",
+      "scope": "Lines 8–46, payment paths, lifecycle, security and version",
+      "finding": "Covers the approval-gated, one-time MPP flow and merchant response trust for retained Link CLI 0.13.0."
+    },
+    {
+      "path": "wiki/concepts/stripe-machine-payments.md",
+      "scope": "Lines 47–69, MPP implementation, agent-side testing and sources",
+      "finding": "Links the MPP demo and Link CLI implementation, with environment limitations."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-link-cli.md",
+      "scope": "Lines 64–112, auth, virtual card, SPT/MPP and spend lifecycle",
+      "finding": "The versioned implementation route already covers the OAuth scope, probe, decode, approval gate, existing request, retry and untrusted merchant content. The website capture documents practical continuation and unsupported-challenge behavior beyond that published wiki summary."
+    }
+  ],
+  "findings": [
+    "Buyer-side Link Agent Wallet guide for the Stripe MPP SPT rail. It scopes agent authorization, amount/currency to the challenge and approved request behavior.",
+    "Only method=stripe qualifies. If absent, stop without virtual-card fallback. Failed or consumed SPT use requires a fresh request, and the captured error for consumed replay is verification-failed.",
+    "Seller-controlled values can contain injected text. The guide documents the structured continuation form and shell-handling boundary, and how a manual SPT request identifies its seller."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Standalone guide adds documented security-sensitive continuation handling, explicit stop/no-card fallback, and manual request identity and error qualifications to the already indexed Link CLI flow.",
+  "proposed_routing": "Add a dated agent-side guide under the Stripe machine-payment sources with reciprocal routing from wiki/concepts/stripe-link-cli.md and a related reference from wiki/concepts/stripe-machine-payments.md. Preserve the existing exact-SHA CLI source for implementation-specific claims.",
+  "uncertainties": [
+    "The website states no package release identifier and does not establish that every documented continuation field or flag exists in the retained CLI package.",
+    "The linked OAuth, broader status, machine-payments and SPT pages were not read for this finding. The capture does not establish current eligibility, all challenge types or payment execution."
+  ],
+  "answers": {
+    "Q1": "The November 7, 2026 capture of https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/machine-payments explains the Link Agent Wallet buyer-side flow for an API seller's HTTP 402 WWW-Authenticate Stripe challenge. The endpoint expects a one-time shared payment token, and the agent needs payment_methods.agentic authorization. mpp pay probes the endpoint, parses the challenge, gets amount and currency from it, creates a request, gets customer approval, retrieves the SPT and pays. Purchase context must be at least 100 characters unless there is a pre-existing approved spend request. Options address HTTP method, body and headers, saved payment method and test mode (raw lines 5-40). On failure it directs the user to run again for a fresh request. A consumed-token replay gives verification-failed (raw line 42). Challenge values can contain seller-controlled injected text. In agent mode the guide prefers _next.pay_argv with each argument passed individually, with _next.pay_command as a verbatim fallback only when a shell is necessary (raw lines 44-46). mpp decode validates the header, which may carry multiple challenges. Only method=stripe is payable here, otherwise stop without switching to a virtual card (raw lines 48-52). Supply a previously approved shared_payment_token request by ID to skip creation/approval. For a manual request, decode network_id, currency and amount, omit merchant name/URL since the API rejects those inputs for this credential, present the approval URL, and poll for approval (raw lines 54-83). This dated guide supplies no package version, live customer eligibility or successful endpoint execution. Linked guides, including the full status list, are navigation (raw lines 83-89).",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/machine-payments. The wiki/index.md → wiki/stripe-index.md route already leads to stripe-link-cli, stripe-machine-payments and the versioned GitHub Link CLI source. Those sources substantially overlap on authorization, token creation and approval, an existing approved request and fresh token after failure. The Stripe merchant-challenge flow still needs a factual route for which continuation representation is safe to pass, what to do when no Stripe challenge appears, and which seller identifiers the manual SPT request rejects (raw lines 42-52 and raw lines 65-83). Add a dated website guide near the MPP sources with reciprocal routing from the Link CLI concept, retaining distinct package provenance. Preserve the method and credential scope, approval and one-time use, seller-controlled content and structured continuation details, and absence of a stated CLI version or proven runtime behavior (raw lines 9-22, raw lines 42-56 and raw lines 72-83). The OAuth, spend statuses and product URLs are navigation unless separately read (raw lines 15-18 and raw lines 83-89)."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "job_id": "api-balance-transactions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/balance_transactions/object",
+  "raw_path": "raw/stripe-api-balance-transactions-object-2026-11-07.md",
+  "raw_sha256": "f394b1d75fe5c3a191dd3b9b5ff80a8729e4eff2ac31844093f8f69f366d21de",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 142
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The date that the transaction’s net funds become available in the Stripe balance.",
+      "location": "raw/stripe-api-balance-transactions-object-2026-11-07.md:41"
+    },
+    {
+      "text": "Fees (in the smallest currency unit) paid for this transaction.",
+      "location": "raw/stripe-api-balance-transactions-object-2026-11-07.md:71"
+    },
+    {
+      "text": "You can calculate the net impact of a transaction on a balance by `amount` - `fee`",
+      "location": "raw/stripe-api-balance-transactions-object-2026-11-07.md:77"
+    },
+    {
+      "text": "The transaction’s net funds status in the Stripe balance, which are either `available` or `pending`.",
+      "location": "raw/stripe-api-balance-transactions-object-2026-11-07.md:86"
+    },
+    {
+      "text": "To classify transactions for accounting purposes, consider `reporting_category` instead.",
+      "location": "raw/stripe-api-balance-transactions-object-2026-11-07.md:89"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 5–10 and 45–53, Stripe and reconciliation routes",
+      "finding": "Links to Stripe Index and the generic reporting concept."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 544–555, payout-related source cluster",
+      "finding": "Routes to payouts and payout reconciliation."
+    },
+    {
+      "path": "wiki/concepts/payment-reconciliation-reporting.md",
+      "scope": "Lines 94–104, Key Players",
+      "finding": "Stripe coverage is high level, pointing to dashboard and Sigma."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Targeted Overview, Reconciliation and Sources lines 10, 74–83",
+      "finding": "Distinguishes bank payout from available balance and describes finding Balance Transactions in automatic payouts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "Lines 14–54, accounting scope, API flow and underlying sources",
+      "finding": "Provides list-by-payout and inline source expansion, with sample types. It omits the general object’s signed ledger calculation, availability, balance category and FX semantics."
+    }
+  ],
+  "findings": [
+    "The object defines signed gross amount, positive assessed fees and signed net Stripe-balance impact in minor units, with net equal to amount minus fee.",
+    "Available or pending concern net funds in the Stripe balance, and available_on is the availability timestamp. balance_type identifies which balance was affected.",
+    "The optional FX rate describes conversions; source is nullable and expandable. Use reporting_category for accounting classification rather than relying on transaction type."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The underlying object interpretation has durable accounting value and applies beyond automatic payouts. The payout guide already covers selection and expansion, but does not answer how to read signed net, FX, and funds availability in the object.",
+  "proposed_routing": "Add a dated Balance Transaction object source to Stripe Index beside Payout Reconciliation, with a related reference from wiki/sources/source-stripe-payouts-reconciliation.md and wiki/concepts/stripe-payouts.md where appropriate.",
+  "uncertainties": [
+    "The illustrative transfer lacks balance_type, although the attribute is documented. This is no independent proof of attribute presence in every response.",
+    "No explicit API version, type-to-reporting-category mapping, endpoint request contract, account-specific settlement, or external payout delivery is established."
+  ],
+  "answers": {
+    "Q1": "The November 7, 2026 https://docs.stripe.com/api/balance_transactions/object capture defines the Balance Transaction object. Gross amount is an integer in the smallest currency unit, positive when funds are charged to another party and negative when sent to another. An assessed fee is positive, and net = amount minus fee, with positive/negative net incrementing/decrementing Stripe balance. fee_details gives the fee breakdown. A nullable exchange_rate describes the conversion when applicable, with the example distinguishing PaymentIntent EUR from Balance Transaction USD (raw lines 29-41 and raw lines 58-77). balance_type identifies the balance affected (issuing, payments, refund/dispute prefunding, risk reserved). available_on is when the net funds become available in Stripe balance, and status is available or pending; created denotes object creation (raw lines 40-59 and raw lines 85-86). The nullable source can expand to its related Stripe object, and accounting classification is routed to reporting_category rather than type (raw lines 79-89). The sample is a negative available USD transfer and examples/enum values do not establish transitions or when a particular type will occur (raw lines 9-26 and raw lines 88-142). The reference doesn't show API version, reporting category mappings, endpoint errors, or bank payout execution or receipt.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/balance_transactions/object. wiki/index.md reaches Stripe Index and a general reconciliation concept. The concrete source-stripe-payouts-reconciliation route covers payout-scoped listings and source expansion, but a Balance Transaction object route is needed to read the signed ledger impact, FX, balance selection and Stripe availability, and to choose reporting_category for accounting (raw lines 37-56 and raw lines 67-89). Index the dated object near Stripe's payout reconciliation source, cross-linking the related payout concept. Keep signed gross/fee/net and smallest-unit meaning, nullable FX/source, Stripe balance versus external delivery, and the illustrative receipt and absent API version. The currency, nested fee detail, reporting category and transaction-type links are navigation where their bodies were not read (raw lines 61-89)."
+  }
+}

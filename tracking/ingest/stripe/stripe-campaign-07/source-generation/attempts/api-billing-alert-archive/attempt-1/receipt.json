@@ -1,0 +1,48 @@
+{
+  "job_id": "api-billing-alert-archive",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe: Set Up Usage-Based Alerts\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/alerts\"\nraw_files:\n  - \"stripe-api-billing-alert-archive-2026-11-07.md\"\n  - \"stripe-billing-subscriptions-usage-based-alerts-2026-11-07.md\"\n  - \"stripe-usage-based-billing-alerts-setup-2025.md\"\ntags: [stripe, billing, usage-based, meters, alerts, webhooks, monitoring]\n---\n\n## Summary\n\nThe November 7, 2026 guide describes **usage alerts** that notify an application when meter usage reaches a configured threshold. It separately mentions **billing thresholds** that can trigger invoices. A meter must exist before an alert is created. The May 2026 capture covers the same core usage-alert flow; the new capture adds invitations to request preview or early access to other features.\n\n## Preview invitations\n\nThe November page invites readers to request **Usage Analytics API preview** access for customer-facing analytics dashboards and **early access** to spend and credit balance alerts. Its registration cURL is documentation for requesting access, not proof that any account received access, that these alert types are generally available, or that they use the usage-alert endpoint. No registration was performed in this update. The May capture only mentioned Usage Analytics.\n\n## Create a usage alert\n\nThe guide names a `One-time per-customer usage alert`: it fires at most once for each customer that meets its configured usage level. Its example threshold is **100 API calls**, and the API example uses `usage_threshold[gte]=100`; that number and a customer ID are sample values, not universal requirements. The prose alternates between “reaches” and “exceeds,” so the example's explicit `gte` comparator is the precise boundary for that request.\n\n- **Dashboard:** The alert form defaults to **Any customer**; choose **Specific customer** to limit it to one customer. This is a Dashboard setting.\n- **API:** The November cURL and May Node examples both create a `usage_threshold` alert with a customer filter, meter ID, `gte=100`, and `recurrence=one_time`. Neither capture shows the all-customer API request shape or establishes that omitting `usage_threshold.filters` produces one.\n\n```js\n// May 2026 Node example, abbreviated; customer-filtered only\nstripe.billing.alerts.create({\n  title: 'Sample alert',\n  alert_type: 'usage_threshold',\n  usage_threshold: {\n    filters: [{ type: 'customer', customer: CUSTOMER_ID }],\n    meter: METER_ID,\n    gte: 100,\n    recurrence: 'one_time',\n  },\n})\n```\n\nThe November cURL renders the same customer-filtered example at `POST /v1/billing/alerts`; its language change does not establish a behavior change.\n\n## Triggering, events, and verification\n\n`billing.alert.triggered` is the usage-alert event. The page directs an application receiving webhooks to verify the event signature. The November Ruby example verifies only when `STRIPE_WEBHOOK_SECRET` is nonempty; its fallback parses unsigned JSON. That fallback is not proof of authenticated delivery and should not be copied as a secure production pattern. The sample's generic comment about checking PaymentIntent status does not define this alert event.\n\nStripe evaluates an alert when usage is **reported after alert creation**, and that evaluation includes usage reported before creation. The page does not say that historical usage fires an alert immediately at creation. The guide permits at most **25 alerts for each meter and customer combination** and says alerts currently do not work with **test clocks**.\n\n## Billing Alerts API archival (November 7, 2026)\n\nThe separately captured [Billing Alerts Archive API reference](https://docs.stripe.com/api/billing/alert/archive) documents `POST /v1/billing/alerts/{id}/archive`. It says archival removes the alert from the list view and APIs and is irreversible. This operation requires the alert ID and returns the alert with its updated status. The example uses `Stripe-Version: 2026-10-28.endive` and returns `status: archived`. The capture does not enumerate how individual read operations respond after archival (Archive raw lines 5–7 and 13–46).\n\n## Related pages\n\n- [[stripe-usage-based-billing]] — usage billing concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-api-billing-alert-archive-2026-11-07|Billing Alerts Archive API reference, captured 2026-11-07]]\n- [[raw/stripe-billing-subscriptions-usage-based-alerts-2026-11-07|November 7 usage-alert guide]] — updated full documentation with preview invitations\n- [[raw/stripe-usage-based-billing-alerts-setup-2025|May 5 usage-alert guide]] — earlier Node examples and retained alert behavior\n",
+  "quotes": [
+    {
+      "text": "removing it from the list view and APIs. This is non-reversible.",
+      "location": "raw/stripe-api-billing-alert-archive-2026-11-07.md:7"
+    },
+    {
+      "text": "https://api.stripe.com/v1/billing/alerts/alrt_12345/archive",
+      "location": "raw/stripe-api-billing-alert-archive-2026-11-07.md:16"
+    },
+    {
+      "text": "\"status\": \"archived\"",
+      "location": "raw/stripe-api-billing-alert-archive-2026-11-07.md:35"
+    },
+    {
+      "text": "Returns the alert with its updated status.",
+      "location": "raw/stripe-api-billing-alert-archive-2026-11-07.md:46"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-billing-alert-archive-irreversible-archive",
+        "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Monitoring and Alerts",
+        "proposed_markdown": "The November 7, 2026 [Billing Alerts Archive API reference](https://docs.stripe.com/api/billing/alert/archive) says archiving an alert via `POST /v1/billing/alerts/{id}/archive` removes it from the list view and APIs and is irreversible. See [[source-stripe-usage-based-billing-alerts-setup]] for the example response.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": [
+          "Keep archival distinct from reactivation and deactivation. The capture does not document operation-specific read errors after archival."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-billing-alert-archive-2026-11-07.md",
+  "raw_sha256": "9dfb5d2bfc2b5e734413aace3d908b976245b4e08ead3b6baeaa6ca973e047dc",
+  "status": "candidate_ready"
+}

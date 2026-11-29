@@ -1,0 +1,99 @@
+{
+  "job_id": "api-apps-installs-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/apps/installs/create",
+  "raw_path": "raw/stripe-api-apps-installs-create-2026-11-07.md",
+  "raw_sha256": "3b981f3362be47e6521dae06bba74763074900c5fe7c902e3d653ab4bcdd9e14",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 87
+    }
+  ],
+  "quotes": [
+    {
+      "text": "when that version is already installed with nothing pending, the existing install is returned.",
+      "location": "raw/stripe-api-apps-installs-create-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"installing\"",
+      "location": "raw/stripe-api-apps-installs-create-2026-11-07.md:55"
+    },
+    {
+      "text": "An account installing its own private app must pass `private_test` or `private_live`, matching the mode of the API key.",
+      "location": "raw/stripe-api-apps-installs-create-2026-11-07.md:65"
+    },
+    {
+      "text": "Only applies to installs made by the app developer or an embedding platform; ignored when an account installs its own private app.",
+      "location": "raw/stripe-api-apps-installs-create-2026-11-07.md:80"
+    },
+    {
+      "text": "Required when `code_challenge` is provided, and must be `S256`.",
+      "location": "raw/stripe-api-apps-installs-create-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-23",
+      "finding": "Routes Stripe documentation through the provider index and its company page."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 475-485 and 771-775",
+      "finding": "Indexes Stripe Apps, its GitHub source and adjacent CLI/SDK sources. No dedicated create-install source identified."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Lines 8-32",
+      "finding": "Defines Dashboard extensions, public/private distribution, API access and sandbox compatibility. App manifest permissions do not establish account-specific installs."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-apps.md",
+      "scope": "Lines 26-42 and 87-103",
+      "finding": "Documents retained manifest, post-install/redirect fields and marketplace publication context; it leaves create caller/channel/PKCE details open."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-node.md",
+      "scope": "Lines 356-360",
+      "finding": "New Apps Install export is a navigation-only release-note route."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-cli.md",
+      "scope": "Lines 427-433",
+      "finding": "Apps Install event-name eligibility is documented in CLI scope, without API install completion semantics."
+    },
+    {
+      "path": "raw/stripe-api-apps-installs-2026-11-07.md",
+      "scope": "Numbered read through EOF, lines 1-40",
+      "finding": "Parent links five operations and describes installation/grant state and events, without create-specific inputs or actor restriction."
+    },
+    {
+      "path": "raw/stripe-api-apps-installs-object-2026-11-07.md",
+      "scope": "Full numbered read, lines 1-127",
+      "finding": "Object reference documents OAuth code, private approval, grant versus pending and installed versus installing. It does not specify the create operation's PKCE inputs or returned-existing condition."
+    },
+    {
+      "path": "raw/stripe-api-apps-installs-update-2026-11-07.md",
+      "scope": "Full numbered read, lines 1-64",
+      "finding": "Separately documents reauthorization actors and ability to grant new access. This sibling does not substitute for create-specific authorization or PKCE."
+    }
+  ],
+  "findings": [
+    "Create is POST /v1/apps/installs and requires app ID. An account installs its own private app using its own API key with matching private_test/private_live channel. Public/testing installs are described as made from Dashboard, alongside a distinct app-developer or approved embedding-platform path through Stripe-Account on connected accounts. The optional channel defaults to public, restricted to app developers and embedding platforms for the API.",
+    "A private create installs the newest completed upload. It returns the existing install only when that same version is already installed with nothing pending. The example returns a test public install with status installing, which establishes a possible in-progress response, not successful availability.",
+    "OAuth installs by the app developer or embedding platform may supply PKCE challenge, whose method is required and is S256 if used. Private self-install ignores the challenge; the example uses a dated Endive header."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Actor-specific private/public, Stripe-Account and embedding approval boundaries, PKCE prerequisites and conditional existing-install return are create-specific and consequential. Existing Apps manifest and SDK routes, the parent operation map and the object reference do not convey this behavior.",
+  "proposed_routing": "After approval, retain create facts as a directly attributed section of a unified App Installs API lifecycle source linked from wiki/stripe-index.md and wiki/concepts/stripe-apps.md, with field details and example request remaining a raw locator.",
+  "uncertainties": [
+    "The capture has no documented global replay or retry guarantee, no universal API error mapping or installation completion SLA, and no live eligibility proof.",
+    "Preserve both the Dashboard public/testing statement and the actor-qualified connected-account API route. Do not infer API testing availability across callers from channel enum listing alone.",
+    "The Endive version is the posted request example. The test response's installing status does not establish a usable installation or an emitted event."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture at https://docs.stripe.com/api/apps/installs/create documents POST /v1/apps/installs. A self-installing account uses its own key for its private app. The guide says public/testing installs are made from Dashboard and separately allows a developer installing or reinstalling its app on a connected account through Stripe-Account, and an embedding platform to do so after the developer approves its embed request. A private create installs the newest completed upload, or returns the existing installation when that version is already installed with nothing pending (raw lines 5-17). Required app identifies the app; channel defaults to public for app developers and embedding platforms. A private self-install must explicitly give private_test or private_live to match key mode (raw lines 59-77). For OAuth installs by the app developer or embedding platform, optional code_challenge is 43–128 URL-safe characters as specified and used to issue auth_code; code_challenge_method must be S256 when the challenge is supplied. The challenge is ignored for private self-installs (raw lines 79-83). The Endive example returns a test, public install with status installing, and the return contract is the app install object (raw lines 11-17, raw lines 22-55 and raw lines 85-87). The capture does not establish error classes, retries outside the private same-version no-pending case, completion, or broader account eligibility.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/apps/installs/create within a shared App Installs lifecycle source. wiki/index.md routes through wiki/stripe-index.md to stripe-apps and its GitHub manifest source, where distribution and API access describe the app model; the CLI names events and Node release notes name the resource. The fully read parent supplies the exact endpoint route, and the object and update references cover status/approval fields and reauthorization, respectively. The create raw adds who may install through each channel, when the embedding approval is prerequisite, and when a private install is returned rather than created anew (raw line 7 and raw lines 59-77). Its OAuth PKCE scope (raw lines 79-83) and in-progress example (raw lines 22-55) further answer create-specific integration questions. Preserve those factual limits with the operation attributed, keep API index links as navigation, and avoid generalizing the Dashboard statement, sample Endive header, enum entries, or installing response into unrestricted installation access or completion."
+  }
+}

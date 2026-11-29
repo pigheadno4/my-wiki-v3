@@ -207,6 +207,8 @@ Use `stripe.invoices.createPreview({ customer, subscription, subscription_detail
 - **Customers v1**: `stripe.customers.create(...)` — `customer` param on session
 - **Accounts v2**: The 2026-04-21 Elements subscriptions guide recommends customer-configured Accounts for most use cases and says Accounts v2 was generally available to Connect users but in public preview for other Stripe users; preview participants needed a preview API version. Its `2026-03-25.dahlia` is a dated example pin, not a universal requirement or current account-access proof. The guide uses `stripe.v2.core.accounts.create(...)` with `configuration.customer` and `customer_account` on a Checkout Session. See [[source-stripe-build-subscriptions-elements]].
 
+- [[source-stripe-accounts-v2-use-accounts-as-customers]] — November 2026 customer-model guide for Accounts v2 interoperability, webhook mapping and preview limits.
+
 ## Checkout Sessions Subscription Flow
 
 Session: `mode: 'subscription'` + `ui_mode: 'elements'` + `customer` or `customer_account`. Client uses `checkout.createPaymentElement()` + `actions.confirm()`. `canConfirm` property gates the Pay button. Display `session.lineItems` and `session.total.total.amount`.

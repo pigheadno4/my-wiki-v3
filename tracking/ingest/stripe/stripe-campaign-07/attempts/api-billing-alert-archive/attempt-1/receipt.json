@@ -1,0 +1,95 @@
+{
+  "job_id": "api-billing-alert-archive",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/alert/archive",
+  "raw_path": "raw/stripe-api-billing-alert-archive-2026-11-07.md",
+  "raw_sha256": "9dfb5d2bfc2b5e734413aace3d908b976245b4e08ead3b6baeaa6ca973e047dc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 46
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Archives this alert, removing it from the list view and APIs. This is non-reversible.",
+      "location": "raw/stripe-api-billing-alert-archive-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"archived\"",
+      "location": "raw/stripe-api-billing-alert-archive-2026-11-07.md:35"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-billing-alert-archive-2026-11-07.md:41"
+    },
+    {
+      "text": "Returns the alert with its updated status.",
+      "location": "raw/stripe-api-billing-alert-archive-2026-11-07.md:46"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-23",
+      "finding": "Provider index route leads to Stripe documentation."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 291-306 and 766-770",
+      "finding": "Indexes usage alerts, monitoring, thresholds and usage-based billing. No distinct archive endpoint route was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-alerts-setup.md",
+      "scope": "Lines 13-27 and 42-58",
+      "finding": "Explains creation, one-time usage alerts, limits and signed webhooks, without the distinction between reversible and permanent alert changes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-monitor-usage-alerts.md",
+      "scope": "Lines 11-33",
+      "finding": "Orients usage notification versus invoice trigger scopes, without archive rules."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Lines 151-160 and 209-212",
+      "finding": "Provides the existing usage alert routing and separates usage alerts from invoicing thresholds."
+    },
+    {
+      "path": "raw/stripe-api-billing-alert-2026-11-07.md",
+      "scope": "Full numbered read, lines 1-37",
+      "finding": "Parent lists separate activate, archive and deactivate endpoints. Only the focal archive raw establishes non-reversibility and list/API removal."
+    },
+    {
+      "path": "raw/stripe-api-billing-alert-object-2026-11-07.md",
+      "scope": "Full numbered read, lines 1-57",
+      "finding": "Status enum includes active, inactive and archived. Enum presence does not establish any specific transition or operation eligibility."
+    },
+    {
+      "path": "raw/stripe-api-billing-alert-deactivate-2026-11-07.md",
+      "scope": "Full numbered read, lines 1-46",
+      "finding": "Deactivate prevents triggering, with inactive in the example response."
+    },
+    {
+      "path": "raw/stripe-api-billing-alert-activate-2026-11-07.md",
+      "scope": "Full numbered read, lines 1-46",
+      "finding": "Activate allows the alert to trigger again, with active in the example. This does not override the archive operation's explicit non-reversibility."
+    }
+  ],
+  "findings": [
+    "The POST archive action irreversibly archives the alert and removes it from the list view and APIs. This directly affects choosing archiving versus temporary deactivation.",
+    "The required ID identifies the alert; the response returns the alert with updated status and sample status archived. The usage_threshold live example and Endive header illustrate the operation.",
+    "Separate sibling operations deactivate to stop triggering and reactivate to allow triggering again, with inactive and active examples respectively. The object reference lists all three statuses. Neither establishes archive reversal."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The irreversibility and list/API removal are consequential and unique to the archive capture in the reviewed evidence. Current usage-alert setup/monitoring and the raw API parent provide context but do not answer whether permanent archiving is safe for pausing an alert.",
+  "proposed_routing": "After curation approval, retain archive as a compact state-transition subsection of the existing usage-alert setup route or its linked Billing Alerts lifecycle source. Place the attributed archived/non-reversible behavior beside activate/deactivate, with exact raw references beside each operation.",
+  "uncertainties": [
+    "The snapshot does not enumerate affected APIs individually or describe event emission, notification-history retention, recoverability of underlying history, idempotency, or invalid-state status codes.",
+    "The example 2026-10-28.endive header and livemode true do not verify account entitlement, operation execution or support across alert types and environments.",
+    "Parent endpoint links are navigation. The directly read activate, deactivate and object bodies provide separate behavioral and field evidence."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture at https://docs.stripe.com/api/billing/alert/archive describes an irreversible archive action that removes the alert from the list view and APIs (raw lines 5-7). The example sends POST /v1/billing/alerts/{id}/archive with an API key and 2026-10-28.endive, and shows a live usage threshold alert with status archived. The contract requires an id string and returns the alert with its updated status (raw lines 13-46). The separate activate/deactivate captures cover renewed triggering and stopping triggering respectively. No exception to archive irreversibility, prerequisite state, error mapping, exact subsequent retrieve behavior or notification-history handling is established by this capture.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/billing/alert/archive as a compact factual attachment on the Billing Alerts lifecycle route. wiki/index.md → wiki/stripe-index.md reaches source-stripe-usage-based-billing-alerts-setup and stripe-usage-based-billing for existing configuration and trigger context. The separately read API parent links the methods, the object lists status names, and the sibling operations document deactivation/reactivation. This endpoint uniquely documents permanent list/API removal and inability to reverse (raw line 7), alongside its updated alert return (raw lines 21-46). Keep those facts beside the separate state transitions and the exact endpoint reference. Preserve generic removal wording without inferring named API outcomes, historical data deletion, version universality, or live eligibility from the example."
+  }
+}

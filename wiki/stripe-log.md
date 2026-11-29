@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-29] ingest | Stripe S07 documentation
+
+Added 47 source summaries and updated three existing summaries. The three Billing Alerts API drafts share [[source-stripe-usage-based-billing-alerts-setup]]. The November captures cover Connect accounts, Apps, balances, usage alerts, and agentic commerce. All 52 captures are attached as dated factual evidence. See [[stripe-index]] for the sources.
+
 ## [2026-11-29] ingest | Stripe React Native `0.85.1`
 
 Additive full ingest at `6e14c2f` with focused reading. Recorded iOS 15, native pins, bridge settlement, per-view Messaging, Expo import-only compatibility and Android-only internal Express Checkout. Verified both snapshot inventories and preserved the earlier release blocks, supplements and source count. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].

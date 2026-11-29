@@ -1,0 +1,84 @@
+{
+  "job_id": "api-account-reject",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/account/reject",
+  "raw_path": "raw/stripe-api-account-reject-2026-11-07.md",
+  "raw_sha256": "89609da9b8bbc4c8cd1eee2b3d5bf8528a5b34bfcdda5a3564db03dadbeaa10d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 210
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected.",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:9"
+    },
+    {
+      "text": "\"payouts_enabled\": true,",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:85"
+    },
+    {
+      "text": "\"disabled_reason\": \"rejected.fraud\",",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:101"
+    },
+    {
+      "text": "Whether to pause payouts on the account as part of the rejection. Defaults to `pause`. Use `none` to leave payouts enabled.",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:192"
+    },
+    {
+      "text": "Returns an account with `payouts_enabled` and `charges_enabled` set to false on success.",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:210"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Root provider navigation, line 7",
+      "finding": "Stripe index is the relevant provider entrance."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Radar connected-account source route at line 539 and Radar concept at line 725",
+      "finding": "Existing access for suspicious-account operations is via Radar for Platforms and the Radar concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "Lines 11–20 and 46–73",
+      "finding": "May Radar guide summary surfaces account actions, but its account rejection code names differ from this API reference and it does not cover endpoint payout controls."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Lines 107–119 and 258",
+      "finding": "Connected-account controls distinguish Radar review and rejection, but the section lacks the Connect endpoint liability and payout contract. It uses older Radar-specific rejection labels."
+    },
+    {
+      "path": "raw/stripe-radar-for-platforms-2026.md",
+      "scope": "Complete numbered lines 1–200, relevant Dashboard actions lines 116–141",
+      "finding": "May 10 Dashboard guidance describes the overflow-menu action, says payments and optionally payouts are paused and instructs callers to contact Stripe Support for reversal after the Dashboard rejection."
+    },
+    {
+      "path": "raw/stripe-api-account-unreject-2026-11-07.md",
+      "scope": "Complete numbered lines 1–161, relevant eligibility and request lines 5–19 plus return lines 154–161",
+      "finding": "November Connect API describes unrejection after prior rejection by the calling platform, excludes Stripe-rejected accounts, leaves independent charge and payout pauses or restrictions in place, and returns an error for a missing, Stripe-rejected, or currently unrejected account. It does not connect its eligibility to the Dashboard workflow."
+    }
+  ],
+  "findings": [
+    "Connect platform can reject suspicious accounts for which it bears negative balance liability, including Custom and Express. This is the v1 connected-account rejection endpoint, with the Endive version shown in an example.",
+    "Path account ID is required. Optional payouts_action defaults to pause and none is documented to leave payouts enabled. Optional API reason enum uses fraud_payment_method_casher and fraud_payment_method_tester, distinct from the older Radar summary labels.",
+    "The returns sentence says both charges and payouts are disabled on success, but the example omits payouts_action and shows payouts_enabled true. Preserve the discrepancy and the payout preservation option without promising final payout state.",
+    "Missing account ID in the sense of a non-existent account raises an error. The source does not specify status code, error schema, retries, reversal or operational confirmation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Radar route does not answer whether a platform assuming negative balances may reject a connected account while leaving payouts enabled, or which codes its API accepts. These are consequential API facts, and the conflicting sample/result sentence needs explicit retrieval and qualification.",
+  "proposed_routing": "Add a dated Connect account-rejection API source under the Stripe index, linked from the Radar for Platforms actions section and existing source-stripe-radar-for-platforms route, with API reason naming and payout ambiguity tied to the new snapshot. Reciprocally link the dated Connect reject/unreject API routes and the Radar Dashboard action route, with reversal split by documented surface and prior rejection actor.",
+  "uncertainties": [
+    "The request example omits payouts_action but returns payouts_enabled true. The parameters say the default is pause with none to leave payouts enabled and the Returns prose says both booleans are false. The capture does not reconcile those statements or prove actual account state.",
+    "The 2026-10-28.endive version belongs to an example. The reference does not establish an endpoint rollout, exact affected API versions, post-rejection reversal or live eligibility."
+  ],
+  "answers": {
+    "Q1": "The Connect API reference at https://docs.stripe.com/api/account/reject, captured 2026-11-07, documents rejecting a suspicious connected account when the platform is liable for its negative balances, including Custom and Express. The example posts to /v1/accounts/{ACCOUNT_ID}/reject and uses Stripe-Version 2026-10-28.endive (raw lines 5-18). The account ID is required. payouts_action is optional and documented to default to pause, with none to leave payouts enabled. The optional reason enum is credit, fraud_no_intent_to_fulfill, fraud_other, fraud_payment_method_casher, fraud_payment_method_tester, other, or terms_of_service (raw lines 186-206). The response example shows charges_enabled false and requirements.disabled_reason rejected.fraud, but payouts_enabled true while its request example omits payouts_action (raw lines 13-18, raw line 40, raw line 85 and raw line 101). The Returns prose says both flags are false on success and an unknown account ID raises an error (raw lines 208-210). The documented return, parameter default/exception and sample are therefore not fully reconciled. No exact error payload, reversal procedure, or observed live state is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/account/reject via wiki/index.md → wiki/stripe-index.md → a dated Connect endpoint source linked from stripe-radar's connected-account action section and source-stripe-radar-for-platforms. That existing May route covers rejecting an account as a Radar action, but its distinct code strings and lack of Connect liability and payouts_action detail do not answer an API caller's eligibility and payout-impact questions (raw lines 5-18 and raw lines 186-206). Keep factual method and routing evidence, the documented default and override, and the response conflict at raw line 85 and raw line 210. The Connect and API errors links are navigation (raw line 7 and raw line 210). The Endive header is an example and the rejection capture cannot settle live payout state. For reversal, the dated May Radar Dashboard instruction says to contact Stripe Support (raw/stripe-radar-for-platforms-2026.md, raw lines 116-141). The distinct November Connect v1 unreject endpoint requires prior rejection by the calling platform, excludes accounts rejected by Stripe, and can restore charges or payouts only where other restrictions do not remain. Separately imposed pauses stay in effect. It errors for an unknown account, a Stripe rejection or an account that is not currently rejected (raw/stripe-api-account-unreject-2026-11-07.md, raw lines 5-19 and raw lines 154-161). Add reciprocal links between the dated Connect rejection and unrejection API routes and the scoped Radar Dashboard guidance. The API capture does not establish current account eligibility or whether a Radar Dashboard rejection is reversible using the API."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "job_id": "agentic-commerce-sellers-use-cases-retail-ucp",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Accept Stripe payments in your own UCP checkout\"\ntype: source\ndate_ingested: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp\"\nraw_files:\n  - \"stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md\"\ntags: [stripe, agentic-commerce, retail, ucp, checkout, shared-payment-tokens]\n---\n\n## Summary\n\nStripe's November 7, 2026 seller guide describes accepting Stripe payments in a seller-run Universal Commerce Protocol (UCP) checkout. The seller owns its checkout and profile according to the UCP specification. This guide covers the Stripe payment portion and mentions REST and MCP as UCP transports (raw lines 7–16).\n\n## Seller prerequisites and discovery\n\nUse a Stripe account with a Stripe profile, a UCP checkout that accepts a payment instrument on completion, and a confirmed commerce relationship with each agent in the same environment. The handler requires that relationship for card tokenization. Advertise `com.stripe.payments` in the UCP profile with `config.business_profile` set to the Stripe profile ID and `config.environment` set to `sandbox` or `production` (raw lines 18–28).\n\nAdvertise `apple_pay` as an instrument in this handler. Use the separate `com.google.pay` handler for Google Pay completion. Wallet tokens have separate credential formats from Shared Payment Tokens (SPTs). See [[source-stripe-agentic-commerce-protocols-ucp-stripe-payments-handler]] for those formats (raw lines 26–30).\n\n## Complete a card payment\n\nThe agent exchanges the card details with Stripe for an SPT scoped to the seller's checkout, Stripe profile, and checkout total. The seller receives the token in `credential.token` under a `card` payment instrument, with credential type `stripe_payment_token`. The instrument's `handler_id` matches the declared handler's ID in the seller profile (raw lines 32–62).\n\nCreate and confirm a PaymentIntent server-side with the checkout's `total` entry as the amount and the SPT in `payment_method_data[shared_payment_granted_token]`. Use a restricted key with PaymentIntents write permission and keep it outside the code. The example uses `Stripe-Version: 2026-09-30.preview`. On success complete the checkout. On failure return `payment_failed` with `recoverable` severity so the agent can request another method (raw lines 64–78).\n\n## Test modes\n\nThe sandbox helper grants an SPT without an agent. Set usage limits for currency, maximum amount and expiration, then test for PaymentIntent success and receipt of a verified `shared_payment.granted_token.deactivated` webhook. The separate live procedure uses a one-time SPT from the seller's Link account through `link-cli` and charges the selected payment method (raw lines 80–96).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-agentic-commerce]]\n- [[ucp]]\n- [[stripe-shared-payment-tokens]]\n- [[source-stripe-shared-payment-tokens]]\n- [[source-stripe-agentic-commerce-sellers-use-cases-retail-how-it-works]] — ownership of retail stages\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07|Seller-run UCP checkout guide, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "you can use Stripe only for payments.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:9"
+    },
+    {
+      "text": "A confirmed commerce relationship with each agent, in the same environment.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:24"
+    },
+    {
+      "text": "the SPT is in `credential.token`",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:38"
+    },
+    {
+      "text": "To charge the SPT, pass it in `payment_method_data[shared_payment_granted_token]` when you create and confirm a `PaymentIntent`.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:66"
+    },
+    {
+      "text": "the `payment_failed` code and `recoverable` severity",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md:78"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "agentic-commerce-sellers-use-cases-retail-ucp-seller-hosted-stripe-payments",
+        "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+        "update_kind": "durable_fact",
+        "anchor": "## How It Works",
+        "proposed_markdown": "A seller running its own UCP checkout can advertise the Stripe Payments handler and accept a card SPT on checkout completion. The seller confirms a Stripe PaymentIntent with that token. See the November 7, 2026 [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp|seller-run UCP checkout guide]] for prerequisites and the seller-side contract.",
+        "quote_indexes": [
+          0,
+          2,
+          3
+        ],
+        "warnings": [
+          "Scope to the seller-run UCP card path. Keep the seller's checkout endpoint distinct from Stripe's handler."
+        ]
+      },
+      {
+        "update_id": "agentic-commerce-sellers-use-cases-retail-ucp-seller-guide-link",
+        "target_path": "wiki/concepts/ucp.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp]] — Stripe's November 7, 2026 guide to accepting Stripe payments in a seller-run UCP checkout.",
+        "quote_indexes": [
+          0
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md",
+  "raw_sha256": "c3f0868849aaf09cbb188e5ee02b8d124169ca9c41c4886241f73116b0acb1b7",
+  "status": "candidate_ready"
+}

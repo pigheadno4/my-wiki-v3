@@ -1,0 +1,54 @@
+{
+  "job_id": "api-account-reject",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe — Reject a connected account\"\ntype: source\ndate_ingested: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/account/reject\"\nraw_files:\n  - \"stripe-api-account-reject-2026-11-07.md\"\ntags: [stripe, connect, connected-accounts, radar, account-rejection, payouts]\n---\n\n## Summary\n\nStripe's November 7, 2026 Connect API reference documents `POST /v1/accounts/{id}/reject` for suspicious connected accounts. Eligibility is limited to accounts whose negative balances are the platform's liability, including Custom and Express accounts. The example uses `Stripe-Version: 2026-10-28.endive` and `reason=fraud_other` (raw lines 5–17).\n\n## Parameters and payout ambiguity\n\nThe Account ID is required. The optional `reason` enum lists `credit`, `fraud_no_intent_to_fulfill`, `fraud_other`, `fraud_payment_method_casher`, `fraud_payment_method_tester`, `other`, and `terms_of_service`. The optional `payouts_action` defaults to `pause`. The parameter description says `none` leaves payouts enabled (raw lines 186–206).\n\nThe example omits `payouts_action` and shows `charges_enabled: false`, `payouts_enabled: true`, and `requirements.disabled_reason: rejected.fraud`. The Returns section says that both enablement flags are false on success and that an unknown Account ID raises an error. The parameter description, example and Returns section leave the payout behavior unresolved in this capture (raw lines 14–17, 40, 85, 101, 191–195 and 208–210).\n\n## Dashboard and reversal routes\n\nThe May 10, 2026 [[source-stripe-radar-for-platforms|Radar for Platforms guide]] describes the Dashboard action. It lists `fraud_card_casher` and `fraud_card_tester` where the November API reference uses the `fraud_payment_method_*` names. In the Dashboard workflow, the May guide directs the platform operator to Stripe Support for reversal (May raw lines 116–141).\n\nThe separate November 7 [Unreject API reference](https://docs.stripe.com/api/account/unreject) describes reversal only for accounts previously rejected by the calling platform. It excludes Stripe rejections and leaves separately imposed pauses in place (Unreject raw lines 7–11 and 159–161). Taken together, the dated Dashboard and API guides leave API reversal of a Radar Dashboard rejection unresolved. See [[source-stripe-api-account-unreject]] for the API route.\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-radar]]\n\n## Raw Sources\n\n- [[raw/stripe-api-account-reject-2026-11-07|Reject an account API reference, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Only accounts where your platform is liable for negative account balances",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:9"
+    },
+    {
+      "text": "\"payouts_enabled\": true",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:85"
+    },
+    {
+      "text": "Defaults to `pause`. Use `none` to leave payouts enabled.",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:192"
+    },
+    {
+      "text": "`fraud_payment_method_casher`, `fraud_payment_method_tester`",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:198"
+    },
+    {
+      "text": "Returns an account with `payouts_enabled` and `charges_enabled` set to false on success.",
+      "location": "raw/stripe-api-account-reject-2026-11-07.md:210"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-account-reject-dashboard-versus-api",
+        "target_path": "wiki/concepts/stripe-radar.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Radar for Platforms",
+        "proposed_markdown": "The May 10, 2026 [[source-stripe-radar-for-platforms|Dashboard guide]] uses `fraud_card_casher` and `fraud_card_tester`. The November 7, 2026 [[source-stripe-api-account-reject|Connect reject API reference]] instead lists `fraud_payment_method_casher` and `fraud_payment_method_tester` for its optional `reason`. The API is limited to accounts whose negative balances the platform is liable for. Its parameter and response documentation give conflicting payout signals.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Keep the Dashboard and API reason vocabularies tied to their respective captures. The reject API parameters describe default pause and optional none, its omitted-action sample shows payouts_enabled true, and Returns says both flags are false."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-account-reject-2026-11-07.md",
+  "raw_sha256": "89609da9b8bbc4c8cd1eee2b3d5bf8528a5b34bfcdda5a3564db03dadbeaa10d",
+  "status": "candidate_ready"
+}

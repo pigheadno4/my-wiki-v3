@@ -1,0 +1,87 @@
+{
+  "job_id": "agentic-commerce-sellers-use-cases-retail-checkout-hooks",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/checkout/hooks",
+  "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md",
+  "raw_sha256": "a3e6f1f069559a7385aab658429e5a8226f2de9ef1ab36634d92c76560fbfafd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 852
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe enforces a four-second timeout for your hook. If your hook doesn’t respond within this time, Stripe declines the payment.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:24"
+    },
+    {
+      "text": "Omit this field or return [] to use the active/default payment method configuration instead.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:271"
+    },
+    {
+      "text": "Without it, agents rely on your uploaded product catalog, which can result in out-of-stock errors or price mismatches at checkout.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:318"
+    },
+    {
+      "text": "When the checkout includes all required information, mark it as `ready_for_payment`.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:639"
+    },
+    {
+      "text": "status must be in_progress or completed, or you must return an error",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:809"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–25 and 44–57",
+      "finding": "Routes provider-specific material through stripe-index and identifies the generic Agentic Commerce and ACP concepts."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 591–614 and 701–713",
+      "finding": "Indexes the existing seller, third-party-processor, SPT and ACS concept routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-agentic-commerce.md",
+      "scope": "Lines 1–18, 34–81 and 97–108",
+      "finding": "Optional Hooks and Custom Integration cover approval and dynamic tax/shipping plus the four reverse API events, but lack the real-time SKU hook, checkout allowlist behavior and confirmation-specific status evidence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-for-sellers.md",
+      "scope": "Lines 1–15 and 34–61",
+      "finding": "May seller source covers four-second approval timeout, 424 retry/idempotency and tax/shipping customization; it lacks the November pricing hook and per-session payment-method restriction."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-custom-integration.md",
+      "scope": "Lines 1–68",
+      "finding": "May custom source covers four endpoints, sample state enum, SPT resolution and recording, and Workbench simulations. It is the closest overlap for the seller-owned checkout path."
+    },
+    {
+      "path": "wiki/concepts/stripe-shared-payment-tokens.md",
+      "scope": "Lines 1–32 and 67–74",
+      "finding": "The scoped grant and historical Stripe PaymentIntent flow are complementary routes; the generic concept is not the seller-owned third-party processing contract."
+    }
+  ],
+  "findings": [
+    "Three targeted seller hooks are marked Frontier in the dated table. Seller-hosted creation, update, confirmation and retrieval are a separate US-only private preview requiring onboarding, account/profile and HTTPS endpoints.",
+    "With Stripe managing checkout, the approval hook declines the payment on a four-second timeout. Approval and customization explicitly propagate seller non-2xx to the agent as 424 and require an idempotent endpoint because some agents might retry.",
+    "The customization hook response alone declares enabled-account per-session payment methods, with omission or an empty list selecting the active/default configuration and Stripe filtering capability and presentment compatibility downstream.",
+    "The price/availability hook is a real-time SKU lookup with a catalog fallback when absent, a matched merchant context, a deleted-product representation, and conditional availability and pricing.",
+    "Seller-owned checkout examples distinguish create/update states from confirmation's response choices and show in_progress again for retrieval. They do not supply a universal status mapping."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing May seller and custom sources overlap on basic hooks, but they cannot answer how the Frontier real-time SKU hook behaves, how a customization return filters payment methods or when it falls back, or how the documented seller-owned confirmation status differs from the creation/update examples. This distinct, detailed November URL is the best factual route.",
+  "proposed_routing": "Add an exact dated source page for the retail checkout hooks via wiki/stripe-index.md and a reciprocal route from wiki/concepts/stripe-agentic-commerce.md under Optional Hooks and/or Custom Integration. Cross-reference the May seller/custom-integration sources and Stripe SPT concept for their respective overlapping scopes.",
+  "uncertainties": [
+    "The November 7, 2026 capture is documentation evidence only. Live rollout, individual account eligibility, actual agent acceptance and payment execution were not verified.",
+    "Creation and update examples label an enum that includes processing; the confirmation response example requires in_progress or completed, or an error; retrieval shows in_progress. No equivalence, overall state machine or precise error contract is established by those examples.",
+    "The price/availability request shows optional context while the response schema says merchant_id must match context; no omitted-context response behavior or general 424/retry policy is documented for that hook.",
+    "The versioned v1 delegated checkout event names do not establish a Stripe API release header. The SPT configuration, PCI, resolution and payment record links do not provide the linked guide bodies in this capture."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/checkout/hooks documents seller-side hooks invoked by Stripe. By default Stripe manages agent checkout, using the catalog for tax and shipping. Approval, customization and live price/availability are Frontier; the seller-owned four-event flow is separately US-only private preview (raw lines 5-18). Approval follows Stripe's described inventory and possible Radar checks before payment confirmation. The seller enables it and returns HTTP 200 with approved or declined, and a four-second timeout declines the payment. Both approval and customization propagate seller non-2xx as 424 to agents, with possible retries requiring idempotency (raw lines 20-36, raw lines 121-157). The payload labels are v1.delegated_checkout.finalize_checkout and v1.delegated_checkout.customize_checkout for those two callbacks (raw lines 38-46, raw lines 159-176). With the account feature enabled, the customization HTTP 200 response can supply a non-empty allowed_payment_method_types list for the session; omission or [] uses the active/default method configuration and Stripe filters capability and presentment compatibility. It can also return shipping options or line-item tax rates (raw lines 145-157, raw lines 264-313). The real-time hook is called by agents or Stripe, falls back to the uploaded catalog when absent, and receives a SKU with merchant context shown as optional. Its HTTP 200 response matches merchant_id to that context: deleted products omit availability and price, non-deleted products need availability, and out-of-stock products need no price (raw lines 316-372). Seller-hosted checkout requires preview access, a Stripe account/profile during onboarding, HTTPS endpoints and a processor account if processing payments yourself (raw lines 427-440, raw lines 468-475). Create returns totals and options and remains incomplete with missing required information; the request shows one line item with quantity two. Update recalculates totals and checks inventory, and marks ready_for_payment once required information is present (raw lines 477-530, raw lines 637-657). Confirm receives a scoped, expiring SPT for the seller profile, points to account configuration and PCI prerequisites before SPT resolution, reports externally captured payment to Stripe with the SPT, and returns status and order details. The confirmation example permits in_progress or completed or requires an error. Retrieval returns current state or changes and shows in_progress (raw lines 764-835). Workbench sandbox testing follows endpoint onboarding, and live agent onboarding requires the agent to accept Stripe's request. The seller can disable the agent in the Dashboard (raw lines 837-848). The examples show processing in the create/update enum and in_progress in confirmation/retrieval without giving a mapping (raw line 530, raw line 657, raw lines 803-835). The capture supplies no live eligibility, successful payment or linked SPT resolution configuration details.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/checkout/hooks. wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-agentic-commerce.md already routes to the May seller and custom-integration source pages, which cover basic approval/customization and the four reverse API stages respectively. The November guide supplies new or more specific factual retrieval value for account-enabled per-session payment-method fallback and filtering (raw lines 145-157, raw lines 264-273), real-time SKU lookup and documented deleted/out-of-stock rules (raw lines 316-372), and seller-owned checkout onboarding, confirmation and response state boundaries (raw lines 427-440, raw lines 468-475, raw lines 764-848). A dated source routed through the existing concept can link to the May overlap without treating it as renewed authority. Preserve Frontier versus US private-preview scope, 424/idempotency versus the separate approval-timeout decline, seller/agent responsibilities, pre-resolution account/PCI prerequisites and the unresolved processing/in_progress relationship (raw lines 13-32, raw lines 145-157, raw line 530, raw line 657, raw lines 795-835). The linked SPT configuration/PCI/resolve/payment-record details and See also entry route readers to further evidence; the guide itself gives the high-level obligation and sequencing without the separate contract bodies (raw lines 795-805, raw lines 850-852). This is capture-dated documentation evidence without live account or payment verification."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "job_id": "agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Enable Agents to Spend with Link Agent Wallet\"\ntype: source\ndate_ingested: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/use-link-wallet-pay-online\"\nraw_files:\n  - \"stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md\"\ntags: [stripe, link, agent-wallet, spend-requests, payments]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes a buyer’s agent creating a spend request, obtaining Link customer approval, and retrieving a credential to pay the seller. It requires `payment_methods.agentic` and lists US and Canadian customers for agent payments. Sellers can be elsewhere. The website guide provides no CLI package pin. See [[stripe-link-cli]] and [[source-github-link-cli]] for the separately versioned CLI baseline.\n\n## Credential and approval flow\n\n- Use a virtual card for an ordinary card form, a Shared Payment Token (SPT) for a supporting API or Stripe MPP challenge, or a Link Pay Token for a supported Stripe integration with Link enabled. The website’s CLI example selects `link_pay_token` as a credential type. Keep that example distinct from the versioned repository’s underlying request representation.\n- Creation requires an amount and at least 100 characters of context shown to the customer. Virtual cards require merchant name and URL. Omit those with SPT and Link Pay Token, which use the network ID and merchant account ID respectively. Use an opaque idempotency key only for retries of the same logical purchase.\n- Approval is requested by default and can be deferred. Present the approval URL and poll. The customer has 30 minutes from the approval request. The default poll timeout is 600 seconds, shorter than the approval window. Approval makes the credential available. `submitted`, `succeeded` and `failed` describe later payment states. See raw lines 50–158, 180–196 and 246–261.\n- For hosted agents, the guide directs credential retrieval to a protected `0600` file. `--include card` without an output file exposes the full PAN, CVC and billing address to stdout, which can persist in transcripts and logs (raw lines 198–213).\n\n## Next actions, recurring use and amount changes\n\nBranch on the next action’s `resolution`. Only `auto_resume` continues polling the same request after the customer acts. The other documented resolutions require a new request, immediately or after completing the indicated action. Let the old request expire without canceling it or polling it. Inspect `payment_status_details` and `payment_history` for recorded failures (raw lines 263–317).\n\nFor supported customers, recurring virtual cards reset their spending limit each period. The seller schedules charges and the spend request stays approved across them. Check the seller’s result for each charge. Approving a higher total on a previously approved, unused card requires renewed approval. An unsuccessful increase leaves the original amount usable. Changing recurring terms requires a new request. Canceling a recurring request revokes its credential for future use without canceling the seller subscription (raw lines 160–178, 319–339 and 428–438).\n\n## Detail locators\n\n- Link Pay Token requires the token field and merchant account ID from the same checkout frame. If the required markers are absent, use an ordinary virtual card request for this checkout flow. The token is valid for up to 30 minutes or until the spend request expires. See raw lines 341–385 for the checkout steps.\n- Raw lines 387–426 cover saved shipping addresses and optional outcome reports. Remove buyer personal data from report traces. Raw lines 440–451 show a test virtual-card request that does not charge the underlying payment method.\n\n## Related\n\n- [[stripe-agentic-commerce]] covers related commerce flows.\n- [[stripe-shared-payment-tokens]] explains the payment credential model.\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07|Stripe Link Agent Wallet spend guide, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "with the `payment_methods.agentic` scope.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:15"
+    },
+    {
+      "text": "Don’t poll for `succeeded` after each charge.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:176"
+    },
+    {
+      "text": "Customers have 30 minutes from the approval request to respond",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:196"
+    },
+    {
+      "text": "Branch on `resolution`, not on `type`.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:275"
+    },
+    {
+      "text": "Canceling a recurring request revokes its credential but doesn’t cancel the subscription with the seller.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md:438"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-spend-source-route",
+        "target_path": "wiki/concepts/stripe-link-cli.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Spend-Request Lifecycle",
+        "proposed_markdown": "- [[source-stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online]] — November 2026 buyer-agent spend guide for credential selection, approval and recurring card handling.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md",
+  "raw_sha256": "29cc81c47c1563aa50eec3667e2f68d2f8c1ca07a28e9be5ed5eb93cbb9a0ec9",
+  "status": "candidate_ready"
+}

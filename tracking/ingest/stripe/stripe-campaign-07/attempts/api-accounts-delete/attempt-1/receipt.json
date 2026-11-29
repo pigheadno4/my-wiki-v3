@@ -1,0 +1,84 @@
+{
+  "job_id": "api-accounts-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/accounts/delete",
+  "raw_path": "raw/stripe-api-accounts-delete-2026-11-07.md",
+  "raw_sha256": "986a5fd919c50f2fe48514953ada995fb23d7a033c42502d38e8f0d250198fb0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Test-mode accounts can be deleted at any time.",
+      "location": "raw/stripe-api-accounts-delete-2026-11-07.md:9"
+    },
+    {
+      "text": "Live-mode accounts that have access to the standard dashboard and Stripe is responsible for negative account balances cannot be deleted, which includes Standard accounts.",
+      "location": "raw/stripe-api-accounts-delete-2026-11-07.md:11"
+    },
+    {
+      "text": "All other Live-mode accounts, can be deleted when all",
+      "location": "raw/stripe-api-accounts-delete-2026-11-07.md:11"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-accounts-delete-2026-11-07.md:29"
+    },
+    {
+      "text": "If the account ID does not exist, this call raises",
+      "location": "raw/stripe-api-accounts-delete-2026-11-07.md:40"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1-23",
+      "finding": "Root routes document discovery through Stripe index and company."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 16-25, 438-444, 546-558 and 720-725",
+      "finding": "Lists API Tour, Connect payment-method support, and payout routes; no dedicated connected-account removal source identified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-connect-support.md",
+      "scope": "Lines 14-24",
+      "finding": "Adjacent full-Dashboard and capability distinctions apply to activation and charge behavior. They do not give the destructive account eligibility rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "Lines 14-27 and 40-49",
+      "finding": "Specifies available balance and payout settlement/destination context without establishing all-balance or risk allocation conditions for deletion."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 8-26 and 35-42",
+      "finding": "General payout route explains settlement and payout behavior, not deletion."
+    },
+    {
+      "path": "raw/stripe-api-accounts-2026-11-07.md",
+      "scope": "Full numbered read, lines 1-48",
+      "finding": "Parent links v1 delete, reject and unreject as distinct operations and gives account object/controller context. Its generic account.updated definition does not specify an event emitted by deletion."
+    }
+  ],
+  "findings": [
+    "The platform may delete accounts it manages through the Accounts v1 DELETE endpoint. The guide allows test-mode deletion at any time; a live account with standard Dashboard access and Stripe responsibility for negative balances is excluded, including Standard accounts. Other live accounts can be deleted when all balances are zero.",
+    "For deleting the caller's own account, the capture directs the owner to Dashboard account settings. The endpoint requires the account ID and shows a dated Endive example request.",
+    "Success returns a deletion object, with deleted true in the example. Missing account ID as a resource raises an error. The guide does not say what a repeated request does or describe deletion effects on historical data, related objects or event emission."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing platform and payout routes do not answer who may delete, which mode/risk combination bars deletion, or how all balances condition the action. These destructive-operation rules are necessary for safe connected-account lifecycle retrieval.",
+  "proposed_routing": "After approved curation, include the destructive-operation section in a shared Accounts v1 Connect lifecycle source, discoverable from wiki/stripe-index.md and a relevant Connect pointer. Retain a separate raw locator for DELETE, and distinguish the parent operation map's reject/unreject paths, own-account Dashboard route and Accounts v2 user models.",
+  "uncertainties": [
+    "The snapshot does not establish the exact error for a nonzero balance or excluded account, repeat-delete semantics, retained data, cascade behavior, timing or events.",
+    "The request's 2026-10-28.endive header is an example. No merchant's account type, dashboard mode, negative-balance responsibility or deletion result was verified.",
+    "The linked Connect, balance, Dashboard and API errors destinations were used as navigation only."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture at https://docs.stripe.com/api/accounts/delete says Connect can delete managed accounts. Test-mode accounts can be deleted any time. Live-mode accounts with both standard Dashboard access and Stripe responsibility for negative balances cannot be deleted, a group including Standard accounts. Other live-mode accounts can be deleted when all balances are zero. Use Dashboard account settings to delete your own account (raw lines 5-13). The example is DELETE /v1/accounts/{ACCOUNT_ID} with a secret key and 2026-10-28.endive; the account id is a required string (raw lines 15-21 and raw lines 33-36). A successful call returns an object with a deleted parameter and the example shows deleted: true. A nonexistent account ID raises an error (raw lines 23-40). This states no cascade, balance-category inventory, repeat-delete outcome, deletion event or observed execution.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/accounts/delete as an attributed destructive-operation section of a shared Accounts v1 Connect lifecycle route. wiki/index.md → wiki/stripe-index.md reaches payout and Connect payment-method guidance, whose balance and Dashboard distinctions relate to their own scopes. The separately read Accounts parent supplies exact DELETE navigation alongside distinct reject/unreject operations. The primary reference provides the important managing-actor, test/live, Dashboard/risk and all-zero-balance rule (raw lines 5-13), and return and nonexistent-ID behavior (raw lines 23-40). Retain those facts and the distinct own-account Dashboard route. Treat error, balance, Connect and Dashboard links as navigation, and keep the version as an example. No exact ineligible-error, idempotency, cascade or runtime outcome is established."
+  }
+}

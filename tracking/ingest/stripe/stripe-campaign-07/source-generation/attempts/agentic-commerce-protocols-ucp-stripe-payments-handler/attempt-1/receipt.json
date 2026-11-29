@@ -1,0 +1,52 @@
+{
+  "job_id": "agentic-commerce-protocols-ucp-stripe-payments-handler",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Payments Handler for UCP\"\ntype: source\ndate_ingested: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/protocols/ucp/stripe-payments-handler\"\nraw_files:\n  - \"stripe-agentic-commerce-protocols-ucp-stripe-payments-handler-2026-11-07.md\"\ntags: [stripe, ucp, agentic-commerce, payment-handler, shared-payment-token, wallets]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes seller advertisement and agent-side payment completion for [[ucp|Universal Commerce Protocol]] checkout. The seller advertises handlers and instruments in its UCP profile. The agent uses the checkout response’s handler configuration to collect payment. In a seller-owned card flow, the seller charges the Shared Payment Token (SPT). Stripe handles payment for Stripe-hosted checkout (raw lines 9–32, 50–66, 213–245).\n\n## Handler and credential mapping\n\n| Payment | Handler | Credential |\n| --- | --- | --- |\n| Card | `com.stripe.payments` | Tokenize card details into an SPT using type `stripe_payment_token`. |\n| Apple Pay | `com.stripe.payments` | Submit the serialized wallet token as `pk_payment_token`. |\n| Google Pay | `com.google.pay` | Submit the separate wallet’s `PAYMENT_GATEWAY` token directly. The guide describes this path for Stripe-hosted checkout. |\n\nWallet payments skip card tokenization. Apple Pay uses an eligible seller merchant identifier. Link can appear in the seller’s configuration, but this handler does not support Link payment completion (raw lines 9–11, 58–66, 174–211 and 339–395).\n\n## Prerequisites, tokenization and completion\n\nEnable the agent integration. The seller initiates an orchestrated commerce agreement and the agent approves it in the Dashboard before transacting. The live examples require live seller and agent profiles. For card tokenization use HTTPS and PCI-compliant collection, and keep the agent secret key on the server. Bind the token to the checkout ID, use the checkout handler’s seller profile for `identity.access_token`, and align the usage limit and currency with the checkout. The field table describes the profile as coming from discovery. The procedure and security sections explicitly select the checkout response. If expiry is omitted, the SPT expires one hour after issuance (raw lines 229–305 and 417–428).\n\nComplete when the checkout is `ready_for_complete` and has a buyer email, using one selected instrument and the discovered handler ID. For a seller-owned card checkout, the seller creates and confirms a PaymentIntent for the total using the SPT and a restricted key with PaymentIntents write permission, then completes checkout on payment success. The seller example uses `2026-09-30.preview` (raw lines 213–227 and 307–337).\n\n## Error handling and version locators\n\nCheck the profile, agent and seller modes, credential type and agreement if tokenization fails. Checkout errors appear in `messages`. The examples direct agents to ask for another card on `payment_declined`, another method on seller-owned `payment_failed`, or to supply the missing buyer data indicated by `path` before retrying (raw lines 397–415).\n\nThe live discovery example appears at raw lines 68–172 and uses UCP profile version `2026-01-23`. Stripe handler schemas use `2026-06-25`. The linked upstream guide uses `2026-08-25`. See raw lines 430–443 for schema and protocol references.\n\n## Related\n\n- [[source-stripe-ucp]] provides Stripe’s protocol overview.\n- [[stripe-shared-payment-tokens]] and [[source-stripe-shared-payment-tokens]] cover the separate general SPT flow.\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-protocols-ucp-stripe-payments-handler-2026-11-07|Stripe UCP Payments handler guide, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "this handler doesn’t support Link payment completion.",
+      "location": "raw/stripe-agentic-commerce-protocols-ucp-stripe-payments-handler-2026-11-07.md:11"
+    },
+    {
+      "text": "with PaymentIntents write permission",
+      "location": "raw/stripe-agentic-commerce-protocols-ucp-stripe-payments-handler-2026-11-07.md:215"
+    },
+    {
+      "text": "The seller initiates the agreement, and you approve it in the Dashboard.",
+      "location": "raw/stripe-agentic-commerce-protocols-ucp-stripe-payments-handler-2026-11-07.md:241"
+    },
+    {
+      "text": "Complete a checkout after it reaches `ready_for_complete` and has a buyer email.",
+      "location": "raw/stripe-agentic-commerce-protocols-ucp-stripe-payments-handler-2026-11-07.md:309"
+    },
+    {
+      "text": "the SPT expires one hour after Stripe issues it.",
+      "location": "raw/stripe-agentic-commerce-protocols-ucp-stripe-payments-handler-2026-11-07.md:427"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "agentic-commerce-protocols-ucp-stripe-payments-handler-ucp-source-route",
+        "target_path": "wiki/concepts/ucp.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-agentic-commerce-protocols-ucp-stripe-payments-handler]] — November 2026 Stripe UCP payment handler guide for card and wallet credentials and checkout completion responsibilities.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-agentic-commerce-protocols-ucp-stripe-payments-handler-2026-11-07.md",
+  "raw_sha256": "8cb511795d45a4734cd8fb613ebdf3cf9cf067bc2a0991d26688f71d53240d0d",
+  "status": "candidate_ready"
+}

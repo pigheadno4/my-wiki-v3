@@ -1,0 +1,51 @@
+{
+  "job_id": "agentic-commerce-sellers-use-cases-retail-checkout-hooks",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Customize agentic retail checkout with hooks\"\ntype: source\ndate_ingested: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/checkout/hooks\"\nraw_files:\n  - \"stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md\"\ntags: [stripe, agentic-commerce, retail, checkout, hooks, shared-payment-tokens]\n---\n\n## Summary\n\nThis November 7, 2026 capture describes Stripe calling seller-hosted endpoints to intervene in agentic retail checkout. The availability table marks order approval, checkout customization, and product price and availability as Frontier. Handling every checkout event carries a separate US-only private preview and requires Stripe onboarding (raw lines 9–18 and 427–475).\n\n## Optional hooks in Stripe-managed checkout\n\n- **Order approval** uses `v1.delegated_checkout.finalize_checkout`. The endpoint returns HTTP 200 with `manual_approval_details.type` set to `approved` or `declined`. Stripe declines the payment after a four-second hook timeout. The response supports optional metadata and Connect-only application fee details. A non-2xx response leads to a 424 to the agent, which may retry. The guide requires endpoint idempotency (raw lines 20–143).\n- **Checkout customization** uses `v1.delegated_checkout.customize_checkout` for dynamic tax and shipping. When enabled, a nonempty `allowed_payment_method_types` array sets the seller-declared values for that session, subject to downstream Stripe capability and presentment filtering. Omission or an empty array uses active or default configuration. The 424 and idempotency rules apply here as well (raw lines 145–157 and 264–313).\n- **Product price and availability** uses `delegated_commerce.product_price_availability` and requests a SKU. The response's `merchant_id` must match request `context`. Return availability unless the product is deleted. Price is required except for an out-of-stock or deleted product. The schema supports sale dates and an optional `as_of` timestamp. The guide also describes a signed webhook test for order approval or customization using the Agentic Commerce Extension destination secret (raw lines 316–425).\n\n## Seller-hosted checkout lifecycle\n\nThe private preview requires HTTPS hooks and a Stripe account. Sellers who process payments themselves also need an account with their processor. Creation returns the current checkout, totals, and fulfillment options. Updates recalculate totals and confirm inventory, then mark the checkout `ready_for_payment` when the required information is present. Retrieval returns the current state with any updates (raw lines 427–475, 477–530, 637–657 and 819–835).\n\nAt confirmation the seller receives a scoped Stripe Shared Payment Token (SPT) in `payment_data.token`. For third-party processing, Stripe directs the seller to the separate SPT resolution guide for account configuration and PCI requirements. The seller resolves the token, processes payment, and reports the capture to Stripe against that token. The confirm response uses `in_progress` or `completed` with order ID and permalink, or returns an error. Those confirm response statuses are distinct from the create and update checkout status enum shown in the examples (raw lines 524–530, 651–657 and 764–817).\n\nAfter onboarding endpoints, use Workbench Blueprints in a sandbox. The guide suggests `UpdateSession` with an invalid shipping address and `CompleteSession` with configured payment data. Agent onboarding in the Dashboard remains a separate step that the agent must accept (raw lines 837–848).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-agentic-commerce]]\n- [[stripe-shared-payment-tokens]]\n- [[source-stripe-agentic-commerce-for-sellers]] — May seller guide\n- [[source-stripe-agentic-commerce-custom-integration]] — May custom integration guide\n- [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout]] — November Stripe-managed retail checkout guide\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07|Retail checkout hooks documentation, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Provide real-time prices and inventory to agents. | Frontier",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:17"
+    },
+    {
+      "text": "Private preview, US only",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:18"
+    },
+    {
+      "text": "Stripe enforces a four-second timeout for your hook.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:24"
+    },
+    {
+      "text": "Omit this field or return [] to use the active/default payment method configuration instead.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:271"
+    },
+    {
+      "text": "associating it with the SPT.",
+      "location": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md:801"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "agentic-commerce-sellers-use-cases-retail-checkout-hooks-availability",
+        "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Optional Hooks",
+        "proposed_markdown": "The November 7, 2026 retail guide marks order approval, checkout customization, and the product price and availability hook as Frontier. Handling every checkout event through seller-hosted endpoints is a separate US-only private preview. See [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks]] for the request and response contracts and their payment boundaries.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": [
+          "Apply the US-only preview qualifier to the full seller-hosted checkout lifecycle described under Custom Integration."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md",
+  "raw_sha256": "a3e6f1f069559a7385aab658429e5a8226f2de9ef1ab36634d92c76560fbfafd",
+  "status": "candidate_ready"
+}

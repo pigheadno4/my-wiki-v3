@@ -44,6 +44,8 @@ At `stripe/ai` commit `1bb4869` (2026-11-22 collection), the repository recommen
 
 See [[source-stripe-building-with-ai]] for the documentation overview and [Stripe AI repository evidence](../sources/stripe/github/source-github-ai.md) for both exact-SHA snapshots.
 
+See [[source-stripe-agents-plugin]] for the November 7, 2026 Stripe documentation on automatic and provider-specific agent plugin installation.
+
 ### PayPal
 
 - **MCP server**: Remote MCP hosted by PayPal; also supports local MCP setup. Integrates with Claude Desktop, Cursor, etc.

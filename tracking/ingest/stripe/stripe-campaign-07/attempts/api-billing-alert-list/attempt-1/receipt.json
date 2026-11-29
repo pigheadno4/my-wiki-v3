@@ -1,0 +1,80 @@
+{
+  "job_id": "api-billing-alert-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/alert/list",
+  "raw_path": "raw/stripe-api-billing-alert-list-2026-11-07.md",
+  "raw_sha256": "6fcd10a5c541a98e8a803ce30803ca2984e70b2aa082211616b696fa8720bd72",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 78
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Lists billing active and inactive alerts",
+      "location": "raw/stripe-api-billing-alert-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Filter results to only include this type of alert.",
+      "location": "raw/stripe-api-billing-alert-list-2026-11-07.md:59"
+    },
+    {
+      "text": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-billing-alert-list-2026-11-07.md:68"
+    },
+    {
+      "text": "Filter results to only include alerts with the given meter.",
+      "location": "raw/stripe-api-billing-alert-list-2026-11-07.md:71"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–24",
+      "finding": "Routes Stripe through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 293–307 and 764–771",
+      "finding": "Indexes the existing Stripe usage-based billing concept, alerts setup guide and monitoring hub."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Lines 149–167 and 205–213",
+      "finding": "Distinguishes alerts from invoice thresholds and routes setup, notification and monitoring to established sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-alerts-setup.md",
+      "scope": "Lines 1–58",
+      "finding": "Provides dated meter threshold semantics and create/webhook examples. Its preview invitations for other alert types are distinct from the usage alert contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-monitor-usage-alerts.md",
+      "scope": "Lines 1–36",
+      "finding": "Existing monitoring route describes alert purpose and limits, with no endpoint parameters."
+    },
+    {
+      "path": "raw/stripe-api-billing-alert-2026-11-07.md",
+      "scope": "Lines 1–37 inclusive, full numbered read",
+      "finding": "Parent lists GET for billing alert objects separately from alert notifications and lists activation/deactivation/archive as distinct operations."
+    }
+  ],
+  "findings": [
+    "GET lists active and inactive billing alerts. The documented optional filters are alert_type (only usage_threshold enumerated) and meter, with no documented status filter in the parameter list.",
+    "Optional pagination uses ending_before, starting_after and limit 1–100 default 10. The sample response is a data array with two live, active one-time usage alerts for different meters.",
+    "A secret-key request and Endive API header are shown in the sample. The endpoint is read-only and does not create, send, activate, deactivate or archive alerts."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "Existing Usage-Based Billing and usage-alert setup cover subject-level facts, while the same-date parent distinguishes alert listing from notification listing and control operations. For this read-only child, exact filtering and pagination can be retrieved from a raw route.",
+  "proposed_routing": "Attach the endpoint to the existing Usage-Based Billing Monitoring and Alerts route through wiki/sources/source-stripe-usage-based-billing-alerts-setup.md, or as a pinned raw reference from an approved Billing Alerts API family route. Give the GET alert-object list a distinct label from notification history.",
+  "uncertainties": [
+    "The capture says active and inactive but does not specify whether archived alerts count as inactive or whether they are returned.",
+    "The shown response omits pagination metadata and errors; the capture gives no live invocation, evidence of omitted/denied records or production API support beyond its dated documentation.",
+    "The alert_type parameter enumerates only usage_threshold here. The existing guide's previews for other alert types do not establish their behavior on this GET."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/billing/alert/list documents listing active and inactive billing alert objects (raw lines 5-7). Its cURL example makes an unfiltered GET to /v1/billing/alerts with the secret key and Stripe-Version 2026-10-28.endive. The sample returns data with two live, active one-time usage_threshold alerts on different meters, each showing a title, ID, meter and gte threshold. Those values illustrate one response (raw lines 13-54). The alert_type and meter filters, starting_after and ending_before cursors and limit are all optional as documented. usage_threshold is the only enumerated alert_type in this capture and limit is 1–100 with a default of 10 (raw lines 56-78). This retrieval does not change alert state. The page gives no status filter, archived-alert coverage, exact pagination response metadata beyond its data sample, error format or tested runtime availability.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/billing/alert/list. wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-usage-based-billing.md already routes monitoring and alerts to the dated usage-alert setup and monitoring sources, and the fully read Alert API parent distinguishes listing alert objects from listing notifications and from activate/deactivate/archive. The child adds a factual direct reference for active/inactive retrieval, optional meter/type and cursor filters, and the sample response (raw lines 5-7, raw lines 13-54, raw lines 56-78). Attach it to the existing alerts route using the precise GET label and preserve the capture date, sample-only version and live values, the meaning of usage_threshold, and the lack of documented archived coverage or other alert types (raw lines 16-18, raw lines 23-54, raw lines 56-78). The same-date parent is a navigation route to this exact method. No API or alert dispatch was run."
+  }
+}

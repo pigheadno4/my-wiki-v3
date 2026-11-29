@@ -1,0 +1,80 @@
+{
+  "job_id": "agentic-commerce-monetize-mcp",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/agentic-commerce/monetize-mcp",
+  "raw_path": "raw/stripe-agentic-commerce-monetize-mcp-2026-11-07.md",
+  "raw_sha256": "9bd30eb4cf4c9e8653c157789c1ed3b918d3ad51280a3e6034582e4b75b0f3e7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 448
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The approach in this guide is experimental and works with AI agents that support MCP and can make HTTP requests that handle MPP.",
+      "location": "raw/stripe-agentic-commerce-monetize-mcp-2026-11-07.md:11"
+    },
+    {
+      "text": "That link points to a separate HTTP endpoint that handles MPP.",
+      "location": "raw/stripe-agentic-commerce-monetize-mcp-2026-11-07.md:28"
+    },
+    {
+      "text": "This example demonstrates browser detection and redirection, but it doesn’t implement a card checkout or donation form.",
+      "location": "raw/stripe-agentic-commerce-monetize-mcp-2026-11-07.md:30"
+    },
+    {
+      "text": "methods: [stripeMachinePayments.spt.charge()],",
+      "location": "raw/stripe-agentic-commerce-monetize-mcp-2026-11-07.md:254"
+    },
+    {
+      "text": "With that configuration in place, make sure that your agent passes the `--test` flag when it creates a spend request so the entire flow runs against test credentials end to end.",
+      "location": "raw/stripe-agentic-commerce-monetize-mcp-2026-11-07.md:407"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–11 and 44–55",
+      "finding": "Indexes Stripe separately from generic agentic commerce and AI development tools."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 594–606 and 704–711",
+      "finding": "Routes May MCP app checkout and November MPP quickstart separately and lists the corresponding concepts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-mcp-monetize.md",
+      "scope": "Lines 1–34",
+      "finding": "May MCP app guide compares hosted browser Checkout to OpenAI Instant Checkout and lacks the experimental MCP tool plus separate MPP endpoint."
+    },
+    {
+      "path": "wiki/concepts/stripe-agentic-commerce.md",
+      "scope": "Lines 82–108",
+      "finding": "Existing MCP App Monetization section covers the May Redirect and Instant Checkout patterns, using Checkout Sessions and window.openai.requestCheckout respectively."
+    },
+    {
+      "path": "wiki/concepts/stripe-machine-payments.md",
+      "scope": "Lines 1–69",
+      "finding": "Existing MPP implementation and Link CLI routes cover generic HTTP 402 and SPT, but omit the MCP purchase-link adapter, its browser placeholder, optional Connect routing, and coordinated test setup."
+    }
+  ],
+  "findings": [
+    "The experimental integration targets one-time purchases by MCP agents capable of HTTP MPP, with card SPT and stablecoin described generally. The shown server wires only an SPT charge method.",
+    "The MCP tool validates item, positive integer quantity, customer name and email and returns a seller-hosted URL. The HTTP endpoint branches to browser redirect or validates purchase, calculates USD amount from catalog price, challenges with 402, then fulfills and adds a receipt on its success path.",
+    "The browser checkout route is a text placeholder. Stripe explicitly calls for app-appropriate production authentication and controls, and replacement of the example catalog/fulfillment.",
+    "Connect configuration illustrates direct vs destination charges and optional on_behalf_of for the destination option. The guide describes sandbox Link spend requests and verification, not observed execution."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The pinned November URL documents a distinct composition of MCP validation and payment-link issuance with a separate MPP SPT HTTP charge route and an optional human fallback. The May MCP app source and November generic MPP quickstart do not give that integration contract together.",
+  "proposed_routing": "Add a dedicated dated source for the experimental MCP server MPP guide via wiki/stripe-index.md, with a reciprocal route under MPP Implementation in wiki/concepts/stripe-machine-payments.md and a cross-reference from MCP App Monetization in wiki/concepts/stripe-agentic-commerce.md to distinguish the older Checkout Sessions/OpenAI Instant Checkout patterns.",
+  "uncertainties": [
+    "No current availability, real payment, sample execution, custom fulfillment, production recovery or browser payment is verified by the capture.",
+    "The guide mentions stablecoins generally, but the TypeScript server registers an SPT charge method only. The npm install line and server initialization specify no pinned SDK package or Stripe API release version.",
+    "Connect routing and Stripe Directory listing are documented instructions; account eligibility, routing outcome and listing approval are not established."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/agentic-commerce/monetize-mcp describes an experimental one-time purchase pattern for agents that support MCP and can make HTTP requests that handle MPP. Stripe describes cards through SPTs and stablecoins generally, existing Stripe/Connect settlement, and MPP receipts that do not replace nonprofit acknowledgments or tax receipts (raw lines 5-15). It requires SPT access, a valid Stripe profile, a fulfillment flow, BASE_URL, STRIPE_SECRET_KEY and STRIPE_PROFILE_ID, plus a connected account ID when routing through Connect (raw lines 63-74). The sample MCP tool validates catalog item, positive integer quantity and buyer details and returns a merchant URL instead of charging there (raw lines 96-128, raw lines 144-192). The separate HTTP endpoint returns a 402 challenge without payment, accepts the agent's retry with an SPT and returns fulfillment confirmation with a receipt (raw lines 17-30, raw lines 36-50). In the Hono/TypeScript example, the profile is networkId and only the SPT charge method is registered. Non-browser requests return 404 for unknown item or 400 for an invalid purchase, compute USD charge from server catalog and quantity, return the MPP challenge on 402 and call sample fulfillment with a receipt on the success branch (raw lines 214-256, raw lines 272-297). Accept: text/html redirects to a seller-controlled placeholder, requiring an existing checkout or donation form and production MCP authentication/controls (raw lines 28-30, raw lines 258-270, raw lines 300-320). The optional Connect example distinguishes a direct charge on the connected account from a destination charge on the platform with fund transfer and optional on_behalf_of (raw lines 322-344). Testing uses a controlled MCP harness and a Link wallet sandbox spend request with --test, then asks the operator to verify payment, fulfillment, browser behavior and any connected-account routing (raw lines 346-360, raw lines 395-430). No actual payment, browser checkout implementation, stablecoin code path, production fulfillment/recovery, or pinned library/API release version is shown by the example (raw lines 88-98, raw lines 214-256, raw lines 293-320).",
+    "Q2": "Recommend source_required for https://docs.stripe.com/agentic-commerce/monetize-mcp. The existing root → Stripe index → Stripe Agentic Commerce MCP App Monetization route describes May Redirect/Checkout Sessions and OpenAI Instant Checkout. The Stripe Machine Payments concept covers generic 402 and the Link wallet, but lacks the MCP tool to separate payment endpoint handshake, browser redirect boundary, optional Connect charge choices and coordinated harness sandbox test (raw lines 17-30, raw lines 144-192, raw lines 258-320, raw lines 322-344, raw lines 395-430). Add a dated source under the Machine Payments concept and link it from Agentic Commerce's MCP section. Preserve the experimental, one-time, MCP-and-MPP agent scope, separation of Stripe's broad rail description from the SPT-only sample, and distinction between a merchant browser redirect placeholder and actual browser payment (raw lines 5-15, raw line 30, raw lines 246-256, raw lines 308-320). The sample repository, Stripe Directory listing, Link wallet, MPP and SPT links are routes, with submission steps actually provided for the Directory (raw line 86, raw lines 432-448). Live eligibility, payment execution and listing outcome remain unverified."
+  }
+}

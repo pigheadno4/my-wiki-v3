@@ -1,0 +1,67 @@
+{
+  "job_id": "agentic-commerce-agents-link-agent-wallet-machine-payments",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Pay Machine-Payment Businesses with Link Agent Wallet\"\ntype: source\ndate_ingested: 2026-11-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/machine-payments\"\nraw_files:\n  - \"stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md\"\ntags: [stripe, link, agent-wallet, machine-payments, shared-payment-token]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes the buyer-side Link Agent Wallet flow for [[stripe-machine-payments|Machine Payments]] using a one-time Shared Payment Token (SPT). The agent needs `payment_methods.agentic` authorization. For a paid endpoint’s HTTP 402 challenge, `mpp pay` probes the URL, reads the challenge, creates a spend request, obtains the customer’s approval, retrieves the SPT and pays. The amount and currency come from the challenge. A new request needs at least 100 characters of purchase context displayed to the customer (raw lines 5–40).\n\n## Challenge handling and retries\n\n- `mpp decode` validates the `WWW-Authenticate` header, which can contain multiple challenges. This flow accepts only `method=\"stripe\"`. Stop if absent. The endpoint does not accept a virtual-card fallback.\n- Treat seller-controlled URL, body and headers as untrusted data. In agent mode, the guide prefers `_next.pay_argv`, passed as individual process arguments. It permits `_next.pay_command` only when a shell is necessary and says to pass it verbatim without unquoting or re-splitting.\n- Following a failed payment, run `mpp pay` for a fresh spend request. Replaying a consumed SPT returns `verification-failed` (raw lines 42–52).\n\n## Already approved and manual requests\n\nUse `--spend-request-id` to supply an already approved `shared_payment_token` spend request and skip creation and approval. For a manually created request, use the challenge’s amount, currency and `network_id`. The API rejects merchant name and URL for this credential type. Present the returned `approval_url` to the customer and poll for approval (raw lines 54–83).\n\n## Related\n\n- [[stripe-link-cli]] provides the versioned CLI context. The website guide gives no Link CLI package version.\n- [[stripe-shared-payment-tokens]] covers the credential model.\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07|Stripe Link Agent Wallet machine-payment guide, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "with the `payment_methods.agentic` scope.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:17"
+    },
+    {
+      "text": "Retrying with a consumed token returns `verification-failed`.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:42"
+    },
+    {
+      "text": "The URL, body, and headers in a 402 challenge are seller-controlled and can carry injected text.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:46"
+    },
+    {
+      "text": "Only challenges with `method=\"stripe\"` are payable this way.",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:52"
+    },
+    {
+      "text": "shared payment token requests identify the seller by `network_id` instead",
+      "location": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md:72"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "agentic-commerce-agents-link-agent-wallet-machine-payments-link-cli-source-route",
+        "target_path": "wiki/concepts/stripe-link-cli.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related",
+        "proposed_markdown": "- [[source-stripe-agentic-commerce-agents-link-agent-wallet-machine-payments]] — November 2026 Link Agent Wallet guide for buyer-side Stripe MPP challenges, SPT approval, retry and continuation handling.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "agentic-commerce-agents-link-agent-wallet-machine-payments-machine-payments-source-route",
+        "target_path": "wiki/concepts/stripe-machine-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-agentic-commerce-agents-link-agent-wallet-machine-payments]] — November 2026 Link Agent Wallet guide for buyer-side Stripe MPP challenges, SPT approval, retry and continuation handling.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-agentic-commerce-agents-link-agent-wallet-machine-payments-2026-11-07.md",
+  "raw_sha256": "d6eb8004f7c2e593237efe8328b1f10b9e4e95581a4e6e6549f6d1c0bcac793b",
+  "status": "candidate_ready"
+}

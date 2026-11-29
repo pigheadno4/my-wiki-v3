@@ -142,3 +142,5 @@ OAuth whoami adds optional `authorized`: false means the stored account/mode is 
 - Company: [[stripe]]
 - Source: [[source-github-stripe-cli]]
 - History: [[changelog-github-stripe-cli]]
+
+- [[source-stripe-agents-plugin]] — November 7, 2026 Stripe documentation for installing agent plugins with `stripe agent setup`.
