@@ -4223,6 +4223,31 @@
   To SHA: `aede0756347db6a50dee0e77da2f228ff6260641`
   Comparison: [manifest](repos/paypal/paypal-messages-android/comparisons/default-branch/0424354--aede075/comparison.json)
 
+## `github-8d94d9833eb05313c27f`
+
+- Repository: `stripe/stripe-ios-spm`
+- SHA: `c04f16dcf52a4853ebf84baee4b17ed2af2fc323`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-ios-spm/snapshots/2026-11-30-c04f16d/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-ios-spm/ingest-packets/github-8d94d9833eb05313c27f/packet.md)
+- Review priority: `high`
+- Required reading: `8` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-ios-spm@26.16.1` (recommended `full`)
+  Release: [manifest](../../raw/github/stripe/stripe-ios-spm/releases/stripe-ios-spm/26.16.1/2026-11-30/manifest.json)
+  Comparison: Not applicable
+
 ## `github-8de40f116989bb397efc`
 
 - Repository: `paypal/paypal-js`

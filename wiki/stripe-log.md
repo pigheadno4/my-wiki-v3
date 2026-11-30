@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-30] ingest | Stripe iOS SPM `26.16.1`
+
+Full packaging baseline at `c04f16d`. Verified all five retained files and byte-for-byte manifest parity with the main Stripe iOS `26.16.1` snapshot. SDK implementation history remains separate; no build or device test was run. See [[source-github-stripe-ios-spm]] and [[changelog-github-stripe-ios-spm]].
+
 ## [2026-11-30] ingest | Stripe S08 API documentation
 
 Added 25 source summaries and updated eight existing summaries. The 42 November captures cover Billing meters and credits, Connect capabilities, Capital, Cards and Charges, cash balances, Checkout Sessions, Climate Orders, and Confirmation Tokens. The other 58 captures retain their raw-reference routing. See [[stripe-index]] for the source catalog.

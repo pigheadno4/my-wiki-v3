@@ -297,11 +297,15 @@ def _normalize_capsule(capsule: CapsuleConfig, prefix: str) -> CapsuleConfig:
             prefix
             + " changed_path_policy must be package-owned or policy-bounded"
         )
-    required_roots = _paths(capsule.default_required_roots, prefix + " default_required_roots", required=True)
+    include_paths = _paths(capsule.include_paths, prefix + " include_paths")
+    required_roots = _paths(
+        capsule.default_required_roots,
+        prefix + " default_required_roots",
+        required=capsule.adapter != TAGGED_TREE_ADAPTER or not include_paths,
+    )
     generated_targets = _generated_paths(
         capsule.default_generated_target_paths, prefix + " default_generated_target_paths"
     )
-    include_paths = _paths(capsule.include_paths, prefix + " include_paths")
     _reject_generated_overlap(generated_targets, required_roots, include_paths, prefix)
     excluded_categories = _excluded_categories(capsule.excluded_categories, prefix)
     if capsule.secret_detector != SECRET_DETECTOR:

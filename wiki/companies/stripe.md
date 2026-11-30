@@ -2,7 +2,7 @@
 title: "Stripe"
 type: company
 tags: [stripe, payment-gateway, payment-intents, checkout, subscriptions, elements, webhooks, payment-links]
-source_count: 740
+source_count: 741
 ---
 
 ## Stripe
@@ -94,6 +94,8 @@ The `26.15.1` iOS additive baseline removes CocoaPods support after its final 26
 The `26.16.0` iOS additive baseline updates internal Checkout confirmation to preserve reported Session state on polling timeout; client completion is not proof of a paid order. Link adds a private-preview bank return URL and announces native OTP/MFA and 3DS interaction support/fixes. SwiftPM uses tools version 6.1 and an optional Identity MediaPipe trait. Prior CocoaPods migration history, announcement limits and exact evidence remain in [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
 
 The `26.16.1` iOS delta goes beyond the announced card-entry heading: retained Checkout source changes the internal Apple Pay merchant-ID guard and no-method shipping arguments; Link and CustomerSheet adjust customer lookup/reset plumbing. The SPM 3DS target adds a dependency, not verified runtime behavior. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]] for both versions.
+
+The separate SwiftPM mirror baseline, `stripe-ios-spm@26.16.1`, records tools version 6.1, Swift 5 language mode, iOS 15, and the package products and dependency graph. Its manifest matches the same-version main SDK manifest; the mirror baseline does not duplicate native SDK behavior. See [[source-github-stripe-ios-spm]] and [[changelog-github-stripe-ios-spm]].
 
 React Native `0.83.0` adds opt-in private-preview Checkout shipping-address UI and incompatible preview type changes, plus Connect initialization serialization repair and Android keyless-autocomplete deprecation guidance. Presentation resolves before selection/dismissal; native pins are Android 23.24.0/iOS 26.15.0. Ordinary PaymentSheet remains separate and earlier history is preserved in [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
 
@@ -267,6 +269,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[changelog-github-stripe-android]] — package-qualified Android history through v23.26.0; contracts, announcements and retrospective attribution distinguished
 - [[source-github-stripe-ios]] — cumulative SDK through v26.16.1: Checkout confirmation, Apple Pay and shipping, native Link, SwiftPM and historical CocoaPods migration
 - [[changelog-github-stripe-ios]] — package-qualified iOS history through v26.16.1; migration, compatibility, release announcements and preserved historical attribution
+- [[source-github-stripe-ios-spm]] — SwiftPM distribution and toolchain contract at 26.16.1
+- [[changelog-github-stripe-ios-spm]] — package-qualified SwiftPM mirror ledger
 - [[source-github-stripe-terminal-ios]] — `StripeTerminal@6.0.0` additive major: SPM, iOS 16, capture/consent/model/delegate migration; v5.8.0/5.8.1 retained
 - [[changelog-github-stripe-terminal-ios]] — package-qualified v5/v6 Terminal iOS history, previews and divergent-branch/runtime evidence limits
 - [[source-github-stripe-terminal-android]] — `stripeterminal@6.0.0` additive major: capture/consent/models/listeners/build migration; 5.8.0/5.8.1/5.8.2 retained

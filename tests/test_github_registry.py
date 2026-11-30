@@ -61,7 +61,7 @@ APPENDIX_A_INVENTORY = (
     ('stripe/stripe-android', 'https://github.com/stripe/stripe-android', 'mobile-sdk', 'tier1', 'semver-tags', True, 'releases-and-default-branch', 'weekly'),
     ('stripe/link-cli', 'https://github.com/stripe/link-cli', 'cli', 'tier2', 'semver-tags', True, 'releases-and-default-branch', 'monthly'),
     ('stripe/stripe-react-native', 'https://github.com/stripe/stripe-react-native', 'mobile-sdk', 'tier1', 'semver-tags', True, 'releases-and-default-branch', 'weekly'),
-    ('stripe/stripe-ios-spm', 'https://github.com/stripe/stripe-ios-spm', 'release-mirror', 'tier3', 'commit', False, 'default-branch', 'on-demand'),
+    ('stripe/stripe-ios-spm', 'https://github.com/stripe/stripe-ios-spm', 'release-mirror', 'tier3', 'semver-tags', True, 'releases-and-default-branch', 'on-demand'),
     ('stripe/stripe-php', 'https://github.com/stripe/stripe-php', 'server-sdk', 'tier2', 'semver-tags', True, 'releases-and-default-branch', 'monthly'),
     ('stripe/stripe-node', 'https://github.com/stripe/stripe-node', 'server-sdk', 'tier2', 'semver-tags', True, 'releases-and-default-branch', 'monthly'),
     ('stripe/stripe-js', 'https://github.com/stripe/stripe-js', 'web-sdk', 'tier1', 'semver-tags', True, 'releases-and-default-branch', 'weekly'),
@@ -2512,6 +2512,24 @@ class RegistryTests(unittest.TestCase):
                       capsule.historical_policy_hashes)
         self.assertEqual(300, capsule.max_capsule_files)
         self.assertEqual(2000000, capsule.max_capsule_utf8_bytes)
+
+    def test_stripe_ios_spm_collects_only_packaging_files_from_stable_tags(self):
+        repo = next(repo for repo in load_registry(ROOT / "tracking/github/repo-registry.toml")
+                    if repo.id == "stripe/stripe-ios-spm")
+        self.assertTrue(repo.enabled)
+        self.assertEqual(1, len(repo.version_tracks))
+        track = repo.version_tracks[0]
+        self.assertEqual("package:stripe-ios-spm@26", track.selector)
+        self.assertEqual("latest-stable", track.backfill)
+        self.assertEqual("all-stable", track.future)
+        self.assertFalse(track.include_prerelease)
+        self.assertEqual(1, len(repo.capsules))
+        capsule = repo.capsules[0]
+        self.assertEqual("tagged-tree-v1", capsule.adapter)
+        self.assertEqual((), capsule.default_required_roots)
+        self.assertEqual({"Package.swift", "VERSION", "README.md", "MIGRATING.md"},
+                         set(capsule.include_paths))
+        self.assertEqual(5, capsule.max_capsule_files)
 
     def test_registry_matches_appendix_a_inventory_and_collection_cadence(self):
         repos = load_registry(ROOT / "tracking/github/repo-registry.toml")

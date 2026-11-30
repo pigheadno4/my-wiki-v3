@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from github_capsule_policy import CapsuleConfig, PackageOverride  # noqa: E402
+from github_capsule_selection import resolve_capsule  # noqa: E402
 from github_git_tree import GitTree  # noqa: E402
 from github_npm_workspace import WorkspacePackage  # noqa: E402
 from github_tagged_tree import resolve_tagged_workspace  # noqa: E402
@@ -82,6 +83,24 @@ class TaggedWorkspaceTests(unittest.TestCase):
         self.assertEqual((), workspace.dependency_edges)
         self.assertEqual((), workspace.external_dependencies)
         self.assertEqual((), workspace.declared_targets)
+
+    def test_explicit_files_only_capsule_does_not_select_source_directories(self):
+        resolution = resolve_capsule(
+            self.tree(),
+            self.capsule(default_required_roots=(), include_paths=("Package.swift",)),
+            (),
+            changed_paths=("StripePaymentSheet/Source/PaymentSheet.swift",),
+            versions={"stripe-ios": "26.4.1"},
+        )
+        self.assertEqual(("Package.swift",), tuple(file.path for file in resolution.files))
+
+    def test_tagged_capsule_rejects_no_roots_or_explicit_files(self):
+        with self.assertRaisesRegex(ValueError, "default_required_roots must not be empty"):
+            resolve_tagged_workspace(
+                self.tree(),
+                self.capsule(default_required_roots=(), include_paths=()),
+                {"stripe-ios": "26.4.1"},
+            )
 
     def test_exact_notification_includes_retain_only_the_approved_files(self):
         approved_paths = (

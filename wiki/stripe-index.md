@@ -645,6 +645,8 @@ Operations history: [[stripe-log]]
 - [[stripe-android-sdk]] — Stripe Android SDK: v23.13.1 requirements, builder-first PaymentSheet, Embedded Payment Element, Google Pay, low-level Intent APIs, specialized modules, and fulfillment boundary
 - [[source-github-stripe-ios]] — cumulative SDK through v26.16.1: Checkout Session state, Apple Pay/shipping, Link customer routing and SwiftPM (github-repo, updated 2026-11-24)
 - [[changelog-github-stripe-ios]] — package-qualified iOS ledger through v26.16.1, including Identity heading correction (github-repo, updated 2026-11-24)
+- [[source-github-stripe-ios-spm]] — SwiftPM mirror 26.16.1: package products, Swift tools 6.1, Swift 5 language mode and iOS 15 (github-repo, 2026-11-30)
+- [[changelog-github-stripe-ios-spm]] — mirror packaging release history starting at 26.16.1 (github-repo, 2026-11-30)
 - [[stripe-ios-sdk]] — Stripe iOS SDK through v26.16.1: Checkout, payment UI, Link, Apple Pay and specialized modules; fulfillment and SPI boundaries
 - [[source-github-stripe-terminal-ios]] — `StripeTerminal@6.0.0` additive full major: SPM/iOS 16, capture/consent/models/delegates; 5.8.0/5.8.1 preserved (github-repo, updated 2026-10-25)
 - [[changelog-github-stripe-terminal-ios]] — package-qualified v5/v6 history, previews, capture contradiction and divergent-branch/runtime limits (github-repo, updated 2026-10-25)

@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-11-30] ingest | Stripe iOS SPM `26.16.1`
+
+Recorded the SwiftPM mirror's packaging, toolchain, and deployment baseline. The main Stripe iOS SDK history is unchanged. See [[stripe-log]].
+
 ## [2026-11-30] ingest | Stripe S08 API documentation
 
 Promoted 42 reviewed Stripe API captures across 33 source summaries. See [[stripe-log]] for the catalog changes.
