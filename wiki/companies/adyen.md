@@ -140,6 +140,8 @@ The retained `adyen-sdk-automation` baseline at exact commit `2f180b958babc6bbd6
 
 This evidence describes build and release machinery rather than merchant checkout behavior. Generated SDK repositories remain independently versioned and authoritative for their retained runtime interfaces; official product documentation and account configuration remain authoritative for current eligibility.
 
+At `default-branch@ae7e576`, Gradle and CI use a shared service catalog, PHP moves to OpenAPI Generator `7.11.0`, and SDK PR tooling adds reviewer assignment, notes, and static review. See [[changelog-github-adyen-sdk-automation]] for the exact-commit comparison and limits.
+
 ## Repository release automation
 
 The retained `adyen/release-automation-action` baseline at exact commit `9675cedc9efe9d0b5563bd7dd0f8ef88f26ad03b` and repository version `1.4.0` provides a composite GitHub Action for merged-PR discovery, label-based semantic version selection, prerelease handling, version-file updates, release pull requests, optional auto-merge, and GitHub release creation.

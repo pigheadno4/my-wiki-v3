@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-11-30] ingest | Adyen SDK Automation `default-branch@ae7e576`
+
+Recorded the shared generation catalog, PHP generator changes, and SDK PR tooling while retaining the August baseline. See [[adyen-log]].
+
 ## [2026-11-30] ingest | Adyen Release Automation Action `default-branch@3a1c5cb`
 
 Recorded a dependency-only delta and preserved the earlier baseline. See [[adyen-log]].

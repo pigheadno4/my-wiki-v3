@@ -6249,6 +6249,34 @@
   Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.53.0/2026-10-06/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.52.2--1.53.0/comparison.json)
 
+## `github-c2270bda8f0963f2ba96`
+
+- Repository: `adyen/adyen-sdk-automation`
+- SHA: `ae7e57613c3a29391a4adb4ff02e9ddda4611b16`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-sdk-automation/snapshots/2026-11-30-ae7e576/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-sdk-automation/ingest-packets/github-c2270bda8f0963f2ba96/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-sdk-automation/evidence-attachments/github-c2270bda8f0963f2ba96/attachment.json)
+- Review priority: `normal`
+- Required reading: `34` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@ae7e576` (recommended `delta`)
+  Ref: `main`
+  From SHA: `2f180b958babc6bbd6f0b6b73d7e4c6feefe256e`
+  To SHA: `ae7e57613c3a29391a4adb4ff02e9ddda4611b16`
+  Comparison: [manifest](repos/adyen/adyen-sdk-automation/comparisons/default-branch/2f180b9--ae7e576/comparison.json)
+
 ## `github-c2ebe224d536e16acded`
 
 - Repository: `paypal/paypal-android`

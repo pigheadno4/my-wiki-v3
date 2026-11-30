@@ -11,7 +11,7 @@ Adyen SDK Automation is the generation and release-support factory behind Adyen'
 
 It is not a merchant checkout SDK. It explains where generated API clients, models, service versions, and some release artifacts come from; runtime behavior and supported public interfaces must still be verified in the exact downstream SDK release.
 
-## Current baseline
+## August baseline
 
 The retained baseline is `default-branch@2f180b9` at exact SHA `2f180b958babc6bbd6f0b6b73d7e4c6feefe256e`, collected on 2026-08-25. This is commit-qualified repository evidence rather than a package release.
 
@@ -21,7 +21,13 @@ The central service registry includes Checkout v72, classic Payment, Payout, and
 
 The root build clones `Adyen/adyen-openapi`, rewrites specifications to OpenAPI `3.0.0`, and maps `x-methodName` to `operationId`. Shared Gradle conventions register one generation task per applicable service, rename the generic tag used by small services, and inject `x-webhook-root` for webhook model generation.
 
-Each language project supplies its own generator version, templates, output mapping, and compatibility choices. The retained versions range from OpenAPI Generator `6.0.1` for PHP and `6.5.0` for Go to `7.11.0`-`7.16.0` for Java, Node, Python, Ruby, and .NET. Generator-version differences are therefore part of the evidence when comparing generated SDK shape.
+Each language project supplies its own generator version, templates, output mapping, and compatibility choices. At the August baseline, the retained versions range from OpenAPI Generator `6.0.1` for PHP and `6.5.0` for Go to `7.11.0`-`7.16.0` for Java, Node, Python, Ruby, and .NET. Generator-version differences are therefore part of the evidence when comparing generated SDK shape.
+
+## November generation changes
+
+At `default-branch@ae7e576`, Gradle and the CI matrix read the shared `config/services.json` catalog. It adds SoftPOS Configuration v3 and Foreign Exchange v1, excludes Management and Balance Platform from Go generation, and still limits Terminal API to Java and Node. PHP moves to OpenAPI Generator `7.11.0` and `templates-v7` with webhook-handler generation and nested small-service paths.
+
+The workflow selects a reviewer from a configured pool for changed output and requests review only for a newly created SDK PR. Factory adds PR notes and a separate static generated-SDK PR review workflow. See [[source-github-adyen-sdk-automation]] and [[changelog-github-adyen-sdk-automation]] for evidence and limits. None of these changes identifies a downstream SDK release.
 
 ## Continuous generation and provenance
 
