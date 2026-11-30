@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-30] ingest | Stripe Sync Engine `default-branch@559fc8e`
+
+Approved full additive ingest with focused reading, `github-a714f435f1c270aedd60`. Read all 11 changed retained files; verified 154 unchanged files and preserved the August baseline. Recorded the wizard and CLI validation changes, remote diagnostics, Supabase wrapper limits, and Postgres SSL handling. See [[source-github-sync-engine]] and [[changelog-github-sync-engine]]. No runtime checks were run.
+
 ## [2026-11-30] ingest | Stripe CLI `1.55.15`
 
 Approved full additive ingest with focused reading, SHA `2321ed5e14fa8af784f8ffe092d4dd9bfbbe295e`, released 2026-11-24, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved. Protected fixture references now require an earlier uniquely named step; Authorization is limited to the session-token field. Notes announce plugin AutoMTLS and system-executable agent setup. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].

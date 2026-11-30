@@ -1,0 +1,979 @@
+diff --git a/apps/engine/package.json b/apps/engine/package.json
+index 5ba06e6..961445e 100644
+--- a/apps/engine/package.json
++++ b/apps/engine/package.json
+@@ -60,6 +60,7 @@
+     "@stripe/sync-source-postgres": "workspace:*",
+     "@stripe/sync-source-stripe": "workspace:*",
+     "@stripe/sync-destination-redis": "workspace:*",
++    "@stripe/sync-integration-supabase": "workspace:*",
+     "@stripe/sync-ts-cli": "workspace:*",
+     "@stripe/sync-util-postgres": "workspace:*",
+     "citty": "^0.1.6",
+diff --git a/apps/engine/src/bin/sync-engine.ts b/apps/engine/src/bin/sync-engine.ts
+index 68ef0a8..05f7e20 100644
+--- a/apps/engine/src/bin/sync-engine.ts
++++ b/apps/engine/src/bin/sync-engine.ts
+@@ -1,9 +1,15 @@
+ #!/usr/bin/env node
+-import { runMain } from 'citty'
+ import { createProgram } from '../cli/command.js'
++import { runCli } from '../cli/run.js'
+ import { bootstrap } from './bootstrap.js'
+ 
+ bootstrap()
+ 
+-const program = await createProgram()
+-runMain(program)
++try {
++  const program = await createProgram()
++  await runCli(program, process.argv.slice(2))
++} catch (err) {
++  const message = err instanceof Error ? err.message : String(err)
++  process.stderr.write(`Error: ${message}\n`)
++  process.exit(1)
++}
+diff --git a/apps/engine/src/cli/command.ts b/apps/engine/src/cli/command.ts
+index b739421..923d831 100644
+--- a/apps/engine/src/cli/command.ts
++++ b/apps/engine/src/cli/command.ts
+@@ -1,50 +1,69 @@
+ import { Readable } from 'node:stream'
+ import { defineCommand } from 'citty'
++import { runWithLogContext } from '@stripe/sync-logger'
+ import { createCliFromSpec } from '@stripe/sync-ts-cli/openapi'
+ import type { ConnectorResolver } from '../lib/index.js'
+ import { startApiServer } from '../api/server.js'
+ import { createApp } from '../api/app.js'
++import { VERSION } from '../version.js'
+ import { createSyncCmd } from './sync.js'
++import { createSupabaseCmd } from './supabase.js'
+ import { createResolverFromFlags } from './resolver-flags.js'
+ 
+-/** Connector discovery flags shared by all commands (serve + one-shot). */
++/** Connector discovery flags for `serve`. */
+ const connectorArgs = {
+-  connectorsFromCommandMap: {
++  'connectors-from-command-map': {
+     type: 'string' as const,
+     description: 'Explicit connector command mappings (JSON object or @file)',
+   },
+-  noConnectorsFromPath: {
++  'no-connectors-from-path': {
+     type: 'boolean' as const,
+     default: false,
+     description: 'Disable PATH-based connector discovery',
+   },
+-  connectorsFromNpm: {
++  'connectors-from-npm': {
+     type: 'boolean' as const,
+     default: false,
+     description: 'Enable npm auto-download of connectors (disabled by default)',
+   },
+ }
+ 
++function parsePort(value: string | undefined, source = '--port'): number | undefined {
++  if (value === undefined) return undefined
++  const trimmed = value.trim()
++  if (!/^\d+$/.test(trimmed)) {
++    throw new Error(`Invalid ${source} "${value}": must be an integer between 1 and 65535`)
++  }
++  const port = Number(trimmed)
++  if (!Number.isSafeInteger(port) || port < 1 || port > 65535) {
++    throw new Error(`Invalid ${source} "${value}": must be an integer between 1 and 65535`)
++  }
++  return port
++}
++
+ function createServeCmd(resolverPromise: Promise<ConnectorResolver>) {
+   return defineCommand({
+     meta: { name: 'serve', description: 'Start the HTTP API server' },
+     args: {
+-      port: { type: 'string', description: 'Port to listen on (or PORT env)' },
++      port: { type: 'string', description: 'Port to listen on (default: 3000, or PORT env)' },
+       ...connectorArgs,
+     },
+     async run({ args }) {
++      const port =
++        args.port !== undefined
++          ? parsePort(args.port, '--port')
++          : parsePort(process.env['PORT'], 'PORT')
+       const resolver = await resolverPromise
+-      await startApiServer({
+-        resolver,
+-        port: args.port ? parseInt(args.port) : undefined,
+-      })
++      await startApiServer({ resolver, port })
+     },
+   })
+ }
+ 
+ async function buildApiCmd(appPromise: ReturnType<typeof createApp>) {
+   const app = await appPromise
+-  const openapiResponse = await Promise.resolve(app.request('/openapi.json'))
++  const openapiResponse = await runWithLogContext({ suppressProtocolStdout: true }, () =>
++    Promise.resolve(app.request('/openapi.json'))
++  )
+   const spec = await openapiResponse.json()
+ 
+   // Remap verbose spec tags to CLI-friendly group names
+@@ -57,19 +76,21 @@ async function buildApiCmd(appPromise: ReturnType<typeof createApp>) {
+ 
+   return createCliFromSpec({
+     spec,
+-    handler: (req) => Promise.resolve(app.fetch(req)),
++    handler: (req) =>
++      runWithLogContext({ suppressProtocolStdout: true }, () => Promise.resolve(app.fetch(req))),
+     exclude: ['health'],
+     groupByTag: true,
+     tagDescriptions: {
+       pipeline: 'Stateless sync operations (check, setup, read, write, sync)',
+       Meta: 'Connector metadata and discovery',
++      Internal: 'Internal database utilities',
+     },
+     ndjsonBodyStream: () =>
+       process.stdin.isTTY ? null : (Readable.toWeb(process.stdin) as ReadableStream),
+     meta: {
+       name: 'api',
+       description: 'Raw API operations (runs against a local in-process engine by default)',
+-      version: '0.1.0',
++      version: VERSION,
+     },
+   })
+ }
+@@ -82,11 +103,12 @@ export async function createProgram() {
+     meta: {
+       name: 'sync-engine',
+       description: 'Stripe Sync Engine — sync Stripe data to Postgres',
+-      version: '0.1.0',
++      version: VERSION,
+     },
+     subCommands: {
+-      serve: createServeCmd(resolverPromise),
+       sync: createSyncCmd(resolverPromise),
++      serve: createServeCmd(resolverPromise),
++      supabase: createSupabaseCmd(),
+       api: await buildApiCmd(appPromise),
+     },
+   })
+diff --git a/apps/engine/src/cli/resolver-flags.ts b/apps/engine/src/cli/resolver-flags.ts
+index f07a2dd..876f744 100644
+--- a/apps/engine/src/cli/resolver-flags.ts
++++ b/apps/engine/src/cli/resolver-flags.ts
+@@ -8,14 +8,64 @@ export interface ConnectorFlags {
+   connectorsFromCommandMap?: string
+ }
+ 
+-export function parseConnectorFlags(argv = process.argv): ConnectorFlags {
+-  const noPath = argv.includes('--no-connectors-from-path')
+-  const npm = argv.includes('--connectors-from-npm')
+-  let commandMap: string | undefined
+-  const cmdMapIdx = argv.indexOf('--connectors-from-command-map')
+-  if (cmdMapIdx !== -1 && cmdMapIdx + 1 < argv.length) {
+-    commandMap = argv[cmdMapIdx + 1]
++const COMMAND_MAP_FLAGS = ['--connectors-from-command-map', '--connectorsFromCommandMap'] as const
++
++function extractFlagValue(argv: string[], names: readonly string[]): string | undefined {
++  for (let i = 0; i < argv.length; i++) {
++    const arg = argv[i]!
++    for (const name of names) {
++      if (arg === name) {
++        const next = argv[i + 1]
++        if (next === undefined || next.startsWith('-')) {
++          throw new Error(`Missing value for ${name}`)
++        }
++        return next
++      }
++      if (arg.startsWith(`${name}=`)) {
++        const val = arg.slice(name.length + 1)
++        if (!val) throw new Error(`Missing value for ${name}`)
++        return val
++      }
++    }
++  }
++  return undefined
++}
++
++function parseCommandMap(raw: string | undefined): Record<string, string> {
++  if (raw === undefined) return {}
++  const trimmed = raw.trim()
++  const input = trimmed.startsWith('@') ? trimmed.slice(1) : trimmed
++
++  let parsed: unknown
++  try {
++    parsed = parseJsonOrFile(input)
++  } catch (err) {
++    if (err instanceof SyntaxError) {
++      throw new Error(`Invalid --connectors-from-command-map JSON: ${err.message}`)
++    }
++    throw err
+   }
++
++  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
++    throw new Error(
++      'Invalid --connectors-from-command-map: expected a JSON object mapping connector names to commands'
++    )
++  }
++  for (const [k, v] of Object.entries(parsed)) {
++    if (typeof v !== 'string') {
++      throw new Error(
++        `Invalid --connectors-from-command-map: command for "${k}" must be a string`
++      )
++    }
++  }
++  return parsed as Record<string, string>
++}
++
++export function parseConnectorFlags(argv = process.argv): ConnectorFlags {
++  const noPath =
++    argv.includes('--no-connectors-from-path') || argv.includes('--noConnectorsFromPath')
++  const npm = argv.includes('--connectors-from-npm') || argv.includes('--connectorsFromNpm')
++  const commandMap = extractFlagValue(argv, COMMAND_MAP_FLAGS)
+   return {
+     connectorsFromPath: !noPath,
+     connectorsFromNpm: npm,
+@@ -28,8 +78,6 @@ export async function createResolverFromFlags(argv = process.argv): Promise<Conn
+   return createConnectorResolver(defaultConnectors, {
+     path: flags.connectorsFromPath,
+     npm: flags.connectorsFromNpm,
+-    commandMap: parseJsonOrFile(flags.connectorsFromCommandMap) as
+-      | Record<string, string>
+-      | undefined,
++    commandMap: parseCommandMap(flags.connectorsFromCommandMap),
+   })
+ }
+diff --git a/apps/engine/src/cli/run.ts b/apps/engine/src/cli/run.ts
+new file mode 100644
+index 0000000..f7df013
+--- /dev/null
++++ b/apps/engine/src/cli/run.ts
+@@ -0,0 +1,90 @@
++import {
++  runCommand,
++  showUsage as defaultShowUsage,
++  type ArgsDef,
++  type CommandDef,
++  type Resolvable,
++} from 'citty'
++import { runInteractiveWizard } from './wizard.js'
++
++export interface RunCliOptions<T extends ArgsDef = ArgsDef> {
++  isTTY?: boolean
++  stdout?: Pick<NodeJS.WritableStream, 'write'>
++  showUsage?: typeof defaultShowUsage
++  runWizard?: (program: CommandDef<T>) => Promise<void>
++}
++
++async function resolveValue<T>(input: Resolvable<T> | undefined): Promise<T | undefined> {
++  if (typeof input === 'function') {
++    return await (input as () => T | Promise<T>)()
++  }
++  return await input
++}
++
++export async function resolveSubCommand<T extends ArgsDef = ArgsDef>(
++  cmd: CommandDef<T>,
++  rawArgs: string[],
++  parent?: CommandDef<ArgsDef>
++): Promise<[CommandDef<ArgsDef>, CommandDef<ArgsDef> | undefined]> {
++  const current = cmd as CommandDef<ArgsDef>
++  const subCommands = await resolveValue(current.subCommands)
++  if (!subCommands) return [current, parent]
++
++  const subCommandArgIndex = rawArgs.findIndex((arg) => !arg.startsWith('-'))
++  if (subCommandArgIndex === -1) return [current, parent]
++
++  const subCommandName = rawArgs[subCommandArgIndex]
++  if (!subCommandName || !Object.hasOwn(subCommands, subCommandName)) {
++    return [current, parent]
++  }
++
++  const subCommand = await resolveValue(subCommands[subCommandName])
++  if (!subCommand) return [current, parent]
++
++  return resolveSubCommand(subCommand, rawArgs.slice(subCommandArgIndex + 1), current)
++}
++
++function isCLIError(err: unknown): err is Error {
++  return err instanceof Error && err.name === 'CLIError'
++}
++
++export async function runCli<T extends ArgsDef = ArgsDef>(
++  program: CommandDef<T>,
++  rawArgs: string[],
++  options: RunCliOptions<T> = {}
++): Promise<void> {
++  const isTTY = options.isTTY ?? Boolean(process.stdin.isTTY && process.stdout.isTTY)
++  const stdout = options.stdout ?? process.stdout
++  const showUsage = options.showUsage ?? defaultShowUsage
++  const runWizard = options.runWizard ?? runInteractiveWizard
++
++  if (rawArgs.includes('--help') || rawArgs.includes('-h')) {
++    const [cmd, parent] = await resolveSubCommand(program, rawArgs)
++    await showUsage(cmd, parent)
++    return
++  }
++
++  if (rawArgs.length === 1 && rawArgs[0] === '--version') {
++    const meta = await resolveValue(program.meta)
++    if (!meta?.version) {
++      throw new Error('No version specified')
++    }
++    stdout.write(`${meta.version}\n`)
++    return
++  }
++
++  if (rawArgs.length === 0 && isTTY) {
++    await runWizard(program)
++    return
++  }
++
++  try {
++    await runCommand(program, { rawArgs })
++  } catch (err) {
++    if (isCLIError(err)) {
++      const [cmd, parent] = await resolveSubCommand(program, rawArgs)
++      await showUsage(cmd, parent)
++    }
++    throw err
++  }
++}
+diff --git a/apps/engine/src/cli/supabase.ts b/apps/engine/src/cli/supabase.ts
+new file mode 100644
+index 0000000..f73ab30
+--- /dev/null
++++ b/apps/engine/src/cli/supabase.ts
+@@ -0,0 +1,71 @@
++import { defineCommand } from 'citty'
++
++const projectArgs = {
++  token: {
++    type: 'string' as const,
++    description: 'Supabase access token (or SUPABASE_ACCESS_TOKEN env)',
++  },
++  project: {
++    type: 'string' as const,
++    description: 'Supabase project ref (or SUPABASE_PROJECT_REF env)',
++  },
++}
++
++function resolveProject(args: { token?: string; project?: string }) {
++  const supabaseAccessToken = args.token || process.env.SUPABASE_ACCESS_TOKEN
++  const supabaseProjectRef = args.project || process.env.SUPABASE_PROJECT_REF
++  if (!supabaseAccessToken) throw new Error('Missing --token or SUPABASE_ACCESS_TOKEN env')
++  if (!supabaseProjectRef) throw new Error('Missing --project or SUPABASE_PROJECT_REF env')
++  const supabaseManagementUrl = process.env.SUPABASE_MANAGEMENT_URL
++  return { supabaseAccessToken, supabaseProjectRef, supabaseManagementUrl }
++}
++
++const installCmd = defineCommand({
++  meta: {
++    name: 'install',
++    description: 'Deploy Stripe sync edge functions, webhook, and pg_cron job to a Supabase project',
++  },
++  args: {
++    ...projectArgs,
++    'stripe-api-key': {
++      type: 'string',
++      description: 'Stripe API key (or STRIPE_API_KEY env)',
++    },
++  },
++  async run({ args }) {
++    const stripeKey = args['stripe-api-key'] || process.env.STRIPE_API_KEY
++    if (!stripeKey) throw new Error('Missing --stripe-api-key or STRIPE_API_KEY env')
++    const project = resolveProject(args)
++
++    const { install } = await import('@stripe/sync-integration-supabase')
++    process.stderr.write(`Installing Stripe Sync into Supabase project ${project.supabaseProjectRef}...\n`)
++    await install({ ...project, stripeKey, startTime: Date.now() })
++    process.stderr.write(
++      `Installed. Stripe data will sync into the "stripe" schema:\n` +
++        `  https://supabase.com/dashboard/project/${project.supabaseProjectRef}/editor\n`
++    )
++  },
++})
++
++const uninstallCmd = defineCommand({
++  meta: {
++    name: 'uninstall',
++    description: 'Remove Stripe sync edge functions, webhook, cron job, and the stripe schema',
++  },
++  args: projectArgs,
++  async run({ args }) {
++    const project = resolveProject(args)
++
++    const { uninstall } = await import('@stripe/sync-integration-supabase')
++    process.stderr.write(`Uninstalling Stripe Sync from Supabase project ${project.supabaseProjectRef}...\n`)
++    await uninstall({ ...project, startTime: Date.now() })
++    process.stderr.write('Uninstalled.\n')
++  },
++})
++
++export function createSupabaseCmd() {
++  return defineCommand({
++    meta: { name: 'supabase', description: 'Install Stripe Sync into a Supabase project' },
++    subCommands: { install: installCmd, uninstall: uninstallCmd },
++  })
++}
+diff --git a/apps/engine/src/cli/sync.tsx b/apps/engine/src/cli/sync.tsx
+index 7c20dc3..9d9f3fa 100644
+--- a/apps/engine/src/cli/sync.tsx
++++ b/apps/engine/src/cli/sync.tsx
+@@ -3,10 +3,80 @@ import { render } from 'ink'
+ import { defineCommand } from 'citty'
+ import { createEngine, createRemoteEngine, type ConnectorResolver } from '../lib/index.js'
+ import { type PipelineConfig, type ProgressPayload } from '@stripe/sync-protocol'
++import { runWithLogContext } from '@stripe/sync-logger'
+ import { ProgressView, formatProgress } from '@stripe/sync-logger/progress'
+ import { applyControlToPipeline } from './source-config-cache.js'
+ 
+ const PROGRESS_RENDER_INTERVAL_MS = 200
++const PLAIN_PROGRESS_RENDER_INTERVAL_MS = 2000
++
++function hasUrgentTransition(prev: ProgressPayload | undefined, next: ProgressPayload): boolean {
++  if (!prev) return true
++  if (prev.derived.status !== next.derived.status) return true
++  for (const [name, stream] of Object.entries(next.streams)) {
++    if (stream.status === 'errored' && prev.streams[name]?.status !== 'errored') {
++      return true
++    }
++  }
++  return false
++}
++
++function hasProgressChanged(prev: ProgressPayload | undefined, next: ProgressPayload): boolean {
++  if (!prev) return true
++  if (prev.derived.status !== next.derived.status) return true
++  if (prev.global_state_count !== next.global_state_count) return true
++  const nextEntries = Object.entries(next.streams)
++  if (Object.keys(prev.streams).length !== nextEntries.length) return true
++  for (const [name, stream] of nextEntries) {
++    const prevStream = prev.streams[name]
++    if (
++      !prevStream ||
++      prevStream.status !== stream.status ||
++      prevStream.record_count !== stream.record_count
++    ) {
++      return true
++    }
++  }
++  return false
++}
++
++function parsePositiveInt(flag: string, value: string | undefined): number | undefined {
++  if (value === undefined) return undefined
++  const trimmed = value.trim()
++  if (!/^\d+$/.test(trimmed)) {
++    throw new Error(`Invalid ${flag} "${value}": must be a positive integer`)
++  }
++  const parsed = Number(trimmed)
++  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
++    throw new Error(`Invalid ${flag} "${value}": must be a positive integer`)
++  }
++  return parsed
++}
++
++function validateUrl(flag: string, value: string, protocols: readonly string[]): string {
++  let parsed: URL
++  try {
++    parsed = new URL(value)
++  } catch {
++    throw new Error(`Invalid ${flag} "${value}": expected a ${protocols.join(' or ')} URL`)
++  }
++  if (!protocols.includes(parsed.protocol)) {
++    throw new Error(`Invalid ${flag} "${value}": expected a ${protocols.join(' or ')} URL`)
++  }
++  return value
++}
++
++function parseStreamsArg(value: string | undefined): Array<{ name: string }> | undefined {
++  if (value === undefined) return undefined
++  const names = value
++    .split(',')
++    .map((s) => s.trim())
++    .filter(Boolean)
++  if (names.length === 0) {
++    throw new Error('Invalid --streams: provide at least one stream name (comma-separated)')
++  }
++  return names.map((name) => ({ name }))
++}
+ 
+ export function createSyncCmd(resolverPromise: Promise<ConnectorResolver>) {
+   return defineCommand({
+@@ -36,7 +106,7 @@ export function createSyncCmd(resolverPromise: Promise<ConnectorResolver>) {
+       'postgres-schema': {
+         type: 'string',
+         default: 'public',
+-        description: 'Target Postgres schema (default: public)',
++        description: 'Target Postgres schema',
+       },
+       // Sync behavior
+       streams: {
+@@ -53,7 +123,7 @@ export function createSyncCmd(resolverPromise: Promise<ConnectorResolver>) {
+       },
+       'engine-url': {
+         type: 'string',
+-        description: 'URL of a running sync-engine server (skips spawning a subprocess)',
++        description: 'URL of a running sync-engine server (default: in-process)',
+       },
+       websocket: {
+         type: 'boolean',
+@@ -72,75 +142,95 @@ export function createSyncCmd(resolverPromise: Promise<ConnectorResolver>) {
+       if (!stripeApiKey) throw new Error('Missing --stripe-api-key or STRIPE_API_KEY env')
+       if (!postgresUrl) throw new Error('Missing --postgres-url or POSTGRES_URL env')
+ 
++      validateUrl('--postgres-url', postgresUrl, ['postgres:', 'postgresql:'])
++      if (args['stripe-base-url']) {
++        validateUrl('--stripe-base-url', args['stripe-base-url'], ['http:', 'https:'])
++      }
++      if (args['engine-url']) {
++        validateUrl('--engine-url', args['engine-url'], ['http:', 'https:'])
++      }
++
+       const schema = args['postgres-schema']
+-      const backfillLimit = args['backfill-limit'] ? parseInt(args['backfill-limit']) : undefined
+-      const timeLimit = args['time-limit'] ? parseInt(args['time-limit']) : undefined
++      const rateLimit = parsePositiveInt('--stripe-rate-limit', args['stripe-rate-limit'])
++      const backfillLimit = parsePositiveInt('--backfill-limit', args['backfill-limit'])
++      const timeLimit = parsePositiveInt('--time-limit', args['time-limit'])
++      const streams = parseStreamsArg(args.streams)
+ 
+       const stripeConfig: Record<string, unknown> = {
+         api_key: stripeApiKey,
+       }
+       if (args['stripe-base-url']) stripeConfig.base_url = args['stripe-base-url']
+-      if (args['stripe-rate-limit']) stripeConfig.rate_limit = parseInt(args['stripe-rate-limit'])
+-      if (backfillLimit) stripeConfig.backfill_limit = backfillLimit
++      if (rateLimit !== undefined) stripeConfig.rate_limit = rateLimit
++      if (backfillLimit !== undefined) stripeConfig.backfill_limit = backfillLimit
+       if (args.websocket) stripeConfig.websocket = true
+ 
+       let pipeline: PipelineConfig = {
+         source: { type: 'stripe', stripe: stripeConfig },
+         destination: {
+           type: 'postgres',
+-          postgres: { url: postgresUrl, schema, port: 5432 },
++          postgres: { url: postgresUrl, schema },
+         },
+-        streams: args.streams
+-          ? args.streams.split(',').map((s) => ({ name: s.trim() }))
+-          : undefined,
++        streams,
+       }
+ 
+-      const engine = args['engine-url']
+-        ? createRemoteEngine(args['engine-url'])
+-        : await createEngine(await resolverPromise)
++      await runWithLogContext({ suppressProtocolStdout: true }, async () => {
++        const engine = args['engine-url']
++          ? createRemoteEngine(args['engine-url'])
++          : await createEngine(await resolverPromise)
+ 
+-      // Run connector setup and apply any config updates before syncing.
+-      for await (const msg of engine.pipeline_setup(pipeline)) {
+-        if (msg.type !== 'control') continue
+-        pipeline = applyControlToPipeline(pipeline, msg.control)
+-      }
++        // Run connector setup and apply any config updates before syncing.
++        for await (const msg of engine.pipeline_setup(pipeline)) {
++          if (msg.type !== 'control') continue
++          pipeline = applyControlToPipeline(pipeline, msg.control)
++        }
+ 
+-      const output = engine.pipeline_sync(pipeline, { time_limit: timeLimit })
++        const output = engine.pipeline_sync(pipeline, { time_limit: timeLimit })
+ 
+-      let progress: ProgressPayload | undefined
+-      let prevProgress: ProgressPayload | undefined
+-      const plain = args.plain || !process.stderr.isTTY
+-      let lastRenderAt = 0
++        let lastRenderedProgress: ProgressPayload | undefined
++        const plain = args.plain || !process.stderr.isTTY
++        let lastRenderAt = 0
+ 
+-      // Ink for TTY, plain text for non-TTY / --plain
+-      const inkInstance = plain ? null : render(<></>, { stdout: process.stderr })
++        // Ink for TTY, plain text for non-TTY / --plain
++        const inkInstance = plain ? null : render(<></>, { stdout: process.stderr })
+ 
+-      function renderProgress(next: ProgressPayload, previous?: ProgressPayload) {
+-        if (inkInstance) {
+-          inkInstance.rerender(<ProgressView progress={next} prev={previous} />)
+-        } else {
+-          process.stderr.write(formatProgress(next, previous) + '\n')
++        function renderProgress(next: ProgressPayload) {
++          const previous = lastRenderedProgress
++          if (inkInstance) {
++            inkInstance.rerender(<ProgressView progress={next} prev={previous} />)
++          } else {
++            process.stderr.write(formatProgress(next, previous) + '\n')
++          }
++          lastRenderedProgress = next
++          lastRenderAt = Date.now()
+         }
+-        lastRenderAt = Date.now()
+-      }
+ 
+-      for await (const msg of output) {
+-        if (msg.type === 'control') {
+-          pipeline = applyControlToPipeline(pipeline, msg.control)
+-        } else if (msg.type === 'progress') {
+-          prevProgress = progress
+-          progress = msg.progress
+-          if (Date.now() - lastRenderAt >= PROGRESS_RENDER_INTERVAL_MS) {
+-            renderProgress(progress, prevProgress)
++        try {
++          for await (const msg of output) {
++            if (msg.type === 'control') {
++              pipeline = applyControlToPipeline(pipeline, msg.control)
++            } else if (msg.type === 'progress') {
++              const next = msg.progress
++              const elapsedSinceRender = Date.now() - lastRenderAt
++              if (plain) {
++                const shouldRender =
++                  !lastRenderedProgress ||
++                  hasUrgentTransition(lastRenderedProgress, next) ||
++                  (elapsedSinceRender >= PLAIN_PROGRESS_RENDER_INTERVAL_MS &&
++                    hasProgressChanged(lastRenderedProgress, next))
++                if (shouldRender) {
++                  renderProgress(next)
++                }
++              } else if (elapsedSinceRender >= PROGRESS_RENDER_INTERVAL_MS) {
++                renderProgress(next)
++              }
++            } else if (msg.type === 'eof') {
++              renderProgress(msg.eof.run_progress)
++            }
+           }
+-        } else if (msg.type === 'eof') {
+-          prevProgress = progress
+-          progress = msg.eof.run_progress
+-          renderProgress(progress, prevProgress)
++        } finally {
++          inkInstance?.unmount()
+         }
+-      }
+-
+-      inkInstance?.unmount()
++      })
+     },
+   })
+ }
+diff --git a/apps/engine/src/cli/wizard.ts b/apps/engine/src/cli/wizard.ts
+new file mode 100644
+index 0000000..25aca50
+--- /dev/null
++++ b/apps/engine/src/cli/wizard.ts
+@@ -0,0 +1,187 @@
++import { createInterface } from 'node:readline/promises'
++import { Writable } from 'node:stream'
++import { runCommand, type CommandDef } from 'citty'
++
++export interface WizardOptions {
++  input?: NodeJS.ReadableStream
++  output?: NodeJS.WritableStream
++  env?: NodeJS.ProcessEnv
++}
++
++type ActionId = 'sync' | 'supabase-install' | 'serve'
++
++interface MenuOption {
++  id: ActionId
++  label: string
++}
++
++function createAbortError(): Error {
++  const err = new Error('Cancelled')
++  err.name = 'AbortError'
++  return err
++}
++
++function isCancelError(err: unknown): boolean {
++  return err instanceof Error && err.name === 'AbortError'
++}
++
++async function hasSubCommand(program: CommandDef<any>, name: string): Promise<boolean> {
++  const subs =
++    typeof program.subCommands === 'function' ? await program.subCommands() : await program.subCommands
++  return Boolean(subs && name in subs)
++}
++
++export async function runInteractiveWizard(
++  program: CommandDef<any>,
++  options: WizardOptions = {}
++): Promise<void> {
++  const input = options.input ?? process.stdin
++  const output = options.output ?? process.stdout
++  const env = options.env ?? process.env
++  const isTTY = Boolean((input as NodeJS.ReadStream).isTTY)
++
++  let muted = false
++  const maskedOutput = new Writable({
++    write(chunk, encoding, callback) {
++      if (!muted) output.write(chunk, encoding, callback)
++      else callback()
++    },
++  })
++
++  const hasSupabase = await hasSubCommand(program, 'supabase')
++  const rl = createInterface({ input, output: maskedOutput, terminal: isTTY })
++  let cancelled = false
++  rl.on('SIGINT', () => {
++    cancelled = true
++    rl.close()
++  })
++  const lines = rl[Symbol.asyncIterator]()
++
++  const ask = async (
++    label: string,
++    opts: { defaultValue?: string; envHint?: string; secret?: boolean; required?: boolean } = {}
++  ): Promise<string> => {
++    const hint = opts.envHint
++      ? ` [from ${opts.envHint}]`
++      : opts.defaultValue
++        ? ` [${opts.defaultValue}]`
++        : ''
++
++    while (true) {
++      if (cancelled) throw createAbortError()
++      output.write(`${label}${hint}: `)
++      if (opts.secret) muted = true
++      let result: IteratorResult<string>
++      try {
++        result = await lines.next()
++      } finally {
++        if (opts.secret) {
++          muted = false
++          if (isTTY && !cancelled) output.write('\n')
++        }
++      }
++      if (cancelled || result.done) throw createAbortError()
++      const value = result.value.trim() || opts.defaultValue || ''
++      if (value || !opts.required) return value
++      output.write('  Value is required.\n')
++    }
++  }
++
++  let commandArgs: string[]
++  try {
++    const menu: MenuOption[] = [{ id: 'sync', label: 'Sync Stripe to Postgres (sync)' }]
++    if (hasSupabase) {
++      menu.push({ id: 'supabase-install', label: 'Install into Supabase (supabase install)' })
++    }
++    menu.push({ id: 'serve', label: 'Start HTTP API server (serve)' })
++
++    output.write('\nStripe Sync Engine\n\nWhat would you like to do?\n')
++    menu.forEach((item, idx) => output.write(`  ${idx + 1}. ${item.label}\n`))
++    output.write('\n')
++
++    let choice: MenuOption | undefined
++    while (!choice) {
++      const answer = await ask('Select an option', { defaultValue: '1' })
++      const index = Number.parseInt(answer, 10) - 1
++      if (/^\d+$/.test(answer) && index >= 0 && index < menu.length) {
++        choice = menu[index]
++      } else {
++        output.write(`  Please enter a number between 1 and ${menu.length}.\n`)
++      }
++    }
++
++    output.write('\n')
++    let oneLiner: string
++
++    if (choice.id === 'sync') {
++      const stripeKey = await ask('Stripe API key', {
++        defaultValue: env.STRIPE_API_KEY,
++        envHint: env.STRIPE_API_KEY ? 'STRIPE_API_KEY' : undefined,
++        secret: true,
++        required: true,
++      })
++      const postgresUrl = await ask('Postgres URL', {
++        defaultValue: env.POSTGRES_URL,
++        envHint: env.POSTGRES_URL ? 'POSTGRES_URL' : undefined,
++        secret: true,
++        required: true,
++      })
++      const schema = await ask('Postgres schema', { defaultValue: 'public' })
++      commandArgs = [
++        'sync',
++        '--stripe-api-key',
++        stripeKey,
++        '--postgres-url',
++        postgresUrl,
++        '--postgres-schema',
++        schema,
++      ]
++      const schemaFlag = schema !== 'public' ? ` --postgres-schema ${schema}` : ''
++      oneLiner = `npx @stripe/sync-engine sync --stripe-api-key "$STRIPE_API_KEY" --postgres-url "$POSTGRES_URL"${schemaFlag}`
++    } else if (choice.id === 'supabase-install') {
++      const stripeKey = await ask('Stripe API key', {
++        defaultValue: env.STRIPE_API_KEY,
++        envHint: env.STRIPE_API_KEY ? 'STRIPE_API_KEY' : undefined,
++        secret: true,
++        required: true,
++      })
++      const accessToken = await ask('Supabase access token', {
++        defaultValue: env.SUPABASE_ACCESS_TOKEN,
++        envHint: env.SUPABASE_ACCESS_TOKEN ? 'SUPABASE_ACCESS_TOKEN' : undefined,
++        secret: true,
++        required: true,
++      })
++      const projectRef = await ask('Supabase project ref', {
++        defaultValue: env.SUPABASE_PROJECT_REF,
++        required: true,
++      })
++      commandArgs = [
++        'supabase',
++        'install',
++        '--stripe-api-key',
++        stripeKey,
++        '--supabase-access-token',
++        accessToken,
++        '--supabase-project-ref',
++        projectRef,
++      ]
++      oneLiner = `npx @stripe/sync-engine supabase install --stripe-api-key "$STRIPE_API_KEY" --supabase-access-token "$SUPABASE_ACCESS_TOKEN" --supabase-project-ref ${projectRef}`
++    } else {
++      const port = await ask('Port', { defaultValue: env.PORT || '3000' })
++      commandArgs = ['serve', '--port', port]
++      oneLiner = `npx @stripe/sync-engine serve --port ${port}`
++    }
++
++    output.write(`\nEquivalent command:\n  ${oneLiner}\n\n`)
++  } catch (err) {
++    if (isCancelError(err)) {
++      output.write('\nCancelled.\n')
++      return
++    }
++    throw err
++  } finally {
++    rl.close()
++  }
++
++  await runCommand(program, { rawArgs: commandArgs })
++}
+diff --git a/apps/engine/src/lib/remote-engine.ts b/apps/engine/src/lib/remote-engine.ts
+index 3904aa1..ba3e924 100644
+--- a/apps/engine/src/lib/remote-engine.ts
++++ b/apps/engine/src/lib/remote-engine.ts
+@@ -46,16 +46,35 @@ export function createRemoteEngine(engineUrl: string): Engine {
+   // Cast once: streaming endpoints need untyped POST due to generator limitations
+   const streamPost = client.POST as unknown as StreamPost
+ 
++  function connectionError(err: unknown): Error {
++    const detail =
++      err instanceof Error && err.cause instanceof Error
++        ? err.cause.message
++        : err instanceof Error
++          ? err.message
++          : String(err)
++    return new Error(
++      `Could not reach sync-engine at ${engineUrl} (${detail}). Is the server running?`,
++      { cause: err }
++    )
++  }
++
+   async function post(
+     path: string,
+     body: Record<string, unknown>,
+     signal?: AbortSignal
+   ): Promise<Response> {
+-    const { response } = await streamPost(path, {
+-      body,
+-      parseAs: 'stream',
+-      signal,
+-    })
++    let response: Response
++    try {
++      ;({ response } = await streamPost(path, {
++        body,
++        parseAs: 'stream',
++        signal,
++      }))
++    } catch (err) {
++      if (signal?.aborted) throw err
++      throw connectionError(err)
++    }
+     if (!response.ok) {
+       const text = await response.text().catch(() => '')
+       throw new Error(`Engine ${path} failed (${response.status}): ${text}`)
+@@ -65,29 +84,41 @@ export function createRemoteEngine(engineUrl: string): Engine {
+ 
+   return {
+     async meta_sources_list(): Promise<{ items: ConnectorListItem[] }> {
+-      const { data, error } = await client.GET('/meta/sources')
++      const { data, error } = await client.GET('/meta/sources').catch((err) => {
++        throw connectionError(err)
++      })
+       if (error) throw new Error(`Engine /meta/sources failed: ${JSON.stringify(error)}`)
+       return data
+     },
+ 
+     async meta_sources_get(type: string): Promise<ConnectorInfo> {
+-      const { data, error } = await client.GET('/meta/sources/{type}', {
+-        params: { path: { type } },
+-      })
++      const { data, error } = await client
++        .GET('/meta/sources/{type}', {
++          params: { path: { type } },
++        })
++        .catch((err) => {
++          throw connectionError(err)
++        })
+       if (error) throw new Error(`Engine /meta/sources/${type} failed: ${JSON.stringify(error)}`)
+       return data!
+     },
+ 
+     async meta_destinations_list(): Promise<{ items: ConnectorListItem[] }> {
+-      const { data, error } = await client.GET('/meta/destinations')
++      const { data, error } = await client.GET('/meta/destinations').catch((err) => {
++        throw connectionError(err)
++      })
+       if (error) throw new Error(`Engine /meta/destinations failed: ${JSON.stringify(error)}`)
+       return data
+     },
+ 
+     async meta_destinations_get(type: string): Promise<ConnectorInfo> {
+-      const { data, error } = await client.GET('/meta/destinations/{type}', {
+-        params: { path: { type } },
+-      })
++      const { data, error } = await client
++        .GET('/meta/destinations/{type}', {
++          params: { path: { type } },
++        })
++        .catch((err) => {
++          throw connectionError(err)
++        })
+       if (error)
+         throw new Error(`Engine /meta/destinations/${type} failed: ${JSON.stringify(error)}`)
+       return data!
+diff --git a/packages/source-stripe/src/webhookVerify.ts b/packages/source-stripe/src/webhookVerify.ts
+index 308436f..3ad0a2f 100644
+--- a/packages/source-stripe/src/webhookVerify.ts
++++ b/packages/source-stripe/src/webhookVerify.ts
+@@ -1,3 +1,4 @@
++import { Buffer } from 'node:buffer'
+ import { createHmac, timingSafeEqual } from 'node:crypto'
+ import { stripeEventSchema, type StripeEvent } from './spec.js'
+ 
+diff --git a/packages/state-postgres/src/migrate.ts b/packages/state-postgres/src/migrate.ts
+index 43783cb..543b0fa 100644
+--- a/packages/state-postgres/src/migrate.ts
++++ b/packages/state-postgres/src/migrate.ts
+@@ -5,6 +5,7 @@ import { createLogger } from '@stripe/sync-logger'
+ import {
+   sql,
+   sslConfigFromConnectionString,
++  stripSslParams,
+   withPgConnectProxy,
+   withQueryLogging,
+ } from '@stripe/sync-util-postgres'
+@@ -184,7 +185,7 @@ async function runMigrationsWithContent(
+   const client = withQueryLogging(
+     new Client(
+       withPgConnectProxy({
+-        connectionString: config.databaseUrl,
++        connectionString: stripSslParams(config.databaseUrl),
+         ssl: config.ssl ?? sslConfigFromConnectionString(config.databaseUrl),
+         connectionTimeoutMillis: 10_000,
+       })

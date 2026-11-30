@@ -2,9 +2,10 @@
 title: "GitHub: stripe/sync-engine"
 type: source
 date_ingested: 2026-08-27
-date_updated: 2026-08-27
+date_updated: 2026-11-30
 original_format: github-repo
 raw_files:
+  - "github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/manifest.json"
   - "github/stripe/sync-engine/snapshots/2026-08-26-93321ab/manifest.json"
 tags: [stripe, sync-engine, data-pipeline, postgres, temporal, webhooks, github-repository]
 ---
@@ -101,6 +102,29 @@ The retained documentation includes an archived Kafka/cloud design, a proposed e
 
 Use this source for detailed questions about the retained Stripe-to-Postgres architecture, connector protocol, backfill, live events, state, destination writes, and Temporal orchestration. For rough questions outside the retained capsule, clone the repository and inspect the relevant code. For current upstream behavior, collect a newer exact SHA and compare it with this baseline before updating conclusions.
 
+## November Baseline: `default-branch@559fc8e`
+
+Full additive ingest with approved focused reading on 2026-11-30. The exact `dev` SHA is `559fc8e62b8f6cd6668e0ee655b6a7cc4de1a6a0`, committed on 2026-11-27. The [comparison](../../../../tracking/github/repos/stripe/sync-engine/comparisons/default-branch/93321ab--559fc8e/comparison.md) finds 11 changed retained files; the remaining 154 retained files match the August snapshot by hash. The engine package still declares `0.2.5`; this is not evidence of a new tagged release.
+
+### Command entrypoint and remote sync
+
+The [CLI runner](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/files/apps/engine/src/cli/run.ts) shows help or version when requested and opens the [wizard](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/files/apps/engine/src/cli/wizard.ts) only when invoked without arguments in an interactive terminal. The wizard offers sync, serve, and Supabase install when that subcommand is available. Its displayed command substitutes environment-variable names for secrets; that does not validate every generated argument. The [command definitions](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/files/apps/engine/src/cli/command.ts) share runtime version metadata and validate the serve port, with the flag taking precedence over `PORT`.
+
+The [sync command](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/files/apps/engine/src/cli/sync.tsx) now validates URL schemes, positive numeric limits, and the stream list before setup. Postgres configuration no longer injects a fixed `5432` port into its pipeline payload. `--engine-url` already existed at `93321ab`; it still chooses a remote engine instead of the default in-process path. The [remote client](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/files/apps/engine/src/lib/remote-engine.ts) now reports connection failures with endpoint context and preserves an aborted POST's error. Human progress goes to stderr, with plainer, throttled output for non-interactive use. Because remote mode passes pipeline configuration to the selected engine, it should be used only with a trusted endpoint; syntax validation is not an authentication or deployment guarantee.
+
+### Supabase command boundary
+
+The [Supabase CLI](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/files/apps/engine/src/cli/supabase.ts) registers install and uninstall and delegates to the `@stripe/sync-integration-supabase` workspace package. Install requires Stripe credentials plus Supabase access and a project ref; uninstall delegates cleanup that its help describes as including the Stripe schema. The downstream `apps/supabase` code and website are outside the retained scope. Do not infer actual deployment, deletion, authorization, or rollback behavior from this wrapper, and treat uninstall as potentially destructive.
+
+> [!warning] Contradiction
+> The wizard emits `--supabase-access-token` and `--supabase-project-ref`, but the retained install command declares `--token` and `--project`. The command also reads corresponding environment variables. The source confirms the flag-name mismatch, not whether a particular invocation fails; do not rely on the wizard's equivalent command as verified.
+
+### Postgres migration and webhook changes
+
+The [state migrator](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/files/packages/state-postgres/src/migrate.ts) now supplies the Postgres client with a URL stripped of SSL-related parameters and passes SSL settings separately, preferring explicit configuration and otherwise deriving them from the original URL. This changes connection setup, not the existing split-schema constraint. The [webhook verifier](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/files/packages/source-stripe/src/webhookVerify.ts) adds an explicit `node:buffer` import; the retained diff does not change the signature-validation algorithm.
+
+No CLI run, database migration, Supabase deployment, webhook delivery, or downstream release validation was performed.
+
 ## Related
 
 - Company: [[stripe]]
@@ -108,6 +132,7 @@ Use this source for detailed questions about the retained Stripe-to-Postgres arc
 
 ## Raw Sources
 
+- [November snapshot manifest](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/manifest.json) - exact-SHA capsule inventory and hashes
 - [Snapshot manifest](../../../../raw/github/stripe/sync-engine/snapshots/2026-08-26-93321ab/manifest.json) — exact-SHA capsule inventory and hashes
 - [README](../../../../raw/github/stripe/sync-engine/snapshots/2026-08-26-93321ab/files/README.md) — project status, deployment, access-control, and fork boundaries
 - [Repository changelog](../../../../raw/github/stripe/sync-engine/snapshots/2026-08-26-93321ab/files/CHANGELOG.md) — retained upstream change history

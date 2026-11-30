@@ -5378,6 +5378,33 @@
   Release: [manifest](../../raw/github/braintree/braintree_ios/releases/braintree-ios/7.11.0/2026-10-04/manifest.json)
   Comparison: [manifest](repos/braintree/braintree_ios/comparisons/braintree-ios/7.10.0--7.11.0/comparison.json)
 
+## `github-a714f435f1c270aedd60`
+
+- Repository: `stripe/sync-engine`
+- SHA: `559fc8e62b8f6cd6668e0ee655b6a7cc4de1a6a0`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/manifest.json)
+- Packet: [review packet](repos/stripe/sync-engine/ingest-packets/github-a714f435f1c270aedd60/packet.md)
+- Review priority: `normal`
+- Required reading: `17` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@559fc8e` (recommended `delta`)
+  Ref: `dev`
+  From SHA: `93321ab3644d5460213725abe0595247c403eb46`
+  To SHA: `559fc8e62b8f6cd6668e0ee655b6a7cc4de1a6a0`
+  Comparison: [manifest](repos/stripe/sync-engine/comparisons/default-branch/93321ab--559fc8e/comparison.json)
+
 ## `github-a76e7c3cf274013dd755`
 
 - Repository: `stripe/stripe-ios`

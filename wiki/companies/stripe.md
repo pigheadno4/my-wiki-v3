@@ -283,8 +283,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[changelog-github-stripe-cli]] — package-qualified Stripe CLI history through `1.55.15`, retaining baseline and evidence gaps
 - [[source-github-link-cli]] — `@stripe/link-cli@0.13.0` agent wallet baseline: virtual cards, SPT/MPP, Link Pay Token, spend requests, MCP, and financial insights
 - [[changelog-github-link-cli]] — package-qualified Link CLI baseline and exact `0.13.0` financial-insight and duplicate-request messaging changes
-- [[source-github-sync-engine]] — `default-branch@93321ab` operational data baseline: Stripe discovery, backfill, live events, Postgres destination, state, and Temporal workflows
-- [[changelog-github-sync-engine]] — commit-qualified Sync Engine baseline, documentation drift, trust boundaries, and future comparison rule
+- [[source-github-sync-engine]] — operational Stripe-to-Postgres history from `93321ab` to `559fc8e`: CLI wizard, stricter sync inputs, remote connection errors, and Supabase wrapper boundary
+- [[changelog-github-sync-engine]] — commit-qualified Sync Engine baseline and November update, with trust and evidence boundaries
 - [[source-github-stripe-apps]] — `default-branch@9b14b71` Stripe Apps baseline: manifest schemas, Dashboard UI extensions, full-page example, and mock-data boundaries
 - [[changelog-github-stripe-apps]] — commit-qualified Stripe Apps baseline, schema/example drift, and future comparison rule
 - [[source-github-stripe-php]] — cumulative Stripe PHP through `22.0.0`: PHP7.4/Endive, event context, Checkout/Billing migrations and all retained v21 history

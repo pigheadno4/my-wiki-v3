@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-11-30] ingest | Stripe Sync Engine `default-branch@559fc8e`
+
+Recorded CLI, remote sync, and Postgres migration changes while preserving the August baseline. See [[stripe-log]].
+
 ## [2026-11-30] ingest | Adyen SDK Automation `default-branch@ae7e576`
 
 Recorded the shared generation catalog, PHP generator changes, and SDK PR tooling while retaining the August baseline. See [[adyen-log]].
