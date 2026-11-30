@@ -907,8 +907,8 @@ Operations history: [[braintree-log]]
 
 - [[source-github-web-sdk-github-actions]] - CI/release preparation, publication and cleanup wiring with syntax, dry-run and delegated-runtime caveats at `default-branch@e9c8ae9` (github-repo, 2026-09-29)
 - [[changelog-github-web-sdk-github-actions]] - commit-qualified automation history beginning at `default-branch@e9c8ae9` (github-repo, 2026-09-29)
-- [[source-github-mobile-sdk-tooling]] - shared mobile SDK pull-request review digest, GitHub App authentication, CODEOWNER-aware review reduction, Slack routing, and operational limits at `default-branch@a3b0ffe` (github-repo, 2026-08-27)
-- [[changelog-github-mobile-sdk-tooling]] - commit-qualified mobile SDK tooling history beginning at `default-branch@a3b0ffe` (github-repo, 2026-08-27)
+- [[source-github-mobile-sdk-tooling]] - shared mobile SDK pull-request review digest with three Slack review stages through `default-branch@42661bf` (github-repo, updated 2026-11-30)
+- [[changelog-github-mobile-sdk-tooling]] - commit-qualified history from `a3b0ffe` through `42661bf` (github-repo, updated 2026-11-30)
 - [[source-github-graphql-api]] - cumulative contract through `default-branch@9f76e60`: shipping/search migrations, subscription nullability, 3DS and refund-surcharge evidence; `3a89f42` history preserved (github-repo, updated 2026-10-23)
 - [[changelog-github-graphql-api]] - commit-qualified schema history `3a89f42` -> `9f76e60`, six dated milestones and migration boundaries (github-repo, updated 2026-10-23)
 - [[source-github-braintree-node]] - cumulative Node knowledge through `braintree@3.41.0`: reversal/options/result boundaries, external vault and earlier security/search/refund history preserved (github-repo, updated 2026-10-30)

@@ -2,8 +2,10 @@
 title: "GitHub: braintree/mobile-sdk-tooling"
 type: source
 date_ingested: 2026-08-27
+date_updated: 2026-11-30
 original_format: github-repo
 raw_files:
+  - "github/braintree/mobile-sdk-tooling/snapshots/2026-11-30-42661bf/manifest.json"
   - "github/braintree/mobile-sdk-tooling/snapshots/2026-08-27-a3b0ffe/manifest.json"
 tags: [braintree, mobile-sdk, developer-tooling, github-actions, code-review, slack, github-repository]
 ---
@@ -13,6 +15,8 @@ tags: [braintree, mobile-sdk, developer-tooling, github-actions, code-review, sl
 `braintree/mobile-sdk-tooling` contains shared workflows and cross-platform operational tooling for Braintree mobile SDK repositories. The retained baseline is default branch `main` at exact commit `a3b0ffe7931cde179f8b0dfdd5162979adf81683`, committed on 2026-07-22. The immutable capsule contains the repository README and the `PR Review Digest` GitHub Actions workflow.
 
 Repository: <https://github.com/braintree/mobile-sdk-tooling>
+
+The latest ingested state is `default-branch@42661bf`. The schedule, routing and other baseline sections below describe `a3b0ffe`; see the commit-qualified delta for changed behavior.
 
 ## Evidence Boundary
 
@@ -82,6 +86,30 @@ The digest groups entries by repository and includes pull request number, saniti
 - The CODEOWNERS extraction matches individual usernames only and does not resolve team membership, so team-only ownership can fall back to counting all reviewers.
 - A clean merge state and two approvals are routing signals, not a complete release gate. Branch protection, required checks, security review, release automation, and deployment remain outside this workflow's evidence.
 
+## `default-branch@42661bf` - Review-stage digest
+
+Delta-ingested on 2026-11-30 from `a3b0ffe7931cde179f8b0dfdd5162979adf81683` to `42661bf6d757f224d32abab288f4c1fdddda2cdb`. The workflow is the only changed path; the README is byte-identical.
+
+| Digest section | Routing in `42661bf` |
+| --- | --- |
+| Assigned Reviewer | Zero counted approvals. The line lists individually requested reviewers when available; team-only or unassigned requests still appear without a reviewer name. |
+| Ready for Second Review | Exactly one counted approval. The line credits the first qualifying approver. |
+| Ready to Merge | At least two counted approvals and GitHub merge state `CLEAN`. Other PRs with two or more counted approvals are omitted. |
+
+Each section is sorted by PR creation time across repositories, oldest first. The status sections replace the earlier per-repository layout and separate inner-source section. `OPEN_THRESHOLD_HOURS`, inactivity routing, and the Tuesday/Thursday restriction are gone. Inner-source PRs with `tech lead review required` are still excluded, as are drafts and PRs whose latest known commit is not newer than a relevant outstanding change request.
+
+The two weekday cron entries, manual dispatch, GitHub App authentication, latest-decisive-review reduction, 100-open-PR cap per repository, and Slack `message` payload remain. The digest's all-clear message only means nothing qualified for its buckets; it does not mean the backlog is empty, checks passed, or an SDK was released. Reviewer names in the message do not prove Slack notifications were delivered. Workflow execution and Slack delivery were not tested.
+
+**Grounding** in [the exact workflow](../../../../raw/github/braintree/mobile-sdk-tooling/snapshots/2026-11-30-42661bf/files/.github/workflows/pr-review-digest.yml):
+
+> `$REVIEW_COUNT -eq 0` (line 202)
+
+> `$REVIEW_COUNT -eq 1` (line 211)
+
+> `"$MERGE_STATE" == "CLEAN"` (line 215)
+
+> `# Sort each bucket oldest-to-newest by createdAt, then strip the sort key.` (line 225)
+
 ## Related
 
 - [[changelog-github-mobile-sdk-tooling]] - commit-qualified repository history
@@ -91,6 +119,8 @@ The digest groups entries by repository and includes pull request number, saniti
 
 ## Raw Sources
 
+- [42661bf snapshot manifest](../../../../raw/github/braintree/mobile-sdk-tooling/snapshots/2026-11-30-42661bf/manifest.json) and [workflow](../../../../raw/github/braintree/mobile-sdk-tooling/snapshots/2026-11-30-42661bf/files/.github/workflows/pr-review-digest.yml)
+- [Exact comparison](../../../../tracking/github/repos/braintree/mobile-sdk-tooling/comparisons/default-branch/a3b0ffe--42661bf/comparison.json) and [patch](../../../../tracking/github/repos/braintree/mobile-sdk-tooling/comparisons/default-branch/a3b0ffe--42661bf/diff.patch)
 - Snapshot manifest: `raw/github/braintree/mobile-sdk-tooling/snapshots/2026-08-27-a3b0ffe/manifest.json`
 - Workflow: `raw/github/braintree/mobile-sdk-tooling/snapshots/2026-08-27-a3b0ffe/files/.github/workflows/pr-review-digest.yml`
 - README: `raw/github/braintree/mobile-sdk-tooling/snapshots/2026-08-27-a3b0ffe/files/README.md`

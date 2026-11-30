@@ -2031,6 +2031,33 @@
   Release: [manifest](../../raw/github/paypal/paypal-messaging-components/releases/messaging-components/1.99.0/2026-10-15/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-messaging-components/comparisons/messaging-components/1.98.0--1.99.0/comparison.json)
 
+## `github-4972f91b900e9791d236`
+
+- Repository: `braintree/mobile-sdk-tooling`
+- SHA: `42661bf6d757f224d32abab288f4c1fdddda2cdb`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/mobile-sdk-tooling/snapshots/2026-11-30-42661bf/manifest.json)
+- Packet: [review packet](repos/braintree/mobile-sdk-tooling/ingest-packets/github-4972f91b900e9791d236/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@42661bf` (recommended `delta`)
+  Ref: `main`
+  From SHA: `a3b0ffe7931cde179f8b0dfdd5162979adf81683`
+  To SHA: `42661bf6d757f224d32abab288f4c1fdddda2cdb`
+  Comparison: [manifest](repos/braintree/mobile-sdk-tooling/comparisons/default-branch/a3b0ffe--42661bf/comparison.json)
+
 ## `github-4ed83c5d7e9286fc1e5c`
 
 - Repository: `stripe/stripe-php`

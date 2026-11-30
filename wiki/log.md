@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-11-30] ingest | Braintree Mobile SDK Tooling `42661bf`
+
+Recorded the Slack review-stage routing delta and retained the August baseline. Details in [[braintree-log]].
+
 ## [2026-11-29] ingest | React Stripe.js `7.1.0`
 
 Recorded the Stripe.js 10.3.0 peer minimum, beta Pricing provider/hooks, and beta Payment Element field events. Preserved previous release history. Details in [[stripe-log]].

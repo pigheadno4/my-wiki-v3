@@ -6,6 +6,10 @@ tags: [braintree, github-repository, operations]
 
 > Braintree-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-30] ingest | Braintree Mobile SDK Tooling `42661bf`
+
+Delta from `a3b0ffe` with approved focused reading. The Slack digest switches to three review stages sorted oldest first; the stale-activity threshold and inner-source weekday restriction are removed. The README, workflow schedule, and August baseline remain unchanged. No workflow was executed. See [[source-github-mobile-sdk-tooling]] and [[changelog-github-mobile-sdk-tooling]].
+
 ## [2026-11-07] ingest | credit-card-type@10.3.1
 
 - Approved delta `github-84021be2188f8cfe1577`, SHA `b1ca7027bcba9377382abaf7db8d6902c8842ec1`, claimed only after the notes revision completed. Fully read all eleven assigned paths and affected matching context. Two modified/twelve unchanged files; all 28 sizes/SHA-256/Git blob IDs and evidence hashes verified, four upstream changes classified. Adds Elo ranges `650057-650081` and `651680-651704`, no API/algorithm/dependency change. Concepts first, then cumulative source/changelog/company/catalog/logs; source_count and all history preserved. No upstream suite/build/install/browser/payment execution, commit or push. [[source-github-credit-card-type]] [[changelog-github-credit-card-type]]

@@ -1054,6 +1054,8 @@ The retained Android README and migration guides conflict with the exact runtime
 
 This is engineering-operations evidence only. It does not establish SDK implementation behavior, release readiness, merchant eligibility, or payment processing. Its current limitations include a 100-open-pull-request cap per repository, manual daylight-saving cron maintenance, individual-only CODEOWNER extraction, and Ubuntu/GNU shell assumptions.
 
+The `default-branch@42661bf` update replaces the per-repository and inner-source Slack groups with three review-stage buckets sorted oldest first. The stale-activity threshold and Tuesday/Thursday restriction are gone, but the inner-source tech-lead gate remains. PRs with at least two counted approvals and a non-`CLEAN` state do not appear, so the digest is not a release gate. See [[source-github-mobile-sdk-tooling]] and [[changelog-github-mobile-sdk-tooling]].
+
 ## Web SDK Release Automation
 
 `braintree/web-sdk-github-actions` at `default-branch@e9c8ae9` retains CI, version/changelog preparation, branch/PR creation, publication, release-note and cleanup wiring. It is engineering tooling, not a payment SDK. README full-pipeline claims exceed the retained implementation; change detection has a confirmed shell syntax error, and dry-release jobs do not transfer the bumped artifact. Older pinned actions and excluded generated bundles remain unverified. See [[source-github-web-sdk-github-actions]], [[changelog-github-web-sdk-github-actions]] and [[braintree-sdk-release-automation]].
@@ -1125,7 +1127,7 @@ Repository evidence is not current enablement guidance. PayPal, Venmo, and Fastl
 - [[changelog-github-popup-bridge-ios]] - package-qualified iOS PopupBridge release ledger
 - [[source-github-popup-bridge-android]] - cumulative Android WebView popup transport baseline
 - [[changelog-github-popup-bridge-android]] - package-qualified Android PopupBridge release ledger
-- [[source-github-mobile-sdk-tooling]] - cumulative mobile SDK review-automation baseline
+- [[source-github-mobile-sdk-tooling]] - cumulative mobile SDK review automation through `default-branch@42661bf`
 - [[changelog-github-mobile-sdk-tooling]] - commit-qualified mobile SDK tooling history
 
 ## Related
