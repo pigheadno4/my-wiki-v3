@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-11-30] ingest | Stripe S08 API documentation
+
+Promoted 42 reviewed Stripe API captures across 33 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-11-30] ingest | Braintree Mobile SDK Tooling `42661bf`
 
 Recorded the Slack review-stage routing delta and retained the August baseline. Details in [[braintree-log]].

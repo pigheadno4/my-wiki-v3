@@ -1,0 +1,78 @@
+{
+  "job_id": "api-confirmation-tokens-test-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/confirmation_tokens/test_create",
+  "raw_path": "raw/stripe-api-confirmation-tokens-test-create-2026-11-07.md",
+  "raw_sha256": "65307808b05093f324f3afac0b308b4518fa3974de586fe93116480145061b52",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 108
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates a test mode Confirmation Token server side for your integration tests.",
+      "location": "raw/stripe-api-confirmation-tokens-test-create-2026-11-07.md:7"
+    },
+    {
+      "text": "ID of an existing PaymentMethod.",
+      "location": "raw/stripe-api-confirmation-tokens-test-create-2026-11-07.md:81"
+    },
+    {
+      "text": "If provided, this hash will be used to create a PaymentMethod.",
+      "location": "raw/stripe-api-confirmation-tokens-test-create-2026-11-07.md:84"
+    },
+    {
+      "text": "Use `on_session` if you intend to only reuse the payment method when your customer is present in your checkout flow.",
+      "location": "raw/stripe-api-confirmation-tokens-test-create-2026-11-07.md:101"
+    },
+    {
+      "text": "Returns a testmode Confirmation Token",
+      "location": "raw/stripe-api-confirmation-tokens-test-create-2026-11-07.md:108"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific sources and concepts to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 104–109, 122–128, 557–564 and 731–737; targeted ConfirmationToken search",
+      "finding": "Index routes general two-step Payment Element, mobile and PaymentIntent flows, but no test-helper source was found."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 115–124 and 148–156",
+      "finding": "Covers typed Stripe.js token creation, SDK response metadata and the two-step checkout route. These do not describe a server test-helper request."
+    },
+    {
+      "path": "wiki/sources/source-stripe-two-step-confirmation.md",
+      "scope": "lines 14–57",
+      "finding": "Web Payment Element flow creates a token client-side and sends it to the server for optional review and later Intent confirmation. It distinguishes the token from payment success."
+    },
+    {
+      "path": "raw/stripe-api-confirmation-tokens-2026-11-07.md",
+      "scope": "complete lines 1–22",
+      "finding": "Family capture identifies the test-helper endpoint and links integration guides, but supplies no helper parameter behavior."
+    }
+  ],
+  "findings": [
+    "The endpoint is expressly server-side test-mode token creation for integration tests. The example is secret-key authenticated and uses the `2026-10-28.endive` API header and a Visa test PaymentMethod fixture.",
+    "An optional existing PaymentMethod ID can be supplied; the optional payment_method_data hash creates a PaymentMethod when used. Optional payment_method_options, shipping and return_url fields have their own scopes, but the page does not establish omitted or simultaneous input validation.",
+    "setup_future_usage describes on-session versus potentially off-session reuse. Attachment is conditional on the PaymentIntent having a Customer and on confirmation plus completion of any required user actions.",
+    "The returned example is a non-live token with a card preview and null Intent references. It does not confirm an Intent or supply live acceptance, payment success, general expiry duration or documented error behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A compact test helper source answers how to create a server-side ConfirmationToken fixture without the client Payment Element. Existing concept and web/mobile routes explain normal integration flows, and the family page only links the helper. The test-mode scope and distinction between supplying an existing method, creating one from data and attaching after Intent confirmation are consequential.",
+  "proposed_routing": "Add the test helper under the Confirmation Tokens API family in wiki/stripe-index.md and cross-link it as the integration-test route from wiki/sources/source-stripe-two-step-confirmation.md or the relevant section of wiki/concepts/stripe-payment-intents.md. Keep optional nested schemas as raw locators.",
+  "uncertainties": [
+    "No runtime error table, precedence when supplying both payment_method and payment_method_data, required alternative semantics, live usage or generalized token lifetime is established. The example alone documents no customer attachment, payment authorization or authentication outcome. Dedicated linked parameter and saving guides were not used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/confirmation_tokens/test_create documents server-side test-mode POST /v1/test_helpers/confirmation_tokens for integration tests. Its secret-key example pins Stripe-Version 2026-10-28.endive and supplies the test Visa method pm_card_visa (raw lines 5-16). payment_method can supply an existing PaymentMethod ID and payment_method_data can create a method. For this token the page also lists method-specific options, a return URL used during Intent confirmation, and shipping information (raw lines 78-90 and raw lines 103-108). When setup_future_usage is supplied, on_session means customer-present reuse only and off_session covers cases where the customer may or may not be present. PaymentMethod attachment to a PaymentIntent Customer, if present, happens after Intent confirmation and any required customer actions (raw lines 92-101). The shown response is livemode=false with a method preview and null PaymentIntent and SetupIntent references (raw lines 22-28 and raw lines 68-74). It supplies no live creation, completed payment, universal TTL, documented error responses, or mutual-exclusion/omission rules for the two method inputs.",
+    "Q2": "https://docs.stripe.com/api/confirmation_tokens/test_create merits source_required as a compact integration-testing reference. Use wiki/index.md → wiki/stripe-index.md → a Confirmation Tokens test helper source linked from wiki/sources/source-stripe-two-step-confirmation.md and wiki/concepts/stripe-payment-intents.md. The checked wiki route describes creating the token with Stripe.js during live-capable checkout and subsequent Intent confirmation, while the family raw only points to the helper. This endpoint gives the server-only test fixture and method inputs (raw lines 5-16 and raw lines 78-90), conditional attachment timing (raw lines 92-101) and non-live response status (raw lines 22-28 and raw lines 106-108). Preserve the 2026-10-28.endive example scope, test-only use, and unresolved request validation/security or life-cycle behavior beyond the documented conditions. Treat nested method options and save-during-payment links as navigation."
+  }
+}

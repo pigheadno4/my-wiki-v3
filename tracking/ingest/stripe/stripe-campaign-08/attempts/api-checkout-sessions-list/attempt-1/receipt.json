@@ -1,0 +1,79 @@
+{
+  "job_id": "api-checkout-sessions-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/checkout/sessions/list",
+  "raw_path": "raw/stripe-api-checkout-sessions-list-2026-11-07.md",
+  "raw_sha256": "8fb62d5708b3d68e3db10f4900723adde1beb0eb00292b7c5709e04852ba3b7c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 152
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of Checkout Sessions.",
+      "location": "raw/stripe-api-checkout-sessions-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return the Checkout Sessions for the Account specified.",
+      "location": "raw/stripe-api-checkout-sessions-list-2026-11-07.md:115"
+    },
+    {
+      "text": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-checkout-sessions-list-2026-11-07.md:124"
+    },
+    {
+      "text": "The checkout session is complete. Payment processing may still be in progress",
+      "location": "raw/stripe-api-checkout-sessions-list-2026-11-07.md:139"
+    },
+    {
+      "text": "If no more Checkout Sessions are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-checkout-sessions-list-2026-11-07.md:152"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3-9",
+      "finding": "Routes to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Checkout Sessions overview at line 22 and Checkout concept at line 837",
+      "finding": "Routes to Checkout Sessions and Checkout lifecycle guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-sessions.md",
+      "scope": "lines 14-25 and 44-60",
+      "finding": "Summarizes creation and UI routes, with no list query for Accounts versus Customers or related objects."
+    },
+    {
+      "path": "wiki/concepts/stripe-checkout.md",
+      "scope": "lines 24-30 and 219-235",
+      "finding": "Covers session completion versus payment success and server-side fulfillment, but these sections give no collection read and filter path."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-node.md",
+      "scope": "line 261",
+      "finding": "Identifies list availability alongside other Checkout Session methods under its SDK contract; it does not give this website capture's named selection criteria."
+    }
+  ],
+  "findings": [
+    "Secret-key GET /v1/checkout/sessions lists Checkout Sessions, with a 2026-10-28.endive cURL example and a test-mode sample.",
+    "All documented query parameters are optional. customer and customer_account are distinct filters, with other selection by customer details, creation interval, PaymentIntent, Payment Link, subscription or Checkout Session status.",
+    "The limit defaults to 10 and accepts 1–100. Documented cursor directions use ending_before for the previous page and starting_after for the next; data is empty when no more sessions are available.",
+    "Checkout Session status filtering uses complete, expired and open. A complete Session may still be processing payment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The wiki documents Session lifecycle and the SDK's list operation name, but lacks a discoverable account-scoped server collection query. The separate Customer and Account filters and the PaymentIntent, Payment Link and subscription reverse lookups answer which query to use for concrete reconciliation and support tasks.",
+  "proposed_routing": "Attach a short List Checkout Sessions API section to wiki/sources/source-stripe-checkout-sessions.md and link it from the relevant Checkout concept API route. Summarize distinct selectors and status versus payment only; link exact raw for pagination and optional parameter fields.",
+  "uncertainties": [
+    "The capture does not specify precedence or compatibility when combining filters, the expanded customer_details schema or created submembers, or error responses.",
+    "The supplied example shows only limit in test mode; it does not verify account access, live filtering behavior or payment settlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/checkout/sessions/list is Stripe's November 7, 2026 Checkout Sessions collection reference (raw lines 1-7). The secret-key GET example targets /v1/checkout/sessions with Stripe-Version 2026-10-28.endive and limit=3. The sample shows a list envelope and a test-mode open, unpaid checkout.session (raw lines 11-28, raw lines 68-79, raw lines 83-91). Optional filters include a creation interval, Customer, Account, customer details, PaymentIntent, Payment Link, subscription and Session status (raw lines 106-118, raw lines 126-130, raw lines 135-148). Status complete can precede payment completion, expired has no further processing, and open is in progress before payment processing starts (raw lines 135-145). limit spans 1–100 with default 10, with ending_before for the previous page and starting_after for the next page. data holds up to limit Session objects and is empty when no more are available (raw lines 120-124, raw lines 132-133, raw lines 150-152). This is a lookup, with no documented mutation, filter-combination or error contract and no evidence of live account access or payment success.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/checkout/sessions/list, attached to the existing Checkout Sessions source. The Checkout concept already answers why complete does not mean paid and the Node SDK source names list, but those routes do not expose whether a collection query can select by Customer versus Account, PaymentIntent, Payment Link or subscription (raw lines 111-118, raw lines 126-130, raw lines 147-148). Those are factual reconciliation routes. created and customer_details detail links are navigation beyond the parent-field contract (raw lines 108-109, raw lines 117-118). Keep the Endive test example qualified (raw lines 11-15, raw line 68), retain the distinction between session status and payment success (raw lines 135-145), and leave filter combinations, expanded subfields and failure responses unresolved."
+  }
+}

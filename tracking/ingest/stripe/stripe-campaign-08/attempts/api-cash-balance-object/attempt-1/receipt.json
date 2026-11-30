@@ -1,0 +1,73 @@
+{
+  "job_id": "api-cash-balance-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cash_balance/object",
+  "raw_path": "raw/stripe-api-cash-balance-object-2026-11-07.md",
+  "raw_sha256": "c833073fe12618944789e7bb8bb078e1cd253d08f74304105e78da44068e45c7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You cannot delete a customer with any cash balances, even if the balance is 0.",
+      "location": "raw/stripe-api-cash-balance-object-2026-11-07.md:30"
+    },
+    {
+      "text": "The ID of the customer whose cash balance this object represents.",
+      "location": "raw/stripe-api-cash-balance-object-2026-11-07.md:33"
+    },
+    {
+      "text": "The ID of an Account representing a customer whose cash balance this object represents.",
+      "location": "raw/stripe-api-cash-balance-object-2026-11-07.md:36"
+    },
+    {
+      "text": "A hash of settings for this cash balance.",
+      "location": "raw/stripe-api-cash-balance-object-2026-11-07.md:42"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 308–312 and 753–757",
+      "finding": "Provider index routes customer balance, reconciliation and concept pages."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "lines 14–30",
+      "finding": "Explains per-currency available cash and versioned identity routes but does not describe a zero cash-balance record blocking deletion."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "lines 8–29",
+      "finding": "Describes cash and invoice balance distinction and retrieval/constraints without the deletion limitation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "lines 14–22 and 34–44",
+      "finding": "Describes effective reconciliation settings and distinct account roles; the object page provides a settings hash/sample, not the guide's reconciliation behavior."
+    }
+  ],
+  "findings": [
+    "The cash_balance object represents a customer's aggregate available cash by currency: nullable available amounts use minor currency units. It carries a Customer ID, a nullable customer account ID, mode and settings.",
+    "A customer with any cash balances cannot be deleted, even if the balance is zero. This is a record-existence rule on the customer in this capture.",
+    "The sample is test mode. The settings link is navigation for nested definitions, while automatic/using_merchant_default are illustrative fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing cash balance source explains availability and retrieval but does not answer whether draining the cash balance to zero permits Customer deletion. The schema contains a consequential deletion restriction tied to existence of cash balances rather than positive funds.",
+  "proposed_routing": "Add the dated object reference and its deletion rule to the cash-balance section of wiki/sources/source-stripe-customer-balance.md, with a pointer from the corresponding constraints in wiki/concepts/stripe-customer-balance.md.",
+  "uncertainties": [
+    "The capture gives no deletion response/code, supported remediation, endpoint or API version for the restriction. It does not establish equivalent behavior for deleting an Accounts v2 Account. Nested settings contract and actual eligibility are not shown."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cash_balance/object defines the cash_balance object, with a nullable available map for all of a customer's cash balances, in minor currency units. Stripe states that any cash balances prevent deleting a customer, even when a balance is zero (raw lines 24-30). customer is the Customer ID and nullable customer_account is the ID of an Account representing the customer (raw lines 32-36). The mode flag and settings hash are documented (raw lines 38-42). The example illustrates EUR, automatic reconciliation and use of the merchant default in test mode (raw lines 9-22). This object definition provides no deletion endpoint, exact error, remediation, Accounts v2 deletion rule or API-version header.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/cash_balance/object. wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-customer-balance.md and wiki/concepts/stripe-customer-balance.md already explain retrieval and the aggregate currency scope, but do not answer whether a zero balance permits Customer deletion. The selected schema supplies the factual restriction directly (raw lines 29-30). Add it to the existing cash-balance constraints and route to the object reference for recipient fields and settings (raw lines 32-42). Preserve record existence rather than a positive-amount criterion, distinguish Customer from customer Account, and leave deletion remediation and actual runtime access unresolved."
+  }
+}

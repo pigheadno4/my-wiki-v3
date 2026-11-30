@@ -2,10 +2,11 @@
 title: "Stripe Checkout Sessions API"
 type: source
 date_ingested: 2026-04-19
-date_updated: 2026-11-15
+date_updated: 2026-11-30
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/checkout-sessions"
 raw_files:
+  - "stripe-api-checkout-sessions-list-2026-11-07.md"
   - "stripe-payments-checkout-sessions-2026-11-07.md"
   - "stripe-checkout-sessions-api-2025.md"
 tags: [stripe, checkout-sessions, checkout, payment-element, adaptive-pricing, subscriptions]
@@ -47,6 +48,12 @@ The request shows creation and metadata association, not client confirmation, co
 
 No substantive feature or lifecycle delta is established by the two pinned overviews. November changes the custom-flow and quickstart link to `payments/quickstart.md`, changes the metadata example language from Node to curl, and reflows headings/table formatting. The request fields and central claims remain. An updated link is navigation, not evidence about the linked guide's implementation or product rollout.
 
+## List Checkout Sessions API
+
+The separate [November 7, 2026 List API reference](https://docs.stripe.com/api/checkout/sessions/list) documents `GET /v1/checkout/sessions`. Optional `customer` filters by Customer and `customer_account` filters by Account. Use `payment_intent`, `payment_link` or `subscription` to look up Sessions by the corresponding object. The [[source-stripe-checkout-custom-components#Custom Fields (`custom_fields`)|custom-fields guide]] gives a subscription lookup example (List raw lines 106–148).
+
+The `status` filter accepts `complete`, `expired` and `open`. A complete Session can still be processing payment. The response has a `data` array of Session objects, which is empty when no more Sessions are available. See List raw lines 108–124 and 132–152 for pagination and other optional filters. The secret-key cURL example uses API version `2026-10-28.endive`, requests only a limit, and shows a test-mode Session (List raw lines 9–16 and 18–104).
+
 ## Related Pages
 
 - [[stripe]] — Stripe company route.
@@ -54,7 +61,10 @@ No substantive feature or lifecycle delta is established by the two pinned overv
 - [[source-stripe-how-checkout-works]] — Checkout lifecycle and UI details.
 - [[source-stripe-payment-intents]] — distinct Payment Intents and Setup Intents reference.
 
+- [[source-stripe-api-checkout-sessions-create]] — Create endpoint and field contract.
+
 ## Raw Sources
 
+- [[raw/stripe-api-checkout-sessions-list-2026-11-07|List Checkout Sessions API, 2026-11-07]]
 - [[raw/stripe-payments-checkout-sessions-2026-11-07|2026-11-07 Checkout Sessions overview]] — newer full capture and curl metadata example.
 - [[raw/stripe-checkout-sessions-api-2025|2026-04-19 Checkout Sessions overview]] — older full capture and Node metadata example.

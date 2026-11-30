@@ -2,8 +2,11 @@
 title: "Stripe: Create and Configure a Meter"
 type: source
 date_ingested: 2026-05-05
+date_updated: 2026-11-30
 original_format: webpage
 raw_files:
+  - "stripe-api-billing-meter-event-adjustment-object-2026-11-07.md"
+  - "stripe-api-billing-meter-object-2026-11-07.md"
   - "stripe-usage-based-billing-meters-configure-2025.md"
 tags: [stripe, billing, usage-based, meters, ingestion]
 ---
@@ -39,6 +42,18 @@ Deep-dive on meter creation and configuration for usage-based billing. Covers Da
 
 API: `stripe.billing.meterEventAdjustments.create({ type: 'cancel', event_name, cancel: { identifier } })`
 
+## Meter Event Adjustment object
+
+The November 7, 2026 [[stripe]] [API object reference](https://docs.stripe.com/api/billing/meter-event-adjustment/object) describes `cancel` for a single meter event by identifier. Time-period cancellation is unsupported in this capture. An adjustment with `status: pending` is still processing. `status: complete` means the adjustment has been processed (raw lines 38–51). The example shows a test-mode `cancel` adjustment in `pending` status (raw lines 9–20). See [[stripe-usage-based-billing#Core Objects|Usage-Based Billing]] for the adjustment flow.
+
+## Billing Meter object and status
+
+The November 7, 2026 [[stripe]] [API object reference](https://docs.stripe.com/api/billing/meter/object) documents `billing.meter`. It describes `customer_mapping` for mapping an event to a customer, `value_settings` for calculating an event value and `default_aggregation` for aggregating events. Its nullable `event_time_window` identifies any pre-aggregation window, with `day` and `hour` options (raw lines 41–66 and 86–87).
+
+The object reference lists `active` and `inactive` statuses. An inactive meter accepts no more events and cannot be attached to a price. `status_transitions` records when status changed (raw lines 71–81). The object example shows an active test-mode meter with no recorded deactivation timestamp (raw lines 9–34). See [[stripe-usage-based-billing#Core Objects|Billing Meters]] and the [[source-stripe-api-billing-meter-deactivate#Response example discrepancy|Deactivate API reference]] for operation-specific context.
+
 ## Raw Sources
 
+- [[raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07|Meter Event Adjustment object, 2026-11-07]]
+- [[raw/stripe-api-billing-meter-object-2026-11-07|Billing Meter object, 2026-11-07]]
 - [[stripe-usage-based-billing-meters-configure-2025]] — verbatim webpage content (93 lines)

@@ -1,0 +1,92 @@
+{
+  "job_id": "api-charges-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/charges/object",
+  "raw_path": "raw/stripe-api-charges-object-2026-11-07.md",
+  "raw_sha256": "10d1349af35eadab8a8e76e5dcf375d164f0360ab18a57767d4c1fe9c5edcb46",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 120
+    },
+    {
+      "start": 121,
+      "end": 236
+    }
+  ],
+  "quotes": [
+    {
+      "text": "ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes).",
+      "location": "raw/stripe-api-charges-object-2026-11-07.md:122"
+    },
+    {
+      "text": "If the charge was created without capturing, this Boolean represents whether it is still uncaptured or has since been captured.",
+      "location": "raw/stripe-api-charges-object-2026-11-07.md:131"
+    },
+    {
+      "text": "`true` if the charge succeeded, or was successfully authorized for later capture.",
+      "location": "raw/stripe-api-charges-object-2026-11-07.md:173"
+    },
+    {
+      "text": "Whether the charge has been fully refunded. If the charge is only partially refunded, this attribute will still be false.",
+      "location": "raw/stripe-api-charges-object-2026-11-07.md:200"
+    },
+    {
+      "text": "The status of the payment is either `succeeded`, `pending`, or `failed`.",
+      "location": "raw/stripe-api-charges-object-2026-11-07.md:223"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–25",
+      "finding": "PSP index routes to the Stripe catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 13–25, 704–724, 729–736, and 819–833; searched Charge object and direct URL references",
+      "finding": "Routes to API Tour, legacy migration, Payment Intents, Refunds and Declines, but no direct Charge object source route found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tour.md",
+      "scope": "lines 15–52",
+      "finding": "Explains the Charge as an attempt commonly produced by PaymentIntent confirmation, with conditional retry language and an illustrative Intent lifecycle."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 52–83",
+      "finding": "Covers scoped legacy creation deprecation, old-to-new Charge readers, and payment method/billing fields. The historical 3DS comparison distinguishes authentication from capture, success and settlement."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 8–11, 77–96, 140–145",
+      "finding": "Explains multiple associated Charges and separate PaymentIntent status, plus the async capture source route."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "lines 8–24",
+      "finding": "Documents cancel/refund workflow and limitations, including dispute nuances, rather than the Charge refunded flag contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-declines.md",
+      "scope": "lines 8–34",
+      "finding": "Interprets Charge.outcome for failures and routes to detailed decline guidance."
+    }
+  ],
+  "findings": [
+    "The 2026-11-07 Charge object reference documents Charge-level paid, captured, status, captured amount, refunded amount and fully refunded flag as distinct fields.",
+    "It also documents nullable failure diagnostics and reversal balance transaction, and excludes refunds/disputes from the Charge balance transaction.",
+    "Connect fields distinguish application fees, an on-behalf-of account without an automatic transfer from that field, conditional source/destination transfer references, and transfer grouping."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Charge-specific state and reconciliation semantics answer concrete integration questions not answered together by the existing attempt, migration, refund and decline routes. A concise object reference would let readers distinguish authorization, capture, partial refund and balance impact without mistaking a PaymentIntent status or a legacy creation flow for a Charge read.",
+  "proposed_routing": "Add a Charge object source route in the Stripe index. Route back from stripe-payment-intents for associated Charge reads and cross-link source-stripe-legacy-apis, stripe-refunds and stripe-declines for migration, refund workflow and diagnostic interpretation.",
+  "uncertainties": [
+    "The captured object reference names no API version and provides a single illustrative test-mode card response. It establishes no live outcome, API-version parity, endpoint prerequisites, or exact event/settlement timing.",
+    "Query links point to nested attribute documentation and linked guides. Their contents were not used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/charges/object documents the Charge response object and gives an illustrative successful test-mode card Charge (raw lines 5-12 and raw lines 33-93). It distinguishes intended minor-unit amount, documented at a USD 0.50 or equivalent minimum with up to eight digits, from captured and refunded amounts, which can reflect partial activity (raw lines 103-110). For an initially uncaptured Charge, captured indicates whether capture has occurred. paid can be true after authorization for later capture. The Charge payment status values are succeeded, pending, and failed, and refunded becomes true only after a full refund (raw lines 130-131, raw lines 169-176, raw lines 199-203 and raw lines 222-227). The charge balance transaction excludes refunds and disputes. Where available, failure fields provide a failure reversal transaction, reason code or message, and outcome describes whether and why acceptance occurred (raw lines 121-122, raw lines 145-155 and raw lines 169-170). The PaymentIntent association is optional. Connect application fees, on_behalf_of and transfer fields have distinct conditions, including destination transfer applicability and optional grouping (raw lines 112-119, raw lines 166-167, raw lines 175-176 and raw lines 211-236). This is an object reference rather than an operation definition. The capture gives no explicit API version, live outcome, complete transition graph, or timing/eligibility contract.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/charges/object. A key retrieval question is whether Charge.paid proves funds were captured or Charge.refunded=false rules out any refund. The answer needs the independent fields and definitions at raw lines 103-110, raw lines 130-131, raw lines 172-176 and raw lines 199-203. The reporting question of whether the Charge balance transaction includes later refunds/disputes is answered at raw lines 121-122. The root index leads to the Stripe index, then API Tour and stripe-payment-intents for attempt and Intent context, source-stripe-legacy-apis for read migration, and stripe-refunds and stripe-declines for workflows and diagnostics. Those existing wiki routes complement a dedicated Charge reference rather than provide its combined state and balance contract. Preserve the optional PaymentIntent association, Charge status scope, conditional Connect fields and single test-mode example. Query links in raw lines 169-188 and raw lines 199-203 provide navigation to nested definitions, with their contents outside this capture."
+  }
+}

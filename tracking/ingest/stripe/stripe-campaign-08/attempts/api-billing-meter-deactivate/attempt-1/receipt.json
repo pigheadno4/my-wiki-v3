@@ -1,0 +1,78 @@
+{
+  "job_id": "api-billing-meter-deactivate",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter/deactivate",
+  "raw_path": "raw/stripe-api-billing-meter-deactivate-2026-11-07.md",
+  "raw_sha256": "c7d81d3bc3cf59594c6b4bbc2c0094101602a3a6d2ebc8eeb69f4ef8ad3ef947",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 53
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When a meter is deactivated, no more meter events will be accepted for this meter.",
+      "location": "raw/stripe-api-billing-meter-deactivate-2026-11-07.md:7"
+    },
+    {
+      "text": "You can’t attach a deactivated meter to a price.",
+      "location": "raw/stripe-api-billing-meter-deactivate-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"active\",",
+      "location": "raw/stripe-api-billing-meter-deactivate-2026-11-07.md:35"
+    },
+    {
+      "text": "\"deactivated_at\": 1704898330",
+      "location": "raw/stripe-api-billing-meter-deactivate-2026-11-07.md:37"
+    },
+    {
+      "text": "Returns a billing meter.",
+      "location": "raw/stripe-api-billing-meter-deactivate-2026-11-07.md:53"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root points Stripe-specific routes to provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 289-299 and 765-770",
+      "finding": "Provider index links Stripe Usage-Based Billing and Meter configuration."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 33-52 and 190-201",
+      "finding": "Concept establishes Meter role and separate usage-event error guidance. It does not describe the deactivation operation or whether to rely on the response status."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+      "scope": "lines 15-32",
+      "finding": "Config source handles state-independent creation attributes and immutability, not operational deactivation."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-object-2026-11-07.md",
+      "scope": "full lines 1-87 on earlier lane assignment; rechecked lines 68-82",
+      "finding": "Sibling object formalizes active/inactive status and says inactive rejects events and cannot be attached to a Price. It does not reconcile the active status shown by the deactivate sample."
+    }
+  ],
+  "findings": [
+    "Deactivation stops acceptance of subsequent events for that meter and prevents attaching the deactivated meter to a Price. The secret-key example POST selects the meter by required ID and returns a Billing Meter.",
+    "The sample request uses 2026-10-28.endive. Its test response has a populated deactivated_at and still reports active. This is an unresolved example discrepancy, not documentation of the asserted post-deactivate status.",
+    "The capture does not establish prior state/repeat restrictions, concrete error behavior, or effects on already-attached Prices, historical billing or invoices."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing guides cover Meter configuration and usage; the sibling object duplicates downstream inactive effects. This operation remains valuable because it documents the mutation itself and the misleading active status in the response example, which should not be used as proof that deactivation failed or succeeded.",
+  "proposed_routing": "Add a compact dated deactivation contract and sample discrepancy to the existing Meter subsection or an approved grouped Meter lifecycle API source. Route to this operation for the required ID and response, and to the Meter object for generic status meanings.",
+  "uncertainties": [
+    "The response status/timestamp inconsistency remains unresolved. Do not assert a guaranteed active/inactive return, timing window, error, or delivery behavior from the example.",
+    "The capture provides no account eligibility, test execution, live deactivation, or consequences for existing Price associations/invoices. Example API version is not a minimum."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter/deactivate documents deactivating a Billing Meter. A deactivated meter accepts no more meter events and cannot be attached to a Price (raw lines 5-7). The example is a secret-key POST /v1/billing/meters/{id}/deactivate with Stripe-Version 2026-10-28.endive. Meter ID is required and the API returns a Billing Meter (raw lines 9-15, raw lines 46-53). The response example is test-mode and reports status=active even though deactivated_at is populated (raw lines 33-39). Keep the prose effect and unresolved sample discrepancy. No prerequisite state, exact failures, repeat behavior, existing Price effect or actual outcome is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/billing/meter/deactivate as a compact deactivation entry within the Stripe Usage-Based Billing Meter route. The root and Stripe indexes lead to its Meter/configuration guidance. The fully read Meter object independently defines the same event and attachment restrictions for inactive meters. The unique operation-level guidance is the state-changing POST (raw lines 9-15, raw lines 46-53), the effect on later usage and new Price attachment (raw line 7), and the response discrepancy a reader must not turn into a promised status or observed runtime result (raw lines 33-39). The primary provides factual prose and example evidence, without an account eligibility guarantee, minimum API version, error details or proof of deactivation. The example does not establish an already-attached Price or invoicing effect."
+  }
+}

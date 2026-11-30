@@ -1,0 +1,74 @@
+{
+  "job_id": "api-charges-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/charges/retrieve",
+  "raw_path": "raw/stripe-api-charges-retrieve-2026-11-07.md",
+  "raw_sha256": "21600037ff49b24b6c6665a4105aa10f371c86a96d4a29608022d591f6755ca4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 119
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the details of a charge that has previously been created.",
+      "location": "raw/stripe-api-charges-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "Before you can run the following code snippet, you need to call these APIs with the provided parameters to set up the prerequisite API object(s).",
+      "location": "raw/stripe-api-charges-retrieve-2026-11-07.md:11"
+    },
+    {
+      "text": "- `id` (string, required)",
+      "location": "raw/stripe-api-charges-retrieve-2026-11-07.md:114"
+    },
+    {
+      "text": "Returns a charge if a valid identifier was provided",
+      "location": "raw/stripe-api-charges-retrieve-2026-11-07.md:119"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3-9",
+      "finding": "Routes to Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18-25",
+      "finding": "Routes to legacy Charges, Payment Intents, Payment Methods and the separate Payment Records source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 29-56",
+      "finding": "Scopes legacy card payment creation deprecation separately from retrieval and documents taking the Charge ID from an error to retrieve the outcome."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 25-34 and 80-86",
+      "finding": "Describes latest_charge as the latest attempt, and explains why a Charge may have null balance-transaction details under asynchronous capture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 37-41",
+      "finding": "The Charge ID is also used in a separate PaymentAttemptRecord lookup for historical Charges, which returns a different object."
+    }
+  ],
+  "findings": [
+    "A read by the required valid string identifier returns the previously created Charge. An invalid identifier raises an error. No error code is stated.",
+    "The sample first creates a test Charge to produce a usable ID, then illustrates secret-key GET /v1/charges/{id} with Stripe-Version 2026-10-28.endive. The sample setup is a prerequisite for the snippet, not a requirement to create a Charge when a valid ID already exists.",
+    "The JSON is an illustrative test-mode Charge, with succeeded, paid and captured fields and a populated balance_transaction. It is not evidence of a live payment or a promise of those fields' values for all Charges."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The legacy APIs source already routes the principal retrieval use case, obtaining a Charge by ID to inspect its outcome. Payment Intents describes the latest attempt and asynchronous capture boundaries. The exact GET and generic invalid-ID response are compact reference details beyond the existing route, with no separate lifecycle or unusual integration guard documented here.",
+  "proposed_routing": "Add a navigational Retrieve a Charge raw link to Other Details (Charges API) in wiki/sources/source-stripe-legacy-apis.md. Keep latest_charge guidance under Payment Intents and PaymentAttemptRecord retrieval under Payment Records.",
+  "uncertainties": [
+    "The linked errors anchor does not add an error code or response schema to this capture.",
+    "The version is the printed example header. Runtime account access, live test execution, payout settlement and endpoint retirement are not established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/charges/retrieve is the November 7, 2026 Charge retrieval reference. It retrieves an existing Charge by its unique ID and says the corresponding Charge information is also returned when creating or refunding a charge (raw lines 1-7). The prerequisite POST creates the test object for the illustration. The secret-key retrieval example uses GET /v1/charges/{id} and Stripe-Version 2026-10-28.endive (raw lines 9-22). id is a required string. A valid identifier returns a Charge and an invalid one raises an error, with no exact failure code given (raw lines 112-119). The sample returns a captured, paid and succeeded Charge with livemode false (raw lines 28-36, raw lines 50-74, raw lines 100-108). The read itself does not modify the Charge, and the sample does not establish a live payment, settlement or availability on a particular account.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/charges/retrieve. The November API reference supplies the exact request and generic valid/invalid ID result (raw lines 18-22, raw lines 112-119). The Stripe index's legacy APIs source already tells readers to use a Charge ID from a decline to retrieve outcome, and the Payment Intents source routes latest-attempt lookup. Attach the exact GET reference to the legacy Charges route. Preserve that the fixture creation is only setup for the test example (raw lines 9-14), that Charge retrieval and card payment creation have distinct scopes, and that the linked error material would need separate evidence for a status code or body (raw line 119). Keep the separate historical PaymentAttemptRecord lookup under the Payment Records route. The versioned, test-mode sample does not establish live results (raw lines 18-22, raw line 61)."
+  }
+}

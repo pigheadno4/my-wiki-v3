@@ -1,0 +1,79 @@
+{
+  "job_id": "api-checkout-sessions-line-items",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/checkout/sessions/line_items",
+  "raw_path": "raw/stripe-api-checkout-sessions-line-items-2026-11-07.md",
+  "raw_sha256": "560d4acf13aeda897ea19e2d415fb3f8215538ec08c986ff634e8371daf78a22",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 77
+    }
+  ],
+  "quotes": [
+    {
+      "text": "There is also a URL where you can retrieve the full (paginated) list of line items.",
+      "location": "raw/stripe-api-checkout-sessions-line-items-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-checkout-sessions-line-items-2026-11-07.md:14"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-checkout-sessions-line-items-2026-11-07.md:70"
+    },
+    {
+      "text": "If no more line items are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-checkout-sessions-line-items-2026-11-07.md:77"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–21",
+      "finding": "Routes through Stripe's provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16–25, 46–53, 87, and 833–839",
+      "finding": "Catalog routes to Checkout Sessions, fulfillment, adjustable quantities and the Stripe Checkout concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-fulfillment.md",
+      "scope": "lines 12–42",
+      "finding": "Shows expanded Session line items in the fulfillment sketch and separately calls for auto-pagination when there are many line items."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-adjustable-quantities.md",
+      "scope": "lines 49–72",
+      "finding": "Shows listLineItems(session.id,{limit:100}) for finalized quantities after payment in an April Node example; November variant index is navigation."
+    },
+    {
+      "path": "wiki/concepts/stripe-checkout.md",
+      "scope": "lines 151–160 and 219–227",
+      "finding": "Summarizes finalized line-item lookup and keeps separate payment status and webhook fulfillment checks."
+    },
+    {
+      "path": "raw/stripe-api-checkout-sessions-2026-11-07.md",
+      "scope": "full, lines 1–53",
+      "finding": "The Checkout Sessions API overview independently routes to this exact GET operation and separates list-items retrieval from Session update, retrieve and expire."
+    }
+  ],
+  "findings": [
+    "The includable line_items field during Session retrieval contains only the first handful; the dedicated GET exposes the complete paginated line-item list.",
+    "The endpoint takes the Checkout Session ID, optional forward/backward cursor and per-page limit. It returns separate Line Item objects, and exhausted pagination gives an empty array.",
+    "The Endive curl and one-item test response are examples, not proof of checkout payment or fulfillment."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The exact endpoint and paging contract strengthen already discoverable Checkout fulfillment and line-item reconciliation routes. Their guidance already distinguishes ordinary Session retrieval with expanded items from fetching more lines, and shows the dedicated SDK method. Keep the explicit partial-versus-full distinction with this raw locator instead of a duplicative standalone summary.",
+  "proposed_routing": "Attach the pinned reference to source-stripe-checkout-fulfillment and route through stripe-checkout and the adjustable-quantities reconciliation section where appropriate. Keep the existing Checkout Sessions API overview as the exact REST locator.",
+  "uncertainties": [
+    "The capture says first handful without a fixed embedded count. The 2026-10-28.endive request header is example-specific; it establishes no version parity or SDK support outside the captured examples.",
+    "The read cannot prove payment or fulfillment, and the capture gives no specific error response or required Session payment/completion state."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/checkout/sessions/line_items documents GET /v1/checkout/sessions/:id/line_items. Session retrieval can include a line_items property containing the first handful; the separate URL exposes a full paginated list (raw lines 5-14). It requires the Checkout Session ID and documents optional previous and next object-ID cursors, with page limit 1–100 and default 10 (raw lines 61-73). The response places up to limit separate Line Item objects in data after the starting_after Line Item when supplied, with empty data if no more are available (raw lines 75-77). The illustrative secret-key curl uses Stripe-Version 2026-10-28.endive; the test example shows one item with quantity, price and amounts and has_more=false (raw lines 9-15 and raw lines 17-59). No fixed inline count, operation-specific error, payment prerequisite or observed payment/fulfillment result is established.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/checkout/sessions/line_items. The root index leads to the Stripe index and Stripe Checkout. The fulfillment source already tells readers to expand line_items and use auto-pagination for many items, and the adjustable-quantities source demonstrates listLineItems for finalized item quantities. The Checkout Sessions API overview provides navigation to the exact endpoint. This capture supplies factual REST details for that existing route, including the partial inline field, full pagination alternative, ID/cursor requirements and exhaustion response (raw line 7 and raw lines 61-77). Preserve the unspecified inline count and example-only Endive scope (raw lines 11-15); keep a successful list read distinct from proof that payment or fulfillment completed."
+  }
+}

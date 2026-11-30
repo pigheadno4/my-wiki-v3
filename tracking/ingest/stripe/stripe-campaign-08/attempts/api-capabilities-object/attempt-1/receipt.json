@@ -1,0 +1,78 @@
+{
+  "job_id": "api-capabilities-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/capabilities/object",
+  "raw_path": "raw/stripe-api-capabilities-object-2026-11-07.md",
+  "raw_sha256": "c042b940a511f1a22b2c1f08cf61f93011a6f7cb8f5db966f541a76632742dd5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 76
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The account for which the capability enables functionality.",
+      "location": "raw/stripe-api-capabilities-object-2026-11-07.md:49"
+    },
+    {
+      "text": "Whether the capability has been requested.",
+      "location": "raw/stripe-api-capabilities-object-2026-11-07.md:55"
+    },
+    {
+      "text": "Time at which the capability was requested. Measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-capabilities-object-2026-11-07.md:58"
+    },
+    {
+      "text": "The capability is inactive with requirements pending verification.",
+      "location": "raw/stripe-api-capabilities-object-2026-11-07.md:73"
+    },
+    {
+      "text": "The capability is unrequested.",
+      "location": "raw/stripe-api-capabilities-object-2026-11-07.md:76"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3-9",
+      "finding": "Routes to Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 437-443 and 819-827",
+      "finding": "Routes to method support and Accounts v1 object and creation references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-object.md",
+      "scope": "lines 12-31",
+      "finding": "Account-level capabilities map covers requested capabilities and active, inactive and pending. Requirements and future_requirements in that source are account-level fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-create.md",
+      "scope": "lines 14-22",
+      "finding": "Documents capability requests on account creation and the requirement and verification boundary for activation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-connect-support.md",
+      "scope": "lines 16-32",
+      "finding": "Gives payment-method-specific request and activation differences with a bank-transfer example, but not the generic Capability object's status and requirement fields."
+    }
+  ],
+  "findings": [
+    "The distinct capability object identifies a capability and its owning Account. Its requested flag and nullable requested_at are separate from the capability status.",
+    "The object has present and future capability requirement information about what needs collecting and by when. Status values are active, inactive, pending and unrequested. Pending means inactive with requirements pending verification.",
+    "The sample shows card_payments with requested true and status inactive. It does not demonstrate a transition or successful activation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Accounts v1 map covers requested capability statuses and uses account-level requirements fields. This distinct object answers how to distinguish unrequested, requested-but-inactive and awaiting verification for an individual capability and where to find the capability's own current and upcoming requirement information.",
+  "proposed_routing": "Add a dated Capability API object summary under the Stripe index's Connect Accounts v1 routes. Cross-link from wiki/sources/source-stripe-api-accounts-object.md to distinguish the individual resource from the account-level capabilities map.",
+  "uncertainties": [
+    "The capture does not include a request, API-version header, operation errors, or a timeline or guarantee for capability approval.",
+    "Nested requirement details and linked Connect future requirements guidance are navigation beyond the parent-field descriptions. The primitive status values alone do not establish live account enablement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/capabilities/object is the November 7, 2026 Capability object reference. It identifies the capability and expandable Account for which it enables functionality (raw lines 1-8, raw lines 40-49). requested separately records whether it has been requested, with a nullable requested_at Unix timestamp in seconds. requirements and future_requirements give the information to collect and when, including upcoming new requirements (raw lines 51-61). The documented statuses are active, inactive, pending and unrequested, with pending defined as inactive while requirements await verification (raw lines 63-76). The card_payments sample is requested yet inactive (raw lines 11-13, raw lines 24-36). This object reference documents no request operation, retry or activation timing, explicit API version or live account enablement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/capabilities/object. The Stripe index routes to Accounts v1 and method-specific Connect support. The Account object summarizes only its map of requested capabilities and Account-level requirements. The dedicated Capability capture documents its own requirement records, nullable request timestamp and unrequested state as well as pending verification (raw lines 48-76). Add the exact dated object route and link it from the Accounts object so onboarding readers can distinguish the two object shapes and see why a request alone does not establish activation (raw lines 24-36). Preserve the distinct scope of each object and the absence of an activation timeline or runtime proof. The linked nested and future-requirement pages are navigation beyond the captured parent-field evidence (raw lines 51-61)."
+  }
+}

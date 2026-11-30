@@ -1,0 +1,79 @@
+{
+  "job_id": "api-connected-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/connected-accounts",
+  "raw_path": "raw/stripe-api-connected-accounts-2026-11-07.md",
+  "raw_sha256": "24bce79a9623d230c92967faa69bf8478636b2249860ea0f1deddc24f44e3cd0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 18
+    }
+  ],
+  "quotes": [
+    {
+      "text": "To act as a connected account, include a `Stripe-Account` header containing the connected account ID",
+      "location": "raw/stripe-api-connected-accounts-2026-11-07.md:14"
+    },
+    {
+      "text": "The connected account ID is set per-request.",
+      "location": "raw/stripe-api-connected-accounts-2026-11-07.md:16"
+    },
+    {
+      "text": "Methods on the returned object reuse the same account ID.",
+      "location": "raw/stripe-api-connected-accounts-2026-11-07.md:16"
+    },
+    {
+      "text": "-H \"Stripe-Account: acct_1032D82eZvKYlo2C\"",
+      "location": "raw/stripe-api-connected-accounts-2026-11-07.md:10"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3-9",
+      "finding": "Routes to Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 819-832",
+      "finding": "Indexes general API authentication and Connected Accounts API operations but no cross-operation header/context entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-authentication.md",
+      "scope": "lines 12-34",
+      "finding": "Covers credential schemes, test/live keys and SDK key overrides without the connected-account routing context or returned object methods."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts.md",
+      "scope": "lines 12-24",
+      "finding": "Covers Account CRUD and Accounts v2 direction, distinct from acting on another resource on behalf of a connected account."
+    },
+    {
+      "path": "wiki/sources/source-stripe-pmd-registration.md",
+      "scope": "lines 47-53",
+      "finding": "Documents the header for its direct-charge domain-registration case and omission for other charge types."
+    },
+    {
+      "path": "raw/stripe-connect-authentication-2026-11-07.md",
+      "scope": "fully read numbered lines 1-171",
+      "finding": "Provides platform secret and per-request header examples for server calls, client-side library arguments, and a separate Accounts v2 retrieval path. The checked guide does not state that methods on a returned object reuse the same account ID."
+    }
+  ],
+  "findings": [
+    "A Stripe Connect request can act on behalf of a connected account by including Stripe-Account with the connected account ID, typically acct_-prefixed.",
+    "The capture says the ID is per-request and that methods on the returned object reuse that ID. It gives no SDK, language or version for the latter statement.",
+    "The cURL illustration is a GET for one Charge in connected-account context with a test secret-key placeholder, no named API version and no response."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Wiki routes cover API credentials and domain-specific Connect header examples but do not expose the general per-request Connect account scope or the article's returned-object reuse caveat. Add these directly to authentication with the same-object limitation and the missing SDK/version made explicit.",
+  "proposed_routing": "Attach a small Connected-account request context section and exact raw link to wiki/sources/source-stripe-api-authentication.md and cross-link from the Accounts API route. Distinguish requests acting for a connected account from Account CRUD and the separate client-side guide.",
+  "uncertainties": [
+    "The page does not name SDKs, languages or API versions for returned-object methods, or describe permission requirements, error responses or live access.",
+    "The linked Connect, Accounts and authentication guides are navigation from the primary page. The separate fully read authentication guide further qualifies the actor and server/client boundaries."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/connected-accounts is the November 7, 2026 Connected Accounts API reference. It says a Stripe Connect integration can act on behalf of a connected account using a Stripe-Account header with that account's ID, typically acct_-prefixed. The account is set per request and methods on the returned object reuse that same ID (raw lines 14-16). The illustration is a Charge GET with a test secret placeholder and the header (raw lines 7-12). It gives no named SDK or version for object-method account reuse, no response or error contract, and no account eligibility or live outcome. The linked guide provides a separate implementation route (raw line 18).",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/connected-accounts as a focused attachment to the existing API Authentication wiki entry. Stripe index routes to that general credentials source and the Accounts CRUD reference, and the payment-domain guide already illustrates Stripe-Account for domain registration. The fully read Connect authentication guide corroborates per-request server-side selection and independently describes client-side options. The primary capture also states the specific returned-object method reuse behavior (raw lines 14-16), which the checked routes do not expose and which matters when reasoning about scope on follow-up calls. Preserve the per-request and returned-object qualifications, avoid treating the cURL example as a cross-SDK guarantee (raw lines 7-12), and keep linked implementation detail distinct (raw line 18). The capture does not determine permission scope or live access."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "job_id": "api-cards-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cards/delete",
+  "raw_path": "raw/stripe-api-cards-delete-2026-11-07.md",
+  "raw_sha256": "a7d7265149a9bb0ab93861860feca4e7bb378075fbc94a42071bd511be96b0e6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If you delete a card that is currently the default source, then the most recently added source will become the new default.",
+      "location": "raw/stripe-api-cards-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "If you delete a card that is the last remaining source on the customer, then the default_source attribute will become null.",
+      "location": "raw/stripe-api-cards-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "If you delete the last remaining card on a recipient, then the default_card attribute will become null.",
+      "location": "raw/stripe-api-cards-delete-2026-11-07.md:9"
+    },
+    {
+      "text": "Returns a DeletedCard object.",
+      "location": "raw/stripe-api-cards-delete-2026-11-07.md:45"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root links provider-specific Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18-25 and 822-832",
+      "finding": "Routes Stripe Legacy APIs and source references. Creation/migration and payment-method routes are distinct from this deletion contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 29-36, 98-104 and 145-152",
+      "finding": "Provides legacy Cards migration and an independent PaymentIntent default_source fallback. Existing text does not establish how the Customer/Recipient default changes when a legacy Card is deleted."
+    },
+    {
+      "path": "raw/stripe-api-cards-2026-11-07.md",
+      "scope": "full lines 1-56 on preceding lane assignment",
+      "finding": "Legacy Cards overview identifies this linked API as deprecated in favor of PaymentMethods and distinguishes customer card versus recipient debit-card storage."
+    }
+  ],
+  "findings": [
+    "The legacy Card delete mutates the default if the deleted Card was the default. Replace a Customer default with the most recently added remaining source; clear default_source when the last source is deleted. For Recipient, choose the most recently added remaining card or clear default_card if the last is deleted.",
+    "The guide suggests considering a guard to prevent customers on paid subscriptions from deleting every saved card, so they retain a default for the next attempt. It does not describe a deletion restriction or invoice outcome guarantee.",
+    "A secret-key Customer DELETE sample pins 2026-10-28.endive. The Customer and card IDs are required. The documented return is DeletedCard, illustrated with deleted=true."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The legacy source explains migration but lacks the deterministic default replacement and clearing rules, which affect existing payment instrument selection. Capture these consequences as concise maintenance facts without treating the delete request as a modern PaymentMethod detach.",
+  "proposed_routing": "Add a dated Card deletion note under Saved legacy cards in wiki/sources/source-stripe-legacy-apis.md, alongside but distinct from creation-side default selection and PaymentIntent fallback. Locate recipient versus customer and subscription qualification at raw lines 7-11.",
+  "uncertainties": [
+    "The sibling overview identifies deprecation; the primary delete endpoint does not give a retirement date, account access or Recipient request path.",
+    "No concrete failure response or observed outcome is shown. The example is Customer-only and the API version header is not a minimum."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cards/delete documents deleting a legacy Card. On a Customer, deleting the default card promotes the most recently added remaining source, and deleting the last remaining source clears default_source. For a Recipient, deleting the default card promotes the most recently added remaining card, and deleting the last card clears default_card (raw lines 5-9). For customers on paid subscriptions it suggests that the integration may want to prevent all saved cards from being deleted, to retain a default for the next invoice payment attempt (raw line 11). The Customer-only secret-key DELETE example shows a preceding Customer creation and header 2026-10-28.endive. Customer ID and Card ID are required; return is DeletedCard, with deleted=true in the example (raw lines 13-45). The capture provides no recipient request example, error code, access policy or evidence of actual deletion or invoice payment.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/cards/delete. The root and provider indexes lead to Stripe Legacy APIs, which covers migration and how an omitted payment_method can fall back on default_source in a qualified PaymentIntent confirmation. That leaves a distinct maintenance question about how Card deletion selects or clears the Customer or Recipient default (raw lines 7-9). Add a dated note under Saved legacy cards. Carry the paid-subscription guard as advice (raw line 11), the Customer-only example and version header (raw lines 20-26), and the documented return shape (raw lines 28-45). The primary capture supplies factual deletion semantics. The separate Cards overview establishes deprecation and links this operation. Keep this legacy action distinct from PaymentMethods detach, and preserve unknown retirement, access and runtime outcomes."
+  }
+}

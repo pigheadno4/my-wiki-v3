@@ -1,0 +1,93 @@
+{
+  "job_id": "api-climate-product-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/climate/product/object",
+  "raw_path": "raw/stripe-api-climate-product-object-2026-11-07.md",
+  "raw_sha256": "89d0c70bb18acfc484105a61f3a409c2a342a4c551a2bee14bf42e456b2ef0e1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "For convenience, Climate product IDs are human-readable strings that start with `climsku_`.",
+      "location": "raw/stripe-api-climate-product-object-2026-11-07.md:50"
+    },
+    {
+      "text": "Current prices for a metric ton of carbon removal in a currency’s smallest unit.",
+      "location": "raw/stripe-api-climate-product-object-2026-11-07.md:59"
+    },
+    {
+      "text": "If the year is in the past, this represents spot inventory with guaranteed delivery.",
+      "location": "raw/stripe-api-climate-product-object-2026-11-07.md:62"
+    },
+    {
+      "text": "The quantity of metric tons available for reservation.",
+      "location": "raw/stripe-api-climate-product-object-2026-11-07.md:68"
+    },
+    {
+      "text": "The carbon removal suppliers that fulfill orders for this Climate product.",
+      "location": "raw/stripe-api-climate-product-object-2026-11-07.md:74"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–21; Climate and carbon-removal route search",
+      "finding": "Root catalog routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 15–26 and 772–799; Climate and carbon-removal route search",
+      "finding": "Generic Product/Price and Stripe sources exist but no Climate carbon-removal inventory route was found."
+    },
+    {
+      "path": "wiki/companies/stripe.md",
+      "scope": "lines 8–36; Climate and carbon-removal search",
+      "finding": "Provider page starts with payment API products and yielded no Climate route in the text search."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "lines 15–43",
+      "finding": "Merchant catalog Products and Prices support checkout/billing. This is a distinct namespace and purpose from carbon-removal inventory."
+    },
+    {
+      "path": "raw/stripe-api-climate-product-2026-11-07.md",
+      "scope": "full, lines 1–25",
+      "finding": "Defines the product as a type of carbon-removal unit available for reservation. Shows List and Retrieve routes, and says Retrieve shows current price and availability."
+    },
+    {
+      "path": "raw/stripe-api-climate-product-retrieve-2026-11-07.md",
+      "scope": "full, lines 1–64",
+      "finding": "Shows the same test-mode response and describes valid-ID retrieval. It does not define delivery-year, decimal-quantity and minor-unit field semantics."
+    },
+    {
+      "path": "raw/stripe-climate-orders-carbon-removal-inventory-2026-11-07.md",
+      "scope": "full, lines 1–31",
+      "finding": "Describes the portfolio or individual supplier purchase choice, and explains pricing/fees. Future portfolio delivery is expressed in terms of likelihood and expected year."
+    },
+    {
+      "path": "raw/stripe-climate-orders-how-it-works-2026-11-07.md",
+      "scope": "full, lines 1–80",
+      "finding": "Distinguishes future supplier delays and failures from already verified and delivered spot inventory at lines 47–67. Linked third-party and ordering pages are navigation here."
+    }
+  ],
+  "findings": [
+    "The Climate product is an inventory object with a human-readable climsku_ ID, minor-unit prices per metric ton, a decimal-string reservable quantity, a nullable delivery year and supplier objects.",
+    "A delivery year is an expectation. The reference restricts its guaranteed-delivery language to a past delivery year indicating spot inventory; the separately read Climate Orders guide also limits its spot language to already verified and delivered inventory.",
+    "The sample is a single test-mode portfolio object. Its prices, tonnage, named supplier and year do not establish current availability or order fulfilment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Stripe wiki lacks a Climate product route. This object provides durable facts beyond that gap: an engineer must interpret amount units and decimal-string metric tons correctly and distinguish future expected delivery from spot inventory. The generic Stripe Product/Price route and companion Climate read example do not establish those contractual meanings.",
+  "proposed_routing": "Create a Climate Products object reference under the Stripe index, linked to the Climate Products API overview and future Climate Orders inventory/fulfillment coverage. Keep the ordinary merchant Product and Price route separate from this namespace.",
+  "uncertainties": [
+    "No explicit API version is given by the object capture. The example is test mode; no current price, reservable availability, reservation or delivery was confirmed.",
+    "The attribute says delivery_year is nullable but gives no semantics for null, and the capture does not define order placement, error behavior, or delivery state transitions. Nested supplier/price links are navigation, and their separate query bodies were not read."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/climate/product/object documents climate.product, identified by a human-readable climsku_ ID (raw lines 47-53). The price map is current price for one metric ton in each currency's smallest unit, metric_tons_available is a decimal string for quantity available for reservation, and suppliers lists those who fulfill its orders (raw lines 58-74). Nullable delivery_year gives expected delivery; a year in the past represents spot inventory with guaranteed delivery (raw lines 61-62). The example is a single test-mode object with USD fee/subtotal/total fields, quantity, delivery year and nested supplier information (raw lines 9-45 and raw lines 64-65). The object capture gives no explicit API version, null-year interpretation, reservation/ordering or failure contract, or live pricing, inventory or delivery result. The separately read Climate Orders guide distinguishes spot purchases from the future-delivery delay/failure model.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/climate/product/object. The root index routes to the Stripe catalog, where the nearest Product/Price summary is merchant billing/checkout catalog material. No Climate carbon-removal inventory wiki route was found. The fully read Climate Products overview routes to retrieve and list and explains the inventory purpose; the object distinguishes what current per-ton prices, available quantity, delivery-year and supplier fields mean (raw lines 58-74). A dedicated or grouped Climate Products reference would let an integration determine whether a year indicates guaranteed spot inventory and how to interpret price and quantity types. Preserve nullable/expected-year wording and the spot-only condition (raw lines 61-68), the test-mode sample scope (raw lines 9-45), and the lack of observed inventory or delivery. The links to nested price/supplier details and to the inventory guide provide navigation within the object; the separately read inventory guide is factual context for portfolio vs individual suppliers, not current inventory evidence (raw lines 49-50, raw line 58 and raw line 73)."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "job_id": "api-billing-meter-event-adjustment-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter-event-adjustment/object",
+  "raw_path": "raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07.md",
+  "raw_sha256": "cb96edde4e0e7e06bc5dc1669747ecf43f092ad2b39b6a31fcc5fe71e41d4eda",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 51
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The name of the meter event. Corresponds with the `event_name` field on a meter.",
+      "location": "raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07.md:31"
+    },
+    {
+      "text": "The event adjustment has been processed.",
+      "location": "raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07.md:42"
+    },
+    {
+      "text": "The event adjustment is still being processed.",
+      "location": "raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07.md:45"
+    },
+    {
+      "text": "Time period cancellation is not supported yet.",
+      "location": "raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07.md:48"
+    },
+    {
+      "text": "Cancel a single meter event by identifier.",
+      "location": "raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07.md:51"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 295-299 and 767-769",
+      "finding": "Routes to Meter configuration and the Usage-Based Billing concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+      "scope": "lines 29-44",
+      "finding": "Documents cancel by event identifier, timing limits and finalized invoice handling, with no status interpretation."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 65-77 and 208-214",
+      "finding": "Summarizes adjustment operation and its distinct usage summary route but does not distinguish pending and processed adjustments."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-event-adjustment-create-2026-11-07.md",
+      "scope": "fully read numbered lines 1-53",
+      "finding": "Documents the create request and unsupported period cancellation, and shows pending in one test response without defining complete or pending."
+    }
+  ],
+  "findings": [
+    "The object represents a Billing Meter Event Adjustment. event_name matches the Meter's event_name and is limited to 100 characters. The nullable cancel object specifies the event; the only documented type cancels one event by identifier and period cancellation is unsupported.",
+    "status pending means the adjustment is still processing; complete means it has been processed. The test example is pending and therefore demonstrates no completed cancellation.",
+    "The object page does not explain processing duration, failures, request requirements, polling, or downstream invoice handling."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Meter configuration route explains how to request cancellation. Only this checked object reference supplies the distinct pending-versus-processed contract that prevents reading the create example's pending response as a completed adjustment. The no-period-cancellation rule also deserves to be findable with the correction workflow, corroborated by the create capture.",
+  "proposed_routing": "Attach a short dated Meter Event Adjustment status section with this raw link to wiki/sources/source-stripe-usage-based-billing-meters-configure.md. Surface the status distinction and single-event scope next to the existing adjustment concept route.",
+  "uncertainties": [
+    "There is no explicit API version, processing SLA, retry, error handling, cancellation polling contract or invoice restatement evidence in this object reference.",
+    "The linked cancel subfield reference is navigation beyond the top-level description and test example."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter-event-adjustment/object is the November 7, 2026 Billing Meter Event Adjustment object reference, showing a test-mode pending adjustment to cancel by identifier (raw lines 1-20). Its cancel object is nullable, event_name corresponds to the Meter's event_name with a 100-character ceiling, and livemode distinguishes test from live object mode (raw lines 24-36). Status pending means still processing and complete means processed (raw lines 38-45). The only documented adjustment type cancels one event by identifier, with period cancellation unsupported (raw lines 47-51). The capture has no operation request, error, processing duration, polling flow or proof of a completed adjustment or altered invoice.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/billing/meter-event-adjustment/object. The Stripe index routes to Meter configuration and Usage-Based Billing, which already explain a single-event correction by identifier and the separately sourced invoice and timing limits. The fully checked create reference corroborates the single-event request, and its test result is pending without defining that state. This capture supplies the durable response interpretation needed to answer whether an accepted pending adjustment is already processed, and explicitly rules out period cancellation (raw lines 38-51). Attach the factual status semantics to the existing Meter configuration route, with its test example qualified (raw lines 9-20). Keep optional cancel subfield detail as raw navigation (raw lines 27-28), and preserve no stated processing time, polling or invoice result."
+  }
+}

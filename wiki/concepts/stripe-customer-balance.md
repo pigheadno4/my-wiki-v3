@@ -26,6 +26,8 @@ Funds flow in when customers overpay via bank transfer or when transfers aren't 
 
 **Pay from cash balance**: The November 2026 guide first says to enable bank transfers in Dashboard. Create a PaymentIntent with `payment_method_data.type: 'customer_balance'`, the amount/currency, and `customer_account` for a customer-configured Accounts v2 Account or `customer` for Customers v1; its example sets `confirm: true`. The May Node.js example also includes `payment_method_types: ['customer_balance']`, while November curl omits it, without proving API removal. The page says sufficient available cash succeeds and insufficient cash fails; verify the actual Intent state before treating a request or return URL as payment success. See [[source-stripe-customer-balance]].
 
+The November 2026 [[source-stripe-customer-balance#Cash Balance object and Customer deletion|Cash Balance object reference]] says a Customer with any cash balances cannot be deleted, even if the balance is zero.
+
 ## Reconciliation
 
 **Modes**: `automatic` (default) or `manual`. Override per customer: `stripe.customers.update(id, { cash_balance: { settings: { reconciliation_mode: 'manual' } } })`. Reset with `merchant_default`.
@@ -48,6 +50,8 @@ Automatic partial funding of an incomplete PI can occur on arrival of funds. Aut
 
 **Unreconciled funds**: The bank-transfer overview says Stripe attempts return after funds have been held for **more than 75 days**; the reconciliation guide describes returning the aged portion at **75 days**, with newer funds aging separately. A return attempt can fail. If customer bank account information still cannot be determined by **day 90**, remaining aged funds are swept to the merchant's Stripe balance. This is not another return attempt, and the merchant remains responsible for reconciliation. See [[source-stripe-customer-balance-reconciliation]] and [[source-stripe-bank-transfers]].
 
+The November 2026 [[source-stripe-customer-balance-reconciliation#Cash Balance API funds-available trigger|Cash Balances API overview]] documents `cash_balance.funds_available` when a positive balance remains after automatic reconciliation of new funds, or whenever new funds enter a manually reconciled cash balance.
+
 ## Invoice Balance (Credit Balance)
 
 Adjusted via Customer Balance Transactions. Applied at invoice finalization to reduce amount due. Represents a liability — not spendable as cash. Distinct from credit balance (see Customer Credit Balance docs).
@@ -63,6 +67,8 @@ Adjusted via Customer Balance Transactions. Applied at invoice finalization to r
 | `return_initiated` | Unspent funds being returned to customer's bank account |
 | `return_canceled` | Return attempt canceled (bank details not collected or refund canceled) |
 | `transferred_to_balance` | Funds swept to merchant's Stripe balance due to failed refund or missing bank details |
+
+The November 2026 [[source-stripe-customer-balance#Cash Balance Transaction API object|Cash Balance Transaction API object]] lists `adjusted_for_overdraft` and `funding_reversed` alongside the seven guide-covered types and says future types may be added. For a transaction's currency, `net_amount` is the signed change and `ending_balance` is the resulting available balance.
 
 ## Funding Instructions
 

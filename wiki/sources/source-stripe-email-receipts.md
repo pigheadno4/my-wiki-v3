@@ -54,6 +54,8 @@ Receipts pull data from the `Charge` object created at PaymentIntent confirmatio
 - Update the `Charge` object: `stripe.charges.update(chargeId, { description: '...' })`
 - Changes to a confirmed PaymentIntent do NOT appear on receipts
 
+- [[source-stripe-legacy-apis#Update a Charge API]] — Charge update endpoint and receipt email.
+
 ## Images (Invoice PDF, receipt, email)
 
 ![Invoice PDF](../raw/assets/stripe-invoice-pdf-example.png)

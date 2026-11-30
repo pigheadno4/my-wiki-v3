@@ -1,0 +1,82 @@
+{
+  "job_id": "api-charges-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/charges/update",
+  "raw_path": "raw/stripe-api-charges-update-2026-11-07.md",
+  "raw_sha256": "304194c2ed42c7f6b9f861af82983c5b8f89bc076e4519ed46b6664142ae6cb4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 151
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided will be left unchanged.",
+      "location": "raw/stripe-api-charges-update-2026-11-07.md:7"
+    },
+    {
+      "text": "This field may only be updated if there is no existing associated customer with this charge.",
+      "location": "raw/stripe-api-charges-update-2026-11-07.md:129"
+    },
+    {
+      "text": "If this field is updated, then a new email receipt will be sent to the updated address.",
+      "location": "raw/stripe-api-charges-update-2026-11-07.md:141"
+    },
+    {
+      "text": "`transfer_group` may only be provided if it has not been set.",
+      "location": "raw/stripe-api-charges-update-2026-11-07.md:147"
+    },
+    {
+      "text": "This call will raise",
+      "location": "raw/stripe-api-charges-update-2026-11-07.md:151"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16–25 and line 99",
+      "finding": "The provider index routes to the legacy Charges guide, payment flows and email receipts guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 25–58",
+      "finding": "The Charges guide discusses metadata and card-payment creation deprecation. Its Other Details section does not give the endpoint-specific update guards."
+    },
+    {
+      "path": "wiki/sources/source-stripe-email-receipts.md",
+      "scope": "lines 14–55",
+      "finding": "The receipt guide routes post-confirmation description edits to the Charge and discusses triggering receipt delivery by updating a confirmed PaymentIntent. It lacks the direct Charge receipt_email update and unset-only Customer or transfer group rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-lists.md",
+      "scope": "lines 26–40",
+      "finding": "Separately describes blocklist effects of a fraudulent Charge report. The update capture itself describes fraud feedback and does not provide that blocklist contract."
+    }
+  ],
+  "findings": [
+    "The update changes provided fields and preserves omitted parameters. A Charge ID is required and the secret-key curl uses 2026-10-28.endive.",
+    "The customer field can associate an existing Customer only when no Customer is associated, and transfer_group can be supplied only if it is unset.",
+    "Updating the Charge receipt_email causes a new email receipt to the updated address. Fraud feedback supports fraudulent or safe and metadata keys or the complete map may be cleared.",
+    "A successful update returns a Charge. Invalid parameters raise an error. The metadata request/response is a test illustration."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing legacy API, receipts and Radar routes each cover adjacent behavior. None of the consulted routes answers whether a Charge update can replace an existing Customer or transfer group, or whether changing receipt_email directly on the Charge sends a new email. These are maintenance constraints and an external side effect rather than routine field names.",
+  "proposed_routing": "Propose an endpoint-specific entry under Other Details (Charges API) in wiki/sources/source-stripe-legacy-apis.md, with a reciprocal route from the receipt guide's Shared: Receipts Pull from Charge section. Keep the separate Radar report path linked where its downstream blocklist effect is relevant.",
+  "uncertainties": [
+    "The endpoint capture supplies no error codes, receipt delivery status, platform/account-specific eligibility, or minimum API version. It uses deprecated direct Charge creation solely as setup for the illustrated update, without declaring the update endpoint deprecated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/charges/update modifies only the parameters provided for the specified Charge (raw line 7). The sample creates a Charge for setup, then uses a secret-key curl for /v1/charges/{CHARGE_ID} under 2026-10-28.endive to change metadata (raw lines 9-23). The update requires the Charge id. It permits an existing Customer ID only if no Customer is already associated, and transfer_group only if unset (raw lines 125-129 and raw lines 146-147). Updating receipt_email sends a new email receipt to the updated address (raw lines 140-141). The capture documents fraud_details.user_report values fraudulent and safe, metadata key/map clearing and optional description and shipping (raw lines 131-144). Stripe documents a Charge return on successful update and an error for invalid update parameters (raw line 151). The test-mode example (raw lines 62-65) does not establish account-level access, exact error codes, minimum version or actual receipt delivery.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/charges/update. The existing wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-legacy-apis.md route covers metadata and the separate deprecation of using Charges to create card payments. The receipts guide links Charge edits for receipt description. This factual endpoint capture fills a distinct gap: the unset-only guards and new-email side effect (raw lines 127-129 and raw lines 140-147), with invalid-parameter behavior (raw line 151). Route to an endpoint addition under Other Details (Charges API) and cross-link the existing email receipts route. Preserve the Charge object scope, the sample-only Endive header and create setup (raw lines 9-23), and the distinction between documented email-send behavior and verified delivery."
+  }
+}

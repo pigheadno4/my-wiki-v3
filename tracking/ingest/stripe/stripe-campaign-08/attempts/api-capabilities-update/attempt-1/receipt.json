@@ -1,0 +1,78 @@
+{
+  "job_id": "api-capabilities-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/capabilities/update",
+  "raw_path": "raw/stripe-api-capabilities-update-2026-11-07.md",
+  "raw_sha256": "293f8da647359f1d65adbf56e42d3f14be94a06ae450e6222b239c267f80ec53",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 67
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Request or remove a capability by updating its `requested` parameter.",
+      "location": "raw/stripe-api-capabilities-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Passing true assigns the preview onboarding policy to the capability.",
+      "location": "raw/stripe-api-capabilities-update-2026-11-07.md:58"
+    },
+    {
+      "text": "There can be a delay before the requested capability becomes active.",
+      "location": "raw/stripe-api-capabilities-update-2026-11-07.md:61"
+    },
+    {
+      "text": "Attempting to remove a permanent capability returns an error.",
+      "location": "raw/stripe-api-capabilities-update-2026-11-07.md:63"
+    },
+    {
+      "text": "\"status\": \"inactive\"",
+      "location": "raw/stripe-api-capabilities-update-2026-11-07.md:47"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 441 and lines 819–827",
+      "finding": "Provider index routes to Connect payment support and Accounts v1 entries."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "lines 12–37",
+      "finding": "Describes the separate whole-Account update, including requested versus active and onboarding rules, but does not cover capability-specific unrequesting, errors or the preview flag."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-object.md",
+      "scope": "lines 12–20",
+      "finding": "Describes Account capability states and actual charge/payout enablement separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-connect-support.md",
+      "scope": "lines 14–38",
+      "finding": "Provides method-specific activation actor, account-role and eligibility context, not the capability endpoint removal contract."
+    }
+  ],
+  "findings": [
+    "The API updates an existing Account Capability by account and capability identifiers. requested=true requests it, with possible delay and activation requirements in the response.",
+    "For nonpermanent capabilities requested=false removes them; removal of a capability permanent once requested returns an error.",
+    "preview=true assigns the preview onboarding policy. The capture gives no prerequisites or entitlement terms for that policy.",
+    "The returned Capability example remains inactive with requested=true. The example secret-key request is tagged 2026-10-28.endive."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Accounts v1 update explains activation and onboarding for a different endpoint. This capture is the direct authority for a concrete operational question: whether an individual capability can be removed by setting requested=false and when that attempt errors.",
+  "proposed_routing": "Propose an Account Capability update route from wiki/sources/source-stripe-api-accounts-update.md under Onboarding and field restrictions and the Accounts v1 provider section. Link to the Account object and per-method Connect context for separate identity, enablement and eligibility.",
+  "uncertainties": [
+    "The capture does not enumerate which capabilities are permanent, specify exact activation timing or failure codes, give preview-access criteria, or establish a minimum API version. The example does not verify the account can accept card payments."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/capabilities/update updates an account's existing capability via requested; the sample targets card_payments on /v1/accounts/{ACCOUNT_ID}/capabilities with a secret-key placeholder and 2026-10-28.endive (raw lines 5-16). Both account_id and capability id are required. Optional preview=true assigns the preview onboarding policy (raw lines 51-58). requested=true requests a capability; activation may be delayed and activation requirements are returned in requirements arrays when present. requested=false can remove a nonpermanent capability, but a permanent capability removal raises an error (raw lines 60-63). The endpoint returns an Account Capability, illustrated with requested=true yet status=inactive (raw lines 20-49 and raw line 67). The capture supplies no permanent-capability list, precise timing, exact error, minimum version, or proof of account access or activation.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/capabilities/update. wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-api-accounts-update.md covers updating an Account and activation requirements, with another route for method-specific Connect eligibility. The selected endpoint is factual evidence for requesting or removing an individual Capability and the permanent-capability error and preview flag (raw lines 51-67). Add a capability-specific route from the existing Accounts update onboarding section. Preserve requested versus active, preview policy assignment versus verified access, the example API version (raw lines 11-16), and the unspecified permanent set and activation timing."
+  }
+}

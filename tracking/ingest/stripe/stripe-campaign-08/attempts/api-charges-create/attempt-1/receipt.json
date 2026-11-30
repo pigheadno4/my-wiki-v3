@@ -1,0 +1,77 @@
+{
+  "job_id": "api-charges-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/charges/create",
+  "raw_path": "raw/stripe-api-charges-create-2026-11-07.md",
+  "raw_sha256": "a0a563aba98fa07feb1ab26dcdd13a95806b54ef6c3010a7a0777092a99498a5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    },
+    {
+      "start": 86,
+      "end": 170
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This method is deprecated and will be removed soon.",
+      "location": "raw/stripe-api-charges-create-2026-11-07.md:7"
+    },
+    {
+      "text": "Uncaptured charges expire after a set number of days (7 by default).",
+      "location": "raw/stripe-api-charges-create-2026-11-07.md:117"
+    },
+    {
+      "text": "The request must be made with an OAuth key or the `Stripe-Account` header in order to take an application fee.",
+      "location": "raw/stripe-api-charges-create-2026-11-07.md:114"
+    },
+    {
+      "text": "you must also pass the ID of the associated customer.",
+      "location": "raw/stripe-api-charges-create-2026-11-07.md:148"
+    },
+    {
+      "text": "A common source of error is an invalid or expired card, or a valid card with insufficient available balance.",
+      "location": "raw/stripe-api-charges-create-2026-11-07.md:170"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16–25 and line 101",
+      "finding": "The provider index distinguishes legacy APIs, Payment Intents, and the authorization/capture guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 25–58",
+      "finding": "Existing reference covers card-payment creation deprecation, migration, server flow, and declines. Its Charges details lack operation-specific customer pairing and the capture=false request contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-auth-and-capture.md",
+      "scope": "lines 14–65",
+      "finding": "Covers method/network authorization windows and current Dashboard, Checkout and PaymentIntent capture flows. It does not describe the legacy Charge create parameter contract."
+    }
+  ],
+  "findings": [
+    "The dated API method is deprecated and expressly points existing integrations to a different flow such as Payment Intents. Its secret-key Endive example is a test-mode token charge with captured and paid fields.",
+    "For existing direct Charges, the endpoint specifies the pertinent customer/source pairs, default immediate capture versus authorization-only, and a default rather than universal seven-day expiry.",
+    "Application fees require an OAuth key or Stripe-Account header. The request also distinguishes destination-charge transfer data and connected-account business of record.",
+    "The return contract gives a Charge on success and an error on failure, naming invalid/expired cards and insufficient available balance. A test success is not evidence for any merchant account."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing legacy guide covers migration and declines but leaves a concrete maintenance query unanswered: for direct Charge creation, when must a customer accompany source, and what changes when capture is false? The current authorization/capture route covers a different creation flow. This endpoint supplies high-retrieval-value factual evidence with conditional requirements and a distinct legacy state transition.",
+  "proposed_routing": "Propose a scoped endpoint addition to wiki/sources/source-stripe-legacy-apis.md under Other Details (Charges API), with a dated direct-create raw locator from the card-payment flow and a cross-route to the current authorization/capture guide. Preserve the deprecated method scope.",
+  "uncertainties": [
+    "The method says removal is planned soon and supplies no date or account-specific enforcement. The request is an example tagged 2026-10-28.endive, with no stated minimum version. Individually optional table fields do not resolve all valid payment-input combinations. The example does not prove live execution or a universal authorization window."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/charges/create marks direct Charge creation deprecated and asks existing users to update to a flow such as Payment Intents (raw line 7). The server-style secret-key example targets /v1/charges with token, USD amount and 2026-10-28.endive (raw lines 9-17). Amount is in minor units and currency must be supported (raw lines 110-120); for a card, bank account or attached Source ID, include the associated Customer ID (raw lines 122-125 and raw lines 147-148). capture defaults to true; false authorizes for later capture and an uncaptured Charge expires after a set time, seven days by default (raw lines 116-117). Application fees require an OAuth key or Stripe-Account header, and Connect business-of-record and destination-transfer options are separate (raw lines 113-114, raw lines 133-134 and raw lines 162-166). The receipt rule applies when paid and in live mode, with explicit address override behavior (raw lines 139-142). Stripe says the call returns a Charge on success and raises an error on failure, commonly for an invalid or expired card or insufficient available balance (raw line 170). The paid/captured example is test mode (raw lines 46-69 and raw line 102). Removal timing, runtime eligibility, live execution and the complete set of valid input combinations remain unverified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/charges/create. Existing wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-legacy-apis.md already covers legacy Charge migration and declines, but the endpoint is factual evidence for a legacy maintenance decision that route does not answer: conditional Customer pairing and immediate capture versus authorization-only (raw lines 116-117 and raw lines 147-148). Add a scoped direct-create route under Other Details (Charges API), with the modern authorization/capture guide available for its separate flows. Preserve method-specific deprecation and unspecified removal timing (raw line 7), the Endive example boundary (raw lines 12-17), the default rather than universal seven-day expiry (raw line 117), and documented errors as common examples (raw line 170)."
+  }
+}

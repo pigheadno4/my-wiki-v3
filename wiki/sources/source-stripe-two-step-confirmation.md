@@ -51,6 +51,8 @@ The November capture uses Ruby for several server examples and `https://js.strip
 - [[stripe-payment-intents]] — PaymentIntent lifecycle, deferred creation, and confirmation context
 - [[source-stripe-payments-existing-customers]] — saved-payment-method display for returning customers
 
+- [[source-stripe-api-confirmation-tokens-test-create]] — Integration-test helper.
+
 ## Raw Sources
 
 - [[raw/stripe-payments-build-a-two-step-confirmation-2026-11-07|Full canonical guide captured 2026-11-07]]

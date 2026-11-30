@@ -1,0 +1,78 @@
+{
+  "job_id": "api-billing-meter-event-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter-event/create",
+  "raw_path": "raw/stripe-api-billing-meter-event-create-2026-11-07.md",
+  "raw_sha256": "8fb160f2f99d7fd518935d9bd5697463848d466fb720035796ef28de93e959ad",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Corresponds with the `event_name` field on a meter.",
+      "location": "raw/stripe-api-billing-meter-event-create-2026-11-07.md:48"
+    },
+    {
+      "text": "This must contain the fields corresponding to a meter’s `customer_mapping.event_payload_key` (default is `stripe_customer_id`) and `value_settings.event_payload_key` (default is `value`).",
+      "location": "raw/stripe-api-billing-meter-event-create-2026-11-07.md:53"
+    },
+    {
+      "text": "Stripe enforces uniqueness within a rolling period of at least 24 hours.",
+      "location": "raw/stripe-api-billing-meter-event-create-2026-11-07.md:56"
+    },
+    {
+      "text": "Must be within the past 35 calendar days or up to 5 minutes in the future. Defaults to current timestamp if not specified.",
+      "location": "raw/stripe-api-billing-meter-event-create-2026-11-07.md:61"
+    },
+    {
+      "text": "Returns a billing meter event.",
+      "location": "raw/stripe-api-billing-meter-event-create-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 291–300 and 765–770",
+      "finding": "Provider index directs to usage recording, meter configuration and the usage-based billing concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "lines 13–34",
+      "finding": "The existing API guide distinguishes idempotency keys from event identifiers, event acceptance from invoice inclusion, and API v1 from v2. Its locators explicitly say the retained guides do not establish the omitted timestamp default."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 42–75",
+      "finding": "The concept covers the configurable payload fields, timestamp bounds, separate idempotency key, asynchronous summaries and separate 24-hour cancellation rule. It lacks the create contract's omitted timestamp default and rolling identifier uniqueness window."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+      "scope": "lines 12–40",
+      "finding": "Explains default keys and the separate adjustment operation. Its cancellation window is distinct from the create endpoint's uniqueness wording."
+    }
+  ],
+  "findings": [
+    "The API creates a v1 billing.meter_event. Required event_name corresponds to the meter and required payload keys follow its configured customer and value fields.",
+    "The optional identifier is generated if omitted. The API enforces event identifier uniqueness within a rolling period of at least 24 hours. This is distinct from a separate HTTP idempotency key and from the adjustment cancellation window.",
+    "The optional Unix timestamp defaults to current timestamp and is bounded by 35 calendar days past and up to five minutes future.",
+    "The endpoint returns a meter event and provides no concrete duplicate error code or deduplication semantics beyond the stated period. The sample response alone does not demonstrate processing, balance changes or invoice inclusion."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing source explicitly leaves the omitted timestamp default unresolved and does not document the rolling minimum identifier uniqueness interval. These endpoint details answer consequential event retry and timestamp questions and should be added as distinct dated evidence.",
+  "proposed_routing": "Add a scoped create-endpoint route in wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md, under Key takeaways and its idempotency/event creation locator, with a short concept pointer under Meter event. Keep guide-derived v1 processing limits and the separate adjustment/v2 paths scoped to their own evidence.",
+  "uncertainties": [
+    "No exact duplicate handling or synchronous error contract is listed. At least 24 hours gives a minimum, not a precise expiry. The example header does not establish a minimum version. An example livemode field and returned event do not verify usage aggregation or invoice inclusion."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter-event/create creates a v1 billing meter event and returns that event (raw lines 5-7 and raw line 65). The sample sets up a Customer and uses the secret-key /v1/billing/meter_events request at 2026-10-28.endive (raw lines 9-26). The event_name and payload are required: the name matches the meter, and the customer and value keys use its configuration, defaulting to stripe_customer_id and value (raw lines 45-53). The identifier is optional, generated if omitted, and subject to uniqueness enforcement within a rolling window of at least 24 hours (raw lines 55-58). Unix-seconds timestamp defaults to current timestamp and must be within the past 35 calendar days or up to 5 minutes in the future (raw lines 60-61). The response illustrates an event (raw lines 28-43); this capture gives no duplicate error format, minimum version, or proof of successful downstream processing or invoice inclusion.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/billing/meter-event/create. wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md already gives ingestion and timing context, explicitly leaving the omitted timestamp default unresolved. The endpoint is factual authority for that default and the minimum rolling identifier uniqueness window (raw lines 55-61), which are concrete timestamp and retry retrieval gaps. Add the dated v1 operation evidence to that source and the existing usage-based billing concept. Preserve the configured payload-key requirement (raw lines 47-53), separate event identifier from HTTP idempotency and adjustment cancellation, and keep event acceptance distinct from invoicing. The Endive example (raw lines 19-25) gives no minimum-version or runtime access guarantee."
+  }
+}

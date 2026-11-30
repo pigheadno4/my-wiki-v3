@@ -1,0 +1,74 @@
+{
+  "job_id": "api-capital-connect-financing-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/capital/connect_financing_object",
+  "raw_path": "raw/stripe-api-capital-connect-financing-object-2026-11-07.md",
+  "raw_sha256": "6614010bd1d699fa47adc78bece2862d89c31a0bc2e0e1b843805eec4cca204b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 158
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The ID of the merchant associated with this financing object.",
+      "location": "raw/stripe-api-capital-connect-financing-object-2026-11-07.md:43"
+    },
+    {
+      "text": "The type of disclaimer to use for a financing offer in user-facing surfaces.",
+      "location": "raw/stripe-api-capital-connect-financing-object-2026-11-07.md:52"
+    },
+    {
+      "text": "Set when the Connected account has reached out to Capital’s servicing team within 48 hours of acceptance and requested cancellation of their offer.",
+      "location": "raw/stripe-api-capital-connect-financing-object-2026-11-07.md:124"
+    },
+    {
+      "text": "This status is no longer in use. See `fully_repaid` instead.",
+      "location": "raw/stripe-api-capital-connect-financing-object-2026-11-07.md:127"
+    },
+    {
+      "text": "All offers begin in this state. A financing offer must be delivered to its Connected account using approved marketing materials.",
+      "location": "raw/stripe-api-capital-connect-financing-object-2026-11-07.md:148"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-23",
+      "finding": "Root catalog sends Stripe-specific material to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 7-20, 550-559, 825-837 and keyword search for Capital/financing",
+      "finding": "Routes general Stripe, Connect Accounts v1, payouts and financial-account coverage, without a financing-offer object route found."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "lines 34-47",
+      "finding": "Includes optional Stripe financial account destination for approved Capital financing; does not explain the Connect financing offer state model."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "lines 40-50",
+      "finding": "The Capital mention describes financing proceeds destinations for approved applicants, not offer terms, delivery or repayment states."
+    }
+  ],
+  "findings": [
+    "The capital.financing_offer object ties a merchant account to offered and accepted terms, product and financing type, timestamps, replacement references, and a tracked lifecycle. The example illustrates an undelivered standard flex loan with livemode true.",
+    "Offer delivery begins from undelivered and uses approved marketing materials. User-facing disclaimer selection uses a lender/market variant, and the text lives in a separate marketing guide. The linked mark_delivered API records delivery after it occurs.",
+    "Cancellation is described through the Connected account contacting Capital servicing within 48 hours of acceptance. Rejected refers to Capital servicing’s application decision with an email to the Connected account. Legacy completed is no longer used; use fully_repaid. Expiration is usually 30 days from creation, with expires_after supplying the object's timestamp."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Payout routing covers destinations for proceeds, while this snapshot supplies the separately retrievable Connected-account financing offer contract. Platform integrations need the approved-material delivery constraint, status meanings, cancellation servicing window, and old/new repayment states.",
+  "proposed_routing": "Add a Stripe-indexed API object entry for the Financing offer, with a Capital for Platforms route when approved coverage exists. Keep the existing Stripe Payouts concept as a separate proceeds-destination route. Link the marketing, integration/refills and mark_delivered pages as navigation pending separate supporting evidence.",
+  "uncertainties": [
+    "The snapshot has no explicit API version, no full eligibility or product-availability matrix, and no mark_delivered request/error details or actual approved disclaimer copy.",
+    "The livemode:true JSON is a documentation example; it does not verify platform access, actual offer issuance, delivery, payout, or servicing outcomes.",
+    "The status list documents meanings and selected triggers, not a complete allowed-transition graph or a guaranteed 30-day expiration."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/capital/connect_financing_object documents the `capital.financing_offer` response for a merchant account, with an illustrative livemode=true undelivered standard flex loan (raw lines 9-29, raw lines 33-43). It represents offered versus accepted financial terms, creation and expiration timestamps, a possible charge-off timestamp, and timestamps for status transitions (raw lines 39-49, raw lines 75-76, raw lines 99-100, raw lines 150-151). Financing types are merchant cash advance, fixed-term loan and flex loan, separate from the standard/refill product distinction. Refill is discounted refinancing. Replacement IDs identify each direction of the replacement relationship (raw lines 81-94, raw lines 102-115). User-facing disclaimer choice comes from disclaimer_variant with market/lender-specific values and a linked copy guide (raw lines 51-73). All offers start undelivered and must reach the Connected account using approved marketing materials; after delivery use the linked endpoint to mark delivered. The status descriptions include acceptance and payout to the Connected account, cancellation after a servicing request within 48 hours of acceptance, application rejection by servicing with an emailed reason, expiration usually after 30 days, replacement, and fully_repaid in place of the retired completed status (raw lines 117-151). The capture supplies field/state descriptions without an exact API version, a full transition graph, current eligibility or the linked operation contract.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/capital/connect_financing_object. The root and Stripe indexes lead to Stripe payouts and general Connect Accounts v1 API entries. The payouts concept and source cover where approved financing proceeds can go. The Financing offer object is a separate retrieval gap for where to distinguish offer terms, approved-material delivery, the servicing cancellation window, replacement relations and repayment state (raw lines 39-43, raw lines 99-151). Index a dated Capital offer object entry. Preserve Connected-account versus Capital servicing roles, usually rather than guaranteed for expiration, and completed versus fully_repaid. The market/lender enum supplies object-level evidence for selecting a disclaimer category; the linked marketing copy, integration guide and mark_delivered request are navigation only in this capture (raw lines 51-73, raw lines 81-91, raw lines 129-130). Preserve the lack of exact version, eligibility and observed execution evidence."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "job_id": "api-cash-balance-transactions-object",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe: Customer Balance\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-11-30\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/customer-balance\"\nraw_files:\n  - \"stripe-api-cash-balance-transactions-object-2026-11-07.md\"\n  - \"stripe-payments-customer-balance-2026-11-07.md\"\n  - \"stripe-customer-balance-2025.md\"\ntags: [stripe, customer-balance, bank-transfers, payments, reconciliation, invoicing]\n---\n\n## Summary\n\nStripe distinguishes a customer's cash balance, a per-currency reconciliation layer for bank transfers, from an invoice balance, a liability offset for future invoices. The 2026-11-07 page adds an Accounts v2 access/version qualifier and an explicit Dashboard bank-transfer enablement step before a cash-balance PaymentIntent. Both captures describe seven cash-balance transaction types (new raw lines 9-31, 125-187; old raw lines 8-26, 115-185).\n\n## Balance types and permitted uses\n\n- **Cash balance** receives overpayments and bank transfers that have not been automatically reconciled to outstanding payments. A customer may have a separate balance in each accepted bank-transfer currency. Available funds can pay later obligations of the *same customer* or be returned to that customer's bank account up to the available amount (new raw lines 9-17).\n- Cash cannot be added directly or topped up as a wallet; the page calls it a reconciliation layer, not digital wallet or e-money. It is not for other purposes (new raw lines 15-17).\n- **Invoice balance** records merchant-customer liability. It cannot fund a direct payment; it offsets future invoices and can be adjusted through a Customer Balance Transaction (new raw lines 19-21). Do not treat these two ledgers as interchangeable.\n\n## View a cash balance and preserve customer identity\n\nRetrieve a Customer with `cash_balance` expanded, or use the Customer page's Payment methods section in Dashboard. The expanded object shows `available` by currency and `settings.reconciliation_mode` in the sample (new raw lines 23-56, 123).\n\nFor a customer-configured **Account** in Accounts v2, the page says to use the Customers API endpoint with the `acct_` Account ID as the path parameter, for example `/v1/customers/acct_xxxxx`. This differs from a Customers v1 `cus_` ID (new raw lines 25-38, 42-56). The November page says Accounts v2 was generally available for Connect users and in public preview for other Stripe users; participants in that preview must specify a preview API version. This is documented capture scope, not proof that a particular account has access (new raw lines 27-31).\n\nThe May capture illustrated `stripe.customers.retrieve(id, { expand: [\"cash_balance\"] })` in Node.js; the November page uses curl. The example-language change does not remove the retrieval behavior (old raw lines 22-37; new raw lines 23-38).\n\n## Pay from available cash balance\n\n**Enable bank transfers in Dashboard before creating the intent**, as the November guide explicitly instructs (new raw lines 125-129). Its curl examples create and confirm a PaymentIntent with `payment_method_data[type]=customer_balance`, an amount and currency, and either `customer_account` for Accounts v2 or `customer` for Customers v1; they also include an illustrative `return_url` (new raw lines 131-159). The May Node.js examples additionally specified `payment_method_types: [\"customer_balance\"]` and `payment_method_data.type`; omission of `payment_method_types` from the new curl examples is not evidence that the field was removed from the API (old raw lines 119-157).\n\nThe page says a cash-balance payment succeeds if sufficient funds exist and fails otherwise. For insufficient funds, use the separate bank-transfer-funding route to collect more (new raw lines 161-167). Creating an Intent with `confirm=true`, or including `return_url`, does not by itself prove that a particular payment succeeded, redirected, or had adequate funds; check the actual PaymentIntent state.\n\n## Cash-balance transaction types\n\nThe current page lists changes per customer across all cash-balance currencies (new raw lines 169-177). The seven types retain their prior meanings:\n\n| Type | Recorded change |\n| --- | --- |\n| `funded` | Incoming bank transfer; later automatic application depends on reconciliation (new raw line 181) |\n| `applied_to_payment` | Cash applied to a PaymentIntent through automatic or manual reconciliation (new raw line 182) |\n| `unapplied_from_payment` | Funds on a partially funded Intent returned to cash balance when that Intent was modified or canceled (new raw line 183) |\n| `refunded_from_payment` | Successful Intent refunded to customer cash balance for later use (new raw line 184) |\n| `return_initiated` | Return of unspent funds to the customer's bank was initiated; completion is not implied (new raw line 185) |\n| `return_canceled` | Bank return attempt was canceled or bank details could not be collected (new raw line 186) |\n| `transferred_to_balance` | Funds moved from customer cash balance to Stripe balance after failed refunds or insufficient refund details (new raw line 187) |\n\n### Cash Balance Transaction API object\n\nThe separate [November 7, 2026 API object reference](https://docs.stripe.com/api/cash_balance_transactions/object) describes one `customer_cash_balance_transaction`. For its currency, `net_amount` is the signed change to available cash (positive adds funds, negative removes them), while `ending_balance` is the total available after the transaction. Both use the smallest currency unit. The object distinguishes expandable `customer` and nullable `customer_account` (raw lines 51–70).\n\nThe object enum lists nine entries, including `adjusted_for_overdraft` and `funding_reversed` in addition to the seven guide-covered types above. Stripe says future types may be added. The object reference describes overdraft cause information but only names `funding_reversed` (raw lines 42–46 and 78–109). See raw lines 42–46, 63–76 and 108–109 for the type-specific detail entry points. The JSON example is a test-mode EUR funding transaction (raw lines 9–32).\n\n## Related Pages\n\n- [[stripe-customer-balance]] — customer-balance concept and identity/prerequisite qualifications\n- [[source-stripe-customer-balance-funding-instructions]] — bank-transfer funding instructions\n- [[source-stripe-customer-balance-reconciliation]] — allocation and reconciliation behavior\n- [[source-stripe-bank-transfers-refunds]] — returns and refund status\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-api-cash-balance-transactions-object-2026-11-07|Cash Balance Transaction API object, 2026-11-07]]\n- [[raw/stripe-payments-customer-balance-2026-11-07|Customer balance guide, captured 2026-11-07]] — current pinned full page, including access and bank-transfer enablement qualifiers\n- [[raw/stripe-customer-balance-2025|Customer balance guide, captured 2026-05-05]] — earlier full guide and Node.js examples\n",
+  "quotes": [
+    {
+      "text": "If this is a `type=adjusted_for_overdraft` transaction, contains information about what caused the overdraft, which triggered this transaction.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:43"
+    },
+    {
+      "text": "The total available cash balance for the specified currency after this transaction was applied.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:61"
+    },
+    {
+      "text": "A positive value represents funds being added to the cash balance, a negative value represents funds being removed from the cash balance.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:70"
+    },
+    {
+      "text": "New types may be added in future.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:79"
+    },
+    {
+      "text": "- `funding_reversed`",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:90"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-cash-balance-transactions-object-transaction-schema-route",
+        "target_path": "wiki/concepts/stripe-customer-balance.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Cash Balance Transaction Types",
+        "proposed_markdown": "The November 2026 [[source-stripe-customer-balance#Cash Balance Transaction API object|Cash Balance Transaction API object]] lists `adjusted_for_overdraft` and `funding_reversed` alongside the seven guide-covered types and says future types may be added. For a transaction's currency, `net_amount` is the signed change and `ending_balance` is the resulting available balance.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md",
+  "raw_sha256": "912b9ed5e317a1d1b3dbc4e6f742b1dedef9f0e13f7d6262c0cd2bc996984ac0",
+  "status": "candidate_ready"
+}

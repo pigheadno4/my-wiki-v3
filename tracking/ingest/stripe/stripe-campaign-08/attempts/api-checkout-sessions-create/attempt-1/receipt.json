@@ -1,0 +1,89 @@
+{
+  "job_id": "api-checkout-sessions-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/checkout/sessions/create",
+  "raw_path": "raw/stripe-api-checkout-sessions-create-2026-11-07.md",
+  "raw_sha256": "8fb931c99f1b8ed37c1c632039d33ee4680b4524c893f6674db36e3717a2ef2a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 538
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates a Checkout Session object.",
+      "location": "raw/stripe-api-checkout-sessions-create-2026-11-07.md:7"
+    },
+    {
+      "text": "Only payment methods that are both dynamically eligible and present in this list will be offered to the customer.",
+      "location": "raw/stripe-api-checkout-sessions-create-2026-11-07.md:123"
+    },
+    {
+      "text": "Required in `setup` mode when `allowed_payment_method_types` is not set.",
+      "location": "raw/stripe-api-checkout-sessions-create-2026-11-07.md:210"
+    },
+    {
+      "text": "For `subscription` mode, there is a maximum of 20 line items with recurring Prices and 20 line items with one-time Prices.",
+      "location": "raw/stripe-api-checkout-sessions-create-2026-11-07.md:332"
+    },
+    {
+      "text": "The Session will never redirect to the `return_url`, and redirect-based payment methods will be disabled.",
+      "location": "raw/stripe-api-checkout-sessions-create-2026-11-07.md:474"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23",
+      "finding": "Root routes Stripe pages and concepts to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18–58 and 833–845",
+      "finding": "Checkout overviews, quickstarts and topic guides are indexed, along with the generic stripe-checkout concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-checkout.md",
+      "scope": "lines 8–30, 130–181 and 268–279",
+      "finding": "Covers flow and selected inputs, UI-version guidance and a SDK-qualified dynamic allowlist. The older setup-mode note presents currency as required without the allowlist condition stated in this capture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-sessions.md",
+      "scope": "lines 1–60",
+      "finding": "General API overview describes product choice, client/server guidance and an older literal custom UI example. It is not a source for this endpoint’s complete mode-dependent create contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-managed-payments-setup.md",
+      "scope": "lines 18–49 and 77–84",
+      "finding": "This raw is linked specifically to support the guide’s UI and URL field scope in a Managed Payments setup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-managed-payments-update-checkout.md",
+      "scope": "lines 18–38 and 63–71",
+      "finding": "This raw is linked specifically for migration UI/redirect rules. Product eligibility and migration behavior remain scoped to the separate guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-link.md",
+      "scope": "lines 20–30",
+      "finding": "Routes Endive payment-method request guidance and links this create reference for hosted and embedded URL scope."
+    }
+  ],
+  "findings": [
+    "Creates and returns a Checkout Session using a secret-key API call. The sample pins 2026-10-28.endive and shows a hosted test Session open and unpaid, with illustrative values rather than a payment outcome. The pre-created Price is an example dependency, and the prerequisite snippet’s recurring Price is at odds with the payment-mode request if reused literally.",
+    "Required mode separates one-time payment, payment-details setup and subscription. Payment and subscription require line_items, subscription is specified for any recurring item, and setup currency is conditional on omitting allowed_payment_method_types.",
+    "The request allowlist filters dynamically eligible payment methods. The exclusion field is described for Dashboard-managed methods, and the example payment_method_types value is returned data.",
+    "UI conditions include four ui_mode values, hosted_page default, cancellation/success and conditional return URL rules, embedded redirect policy, permissions scope and excluded features in elements and form.",
+    "The request describes expiry, creation-time customer behavior, guest first-time promotion-code rejection, count limits and zero-due subscription collection; the endpoint page gives no error/status-code matrix or confirmation results."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A generic Checkout Session create reference offers one place to retrieve the Endive-era server request conditions across payment, setup and subscription, from conditional currency and item requirements through UI-specific behavior, eligibility filtering and customer creation. Checked overview, concept and product-specific routes cover pieces, while existing raw references are largely for URL fields; the older concept setup note needs version-qualified interpretation.",
+  "proposed_routing": "Add a source route for the canonical create endpoint under the Stripe Checkout API reference cluster in wiki/stripe-index.md and the Sources section of wiki/concepts/stripe-checkout.md. Cross-reference from source-stripe-checkout-sessions.md as the field contract, and preserve Managed Payments and Link as narrower guidance. Keep nested parameter pages and enum lists as raw detail locators.",
+  "uncertainties": [
+    "The shown createPrice prerequisite is recurring but the request uses payment mode; the example never establishes the placeholder was filled with that Price or that the pair was successfully executed. The `submit_type` lead says blank or auto uses pay, while its `auto` enum says subscribe in subscription mode (491–495). The page supplies no API error matrix, runtime validation, rollout or account eligibility, and dedicated nested-parameter links were navigation only."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/checkout/sessions/create documents creating and returning a Checkout Session object (raw lines 5-25 and raw lines 536-538). The example is a merchant-side call with secret-key authentication and the 2026-10-28.endive header. The snippet needs a pre-created Price ID, but the displayed prerequisite Price is recurring and the example sends mode=payment, despite the rule to use subscription if any item recurs (raw lines 9-25 and raw lines 388-398). Its illustrated response is hosted, test-mode, open and unpaid (raw lines 73-84 and raw lines 94-105). Mode is required; payment and subscription require line_items. Payment has 100 line items maximum. Subscription allows up to 20 recurring and 20 one-time items and bills one-time items on the initial invoice only. Optional items are capped at 10 within the combined mode limits and barred in elements or form (raw lines 327-332, raw lines 388-416). Setup requires supported currency when allowed_payment_method_types is omitted (raw lines 209-210). The allowlist intersects dynamic eligibility, and excluded_payment_method_types is documented for Dashboard-managed methods (raw lines 120-123 and raw lines 256-257). Existing-customer card prefill depends on mode and complete billing information. customer_creation is limited to payment/setup, guest Sessions retain customer_details and reject first-time-only promotion codes, and subscription or payment with customer_creation=always can create a new Customer when the customer is omitted (raw lines 218-251). Subscription payment_method_collection defaults to always and can omit collection only when the amount due is zero under if_required (raw lines 430-441). Expiry is 30 minutes–24 hours after creation, default 24 hours (raw lines 316-317). UI defaults to hosted_page and separately includes embedded_page, elements and form. success_url is conditionally required and, like cancel_url, barred for embedded_page/elements. return_url is required there if redirect methods are enabled; embedded redirect_on_completion=never disables redirect methods. permissions is available only for embedded_page/elements, and elements cannot set after_expiration (raw lines 114-115, raw lines 198-199, raw lines 454-477, raw lines 512-531). The capture does not show endpoint validation error responses, actual confirmation, payment success or account eligibility. Its nested parameter links supply navigation.",
+    "Q2": "https://docs.stripe.com/api/checkout/sessions/create merits source_required. Use wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-checkout.md and a direct create-reference source cross-linked from wiki/sources/source-stripe-checkout-sessions.md. The latter is a high-level overview with a dated literal custom example, while existing Managed Payments setup/migration raw references and the Checkout Link source focus on their specific workflows and URL fields. A central reference would answer which create inputs depend on mode and UI, including setup currency conditionality missing from the older Checkout concept note, request filtering versus response fields, combined item limits, and redirect policy (raw lines 120-123, raw lines 209-210, raw lines 327-332, raw lines 407-416, raw lines 454-477, and raw lines 512-531). Preserve the November 7 capture date, the request example’s 2026-10-28.endive header and its recurring Price mismatch (raw lines 1-25 and raw lines 388-398), distinguish null/open/unpaid sample fields from a successful payment outcome (raw lines 73-105), and keep the nested parameter links as navigation. The capture also does not settle the competing submit_type auto statements (raw lines 491-495), Managed Payments eligibility from the existence of its settings field (raw lines 379-380), or which methods an account may actually present (raw lines 120-123)."
+  }
+}

@@ -13,6 +13,10 @@ tags: [stripe, connect, accounts-v1, connected-accounts, onboarding, capabilitie
 
 The November 7, 2026 Stripe reference defines the Accounts v1 `account` object. `capabilities` maps requested capability names to `active`, `inactive` or `pending`. `charges_enabled` describes whether the account can process charges. `payouts_enabled` describes whether its funds can be paid out (raw lines 167–192 and 230–234).
 
+- [[source-stripe-api-capabilities]] — Capabilities API family.
+
+- [[source-stripe-api-capabilities-object]] — Individual Capability object.
+
 ## Requirements and field visibility
 
 `details_submitted` tracks whether account details were submitted. Accounts with Stripe Dashboard access, including Standard accounts, cannot receive payouts before it is true. The guide directs accounts with false to an onboarding flow. `requirements` and `future_requirements` describe current and upcoming information to collect, verify or review and when it is due. Some requirements need a form or challenge through the Stripe Interface (raw lines 209–210, 218–219 and 233–234).

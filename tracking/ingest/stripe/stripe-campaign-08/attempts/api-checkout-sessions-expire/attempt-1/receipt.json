@@ -1,0 +1,75 @@
+{
+  "job_id": "api-checkout-sessions-expire",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/checkout/sessions/expire",
+  "raw_path": "raw/stripe-api-checkout-sessions-expire-2026-11-07.md",
+  "raw_sha256": "42b4454b05640e4f4bf546474d390c711c5a5000c7294c8261b6a1938e319a0d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 105
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A Checkout Session can be expired when it is in one of these statuses: `open`",
+      "location": "raw/stripe-api-checkout-sessions-expire-2026-11-07.md:7"
+    },
+    {
+      "text": "After it expires, a customer can’t complete a Checkout Session",
+      "location": "raw/stripe-api-checkout-sessions-expire-2026-11-07.md:9"
+    },
+    {
+      "text": "- `id` (string, required)",
+      "location": "raw/stripe-api-checkout-sessions-expire-2026-11-07.md:100"
+    },
+    {
+      "text": "Returns an error if the Checkout Session has already expired or isn’t in an expireable state.",
+      "location": "raw/stripe-api-checkout-sessions-expire-2026-11-07.md:105"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root routes Stripe content to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 21-35, 49-55 and 833-838",
+      "finding": "Routes the existing Checkout concept, how-it-works guide and abandoned-cart recovery."
+    },
+    {
+      "path": "wiki/concepts/stripe-checkout.md",
+      "scope": "lines 130-146",
+      "finding": "Covers manual versus scheduled expiration and distinguishes capture details. Manual-expiration overview does not give the state gate or repeated-request error."
+    },
+    {
+      "path": "wiki/sources/source-stripe-how-checkout-works.md",
+      "scope": "lines 12-36",
+      "finding": "April guide documents stripe.checkout.sessions.expire(id) and app-side use of checkout.session.expired. The November capture of that guide is variant navigation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-abandoned-carts.md",
+      "scope": "lines 12-40",
+      "finding": "Documents an opted-in recovery workflow with separately configured recovery links, not the API's state gate or repeats."
+    }
+  ],
+  "findings": [
+    "Manual expiration applies to an open Checkout Session. An expired Session cannot be completed by the customer, and the customer sees an expiration message when loading that Session.",
+    "The secret-key POST uses the Session ID and no request payload in the 2026-10-28.endive example. Success returns the Session object. The operation returns an error for an already-expired or otherwise ineligible Session.",
+    "The sample response is an expired, unpaid, hosted_page test-mode payment Session with url null, not a capture of paid/refunded funds, event delivery or a recovery workflow."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current routes explain that Checkout can expire a Session and how to handle expiration or recovery, but do not answer the implementation-critical question whether the operation accepts a non-open or already-expired Session. Make the state gate and repeat-error behavior discoverable from the existing Checkout lifecycle route.",
+  "proposed_routing": "Use a Stripe-indexed Expire a Checkout Session reference linked from Stripe Checkout's Session expiry subsection, or attach the same evidence to a clearly titled operation subsection in a Checkout Sessions API reference. Keep the conceptual duration, inventory, and recovery flows on their existing routes.",
+  "uncertainties": [
+    "No error code, HTTP status, retry header behavior, or concurrency guarantees are documented.",
+    "2026-10-28.endive appears in the request example; the capture does not declare an earliest supported version or demonstrate any runtime environment.",
+    "The endpoint sample does not show webhook delivery, replenished inventory, charge refunds, or enabled recovery. Those flows have separate evidence and conditions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/checkout/sessions/expire documents manual expiration for an open Checkout Session only. After expiration, customers cannot complete that Session and loading it shows the expiration message (raw lines 5-9). The example uses a secret-key POST to /v1/checkout/sessions/{id}/expire with Stripe-Version 2026-10-28.endive. ID is required, and successful expiration returns the Checkout Session (raw lines 11-17, raw lines 98-105). An already-expired Session or one otherwise outside the allowed state returns an error (raw line 105). The illustrated response is test-mode payment, unpaid, expired, hosted_page with url null (raw lines 62-94). The capture supplies no error code or concurrency/retry guarantee, and no observed payment, inventory, webhooks or recovery effects.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/checkout/sessions/expire. The Stripe index already leads to Stripe Checkout, How Checkout Works and the Abandoned Cart Recovery guide. They explain manual expiration and separate timer, webhook, inventory and recovery behavior, while the primary source answers the retrievable implementation question whether the Session must be open and what happens on an already-expired request (raw line 7, raw line 105). Link a version-qualified operation entry from Session expiry and distinguish post-expiration customer behavior and the documented error conditions from the example's specific test response (raw line 9, raw lines 62-94). The example header is 2026-10-28.endive, with no minimum version or runtime proof (raw lines 11-17). This primary capture supplies factual operation evidence directly; the related recovery and webhook material is separate from the endpoint contract."
+  }
+}

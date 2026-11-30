@@ -1,0 +1,78 @@
+{
+  "job_id": "api-charges",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/charges",
+  "raw_path": "raw/stripe-api-charges-2026-11-07.md",
+  "raw_sha256": "738505f88a26d4b8f9a6377a712c372864f7bef6b6bece42a1c48ed230029db7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 56
+    }
+  ],
+  "quotes": [
+    {
+      "text": "[POST /v1/charges/:id/capture](https://docs.stripe.com/api/charges/capture.md)",
+      "location": "raw/stripe-api-charges-2026-11-07.md:27"
+    },
+    {
+      "text": "Occurs whenever an uncaptured charge expires.",
+      "location": "raw/stripe-api-charges-2026-11-07.md:39"
+    },
+    {
+      "text": "Occurs whenever a charge is refunded, including partial refunds. Listen to `refund.created` for information about the refund.",
+      "location": "raw/stripe-api-charges-2026-11-07.md:48"
+    },
+    {
+      "text": "Occurs whenever a charge description or metadata is updated, or upon an asynchronous capture.",
+      "location": "raw/stripe-api-charges-2026-11-07.md:54"
+    },
+    {
+      "text": "The create and capture methods are deprecated and will be deleted soon.",
+      "location": "raw/stripe-api-charges-2026-11-07.md:56"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3-9",
+      "finding": "Routes to Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18-25",
+      "finding": "Indexes legacy APIs, Payment Intents, Payment Methods and API tour."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 25-35 and 38-56",
+      "finding": "Existing source scopes the November card-charge creation deprecation and distinguishes retrieval and refunds, but does not include the API overview's explicit legacy capture deprecation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 80-92",
+      "finding": "Explains distinct PaymentIntent asynchronous capture observations and charge.updated for deferred data."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "line 91",
+      "finding": "Routes refund.created and charge.refunded separately."
+    }
+  ],
+  "findings": [
+    "The overview lists six Charges operations, including standalone Charges capture, and distinguishes Charge as one money-movement attempt often created by PaymentIntent confirmation and also possible via Account Debits.",
+    "The overview expressly deprecates both the Charges create and capture methods, says Stripe will delete them soon and calls for changing payment flow. It dates no removal and names only those two operations.",
+    "The charge event listings distinguish successful, pending, failed, previously uncaptured capture and expiry, a charge refunded even partially, and updates for description/metadata or asynchronous capture. refund.created is the refund-information event."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current legacy guide captures the card-payment creation warning. The API overview explicitly adds standalone Charges capture to the deprecation and planned-deletion scope, a consequential difference for integrations that still invoke the legacy capture method. The event taxonomy and operation map provide exact routes.",
+  "proposed_routing": "Attach a dated Charges API endpoint and event note to wiki/sources/source-stripe-legacy-apis.md. Keep the warning tied to Charges create and capture, and direct readers to wiki/sources/source-stripe-payment-intents.md for its separately documented capture flow.",
+  "uncertainties": [
+    "The term soon gives no calendar date, account-level enforcement or evidence of completion of retirement. No explicit Stripe-Version or endpoint request/response appears.",
+    "Links to child endpoints, Account Debits and Payment Intents do not establish their separate parameter contracts or account-specific availability."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/charges is the November 7, 2026 Charges API overview. It maps create, update, retrieve, list, capture and search to their endpoint documentation (raw lines 1-31). It describes a Charge as an attempt to move money into a Stripe account. PaymentIntent confirmation most commonly creates it and Account Debits may also create Charges. The overview deprecates the Charges create and capture methods, says Stripe will delete them soon and directs affected integrations to another payment flow such as Payment Intents (raw line 56). It documents captured, expired, failed, pending, refunded, succeeded and updated events; refunded includes partial refunds and points to refund.created for details. charge.updated can follow description or metadata changes or asynchronous capture (raw lines 33-54). It gives no endpoint parameter or error contract, explicit API version, removal date or runtime verification.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/charges. The Stripe index already routes to the legacy Charges guide and Payment Intents. The current legacy source describes deprecated card-payment creation and planned withdrawal. The November API overview adds the material standalone Charges capture warning and calls for migration (raw lines 25-27, raw line 56). Add this fact to that source, distinguish it from the separate PaymentIntent capture flow, and preserve the unset removal date and account enforcement. The event descriptions are factual (raw lines 33-54). Child endpoint method/path links are navigation for full requests and errors (raw lines 7-31). The notice does not extend a cutoff to named operations beyond create and capture."
+  }
+}

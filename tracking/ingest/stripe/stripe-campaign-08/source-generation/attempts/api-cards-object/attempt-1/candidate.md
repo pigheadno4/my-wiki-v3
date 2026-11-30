@@ -1,0 +1,27 @@
+---
+title: "Stripe API: Card Object"
+type: source
+date_ingested: 2026-11-30
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/cards/object"
+raw_files:
+  - "stripe-api-cards-object-2026-11-07.md"
+tags: [stripe, cards, legacy, connect, payouts]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe]] API reference describes the `card` object and illustrates a Card attached to a Customer. The `customer` field is omitted for Account- or Recipient-owned cards (raw lines 9–36 and 100–101). See [[source-stripe-legacy-apis|Stripe Legacy APIs]] for legacy Cards migration.
+
+## External-account cards
+
+- The `account` and `currency` fields are available for Account-owned cards returned as External Accounts where `controller.is_controller=true`. `default_for_currency` is available for Accounts where `controller.requirement_collection=application`, including Custom Accounts (raw lines 46–47, 97–98 and 106–107).
+- The reference directs callers creating a payout to choose its `method` from the card's `available_payout_methods`. External-account card status can be `new` or `errored`. A failed payout sets the status to `errored` and stops scheduled payouts until account details are updated (raw lines 85–89 and 147–148). See [[stripe-payouts#Supported Bank Account Types|Stripe Payouts]] for destination context.
+
+## Fingerprint and saved checkout display
+
+The fingerprint identifies a card number. Tokenized wallets may supply the tokenized number. Since May 1, 2021, India Connect can have separate India and rest-of-world fingerprints for the same card (raw lines 118–121). The `allow_redisplay` field concerns showing a saved method in Checkout or Elements and defaults to `unspecified` (raw lines 73–83). See [[stripe-payment-methods|Stripe Payment Methods]].
+
+## Raw Sources
+
+- [[raw/stripe-api-cards-object-2026-11-07|Card object reference, 2026-11-07]]

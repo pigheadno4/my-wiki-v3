@@ -1,0 +1,88 @@
+{
+  "job_id": "api-billing-meter-event-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter-event/object",
+  "raw_path": "raw/stripe-api-billing-meter-event-object-2026-11-07.md",
+  "raw_sha256": "fbd292b484e7065628c1133f96292dcb06b2c028b3e1315a34a65cf0b3716950",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 47
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Time at which the object was created. Measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-billing-meter-event-object-2026-11-07.md:30"
+    },
+    {
+      "text": "The name of the meter event. Corresponds with the `event_name` field on a meter.",
+      "location": "raw/stripe-api-billing-meter-event-object-2026-11-07.md:33"
+    },
+    {
+      "text": "A unique identifier for the event.",
+      "location": "raw/stripe-api-billing-meter-event-object-2026-11-07.md:38"
+    },
+    {
+      "text": "This contains the fields corresponding to a meter’s `customer_mapping.event_payload_key` (default is `stripe_customer_id`) and `value_settings.event_payload_key` (default is `value`).",
+      "location": "raw/stripe-api-billing-meter-event-object-2026-11-07.md:44"
+    },
+    {
+      "text": "The timestamp passed in when creating the event. Measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-billing-meter-event-object-2026-11-07.md:47"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–21",
+      "finding": "Provider navigation routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 291–301 and 766–770",
+      "finding": "Routes to the configuration and recording guides and Stripe usage-based billing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 52–75",
+      "finding": "Separates event payload, timestamp, idempotency key and identifier, async aggregation and adjustment."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "lines 13–34",
+      "finding": "Covers v1 event ingestion, identifier versus idempotency, acceptance versus invoice inclusion and asynchronous error handling."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+      "scope": "lines 17–30",
+      "finding": "Covers both configurable event payload mappings and their defaults."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-event-2026-11-07.md",
+      "scope": "full, lines 1–13",
+      "finding": "Routes to Create and says the associated meter determines payload and aggregation."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-event-create-2026-11-07.md",
+      "scope": "full, lines 1–65",
+      "finding": "Repeats the example object and defines create-only input constraints such as timestamp default and identifier enforcement. The request header scopes its example to Endive."
+    }
+  ],
+  "findings": [
+    "This is the billing.meter_event response object: created and event timestamp are distinct Unix-second fields; identifier identifies the event; event_name matches a meter and has a 100-character maximum.",
+    "Payload keys follow the associated meter's configured customer and value mappings, with documented defaults. The example value is a string, not proof of a universal payload-value type.",
+    "The repeated illustrative response has livemode=true. The attribute gives the field's meaning; this does not establish that a live event was received, aggregated or invoiced."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The object is already discoverable through the concept, recording guide and meter configuration guide. The companion Create reference repeats the response shape and specifies stronger request constraints; this object capture adds useful exact lookup for separate created/event timestamps and output fields, without a distinct integration workflow.",
+  "proposed_routing": "Keep this object as the exact response-schema locator in the Meter event section of stripe-usage-based-billing and from the recording-usage API guide or reviewed Create route. Keep the ingestion, identifier enforcement, and invoicing rules in their own source scope.",
+  "uncertainties": [
+    "The capture has no explicit API version, write contract, accepted-event timing, duplicate behavior or invoice result. The date difference and livemode value in the illustrative object cannot establish actual accepted usage.",
+    "The nested configuration guide is linked for navigation; its body was not used beyond the independently read wiki summary."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter-event/object documents the billing.meter_event object. It distinguishes created, the creation time, from timestamp, the event time supplied at creation, both in Unix seconds. The event_name corresponds to the meter and is at most 100 characters. Identifier is the unique event identifier, and livemode distinguishes live and test mode (raw lines 24-47). The payload contains the configured customer and value mappings, defaulting to stripe_customer_id and value (raw lines 43-44). The illustrative record contains both times and shows a string value and livemode=true (raw lines 9-22). This object page names no API version or create prerequisites, failure, deduplication or invoice outcome; its example does not authenticate a live event.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/billing/meter-event/object. Stripe's index routes to stripe-usage-based-billing, the recording-usage API source and the meter-configuration source, which together document the meter/event link, configured keys, ingestion and timing boundaries. The fully read sibling Create also supplies the same object example and its own request parameters; the overview directly routes to Create. Retain this capture for exact output-field definitions, notably created versus event timestamp and actual mapping defaults (raw lines 26-47). The linked configuration guide in raw line 44 is navigation here. Preserve the scope of livemode and the sample’s string value (raw lines 9-22 and raw lines 40-44). Use the Create source, rather than interpreting the object example, for timestamp default and identifier enforcement."
+  }
+}

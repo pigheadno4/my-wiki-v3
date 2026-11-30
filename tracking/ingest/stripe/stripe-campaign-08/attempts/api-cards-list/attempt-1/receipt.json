@@ -1,0 +1,72 @@
+{
+  "job_id": "api-cards-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cards/list",
+  "raw_path": "raw/stripe-api-cards-list-2026-11-07.md",
+  "raw_sha256": "a781a80c7911f2d089079efbba3bb37f333e75d1d01e85705ad9d6b28110ae50",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the 10 most recent sources are always available on the `Customer` object.",
+      "location": "raw/stripe-api-cards-list-2026-11-07.md:7"
+    },
+    {
+      "text": "you can use this API method and the `limit` and `starting_after` parameters to page through additional cards.",
+      "location": "raw/stripe-api-cards-list-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -G https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/cards",
+      "location": "raw/stripe-api-cards-list-2026-11-07.md:12"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-cards-list-2026-11-07.md:62"
+    },
+    {
+      "text": "Returns a list of the cards stored on the customer.",
+      "location": "raw/stripe-api-cards-list-2026-11-07.md:69"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18–25",
+      "finding": "Provider index distinguishes legacy APIs and the Payment Methods overview."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 98–107 and 145–153",
+      "finding": "Explains saved legacy Card migration and directs listing new PaymentMethods via the current API. No retained guidance there identifies the legacy Customer sources preview or how to inventory additional Cards."
+    },
+    {
+      "path": "raw/stripe-api-cards-2026-11-07.md",
+      "scope": "full, lines 1–56",
+      "finding": "Family overview lists the exact Customer Cards GET path in lines 21–23 and marks the Cards API deprecated in lines 52–56. It does not document the Customer preview boundary."
+    }
+  ],
+  "findings": [
+    "The endpoint lists stored Card objects under a specific Customer; the sample uses a secret key and 2026-10-28.endive.",
+    "The endpoint page says the 10 most recent sources are always available on the Customer object and directs readers to page via limit and starting_after for additional Cards. Sources in the Customer preview and Cards returned by the endpoint are not asserted to be the same set.",
+    "The optional limit is 1–100, default 10, with previous/next object-cursor examples. The capture has no errors, ordering contract for the requested list, working live response or deprecation notice of its own."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "An existing integration auditing saved legacy Cards could miss additional cards if it assumes the recent sources exposed by the Customer object are the complete inventory. The migration source and Cards family endpoint menu do not explain that boundary or the explicit additional Cards route.",
+  "proposed_routing": "Propose a scoped legacy inventory reference under ‘Charge later and list saved methods’ in wiki/sources/source-stripe-legacy-apis.md, alongside the existing modern PaymentMethods listing route. Keep the exact /cards pagination mechanics in raw.",
+  "uncertainties": [
+    "The endpoint documents no ordering beyond the stated recent Customer preview and ordinary cursor progression, or explicit minimum API version or eligibility. Deprecation is from the family capture, which gives no cutoff or account enforcement. This route does not establish all Source types can be fetched from the Cards collection."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cards/list lists stored Cards for a Customer. It says the 10 most recent sources are available on the Customer object and directs readers to use this API with limit and starting_after for additional Cards (raw line 7). The secret-key GET example uses the Customer ID in the path and Stripe-Version 2026-10-28.endive (raw lines 9-16). The list has optional previous and next object cursors and limit 1–100, default 10 (raw lines 56-65); it returns stored Cards (raw lines 67-69), shown in a sample data array (raw lines 18-54). The capture documents a read, with no endpoint-specific errors, exact live ordering, eligibility or version minimum. It does not claim all Source types are Cards.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/cards/list. The wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-legacy-apis.md route covers saved-card migration and PaymentMethods listing. The family API raw links the legacy Cards list, but neither route answers how a maintenance inventory can avoid stopping at the Customer's 10 recent sources. The selected endpoint supplies that factual warning and paginated Cards route (raw line 7, raw lines 11-16 and raw lines 56-69). Use a scoped addition to ‘Charge later and list saved methods.’ Preserve the distinction between the Customer's recent sources and the Cards collection, the example version, and the deprecation scope and unresolved timing from the family overview."
+  }
+}

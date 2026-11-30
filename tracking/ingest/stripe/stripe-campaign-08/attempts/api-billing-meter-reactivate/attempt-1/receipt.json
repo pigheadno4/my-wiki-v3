@@ -1,0 +1,89 @@
+{
+  "job_id": "api-billing-meter-reactivate",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter/reactivate",
+  "raw_path": "raw/stripe-api-billing-meter-reactivate-2026-11-07.md",
+  "raw_sha256": "eb936dbfb23e48d89ad7bdda485a9eebec0d451b0eec7639e0a050c678543280",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 53
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When a meter is reactivated, events for this meter can be accepted and you can attach the meter to a price.",
+      "location": "raw/stripe-api-billing-meter-reactivate-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"active\"",
+      "location": "raw/stripe-api-billing-meter-reactivate-2026-11-07.md:35"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-billing-meter-reactivate-2026-11-07.md:48"
+    },
+    {
+      "text": "Returns a billing meter.",
+      "location": "raw/stripe-api-billing-meter-reactivate-2026-11-07.md:53"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–21",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 291–301 and 766–770; searched meter reactivation",
+      "finding": "Routes to usage-based billing documentation but no meter reactivation contract found. Alert reactivation is a separate object."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 39–67",
+      "finding": "Meter configuration and event processing guidance covers immutability after creation but not meter lifecycle operations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+      "scope": "lines 15–36",
+      "finding": "Describes configuration and conditional immutability rather than lifecycle reactivation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "lines 17–34",
+      "finding": "Covers ingestion constraints, asynchronous errors and archived meter reference; no reactivation capability stated."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-2026-11-07.md",
+      "scope": "full, lines 1–49, previously read in this lane",
+      "finding": "Routes to Reactivate and names billing.meter.reactivated; does not explain the write's effect on event acceptance or attachment."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-object-2026-11-07.md",
+      "scope": "full, lines 1–87",
+      "finding": "Describes inactive-state restrictions for new events and price attachment, and distinguishes active and inactive."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-deactivate-2026-11-07.md",
+      "scope": "full, lines 1–53",
+      "finding": "Prose says no new events or price attachment after deactivation, but sample at lines 34–39 shows active alongside a populated deactivated_at; no transition semantics inferred from the sample."
+    }
+  ],
+  "findings": [
+    "Reactivation explicitly restores the ability to accept meter events and attach the meter to a price. The path needs a meter ID and returns a meter.",
+    "The Endive request and returned active test object are illustrative. They do not prove event processing, attachment, replay, or actual availability.",
+    "The separate deactivate sample shows active alongside a deactivation timestamp despite the documented inactive-state behavior. Use explicit endpoint prose for the eligibility change and retain the specimen conflict if citing paired examples."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A meter operator needs to know whether event acceptance and attachment can be resumed on the same meter rather than create a replacement. Existing wiki material covers configuration and archived-meter errors but does not state the recovery action. The overview lists the route and the object describes inactive state, while this operation uniquely states the restored capabilities.",
+  "proposed_routing": "Add this capture as the affirmative Reactivate evidence in a grouped Billing Meter lifecycle route from the Stripe index and stripe-usage-based-billing. Cross-link the separate deactivate/reference conflict and keep event ingestion and pricing eligibility conditions distinct.",
+  "uncertainties": [
+    "No specific failure code, repeat/idempotent call behavior, precise allowed starting states, event replay, existing Price behavior or time-to-resume is documented.",
+    "The sample's active state and null deactivated_at are example-only. No cross-version or execution claim follows from the Endive header."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter/reactivate documents reactivating a Billing Meter. Afterwards events for the meter can be accepted and the meter can be attached to a Price (raw line 7). The secret-key example uses POST /v1/billing/meters/:id/reactivate and Stripe-Version 2026-10-28.endive (raw lines 9-15). The ID is required and the endpoint returns a Billing Meter (raw lines 46-53). The example displays an active test-mode object and null deactivated_at (raw lines 17-44). It does not establish a starting-state matrix, failure behavior, event replay, processing or actual billing outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/billing/meter/reactivate. The root index routes to Stripe, then stripe-usage-based-billing and the Meter configuration/recording documentation. Those wiki routes focus on configuration and ingestion, while this capture explicitly answers whether reactivating a meter restores eligibility to receive events and attach to Prices (raw line 7). The companion overview routes to Reactivate, and the companion object defines inactive-state restrictions. Add the affirmative state change to a Billing Meter lifecycle route with the required ID/return and example-version scope (raw lines 9-15 and raw lines 46-53). Keep the active sample and null timestamp as illustrative (raw lines 33-39). Do not infer replay or Price/invoice outcomes. The separate deactivate sample’s active status and populated deactivated_at do not resolve its difference from explicit inactive-state prose."
+  }
+}

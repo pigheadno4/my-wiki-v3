@@ -1,0 +1,50 @@
+--- /dev/null
++++ wiki/sources/source-stripe-api-checkout-sessions-create.md
+@@ -0,0 +1,47 @@
++---
++title: "Stripe API: Create a Checkout Session"
++type: source
++date_ingested: 2026-11-30
++original_format: webpage
++canonical_url: "https://docs.stripe.com/api/checkout/sessions/create"
++raw_files:
++  - "stripe-api-checkout-sessions-create-2026-11-07.md"
++tags: [stripe, checkout, checkout-sessions, payment-methods, api]
++---
++
++## Overview
++
++The November 7, 2026 [[stripe]] API reference documents creating and returning a Checkout Session through `POST /v1/checkout/sessions`. A server-side cURL example uses a secret key and `Stripe-Version: 2026-10-28.endive`. The illustrated hosted test Session is open and unpaid (Create raw lines 5–26, 73–105 and 536–538). See [[stripe-checkout|Stripe Checkout]] for payment verification and fulfillment.
++
++## Session mode and payment methods
++
++- The required `mode` is `payment` for one-time payments, `setup` for saving payment details, or `subscription` for a subscription. `line_items` is required for payment and subscription. The endpoint says to choose subscription if any item is recurring. Subscription mode permits both recurring and one-time Prices, with one-time items appearing on the initial invoice only (Create raw lines 327–332 and 388–398).
++- In setup mode, the endpoint requires `currency` when `allowed_payment_method_types` is unset (Create raw lines 209–210). The [[source-stripe-checkout-save-and-reuse|April setup guide]] describes currency for its default dynamic-method setup flow (April raw lines 45–60).
++- `allowed_payment_method_types` filters the dynamically eligible payment methods. Checkout offers only methods in both sets. Stripe directs callers to use `excluded_payment_method_types` only when the Session's methods are Dashboard-managed. The example shows `payment_method_types` in the response (Create raw lines 81–84, 120–123 and 256–257).
++
++> [!warning] Price example and mode rule
++> The example setup creates a monthly recurring Price, while the request passes `mode=payment` and a Price ID placeholder. The mode rule calls for `subscription` when a recurring item is included. The example does not establish whether that placeholder used the recurring Price or whether those snippets ran together successfully (Create raw lines 9–26, 327–332 and 388–398).
++
++## UI and URLs
++
++`ui_mode` defaults to `hosted_page`. The reference also lists `embedded_page` for the full embedded form, `elements` for Checkout Elements, and `form` for the Checkout Form. For `embedded_page` and `elements`, both `success_url` and `cancel_url` are disallowed and `return_url` is required when redirect-based payment methods are enabled. The reference labels `success_url` conditionally required. Only `embedded_page` uses the documented `redirect_on_completion`, which defaults to `always`. Setting it to `never` disables redirect-based methods (Create raw lines 198–199, 464–477 and 512–531).
++
++The separate [[source-stripe-checkout-sessions#Captured UI and Mode Examples|Checkout Sessions overview]] prints `ui_mode=custom` in its April and November metadata examples. The Create parameter list uses the four values above (April overview raw lines 40–53, November overview raw lines 41–48 and Create raw lines 518–531).
++
++## Detail locators
++
++- Expiry defaults to 24 hours and can be set 30 minutes to 24 hours after creation. See Create raw lines 316–317.
++- Customer prefill, creation modes, guest handling and Customer versus Account inputs appear on Create raw lines 218–251. Item limits and UI-restricted fields appear on lines 111–115, 195–216, 327–332, 407–419, 454–455 and 485–495. Zero-due subscription collection appears on lines 430–441.
++- The `submit_type` lead says blank or `auto` uses `pay`, while the `auto` entry says subscription mode uses `subscribe`. The subscription default wording is unresolved in this capture (Create raw lines 491–495).
++
++## Related
++
++- [[source-stripe-managed-payments-setup]] and [[source-stripe-managed-payments-update-checkout]] for Managed Payments setup and migration.
++- [[source-stripe-checkout-link]] for the narrower Link integration.
++
++## Raw Sources
++
++- [[raw/stripe-api-checkout-sessions-create-2026-11-07|Create a Checkout Session API, 2026-11-07]]
++- [[raw/stripe-payments-checkout-sessions-2026-11-07|Checkout Sessions overview example, 2026-11-07]]
++- [[raw/stripe-checkout-sessions-api-2025|Checkout Sessions overview example, 2026-04-19]]
++- [[raw/stripe-checkout-save-and-reuse-2025|Set up future payments guide, 2026-04-20]]

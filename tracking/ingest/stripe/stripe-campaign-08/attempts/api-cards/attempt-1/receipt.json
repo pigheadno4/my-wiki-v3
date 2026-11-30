@@ -1,0 +1,73 @@
+{
+  "job_id": "api-cards",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cards",
+  "raw_path": "raw/stripe-api-cards-2026-11-07.md",
+  "raw_sha256": "b02e0a8d79276c1e3728db2fc2f992d4cf62cf6adedd116ee5e4cf258a9e4958",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 56
+    }
+  ],
+  "quotes": [
+    {
+      "text": "[GET /v1/customers/:id/cards/:id]",
+      "location": "raw/stripe-api-cards-2026-11-07.md:19"
+    },
+    {
+      "text": "Occurs whenever an external account is created.",
+      "location": "raw/stripe-api-cards-2026-11-07.md:32"
+    },
+    {
+      "text": "This event only works with legacy integrations using Card or Source objects. If you use the PaymentMethod API, this event won’t occur.",
+      "location": "raw/stripe-api-cards-2026-11-07.md:47"
+    },
+    {
+      "text": "You can also store multiple debit cards on a recipient in order to transfer to those cards later.",
+      "location": "raw/stripe-api-cards-2026-11-07.md:52"
+    },
+    {
+      "text": "This API is deprecated.",
+      "location": "raw/stripe-api-cards-2026-11-07.md:54"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root provider route sends Stripe readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18-25 and 822-834",
+      "finding": "Routes Stripe Legacy APIs, Payment Methods and API references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 25-36, 98-104, 146-152",
+      "finding": "Existing deprecation and Card/Source migration route provides webhook mappings and saved-card compatibility, without a customer.source.expiring entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-methods.md",
+      "scope": "lines 53-77",
+      "finding": "Webhook guidance covers PaymentIntent outcome events, distinct from legacy Card/Source expiration notification."
+    }
+  ],
+  "findings": [
+    "The legacy Cards overview routes create, update and delete through Customer sources and retrieve/list through Customer cards. It links the operation authorities without giving their request prerequisites, errors or response bodies.",
+    "The overview distinguishes stored customer cards for later charging from recipient debit cards for later transfers, and deprecates the API in favor of PaymentMethods.",
+    "It lists external-account and customer-source event descriptions. The expiration event applies only to legacy Card/Source integrations when a card/source will expire at the end of the month; it does not occur with the PaymentMethod API."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Most of the page is route navigation or overlaps the legacy deprecation route. The captured legacy-only expiration event is a distinct migration behavior with direct impact on whether a retained webhook handler can receive that signal.",
+  "proposed_routing": "Add a short dated entry under Webhooks/Saved legacy cards in wiki/sources/source-stripe-legacy-apis.md for the customer.source.expiring trigger and Card/Source-only scope. Preserve other event labels and CRUD links as raw reference navigation as needed.",
+  "uncertainties": [
+    "The overview gives no explicit API version, sunset date, account access, event delivery guarantee, or PaymentMethod replacement for the expiry signal.",
+    "Linked endpoints do not establish behavior or request/response semantics from this capture; distinguish account.external_account event labels from customer.source events."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cards is a legacy Cards overview. It describes storing multiple customer cards for later charges and multiple recipient debit cards for later transfers and directs users to PaymentMethods because Cards is deprecated (raw lines 52-56). The operation index links create/update/delete on customer sources and retrieve/list on customer cards (raw lines 7-27). It lists account.external_account create/delete/update and customer.source create/delete/update separately (raw lines 29-45, raw lines 49-50). It says customer.source.expiring is for a card or source due to expire at the end of the month and works only for legacy integrations using Card or Source objects. It does not occur when using the PaymentMethod API (raw lines 46-47). No endpoint payloads/errors, precise API version, retirement enforcement or actual event delivery are established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/cards, as a compact addition to the Stripe Legacy APIs webhook or saved-card migration route. The root and provider indexes already route legacy migration and the current Payment Methods event guidance. The snapshot closes a concrete gap: whether a PaymentMethod implementation should expect customer.source.expiring. Preserve its legacy-only Card/Source qualification, end-of-month trigger and absence on PaymentMethods (raw lines 46-47). Keep Card storage and the deprecation wording scoped to Customers/Recipients as stated (raw lines 52-54). Treat the operation list and related guide as navigation, not authority for endpoint behavior (raw lines 7-27, raw line 56). There is no replacement event, timing of API retirement, or observed delivery verified here."
+  }
+}

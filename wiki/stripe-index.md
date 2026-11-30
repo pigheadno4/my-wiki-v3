@@ -830,6 +830,54 @@ Operations history: [[stripe-log]]
 - [[source-stripe-api-balance-transactions-object]] — The Balance Transaction object
 - [[source-stripe-api-billing-alert-notifications-object]] — The Billing Alert Notification object
 
+### Stripe API reference
+
+#### Billing Meters and event adjustments
+
+- [[source-stripe-api-billing-meter]] — Billing Meters
+- [[source-stripe-api-billing-meter-event-summary-list]] — List Billing Meter Event Summaries
+- [[source-stripe-api-billing-meter-event-summary-object]] — Billing Meter Event Summary Object
+- [[source-stripe-api-billing-meter-deactivate]] — Deactivate a Billing Meter
+- [[source-stripe-api-billing-meter-reactivate]] — Reactivate a Billing Meter
+
+#### Connect capabilities
+
+- [[source-stripe-api-capabilities]] — Account Capabilities Overview
+- [[source-stripe-api-capabilities-object]] — Account Capability Object
+- [[source-stripe-api-capabilities-update]] — Update an Account Capability
+
+#### Stripe Capital
+
+- [[source-stripe-api-capital-connect-financing-object]] — Capital Financing Offer Object
+- [[source-stripe-api-capital-financing-offers-mark-delivered]] — Mark a Financing Offer Delivered
+- [[source-stripe-api-capital-financing-summary-object]] — Capital Financing Summary Object
+
+#### Legacy Cards and Charges
+
+- [[source-stripe-api-cards-object]] — Card Object
+- [[source-stripe-api-charges-list]] — List Charges
+- [[source-stripe-api-charges-object]] — Charge Object
+
+#### Checkout Sessions
+
+- [[source-stripe-api-checkout-sessions-create]] — Create a Checkout Session
+- [[source-stripe-api-checkout-sessions-expire]] — Expire a Checkout Session
+- [[source-stripe-api-checkout-sessions-object]] — Checkout Session Object
+- [[source-stripe-api-checkout-sessions-update]] — Update a Checkout Session
+
+#### Climate Orders and products
+
+- [[source-stripe-api-climate-order]] — Climate Orders Overview
+- [[source-stripe-api-climate-order-cancel]] — Cancel a Climate Order
+- [[source-stripe-api-climate-order-create]] — Create a Climate Order
+- [[source-stripe-api-climate-order-object]] — Climate Order Object
+- [[source-stripe-api-climate-order-update]] — Update a Climate Order
+- [[source-stripe-api-climate-product-object]] — Climate Product Object
+
+#### Confirmation Tokens
+
+- [[source-stripe-api-confirmation-tokens-test-create]] — Create a Test ConfirmationToken
+
 ## Concepts
 
 - [[stripe-apps]] — Stripe Dashboard app platform: manifests, UI extensions, permissions, distribution, API-access models, sandbox support, and evidence boundaries

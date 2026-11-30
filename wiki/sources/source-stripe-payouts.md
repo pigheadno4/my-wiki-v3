@@ -47,6 +47,8 @@ Supported markets can configure one bank account per supported settlement curren
 
 For eligible US businesses, payment proceeds settle into their Stripe financial account. External bank details are needed for payouts to an external bank. The November guide also lets an approved Stripe Capital applicant select the Stripe financial account for financing proceeds, with access within minutes, or choose the default external bank account. New Stripe users are not immediately eligible for Capital. See November lines 1016–1018 and 1038–1044.
 
+- [[source-stripe-api-capital-financing-summary-object]] — Separate Capital Financing Summary API object.
+
 ## Minimums, failures and test payouts
 
 An available balance below the applicable payout minimum stays in Stripe until it increases. A persistent negative balance can lead Stripe to debit the bank account, so the account must support credits and debits. The minimum table and debit explanation are at November lines 1217–1290.

@@ -38,6 +38,10 @@ When `controller.requirement_collection=application`, as with Custom accounts, t
 - [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] — onboarding routes
 - [[source-stripe-api-account-reject]] and [[source-stripe-api-account-unreject]] — endpoint-specific rejection and reversal rules
 
+- [[source-stripe-api-capabilities]] — Capabilities API family and capability event scope.
+
+- [[source-stripe-api-authentication#Connected-account request context]] — Connected-account request context.
+
 ## Related raw API references
 
 - [[raw/stripe-api-accounts-object-2026-11-07|Accounts v1 object schema]]

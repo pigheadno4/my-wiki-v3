@@ -43,6 +43,8 @@ Non-business days → next business day. All times UTC (APAC: local timezone).
 
 The November 7, 2026 [[source-stripe-api-accounts-update|Connect Accounts v1 update reference]] says that by default, supplying `external_account` sets the new default payout destination for its currency and deletes the prior default if present. To add a destination without replacing the existing per-currency default, Stripe points to the separate bank account or card creation APIs.
 
+- [[source-stripe-api-cards-object#External-account cards|External-account Card object]] — November 2026 API object reference for payout methods, field visibility and the effect of an errored card on scheduled payouts.
+
 ## Country Coverage (80+ countries)
 
 Major native (non-cross-border) markets: US, UK, EU, Australia, Canada, India, Japan, Singapore, Hong Kong, Mexico, Brazil, New Zealand, Thailand.

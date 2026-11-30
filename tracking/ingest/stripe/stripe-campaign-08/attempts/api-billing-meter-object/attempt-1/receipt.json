@@ -1,0 +1,78 @@
+{
+  "job_id": "api-billing-meter-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter/object",
+  "raw_path": "raw/stripe-api-billing-meter-object-2026-11-07.md",
+  "raw_sha256": "89dd7fa05d2657db831f4da6bc4b1f61770a78cf36db74f112e0d85cb96adeeb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 87
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Fields that specify how to map a meter event to a customer.",
+      "location": "raw/stripe-api-billing-meter-object-2026-11-07.md:48"
+    },
+    {
+      "text": "The name of the meter event to record usage for. Corresponds with the `event_name` field on meter events.",
+      "location": "raw/stripe-api-billing-meter-object-2026-11-07.md:57"
+    },
+    {
+      "text": "The time window which meter events have been pre-aggregated for, if any.",
+      "location": "raw/stripe-api-billing-meter-object-2026-11-07.md:60"
+    },
+    {
+      "text": "The meter is inactive. No more events for this meter will be accepted. The meter cannot be attached to a price.",
+      "location": "raw/stripe-api-billing-meter-object-2026-11-07.md:78"
+    },
+    {
+      "text": "The timestamps at which the meter status changed.",
+      "location": "raw/stripe-api-billing-meter-object-2026-11-07.md:81"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 291-298 and 766-769",
+      "finding": "Routes to Billing Meters architecture and configuration and the Stripe Usage-Based Billing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 32-58",
+      "finding": "Describes event ingestion, price linking and meter configuration, without the inactive-state effect."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+      "scope": "lines 11-44",
+      "finding": "Covers configuration and event correction, including raw and hourly/daily pre-aggregation, but does not identify the status gate for events or new price attachment."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-how-it-works.md",
+      "scope": "lines 17-38",
+      "finding": "Distinguishes existing Stripe Billing Meters from Metronome and describes the basic ingestion-to-billing workflow."
+    }
+  ],
+  "findings": [
+    "The November 7 object reference describes billing.meter and the event-name, customer mapping, aggregation and value-settings relationships. A nullable event_time_window represents pre-aggregation, if any, with day and hour options.",
+    "The Meter status is active or inactive. Inactive meters accept no further events and cannot attach to a price. status_transitions contains status change timestamps.",
+    "The sample is an active test-mode object whose event_time_window and deactivated_at are null, with customer mapping, sum aggregation and a value payload key."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The configuration guide already covers aggregation, event matching and hourly/daily ingestion. The consequential gap is explaining why new usage or a new price association is rejected when the Billing Meter is inactive, and where to look for status transition timestamps.",
+  "proposed_routing": "Add a short Billing Meter object and status section to wiki/sources/source-stripe-usage-based-billing-meters-configure.md and surface it near Core Objects in wiki/concepts/stripe-usage-based-billing.md. Use the exact raw locator for state semantics and examples.",
+  "uncertainties": [
+    "The object page does not state what happens to existing price associations or historical usage, how active/inactive transitions are performed, or exact event failure codes.",
+    "No explicit API version, live operation or account eligibility is established. Query-expanded subfields remain separate navigation beyond the parent-field descriptions and example."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter/object is the November 7, 2026 attribute reference for billing.meter, with an active test-mode sample and example mapping, sum aggregation and value fields (raw lines 1-34). It ties event_name to the same field on Meter Events and describes the customer mapping, aggregation and value settings. Nullable event_time_window identifies pre-aggregation if present, with day and hour choices (raw lines 47-66, raw lines 86-87). A meter is active or inactive. The inactive state prevents accepting further events for the meter and prevents attachment to a price. status_transitions exposes timestamps when status changed (raw lines 71-81). This object page gives no transition command, error contract, effect on an already-attached price or historical usage, explicit Stripe-Version or live processing result.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/billing/meter/object. The Stripe index routes to Meter configuration and the Usage-Based Billing concept, which already cover matching event names, aggregation, pre-aggregation and meter-to-price linking. This capture gives the currently missing object-level answer about why an inactive meter cannot accept further usage or be attached to a price and where status timestamps appear (raw lines 71-81). Attach those dated facts to the existing Meter configuration source, with the concept as an entry point. Treat linked subfield details as navigation (raw lines 47-51, raw lines 80-87), and preserve the absence of instructions for state-changing operations, effects on existing associations or usage, and exact errors. The example is test mode (raw lines 23-29)."
+  }
+}

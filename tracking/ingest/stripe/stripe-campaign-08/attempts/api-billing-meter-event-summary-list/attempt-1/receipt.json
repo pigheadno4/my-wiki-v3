@@ -1,0 +1,88 @@
+{
+  "job_id": "api-billing-meter-event-summary-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter-event-summary/list",
+  "raw_path": "raw/stripe-api-billing-meter-event-summary-list-2026-11-07.md",
+  "raw_sha256": "9116027d30b037aa1281f3c237ae0c9835719abe5edc26011c7c3b6cad332503",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 92
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieve a list of billing meter event summaries.",
+      "location": "raw/stripe-api-billing-meter-event-summary-list-2026-11-07.md:7"
+    },
+    {
+      "text": "The timestamp from when to stop aggregating meter events (exclusive). Must be aligned with minute boundaries.",
+      "location": "raw/stripe-api-billing-meter-event-summary-list-2026-11-07.md:64"
+    },
+    {
+      "text": "The timestamp from when to start aggregating meter events (inclusive). Must be aligned with minute boundaries.",
+      "location": "raw/stripe-api-billing-meter-event-summary-list-2026-11-07.md:70"
+    },
+    {
+      "text": "If not specified, a single event summary would be returned for the specified time range.",
+      "location": "raw/stripe-api-billing-meter-event-summary-list-2026-11-07.md:82"
+    },
+    {
+      "text": "For daily granularity, start and end times must align with UTC day boundaries (00:00 UTC).",
+      "location": "raw/stripe-api-billing-meter-event-summary-list-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–21",
+      "finding": "Root catalog routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 291–300 and 766–773; searched meter summary and grouping terms",
+      "finding": "Routes to the how-it-works, pay-as-you-go, and usage reporting sources and the usage-based billing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 54–73",
+      "finding": "Meter processing and billing boundaries are separate. Existing example lists event summaries but does not describe precise time alignment and grouping."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-payg.md",
+      "scope": "lines 13–36",
+      "finding": "The guide summary includes an existing-user scope, asynchronous usage processing and conditional customer-configured Account ID wording for the customer parameter."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-how-it-works.md",
+      "scope": "lines 18–46",
+      "finding": "Separates the interim, asynchronously processed summary from real-time Metronome visibility."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-event-summary-2026-11-07.md",
+      "scope": "full, lines 1–15",
+      "finding": "Routes to List and explicitly describes asynchronously aggregated, eventually consistent meter usage."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-event-summary-object-2026-11-07.md",
+      "scope": "full, lines 1–42",
+      "finding": "Attribute text conflicts internally: aggregated_value says both timestamps inclusive at lines 29–30, while end_time explicitly says exclusive at lines 32–33. List aligns with the latter for the query parameter. Object includes meter and test/live context."
+    }
+  ],
+  "findings": [
+    "GET /v1/billing/meters/:id/event_summaries is a scoped read for one meter and customer with required minute-aligned timestamps; the list request defines an inclusive start and exclusive end.",
+    "Optional value_grouping_window returns hour or day buckets with matching boundary alignment. Omission yields one summary over the supplied range. Pagination limit 1–100 defaults to 10.",
+    "The related object reference disagrees internally on inclusive/exclusive summary end, while the related overview documents eventual consistency."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing wiki explains aggregate usage and shows how to call the operation, but omits the request window boundary contract and the omission/hour/day grouping rules. Those details materially affect adjacent windows and UTC reporting. The companion object wording conflict also requires a bounded explanation.",
+  "proposed_routing": "Route a short List API summary through stripe-usage-based-billing and its existing pay-as-you-go source, retaining separate object-versus-query boundary wording and the asynchronous consistency route. Routine cursor detail can remain at the raw locator.",
+  "uncertainties": [
+    "The capture does not define empty-bucket behavior, invalid-alignment error shape, aggregation lag, invoice finality or boundary-event inclusion in a returned object in light of the companion conflict.",
+    "The 2026-10-28.endive header and test-mode examples do not establish version parity, account access or an executed result. The excerpt’s Customer creation applies to the setup of its example; the existing pay-as-you-go wiki separately records conditional customer-configured Account ID guidance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter-event-summary/list documents GET /v1/billing/meters/:id/event_summaries. The secret-key example creates a Customer as a setup step, supplies a meter ID and that Customer ID, uses Stripe-Version 2026-10-28.endive, and requests hourly grouping (raw lines 9-26). The meter ID, customer, start_time and end_time are required. The request interval starts inclusive and ends exclusive, with minute-aligned boundaries by default. Optional value_grouping_window=hour requires hour boundaries; day requires 00:00 UTC boundaries. Omission returns a single summary for the range (raw lines 58-70 and raw lines 81-92). The optional limit is 1–100 (10 by default), with forward/backward object-ID cursors (raw lines 72-79). The test-mode sample is a list of summaries with aggregate values and summary windows (raw lines 28-56). The capture gives no documented invalid-alignment failure, empty-bucket rule, real-time update SLA or invoiced result. The related overview explicitly says aggregation is asynchronous, and the related object reference internally conflicts on its end boundary.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/billing/meter-event-summary/list. The Stripe index leads to stripe-usage-based-billing, the how-it-works source and the pay-as-you-go source for asynchronous custom-period totals and conditional customer-configured Account ID guidance. These existing routes explain why summaries lag but do not answer how to divide usage into adjacent hourly or UTC daily windows. Preserve the factual request bounds and grouping rules (raw lines 60-70 and raw lines 81-88), the Endive example context (raw lines 19-25), and the gap about empty buckets. Scope exclusive end to the List request. The separately read object describes aggregated_value with an inclusive end and its end_time field with an exclusive end. Preserve both statements as unresolved for object/event behavior, with no inference from the adjoining sample windows at raw lines 33-51. The related overview’s link to List serves as navigation; its separate eventual-consistency statement is factual context."
+  }
+}

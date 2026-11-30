@@ -35,6 +35,8 @@ Stripe's guide describes a basic pay-as-you-go **Billing Meters** workflow: crea
 - [[stripe]] — Stripe provider.
 - [[stripe-usage-based-billing]] — usage-based billing concepts and other source routes.
 
+- [[source-stripe-api-billing-meter-event-summary-list]] — Meter Event Summary list and query boundaries.
+
 ## Raw Sources
 
 - [[raw/stripe-billing-subscriptions-usage-based-implementation-guide-2026-11-07|Stripe pay-as-you-go guide, 2026-11-07]] — current captured guide and dated Metronome recommendation.

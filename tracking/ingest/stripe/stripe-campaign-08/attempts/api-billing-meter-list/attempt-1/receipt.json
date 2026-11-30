@@ -1,0 +1,80 @@
+{
+  "job_id": "api-billing-meter-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter/list",
+  "raw_path": "raw/stripe-api-billing-meter-list-2026-11-07.md",
+  "raw_sha256": "ec53b2c439f347a551c466245b928b9d8a7471ddc62ad15a34323895feae4581",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieve a list of billing meters.",
+      "location": "raw/stripe-api-billing-meter-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-billing-meter-list-2026-11-07.md:59"
+    },
+    {
+      "text": "Filter results to only include meters with the given status.",
+      "location": "raw/stripe-api-billing-meter-list-2026-11-07.md:65"
+    },
+    {
+      "text": "The meter is inactive. No more events for this meter will be accepted. The meter cannot be attached to a price.",
+      "location": "raw/stripe-api-billing-meter-list-2026-11-07.md:71"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root routes Stripe work to the Stripe-specific index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 289-301 and 765-770",
+      "finding": "Lists the Stripe Usage-Based Billing concept and the Meter configuration and recording guides."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 7-14, 33-53 and 191-211",
+      "finding": "Distinguishes basic Billing Meters from legacy aggregate_usage and describes the meter object and event error routes. It does not give list pagination or status filtering."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+      "scope": "lines 12-44",
+      "finding": "Existing configuration authority describes meter identity, event mapping, aggregation, and adjustment. List inputs are separate."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-object-2026-11-07.md",
+      "scope": "full lines 1-87",
+      "finding": "Sibling object reference independently duplicates the active/inactive meaning and the inactive event and Price-attachment restrictions at lines 71-81."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-deactivate-2026-11-07.md",
+      "scope": "full lines 1-53",
+      "finding": "Sibling mutation states the same event/attachment effects, while its illustrated result shows status active with deactivated_at populated. The list capture does not resolve that example discrepancy."
+    }
+  ],
+  "findings": [
+    "GET /v1/billing/meters lists Billing Meter objects and supports forward/backward object-ID cursors, limit 1-100 default 10, and optional status filter active/inactive. The sample is a secret-key request with 2026-10-28.endive and a paginated list containing an active test meter.",
+    "An inactive meter accepts no more events and cannot be attached to a Price, the same state meaning found in the fully read meter-object capture. Listing is read-only and provides no deactivation evidence.",
+    "The list page leaves concrete error responses, account availability, default result ordering and filter/cursor interaction unspecified."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The existing usage-based billing concept owns meter purpose/configuration. The meaningful inactive-state consequences are already documented in the sibling object and mutation authorities. This endpoint adds routine list filter, result and pagination details that fit a located raw reference.",
+  "proposed_routing": "Retain the Meter list operation adjacent to the Usage-Based Billing concept's Meter section or a later approved Meter object source. Use its own raw locator for active/inactive filters and cursor parameters and route lifecycle effects to the object/deactivate authority.",
+  "uncertainties": [
+    "The request version is an example header, not a minimum or eligibility statement. The active test object and has_more flag do not show live listing, valid usage, billing or an actual deactivation.",
+    "No ordering guarantee, concrete failure code, or behavior of already-attached Prices is given.",
+    "Do not infer a deactivation outcome from the separate mutation capture’s active response example with a deactivation timestamp."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter/list documents a read-only list of Billing Meters. Its secret-key GET /v1/billing/meters example uses Stripe-Version 2026-10-28.endive and shows a list containing an active test meter with has_more=true (raw lines 5-15, raw lines 17-51). Optional object-ID cursors ending_before and starting_after fetch the previous and next page, respectively. Optional limit is 1-100, default 10 (raw lines 53-62). The optional status filter selects active or inactive meters. Inactive meters accept no more events and cannot be attached to a Price (raw lines 64-71). Returns a list (raw lines 73-75). The capture does not establish stale/read consistency, default ordering, concrete errors, already-existing Price behavior, account eligibility or executed usage/billing.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/billing/meter/list. Root and Stripe indexes route to Stripe Usage-Based Billing and the meter configuration source. Those supply the purpose and configuration of the resource. The fully read sibling Billing Meter object independently documents the same inactive consequences. Keep this operation’s page size, direction-specific cursors and status filter in the endpoint raw route, and preserve the inactive constraints (raw lines 53-71). The primary capture is factual for those fields and sample shape. Treat the sample header and test object as example-only (raw lines 9-15, raw lines 19-49). The list makes no deactivation call, reports no live outcome and cannot resolve the separate mutation example’s state/timestamp discrepancy."
+  }
+}

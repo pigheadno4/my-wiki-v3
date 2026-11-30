@@ -1,0 +1,78 @@
+{
+  "job_id": "api-charges-capture",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/charges/capture",
+  "raw_path": "raw/stripe-api-charges-capture-2026-11-07.md",
+  "raw_sha256": "35e6ecbed75bd2b3eb1a1a792a2ce0ef9048c9ec251eba3779f272f458ef323e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 182
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This method is deprecated and will be removed soon.",
+      "location": "raw/stripe-api-charges-capture-2026-11-07.md:7"
+    },
+    {
+      "text": "The amount to capture, which must be less than or equal to the original amount.",
+      "location": "raw/stripe-api-charges-capture-2026-11-07.md:149"
+    },
+    {
+      "text": "Receipts are only sent for payments in live mode.",
+      "location": "raw/stripe-api-charges-capture-2026-11-07.md:158"
+    },
+    {
+      "text": "Returns the charge object, with an updated captured property (set to true).",
+      "location": "raw/stripe-api-charges-capture-2026-11-07.md:182"
+    },
+    {
+      "text": "unless the charge is already refunded, expired, captured, or an invalid capture amount is specified",
+      "location": "raw/stripe-api-charges-capture-2026-11-07.md:182"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23",
+      "finding": "Root catalog routes Stripe lookup through stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16–25, 96–105 and 731–738",
+      "finding": "Points to separate Legacy APIs, authorization/capture and Payment Intents routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 25–36 and 42–71",
+      "finding": "Summarizes scoped deprecation of creating card payments with Charges and the migration path. Does not give a directly discoverable method-level Charge capture notice or failure contract in the checked sections."
+    },
+    {
+      "path": "wiki/sources/source-stripe-auth-and-capture.md",
+      "scope": "lines 47–56",
+      "finding": "Explains manual authorization and capture on PaymentIntents and Checkout; uses a different object and amount_to_capture."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 140–161",
+      "finding": "Routes capture and the existing Charges migration separately."
+    }
+  ],
+  "findings": [
+    "The direct Charge capture method is deprecated and the source announces removal soon without a specific date. It requests migration to a different payment flow such as Payment Intents.",
+    "Secret-key POST uses an existing Charge ID. On success it returns that object with captured=true. The reference documents errors for already refunded, expired, already captured and invalid requested amount states.",
+    "Amount is optional and cannot exceed the original amount. The capture request can override receipt_email, but sending is live-mode only. Capture accepts statement descriptors and destination-charge/Connect fields with distinct restrictions.",
+    "The shown request pins 2026-10-28.endive and its response is a test example with captured=true, amount_captured=1099, status=succeeded and payment_intent=null. The prerequisite Charge creation snippet does not specify capture=false, and the snippet does not verify that it leaves a capturable Charge."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This pinned endpoint fills a concrete historical-maintenance gap: which legacy Charge capture call Stripe itself explicitly deprecates and which state or amount errors distinguish it from PaymentIntent capture. Existing legacy content documents the card-creation notice, while generic authorization/capture guidance documents the different PaymentIntent operation. The endpoint-specific planned removal and failure conditions warrant a compact retrieval route despite limited historical scope.",
+  "proposed_routing": "Route a dated endpoint summary from wiki/sources/source-stripe-legacy-apis.md in Other Details (Charges API), with a Stripe index entry or a direct endpoint route under the existing Legacy APIs entry. Cross-link source-stripe-auth-and-capture for the replacement PaymentIntent flow. Keep optional field detail and test sample in raw.",
+  "uncertainties": [
+    "No specific removal date, account-level availability, live results, precise validation error codes/statuses, time-to-expiry, or result for an omitted amount is specified. The supplied prerequisite Charge creation snippet omits capture=false, leaving its actual pre-capture state unverified. Connect and descriptor links provide navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/charges/capture documents deprecated server-side POST /v1/charges/{id}/capture using a secret key and an existing Charge ID. Stripe says it will remove the method soon and directs affected integrations to a different flow such as Payment Intents, with no dated shutdown or demonstrated availability (raw lines 5-21 and raw lines 143-146). A valid capture returns the Charge with captured=true. Refunded, expired or already captured Charges and invalid capture amounts raise an error. The optional amount must be at most the original amount (raw lines 148-149 and raw lines 180-182). The request also documents optional application fee fields, live-only receipt sending to a supplied override address, descriptor/suffix behavior by card versus non-card, destination-charge transfer_data, and transfer_group only if it was previously unset (raw lines 151-178). The example pins 2026-10-28.endive and illustrates a test Charge with captured=true, amount_captured=1099, paid=true, payment_intent=null and status=succeeded (raw lines 19-21, raw lines 28-32, raw lines 50-76 and raw lines 134-139). The prerequisite snippet creates a Charge without specifying capture=false, leaving the capturable initial state of that example unverified (raw lines 9-14). There is no live result, exact error-code or expiry-window evidence, and linked details are navigation.",
+    "Q2": "https://docs.stripe.com/api/charges/capture warrants source_required for narrowly scoped legacy maintenance. The route through wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-legacy-apis.md gives the different card-creation notice and migration context, while wiki/sources/source-stripe-auth-and-capture.md and wiki/concepts/stripe-payment-intents.md document modern authorization and PaymentIntent capture. A concise endpoint route answers what happens if an existing legacy integration replays capture, sends an invalid amount, or reaches a refunded or expired Charge, and preserves the endpoint's separate removal warning (raw line 7, raw lines 148-149 and raw lines 180-182). Carry the dated example version, test-only status, missing removal timing and unverified prerequisite state (raw lines 1-21, raw line 63 and raw lines 180-182). Route Connect and descriptor detail as navigation (raw lines 162-178) and limit the removal wording to the captured legacy Charge capture method."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "job_id": "api-cash-balance-transactions-fund-cash-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cash_balance_transactions/fund_cash_balance",
+  "raw_path": "raw/stripe-api-cash-balance-transactions-fund-cash-balance-2026-11-07.md",
+  "raw_sha256": "d5859dbed30e5792bfd25045dae1f4620423aa59560571457064b9b4aa631f14",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Create a test incoming bank transfer",
+      "location": "raw/stripe-api-cash-balance-transactions-fund-cash-balance-2026-11-07.md:7"
+    },
+    {
+      "text": "Amount to be used for this test cash balance transaction.",
+      "location": "raw/stripe-api-cash-balance-transactions-fund-cash-balance-2026-11-07.md:56"
+    },
+    {
+      "text": "- `currency` (enum, required)",
+      "location": "raw/stripe-api-cash-balance-transactions-fund-cash-balance-2026-11-07.md:58"
+    },
+    {
+      "text": "This simulates free-text references supplied by customers when making bank transfers to their cash balance.",
+      "location": "raw/stripe-api-cash-balance-transactions-fund-cash-balance-2026-11-07.md:65"
+    },
+    {
+      "text": "Returns a specific cash balance transaction",
+      "location": "raw/stripe-api-cash-balance-transactions-fund-cash-balance-2026-11-07.md:69"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3-9",
+      "finding": "Routes to Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 308-314, 751 and 755",
+      "finding": "Routes to acceptance, customer cash balance, bank transfer and reconciliation."
+    },
+    {
+      "path": "wiki/concepts/stripe-bank-transfers.md",
+      "scope": "lines 117-123",
+      "finding": "Already gives the exact test-helper path, the CLI alternative and reconciliation context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-bank-transfers-accept-payment.md",
+      "scope": "lines 40-48",
+      "finding": "Distinguishes simulated sandbox funds from live transfers and routes the bank-transfer concept and webhook flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "lines 18-32",
+      "finding": "Explains transfer-reference matching, amount caps and the separate Japanese yen rule."
+    }
+  ],
+  "findings": [
+    "The capture documents a sandbox helper that simulates one incoming bank transfer and funds a Customer cash balance. The sample requires a Customer ID prepared by a fixture and uses an authenticated secret-key POST under /v1/test_helpers with Stripe-Version 2026-10-28.endive.",
+    "The documented request has a required string ID, a positive integer amount in the smallest currency unit and a supported lowercase ISO currency. An optional reference simulates customer-supplied bank-transfer text for reconciliation tests.",
+    "The endpoint returns the specific customer cash balance transaction. The sample is livemode false and a funded EUR bank-transfer transaction with net_amount 5000 and ending_balance 10000."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The Stripe Bank Transfers concept already shows the exact testing endpoint, and the acceptance source documents the simulation boundary. The linked reference adds the required input and optional reconciliation-test memo, which can be located directly from those routes without duplicating the operation or reconciliation algorithm.",
+  "proposed_routing": "Add a raw API reference in the Testing route of wiki/concepts/stripe-bank-transfers.md or at the equivalent testing paragraph in wiki/sources/source-stripe-bank-transfers-accept-payment.md. Label the optional reference for sandbox reconciliation testing and keep the reconciliation algorithm in its existing source.",
+  "uncertainties": [
+    "The precondition example creates a Customer to obtain an ID; the capture does not document Accounts v2 usage, authentication errors, amount bounds beyond positivity, or exact currency eligibility.",
+    "No live funds movement or matching outcome is established. Linked reconciliation and currency resources are navigation from this capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cash_balance_transactions/fund_cash_balance is the November 7, 2026 endpoint reference for simulating an incoming bank transfer in sandbox (raw lines 1-7). The example creates a Customer to supply its ID, then uses secret-key POST /v1/test_helpers/customers/{id}/fund_cash_balance with Stripe-Version 2026-10-28.endive (raw lines 9-24). The required inputs are the string ID, a positive integer amount in the smallest currency unit and a supported lowercase ISO currency. The optional reference simulates customer transfer text and helps test reconciliation inputs (raw lines 53-65). The response is the specific transaction funding the cash balance. The illustrated transaction is funded, denominated in EUR and has livemode false (raw lines 28-49, raw lines 67-69). There is no documented failure response, specific reference matching outcome or live transfer.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/cash_balance_transactions/fund_cash_balance. The Stripe index routes to the Bank Transfers concept and acceptance guide. They already supply the exact helper and the sandbox simulation boundary, while the Customer Balance Reconciliation source covers matching behavior. The captured API is factual evidence for required request values, a test reference memo and the funded transaction return (raw lines 53-69). Attach the raw locator from the existing Testing route so readers can find those request details. Preserve the Customer fixture and printed Endive version (raw lines 9-24), test-result scope (raw lines 47-49), and that the linked reconciliation and currency pages provide navigation beyond the captured facts (raw lines 55-65). The reference field does not guarantee a match or prove a live result."
+  }
+}

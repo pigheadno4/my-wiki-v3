@@ -1,0 +1,88 @@
+{
+  "job_id": "api-charges-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/charges/list",
+  "raw_path": "raw/stripe-api-charges-list-2026-11-07.md",
+  "raw_sha256": "3c167b4b3c6bbd1d8426e800d7c6c8c9f8cc32e4f33397371fe19cd5c9a55d33",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 138
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The charges are returned in sorted order, with the most recent charges appearing first.",
+      "location": "raw/stripe-api-charges-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return charges that were created by the PaymentIntent specified by this PaymentIntent ID.",
+      "location": "raw/stripe-api-charges-list-2026-11-07.md:128"
+    },
+    {
+      "text": "Only return charges for this transfer group, limited to 100.",
+      "location": "raw/stripe-api-charges-list-2026-11-07.md:134"
+    },
+    {
+      "text": "If no more charges are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-charges-list-2026-11-07.md:138"
+    },
+    {
+      "text": "If you provide a non-existent customer ID, this call raises",
+      "location": "raw/stripe-api-charges-list-2026-11-07.md:138"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–21",
+      "finding": "Stripe catalog is the provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16–25, 729–736 and 819–833; exact List endpoint search",
+      "finding": "Index routes to API Tour, PaymentIntents and Legacy APIs, with no exact Charge list operation found."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 8–11 and 140–146",
+      "finding": "Explains that more than one Charge may be associated with a PaymentIntent; does not document how to enumerate those Charges."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tour.md",
+      "scope": "lines 15–24",
+      "finding": "Conceptual Charge attempt, confirmation and retry context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 38–56 and 60–82",
+      "finding": "Legacy Charge creation, migration and read fields; separate from List filters and error semantics."
+    },
+    {
+      "path": "raw/stripe-api-charges-2026-11-07.md",
+      "scope": "full, lines 1–56",
+      "finding": "Routes separately to List and Search, and limits its deprecation warning to Create and Capture. The linked Search operation was not used as evidence."
+    },
+    {
+      "path": "raw/stripe-api-charges-object-2026-11-07.md",
+      "scope": "full, lines 1–236, read earlier in this lane; relevant lines 95–110, 172–176 and 222–236",
+      "finding": "Provides Charge attributes including amounts, nullable Intent reference, Charge statuses, and transfer-group field meaning. It does not define List behavior."
+    }
+  ],
+  "findings": [
+    "Previously created Charges are returned with newest first. The operation can enumerate Charges created by a specified PaymentIntent and can filter by creation interval, customer, or transfer group.",
+    "Pagination exhaustion returns an empty array. A non-existent Customer ID instead raises an error. The transfer_group filter itself is limited to 100.",
+    "The successful test-mode card record and the 2026-10-28.endive header are illustrative. The capture separately documents optional paging/query parameters."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This capture uniquely answers how to list all Charge attempts linked to an Intent, how to interpret exhausted pagination versus a wrong Customer ID, and the transfer-group filter’s documented bound. The Charges overview routes to List but does not describe these facts, and existing wiki pages describe Charge association and migration without this lookup contract.",
+  "proposed_routing": "Surface List semantics in a Charge API read reference linked from the Stripe index and stripe-payment-intents. Put the PaymentIntent filter and empty/error distinction next to the read route, with legacy create/capture migration and Charge object attributes as related context.",
+  "uncertainties": [
+    "The capture does not specify the HTTP status or error code for a non-existent customer, details of created range operators, total-size behavior beyond the documented transfer-group limit, current account permissions or SDK behavior.",
+    "The request header identifies the Endive example version only. The successful test-mode card sample with a null payment_intent is not an executed filtered request or a general result guarantee."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/charges/list documents a read of previously created Charges in newest-first order. The example uses GET /v1/charges with a secret-key placeholder, Stripe-Version 2026-10-28.endive and limit=3 (raw lines 5-16). Optional filters are a creation date interval, Customer ID, PaymentIntent ID for Charges created by that Intent, and transfer_group limited to 100 (raw lines 113-119, raw lines 127-128 and raw lines 133-134). Optional cursors ending_before and starting_after navigate previous and next pages; limit is 1–100 and defaults to 10 (raw lines 121-131). The return description gives up to limit Charge objects in data, past starting_after if supplied, with empty data when no more are available and an error for a non-existent Customer ID (raw lines 136-138). The example shows a successful test-mode card Charge, not verification of a real request (raw lines 20-111). No operation-specific error code, status, concrete creation-interval operators, or account-level result is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/charges/list. The root index leads to the Stripe index, then stripe-payment-intents and API Tour for related Charge attempts and source-stripe-legacy-apis for migration/read fields. The fully read Charges overview directly routes to List, while its write deprecation concerns Create and Capture. The Charge object reference explains the payload. Neither replaces the operation evidence for an integration that must enumerate Charges created by an Intent, handle an invalid Customer distinctly from an exhausted scan, or account for the transfer_group cap (raw lines 127-138). Retain newest-first order and cursor direction (raw line 7 and raw lines 121-131), and scope the Endive header to the example (raw lines 11-16). The created query link and linked errors anchor are navigation for details beyond what this capture states (raw lines 115-116 and raw line 138)."
+  }
+}

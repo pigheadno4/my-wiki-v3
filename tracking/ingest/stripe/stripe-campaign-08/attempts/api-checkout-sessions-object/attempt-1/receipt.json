@@ -1,0 +1,79 @@
+{
+  "job_id": "api-checkout-sessions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/checkout/sessions/object",
+  "raw_path": "raw/stripe-api-checkout-sessions-object-2026-11-07.md",
+  "raw_sha256": "b3c0f1712750976b7c7efbe17a451bbbf3b4545d6fe132ab02071fb868d609c4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 429
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can’t confirm or cancel the PaymentIntent for a Checkout Session.",
+      "location": "raw/stripe-api-checkout-sessions-object-2026-11-07.md:289"
+    },
+    {
+      "text": "For subscriptions with a free trial, this indicates that the $0 trial invoice has been successfully processed.",
+      "location": "raw/stripe-api-checkout-sessions-object-2026-11-07.md:319"
+    },
+    {
+      "text": "The Session will never redirect to the `return_url`, and redirect-based payment methods will be disabled.",
+      "location": "raw/stripe-api-checkout-sessions-object-2026-11-07.md:348"
+    },
+    {
+      "text": "The checkout session is complete. Payment processing may still be in progress",
+      "location": "raw/stripe-api-checkout-sessions-object-2026-11-07.md:372"
+    },
+    {
+      "text": "This value is only present when the session is active.",
+      "location": "raw/stripe-api-checkout-sessions-object-2026-11-07.md:426"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-24",
+      "finding": "Root provider index routes Stripe-specific material to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 7-36 and 829-840, with exact object-title search",
+      "finding": "Routes the Checkout Sessions overview and Stripe Checkout concept. No dedicated object reference was found by exact-title search."
+    },
+    {
+      "path": "wiki/concepts/stripe-checkout.md",
+      "scope": "lines 24-33, 215-235 and 268-278",
+      "finding": "Distinguishes completion and payment processing and covers the separate no-payment-required route, hosted and embedded flows, webhook fulfillment and versioned UI naming. It already mentions the November object for status but does not surface its scoped Intent restrictions or complete payment-status semantics in these sections."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-sessions.md",
+      "scope": "lines 1-60",
+      "finding": "Covers the broad integration API and dated UI examples at a different canonical URL. Its retained custom mode sample is context, not a reason to rewrite this object reference's field names."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-fulfillment.md",
+      "scope": "lines 12-43 and 77-92",
+      "finding": "Existing how-to path for idempotent retrieval/fulfillment and asynchronous events, with example use of payment_status and expanded line_items."
+    }
+  ],
+  "findings": [
+    "The capture is the checkout.session response object reference with a test-mode example, a distinct Session lifecycle status and payment_status, and processing or fulfillment implications for those fields.",
+    "The documented route for cancellation is expiration of the Session, distinct from direct confirmation/cancellation of the Checkout-managed PaymentIntent or SetupIntent. The object capture provides the expiring endpoint link, not the endpoint body or error details.",
+    "Session mode selects one-time payment, payment-detail setup or subscription. UI mode separately controls response fields and redirects. Return URL and client secret are scoped to embedded_page/elements, url is hosted_page only and active-only, and embedded_page redirect_on_completion=never disables redirect-based methods."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing overview and concept cover general UI choices and the status-to-fulfillment distinction. A findable object reference would supply high-value field semantics that those routes only partly cover, including the direct Intent action restriction, detailed meaning of the three payment_status values, and active-only hosted URL.",
+  "proposed_routing": "Create a dedicated Checkout Session object summary under the Stripe index with a reciprocal route in Stripe Checkout. Keep the Checkout Sessions overview for integration selection and Checkout fulfillment for the workflow. Route expanded field bodies and the expire endpoint as navigation where only linked.",
+  "uncertainties": [
+    "The 2026-11-07 object capture does not declare an exact API version or establish account/runtime eligibility. Preserve literal UI modes and link to the independently version-qualified wiki context for version selection.",
+    "The hosted test-mode example does not establish actual payment, intent creation, fulfillment or the behavior of unseen linked endpoint bodies.",
+    "The submit_type introduction at raw line 381 says only payment mode while the auto enum explanation at raw line 384 mentions a subscription-mode label. Preserve the wording distinction if retained and verify any create-input applicability against its separate contract."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/checkout/sessions/object documents the checkout.session response and an example showing a test-mode, open, unpaid hosted payment Session (raw lines 9-86). `mode` distinguishes payment, setup and subscription (raw lines 261-271); the linked PaymentIntent in payment mode and SetupIntent in setup mode cannot be directly confirmed or canceled for a Checkout Session, and Stripe directs cancellation through Session expiration (raw lines 288-292, raw lines 356-357). `status` can be open before processing, complete with payment processing potentially ongoing, or expired with no further processing (raw lines 368-378). The independent `payment_status` can inform fulfillment: paid means funds are available, with the documented successfully processed $0 trial invoice case; unpaid means funds are not yet available; no_payment_required covers setup mode or a billing-cycle anchor without proration with collection at the anchor (raw lines 312-322). Embedded and Elements use a Session client secret and may use a return URL after payment-method authentication or cancellation. Embedded redirect_on_completion defaults to always and never disables redirect-based methods (raw lines 135-136, raw lines 338-351). The described UI enum has hosted_page, embedded_page, elements and form; the default hosted_page is the mode for the active-only hosted URL (raw lines 410-426). The object also documents conditional Customer creation and includable line_items (raw lines 162-181, raw lines 201-205). The capture gives neither an explicit API version nor response/error details for the linked expire endpoint, and provides no completed test or live payment evidence.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/checkout/sessions/object. The root and Stripe indexes lead to Stripe Checkout, the Checkout Sessions API overview, and the Checkout fulfillment how-to. The concept already addresses Session completion versus payment completion and server-side fulfillment, so keep its integration guidance. A separately discoverable object reference resolves which actions are forbidden on Checkout-owned Intents (raw lines 288-289, raw lines 356-357), what paid, unpaid and no_payment_required mean (raw lines 312-322), and which state and mode expose a hosted URL (raw lines 368-378, raw lines 410-426). Preserve the documented embedded redirect effects and active-only URL scope (raw lines 338-351, raw lines 425-426), with literal UI enum names tied to the dated capture and applicable API version checked in the existing version-qualified concept. Nested attribute links and the expire link are navigation beyond the captured attribute text (raw lines 96-100, raw lines 288-289). The snapshot does not qualify a merchant or prove execution."
+  }
+}

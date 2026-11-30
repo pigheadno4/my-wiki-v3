@@ -1,0 +1,79 @@
+{
+  "job_id": "api-cards-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cards/object",
+  "raw_path": "raw/stripe-api-cards-object-2026-11-07.md",
+  "raw_sha256": "b8f9bd6f5d1da3ed557480e39fc78d1cead75f8221adbd4c06c95ff7be2bb362",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 154
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only values from this set should be passed as the `method` when creating a payout.",
+      "location": "raw/stripe-api-cards-object-2026-11-07.md:86"
+    },
+    {
+      "text": "The customer that this card belongs to. This attribute will not be in the card object if the card belongs to an account or recipient instead.",
+      "location": "raw/stripe-api-cards-object-2026-11-07.md:101"
+    },
+    {
+      "text": "This property is only available for accounts where",
+      "location": "raw/stripe-api-cards-object-2026-11-07.md:107"
+    },
+    {
+      "text": "As of May 1, 2021, card fingerprint in India for Connect changed to allow two fingerprints for the same card",
+      "location": "raw/stripe-api-cards-object-2026-11-07.md:121"
+    },
+    {
+      "text": "If a payout fails, the status is set to `errored`",
+      "location": "raw/stripe-api-cards-object-2026-11-07.md:148"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-22",
+      "finding": "Routes Stripe API and concepts to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 15-25 and 219-226",
+      "finding": "Lists distinct Payment Methods, legacy APIs and card payment guides."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 29-35 and 100-104",
+      "finding": "Covers legacy Card migration timing and saved-card handling, without the Card attribute ownership and payout-state contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-how-cards-work.md",
+      "scope": "lines 25-35",
+      "finding": "Describes saved-card update and fingerprint change when a new number is supplied, not wallet token and India Connect identity boundaries."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-instant.md",
+      "scope": "lines 34-46",
+      "finding": "Shows an eligible destination and instant request but does not explain the Card object field guards."
+    }
+  ],
+  "findings": [
+    "This is the API attribute reference for the Stripe `card` object, with an illustrative Customer Card response and distinct rules for account-owned external cards.",
+    "External Account account and currency fields require controller.is_controller=true. default_for_currency is restricted to accounts with controller.requirement_collection=application, including Custom, and customer is omitted for account- or recipient-owned cards.",
+    "For external-account cards the documented statuses are new and errored. A failed payout sets errored and stops scheduled payouts until account details are updated. available_payout_methods gives the set allowed for payout method selection.",
+    "The card fingerprint identifies a card number, but a tokenized wallet may supply a tokenized number. Since May 1, 2021, India Connect allows separate India and rest-of-world fingerprints for the same card. allow_redisplay is a separate saved-checkout display field with an unspecified default."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing card payment, legacy migration and payout guides do not answer when controller-scoped fields appear, which Card state interrupts scheduled payouts, or when a Card fingerprint can differ for the same underlying card. Those conditions affect integration logic and support investigations.",
+  "proposed_routing": "Create or attach a dedicated Stripe Card API object entry under the Stripe index, with a customer card route from wiki/sources/source-stripe-legacy-apis.md and external-account payout cross-reference from the Stripe payouts route. Keep legacy migration authority with its own source.",
+  "uncertainties": [
+    "The November 7 snapshot has no operation request or explicit Stripe-Version and does not establish endpoint availability, payout eligibility, migration enforcement or a live payment outcome.",
+    "Linked networks, wallet detail and external-account references are navigation from this capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cards/object is the November 7, 2026 Card object attribute reference. It gives a Customer Card sample and identifies the object type as card (raw lines 1-44). A Customer Card can expose customer, which is omitted for an account or recipient Card. account and currency are restricted to External Account results where controller.is_controller is true, and default_for_currency has the separate controller.requirement_collection=application guard, including Custom accounts (raw lines 46-47, raw lines 97-107). Line and postal checks are conditioned on address inputs and have pass, fail, unavailable and unchecked results. CVC has those states when supplied, with unchecked indicating it has not been checked (raw lines 58-71, raw lines 103-104). Checkout and Elements use allow_redisplay with always, limited and unspecified, defaulting to unspecified (raw lines 73-83). Payout requests should choose a method from available_payout_methods, and a failed payout puts an external-account Card into errored and stops scheduled payouts until account details change (raw lines 85-89, raw lines 147-148). Wallet tokenization can return a tokenized number for fingerprinting, and the documented India Connect rule allows India/rest-of-world fingerprints for the same card since May 1, 2021 (raw lines 109-110, raw lines 118-121). The capture gives no operation request, explicit API-version pin, migration state or live payout outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/cards/object. The field presence guards, payout failure consequences, and fingerprint exceptions are factual API object evidence (raw lines 46-47, raw lines 97-107, raw lines 118-121, raw lines 147-148). Stripe index entries for legacy APIs, cards and Payment Methods route migration, acceptance and modern payment flows. The How Cards Work entry describes fingerprint changes from a changed number, and the Instant Payouts guide describes selecting an eligible destination. Neither substitutes for the Card-specific field and failure qualifications. Propose a distinct Card object route with relevant customer Card and external-account payout referrals. Keep the object contract bound to the captured date, preserve the separate controller checks and wallet/India fingerprint scope, and treat linked networks, wallet details and separate reference pages as navigation unless independently sourced (raw lines 135-136, raw lines 153-154)."
+  }
+}

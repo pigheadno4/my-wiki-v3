@@ -1,0 +1,78 @@
+{
+  "job_id": "api-cash-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cash_balance",
+  "raw_path": "raw/stripe-api-cash-balance-2026-11-07.md",
+  "raw_sha256": "f2f6e0a73ee6031cd9db339456b42f681db3abbdc32a670d64818c98f6f27345",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 22
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Occurs whenever there is a positive remaining cash balance after Stripe automatically reconciles new funds into the cash balance.",
+      "location": "raw/stripe-api-cash-balance-2026-11-07.md:20"
+    },
+    {
+      "text": "If you enabled manual reconciliation, this webhook will fire whenever there are new funds into the cash balance.",
+      "location": "raw/stripe-api-cash-balance-2026-11-07.md:20"
+    },
+    {
+      "text": "A customer’s `Cash balance` represents real funds.",
+      "location": "raw/stripe-api-cash-balance-2026-11-07.md:22"
+    },
+    {
+      "text": "Customers can add funds to their cash balance by sending a bank transfer.",
+      "location": "raw/stripe-api-cash-balance-2026-11-07.md:22"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Stripe retrieval starts at stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 307–314 and 751–755",
+      "finding": "Routes Customer Balance, Reconciliation, Bank Transfers and the Customer Balance concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "lines 13–21, 47 and 49–65",
+      "finding": "Distinguishes real cash balance from invoice offsets and preserves the May snapshot webhook versus November transaction example."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "lines 14–37",
+      "finding": "Explains balance purpose and permitted uses, identity and separate payment creating steps."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "lines 34–47",
+      "finding": "Has a precise route for the two example event payloads. It states the newer example leaves the old event's status open, without the API family's exact automatic/manual trigger conditions."
+    },
+    {
+      "path": "raw/stripe-api-cash-balance-update-2026-11-07.md",
+      "scope": "complete lines 1–50 read in the related assignment in this lane",
+      "finding": "Separate endpoint capture provides a scoped settings-update example; the family’s endpoint listing supplies navigation on the primary."
+    }
+  ],
+  "findings": [
+    "A Customer Cash Balance represents real funds added by bank transfer, usable for payment and potentially payable out to the merchant’s bank.",
+    "The cash_balance.funds_available event is documented when new funds leave a positive remaining balance after automatic reconciliation. In manual reconciliation it fires whenever new funds enter.",
+    "The family separately links POST update settings and GET retrieve on the customer cash_balance subresource. Endpoint details are navigation and the event description does not show an actual receipt, payment or settlement."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The event trigger differs materially by reconciliation mode. Existing reconciliation coverage distinguishes historical and newer payload shapes but does not answer whether a deposit fully applied by automatic reconciliation generates this event. The November API capture gives durable trigger criteria and should be surfaced on the existing reconciliation route, with the routine endpoint listing retained as navigation.",
+  "proposed_routing": "Add the API family’s dated cash_balance.funds_available trigger statement to wiki/sources/source-stripe-customer-balance-reconciliation.md under its webhook discussion, linked from wiki/concepts/stripe-customer-balance.md. Keep the exact GET/POST paths as family navigation and place request details under their own references.",
+  "uncertainties": [
+    "The family does not specify event delivery timing, guarantees, duplicates, error payloads, account-level availability or an API version. The capture contains no actual webhook delivery or evidence of paid Intent, invoice or payout."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cash_balance defines customer Cash Balance as real funds received through bank transfer, available for payment and potentially payable out to the merchant bank (raw line 22). It says cash_balance.funds_available occurs when positive funds remain after Stripe automatically reconciles new funds. In manual reconciliation it occurs whenever new funds arrive (raw lines 17-20). The family separately links POST /v1/customers/:id/cash_balance for a settings update and GET on the same path for retrieval (raw lines 7-15). It supplies no version, endpoint inputs, error behavior, actual webhook delivery or payment settlement evidence.",
+    "Q2": "https://docs.stripe.com/api/cash_balance merits source_required for the mode-specific event condition, preferably on the existing wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-customer-balance-reconciliation.md route, linked from wiki/concepts/stripe-customer-balance.md. The existing source contrasts the May CashBalance snapshot event with the November transaction-level example but does not document when the snapshot event fires. The primary fact (raw lines 17-20) tells users whether to expect it under automatic reconciliation if no funds remain and under manual reconciliation during new funding. Carry its dated scope and distinguish the event from the transaction-level example and from paid invoices or Intent outcomes. The two endpoint list entries are navigation (raw lines 7-15), with no guarantee of live access, successful operation or payout (raw line 22)."
+  }
+}

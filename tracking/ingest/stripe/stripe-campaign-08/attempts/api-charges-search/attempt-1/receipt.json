@@ -1,0 +1,78 @@
+{
+  "job_id": "api-charges-search",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/charges/search",
+  "raw_path": "raw/stripe-api-charges-search-2026-11-07.md",
+  "raw_sha256": "626e7f9286703c930e5d5daa17972197090c32302c689991e3a7d244ad8e6e85",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 131
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Don’t use search in read-after-write flows where strict consistency is necessary.",
+      "location": "raw/stripe-api-charges-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Occasionally, propagation of new or updated data can be up to an hour behind during outages.",
+      "location": "raw/stripe-api-charges-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Search functionality is not available to merchants in India.",
+      "location": "raw/stripe-api-charges-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Use the next_page value returned in a previous response to request subsequent results.",
+      "location": "raw/stripe-api-charges-search-2026-11-07.md:127"
+    },
+    {
+      "text": "If no objects match the query, the resulting array will be empty.",
+      "location": "raw/stripe-api-charges-search-2026-11-07.md:131"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root index routes Stripe material through the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16-26, 475 and 823-835",
+      "finding": "Routes legacy Charges migration, the Node SDK and API reference entries. No Charge search-specific title found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 1-58",
+      "finding": "Distinguishes deprecated creation of card payments with Charges from use of existing Charge data. It does not provide a Charge-search contract."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-node.md",
+      "scope": "lines 238-259",
+      "finding": "Pagination and Search section covers eventual consistency and the generic read-after-write warning. Its cited outage timing example is generated Product documentation, a distinct authority from this Charge endpoint."
+    },
+    {
+      "path": "raw/stripe-search-2026-11-07.md",
+      "scope": "full lines 1-301",
+      "finding": "Separate primary Search guide covers freshness, India, version, general pagination caveats, and dedicated Charges examples and query fields, including numeric amount and metadata."
+    }
+  ],
+  "findings": [
+    "The secret-key GET example uses API version 2026-10-28.endive and combines an amount threshold with a metadata order ID. Its search_result contains illustrative test Charge data.",
+    "Search is eventually consistent. Stripe says under a minute normally and occasionally up to an hour behind during outages, advises against strict read-after-write, and excludes merchants in India.",
+    "The endpoint requires query, defaults limit to 10 with range 1-100, omits page on the first call and reuses next_page for following calls. The returned data array has up to limit Charge objects and is empty with no matches."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The full general Search guide directly demonstrates GET /v1/charges/search and covers the same consistency and regional boundaries, operator and field selection. Existing wiki routes cover generic freshness and legacy Charges scope. Remaining endpoint-specific input and cursor details are compact and directly discoverable in raw.",
+  "proposed_routing": "Keep as the Charge endpoint reference adjacent to an approved Stripe Search-language/rules route if one is later promoted. From the existing Stripe index use the Node Pagination and Search section for generic consistency, and the legacy Charges source for creation/retrieval distinction. Point endpoint parameters to raw lines 118-131.",
+  "uncertainties": [
+    "The endpoint sample's version header establishes the example version, not a new minimum. The independently read Search guide supplies a separate minimum-version statement.",
+    "The primary capture shows no explicit endpoint error status or rate-limit response and no live execution. An empty result can coexist with the documented propagation delay and does not establish absence in a strict read-after-write flow."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/charges/search describes secret-key GET /v1/charges/search for previously created Charges. The example pins 2026-10-28.endive, supplies a required Search Query Language string combining amount and order metadata, and illustrates a search_result containing test Charge data (raw lines 5-16, raw lines 18-28, raw lines 55-74). Search is unsuitable for strict read-after-write: normally data is searchable within less than a minute, with occasional outage propagation delays up to an hour. Stripe says search is unavailable to merchants in India (raw line 7). Optional limit is 1-100, default 10; omit page on the first request and use next_page from the prior result on subsequent requests. Returns data with up to limit Charges or an empty array if nothing matches (raw lines 118-131). No concrete endpoint error status or live result is shown. Do not treat an empty result as immediate proof that a newly written Charge is absent.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/charges/search. The root and Stripe indexes lead to the Node SDK Pagination and Search section for general eventual consistency and the legacy API page for Charge creation/retrieval scope. The separately fully read Stripe Search guide supplies factual coverage of Charge search path, applicability, query fields and freshness, including example calls at the same endpoint. Keep the endpoint's required query, per-page limit and next_page cursor in the raw locator (raw lines 118-131) and preserve the specific timing and India boundary (raw line 7). The endpoint's linked query field list and expansion guide are navigational in the primary capture (raw line 121, raw line 131); the Search guide was independently read, and the expansion guide was not used as evidence. Preserve 2026-10-28.endive as the example header and the test-response boundary (raw lines 11-16, raw lines 55-74)."
+  }
+}

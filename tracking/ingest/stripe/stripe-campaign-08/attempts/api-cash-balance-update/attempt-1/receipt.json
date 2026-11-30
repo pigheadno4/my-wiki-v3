@@ -1,0 +1,78 @@
+{
+  "job_id": "api-cash-balance-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cash_balance/update",
+  "raw_path": "raw/stripe-api-cash-balance-update-2026-11-07.md",
+  "raw_sha256": "4c91b18e9ff83a9c112c8dbbcfe9e7a2badc5b7b40d0a343d3dce9e427394a19",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Changes the settings on a customer’s cash balance.",
+      "location": "raw/stripe-api-cash-balance-update-2026-11-07.md:7"
+    },
+    {
+      "text": "-d \"settings[reconciliation_mode]=manual\"",
+      "location": "raw/stripe-api-cash-balance-update-2026-11-07.md:22"
+    },
+    {
+      "text": "\"using_merchant_default\": false",
+      "location": "raw/stripe-api-cash-balance-update-2026-11-07.md:35"
+    },
+    {
+      "text": "The customer’s cash balance, with the updated settings.",
+      "location": "raw/stripe-api-cash-balance-update-2026-11-07.md:50"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Routes Stripe source and concept lookups through stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 307–315 and 748–755",
+      "finding": "Directly routes Customer Balance, Bank Transfers and Customer Balance Reconciliation."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "lines 20–36",
+      "finding": "Covers reconciliation modes, per-customer override via a Customers update example, and separately qualified Account identity routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "lines 14–42",
+      "finding": "Retains the per-customer manual override, merchant_default reset and distinct manual application to PaymentIntents/invoices, plus version-qualified customer-configured Account guidance."
+    },
+    {
+      "path": "raw/stripe-api-cash-balance-2026-11-07.md",
+      "scope": "complete lines 1–22",
+      "finding": "Directly names the POST settings subresource route and distinguishes retrieve. Provides separate cash balance meaning and funds-available webhook guidance."
+    },
+    {
+      "path": "raw/stripe-api-cash-balance-object-2026-11-07.md",
+      "scope": "complete lines 1–42",
+      "finding": "Provides object schema with nullable available and customer_account. It does not prove which IDs are accepted by this update endpoint."
+    }
+  ],
+  "findings": [
+    "The update targets a customer's Cash Balance settings subresource and returns the updated Cash Balance. The documented example creates a Customer as setup, then uses secret-key POST to /v1/customers/{id}/cash_balance pinned to 2026-10-28.endive.",
+    "The request example sets settings[reconciliation_mode]=manual and the test response shows manual and using_merchant_default=false with available=null.",
+    "The endpoint marks id required and the settings object optional. It does not document all values, omitted settings behavior, input validation, Account ID support at this exact subresource, or an actual update or funds movement."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The existing reconciliation and customer balance routes already explain the durable per-customer setting and manual versus automatic application. The family capture gives the exact POST path. Attach this raw as the dedicated subresource request/response example, separate from the generic Customers update route and the payment-application action.",
+  "proposed_routing": "Attach the raw to wiki/sources/source-stripe-customer-balance-reconciliation.md near reconciliation modes and route from wiki/concepts/stripe-customer-balance.md. Use raw lines 9–36 and 40–50 for the subresource override and test response. Retain the family link to retrieve as navigation.",
+  "uncertainties": [
+    "No exact settings nested schema, update behavior with omitted values, runtime errors, effect on already held funds, or customer-configured Account compatibility of this exact subresource is established. A separate object attribute or broader Customers API route does not settle the exact path’s account acceptance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cash_balance/update documents a settings update for a customer's cash balance. The illustration first creates a Customer, then makes a secret-key POST to /v1/customers/{id}/cash_balance as shown by the form submission. Its API header is 2026-10-28.endive and the example sets settings[reconciliation_mode]=manual (raw lines 5-23). The id is required and the settings object is listed as optional (raw lines 40-46). The operation returns the cash_balance with updated settings, and the sample shows livemode=false, available=null, the Customer ID, reconciliation_mode=manual and using_merchant_default=false (raw lines 25-37 and raw lines 48-50). The capture gives no exact error responses, nested validation, behavior of omitted settings, proof of an update against a live account, or movement or application of funds.",
+    "Q2": "https://docs.stripe.com/api/cash_balance/update warrants raw_reference through wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-customer-balance.md and wiki/sources/source-stripe-customer-balance-reconciliation.md. They already explain the per-customer manual override and broader reconciliation consequences; the read family identifies this dedicated POST endpoint and the object capture explains the response schema. The primary adds factual example evidence for the settings subresource and updated response (raw lines 18-37 and raw lines 40-50). Preserve the 2026-10-28.endive and test example scope, leave exact Account path compatibility and omitted settings unresolved, and keep the nested settings query link as navigation (raw lines 18-22, raw lines 28-35 and raw lines 42-50)."
+  }
+}

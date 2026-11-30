@@ -1,0 +1,69 @@
+{
+  "job_id": "api-cards-create",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/cards/create",
+  "raw_path": "raw/stripe-api-cards-create-2026-11-07.md",
+  "raw_sha256": "1b3c49658943b46eff8362d470872e293f061d222320456d347859e3ef8834ff",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 72
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This API is deprecated.",
+      "location": "raw/stripe-api-cards-create-2026-11-07.md:7"
+    },
+    {
+      "text": "When you create a new credit card, you must specify a customer or recipient on which to create it.",
+      "location": "raw/stripe-api-cards-create-2026-11-07.md:9"
+    },
+    {
+      "text": "If the card’s owner has no default card, then the new card will become the default.",
+      "location": "raw/stripe-api-cards-create-2026-11-07.md:11"
+    },
+    {
+      "text": "However, if the owner already has a default, then it will not change.",
+      "location": "raw/stripe-api-cards-create-2026-11-07.md:11"
+    },
+    {
+      "text": "Stripe will automatically validate the card.",
+      "location": "raw/stripe-api-cards-create-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root directs Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18-25 and 822-834",
+      "finding": "Routes Stripe Legacy APIs and current Payment Methods alongside other API references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 25-36, 96-110 and 145-154",
+      "finding": "Existing dated route covers legacy Card creation retirement and PaymentMethods/SetupIntent migration. Its separate default_source statement is a PaymentIntent migration fallback, not this create-card default selection rule."
+    }
+  ],
+  "findings": [
+    "The deprecated operation creates a legacy Card on a Customer or Recipient and directs users to PaymentMethods instead.",
+    "A newly created Card becomes default if the owner has none. Creation leaves an existing default in place, and the capture points to Customer update with default_source to change the default.",
+    "The Customer-only Endive example posts a test token to the Customer sources path and returns a Card. ID and a source token or card-details dictionary are required. Stripe documents automatic card validation and optional clearable metadata."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Saved legacy cards route has migration context and separately describes the PaymentIntent default_source fallback. It cannot answer whether a newly created legacy Card changes the owner's default. The two outcomes and the separate explicit Customer update at raw line 11 are durable maintenance facts that merit a compact dated addition.",
+  "proposed_routing": "Add a compact dated note under Saved legacy cards in wiki/sources/source-stripe-legacy-apis.md, with raw lines 7-11 for the deprecated owner/default rule and the separate Customer update action, and raw lines 13-27 for the Customer-only test example. Keep the PaymentIntent fallback separate.",
+  "uncertainties": [
+    "The capture does not settle sunset timing or merchant access and supplies no Recipient request example.",
+    "The separate PaymentMethods, Customer update and expanded source-parameter URLs do not supply their target contracts within this capture.",
+    "The version header applies to the shown request. An illustrative test-token response and automatic validation wording do not establish a successful payment or any concrete error response."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cards/create documents deprecated legacy Card creation and points to PaymentMethods. A new credit card must have a Customer or Recipient owner. If the owner has no default card, the new Card becomes default; an existing default persists. The page directs default changes through Customer update with default_source (raw lines 5-11). The example creates a Customer then submits a test token with a secret key to /v1/customers/{id}/sources under the 2026-10-28.endive request header (raw lines 13-27). ID and source are required; source accepts a token or user-card-details dictionary, and Stripe says it validates the card automatically. Metadata is optional and can be cleared by posting empty values. The operation returns a Card (raw lines 61-72). There is no Recipient-specific call, concrete error response, shutdown date, eligibility or proof of a completed payment.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/cards/create, as a compact dated addition under Saved legacy cards in Stripe Legacy APIs. Its present PaymentIntent default_source fallback describes which instrument can be used on one confirm path. The unique maintenance answer here is whether creating a legacy Card changes the owner's current default: it becomes default only when the owner had none, creating another Card preserves an existing default, and the document points to updating the Customer's default_source for an explicit change (raw line 11). Preserve the Customer or Recipient ownership and PaymentMethods migration direction (raw lines 7-11); the test request covers only a Customer (raw lines 13-27). The linked PaymentMethods, Customer update and expanded source-parameter bodies are navigational beyond the primary text (raw line 7, raw line 11, raw lines 64-65). Keep the example version scoped to 2026-10-28.endive; retirement timing, runtime eligibility and payment completion remain unverified."
+  }
+}

@@ -2,10 +2,18 @@
 title: "Stripe Legacy APIs"
 type: source
 date_ingested: 2026-04-20
-date_updated: 2026-11-24
+date_updated: 2026-11-30
 canonical_url: "https://docs.stripe.com/payments/charges-api"
 original_format: webpage
 raw_files:
+  - "stripe-api-cards-2026-11-07.md"
+  - "stripe-api-cards-create-2026-11-07.md"
+  - "stripe-api-cards-delete-2026-11-07.md"
+  - "stripe-api-cards-list-2026-11-07.md"
+  - "stripe-api-charges-2026-11-07.md"
+  - "stripe-api-charges-capture-2026-11-07.md"
+  - "stripe-api-charges-create-2026-11-07.md"
+  - "stripe-api-charges-update-2026-11-07.md"
   - "stripe-sources-2026-11-07.md"
   - "stripe-payments-payment-methods-transitioning-2026-11-07.md"
   - "stripe-payments-older-apis-2026-11-07.md"
@@ -47,6 +55,8 @@ The [Older APIs overview](https://docs.stripe.com/payments/older-apis) captured 
 
 Charges API does **not** support: SCA, India businesses, bank-requested card authentication. In the legacy flow, browser Elements data is tokenized by Stripe.js; the token goes to the merchant server for Charge creation, and fulfillment follows **successful payment**, not mere token or Charge request creation. PaymentIntents are created server-side, the client receives a client secret and handles 3DS with Stripe.js/mobile SDK, and the dedicated guide directs fulfillment from success webhooks. These are actor and outcome boundaries, not executable authorization for a new Charges integration.
 
+For the operation-level legacy card payment request and capture setting, see the November 7, 2026 Create a Charge API section below.
+
 ## Other Details (Charges API)
 
 - **Refunds**: the April Node example uses `stripe.refunds.create({ charge: id, amount?: cents })`; November shows equivalent server-side secret-key curl to `POST /v1/refunds` with a Charge ID and optional integer `amount` in the currency's minor unit. A refund request example is not evidence of successful refund.
@@ -56,6 +66,34 @@ Charges API does **not** support: SCA, India businesses, bank-requested card aut
 - **Declines**: inspect the failed-payment API error and, where provided, its Charge ID to retrieve `outcome`; `charge.failed` webhooks signal unsuccessful charges. Do not infer success from tokenization or an attempted request.
 
 **Example surface:** November changes the refunds, descriptor and metadata illustrations from April Node SDK snippets to curl with a secret key; it does not say the SDK is deprecated. The Apple Pay legacy example still converts a `PKPayment` through `createTokenWithPayment` into a Token and then a server Charge. That example does not override the new-integration bar.
+
+### Charges API create and capture deprecation
+
+The [November 7, 2026 Charges API overview](https://docs.stripe.com/api/charges) calls a Charge a single attempt to move money into a Stripe account. It says PaymentIntent confirmation is the most common way to create a Charge and that Account Debits can also create one. It specifically deprecates standalone Charges Create and Capture, says Stripe will delete them soon, and directs affected integrations to a different payment flow. The reference gives no removal date (raw lines 7–31 and 56). See [[source-stripe-payment-intents#Asynchronous capture|Payment Intents asynchronous capture]] for that separate flow.
+
+The Charges overview distinguishes `charge.captured` for capture of a previously uncaptured Charge from `charge.expired` when an uncaptured Charge expires. `charge.refunded` includes partial refunds. For details on a refund, the overview directs listeners to `refund.created`. `charge.updated` covers description or metadata updates and asynchronous capture. See raw lines 33–54 for the full event list.
+
+### Capture a legacy Charge API
+
+The [November 7, 2026 Capture a Charge reference](https://docs.stripe.com/api/charges/capture) deprecates this method and announces removal without giving a date. It directs affected integrations to a different flow such as Payment Intents. The example request uses `POST /v1/charges/{id}/capture` with a required Charge ID. The optional `amount` cannot exceed the original amount. A successful call returns the Charge with `captured: true`. The reference documents errors for refunded, expired or already captured charges and invalid capture amounts (raw lines 5–7, 16–22, 143–149 and 180–182).
+
+The secret-key cURL example uses `2026-10-28.endive` and shows a test-mode Charge. Its sample setup creates a Charge without explicitly setting `capture=false`, so the shown setup does not establish an uncaptured starting Charge (raw lines 9–22, 50–63). See raw lines 151–178 for the other optional fields and [[source-stripe-auth-and-capture#Authorize and capture|Authorize and capture]] for the separate PaymentIntent flow.
+
+### Create a legacy Charge API
+
+The [November 7, 2026 Create a Charge reference](https://docs.stripe.com/api/charges/create) documents `POST /v1/charges`, deprecates the method, and directs existing integrations using it to a different flow such as Payment Intents. It announces removal without a date. The secret-key cURL example uses a test token and API version `2026-10-28.endive`. The pictured test-mode Charge has `captured: true` and `paid: true` (raw lines 5–18, 46–69).
+
+This legacy endpoint defaults `capture` to `true`. Setting it to `false` requests an authorization or preauthorization for later capture. The reference gives seven days as the default uncaptured-charge expiry. Cards, bank accounts and attached Sources require the associated Customer ID as well as the `source` ID. Taking an application fee requires an OAuth key or the `Stripe-Account` header (raw lines 108–125, 147–148). The endpoint documents returning a Charge on success or raising an error, with invalid or expired cards and insufficient available balance among common causes (raw lines 168–170). See [[source-stripe-auth-and-capture#Authorize and capture|Authorize and capture]] for the separate PaymentIntent flow.
+
+### Update a Charge API
+
+The [November 7, 2026 Update a Charge reference](https://docs.stripe.com/api/charges/update) documents `POST /v1/charges/{id}` with a required Charge ID. It changes supplied parameters and leaves omitted parameters in place. A successful update returns a Charge, and invalid update parameters raise an error (raw lines 5–7, 16–23, 125–129 and 149–151).
+
+- Set `customer` only if the Charge has no associated Customer. Supply `transfer_group` only if it has not been set (raw lines 127–129 and 146–147).
+- Changing the Charge's `receipt_email` sends a new receipt to the updated address, per the endpoint reference. See [[source-stripe-email-receipts#Shared: Receipts Pull from Charge|Email receipts]] for the related receipt flow (raw lines 140–141).
+- The reference accepts `fraud_details.user_report` of `fraudulent` or `safe` as fraud feedback. See [[source-stripe-radar-lists#Card fraud feedback|Radar card fraud feedback]] for the separate blocklist consequences of reporting a Charge as fraudulent (raw lines 134–135).
+
+The secret-key cURL example uses API version `2026-10-28.endive` and illustrates a metadata change on a test-mode Charge. See raw lines 9–23 and 62–65 for the example and 137–138 for metadata clearing.
 
 ## Charges vs Payment Intents: Historical comparison
 
@@ -103,6 +141,25 @@ The [transition guide](https://docs.stripe.com/payments/payment-methods/transiti
 - **Saved legacy cards**. The 2026-04-20 transition describes a compatible saved Card as a Payment Methods view of the same object and shows its ID in `payment_method` with the matching Customer. The separate November detailed card migration says unmigrated Card/Source IDs can no longer be passed in `payment_method`, and describes the transitional PaymentIntent `source` parameter, explicitly undocumented, plus `customer` if attached. Its tool for migrating existing Cards to PaymentMethods is private preview. The November transition overview also omits the April saved-card compatibility section and points to the distinct detailed card guide.
 - **Charge IDs, refunds and errors.** The transition guide describes retaining Charge references and also recommends recording the PaymentIntent ID. Both captures accept either a PaymentIntent ID or the Charge ID from `latest_charge` for a refund request. April presents the Charge ID first, and November presents the PaymentIntent ID first. Both allow either identifier. Verify refund status separately. Inspect PaymentIntent errors at creation and after customer authorization. The codes can differ from corresponding Sources errors. See April lines 34–58 and November lines 35–61.
 
+### Legacy Cards API expiry event
+
+The [November 7, 2026 Cards API overview](https://docs.stripe.com/api/cards) says `customer.source.expiring` occurs when a card or source will expire at the end of the month. It applies to legacy integrations using Card or Source objects. Stripe says the event does not occur with the PaymentMethod API. The Cards API overview marks the API deprecated and directs readers to PaymentMethods (raw lines 46–54). See raw lines 7–27 for linked operations and 29–50 for the separate external-account and other customer-source events.
+
+### Create a legacy card and choose the default
+
+The deprecated [November 7, 2026 Create a Card API](https://docs.stripe.com/api/cards/create) requires a Customer or Recipient owner and directs users to PaymentMethods. If the owner has no default card, the new Card becomes the default. An existing default stays in place. To change a Customer's default explicitly, the reference points to Customer Update with a new `default_source` (raw lines 5–11).
+
+The Customer-only example sets up a Customer, then submits the test token `tok_visa` to `/v1/customers/{CUSTOMER_ID}/sources` using API version `2026-10-28.endive`. It illustrates a returned Card. The parameters require the owner ID and a `source` token or card-details dictionary (raw lines 13–27 and 61–72). See the separate PaymentIntent migration section below for the conditional `customer.default_source` fallback.
+
+### Delete a legacy card and update the default
+
+The [November 7, 2026 Delete a Card API reference](https://docs.stripe.com/api/cards/delete) gives separate Customer and Recipient rules for deleting a legacy Card (raw lines 5–11).
+
+- **Customer.** Deleting the default Card makes the most recently added remaining source the default. Deleting the last source sets `default_source` to `null`.
+- **Recipient.** Deleting the default card makes the most recently added remaining card the default. Deleting the last card sets `default_card` to `null`.
+
+Stripe suggests considering a guard against removing all saved cards for Customers on paid subscriptions so a default card remains for the next invoice-payment attempt. This is integration advice. The Customer example uses `DELETE /v1/customers/{customer_id}/sources/{id}` with API version `2026-10-28.endive`. It requires the Customer and Card IDs and illustrates the returned `DeletedCard` with `deleted: true` (raw lines 13–45).
+
 ## Integration Upgrade Map
 
  | Legacy | Recommended | Key benefit |
@@ -120,6 +177,8 @@ The 2026-11-07 [Payment Request Button page](https://docs.stripe.com/stripe-js/e
 - [[source-stripe-payment-intents]] — current Payment Intents API
 - [[stripe-payment-intents]] and [[stripe-payment-methods]] — payment and instrument contexts
 - [[stripe-ach-direct-debit]] — current ACH Direct Debit and migration routes
+
+- [[source-stripe-api-cards-object]] — Card object and payout-specific field distinctions.
 
 ## Sources API Concepts
 
@@ -152,6 +211,10 @@ The [migration guide](https://docs.stripe.com/payments/payment-intents/migration
 - **Charge later and list saved methods.** The migration guide asks for the Customer and selected saved Card, Source or PaymentMethod ID, with the legacy parameter qualification above and an off-session flag when applicable. The [November PaymentIntent create reference](https://docs.stripe.com/api/payment_intents/create#create_payment_intent-payment_method) documents a migration fallback specifically when `confirm=true` and `payment_method` is omitted: it attaches `customer.default_source`. Provide the chosen instrument explicitly. List via the Payment Methods API, since new PaymentMethods are not duplicated in `customer.sources`.
 - **Sandbox fixtures.** The test cases cover authentication on setup or first use (`4000002500003155`), always required (`4000002760003184`), authentication followed by `insufficient_funds` (`4000008260003178`), and optional 3DS2 unless sandbox Radar requests it (`4000000000003055`). These are simulated outcomes.
 
+### List a Customer's legacy cards
+
+The [November 7, 2026 List Cards API](https://docs.stripe.com/api/cards/list) returns legacy Card objects stored on a Customer through `GET /v1/customers/{CUSTOMER_ID}/cards`. The reference says the Customer object shows its 10 most recent **sources** and points to the paginated Cards endpoint to find additional **cards**. See raw lines 5–15 and 56–69 for the preview boundary and pagination parameters. The secret-key cURL example uses API version `2026-10-28.endive` (raw lines 9–54). Use the Payment Methods API route above for listing PaymentMethods.
+
 ## Companion evidence locators
 
 - November Sources transition lines 5–17, 27–49 and 51–85 cover planned card-route changes, server verification, refunds, events and method mapping. November detailed card migration lines 15–21, 39–64 and 474–484 cover legacy object creation, transitional card IDs and the private-preview migration tool.
@@ -160,6 +223,14 @@ The [migration guide](https://docs.stripe.com/payments/payment-intents/migration
 
 ## Raw Sources
 
+- [[raw/stripe-api-cards-2026-11-07|Legacy Cards API overview, 2026-11-07]]
+- [[raw/stripe-api-cards-create-2026-11-07|Create a legacy Card API, 2026-11-07]]
+- [[raw/stripe-api-cards-delete-2026-11-07|Delete a legacy Card API, 2026-11-07]]
+- [[raw/stripe-api-cards-list-2026-11-07|List a Customer's legacy Cards API, 2026-11-07]]
+- [[raw/stripe-api-charges-2026-11-07|Charges API overview, 2026-11-07]]
+- [[raw/stripe-api-charges-capture-2026-11-07|Capture a legacy Charge API, 2026-11-07]]
+- [[raw/stripe-api-charges-create-2026-11-07|Create a legacy Charge API, 2026-11-07]]
+- [[raw/stripe-api-charges-update-2026-11-07|Update a Charge API, 2026-11-07]]
 - [[raw/stripe-sources-2026-11-07|November 7, 2026 dedicated Sources API guide]] — broader deprecation notice, migration and new-integration boundary, and historical Source and Charge mechanics.
 - [[raw/stripe-payments-payment-methods-transitioning-2026-11-07|November 7, 2026 Sources and Tokens transition guide]] — Full same-URL overview for card-route migration, server verification, events and legacy mapping.
 - [[raw/stripe-payments-older-apis-2026-11-07|November 2026 Older APIs overview]] — same-route full capture and grouped comparison.

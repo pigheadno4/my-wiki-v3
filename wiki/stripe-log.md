@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-30] ingest | Stripe S08 API documentation
+
+Added 25 source summaries and updated eight existing summaries. The 42 November captures cover Billing meters and credits, Connect capabilities, Capital, Cards and Charges, cash balances, Checkout Sessions, Climate Orders, and Confirmation Tokens. The other 58 captures retain their raw-reference routing. See [[stripe-index]] for the source catalog.
+
 ## [2026-11-29] ingest | React Stripe.js `7.1.0`
 
 Full additive ingest at `d6670a2` using approved focused reading. Recorded the Stripe.js 10.3.0 peer minimum, beta Pricing provider/hooks, and beta Payment Element field events. Preserved previous release history. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].

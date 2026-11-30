@@ -1,0 +1,73 @@
+{
+  "job_id": "api-cash-balance-transactions-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cash_balance_transactions/list",
+  "raw_path": "raw/stripe-api-cash-balance-transactions-list-2026-11-07.md",
+  "raw_sha256": "9d86dbf1557dc9f90ebe1ef01c53ade9734abadf5b83e6cf96be743256ffe7fb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of transactions that modified the customer’s [cash balance](https://docs.stripe.com/payments/customer-balance.md).",
+      "location": "raw/stripe-api-cash-balance-transactions-list-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -G https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/cash_balance_transactions",
+      "location": "raw/stripe-api-cash-balance-transactions-list-2026-11-07.md:19"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-cash-balance-transactions-list-2026-11-07.md:68"
+    },
+    {
+      "text": "If no more items are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-cash-balance-transactions-list-2026-11-07.md:75"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 308–312 and 753–757",
+      "finding": "Provider index routes to customer balance overview, reconciliation and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "lines 38–57",
+      "finding": "The existing source describes the customer-specific transaction list across currencies and what the modal transaction types mean."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "lines 55–66",
+      "finding": "The concept table explains cash-balance changes and already serves as a route to the transaction subject."
+    },
+    {
+      "path": "raw/stripe-api-cash-balance-transactions-2026-11-07.md",
+      "scope": "full, lines 1–30",
+      "finding": "The family overview defines the movement scope and routes GET /v1/customers/:id/cash_balance_transactions directly to the selected list endpoint."
+    }
+  ],
+  "findings": [
+    "The list is a customer-scoped read of transactions which changed available cash balance.",
+    "The Endive example uses a Customer ID, secret-key auth and a sample limit. The list accepts forward/backward object cursors and a limit of 1–100, default 10.",
+    "The API returns a data array of individual movement objects, which is empty with no remaining items. The test sample shows has_more false but does not establish the list's exact ordering or an account's live records."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The wiki already describes the customer-specific transaction history and related reconciliation. The family overview provides the exact GET address. The selected page is factual evidence for routine cursor, limit and response details, so route it from the existing cash-balance references.",
+  "proposed_routing": "Use wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-customer-balance.md under Cash-balance transaction types, with the family API index and a direct pinned list API locator for request and pagination.",
+  "uncertainties": [
+    "The example prepares a Customer, but no live caller access or results follow. The capture gives no endpoint-specific errors, ordering contract, minimum API version, or behavior for sending both cursor fields. An empty page is not proof that the customer has zero balance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cash_balance_transactions/list lists separate transactions that modified the specified customer's cash balance (raw lines 5-7 and raw lines 73-75). The example creates a sample Customer and calls GET /v1/customers/{CUSTOMER_ID}/cash_balance_transactions with a secret-key placeholder, 2026-10-28.endive and limit=3 (raw lines 9-23). A string id is required. Optional ending_before fetches the prior page and starting_after the next, while limit is 1–100 with default 10 (raw lines 59-71). The result data array contains up to limit transactions and is empty when no more are available (raw lines 73-75). The shown single funded test record is illustrative (raw lines 25-57). The list describes a read, with no state mutation, endpoint-specific error contract, exact ordering or minimum API version stated. It does not establish any live balance or actual results.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/cash_balance_transactions/list. The wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-customer-balance.md route covers this customer-specific transaction history and the existing concept routes the transaction meanings. The family API overview maps the exact endpoint. The selected capture supplies factual but routine pagination and empty-array semantics (raw lines 59-75), suitable for a direct raw link from Cash-balance transaction types. Preserve the Customer scope, test-mode example and version header (raw lines 19-22 and raw lines 34-53). Leave unstated ordering, combined-cursor behavior and runtime access unresolved."
+  }
+}

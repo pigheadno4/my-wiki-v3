@@ -1,0 +1,84 @@
+{
+  "job_id": "api-billing-meter-event-summary-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/billing/meter-event-summary/object",
+  "raw_path": "raw/stripe-api-billing-meter-event-summary-object-2026-11-07.md",
+  "raw_sha256": "afef26933c97b3239d1dcad8ca255618415efe83042a15f8a2f7e5583360bfbe",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Aggregated value of all the events within `start_time` (inclusive) and `end_time` (inclusive).",
+      "location": "raw/stripe-api-billing-meter-event-summary-object-2026-11-07.md:30"
+    },
+    {
+      "text": "The aggregation strategy is defined on meter via `default_aggregation`.",
+      "location": "raw/stripe-api-billing-meter-event-summary-object-2026-11-07.md:30"
+    },
+    {
+      "text": "End timestamp for this event summary (exclusive). Must be aligned with minute boundaries.",
+      "location": "raw/stripe-api-billing-meter-event-summary-object-2026-11-07.md:33"
+    },
+    {
+      "text": "Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries.",
+      "location": "raw/stripe-api-billing-meter-event-summary-object-2026-11-07.md:42"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Routes source and concept research through the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 291–305 and 766–770",
+      "finding": "Routes Usage-Based Billing and Billing Meters guides with no object-level window conflict in those entries."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 63–75",
+      "finding": "Current summary note describes asynchronous aggregation, custom range and Unix timestamps. It omits the captured minute-alignment rule and endpoint-window conflict."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-payg.md",
+      "scope": "lines 22–31",
+      "finding": "Example route covers end-user summary retrieval, account wording and asynchronous lag; it does not settle end_time boundary inclusion."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-how-it-works.md",
+      "scope": "lines 22–26 and 39–48",
+      "finding": "Establishes higher-level eventually processed summaries distinct from real-time usage visibility."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-event-summary-2026-11-07.md",
+      "scope": "complete lines 1–15",
+      "finding": "Family capture defines customer meter aggregates and eventual consistency, plus endpoint navigation."
+    },
+    {
+      "path": "raw/stripe-api-billing-meter-event-summary-list-2026-11-07.md",
+      "scope": "complete lines 1–92",
+      "finding": "The separate list request specifies minute-aligned inclusive start and exclusive end, with stricter hour/UTC day alignment for respective grouping. The response duplicates the primary example as one bucket."
+    }
+  ],
+  "findings": [
+    "The object records a numeric aggregate as determined by the associated meter’s default_aggregation, timestamps, meter reference and livemode flag.",
+    "Both timestamps are minute-aligned and start_time is documented inclusive. The aggregated_value prose says end_time inclusive, whereas the end_time field says exclusive.",
+    "The separate list capture describes its request end_time as exclusive and start_time as inclusive. This clarifies the documented request while leaving the object’s aggregation text conflict visible. No event exactly on the boundary is exercised in either sample.",
+    "The object example is a test-mode summary of 10 on a meter over adjacent hour timestamps; no primary request, API header, validation or runtime consistency is shown."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A compact evidence route for the conflicting aggregate window is warranted because choosing the wrong end-boundary interpretation can change reconciliation when adjacent windows share a timestamp. Current guides route asynchronous summaries but do not expose the object conflict. The separate list capture establishes the request boundary, while this object is needed to preserve the incompatible aggregate wording.",
+  "proposed_routing": "Add the object evidence under the Billing Meter Event Summaries API family in wiki/stripe-index.md and link the window qualification from wiki/concepts/stripe-usage-based-billing.md near its Meter event summary section. Co-locate the list request and family eventual-consistency evidence with distinct roles. Keep the object sample and raw field details attached.",
+  "uncertainties": [
+    "The end timestamp conflict cannot be proven away from the captured pages. No fixture places a known event exactly at the end; runtime delta, corrections and freshness SLA are unverified. The capture names no primary API version."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/billing/meter-event-summary/object defines billing.meter_event_summary as an object with an associated meter, numeric aggregated_value set by that meter’s default_aggregation, minute-aligned start/end timestamps and a livemode flag (raw lines 23-42). It consistently calls start_time inclusive. The aggregate description calls end_time inclusive, while the end_time attribute says exclusive (raw lines 29-33 and raw lines 41-42). This is a material conflict, not a documented boundary test. The example shows a non-live meter summary with value 10 and the shown timestamps (raw lines 9-19). It does not establish actual boundary-event handling, a runtime validation error, processing delay, mutation or a primary version header. The separately read list reference documents its request end_time as exclusive at its lines 63–70, with no tested event proving the object prose's actual behavior.",
+    "Q2": "https://docs.stripe.com/api/billing/meter-event-summary/object merits source_required for the object-window conflict. Use wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-usage-based-billing.md at the Meter event summary route, with a Billing Meter Event Summaries API source pairing the object evidence and the separate list request. The existing how-it-works and pay-as-you-go routes establish asynchronous custom aggregates, but leave unanswered whether adjacent windows count an event at end_time twice. Preserve both primary statements instead of using the test sample to choose between them (raw lines 29-42), retain the separate list request’s documented inclusive-start/exclusive-end contract and keep the eventual-consistency qualification attributed to the read family capture. The primary sample is factual evidence of the object shape and test scope (raw lines 9-19), and the family link to the list is navigation."
+  }
+}

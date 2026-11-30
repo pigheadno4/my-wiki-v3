@@ -1,0 +1,80 @@
+{
+  "job_id": "api-checkout-sessions-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/checkout/sessions/update",
+  "raw_path": "raw/stripe-api-checkout-sessions-update-2026-11-07.md",
+  "raw_sha256": "bb52ca3b075401d74c49df162e832826686c770044d03dd49e37a00f1a4147d0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 139
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Can only be set when updating `embedded_page` or `elements` sessions.",
+      "location": "raw/stripe-api-checkout-sessions-update-2026-11-07.md:109"
+    },
+    {
+      "text": "When updating line items, you must retransmit the entire array of line items.",
+      "location": "raw/stripe-api-checkout-sessions-update-2026-11-07.md:114"
+    },
+    {
+      "text": "To remove an existing line item, omit the line item’s ID from the retransmitted array.",
+      "location": "raw/stripe-api-checkout-sessions-update-2026-11-07.md:122"
+    },
+    {
+      "text": "If the PaymentIntent requires customer action or confirmation, updating these parameters abandons the current payment attempt and returns the PaymentIntent to `requires_payment_method`.",
+      "location": "raw/stripe-api-checkout-sessions-update-2026-11-07.md:132"
+    },
+    {
+      "text": "You can’t update these parameters after the PaymentIntent begins processing, requires capture, succeeds, or is canceled.",
+      "location": "raw/stripe-api-checkout-sessions-update-2026-11-07.md:132"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root provider index routes Stripe-specific coverage to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16-35, 82-83 and 831-838",
+      "finding": "Routes Checkout Sessions, dynamic shipping and line-item guides, and the Checkout concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-checkout.md",
+      "scope": "lines 145-158",
+      "finding": "Preserves distinct April dynamic line-item and shipping examples, an embedded callback deprecation, and a separate November preview for mid-checkout Customer attachment."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-dynamic-line-items.md",
+      "scope": "lines 12-45",
+      "finding": "Covers the entire-array rule and omitted-item deletion in an April Elements subscription example. The November capture for that guide is only variant navigation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-dynamic-shipping.md",
+      "scope": "lines 12-27 and 58-82",
+      "finding": "Documents an April Elements payment-mode shipping update using collected_information and shipping_options, with versioned beta qualifications. It is not a general endpoint state contract."
+    }
+  ],
+  "findings": [
+    "The endpoint updates an existing Checkout Session identified by required id and returns the Session. A secret-key curl example pins 2026-10-28.endive and shows a metadata-only change to a hosted_page, open, unpaid, test-mode payment Session.",
+    "Updating line_items replaces the whole transmitted array: keep via id, edit via id plus changes, add via either price or price_data plus quantity, omit to remove, and order in the transmitted sequence. Empty metadata values remove individual keys or the whole map.",
+    "payment_intent_data is an active Elements payment-mode subset with a destructive dependency on Intent state: updating during customer action or confirmation abandons the payment attempt and resets to requires_payment_method. Updating is blocked once processing starts, capture is required, the Intent succeeds, or the Intent is canceled.",
+    "collected_information updates are scoped to embedded_page/elements; shipping_options lists a five-option maximum. These attribute-specific constraints should not be generalized to all updates."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing dated how-to covers full-array edits for one Elements subscription example. The operation-level parameter contract adds a consequential retry/reset behavior and explicit blocked PaymentIntent states missing from those related update routes.",
+  "proposed_routing": "Add a Stripe-indexed Checkout Session update API route from the Checkout concept. Cross-link the dynamic line-item and shipping guides for UI workflows and implementation examples. Keep the captured request version specific to the example and distinguish linked query parameter bodies from fields read here.",
+  "uncertainties": [
+    "The example pins 2026-10-28.endive for a metadata update only. The capture does not establish an earliest supported API version, eligibility or SDK equivalence for other fields.",
+    "There is no UI compatibility matrix for line_items or a concrete update-error status/code. The sibling endpoint and dynamic-guide bodies linked from this capture were not used as evidence.",
+    "Do not infer present support for every UI, that preview Customer attachment uses this endpoint, or an actual Intent reset or payment result from the sample."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/checkout/sessions/update documents updating a Checkout Session by required ID and returning a Checkout Session (raw lines 5-7, raw lines 103-106, raw lines 137-139). The secret-key curl sample uses Stripe-Version 2026-10-28.endive and edits metadata[order_id]; the example response is a hosted_page, test-mode payment Session that stays open and unpaid (raw lines 13-18, raw lines 65-99). Metadata can clear individual keys with empty values or clear all keys with empty metadata (raw lines 126-127). Line-item changes retransmit the full array: keep via ID, edit with ID and changed fields, add with either price or price_data plus quantity, remove by omission, and reorder by the array position (raw lines 111-124). Collected customer information is updateable only for embedded_page or elements; shipping options are capped at five (raw lines 108-109, raw lines 134-135). The payment_intent_data subset applies to payment mode and can be updated only for an active elements Session. While the Intent requires action or confirmation, it abandons the payment attempt and resets to requires_payment_method. It is blocked once the Intent begins processing, requires capture, succeeds or is canceled (raw lines 129-132). The capture supplies no concrete error status/code, exhaustive UI compatibility matrix or runtime proof.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/checkout/sessions/update. The Stripe Checkout concept and its dynamic line-item guide already explain a dated Elements subscription example and the full-array replacement rule. The dynamic shipping guide supplies a separate scoped workflow. A dedicated operation entry answers when updating payment_intent_data abandons an existing attempt or becomes impossible (raw lines 129-132) and can also route the full-array and customer-information update restrictions (raw lines 108-124). Preserve per-field payment mode, UI mode and state boundaries, the distinction between a hosted metadata example and Elements Intent mutation, and the fact that 2026-10-28.endive is the example's request header (raw lines 13-18, raw lines 88-99). The dynamic-update guide and parameter query URLs are navigation outside their captured top-level parameter descriptions (raw line 9, raw lines 108-109, raw lines 129-130). The sample shows no successful payment or attempted mutation of the Intent."
+  }
+}

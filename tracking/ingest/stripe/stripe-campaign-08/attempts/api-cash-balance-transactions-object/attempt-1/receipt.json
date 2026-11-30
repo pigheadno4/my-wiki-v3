@@ -1,0 +1,78 @@
+{
+  "job_id": "api-cash-balance-transactions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/cash_balance_transactions/object",
+  "raw_path": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md",
+  "raw_sha256": "912b9ed5e317a1d1b3dbc4e6f742b1dedef9f0e13f7d6262c0cd2bc996984ac0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 109
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The ID of an Account representing a customer whose available cash balance changed as a result of this transaction.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:58"
+    },
+    {
+      "text": "The total available cash balance for the specified currency after this transaction was applied.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:61"
+    },
+    {
+      "text": "A positive value represents funds being added to the cash balance, a negative value represents funds being removed from the cash balance.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:70"
+    },
+    {
+      "text": "The type of the cash balance transaction. New types may be added in future.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:79"
+    },
+    {
+      "text": "If this is a `type=adjusted_for_overdraft` transaction, contains information about what caused the overdraft, which triggered this transaction.",
+      "location": "raw/stripe-api-cash-balance-transactions-object-2026-11-07.md:43"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 307–314 and 752–757",
+      "finding": "The provider index points to customer-balance source, reconciliation and concept routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "lines 14–52",
+      "finding": "Distinguishes cash and invoice balance, separately documents versioned customer identity and lists seven guide-covered transaction types."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "lines 39–66",
+      "finding": "Routes reconciliation and has a seven-row transaction-type table. The table lacks adjusted_for_overdraft and funding_reversed and does not explain object balance-field semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "lines 34–44",
+      "finding": "Explains object use and customer expansion in the manual webhook example without specifying the object enum contract or per-currency delta versus ending balance."
+    }
+  ],
+  "findings": [
+    "The object records a change to available customer cash balance; its signed net_amount is the movement and ending_balance is post-transaction availability in that currency. Both use minor units.",
+    "The schema distinguishes expandable customer from nullable customer_account and declares conditional nullable detail objects for covered transaction types.",
+    "The enum lists nine types, adding adjusted_for_overdraft and funding_reversed to the seven in the existing published guide table. The API expressly allows future types.",
+    "The only illustrated object is a test-mode EUR funded bank transfer. The object alone does not prove a PaymentIntent or invoice outcome, and the capture documents no operation request or error contract."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing seven-type guide and the reconciliation webhook route do not answer which additional enum values a consumer must tolerate or whether the signed balance movement equals the post-event balance. Those are material integration interpretation gaps for reading cash-balance transaction objects.",
+  "proposed_routing": "Propose a dated object-schema entry in the Cash-balance transaction types section of wiki/sources/source-stripe-customer-balance.md and a short route from wiki/concepts/stripe-customer-balance.md. Keep seven documented guide meanings and the nine schema entries scoped to their respective captures, and route detailed nested objects to the API reference.",
+  "uncertainties": [
+    "No Stripe-Version or operation errors are given; the sample is test-mode and does not establish access or runtime results. The enum may grow. This capture names funding_reversed without detailing its triggers or downstream behavior, and nested query routes do not establish unread nested fields."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/cash_balance_transactions/object defines customer_cash_balance_transaction as a per-customer movement of available cash. It distinguishes an expandable Customer and nullable customer Account ID (raw lines 54-58), post-transaction ending_balance for the currency (raw lines 60-61) and signed movement net_amount, positive for added funds and negative for removed funds, both in minor units (raw lines 69-70). Conditional nullable detail fields cover overdraft adjustment, applied, funded, refunded, transferred and unapplied transactions (raw lines 42-46, raw lines 63-64, raw lines 72-76 and raw lines 108-109). Nine types appear, including adjusted_for_overdraft and funding_reversed, with future values possible (raw lines 78-106). The EUR funded bank-transfer sample is test mode, with a 5,000-unit movement and 10,000-unit ending balance (raw lines 9-32). This is an object definition with no operation prerequisite, error contract, API-version header or verified runtime outcome. It does not explain the funding_reversed trigger or establish a payment outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/cash_balance_transactions/object. Existing wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-customer-balance.md and wiki/concepts/stripe-customer-balance.md explain seven guide-listed types and route reconciliation. This factual schema fills gaps for consumers interpreting two additional enum members and distinguishing the signed movement from the post-transaction balance (raw lines 54-70 and raw lines 78-106). Add a scoped schema route to the existing source and concept. Preserve nullable versus expandable identity, extensibility, minor-unit and currency scope, test-mode and no-inferred payment outcome, and leave the funding_reversed lifecycle to evidence that actually describes it."
+  }
+}

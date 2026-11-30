@@ -1,0 +1,54 @@
+--- wiki/concepts/stripe-usage-based-billing.md
++++ wiki/concepts/stripe-usage-based-billing.md
+@@ -51,6 +51,17 @@
+ 
+ API: `stripe.billing.meters.create({ display_name, event_name, default_aggregation: { formula }, customer_mapping: { event_payload_key: 'stripe_customer_id', type: 'by_id' }, value_settings: { event_payload_key: 'value' } })`
+ 
++- [[source-stripe-api-billing-meter#Billing Meter lifecycle events|Billing Meter lifecycle events]] — November 2026 API overview mapping create, deactivate, reactivate and update actions to their event types.
++
++The November 2026 [[source-stripe-api-billing-meter-deactivate|Deactivate a Billing Meter API reference]] says deactivation stops acceptance of new events and prevents attaching the meter to a price. The test response shows `active` alongside a populated `deactivated_at`, leaving the returned status unresolved.
++
++- [[source-stripe-usage-based-billing-meters-configure#Billing Meter object and status|Billing Meter object and status]] — November 2026 API object reference for active and inactive states, transition timestamps and pre-aggregation windows.
++
++The November 2026 [[source-stripe-api-billing-meter-reactivate|Reactivate a Billing Meter API reference]] says a reactivated meter can accept events and can be attached to a price.
++
++> [!warning] Contradiction
++> The Deactivate example shows an active meter with a deactivation timestamp. The Meter object reference describes the event and pricing restrictions for inactive meters.
++
+ **Meter event** — a single unit of reported usage. Fields:
+ 
+ - Event name (must match meter config)
+@@ -66,13 +77,24 @@
+ 
+ API: `stripe.billing.meterEvents.create({ event_name, payload: { stripe_customer_id, value } })`
+ 
++The November 2026 [[source-stripe-usage-based-billing-recording-usage-api#Create a Billing Meter Event API|Create a Billing Meter Event API reference]] says an omitted event `timestamp` defaults to the current timestamp and event `identifier` uniqueness is enforced for a rolling period of at least 24 hours. The guide's separate idempotency-key and adjustment cancellation rules have their own scope.
++
+ **Meter event summary** — retrieve a customer's aggregated usage for any custom time range. Updates asynchronously as events are processed.
+ 
+ API: `stripe.billing.meters.listEventSummaries(METER_ID, { customer, start_time, end_time })` — Unix timestamps
+ 
++The November 2026 [[source-stripe-api-billing-meter-event-summary-list#Query window|Billing Meter Event Summaries List API]] defines a minute-aligned inclusive start and exclusive end for the query, with stricter alignment for hour and UTC-day grouping. The companion object reference conflicts internally on whether returned summary aggregation includes the end timestamp.
++
++- [[source-stripe-api-billing-meter-event-summary-object#Returned window boundary|Billing Meter Event Summary object]] — November 2026 API object reference with conflicting descriptions of whether the returned summary includes its end timestamp.
++
++> [!warning] Contradiction
++> The List reference defines the query end as exclusive. The Object reference gives both inclusive and exclusive descriptions for the returned summary end.
++
+ **Meter event adjustment** — cancel an incorrectly recorded event within 24 hours of sending it. Must specify the event's `identifier`. Cancellations do not update finalized invoices. Negative quantities are also supported to offset incorrect usage (aggregate clamped to 0 if negative).
+ 
+ API: `stripe.billing.meterEventAdjustments.create({ type: 'cancel', event_name, cancel: { identifier } })`
++
++For a single-event cancellation, the November 2026 [[source-stripe-usage-based-billing-meters-configure#Meter Event Adjustment object|Meter Event Adjustment object reference]] defines `pending` as still processing and `complete` as processed. Time-period cancellation is unsupported in that capture.
+ 
+ **Price** — references a meter via `recurring.meter`; combined with `billing_scheme`, `transform_quantity`, and `unit_amount` to produce the charge. Can be mixed with flat recurring prices in a single subscription.
+ 
+@@ -132,6 +154,8 @@
+ **Credit balance transactions**: `stripe.billing.creditBalanceTransactions.list({ customer, credit_grant })`
+ 
+ **Funding flow**: create invoice → add invoice item → finalize → `invoice.paid` webhook → grant credits.
++
++- [[source-stripe-usage-based-billing-credits-setup#Update a Credit Grant API|Update a Credit Grant API]] — November 2026 API reference for updating an existing grant's expiry or metadata.
+ 
+ ## Subscription Management
+ 
