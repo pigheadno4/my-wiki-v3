@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-11-30] ingest | Adyen Release Automation Action `default-branch@3a1c5cb`
+
+Recorded a dependency-only delta and preserved the earlier baseline. See [[adyen-log]].
+
 ## [2026-11-30] ingest | Stripe CLI `1.55.15`
 
 Recorded the full ingest of `stripe-cli@1.55.15`, preserving earlier history. See [[stripe-log]].

@@ -6,6 +6,10 @@ tags: [adyen, github-repository, operations]
 
 > Adyen-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-30] ingest | Adyen Release Automation Action `default-branch@3a1c5cb`
+
+Approved focused delta `github-12bc161e51ac9a94ecac`: only dependency ranges and overrides in `package.json` changed; six other retained files verified unchanged. Preserved the `9675ced` baseline and source count. See [[source-github-release-automation-action]] and [[changelog-github-release-automation-action]].
+
 ## [2026-11-08] ingest | Adyen Web `6.48.1`
 
 - Approved additive delta with focused reading, `github-63a67800194fcf63cd6f`, SHA `6ccc03f83b064c2171bc836edd9b35444e582823`, only after validated/completed 6.48.0. One-file exact-SHA supplement confirms SF_VERSION 6.4.1; PayPal JS pin 11.2.1. IRIS mobile/UPI/beta-host validation remain release-note-qualified, not full implementation, compliance or hosted-runtime proof.

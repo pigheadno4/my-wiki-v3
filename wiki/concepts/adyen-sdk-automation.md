@@ -43,6 +43,8 @@ The action updates `VERSION` and configured version files, opens a `promote/<dev
 
 This repository is distinct from `adyen-sdk-automation`: it provides generic repository release orchestration, while `adyen-sdk-automation` owns OpenAPI-to-SDK generation and release-note analysis. Its GraphQL comparison is bounded to 100 commits, five associated pull requests per commit, and five labels per pull request, so large histories can require direct upstream inspection. It does not establish downstream SDK behavior, checkout functionality, or merchant eligibility.
 
+At `default-branch@3a1c5cb`, the generic action updates development dependency and override ranges only. Its retained action definition and version-selection implementation are unchanged from `9675ced`. This is not a downstream SDK update.
+
 ## Query boundary
 
 - Use this page for generator ownership, supported generation targets, service-version inputs, language-specific generator configuration, CI orchestration, and release-note workflow.

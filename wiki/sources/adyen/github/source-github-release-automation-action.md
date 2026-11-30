@@ -2,9 +2,10 @@
 title: "GitHub: adyen/release-automation-action"
 type: source
 date_ingested: 2026-08-28
-date_updated: 2026-08-28
+date_updated: 2026-11-30
 original_format: github-repo
 raw_files:
+  - "github/adyen/release-automation-action/snapshots/2026-11-30-3a1c5cb/manifest.json"
   - "github/adyen/release-automation-action/snapshots/2026-08-28-9675ced/manifest.json"
 tags: [adyen, release-automation, github-actions, semantic-versioning, release-engineering, github-repository]
 ---
@@ -84,6 +85,18 @@ Use [[changelog-github-release-automation-action]] to identify the retained comm
 
 A bounded label, input, or release-step correction can use delta ingest. Changes to comparison scope, version calculation, token permissions, pull-request lifecycle, or release creation should trigger additive full ingest while preserving this baseline.
 
+## Dependency Delta at `default-branch@3a1c5cb`
+
+Focused delta ingest on 2026-11-30 of `main` at `3a1c5cb0599aba9d5c4a0f3427ac462c887ce685` (committed 2026-10-16), compared with `9675ced`. Only `package.json` changed:
+
+- The direct development dependency `js-yaml` moves from `^4.1.0` to `^4.3.2` (line 39).
+- The `undici` override moves from `^6.24.0` to `^6.28.1` (line 45).
+- A nested override sets `js-yaml` to `^4.3.2` under `@istanbuljs/load-nyc-config` (lines 47-49).
+
+The six other retained files match by hash, including `action.yml`, `VERSION`, and both TypeScript implementation files. Repository metadata remains `1.4.0`. These are declared ranges, not verified installed versions, proof of a rebuilt action, or a new tagged release. No dependency install, build, or workflow execution was performed. The earlier baseline remains intact.
+
+[Changed manifest](../../../../raw/github/adyen/release-automation-action/snapshots/2026-11-30-3a1c5cb/files/package.json) · [Exact comparison](../../../../tracking/github/repos/adyen/release-automation-action/comparisons/default-branch/9675ced--3a1c5cb/comparison.md).
+
 ## Related
 
 - Company: [[adyen]]
@@ -93,6 +106,7 @@ A bounded label, input, or release-step correction can use delta ingest. Changes
 
 ## Raw Sources
 
+- [3a1c5cb snapshot manifest](../../../../raw/github/adyen/release-automation-action/snapshots/2026-11-30-3a1c5cb/manifest.json) - exact-SHA capsule inventory and hashes
 - [Snapshot manifest](../../../../raw/github/adyen/release-automation-action/snapshots/2026-08-28-9675ced/manifest.json) - exact-SHA capsule inventory and hashes
 - [README](../../../../raw/github/adyen/release-automation-action/snapshots/2026-08-28-9675ced/files/README.md) - purpose, prerequisites, usage, and development workflow
 - [Action definition](../../../../raw/github/adyen/release-automation-action/snapshots/2026-08-28-9675ced/files/action.yml) - inputs, version replacement, pull-request, auto-merge, and release steps

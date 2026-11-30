@@ -146,6 +146,8 @@ The retained `adyen/release-automation-action` baseline at exact commit `9675ced
 
 This action is independent from `adyen-sdk-automation` and from every downstream SDK repository. Its comparison query is bounded to 100 commits, five associated pull requests per commit, and five labels per pull request. It establishes release mechanics, not checkout functionality, merchant eligibility, or the contents of a downstream SDK release.
 
+The `default-branch@3a1c5cb` delta updates dependency ranges only; version `1.4.0`, action definition, and release logic remain unchanged. See [[changelog-github-release-automation-action]].
+
 ## Adobe Commerce plugin
 
 The retained `adyen/module-payment@11.0.0` baseline integrates Adyen with Adobe Commerce 2.4.8 on PHP 8.2 through 8.5. It covers headful and headless payment-method discovery, `/payments` and `/payments/details`, stored methods, capture and refund, gift-card partial payments, POS Cloud, Giving, and asynchronous webhook processing.

@@ -3417,8 +3417,8 @@ Operations history: [[adyen-log]]
 
 - [[source-github-adyen-3ds2-ios-swift]] — cumulative `adyen-3ds2-ios-swift@3.0.1` baseline: Swift concurrency, transaction and challenge APIs, lifecycle, security warnings, privacy, appearance, and legacy compatibility (github-repo, 2026-08-29)
 - [[changelog-github-adyen-3ds2-ios-swift]] — package-qualified Swift-native iOS 3DS2 release ledger beginning at `3.0.1`, including binary and upstream-metadata boundaries (github-repo, 2026-08-29)
-- [[source-github-release-automation-action]] — exact-commit release-action baseline: merged-PR discovery, semantic version selection, prerelease handling, release pull requests, and GitHub releases (github-repo, 2026-08-28)
-- [[changelog-github-release-automation-action]] — commit-qualified release-action history beginning at `default-branch@9675ced` (github-repo, 2026-08-28)
+- [[source-github-release-automation-action]] — release orchestration baseline and dependency delta at `default-branch@3a1c5cb` (github-repo, updated 2026-11-30)
+- [[changelog-github-release-automation-action]] — commit-qualified history from `9675ced` through `3a1c5cb` (github-repo, updated 2026-11-30)
 - [[source-github-adyen-wechatpay-ios]] — cumulative `AdyenWeChatPayInternal@2.2.0` wrapper baseline: Tencent SDK 2.0.4, distribution, native handoff, public payment request/response, and simulator boundary (github-repo, 2026-08-26)
 - [[changelog-github-adyen-wechatpay-ios]] — package-qualified WeChat Pay iOS wrapper history beginning at `2.2.0` (github-repo, 2026-08-26)
 - [[source-github-adyen-magento2]] — cumulative `adyen/module-payment@11.0.0` Adobe Commerce baseline: storefront and headless checkout, modifications, vault, webhooks, gift cards, POS Cloud, and Giving (github-repo, 2026-08-25)

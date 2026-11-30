@@ -506,6 +506,33 @@
   To SHA: `0519b4b79908312e9dbfe64c5e4451fefc9aa30d`
   Comparison: [manifest](repos/metronome/ai/comparisons/default-branch/59193aa--0519b4b/comparison.json)
 
+## `github-12bc161e51ac9a94ecac`
+
+- Repository: `adyen/release-automation-action`
+- SHA: `3a1c5cb0599aba9d5c4a0f3427ac462c887ce685`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/release-automation-action/snapshots/2026-11-30-3a1c5cb/manifest.json)
+- Packet: [review packet](repos/adyen/release-automation-action/ingest-packets/github-12bc161e51ac9a94ecac/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@3a1c5cb` (recommended `delta`)
+  Ref: `main`
+  From SHA: `9675cedc9efe9d0b5563bd7dd0f8ef88f26ad03b`
+  To SHA: `3a1c5cb0599aba9d5c4a0f3427ac462c887ce685`
+  Comparison: [manifest](repos/adyen/release-automation-action/comparisons/default-branch/9675ced--3a1c5cb/comparison.json)
+
 ## `github-16166784785e0ab99eae`
 
 - Repository: `braintree/braintree-web`
