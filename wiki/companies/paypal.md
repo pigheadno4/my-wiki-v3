@@ -290,8 +290,8 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[source-paypal-reports-analytics]] — Reports & Analytics overview: no-code (dashboard/scheduled/basic) vs pro-code (Transaction Search API/Reporting APIs/Webhooks); CSV/PDF/JSON output
 - [[source-paypal-disputes-api]] — Disputes API: 9 endpoints, INQUIRY→CHARGEBACK→PRE_ARBITRATION→ARBITRATION lifecycle, HATEOAS-driven actions, Accelerated Response, webhook pattern
 - [[source-paypal-disputes-overview]] — Disputes overview: internal (180-day window, 20-day amicable, 10-day PayPal adjudication) vs external (chargeback + ACH return); pre-chargeback alert 20-hour refund window; 6 buyer issue types; 2 flow diagrams
-- [[source-github-v6-web-sdk-sample-integration]] — cumulative v6 samples through `c4333b4`: Fastlane 3DS, 70 LPM examples and preserved saved-payment/ACH/card history
-- [[changelog-github-v6-web-sdk-sample-integration]] — commit-qualified history through `c4333b4`, method-specific inputs and sample documentation/payment-state limits
+- [[source-github-v6-web-sdk-sample-integration]] — cumulative v6 samples through `8c60d0d`: Nequi/PSE sample address validation, Fastlane 3DS, 70 LPM examples and preserved saved-payment/ACH/card history
+- [[changelog-github-v6-web-sdk-sample-integration]] — commit-qualified history through `8c60d0d`, method-specific inputs and sample documentation/payment-state limits
 - [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — Braintree-merchant v6 sample through `06bc2de`: static saved-payment editing, server token context and nonce/token submission; earlier checkout, vault, React and Node baseline preserved
 - [[changelog-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — commit-qualified `f1c7123` to `06bc2de` history, focused-reading scope and production limitations
 - [[source-github-paypal-sdk-server-side-integration]] — historical JS SDK 5.1.x client/server sample for Orders, partners, Hosted Fields, shipping, and Subscriptions

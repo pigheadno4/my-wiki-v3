@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal-examples/v6-web-sdk-sample-integration"
 type: source
 date_ingested: 2026-08-04
-date_updated: 2026-11-03
+date_updated: 2026-11-30
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-10-04-a318bcf/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-09-19-bb23e7c/manifest.json"
@@ -17,6 +18,13 @@ tags: [paypal, web-sdk-v6, samples, changelog, github-repository]
 ## Overview
 
 Commit-qualified history for `paypal-examples/v6-web-sdk-sample-integration`. Durable integration guidance belongs in [[source-github-v6-web-sdk-sample-integration]].
+
+## `default-branch@8c60d0d` - Nequi and PSE Address Validation (2026-11-11)
+
+- **Transition:** `c4333b444368a67ad54fa4786fccb57021c5abdd` -> `8c60d0d0ba7f26f1cb509e7dc66d82da43cf894a` on `main`; approved focused delta on November 30, 2026, work item `github-46ae892976299d9f4d10`.
+- **Change and impact:** Both HTML examples now reject an empty trimmed `addressLine2` before SDK validation, order creation, and session start. Both already forwarded that field in session data. No change to markup, server, React, SDK dependencies, payment completion, or production requirements was established.
+- **Evidence and scope:** Two changed files and their prior versions read fully, 314 unchanged retained files verified, all history preserved. No browser or payment execution. Updated the APM concept, cumulative source/changelog, company, index and logs; no new source page.
+- **Evidence:** [Snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json) · [Exact comparison](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/c4333b4--8c60d0d/comparison.md) · [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/c4333b4--8c60d0d/diff.patch).
 
 ## `default-branch@c4333b4` - Fastlane 3DS And Expanded Local Methods (2026-10-30)
 

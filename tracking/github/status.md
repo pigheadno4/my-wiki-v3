@@ -2030,6 +2030,33 @@
   Release: [manifest](../../raw/github/metronome/terraform-provider-metronome/releases/terraform-provider-metronome/0.1.0-alpha.3/2026-08-15/manifest.json)
   Comparison: Not applicable
 
+## `github-46ae892976299d9f4d10`
+
+- Repository: `paypal-examples/v6-web-sdk-sample-integration`
+- SHA: `8c60d0d0ba7f26f1cb509e7dc66d82da43cf894a`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json)
+- Packet: [review packet](repos/paypal/v6-web-sdk-sample-integration/ingest-packets/github-46ae892976299d9f4d10/packet.md)
+- Review priority: `normal`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@8c60d0d` (recommended `delta`)
+  Ref: `main`
+  From SHA: `c4333b444368a67ad54fa4786fccb57021c5abdd`
+  To SHA: `8c60d0d0ba7f26f1cb509e7dc66d82da43cf894a`
+  Comparison: [manifest](repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/c4333b4--8c60d0d/comparison.json)
+
 ## `github-4776aefdf1eeb1056827`
 
 - Repository: `braintree/web-sdk-github-actions`

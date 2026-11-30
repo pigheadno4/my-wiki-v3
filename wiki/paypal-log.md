@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-30] ingest | Direct v6 samples `default-branch@8c60d0d`
+
+Approved focused delta `github-46ae892976299d9f4d10`: Nequi and PSE reject blank Address Line 2 in their HTML samples before order creation. Both versions of the two changed files were read; 314 unchanged retained files verified. Preserved all prior history and source count. See [[source-github-v6-web-sdk-sample-integration]] and [[changelog-github-v6-web-sdk-sample-integration]].
+
 ## [2026-11-29] ingest | Messaging unreleased `default-branch@8ebcac2`
 
 Focused delta `github-108f7a1c9071b4244e74` from `b0a201e`: six modified source files and 720 unchanged retained paths. Recorded message-refresh context, UK layout rules and the v2 logo markup. The six retained changes were reviewed; 26 upstream test-only changes remain excluded. Stable `1.101.0`, earlier history and source count preserved. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].

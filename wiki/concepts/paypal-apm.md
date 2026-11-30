@@ -57,6 +57,10 @@ All 24 mount SDK name/email fields, check method/currency eligibility, validate,
 
 No React, server or dependency manifest changes occur in this boundary; do not infer new typed/React LPM support or a loader-package release from these HTML examples.
 
+## Nequi and PSE Address Validation at `8c60d0d`
+
+The November 11, 2026 sample commit makes Address Line 2 nonempty in the Nequi and PSE HTML checkout examples. Both trim the input and stop before SDK validation, order creation, or session start if it is blank. The prior `c4333b4` examples already forwarded the field in session data but did not enforce this check. This is browser-side sample validation, not new Orders API enforcement, a hosted SDK change, or a general rule for other local methods. See [[source-github-v6-web-sdk-sample-integration]].
+
 ## v6 Core Type Surface
 
 `@paypal/paypal-js@11.0.0` adds `/sdk-v6` TypeScript contracts for 50 local-payment components. `createInstance({ components })` accepts package names such as `ideal-payments`, `bancontact-payments`, `blik-payments`, `pix-international-payments`, `wechatpay-payments`, and `sepa-payments`, and narrows the returned instance to the session-creation methods actually requested.

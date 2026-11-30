@@ -2,9 +2,10 @@
 title: "GitHub: paypal-examples/v6-web-sdk-sample-integration"
 type: source
 date_ingested: 2026-04-17
-date_updated: 2026-11-03
+date_updated: 2026-11-30
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-10-04-a318bcf/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-09-19-bb23e7c/manifest.json"
@@ -24,7 +25,9 @@ The September 19 collected baseline, `default-branch@bb23e7c` (`bb23e7c63305a872
 
 The October 4 locally ingested snapshot is `default-branch@a318bcf` (`a318bcf7cb8a458b180df553ab459db3a5a79586`, committed September 29, collected/ingested October 4, 2026). It adds a direct-PayPal saved-method preview/edit HTML example, customer-aware client-token generation and saved-method order submission. Full additive ingest preserves every earlier baseline; no browser or payment test was performed.
 
-The latest locally ingested checkpoint is `default-branch@c4333b4`, exact SHA `c4333b444368a67ad54fa4786fccb57021c5abdd`, committed October 30 and collected/ingested November 3, 2026. It adds Fastlane 3DS and 24 local-method HTML examples; all earlier commit-qualified behavior below is preserved. This is not a semantic package release or a live upstream/hosted availability assertion.
+The prior checkpoint `default-branch@c4333b4`, exact SHA `c4333b444368a67ad54fa4786fccb57021c5abdd`, was committed October 30 and collected/ingested November 3, 2026. It adds Fastlane 3DS and 24 local-method HTML examples; all earlier commit-qualified behavior below is preserved. This is not a semantic package release or a live upstream/hosted availability assertion.
+
+The latest locally ingested checkpoint is `default-branch@8c60d0d`, committed November 11 and ingested November 30, 2026. It changes only the Nequi and PSE HTML examples' Address Line 2 validation.
 
 ## Evidence Boundary
 
@@ -356,6 +359,16 @@ Grounding at the current snapshot: advanced Fastlane `fastlane.js:8` contains `c
 
 Evidence: [snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json), [comparison](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a318bcf--c4333b4/comparison.json), [patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a318bcf--c4333b4/diff.patch), [Fastlane 3DS](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/fastlane/html/src/advanced/threeDSecure/fastlane.js), [Fastlane README](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/fastlane/html/README.md), [LPM catalog](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/localPaymentMethods/README.md), [order handlers](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/server/node/src/routes/ordersRouteHandler.ts), [product catalog](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/server/node/src/productCatalog.ts).
 
+## Change from `c4333b4` to `8c60d0d`
+
+Approved delta with focused reading, exact SHA `8c60d0d0ba7f26f1cb509e7dc66d82da43cf894a` on `main`, ingested November 30, 2026. Both versions of the two changed JavaScript files were read in full; the other 314 retained files matched by hash. The HTML sample catalog and all prior history are unchanged.
+
+At `c4333b4`, the Nequi and PSE validators trimmed Address Line 2 and forwarded it but allowed it to remain empty. At `8c60d0d`, both validators add `if (!addressLine2) errors.push("Address Line 2");` ([Nequi](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/files/client/components/localPaymentMethods/nequiPayments/html/src/app.js), line 163; [PSE](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/files/client/components/localPaymentMethods/psePayments/html/src/app.js), line 165). A blank or whitespace-only value triggers the existing required-fields error before `checkout.validate()`, order creation, or `checkout.start()`. It is a nonempty check, not address verification.
+
+Both examples still pass the field as `billingAddress.addressLine2` in session data, not the order-create JSON. PSE still sends BIC and Nequi does not. No HTML markup, server, React, SDK dependency or payment-completion logic changed. This is not evidence of a new production API or hosted SDK requirement; no browser or payment test was run. See [[paypal-apm]].
+
+[Snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json) · [Exact comparison](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/c4333b4--8c60d0d/comparison.md) · [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/c4333b4--8c60d0d/diff.patch).
+
 ## Related
 
 - Company: [[paypal]]
@@ -372,7 +385,8 @@ Evidence: [snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration
 
 ## Raw Sources
 
-- [Current `c4333b4` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json) - Fastlane 3DS and 24 new local-method source/HTML pairs; all earlier snapshots retained.
+- [Current `8c60d0d` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json) - Nequi and PSE sample validation delta.
+- [Prior `c4333b4` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json) - Fastlane 3DS and 24 new local-method source/HTML pairs; all earlier snapshots retained.
 - [PSE fields](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/localPaymentMethods/psePayments/html/src/app.js), [NuPay fields](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/localPaymentMethods/nupayPayments/html/src/app.js), [VietQR cart](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/localPaymentMethods/vietqrPayments/html/src/app.js) - concrete method-specific data and cart contracts.
 
 - `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-10-04-a318bcf/manifest.json` - immutable saved-payment-methods update; all earlier snapshots retained

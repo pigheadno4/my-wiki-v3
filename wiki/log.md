@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-11-30] ingest | PayPal v6 Web SDK sample `default-branch@8c60d0d`
+
+Recorded the Nequi and PSE sample-only Address Line 2 validation change. See [[paypal-log]].
+
 ## [2026-11-30] ingest | Stripe Sync Engine `default-branch@559fc8e`
 
 Recorded CLI, remote sync, and Postgres migration changes while preserving the August baseline. See [[stripe-log]].
