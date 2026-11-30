@@ -6176,6 +6176,33 @@
   Release: [manifest](../../raw/github/braintree/braintree_ruby/releases/braintree/4.41.0/2026-10-29/manifest.json)
   Comparison: [manifest](repos/braintree/braintree_ruby/comparisons/braintree/4.40.0--4.41.0/comparison.json)
 
+## `github-bfbbea6ec264ed462d1b`
+
+- Repository: `stripe/stripe-apps`
+- SHA: `696d0d94ebd39e9c173f2158a41f96d471f0376b`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-apps/ingest-packets/github-bfbbea6ec264ed462d1b/packet.md)
+- Review priority: `normal`
+- Required reading: `18` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@696d0d9` (recommended `delta`)
+  Ref: `main`
+  From SHA: `9b14b71be496ca299401b3303b572856fd19baf4`
+  To SHA: `696d0d94ebd39e9c173f2158a41f96d471f0376b`
+  Comparison: [manifest](repos/stripe/stripe-apps/comparisons/default-branch/9b14b71--696d0d9/comparison.json)
+
 ## `github-c0905a63c29ac8ca57f4`
 
 - Repository: `stripe/stripe-cli`

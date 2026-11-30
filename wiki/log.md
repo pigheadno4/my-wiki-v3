@@ -1463,6 +1463,10 @@ Approved focused serial ingest; inventories and 117 unchanged retained files ver
 - Preserved merchant-eligibility and payment-processing boundaries and recorded the stale podspec/data-collector guidance, privacy-manifest mismatch, and unused message field.
 
 ## [2026-08-27] ingest | GitHub stripe/sync-engine - `default-branch@93321ab`
+## [2026-11-30] ingest | GitHub stripe/stripe-apps - `default-branch@696d0d9`
+
+- Focused delta from `9b14b71`: Pizzazz Loyalty tier query routing and example tooling changes. Updated the cumulative [[source-github-stripe-apps]] and [[changelog-github-stripe-apps]] without adding source pages or replacing the August history. See [[stripe-log]].
+
 
 - Full-ingested work item `github-d7a121b45c762cec959d` at exact SHA `93321ab3644d5460213725abe0595247c403eb46` after serial full reading of all 105 required evidence and context paths.
 - Added cumulative and commit-qualified sources for Stripe-to-Postgres discovery, backfill, live synchronization, destination/state handling, and Temporal orchestration.

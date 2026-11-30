@@ -31,6 +31,8 @@ The November 7, 2026 [[source-stripe-api-apps-secret-store-secret-resource|Strip
 
 ## Evidence Boundaries
 
+- At `default-branch@696d0d9`, the Pizzazz Loyalty example stores the Members tab's tier filter in `?tier=...`, not in the URL path as in the August baseline. It reads the parameter with `useSearchParam("tier")` and removes it when the filter is cleared. See [[source-github-stripe-apps]].
+
 - Permission names such as `checkout_session_write` and `payment_intent_write` describe manifest vocabulary; they do not establish a payment flow, merchant eligibility, or product availability.
 - The retained Pizzazz Loyalty example uses local mock records, simulated network delays, and in-memory React Query mutations. It demonstrates Dashboard UI-extension patterns, not live Stripe API or Checkout behavior.
 - The example manifest and retained standard JSON schema do not validate against each other literally: the example omits the schema-required `permissions`, uses `stripe.dashboard.fullpage` outside the retained viewport enum, and specifies a modal post-install action outside the retained standard schema alternatives. Treat the example as exact-commit repository evidence rather than a universal manifest template.

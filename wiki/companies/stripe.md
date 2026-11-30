@@ -285,8 +285,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[changelog-github-link-cli]] — package-qualified Link CLI baseline and exact `0.13.0` financial-insight and duplicate-request messaging changes
 - [[source-github-sync-engine]] — operational Stripe-to-Postgres history from `93321ab` to `559fc8e`: CLI wizard, stricter sync inputs, remote connection errors, and Supabase wrapper boundary
 - [[changelog-github-sync-engine]] — commit-qualified Sync Engine baseline and November update, with trust and evidence boundaries
-- [[source-github-stripe-apps]] — `default-branch@9b14b71` Stripe Apps baseline: manifest schemas, Dashboard UI extensions, full-page example, and mock-data boundaries
-- [[changelog-github-stripe-apps]] — commit-qualified Stripe Apps baseline, schema/example drift, and future comparison rule
+- [[source-github-stripe-apps]] — August manifest and Dashboard UI baseline plus `default-branch@696d0d9` Pizzazz Loyalty routing and tooling delta; example remains mock-backed
+- [[changelog-github-stripe-apps]] — commit-qualified Stripe Apps baseline, schema/example drift, and November example delta
 - [[source-github-stripe-php]] — cumulative Stripe PHP through `22.0.0`: PHP7.4/Endive, event context, Checkout/Billing migrations and all retained v21 history
 - [[changelog-github-stripe-php]] — package-qualified Stripe PHP release history through `22.0.0`, with exact-SHA evidence and separate full/delta entries
 - [[source-stripe-billing-benchmarks]] — billing benchmarking: k-NN peer matching, ≥5 subs access, peer eligibility ≥100 subs, 7 metrics benchmarked, percentile display

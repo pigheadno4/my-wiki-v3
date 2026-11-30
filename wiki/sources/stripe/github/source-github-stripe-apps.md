@@ -2,9 +2,10 @@
 title: "GitHub: stripe/stripe-apps"
 type: source
 date_ingested: 2026-08-28
-date_updated: 2026-08-28
+date_updated: 2026-11-30
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/manifest.json"
   - "github/stripe/stripe-apps/snapshots/2026-08-28-9b14b71/manifest.json"
 tags: [stripe, stripe-apps, dashboard, ui-extensions, app-manifest, app-marketplace, github-repository]
 ---
@@ -14,6 +15,8 @@ tags: [stripe, stripe-apps, dashboard, ui-extensions, app-manifest, app-marketpl
 `stripe/stripe-apps` provides Stripe App manifest schemas, developer resources, and examples for embedding custom experiences in the Stripe Dashboard. This initial full ingest records exact `main` commit `9b14b71be496ca299401b3303b572856fd19baf4`, committed on 2026-08-21 and collected on 2026-08-28.
 
 Repository: <https://github.com/stripe/stripe-apps>
+
+Latest ingested commit: `default-branch@696d0d9`. The sections below preserve the August baseline and record the November changes separately.
 
 ## Evidence Boundary
 
@@ -92,6 +95,15 @@ Public marketplace publication is described as requiring separate review require
 
 Security vulnerabilities should be reported through Stripe's vulnerability disclosure and reward program rather than public GitHub issues or pull requests.
 
+## Pizzazz Loyalty Delta: `default-branch@696d0d9`
+
+Exact `main` commit `696d0d94ebd39e9c173f2158a41f96d471f0376b`, committed on 2026-11-03 and collected and ingested on 2026-11-30. All seven retained changes were under `examples/full-page`.
+
+- **Tier routing:** The home route drops the optional tier segment (`/:tabId?/:tier?` becomes `/:tabId?`). Given chart data, the Overview chart passes the clicked label to `memberTierRoute`, which opens the Members tab with `searchParams: { tier }`, for example `/members?tier=Barista`. The separate `/members/:id` detail route and legacy customer redirect are unchanged.
+- **Filter state:** `useSearchParam("tier")` seeds and synchronizes the reducer's tier filter. Non-string values become empty. Selecting a tier mirrors it into the URL; clearing the tier or all filters passes `undefined` to remove the query key.
+- **Example tooling:** The `@stripe/ui-extension-sdk` pin moves from `9.2.0` to `9.4.0`. The README and package scripts replace `pnpm build` (`stripe apps build`) with `pnpm upload` (`stripe apps upload`). TypeScript sets `rootDir: "."` and `types: ["jest"]`, and the package drops the pnpm React type override.
+- **Scope:** All three retained manifest schemas, the example manifest, and the mock-data implementation are unchanged. The SDK pin is not a repository release or independent evidence of SDK-wide behavior. No app was built, uploaded, or run.
+
 ## Query Guidance
 
 Use this source for commit-qualified questions about Stripe App manifests, Dashboard UI-extension structure, the retained full-page example, local development commands, and repository-level drift. Search [[changelog-github-stripe-apps]] for later commit transitions. For actual Checkout or payment behavior, use the relevant Stripe payment source instead of inferring behavior from permission enums or mock transaction labels.
@@ -104,6 +116,9 @@ Use this source for commit-qualified questions about Stripe App manifests, Dashb
 
 ## Raw Sources
 
+- [November snapshot manifest](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/manifest.json) and [exact comparison](../../../../tracking/github/repos/stripe/stripe-apps/comparisons/default-branch/9b14b71--696d0d9/comparison.md)
+- [Routes](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/files/examples/full-page/src/routes.tsx), [chart](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/files/examples/full-page/src/pages/Home/tabs/OverviewTab/components/MembersByTierModule.tsx), [tier route helper](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/files/examples/full-page/src/pages/Home/tabs/OverviewTab/components/memberTierRoute.ts), and [Members filter hook](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/files/examples/full-page/src/pages/Home/tabs/MembersTab/hooks/useMembersTab.ts)
+- [November example README](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/files/examples/full-page/README.md), [package manifest](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/files/examples/full-page/package.json), and [TypeScript configuration](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/files/examples/full-page/tsconfig.json)
 - [Snapshot manifest](../../../../raw/github/stripe/stripe-apps/snapshots/2026-08-28-9b14b71/manifest.json) — exact-SHA capsule inventory and hashes
 - [Root README](../../../../raw/github/stripe/stripe-apps/snapshots/2026-08-28-9b14b71/files/README.md) — platform purpose, resources, preview warning, and publishing boundary
 - [Repository changelog](../../../../raw/github/stripe/stripe-apps/snapshots/2026-08-28-9b14b71/files/CHANGELOG.md) — delegated UI-extension SDK changelog link

@@ -535,6 +535,11 @@ Updated 97 existing summaries from 100 reviewed documentation captures. Attached
 
 - Full-ingested work item `github-963480d18adba0763347` at exact SHA `9b14b71be496ca299401b3303b572856fd19baf4` after serial review of the complete 72-file retained capsule and required Stripe context.
 - Established cumulative and commit-qualified sources plus [[stripe-apps]] for standard, local-development, and extension manifests; Dashboard UI-extension architecture; and the complete retained full-page example.
+## [2026-11-30] ingest | stripe/stripe-apps `default-branch@696d0d9`
+
+- Focused delta `github-bfbbea6ec264ed462d1b` from `9b14b71`: verified both snapshot inventories, the exact comparison, and all seven changed retained files.
+- Updated [[source-github-stripe-apps]], [[changelog-github-stripe-apps]], and [[stripe-apps]] with the example's tier query parameter, SDK pin, and upload command. Preserved the August baseline; no manifest-schema or mock-data changes.
+
 - Preserved the mock-only data boundary, independent `@stripe/ui-extension-sdk` release history, preview-mode warning, and payment-permission versus payment-behavior distinction.
 - Recorded the contradiction between the retained standard schema and example manifest instead of presenting the example as a universal template.
 

@@ -1,0 +1,192 @@
+diff --git a/examples/full-page/README.md b/examples/full-page/README.md
+index b3e049a..dde7d04 100644
+--- a/examples/full-page/README.md
++++ b/examples/full-page/README.md
+@@ -33,10 +33,10 @@ This example app showcases a loyalty program called **Pizzazz Loyalty**, featuri
+ 
+    This runs `stripe apps start`, which launches the app in your Stripe Dashboard in development mode.
+ 
+-3. **Build for production**
++3. **Upload your app**
+ 
+    ```bash
+-   pnpm build
++   pnpm upload
+    ```
+ 
+ ## Other Scripts
+diff --git a/examples/full-page/package.json b/examples/full-page/package.json
+index b01e983..601c844 100644
+--- a/examples/full-page/package.json
++++ b/examples/full-page/package.json
+@@ -12,10 +12,10 @@
+     "typecheck": "tsc --noEmit",
+     "test": "jest",
+     "start": "stripe apps start",
+-    "build": "stripe apps build"
++    "upload": "stripe apps upload"
+   },
+   "dependencies": {
+-    "@stripe/ui-extension-sdk": "9.2.0",
++    "@stripe/ui-extension-sdk": "9.4.0",
+     "@tanstack/react-query": "5.101.2",
+     "stripe": "^17.7.0"
+   },
+@@ -27,10 +27,5 @@
+     "jest": "29.7.0",
+     "ts-jest": "29.4.12",
+     "typescript": "6.0.3"
+-  },
+-  "pnpm": {
+-    "overrides": {
+-      "@types/react": "^17.0.2"
+-    }
+   }
+ }
+diff --git a/examples/full-page/src/pages/Home/tabs/MembersTab/hooks/useMembersTab.ts b/examples/full-page/src/pages/Home/tabs/MembersTab/hooks/useMembersTab.ts
+index c5cac4b..1373a5f 100644
+--- a/examples/full-page/src/pages/Home/tabs/MembersTab/hooks/useMembersTab.ts
++++ b/examples/full-page/src/pages/Home/tabs/MembersTab/hooks/useMembersTab.ts
+@@ -1,8 +1,5 @@
+ import { useCallback, useEffect, useMemo, useReducer } from "react";
+-import {
+-  useAppRoute,
+-  useNavigation,
+-} from "@stripe/ui-extension-sdk/navigation";
++import { useSearchParam } from "@stripe/ui-extension-sdk/navigation";
+ import {
+   getMemberEngagementStatus,
+   useMembersQuery,
+@@ -67,16 +64,19 @@ function membersFilterReducer(
+   }
+ }
+ 
++function readTierParam(value: unknown): string {
++  return typeof value === "string" ? value : "";
++}
++
+ export function useMembersTab() {
+   const { data: members, isLoading, isError, error } = useMembersQuery();
+   const { data: settings } = useSettingsQuery();
+ 
+   // The "Members by tier" chart on the Overview tab links here with the tier in
+-  // the route's `tier` path param. We seed the filter from it and keep the two
++  // the route's search params. We seed the filter from it and keep the two
+   // in sync, but the reducer stays the single source of truth for the filters.
+-  const route = useAppRoute();
+-  const { navigateToAppRoute } = useNavigation();
+-  const tierParam = (route.key === "home" && route.routeParams.tier) || "";
++  const [tierParamValue, setTierParam] = useSearchParam("tier");
++  const tierParam = readTierParam(tierParamValue);
+ 
+   const [filters, dispatchFilters] = useReducer(
+     membersFilterReducer,
+@@ -119,14 +119,11 @@ export function useMembersTab() {
+   const onFilterTier = useCallback(
+     (value: string) => {
+       dispatchFilters({ type: "setTier", value });
+-      // Mirror the tier into the route's path param so the URL stays
+-      // shareable. Omitting `tier` drops it when the filter is cleared.
+-      navigateToAppRoute({
+-        key: "home",
+-        params: value ? { tabId: "members", tier: value } : { tabId: "members" },
+-      });
++      // Mirror the tier into the search params so the URL stays shareable.
++      // Passing `undefined` omits the key when the filter is cleared.
++      setTierParam(value || undefined);
+     },
+-    [navigateToAppRoute],
++    [setTierParam],
+   );
+ 
+   const onFilterStatus = useCallback((value: string) => {
+@@ -139,9 +136,9 @@ export function useMembersTab() {
+ 
+   const onClearFilters = useCallback(() => {
+     dispatchFilters({ type: "clear" });
+-    // Drop the `tier` path param for the current route.
+-    navigateToAppRoute({ key: "home", params: { tabId: "members" } });
+-  }, [navigateToAppRoute]);
++    // Drop the `tier` search param for the current route.
++    setTierParam(undefined);
++  }, [setTierParam]);
+ 
+   const hasActiveFilters = Boolean(
+     filters.tier || filters.status || filters.date,
+diff --git a/examples/full-page/src/pages/Home/tabs/OverviewTab/components/MembersByTierModule.tsx b/examples/full-page/src/pages/Home/tabs/OverviewTab/components/MembersByTierModule.tsx
+index 966502c..583f123 100644
+--- a/examples/full-page/src/pages/Home/tabs/OverviewTab/components/MembersByTierModule.tsx
++++ b/examples/full-page/src/pages/Home/tabs/OverviewTab/components/MembersByTierModule.tsx
+@@ -2,6 +2,8 @@ import { MeterChart } from "@stripe/ui-extension-sdk/ui/next";
+ import { PageModule } from "@stripe/ui-extension-sdk/ui";
+ import { useNavigation } from "@stripe/ui-extension-sdk/navigation";
+ 
++import { memberTierRoute } from "./memberTierRoute";
++
+ type TierDatum = {
+   label: string;
+   value: number;
+@@ -23,12 +25,8 @@ export function MembersByTierModule({ tierData }: MembersByTierModuleProps) {
+         onSegmentClick={({ data }) => {
+           if (!data) return;
+           // Open the Members tab pre-filtered to the clicked tier by passing
+-          // the tier through the route's `tier` path param (e.g.
+-          // /members/Barista). The Members tab reads it back with useAppRoute.
+-          navigateToAppRoute({
+-            key: "home",
+-            params: { tabId: "members", tier: data.label },
+-          });
++          // the tier through the route's search params (e.g. ?tier=Barista).
++          navigateToAppRoute(memberTierRoute(data.label));
+         }}
+       />
+     </PageModule>
+diff --git a/examples/full-page/src/pages/Home/tabs/OverviewTab/components/memberTierRoute.ts b/examples/full-page/src/pages/Home/tabs/OverviewTab/components/memberTierRoute.ts
+new file mode 100644
+index 0000000..db5c053
+--- /dev/null
++++ b/examples/full-page/src/pages/Home/tabs/OverviewTab/components/memberTierRoute.ts
+@@ -0,0 +1,7 @@
++export function memberTierRoute(tier: string) {
++  return {
++    key: "home" as const,
++    params: { tabId: "members" },
++    searchParams: { tier },
++  };
++}
+diff --git a/examples/full-page/src/routes.tsx b/examples/full-page/src/routes.tsx
+index ccdc68d..73444b9 100644
+--- a/examples/full-page/src/routes.tsx
++++ b/examples/full-page/src/routes.tsx
+@@ -10,9 +10,7 @@ import { RewardDetailPage } from "./pages/RewardDetail";
+ import { TransactionDetailPage } from "./pages/TransactionDetail";
+ 
+ export const routes = createRoutes({
+-  home: route("/:tabId?/:tier?", (_params, context) => (
+-    <Home context={context} />
+-  )),
++  home: route("/:tabId?", (_params, context) => <Home context={context} />),
+   member: route("/members/:id", ({ id }) => <MemberDetailPage id={id} />),
+   reward: route("/rewards/:id", ({ id }) => <RewardDetailPage id={id} />),
+   transaction: route("/activity/:id", ({ id }) => (
+diff --git a/examples/full-page/tsconfig.json b/examples/full-page/tsconfig.json
+index c929d4e..97d33ff 100644
+--- a/examples/full-page/tsconfig.json
++++ b/examples/full-page/tsconfig.json
+@@ -1,7 +1,9 @@
+ {
+   "extends": "@stripe/ui-extension-tools/tsconfig.ui-extension",
+   "compilerOptions": {
++    "rootDir": ".",
+     "moduleResolution": "bundler",
++    "types": ["jest"],
+     "verbatimModuleSyntax": true,
+     "paths": {
+       "@/*": [
+@@ -9,4 +11,4 @@
+       ]
+     }
+   }
+-}
+\ No newline at end of file
++}
