@@ -1648,6 +1648,31 @@
   Release: [manifest](../../raw/github/adyen/adyen-web/releases/adyen-web/6.47.0/2026-10-19/manifest.json)
   Comparison: [manifest](repos/adyen/adyen-web/comparisons/adyen-web/6.46.0--6.47.0/comparison.json)
 
+## `github-3cac131e2c4858125856`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `f3a930601580dacceb9a0e25881d0a70334adbc1`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-f3a9306/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-3cac131e2c4858125856/packet.md)
+- Review priority: `normal`
+- Required reading: `9` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.13` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.13/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.12--1.55.13/comparison.json)
+
 ## `github-3d250b234dd9acbad2a0`
 
 - Repository: `stripe/stripe-js`
@@ -2058,6 +2083,31 @@
   To SHA: `42661bf6d757f224d32abab288f4c1fdddda2cdb`
   Comparison: [manifest](repos/braintree/mobile-sdk-tooling/comparisons/default-branch/a3b0ffe--42661bf/comparison.json)
 
+## `github-4ad96baa92a1cc4599a0`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `2321ed5e14fa8af784f8ffe092d4dd9bfbbe295e`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-4ad96baa92a1cc4599a0/packet.md)
+- Review priority: `normal`
+- Required reading: `11` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.15` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.15/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.14--1.55.15/comparison.json)
+
 ## `github-4ed83c5d7e9286fc1e5c`
 
 - Repository: `stripe/stripe-php`
@@ -2108,6 +2158,31 @@
 - `stripe-ios@26.8.0` (recommended `delta`)
   Release: [manifest](../../raw/github/stripe/stripe-ios/releases/stripe-ios/26.8.0/2026-09-30/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-ios/comparisons/stripe-ios/26.7.0--26.8.0/comparison.json)
+
+## `github-4f152851093a1195a746`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `81a9410bccb7c3fab4b46e48dc357b6e2cb17a91`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-81a9410/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-4f152851093a1195a746/packet.md)
+- Review priority: `normal`
+- Required reading: `10` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.14` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.14/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.13--1.55.14/comparison.json)
 
 ## `github-50a0160c94669e522efa`
 
@@ -2285,6 +2360,31 @@
 - `@stripe/react-stripe-js@6.11.0` (recommended `delta`)
   Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/6.11.0/2026-09-27/manifest.json)
   Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/6.10.0--6.11.0/comparison.json)
+
+## `github-5a683102056b1fc02ac3`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `cb778872cf48291bd53050554ade5321191dbb7c`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-cb77887/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-5a683102056b1fc02ac3/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.10` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.10/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.9--1.55.10/comparison.json)
 
 ## `github-5aefbb37c742b17a51ab`
 
@@ -3002,6 +3102,31 @@
   Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/10.2.1/2026-11-29/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/10.2.0--10.2.1/comparison.json)
 
+## `github-69404aa0e6e7b098587d`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `435fdeac11c5987db092202b019a984857ed3b44`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-435fdea/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-69404aa0e6e7b098587d/packet.md)
+- Review priority: `normal`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.4` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.4/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.3--1.55.4/comparison.json)
+
 ## `github-6a609899adaa579e3c22`
 
 - Repository: `paypal/paypal-sdk-release`
@@ -3051,6 +3176,31 @@
 - `@paypal/messaging-components@1.99.1` (recommended `delta`)
   Release: [manifest](../../raw/github/paypal/paypal-messaging-components/releases/messaging-components/1.99.1/2026-10-25/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-messaging-components/comparisons/messaging-components/1.99.0--1.99.1/comparison.json)
+
+## `github-6b2a64c2083e170edb39`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `2a0f453462e6cd48a436f42350cf518002773c4d`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2a0f453/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-6b2a64c2083e170edb39/packet.md)
+- Review priority: `normal`
+- Required reading: `10` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.7` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.7/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.6--1.55.7/comparison.json)
 
 ## `github-6c62ec29ee9438687187`
 
@@ -4950,6 +5100,31 @@
   Release: [manifest](../../raw/github/adyen/adyen-web/releases/adyen-web/6.41.0/2026-07-26/manifest.json)
   Comparison: Not applicable
 
+## `github-a1919986dddc21258c59`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `78a032ff933e9924ff306123fbe373c1ee885c55`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-78a032f/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-a1919986dddc21258c59/packet.md)
+- Review priority: `normal`
+- Required reading: `11` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.12` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.12/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.11--1.55.12/comparison.json)
+
 ## `github-a200548203865cde87a4`
 
 - Repository: `adyen/adyen-3ds2-ios-swift`
@@ -5920,6 +6095,31 @@
   Release: [manifest](../../raw/github/braintree/braintree_ruby/releases/braintree/4.41.0/2026-10-29/manifest.json)
   Comparison: [manifest](repos/braintree/braintree_ruby/comparisons/braintree/4.40.0--4.41.0/comparison.json)
 
+## `github-c0905a63c29ac8ca57f4`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `fe27604785a9c608ad346c3b4a23023debaaa8ef`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-c0905a63c29ac8ca57f4/packet.md)
+- Review priority: `normal`
+- Required reading: `11` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.8` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.8/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.7--1.55.8/comparison.json)
+
 ## `github-c0cd3d8649c017f9eb13`
 
 - Repository: `paypal/paypal-sdk-release`
@@ -6581,6 +6781,31 @@
   Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/6.9.0/2026-09-15/manifest.json)
   Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/6.8.2--6.9.0/comparison.json)
 
+## `github-d5fd3cab85cd7cd72e5e`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `2ad4184bca509810ddaf087911bd2069cf8d1eed`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-d5fd3cab85cd7cd72e5e/packet.md)
+- Review priority: `normal`
+- Required reading: `15` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.9` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.9/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.8--1.55.9/comparison.json)
+
 ## `github-d784ed22413ba025c631`
 
 - Repository: `stripe/react-stripe-js`
@@ -6782,6 +7007,31 @@
 - `@paypal/checkout-components@5.0.427` (recommended `delta`)
   Release: [manifest](../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.427/2026-09-01/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.426--5.0.427/comparison.json)
+
+## `github-db4248b4aed236737059`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `3292c3301c85bcf9ab034e6e6146dbcf67c27416`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-3292c33/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-db4248b4aed236737059/packet.md)
+- Review priority: `normal`
+- Required reading: `9` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.6` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.6/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.4--1.55.6/comparison.json)
 
 ## `github-db5e3553fa18c09a0d75`
 
@@ -7236,6 +7486,31 @@
 - `@braintree/uuid@2.0.0` (recommended `full`)
   Release: [manifest](../../raw/github/braintree/uuid/releases/uuid/2.0.0/2026-08-31/manifest.json)
   Comparison: Not applicable
+
+## `github-ecb920e9d63699f97152`
+
+- Repository: `stripe/stripe-cli`
+- SHA: `f3ea38a25b2836cd127125331b6569e94833928f`
+- Collection date: `2026-11-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-f3ea38a/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-cli/ingest-packets/github-ecb920e9d63699f97152/packet.md)
+- Review priority: `normal`
+- Required reading: `11` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-cli@1.55.11` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.11/2026-11-30/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.10--1.55.11/comparison.json)
 
 ## `github-edf0e43e5de93cafa1bb`
 

@@ -6,6 +6,50 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-11-30] ingest | Stripe CLI `1.55.15`
+
+Approved full additive ingest with focused reading, SHA `2321ed5e14fa8af784f8ffe092d4dd9bfbbe295e`, released 2026-11-24, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved. Protected fixture references now require an earlier uniquely named step; Authorization is limited to the session-token field. Notes announce plugin AutoMTLS and system-executable agent setup. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.14`
+
+Approved delta ingest with focused reading, SHA `81a9410bccb7c3fab4b46e48dc357b6e2cb17a91`, released 2026-11-19, ingested 2026-11-30. 1 changed retained paths; 125 unchanged files verified by hash. Effective packet: 10 paths. Earlier history preserved. Command-invocation telemetry copies metadata before sending asynchronously; the npm publishing environment change is notes-only. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.13`
+
+Approved delta ingest with focused reading, SHA `f3a930601580dacceb9a0e25881d0a70334adbc1`, released 2026-11-18, ingested 2026-11-30. 0 changed retained paths; 126 unchanged files verified by hash. Effective packet: 9 paths. Earlier history preserved. Notes announce clearer Directory installation guidance and plugin-cache messaging, plus directory as a feedback area. No retained files changed. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.12`
+
+Approved full additive ingest with focused reading, SHA `78a032ff933e9924ff306123fbe373c1ee885c55`, released 2026-11-17, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved. Removes built-in stripe databases registration; the plugin metadata helper can optionally fall back to public metadata on an expired key. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.11`
+
+Approved delta ingest with focused reading, SHA `f3ea38a25b2836cd127125331b6569e94833928f`, released 2026-11-11, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 11 paths. Earlier history preserved. Fixture runs now validate protected headers before making requests. Sandbox display and quota changes are release-note only. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.10`
+
+Approved delta ingest with focused reading, SHA `cb778872cf48291bd53050554ade5321191dbb7c`, released 2026-11-10, ingested 2026-11-30. 3 changed retained paths; 123 unchanged files verified by hash. Effective packet: 12 paths. Earlier history preserved. POSIX config reads continue with a warning if permission repair fails; writes refuse an unsafe destination. OAuth device polling starts at two seconds and backs off on slow_down. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.9`
+
+Approved full additive ingest with focused reading, SHA `2ad4184bca509810ddaf087911bd2069cf8d1eed`, released 2026-11-09, ingested 2026-11-30. 6 changed retained paths; 120 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved. The module declares Go 1.27.3; release notes announce macOS 13 Ventura or later. Script installs are recommended for automatic updates, and fixture-supplied API destinations are restricted. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.8`
+
+Approved full additive ingest with focused reading, SHA `fe27604785a9c608ad346c3b4a23023debaaa8ef`, released 2026-11-03, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved. Release notes announce signed-checksum verification in CLI installers; retained Go source updates dependencies and the fixture merge import. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.7`
+
+Approved full additive ingest with focused reading, SHA `2a0f453462e6cd48a436f42350cf518002773c4d`, released 2026-11-03, ingested 2026-11-30. 1 changed retained paths; 125 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved. Release notes announce release approval for checksum signing and automatic updates; retained code avoids writing the default URL back to the shared telemetry client. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.6`
+
+Approved delta ingest with focused reading, SHA `3292c3301c85bcf9ab034e6e6146dbcf67c27416`, released 2026-10-30, ingested 2026-11-30. 0 changed retained paths; 126 unchanged files verified by hash. Effective packet: 9 paths. Earlier history preserved. All 126 retained files match 1.55.4; the notes contain no substantive release entries. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## [2026-11-30] ingest | Stripe CLI `1.55.4`
+
+Approved delta ingest with focused reading, SHA `435fdeac11c5987db092202b019a984857ed3b44`, released 2026-10-30, ingested 2026-11-30. 4 changed retained paths; 122 unchanged files verified by hash. Effective packet: 13 paths. Earlier history preserved. Authenticated whoami adds optional Network Business Profile output; the CLI updates its Endive API-version defaults and expands event allowlists. No CLI build, API or payment execution performed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
 ## [2026-11-30] ingest | Stripe iOS SPM `26.16.1`
 
 Full packaging baseline at `c04f16d`. Verified all five retained files and byte-for-byte manifest parity with the main Stripe iOS `26.16.1` snapshot. SDK implementation history remains separate; no build or device test was run. See [[source-github-stripe-ios-spm]] and [[changelog-github-stripe-ios-spm]].

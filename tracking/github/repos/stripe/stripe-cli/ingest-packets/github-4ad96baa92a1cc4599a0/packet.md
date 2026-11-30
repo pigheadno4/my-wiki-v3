@@ -1,0 +1,117 @@
+# GitHub ingest packet
+
+- Repository: `stripe/stripe-cli`
+- Work item: `github-4ad96baa92a1cc4599a0`
+- Snapshot: `raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `normal`
+
+## `stripe-cli`
+
+- Version: `1.55.14` -> `1.55.15`
+- Recommendation: `delta` / `normal`
+- Unchanged retained files: `124`
+
+### Required reading
+
+- `raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.15/2026-11-30/manifest.json`
+- `raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.15/2026-11-30/release-notes.md`
+- `raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/files/go.mod`
+- `raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/files/pkg/fixtures/fixtures.go`
+- `raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/manifest.json`
+- `raw/github/stripe/stripe-cli/snapshots/2026-11-30-81a9410/manifest.json`
+- `tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.14--1.55.15/comparison.json`
+- `tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.14--1.55.15/comparison.md`
+- `tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.14--1.55.15/diff.patch`
+
+### Upstream changes
+
+- `modified` `go.mod`: `retained-evidence` (snapshot-file)
+- `modified` `go.sum`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/claude.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/claude_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/codex.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/codex_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `pkg/agentsetup/executable.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `pkg/agentsetup/executable_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/grok.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/grok_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/openclaw.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/openclaw_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/provider.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/provider_helpers.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/agentsetup/scanner.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/cmd/agent_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/cmd/docs/search_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/fixtures/fixtures.go`: `retained-evidence` (snapshot-file)
+- `modified` `pkg/fixtures/fixtures_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/login/client_login_test.go`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `pkg/plugins/auto_mtls_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/plugins/main_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/plugins/plugin.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/plugins/test_artifacts/plugins.toml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `pkg/plugins/utilities_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/LICENSE`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/STRIPE_PATCHES.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/client.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/client_logger_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/client_posix_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/client_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/client_unix_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/constants.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/discover.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/error.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/error_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/go.mod`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/go.sum`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/grpc_broker.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/grpc_client.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/grpc_client_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/grpc_controller.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/grpc_server.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/grpc_stdio.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/addr_translator.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/cmd_reattach.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/cmd_runner.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/cmd_runner_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/notes_unix.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/notes_windows.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/process.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/process_posix.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/cmdrunner/process_windows.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/grpcmux/blocked_client_listener.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/grpcmux/blocked_server_listener.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/grpcmux/grpc_client_muxer.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/grpcmux/grpc_muxer.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/grpcmux/grpc_server_muxer.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_broker.pb.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_broker.proto`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_broker_grpc.pb.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_controller.pb.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_controller.proto`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_controller_grpc.pb.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_stdio.pb.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_stdio.proto`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/internal/plugin/grpc_stdio_grpc.pb.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/log_entry.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/mtls.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/mux_broker.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/plugin.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/plugin_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/process.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/protocol.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/rpc_client.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/rpc_client_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/rpc_server.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/runner/runner.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/server.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/server_mux.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/server_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/server_unix_test.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/stream.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/test/grpc/buf.gen.yaml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/test/grpc/buf.yaml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/test/grpc/test.pb.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/test/grpc/test.proto`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/test/grpc/test_grpc.pb.go`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `third_party/hashicorp/go-plugin/testing.go`: `intentional-policy-exclusion` (outside-capsule-policy)

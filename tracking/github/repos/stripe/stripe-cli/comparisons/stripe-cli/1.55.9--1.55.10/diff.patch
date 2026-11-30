@@ -1,0 +1,519 @@
+diff --git a/pkg/config/config.go b/pkg/config/config.go
+index 13bbff8..a668756 100644
+--- a/pkg/config/config.go
++++ b/pkg/config/config.go
+@@ -7,6 +7,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"slices"
+ 	"sort"
+ 	"strings"
+@@ -82,6 +83,10 @@ type Config struct {
+ 	// register plugins before cobra parses flags, cobra.OnInitialize runs it again,
+ 	// and SwitchProfile reloads through it.
+ 	warnedConfigVersion bool
++
++	// Track paths separately because flag parsing can select a different file
++	// after the eager initialization.
++	warnedConfigPermissions map[string]bool
+ }
+ 
+ // GetProfile returns the Profile of the config
+@@ -159,7 +164,15 @@ func (c *Config) InitConfig() {
+ 		c.ProfilesFile = configFile
+ 		viper.SetConfigType("toml")
+ 		viper.SetConfigFile(configFile)
+-		viper.SetConfigPermissions(os.FileMode(0600))
++	}
++	viper.SetConfigPermissions(os.FileMode(0600))
++
++	if err := secureConfigPermissions(c.ProfilesFile); err != nil && !c.warnedConfigPermissions[c.ProfilesFile] {
++		if c.warnedConfigPermissions == nil {
++			c.warnedConfigPermissions = make(map[string]bool)
++		}
++		c.warnedConfigPermissions[c.ProfilesFile] = true
++		log.Warnf("Could not secure config file %q: %s. Check ownership and symlinks, then set permissions to 0600 with chmod 600 before storing credentials.", c.ProfilesFile, err)
+ 	}
+ 
+ 	// If a profiles file is found, read it in.
+@@ -808,6 +821,43 @@ func (c *Config) DeleteConfigField(field string) error {
+ 	return writeConfig(runtimeViper)
+ }
+ 
++// Keep filesystem operations replaceable for deterministic permission failures
++// in tests, including when tests run as root.
++var configFileStat = os.Stat
++var configFileChmod = os.Chmod
++
++// secureConfigPermissions repairs existing POSIX config files. Creation modes
++// are set separately on every writing Viper instance. These path checks reuse
++// the write safeguards; they do not prevent concurrent path replacement.
++func secureConfigPermissions(path string) error {
++	if runtime.GOOS == "windows" {
++		// POSIX mode bits do not describe Windows ACLs.
++		return nil
++	}
++
++	info, err := configFileStat(path)
++	if os.IsNotExist(err) {
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("checking config permissions: %w", err)
++	}
++	if !info.Mode().IsRegular() {
++		return errorcategory.New(errorcategory.Filesystem, "config is not a regular file")
++	}
++	if info.Mode().Perm()&0077 == 0 {
++		return nil
++	}
++
++	if err := fsutil.RefuseWriteThroughSymlinkOS(path, filepath.Dir(filepath.Dir(path)), filepath.Base(path)); err != nil {
++		return err
++	}
++	if err := configFileChmod(path, os.FileMode(0600)); err != nil {
++		return fmt.Errorf("setting config permissions to 0600: %w", err)
++	}
++	return nil
++}
++
+ // writeConfig writes a viper instance to the config file and syncs the global viper.
+ func writeConfig(runtimeViper *viper.Viper) error {
+ 	// Refuse to write a file whose layout version this binary does not know. Both
+@@ -829,6 +879,15 @@ func writeConfig(runtimeViper *viper.Viper) error {
+ 		return err
+ 	}
+ 
++	// WriteConfig truncates existing files without changing their mode. Refuse
++	// the write before truncation if the destination cannot be secured.
++	if err := secureConfigPermissions(profilesFile); err != nil {
++		return fmt.Errorf("refusing to write config file %q; check ownership and symlinks and set permissions to 0600 with chmod 600: %w", profilesFile, err)
++	}
++	// Scratch instances (for profile writes and key removal) do not inherit the
++	// global Viper's creation mode.
++	runtimeViper.SetConfigPermissions(os.FileMode(0600))
++
+ 	if err := runtimeViper.WriteConfig(); err != nil {
+ 		return err
+ 	}
+diff --git a/pkg/config/config_test.go b/pkg/config/config_test.go
+index 90a0cad..b86fbe7 100644
+--- a/pkg/config/config_test.go
++++ b/pkg/config/config_test.go
+@@ -2,17 +2,230 @@ package config
+ 
+ import (
+ 	"bytes"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
++	log "github.com/sirupsen/logrus"
+ 	"github.com/spf13/viper"
+ 	"github.com/stretchr/testify/require"
+ 
+ 	"github.com/stripe/stripe-cli/pkg/keyring"
+ )
+ 
++func TestSecureConfigPermissionsSkipsChmodForOwnerOnlyFiles(t *testing.T) {
++	if runtime.GOOS == "windows" {
++		t.Skip("POSIX permissions")
++	}
++	originalChmod := configFileChmod
++	t.Cleanup(func() { configFileChmod = originalChmod })
++	configFileChmod = func(string, os.FileMode) error {
++		t.Error("owner-only files must not require chmod")
++		return os.ErrPermission
++	}
++
++	for _, mode := range []os.FileMode{0600, 0400, 0200, 0} {
++		path := filepath.Join(t.TempDir(), "config.toml")
++		require.NoError(t, os.WriteFile(path, nil, 0600))
++		require.NoError(t, os.Chmod(path, mode))
++		require.NoError(t, secureConfigPermissions(path))
++	}
++}
++
++func TestInitConfigPermissions(t *testing.T) {
++	if runtime.GOOS == "windows" {
++		t.Skip("POSIX permissions")
++	}
++	for _, explicit := range []bool{false, true} {
++		for _, scenario := range []string{"safe", "repair", "denied", "inspection denied", "missing"} {
++			name := fmt.Sprintf("explicit=%t/%s", explicit, scenario)
++			t.Run(name, func(t *testing.T) {
++				viper.Reset()
++				t.Cleanup(viper.Reset)
++				t.Setenv("XDG_CONFIG_HOME", t.TempDir())
++				path := filepath.Join(getConfigFolder(os.Getenv("XDG_CONFIG_HOME")), "config.toml")
++				if explicit {
++					path = filepath.Join(t.TempDir(), "selected.toml")
++				}
++				require.NoError(t, os.MkdirAll(filepath.Dir(path), 0700))
++				original := []byte("[default]\ncolor = 'off'\ntest_mode_api_key = 'test-only-placeholder'\n")
++				if scenario != "missing" {
++					require.NoError(t, os.WriteFile(path, original, 0600))
++					if scenario != "safe" {
++						require.NoError(t, os.Chmod(path, 0644))
++					}
++				}
++
++				originalChmod, originalStat := configFileChmod, configFileStat
++				t.Cleanup(func() { configFileChmod, configFileStat = originalChmod, originalStat })
++				chmodCalls := 0
++				configFileChmod = func(path string, mode os.FileMode) error {
++					chmodCalls++
++					if scenario != "repair" {
++						return os.ErrPermission
++					}
++					return originalChmod(path, mode)
++				}
++				if scenario == "inspection denied" {
++					configFileStat = func(string) (os.FileInfo, error) { return nil, os.ErrPermission }
++				}
++
++				var logs bytes.Buffer
++				logger := log.StandardLogger()
++				oldOutput, oldLevel, oldFormatter := logger.Out, logger.GetLevel(), logger.Formatter
++				log.SetOutput(&logs)
++				t.Cleanup(func() {
++					log.SetOutput(oldOutput)
++					log.SetLevel(oldLevel)
++					log.SetFormatter(oldFormatter)
++				})
++				oldKeyRing := KeyRing
++				KeyRing = keyring.NewMemoryStore(nil)
++				t.Cleanup(func() { KeyRing = oldKeyRing })
++				c := &Config{LogLevel: "info", Profile: Profile{ProfileName: "default"}}
++				if explicit {
++					c.ProfilesFile = path
++				}
++				c.InitConfig()
++				c.InitConfig()
++				require.Equal(t, path, c.ProfilesFile)
++				if scenario != "missing" {
++					require.Equal(t, "test-only-placeholder", c.Profile.ReadProfileString(TestModeAPIKeyName))
++				}
++
++				failed := scenario == "denied" || scenario == "inspection denied"
++				if failed {
++					require.Equal(t, 1, strings.Count(logs.String(), "Could not secure config file"))
++					require.Contains(t, logs.String(), path)
++					require.Contains(t, logs.String(), "chmod 600")
++					require.NotContains(t, logs.String(), "test-only-placeholder")
++					// The startup telemetry write is best effort and must not
++					// turn a permission warning into a read-only command failure.
++					require.NotEmpty(t, c.GetMachineUUID())
++					contents, err := os.ReadFile(path)
++					require.NoError(t, err)
++					require.Equal(t, original, contents)
++				} else {
++					require.Empty(t, logs.String())
++				}
++				switch scenario {
++				case "repair":
++					require.Equal(t, 1, chmodCalls)
++					info, err := os.Stat(path)
++					require.NoError(t, err)
++					require.Equal(t, os.FileMode(0600), info.Mode().Perm())
++				case "denied":
++					require.Positive(t, chmodCalls)
++				case "safe":
++					require.NotEmpty(t, c.GetMachineUUID())
++					require.Zero(t, chmodCalls)
++				default:
++					require.Zero(t, chmodCalls)
++				}
++				if scenario == "missing" {
++					_, err := os.Stat(path)
++					require.ErrorIs(t, err, os.ErrNotExist)
++				}
++				if !explicit && scenario == "denied" {
++					// Flag parsing can change the path after eager loading.
++					selected := filepath.Join(t.TempDir(), "selected.toml")
++					require.NoError(t, os.WriteFile(selected, original, 0600))
++					require.NoError(t, os.Chmod(selected, 0644))
++					c.ProfilesFile = selected
++					c.InitConfig()
++					c.InitConfig()
++					require.Equal(t, 2, strings.Count(logs.String(), "Could not secure config file"))
++					require.Contains(t, logs.String(), selected)
++					c.ProfilesFile = path
++					c.InitConfig()
++					require.Equal(t, 2, strings.Count(logs.String(), "Could not secure config file"))
++				}
++			})
++		}
++	}
++}
++
++func TestConfigCredentialWritesRequireSecurePermissions(t *testing.T) {
++	if runtime.GOOS == "windows" {
++		t.Skip("POSIX permissions")
++	}
++	for _, writer := range []string{"profile", "profile field", "config field"} {
++		for _, denied := range []bool{false, true} {
++			t.Run(fmt.Sprintf("%s/denied=%t", writer, denied), func(t *testing.T) {
++				c, path, cleanup := setupTestConfig(t)
++				defer cleanup()
++				original := []byte("[default]\ntest_mode_api_key = 'old-test-placeholder'\n")
++				require.NoError(t, os.WriteFile(path, original, 0600))
++				require.NoError(t, os.Chmod(path, 0644))
++				require.NoError(t, viper.ReadInConfig())
++				originalChmod := configFileChmod
++				t.Cleanup(func() { configFileChmod = originalChmod })
++				configFileChmod = func(path string, mode os.FileMode) error {
++					if denied {
++						return os.ErrPermission
++					}
++					return originalChmod(path, mode)
++				}
++
++				var err error
++				switch writer {
++				case "profile":
++					p := Profile{ProfileName: "default", TestModeAPIKey: "new-test-placeholder"}
++					err = p.CreateProfile()
++				case "profile field":
++					err = c.Profile.WriteConfigField(TestModeAPIKeyName, "new-test-placeholder")
++				case "config field":
++					err = c.WriteConfigField("default."+TestModeAPIKeyName, "new-test-placeholder")
++				}
++				if denied {
++					require.ErrorIs(t, err, os.ErrPermission)
++					contents, readErr := os.ReadFile(path)
++					require.NoError(t, readErr)
++					require.Equal(t, original, contents)
++				} else {
++					require.NoError(t, err)
++					info, statErr := os.Stat(path)
++					require.NoError(t, statErr)
++					require.Equal(t, os.FileMode(0600), info.Mode().Perm())
++					require.Equal(t, "new-test-placeholder", c.Profile.ReadProfileString(TestModeAPIKeyName))
++				}
++			})
++		}
++	}
++}
++
++func TestConfigCreationPermissions(t *testing.T) {
++	if runtime.GOOS == "windows" {
++		t.Skip("POSIX permissions")
++	}
++	for _, writer := range []string{"profile", "scratch", "global"} {
++		t.Run(writer, func(t *testing.T) {
++			c, path, cleanup := setupTestConfig(t)
++			defer cleanup()
++			var err error
++			switch writer {
++			case "profile":
++				p := Profile{ProfileName: "default", TestModeAPIKey: "test-only-placeholder"}
++				err = p.CreateProfile()
++			case "scratch":
++				v := viper.New()
++				v.Set("default.test_mode_api_key", "test-only-placeholder")
++				err = writeConfig(v)
++			case "global":
++				err = c.WriteConfigField("default.test_mode_api_key", "test-only-placeholder")
++			}
++			require.NoError(t, err)
++			info, err := os.Stat(path)
++			require.NoError(t, err)
++			require.Equal(t, os.FileMode(0600), info.Mode().Perm())
++		})
++	}
++}
++
+ func TestRemoveKey(t *testing.T) {
+ 	v := viper.New()
+ 	v.Set("remove", "me")
+diff --git a/pkg/config/symlink_test.go b/pkg/config/symlink_test.go
+index e5a8fa3..213238e 100644
+--- a/pkg/config/symlink_test.go
++++ b/pkg/config/symlink_test.go
+@@ -3,6 +3,7 @@ package config
+ import (
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"testing"
+ 
+ 	"github.com/spf13/viper"
+@@ -11,26 +12,46 @@ import (
+ 	"github.com/stripe/stripe-cli/pkg/keyring"
+ )
+ 
+-func TestConfigWriteConfigFieldRefusesSymlink(t *testing.T) {
+-	profilesFile, victimFile := setupSymlinkedProfilesFile(t)
+-
+-	c := &Config{
+-		Color:        "auto",
+-		LogLevel:     "info",
+-		ProfilesFile: profilesFile,
+-		Profile: Profile{
+-			ProfileName: "default",
+-		},
++func TestInitConfigDoesNotChmodThroughSymlink(t *testing.T) {
++	for _, parent := range []bool{false, true} {
++		name := "file"
++		if parent {
++			name = "parent"
++		}
++		t.Run(name, func(t *testing.T) {
++			var path, target string
++			if parent {
++				var dir string
++				path, dir = setupProfilesFileWithSymlinkedParent(t)
++				target = filepath.Join(dir, "config.toml")
++			} else {
++				path, target = setupSymlinkedProfilesFile(t)
++			}
++			original := []byte("original = true\n")
++			require.NoError(t, os.WriteFile(target, original, 0600))
++			require.NoError(t, os.Chmod(target, 0644))
++			originalChmod := configFileChmod
++			t.Cleanup(func() { configFileChmod = originalChmod })
++			configFileChmod = func(string, os.FileMode) error {
++				t.Error("must not chmod through a symlink")
++				return os.ErrPermission
++			}
++			oldKeyRing := KeyRing
++			KeyRing = keyring.NewMemoryStore(nil)
++			t.Cleanup(func() { KeyRing = oldKeyRing })
++			c := &Config{LogLevel: "info", ProfilesFile: path}
++			c.InitConfig()
++			require.ErrorContains(t, c.WriteConfigField("color", "off"), "symlink")
++			contents, err := os.ReadFile(target)
++			require.NoError(t, err)
++			require.Equal(t, original, contents)
++			info, err := os.Stat(target)
++			require.NoError(t, err)
++			if runtime.GOOS != "windows" {
++				require.Equal(t, os.FileMode(0644), info.Mode().Perm())
++			}
++		})
+ 	}
+-	c.InitConfig()
+-	KeyRing = keyring.NewMemoryStore(nil)
+-
+-	err := c.WriteConfigField("default.color", "on")
+-	require.ErrorContains(t, err, "symlink")
+-
+-	victimContents, err := os.ReadFile(victimFile)
+-	require.NoError(t, err)
+-	require.Equal(t, "original = true\n", string(victimContents))
+ }
+ 
+ func TestProfileWriteConfigFieldRefusesSymlink(t *testing.T) {
+diff --git a/pkg/login/login.go b/pkg/login/login.go
+index 458b81a..2755392 100644
+--- a/pkg/login/login.go
++++ b/pkg/login/login.go
+@@ -254,7 +254,7 @@ func PollPendingOAuthLogin(ctx context.Context, cfg *config.Config) (*DeviceCode
+ 	}
+ 
+ 	clientID := clientIDForAccessBaseURL(cont.AccessBaseURL)
+-	interval := max(time.Duration(cont.Interval)*time.Second, 5*time.Second)
++	interval := deviceTokenPollInterval
+ 	deadline := cont.deadline()
+ 
+ 	pollCtx, cancel := context.WithDeadline(ctx, deadline)
+diff --git a/pkg/login/oauth_device.go b/pkg/login/oauth_device.go
+index 66ca560..bc98c42 100644
+--- a/pkg/login/oauth_device.go
++++ b/pkg/login/oauth_device.go
+@@ -29,6 +29,11 @@ const (
+ 	StripeCLIClientIDProd = "oacli_V18aOD6v0hs9CU"
+ 	// StripeCLIClientIDQA is the registered OAuth client ID for the QA environment.
+ 	StripeCLIClientIDQA = "oacli_UjA5npk5UKXd9u"
++
++	// deviceTokenPollInterval is how often the token endpoint is polled while
++	// waiting for the user to approve the device login. A slow_down response
++	// still backs polling off (see PollDeviceToken).
++	deviceTokenPollInterval = 2 * time.Second
+ )
+ 
+ // OAuthError is a structured OAuth error returned by the access-srv token or
+@@ -170,16 +175,15 @@ func PollDeviceToken(ctx context.Context, accessBaseURL, clientID, deviceCode st
+ 			return nil, err
+ 		}
+ 
+-		var wait time.Duration
+ 		switch oauthErr.Code {
+ 		case "authorization_pending":
+-			wait = interval
+ 		case "slow_down":
+-			wait = interval * 2
++			// Keep the longer interval for all later polls, per RFC 8628 section 3.5.
++			interval *= 2
+ 		default:
+ 			return nil, oauthErr
+ 		}
+-		t := time.NewTimer(wait)
++		t := time.NewTimer(interval)
+ 		select {
+ 		case <-ctx.Done():
+ 			t.Stop()
+@@ -297,7 +301,7 @@ func LoginWithDeviceCode(ctx context.Context, accessBaseURL, apiBaseURL string,
+ 		}()
+ 	}
+ 
+-	interval := max(time.Duration(authResp.Interval)*time.Second, 5*time.Second)
++	interval := deviceTokenPollInterval
+ 	expiresIn := max(time.Duration(authResp.ExpiresIn)*time.Second, 10*time.Minute)
+ 
+ 	pollCtx, cancel := context.WithTimeout(ctx, expiresIn)
+diff --git a/pkg/login/oauth_device_test.go b/pkg/login/oauth_device_test.go
+index ef0f8af..9bd40ea 100644
+--- a/pkg/login/oauth_device_test.go
++++ b/pkg/login/oauth_device_test.go
+@@ -141,6 +141,43 @@ func TestPollDeviceToken_SlowDown(t *testing.T) {
+ 	assert.Equal(t, int32(2), atomic.LoadInt32(&callCount))
+ }
+ 
++func TestPollDeviceToken_SlowDownPersists(t *testing.T) {
++	var callCount int32
++	var last time.Time
++	var gaps []time.Duration
++
++	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		n := atomic.AddInt32(&callCount, 1)
++		now := time.Now()
++		if n > 1 {
++			gaps = append(gaps, now.Sub(last))
++		}
++		last = now
++		w.Header().Set("Content-Type", "application/json")
++		switch {
++		case n == 1:
++			w.WriteHeader(http.StatusBadRequest)
++			json.NewEncoder(w).Encode(tokenErrorResponse{Error: "slow_down"}) //nolint:errcheck
++		case n < 4:
++			w.WriteHeader(http.StatusBadRequest)
++			json.NewEncoder(w).Encode(tokenErrorResponse{Error: "authorization_pending"}) //nolint:errcheck
++		default:
++			w.WriteHeader(http.StatusOK)
++			json.NewEncoder(w).Encode(OAuthTokenResponse{AccessToken: "oaac_final"}) //nolint:errcheck
++		}
++	}))
++	defer ts.Close()
++
++	interval := 20 * time.Millisecond
++	resp, err := PollDeviceToken(context.Background(), ts.URL, "client-id", "device-code", interval)
++	require.NoError(t, err)
++	assert.Equal(t, "oaac_final", resp.AccessToken)
++	require.Len(t, gaps, 3)
++	for _, gap := range gaps {
++		assert.GreaterOrEqual(t, gap, 2*interval)
++	}
++}
++
+ func TestPollDeviceToken_ExpiredToken(t *testing.T) {
+ 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+ 		w.Header().Set("Content-Type", "application/json")

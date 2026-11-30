@@ -21,7 +21,7 @@ Stripe CLI is Stripe's command-line developer tool for building, testing, and op
 
 - Embedded trigger fixtures are executable examples for test setup, not the canonical definition of an API object's lifecycle or merchant eligibility.
 - CLI success does not replace webhook signature verification, idempotent fulfillment, or server-side reconciliation.
-- The retained source history covers `stripe-cli@1.50.0` through `1.55.3`; claims remain version-qualified in the cumulative source and changelog.
+- The retained source history covers `stripe-cli@1.50.0` through `1.55.15`; claims remain version-qualified in the cumulative source and changelog.
 - Version `1.50.0` adds agent host and self-reported agent identifiers to telemetry. Users can opt out through `STRIPE_CLI_TELEMETRY_OPTOUT` or `DO_NOT_TRACK`.
 
 ## Authentication and Tooling Changes in `1.50.1`
@@ -130,6 +130,50 @@ Notes announce forwarding macOS signing secrets to GoReleaser and failing instal
 OAuth text lists and the interactive switch selector group sandboxes beneath authorized parent accounts; legacy combined accounts put live mode first with a nested Test mode row. Parent lookup uses the active OAK context and POST context_statuses in batches of 100. Lookup failure falls back to a plain text list; unresolved parents leave standalone rows. The JSON accounts array stays flat.
 
 OAuth whoami adds optional `authorized`: false means the stored account/mode is absent from the authorized list, not a diagnosis of deletion versus revoked access. No active context omits the field; an empty modes list is treated as test-only for this check. False alone does not make whoami fail or automatically switch context; scripts must inspect it. Refresh now clears profile OAuth credentials on invalid_scope as well as invalid_grant and requires re-login, with cleanup errors ignored rather than an atomic-removal guarantee. Newly announced Issuing, charge/refund and customer tax-ID triggers have excluded recipe implementations. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.4`: Network Business Profile and Endive Defaults
+
+Authenticated whoami adds optional Network Business Profile output; the CLI updates its Endive API-version defaults and expands event allowlists. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.6`: Unchanged Retained Capsule
+
+All 126 retained files match 1.55.4; the notes contain no substantive release entries. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.7`: Release Approval and Telemetry Initialization
+
+Release notes announce release approval for checksum signing and automatic updates; retained code avoids writing the default URL back to the shared telemetry client. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.8`: Installer Verification and Dependency Updates
+
+Release notes announce signed-checksum verification in CLI installers; retained Go source updates dependencies and the fixture merge import. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.9`: Go and macOS Compatibility, Fixture Destinations
+
+The module declares Go 1.27.3; release notes announce macOS 13 Ventura or later. Script installs are recommended for automatic updates, and fixture-supplied API destinations are restricted. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.10`: Config Permissions and OAuth Polling
+
+POSIX config reads continue with a warning if permission repair fails; writes refuse an unsafe destination. OAuth device polling starts at two seconds and backs off on slow_down. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.11`: Fixture Credential and Scope Guardrails
+
+Fixture runs now validate protected headers before making requests. Sandbox display and quota changes are release-note only. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.12`: Built-in Databases Command Removal
+
+Removes built-in stripe databases registration; the plugin metadata helper can optionally fall back to public metadata on an expired key. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.13`: Directory and Plugin Guidance
+
+Notes announce clearer Directory installation guidance and plugin-cache messaging, plus directory as a feedback area. No retained files changed. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.14`: Invocation Telemetry Snapshot
+
+Command-invocation telemetry copies metadata before sending asynchronously; the npm publishing environment change is notes-only. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
+
+## Version `1.55.15`: Stricter Fixture Reference Validation
+
+Protected fixture references now require an earlier uniquely named step; Authorization is limited to the session-token field. Notes announce plugin AutoMTLS and system-executable agent setup. See [[source-github-stripe-cli]] and [[changelog-github-stripe-cli]].
 
 ## Related
 > [!warning] Contradiction

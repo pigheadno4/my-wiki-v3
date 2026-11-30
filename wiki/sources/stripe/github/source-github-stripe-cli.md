@@ -2,9 +2,20 @@
 title: "GitHub: stripe/stripe-cli"
 type: source
 date_ingested: 2026-08-14
-date_updated: 2026-10-30
+date_updated: 2026-11-30
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-81a9410/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-f3a9306/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-78a032f/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-f3ea38a/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-cb77887/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-2a0f453/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-3292c33/manifest.json"
+  - "github/stripe/stripe-cli/snapshots/2026-11-30-435fdea/manifest.json"
   - "github/stripe/stripe-cli/snapshots/2026-10-30-b93a4f3/manifest.json"
   - "github/stripe/stripe-cli/snapshots/2026-10-30-2713dc4/manifest.json"
   - "github/stripe/stripe-cli/snapshots/2026-10-30-4501fc5/manifest.json"
@@ -39,11 +50,11 @@ tags: [stripe, stripe-cli, developer-tools, webhooks, fixtures, api-testing, git
 
 Repository: <https://github.com/stripe/stripe-cli>
 
-An additive full ingest on 2026-10-07 adds `stripe-cli@1.50.1`, SHA `4a89968de966ca1978eb4c8da558367233769b4c`, without replacing the `1.50.0` baseline below. Sequential additive history now reaches `stripe-cli@1.55.3`; this is curated history, not a claim about the latest upstream version.
+An additive full ingest on 2026-10-07 adds `stripe-cli@1.50.1`, SHA `4a89968de966ca1978eb4c8da558367233769b4c`, without replacing the `1.50.0` baseline below. Sequential additive history now reaches `stripe-cli@1.55.15`; this is curated history, not a claim about the latest upstream version.
 
 ## Evidence Boundary
 
-- Findings are version-qualified to the retained capsules through `stripe-cli@1.55.3`, not an unqualified latest CLI.
+- Findings are version-qualified to the retained capsules through `stripe-cli@1.55.15`, not an unqualified latest CLI.
 - The capsule focuses on checkout-relevant command, authentication, fixture, request, proxy, RPC, telemetry, and WebSocket code. It does not represent the complete upstream tree.
 - This first immutable snapshot retains 28 Go test files as an approved one-time collection superset. The corrected future capsule policy excludes Go tests.
 - Embedded trigger fixtures demonstrate how the CLI generates test events. They do not independently establish canonical API lifecycle, production availability, or merchant eligibility.
@@ -572,6 +583,106 @@ Notes announce Issuing authorization/card/cardholder triggers, charge.updated, r
 
 Evidence: `raw/github/stripe/stripe-cli/snapshots/2026-10-30-b93a4f3/manifest.json` and its retained `files/pkg/cmd`, `files/pkg/login`, `files/pkg/requests/context_statuses.go`; `raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.3/2026-10-30/manifest.json` and `release-notes.md`; `tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.2--1.55.3/comparison.json` and `diff.patch`.
 
+## Version `1.55.4`: Network Business Profile and Endive Defaults
+
+Approved delta ingest with focused reading, SHA `435fdeac11c5987db092202b019a984857ed3b44`, released 2026-10-30, ingested 2026-11-30. 4 changed retained paths; 122 unchanged files verified by hash. Effective packet: 13 paths. Earlier history preserved.
+
+`stripe whoami` looks up the active OAuth context's or configured API key's Network Business Profile and adds optional `network_business_profile` (ID and username) to JSON and an equivalent text row. The authenticated API-key path now makes a network call and prefers the test key when available. No active OAuth context skips the lookup. The preview request treats HTTP 404 as no profile; other lookup or decode errors can fail the command before output. This differs from the best-effort OAuth user-info request.
+
+The generated defaults are `2026-10-28.endive` and `2026-10-28.preview`. Snapshot-event names now include 3DS authentication states; thin-event changes include subscription, invoice, Financial Connections, and Money Management entries. CLI event recognition is not evidence of production availability or payload semantics. No CLI build, API, or payment execution was performed.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-435fdea/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.4/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.4/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.3--1.55.4/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.3--1.55.4/comparison.json) · [pkg/cmd/whoami.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-435fdea/files/pkg/cmd/whoami.go) · [pkg/proxy/events_list.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-435fdea/files/pkg/proxy/events_list.go) · [pkg/requests/network_business_profile.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-435fdea/files/pkg/requests/network_business_profile.go) · [pkg/requests/stripe_version_header.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-435fdea/files/pkg/requests/stripe_version_header.go).
+
+## Version `1.55.6`: Unchanged Retained Capsule
+
+Approved delta ingest with focused reading, SHA `3292c3301c85bcf9ab034e6e6146dbcf67c27416`, released 2026-10-30, ingested 2026-11-30. 0 changed retained paths; 126 unchanged files verified by hash. Effective packet: 9 paths. Earlier history preserved.
+
+The retained comparison has an empty path-scoped diff. The collection packet classifies excluded upstream edits, so this does not establish that the entire repository was unchanged. No new plugin contract, CLI behavior, or payment capability can be inferred from the retained evidence. This exact comparison starts at 1.55.4; no stable 1.55.5 was selected.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-3292c33/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.6/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.6/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.4--1.55.6/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.4--1.55.6/comparison.json).
+
+## Version `1.55.7`: Release Approval and Telemetry Initialization
+
+Approved full additive ingest with focused reading, SHA `2a0f453462e6cd48a436f42350cf518002773c4d`, released 2026-11-03, ingested 2026-11-30. 1 changed retained paths; 125 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved.
+
+`sendData` uses a local default endpoint when `BaseURL` is nil rather than assigning to the shared client on first send. A configured endpoint still takes precedence. This narrows a concurrent initialization issue, not a general concurrency guarantee.
+
+The notes also announce a plugin credential-recovery fix. Signing, release approval, updater enforcement, and plugin discovery/recovery implementations are outside the retained capsule; their end-to-end behavior was not independently established.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2a0f453/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.7/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.7/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.6--1.55.7/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.6--1.55.7/comparison.json) · [pkg/stripe/analytics_telemetry.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2a0f453/files/pkg/stripe/analytics_telemetry.go).
+
+## Version `1.55.8`: Installer Verification and Dependency Updates
+
+Approved full additive ingest with focused reading, SHA `fe27604785a9c608ad346c3b4a23023debaaa8ef`, released 2026-11-03, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved.
+
+The retained module replaces the old Mergo path with `dario.cat/mergo` at `v1.0.2`, updates gRPC to `v1.85.0`, and refreshes other dependencies. The fixture merge call sites remain unchanged; parity across dependency versions was not tested. Installer scripts and signing verification are outside the capsule, so exact platform coverage, verification ordering, and failure handling remain unverified.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.8/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.8/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.7--1.55.8/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.7--1.55.8/comparison.json) · [go.mod](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/files/go.mod) · [pkg/fixtures/fixtures.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/files/pkg/fixtures/fixtures.go).
+
+## Version `1.55.9`: Go and macOS Compatibility, Fixture Destinations
+
+Approved full additive ingest with focused reading, SHA `2ad4184bca509810ddaf087911bd2069cf8d1eed`, released 2026-11-09, ingested 2026-11-30. 6 changed retained paths; 120 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved.
+
+The README documents same-major automatic updates for installer-script installations and directs package-manager users to their usual upgrade commands. It documents `STRIPE_NO_AUTO_UPDATE=1` or `auto_update = false` as opt-outs. The actual installer and updater were not tested; the macOS floor is release-note evidence.
+
+Per-request fixture `api_base` now requires an approved Stripe HTTPS destination and rejects local or unrelated hosts. An omitted override uses the CLI-selected base as before. Grouped `whoami` and login text use the shorter tree indent to match `switch`; the retained change does not alter account grouping or JSON. The Unix-socket HTTP transport wires the same dial callback to `DialTLSContext`; it still ignores that callback's context, so no cancellation guarantee follows.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.9/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.9/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.8--1.55.9/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.8--1.55.9/comparison.json) · [README.md](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/files/README.md) · [go.mod](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/files/go.mod) · [pkg/fixtures/fixtures.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/files/pkg/fixtures/fixtures.go) · [pkg/login/oauth_accounts.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/files/pkg/login/oauth_accounts.go) · [pkg/stripe/client.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/files/pkg/stripe/client.go) · [pkg/stripe/url.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/files/pkg/stripe/url.go).
+
+## Version `1.55.10`: Config Permissions and OAuth Polling
+
+Approved delta ingest with focused reading, SHA `cb778872cf48291bd53050554ade5321191dbb7c`, released 2026-11-10, ingested 2026-11-30. 3 changed retained paths; 123 unchanged files verified by hash. Effective packet: 12 paths. Earlier history preserved.
+
+Initialization attempts to repair existing config files with group/other permission bits to `0600` and warns once per path on failure. Ordinary writes require a successful safety check and configure `0600` for new files; Windows ACLs are outside the POSIX repair path. Neither an owner-only file nor a completed check guarantees protection from concurrent filesystem changes.
+
+The interactive and pending OAuth loops start at two seconds rather than the previous five-second minimum and no longer choose their starting delay from the device response. Each `slow_down` doubles the interval for subsequent polls in that loop; the separate single-check helper does not gain a polling loop. The Claude Code marketplace change is notes-only.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-cb77887/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.10/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.10/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.9--1.55.10/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.9--1.55.10/comparison.json) · [pkg/config/config.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-cb77887/files/pkg/config/config.go) · [pkg/login/login.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-cb77887/files/pkg/login/login.go) · [pkg/login/oauth_device.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-cb77887/files/pkg/login/oauth_device.go).
+
+## Version `1.55.11`: Fixture Credential and Scope Guardrails
+
+Approved delta ingest with focused reading, SHA `f3ea38a25b2836cd127125331b6569e94833928f`, released 2026-11-11, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 11 paths. Earlier history preserved.
+
+Selected fixture steps are checked before execution, and the request helper checks again. The change rejects unsupported fixture-supplied overrides of CLI credentials and account scope; migrations should rely on CLI credentials and account selection. `go.mod` adds the `genqlient` tool and dependencies; this does not establish a new public GraphQL integration. Sandbox expiry, quota, display name and authorized-list wording were announced, but their implementations are outside the retained capsule.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-f3ea38a/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.11/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.11/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.10--1.55.11/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.10--1.55.11/comparison.json) · [go.mod](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-f3ea38a/files/go.mod) · [pkg/fixtures/fixtures.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-f3ea38a/files/pkg/fixtures/fixtures.go).
+
+## Version `1.55.12`: Built-in Databases Command Removal
+
+Approved full additive ingest with focused reading, SHA `78a032ff933e9924ff306123fbe373c1ee885c55`, released 2026-11-17, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved.
+
+Scripts that use the built-in `stripe databases` command need to reassess their CLI dependency. The removal is from the CLI command tree; it does not establish removal of any backend feature or existence of a compatible replacement plugin.
+
+The retained plugin metadata helper can use public catalog metadata when a caller opts in and the API reports an expired key. The public request does not carry credentials; if the public catalog has no matching entry, the original expired-key error is returned. The helper does not establish which excluded installer or upgrade call sites enable fallback, or access to account-specific plugins.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-78a032f/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.12/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.12/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.11--1.55.12/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.11--1.55.12/comparison.json) · [pkg/cmd/root.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-78a032f/files/pkg/cmd/root.go) · [pkg/requests/plugin.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-78a032f/files/pkg/requests/plugin.go).
+
+## Version `1.55.13`: Directory and Plugin Guidance
+
+Approved delta ingest with focused reading, SHA `f3a930601580dacceb9a0e25881d0a70334adbc1`, released 2026-11-18, ingested 2026-11-30. 0 changed retained paths; 126 unchanged files verified by hash. Effective packet: 9 paths. Earlier history preserved.
+
+All 126 retained files match the 1.55.12 snapshot. The notes describe discovery, feedback, and upgrade messaging, not an audited change to cache selection, data handling, or the plugin installation contract. The empty retained comparison does not imply an unchanged upstream tree.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-f3a9306/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.13/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.13/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.12--1.55.13/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.12--1.55.13/comparison.json).
+
+## Version `1.55.14`: Invocation Telemetry Snapshot
+
+Approved delta ingest with focused reading, SHA `81a9410bccb7c3fab4b46e48dc357b6e2cb17a91`, released 2026-11-19, ingested 2026-11-30. 1 changed retained paths; 125 unchanged files verified by hash. Effective packet: 10 paths. Earlier history preserved.
+
+The root command adds a call to a plugin metadata helper and snapshots invocation metadata before launching the sender, so subsequent enrichment does not change that event's copy. The helper definition is outside the retained capsule; exact plugin fields and all telemetry call sites are not established. The release note describes an npm publishing workflow change, not an npm runtime behavior change.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-81a9410/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.14/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.14/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.13--1.55.14/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.13--1.55.14/comparison.json) · [pkg/cmd/root.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-81a9410/files/pkg/cmd/root.go).
+
+## Version `1.55.15`: Stricter Fixture Reference Validation
+
+Approved full additive ingest with focused reading, SHA `2321ed5e14fa8af784f8ffe092d4dd9bfbbe295e`, released 2026-11-24, ingested 2026-11-30. 2 changed retained paths; 124 unchanged files verified by hash. Effective packet: 135 paths. Earlier history preserved.
+
+This tightens the 1.55.11 guard: protected response references must resolve to one earlier, non-skipped step, and the authorization path accepts only the expected session-token response field. Existing fixtures relying on ambiguous names or unsupported token fields need review. The protected-header rules are separate from general API or payment permissions.
+
+The module points to a locally patched go-plugin dependency, and the notes announce AutoMTLS and system-level executable selection for agent setup. The runtime plugin handshake, certificate behavior, and executable resolution are outside the retained scope and were not tested.
+
+[Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.15/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.15/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.14--1.55.15/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.14--1.55.15/comparison.json) · [go.mod](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/files/go.mod) · [pkg/fixtures/fixtures.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/files/pkg/fixtures/fixtures.go).
+
 ## Related
 > [!warning] Contradiction
 > In `1.50.11`, the reauthorization comment mentions scope changes, but `accountsSignature` compares only ID, name and modes. Scope-only reauthorization is not a reliable completion signal. See [[stripe-cli]].
@@ -582,6 +693,39 @@ Evidence: `raw/github/stripe/stripe-cli/snapshots/2026-10-30-b93a4f3/manifest.js
 - History: [[changelog-github-stripe-cli]]
 
 ## Raw Sources
+
+- [1.55.15 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2321ed5/manifest.json)
+- [1.55.15 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.15/2026-11-30/release-notes.md)
+
+- [1.55.14 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-81a9410/manifest.json)
+- [1.55.14 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.14/2026-11-30/release-notes.md)
+
+- [1.55.13 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-f3a9306/manifest.json)
+- [1.55.13 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.13/2026-11-30/release-notes.md)
+
+- [1.55.12 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-78a032f/manifest.json)
+- [1.55.12 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.12/2026-11-30/release-notes.md)
+
+- [1.55.11 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-f3ea38a/manifest.json)
+- [1.55.11 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.11/2026-11-30/release-notes.md)
+
+- [1.55.10 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-cb77887/manifest.json)
+- [1.55.10 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.10/2026-11-30/release-notes.md)
+
+- [1.55.9 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2ad4184/manifest.json)
+- [1.55.9 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.9/2026-11-30/release-notes.md)
+
+- [1.55.8 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/manifest.json)
+- [1.55.8 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.8/2026-11-30/release-notes.md)
+
+- [1.55.7 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-2a0f453/manifest.json)
+- [1.55.7 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.7/2026-11-30/release-notes.md)
+
+- [1.55.6 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-3292c33/manifest.json)
+- [1.55.6 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.6/2026-11-30/release-notes.md)
+
+- [1.55.4 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-435fdea/manifest.json)
+- [1.55.4 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.4/2026-11-30/release-notes.md)
 
 - [1.55.3 snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-10-30-b93a4f3/manifest.json)
 - [1.55.3 notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.3/2026-10-30/release-notes.md)

@@ -121,7 +121,7 @@ At the November `1bb4869` baseline, the repository focuses on active skills, pro
 
 ### Stripe CLI
 
-Latest curated release: `stripe-cli@1.55.3`; parent-grouped account lists, explicit stale-context authorization and invalid_scope re-login handling, preserving all earlier releases. History and limitations: [[source-github-stripe-cli]], [[changelog-github-stripe-cli]].
+Latest curated release: `stripe-cli@1.55.15`; all earlier releases preserved. History and limitations: [[source-github-stripe-cli]], [[changelog-github-stripe-cli]].
 
 `stripe-cli@1.50.0` is Stripe's command-line developer and test tool for direct API requests, fixtures, synthetic event triggers, local webhook forwarding, request-log streaming, and account or sandbox contexts. Its embedded trigger payloads are test recipes rather than canonical API lifecycle evidence. The exact `1.50.0` release note adds agent identity metadata to telemetry; it does not establish the rest of the baseline as new in that release. See [[source-github-stripe-cli]], [[changelog-github-stripe-cli]], and [[stripe-cli]].
 
@@ -279,8 +279,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[changelog-github-stripe-react-native]] — package-qualified release history through v0.85.1, including migrations, release attribution and implementation boundaries
 - [[source-github-ai]] — exact-SHA Stripe AI evidence: hosted MCP, active skills/plugins, benchmarks, and historical packages
 - [[changelog-github-ai]] — August component baseline and November exact-SHA migration
-- [[source-github-stripe-cli]] — additive Stripe CLI history from `1.50.0` through `1.55.3`, including authentication, account grouping, request encoding and tooling evidence boundaries
-- [[changelog-github-stripe-cli]] — package-qualified Stripe CLI history through `1.55.3`, retaining baseline and evidence gaps
+- [[source-github-stripe-cli]] — additive Stripe CLI history from `1.50.0` through `1.55.15`, including authentication, account grouping, request encoding and tooling evidence boundaries
+- [[changelog-github-stripe-cli]] — package-qualified Stripe CLI history through `1.55.15`, retaining baseline and evidence gaps
 - [[source-github-link-cli]] — `@stripe/link-cli@0.13.0` agent wallet baseline: virtual cards, SPT/MPP, Link Pay Token, spend requests, MCP, and financial insights
 - [[changelog-github-link-cli]] — package-qualified Link CLI baseline and exact `0.13.0` financial-insight and duplicate-request messaging changes
 - [[source-github-sync-engine]] — `default-branch@93321ab` operational data baseline: Stripe discovery, backfill, live events, Postgres destination, state, and Temporal workflows
