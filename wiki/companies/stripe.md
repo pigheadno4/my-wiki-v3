@@ -717,8 +717,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[source-stripe-sca-readiness]] — Stripe SCA readiness, with Billing states, mandate handling and issuer and off-session qualifications.
 - [[source-stripe-currencies]] — Stripe's supported-currencies guide describes 135+ charge currencies, payment-method/presentment/settlement currencies, API amount formatting, special currency rules, charge minima and maxima, and its EEA card-pricing grouping. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-react-stripejs]] — React Stripe.js Elements and Checkout providers with navigation to the November documentation variants.
-- [[source-github-stripe-node]] — cumulative `stripe` Node SDK through `23.0.0`: Endive migration, context fix, webhook/transport and checkout/Billing contracts; v22 retained
-- [[changelog-github-stripe-node]] — package-qualified stripe-node release history through `23.0.0`, preserving all ingested v22 entries
+- [[source-github-stripe-node]] — cumulative Node SDK through `23.2.0`: November Endive pin, event fetch context, webhook diagnostics and checkout types; older versions retained (updated 2026-12-05)
+- [[changelog-github-stripe-node]] — package-qualified Stripe Node history through `23.2.0`, preserving v22 and earlier v23 entries
 - [[source-github-react-stripe-js]] — cumulative React Stripe.js through `7.1.0`: Stripe.js 10.3.0 peer minimum, beta pricing and field events, and retained v6/v7 history
 - [[changelog-github-react-stripe-js]] — package-qualified react-stripe-js release history
 - [[source-stripe-bizum]] — Bizum is a customer-initiated, real-time payment method for customers in Spain: the customer enters a Bizum-registered phone number and approves the payment in their bank app. (S03 reviewed update, 2026-11-15; capture-dated qualifications apply.)

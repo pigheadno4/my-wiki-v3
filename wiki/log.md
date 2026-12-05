@@ -1,5 +1,17 @@
 # Wiki Log
 
+## [2026-12-05] ingest | Stripe Node `23.2.0`
+
+Full additive with focused reading; preserved earlier history. See [[stripe-log]] and [[changelog-github-stripe-node]].
+
+## [2026-12-05] ingest | Stripe Node `23.1.0`
+
+Full additive with focused reading; preserved earlier history. See [[stripe-log]] and [[changelog-github-stripe-node]].
+
+## [2026-12-05] ingest | Stripe Node `23.0.1`
+
+Delta with focused reading; preserved earlier history. See [[stripe-log]] and [[changelog-github-stripe-node]].
+
 ## [2026-12-05] ingest | Adyen Web `6.49.0`
 
 Full additive ingest with eight exact-SHA supplements covering wallet cancellation, Sessions Donation decline, details callback typing and Drop-in fixes. Preserved earlier history and source count. Details [[adyen-log]], [[source-github-adyen-web]] and [[changelog-github-adyen-web]].

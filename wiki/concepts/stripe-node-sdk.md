@@ -27,6 +27,18 @@ The latest ingested baseline is now `stripe@23.0.0`, SHA `fe645f63d645011aca38df
 
 Source: [[source-github-stripe-node]] and [[changelog-github-stripe-node]]. Full ingest used the expressly approved focused-reading exception; no SDK build, upstream tests or payment execution.
 
+## Version 23.0.1
+
+The verified event notification handler awaits signature checking, so async crypto providers are supported. Blank ASCII-whitespace signing secrets are rejected rather than used as HMAC keys. V2 Search uses POST with a preserved request body across pages; Fetch disposes discarded retry responses and exposes HTTP status on successful JSON responses. The 23.0.0 API pin stays in place. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
+
+## Version 23.1.0
+
+The October Endive API pin changes by default. Generated Checkout declarations add `hi-IN` and a limited PaymentIntent update payload for active Elements Sessions. Card credential-usage types and typed V2 error mappings expand. The comparison shows the notification handler change is confined to its known-event table. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
+
+## Version 23.2.0
+
+Parsed notification `fetchEvent()` and `fetchRelatedObject()` now use the event-context client rather than the original client's request sender, avoiding inherited `stripeAccount` on these paths. Webhook mismatch diagnostics can distinguish a wrong signing secret or changed body when supported metadata is present; verification still applies. Multipart file requests omit undefined values, serialize null as empty text, and serialize dates as Unix seconds. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
+
 ## SDK Initialization
 
 ```js

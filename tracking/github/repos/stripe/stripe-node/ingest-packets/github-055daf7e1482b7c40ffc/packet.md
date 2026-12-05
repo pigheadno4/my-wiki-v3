@@ -1,0 +1,186 @@
+# GitHub ingest packet
+
+- Repository: `stripe/stripe-node`
+- Work item: `github-055daf7e1482b7c40ffc`
+- Snapshot: `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `normal`
+
+## `stripe`
+
+- Version: `23.1.0` -> `23.2.0`
+- Recommendation: `delta` / `normal`
+- Unchanged retained files: `41`
+
+### Required reading
+
+- `raw/github/stripe/stripe-node/releases/stripe/23.2.0/2026-12-05/manifest.json`
+- `raw/github/stripe/stripe-node/releases/stripe/23.2.0/2026-12-05/release-notes.md`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/manifest.json`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/CHANGELOG.md`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/CODEGEN_VERSION`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/OPENAPI_VERSION`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/VERSION`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/package.json`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/Error.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/Webhooks.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/apiVersion.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/crypto/CryptoProvider.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/crypto/NodeCryptoProvider.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/crypto/SubtleCryptoProvider.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/Charges.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/Checkout/Sessions.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/ConfirmationTokens.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/Events.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/Invoices.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/LineItems.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/PaymentIntents.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/PaymentLinks.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/PaymentMethods.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/Products.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/Refunds.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/SetupIntents.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/WebhookEndpoints.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/stripe.core.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/utils.ts`
+- `raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/manifest.json`
+- `tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.1.0--23.2.0/comparison.json`
+- `tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.1.0--23.2.0/comparison.md`
+- `tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.1.0--23.2.0/diff.patch`
+
+### Upstream changes
+
+- `added` `.github/actions/static-checks/action.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.github/actions/test/action.yml`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `.github/workflows/canary.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/main.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-10-12_orrc_webhook-signature-diagnostics.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-10-28_zacchua_fix-v2-date-time-ranges.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-11-06_jar_fix-event-fetch-helper-context-scoping.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-11-12_markisaackogan_prefix-reqid-to-error-message.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-11-17_zacchua_fix-multipart-param-encoding.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-11-19_stripe-openapi_0341dbde.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.hark/releases.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `CODEGEN_VERSION`: `retained-evidence` (snapshot-file)
+- `modified` `OPENAPI_VERSION`: `retained-evidence` (snapshot-file)
+- `modified` `VERSION`: `retained-evidence` (snapshot-file)
+- `modified` `package.json`: `retained-evidence` (snapshot-file)
+- `modified` `src/Error.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/StripeEventNotificationHandler.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/Webhooks.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/apiVersion.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/crypto/CryptoProvider.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/crypto/NodeCryptoProvider.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/crypto/SubtleCryptoProvider.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/Applications.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Apps/Installs.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/BalanceTransactionSources.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/BalanceTransactions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/BankAccounts.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Billing/AlertTriggereds.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Billing/MeterEventSummaries.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/BillingPortal/Configurations.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Capabilities.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Cards.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/CashBalances.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Charges.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/Checkout/Sessions.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/ConfirmationTokens.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/ConnectCollectionTransfers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Coupons.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/CreditNoteLineItems.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/CustomerBalanceTransactions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/CustomerCashBalanceTransactions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/CustomerSources.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Discounts.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Disputes.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Entitlements/ActiveEntitlementSummaries.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Events.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/ExternalAccounts.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/FeeRefunds.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/FinancialConnections/AccountOwners.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/FinancialConnections/AccountOwnerships.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/FinancialConnections/Authorizations.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/FinancialConnections/Sessions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/FundingInstructions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/InvoiceItems.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/InvoiceLineItems.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Invoices.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/Issuing/Cards.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/LineItems.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/LoginLinks.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/PaymentAttemptRecords.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/PaymentIntentAmountDetailsLineItems.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/PaymentIntents.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/PaymentLinks.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/PaymentMethods.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/PaymentRecords.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Persons.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/ProductFeatures.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Products.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/Quotes.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Radar/PaymentEvaluations.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Refunds.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/Reporting/ReportRuns.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Reserve/Holds.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Reserve/Plans.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Reserve/Releases.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/ReserveTransactions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/SetupAttempts.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/SetupIntents.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/resources/SourceMandateNotifications.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/SourceTransactions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Tax/CalculationLineItems.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Tax/Registrations.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Tax/TransactionLineItems.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/TaxDeductedAtSources.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Terminal/Readers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/TestHelpers/Treasury/InboundTransfers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/TestHelpers/Treasury/OutboundPayments.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/TestHelpers/Treasury/OutboundTransfers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/TestHelpers/Treasury/ReceivedCredits.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/TestHelpers/Treasury/ReceivedDebits.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/TransferReversals.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Treasury/FinancialAccountFeatures.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Treasury/InboundTransfers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Treasury/OutboundPayments.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/Treasury/OutboundTransfers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Commerce/ProductCatalogImports.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Core/AccountLinks.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Core/AccountPersonTokens.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Core/AccountPersons.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Core/AccountTokens.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Core/Accounts.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Core/Accounts/PersonTokens.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/resources/V2/Core/ClaimableSandboxes.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Core/Events.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/Core/index.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/DeletedObject.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/Adjustments.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/FinancialAccounts.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/FinancialAddressCreditSimulations.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/FinancialAddresses.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/InboundTransfers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/OutboundPayments.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/ReceivedCredits.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/TransactionEntries.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/V2/MoneyManagement/Transactions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/resources/WebhookEndpoints.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/stripe.cjs.node.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/stripe.core.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/stripe.esm.node.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `test/Error.spec.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/RequestSender.spec.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/Webhook.spec.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/crypto/SubtleCryptoProvider.spec.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/crypto/helpers.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/multipart.spec.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/resources/V2/Core/Events.spec.js`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/resources/generated_examples_test.spec.js`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/stripe.spec.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `test/utils.spec.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `testProjects/types/typescriptTest.ts`: `intentional-policy-exclusion` (outside-capsule-policy)

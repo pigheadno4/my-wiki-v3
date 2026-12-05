@@ -191,6 +191,14 @@ The November 7, 2026 [[source-stripe-elements-advanced-payments|Advanced Element
 - **Payment method reuse agreement**: auto-shown in setup/subscription/payment+future_use; hide with `consent_collection.payment_method_reuse_agreement.position: 'hidden'`; replace with `custom_text.after_submit`
 - **Policies**: return/refund, contact info, ToS/privacy links — configured in Dashboard Checkout Settings, not per-session API
 
+## Server SDK 23.2.0: Automatic-Tax Address Precision
+
+`stripe@23.2.0` declares `automatic_tax.address_collection_precision` as `full` (default) or `minimal`. The generated comments limit it to `ui_mode: 'form'`, automatic tax enabled, automatic billing address collection, and the Session billing address as the resolved tax address source. Do not assume it controls an Elements flow or all address inputs. See [[source-github-stripe-node]].
+
+## Server SDK 23.1.0: Update an Active Elements Session
+
+`stripe@23.1.0` types a limited `payment_intent_data` subset on Checkout Session update. Its generated contract limits this to active `ui_mode: 'elements'` Sessions in payment mode. If the underlying intent requires action or confirmation, the update abandons the current attempt and returns it to `requires_payment_method`. Changes to `setup_future_usage` must be wrapped in and awaited through `runServerUpdate`. This is not a general replacement for PaymentIntent update or for other Checkout UI modes. See [[source-github-stripe-node]].
+
 ## Server SDK 23.0.0 Endive Boundary
 
 Checkout Session create removes `payment_method_types` and adds `allowed_payment_method_types`; the new field filters the dynamically eligible set, not an unconditional static selection. Session response typing adds a nullable allowlist. The same package adds line-item product `tax_details`, BLIK mandate/off-session options, SeQura capture options and PayPay/SeQura enum values. Custom-field label comments now allow 100 characters. This does not establish account enablement, web/native UI support or geographic eligibility. Earlier API examples remain versioned references. Source: [[source-github-stripe-node]].

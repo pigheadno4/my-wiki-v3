@@ -472,8 +472,8 @@ Operations history: [[stripe-log]]
 - [[source-stripe-sca-readiness]] — Stripe SCA readiness, with Billing states, mandate handling and issuer and off-session qualifications.
 - [[source-stripe-currencies]] — Stripe's supported-currencies guide describes 135+ charge currencies, payment-method/presentment/settlement currencies, API amount formatting, special currency rules, charge minima and maxima, and its EEA card-pricing grouping. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-react-stripejs]] — React Stripe.js Elements and Checkout providers with navigation to the November documentation variants.
-- [[source-github-stripe-node]] — cumulative `stripe` Node SDK through `23.0.0`: Node20/Endive migration, callback context fix, webhook tolerance and checkout/Billing contracts; v22 retained (github-repo, updated 2026-10-18)
-- [[changelog-github-stripe-node]] — package-qualified stripe-node history through `23.0.0`; additive full Endive baseline preserves every earlier v22 entry (github-repo, updated 2026-10-18)
+- [[source-github-stripe-node]] — cumulative Node SDK through `23.2.0`: November Endive pin, event fetch context, webhook diagnostics and checkout types; older versions retained (updated 2026-12-05)
+- [[changelog-github-stripe-node]] — package-qualified Stripe Node history through `23.2.0`, preserving v22 and earlier v23 entries
 - [[source-github-stripe-cli]] — Stripe CLI history through `1.55.15`: account grouping/stale contexts, multipart fixes, cleanup/telemetry and preserved OAuth/path history (github-repo, updated 2026-11-30)
 - [[changelog-github-stripe-cli]] — package-qualified Stripe CLI history through `1.55.15`; older findings preserved (github-repo, updated 2026-11-30)
 - [[source-github-link-cli]] — `@stripe/link-cli@0.13.0`: consumer Link wallet agent, virtual cards, SPT/MPP, Link Pay Token, approval lifecycle, MCP, and financial insights (github-repo, 2026-08-15)
@@ -727,7 +727,7 @@ Operations history: [[stripe-log]]
 - [[stripe-radar]] — Stripe Radar scores, rules, plan coverage, review, supported payment methods and connected-account controls, with dated source routes.
 - [[stripe-dispute-monitoring-programs]] — Stripe — Dispute & Fraud Monitoring Programs — reviewed source routes and dated qualifications (S02, 2026-11-09)
 - [[stripe-high-risk-merchant-lists]] — MATCH/VMSS TMF databases: qualitative + quantitative criteria, removal rules, Stripe position
-- [[stripe-node-sdk]] — Stripe Node.js SDK through `22.6.2`: notification handlers/context limits, request/upload hardening, query coercion, retries/idempotency and checkout contracts
+- [[stripe-node-sdk]] — Stripe Node.js SDK through `23.2.0`: Endive API pins, notification context and verification, V2 Search, retries, and checkout contracts
 - [[stripe-cli]] — Stripe CLI history from `1.50.0` through `1.55.15`; authentication, account grouping, webhook/request tooling and checkout evidence boundaries
 - [[stripe-link-cli]] — Link CLI `0.13.0`: agent-facing Link wallet, approval-gated virtual cards, SPT/MPP, Link Pay Token, MCP, and financial-data access
 - [[stripe-php-sdk]] — Stripe PHP SDK through `22.0.0`: PHP7.4/Endive migration, thin handlers/context, security guards and retained v21 contracts

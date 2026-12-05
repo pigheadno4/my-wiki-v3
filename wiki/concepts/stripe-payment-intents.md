@@ -128,6 +128,14 @@ The April and November 2026 Setup Intents guides separately describe no-charge s
 
 `@stripe/stripe-js@10.0.0` adds `confirmPayByBankPayment(clientSecret, data?, options?)`, returning `Promise<PaymentIntentResult>`. Data permits an existing PaymentMethod ID or new Pay by Bank data, with optional `return_url`; `handleActions: false` opts into merchant-managed authorization redirection. The method is declared on Stripe, but the new `CreatePaymentMethodPayByBankData` is not added to the standalone `CreatePaymentMethodData` union. Do not infer that every `createPaymentMethod({type: 'pay_by_bank'})` overload is now supported. These are declaration findings, not a newly launched payment method, eligibility or executed redirect/payment proof. Source: [[source-github-stripe-js]].
 
+## Server SDK 23.2.0 Lodging and Car Rental Data
+
+`stripe@23.2.0` adds `lodging_data` and `car_rental_data` under PaymentIntent `payment_details`, including typed create, confirm, update and capture inputs. This is a server-side data contract, not a claim that providing it guarantees interchange treatment or payment acceptance. See [[source-github-stripe-node]].
+
+## Server SDK 23.1.0 Stored Credential Types
+
+`stripe@23.1.0` adds separate `setup_credential_usage` and `stored_credential_usage` fields under PaymentIntent card options. These are versioned server declarations, not a guarantee of network availability or a substitute for buyer consent. See [[source-github-stripe-node]].
+
 ## Server SDK 23.0.0 Endive Boundary
 
 `stripe@23.0.0` removes request `payment_method_types` from PaymentIntent create/update/confirm and SetupIntent create/update. The response field remains, and SetupIntent confirm is not included in that removal. Existing request `allowed_payment_method_types` adds `card_present` and `interac_present` enum values; do not mechanically rename every occurrence across APIs. PaymentIntent gains expandable `payment_record`, and BLIK gains off-session setup and mandate-expiration options. These are exact-version server contracts, not client confirmation support or payment-method eligibility. Source: [[source-github-stripe-node]].

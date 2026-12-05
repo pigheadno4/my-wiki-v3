@@ -1,0 +1,1263 @@
+diff --git a/.github/workflows/main.yml b/.github/workflows/main.yml
+index 6292ca8..ec4895a 100644
+--- a/.github/workflows/main.yml
++++ b/.github/workflows/main.yml
+@@ -111,6 +111,7 @@ jobs:
+ 
+   publish:
+     name: Publish
++    environment: release
+     if: >-
+       (github.event_name == 'workflow_dispatch' || github.event_name == 'push') &&
+       startsWith(github.ref, 'refs/tags/v')
+diff --git a/.hark/changes/2026-10-02_zacchua_reject-blank-webhook-secrets.change.md b/.hark/changes/2026-10-02_zacchua_reject-blank-webhook-secrets.change.md
+new file mode 100644
+index 0000000..dc3022d
+--- /dev/null
++++ b/.hark/changes/2026-10-02_zacchua_reject-blank-webhook-secrets.change.md
+@@ -0,0 +1,10 @@
++---
++title: Reject ASCII-whitespace-only webhook secrets
++pr_url: https://github.com/stripe/stripe-node/pull/2885
++semver_level: patch
++jira_tickets_closed:
++- RUN_DEVSDK-3378
++released_in_version: 23.0.1
++---
++
++- Reject webhook signing secrets made entirely of ASCII whitespace instead of using them as HMAC keys.
+diff --git a/.hark/changes/2026-10-08_jar_v2-search-support.change.md b/.hark/changes/2026-10-08_jar_v2-search-support.change.md
+new file mode 100644
+index 0000000..451127e
+--- /dev/null
++++ b/.hark/changes/2026-10-08_jar_v2-search-support.change.md
+@@ -0,0 +1,10 @@
++---
++title: Add API v2 Search support
++pr_url: https://github.com/stripe/stripe-node/pull/2884
++semver_level: minor
++jira_tickets_closed:
++- DEVSDK-3316
++released_in_version: 23.0.1
++---
++
++Adds `V2SearchResult<T>` and support for auto pagination of search results.
+diff --git a/.hark/changes/2026-10-14_jar_fix-notification-handling-fetch-dispose.change.md b/.hark/changes/2026-10-14_jar_fix-notification-handling-fetch-dispose.change.md
+new file mode 100644
+index 0000000..b09b189
+--- /dev/null
++++ b/.hark/changes/2026-10-14_jar_fix-notification-handling-fetch-dispose.change.md
+@@ -0,0 +1,10 @@
++---
++title: Fix notification handling and discarded fetch retries
++pr_url: https://github.com/stripe/stripe-node/pull/2895
++semver_level: patch
++released_in_version: 23.0.1
++---
++
++- Fix `EventNotificationHandler.handle()` to verify signatures asynchronously, so it works with async crypto providers (e.g. the web platform).
++- Fall back to the full `EventNotification` union type for `on()` callbacks when a specific notification type can't be narrowed, instead of resolving to `never`.
++- Dispose discarded `fetch` responses before retrying a request, aborting the fetch and closing the unread body.
+diff --git a/.hark/changes/2026-10-20_jar_fix-fetch-last-response-status-code.change.md b/.hark/changes/2026-10-20_jar_fix-fetch-last-response-status-code.change.md
+new file mode 100644
+index 0000000..d8d9a51
+--- /dev/null
++++ b/.hark/changes/2026-10-20_jar_fix-fetch-last-response-status-code.change.md
+@@ -0,0 +1,7 @@
++---
++title: Fix lastResponse.statusCode for fetch responses
++semver_level: patch
++released_in_version: 23.0.1
++---
++
++- Populate `lastResponse.statusCode` with the HTTP status for successful JSON responses when using the fetch HTTP client.
+diff --git a/.hark/releases.json b/.hark/releases.json
+index 5e1657d..900b1e5 100644
+--- a/.hark/releases.json
++++ b/.hark/releases.json
+@@ -4,6 +4,12 @@
+     "channel": "ga"
+   },
+   "releases": [
++    {
++      "version": "23.0.1",
++      "released_on": "2026-10-22",
++      "pinned_api_version": "2026-09-30.endive",
++      "minimum_runtime_version": "20"
++    },
+     {
+       "version": "23.0.0",
+       "released_on": "2026-09-30",
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 3fd6910..7478fa5 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,19 @@ Instead, edit a corresponding `.change.md` file and run `hark build`.
+ 
+ # Changelog
+ 
++## <a id="23-0-1"></a>23.0.1 - 2026-10-22
++* [#2885](https://github.com/stripe/stripe-node/pull/2885) Reject ASCII-whitespace-only webhook secrets
++  - Reject webhook signing secrets made entirely of ASCII whitespace instead of using them as HMAC keys.
++* [#2884](https://github.com/stripe/stripe-node/pull/2884) Add API v2 Search support
++
++  Adds `V2SearchResult<T>` and support for auto pagination of search results.
++* [#2895](https://github.com/stripe/stripe-node/pull/2895) Fix notification handling and discarded fetch retries
++  - Fix `EventNotificationHandler.handle()` to verify signatures asynchronously, so it works with async crypto providers (e.g. the web platform).
++  - Fall back to the full `EventNotification` union type for `on()` callbacks when a specific notification type can't be narrowed, instead of resolving to `never`.
++  - Dispose discarded `fetch` responses before retrying a request, aborting the fetch and closing the unread body.
++* Fix lastResponse.statusCode for fetch responses
++  - Populate `lastResponse.statusCode` with the HTTP status for successful JSON responses when using the fetch HTTP client.
++
+ ## <a id="23-0-0"></a>23.0.0 - 2026-09-30
+ This release changes the pinned API version to `2026-09-30.endive`.
+ 
+diff --git a/VERSION b/VERSION
+index 84b76f4..c471f62 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-23.0.0
++23.0.1
+diff --git a/package.json b/package.json
+index 12a6232..1338153 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "stripe",
+-  "version": "23.0.0",
++  "version": "23.0.1",
+   "description": "Stripe API wrapper",
+   "keywords": [
+     "stripe",
+diff --git a/src/RequestSender.ts b/src/RequestSender.ts
+index f3cb096..9ed70cc 100644
+--- a/src/RequestSender.ts
++++ b/src/RequestSender.ts
+@@ -264,6 +264,18 @@ export class RequestSender {
+ 
+             // Expose raw response object.
+             const rawResponse = res.getRawResponse();
++            if (
++              rawResponse !== null &&
++              typeof rawResponse === 'object' &&
++              !('statusCode' in rawResponse)
++            ) {
++              Object.defineProperty(rawResponse, 'statusCode', {
++                value: statusCode,
++                enumerable: true,
++                writable: true,
++                configurable: true,
++              });
++            }
+             this._addHeadersDirectlyToObject(rawResponse, headers);
+             Object.defineProperty(jsonResponse, 'lastResponse', {
+               enumerable: false,
+@@ -729,6 +741,7 @@ export class RequestSender {
+           req
+             .then((res: HttpClientResponseInterface) => {
+               if (RequestSender._shouldRetry(res, requestRetries, maxRetries)) {
++                res.dispose?.();
+                 return retryRequest(
+                   makeRequest,
+                   apiVersion,
+diff --git a/src/StripeEventNotificationHandler.ts b/src/StripeEventNotificationHandler.ts
+index 5294a3d..02d97af 100644
+--- a/src/StripeEventNotificationHandler.ts
++++ b/src/StripeEventNotificationHandler.ts
+@@ -1,6 +1,7 @@
+ import {Stripe} from './stripe.core.js';
+ import * as Events from './resources/V2/Core/Events.js';
+ import {WebhookHeader, WebhookPayload} from './Webhooks.js';
++import {isBlankWebhookSecret} from './utils.js';
+ 
+ export interface UnhandledNotificationDetails {
+   isKnownEventType: boolean;
+@@ -20,6 +21,13 @@ export type PreHandleCallback = (
+ // this is an internal-only type; we write a user-facing one separately
+ type HandlerCallback = (event: any, client: any) => Promise<void>;
+ 
++// Distribute over T so an unknown member of a union gets the fallback.
++type NotificationForType<T extends string> = T extends string
++  ? [Extract<Stripe.V2.Core.EventNotification, {type: T}>] extends [never]
++    ? Stripe.V2.Core.EventNotification
++    : Extract<Stripe.V2.Core.EventNotification, {type: T}>
++  : never;
++
+ // most languages can check if we have an UnknownEventNotification at runtime
+ // but JS only has interfaces so we fall back to a string match to determine known events
+ const KNOWN_EVENT_TYPES = new Set([
+@@ -289,12 +297,9 @@ class BaseEventNotificationHandler {
+   ) {}
+ 
+   // these types are duplicated in the manual types
+-  public on<T extends Stripe.V2.Core.EventNotification['type']>(
++  public on<T extends string>(
+     type: T,
+-    callback: (
+-      event: Extract<Stripe.V2.Core.EventNotification, {type: T}>,
+-      client: Stripe
+-    ) => Promise<void>
++    callback: (event: NotificationForType<T>, client: Stripe) => Promise<void>
+   ): this;
+   public on(type: string, callback: HandlerCallback): this {
+     this.assertCanRegister();
+@@ -376,7 +381,7 @@ export class StripeEventNotificationHandler extends BaseEventNotificationHandler
+     fallbackCallback: FallbackCallback
+   ) {
+     super(client, fallbackCallback);
+-    if (!webhookSecret) {
++    if (isBlankWebhookSecret(webhookSecret)) {
+       throw new Error('webhookSecret must be a non-empty string');
+     }
+   }
+@@ -400,7 +405,11 @@ export class StripeEventNotificationHandler extends BaseEventNotificationHandler
+     this.hasHandledEvent = true;
+ 
+     return await this.dispatchEvent(
+-      this.client.parseEventNotification(rawBody, signature, this.webhookSecret)
++      await this.client.parseEventNotificationAsync(
++        rawBody,
++        signature,
++        this.webhookSecret
++      )
+     );
+   }
+ }
+diff --git a/src/StripeResource.ts b/src/StripeResource.ts
+index 12c040c..bd904fe 100644
+--- a/src/StripeResource.ts
++++ b/src/StripeResource.ts
+@@ -1,5 +1,6 @@
+ import {
+   attachCallSiteToError,
++  getAPIMode,
+   makeURLInterpolator,
+   processOptions,
+   queryStringifyRequestData,
+@@ -66,6 +67,18 @@ class StripeResource implements StripeResourceObject {
+     const requestMethod = method.toUpperCase();
+     const encode = spec?.encode || ((data: RequestData): RequestData => data);
+     let data = encode(params ? {...params} : {});
++    if (
++      spec?.methodType === 'search' &&
++      getAPIMode(path) === 'v2' &&
++      data.limit !== undefined
++    ) {
++      // this is true for initial request but not for any next/previous_page_url
++      // requests (which will have the page and limit already baked in)
++      if (!path.includes('?')) {
++        path = `${path}?limit=${encodeURIComponent(String(data.limit))}`;
++      }
++      delete data.limit;
++    }
+     const processed = processOptions(options);
+     const apiBase = processed.apiBase || spec?.apiBase || null;
+     const host = apiBase ? this._stripe.resolveBaseAddress(apiBase) : null;
+diff --git a/src/Webhooks.ts b/src/Webhooks.ts
+index 316e1ad..01a91ad 100644
+--- a/src/Webhooks.ts
++++ b/src/Webhooks.ts
+@@ -5,7 +5,11 @@ import {
+ } from './crypto/CryptoProvider.js';
+ import {PlatformFunctions} from './platform/PlatformFunctions.js';
+ import {Event} from './resources/Events.js';
+-import {maybeExtractFromCloudProviderEnvelope, parsePayload} from './utils.js';
++import {
++  isBlankWebhookSecret,
++  maybeExtractFromCloudProviderEnvelope,
++  parsePayload,
++} from './utils.js';
+ 
+ /**
+  * Value of the `stripe-signature` header from Stripe.
+@@ -258,7 +262,7 @@ export function createWebhooks(
+         encodedHeader,
+         this.EXPECTED_SCHEME
+       );
+-      if (!secret) {
++      if (isBlankWebhookSecret(secret)) {
+         throw new StripeSignatureVerificationError(header, payload, {
+           message:
+             'No webhook secret value was provided. It should start with `whsec_`',
+@@ -304,7 +308,7 @@ export function createWebhooks(
+         encodedHeader,
+         this.EXPECTED_SCHEME
+       );
+-      if (!secret) {
++      if (isBlankWebhookSecret(secret)) {
+         throw new StripeSignatureVerificationError(header, payload, {
+           message:
+             'No webhook secret value was provided. It should start with `whsec_`',
+diff --git a/src/autoPagination.ts b/src/autoPagination.ts
+index 6114211..a793ca7 100644
+--- a/src/autoPagination.ts
++++ b/src/autoPagination.ts
+@@ -1,6 +1,11 @@
+ import {RequestData, StripeResourceObject, MakeRequestSpec} from './Types.js';
+-import {attachCallSiteToError, getAPIMode} from './utils.js';
++import {
++  attachCallSiteToError,
++  getAPIMode,
++  jsonStringifyRequestData,
++} from './utils.js';
+ import {RequestOptions} from './lib.js';
++import {coerceV2RequestData} from './V2Coercion.js';
+ 
+ type IterationDoneCallback = (err?: any, result?: any) => void;
+ type IterationItemCallback<T> = (
+@@ -177,11 +182,15 @@ class V2ListIterator<T> implements AsyncIterator<T> {
+   private options: RequestOptions | undefined;
+   private spec: MakeRequestSpec | undefined;
+   private stripeResource: StripeResourceObject;
++  private method: string;
++  private params: RequestData | undefined;
+   constructor(
+     firstPagePromise: Promise<PageResult<T>>,
+     options: RequestOptions | undefined,
+     spec: MakeRequestSpec | undefined,
+-    stripeResource: StripeResourceObject
++    stripeResource: StripeResourceObject,
++    method = 'GET',
++    params?: RequestData
+   ) {
+     this.firstPagePromise = firstPagePromise;
+     this.currentPageIterator = null;
+@@ -190,6 +199,18 @@ class V2ListIterator<T> implements AsyncIterator<T> {
+     this.options = options;
+     this.spec = spec;
+     this.stripeResource = stripeResource;
++    this.method = method;
++    // Snapshot params so later mutations by the caller don't leak into
++    // subsequent page requests.
++    this.params = params
++      ? (JSON.parse(
++          jsonStringifyRequestData(
++            spec?.requestSchema
++              ? (coerceV2RequestData(params, spec.requestSchema) as RequestData)
++              : params
++          )
++        ) as RequestData)
++      : undefined;
+   }
+   private async initFirstPage(): Promise<void> {
+     if (this.firstPagePromise) {
+@@ -202,9 +223,9 @@ class V2ListIterator<T> implements AsyncIterator<T> {
+   private async turnPage(): Promise<Iterator<T> | null> {
+     if (!this.nextPageUrl) return null;
+     const page = await this.stripeResource._makeRequest(
+-      'GET',
++      this.method,
+       this.nextPageUrl,
+-      undefined,
++      this.params,
+       this.options,
+       this.spec
+     );
+@@ -296,6 +317,18 @@ export const makeAutoPaginationMethods = <TItem extends {id: string}>(
+       new V2ListIterator(firstPagePromise, options, spec, stripeResource)
+     );
+   }
++  if (apiMode === 'v2' && methodType === 'search') {
++    return makeAutoPaginationMethodsFromIterator(
++      new V2ListIterator(
++        firstPagePromise,
++        options,
++        spec,
++        stripeResource,
++        'POST',
++        params
++      )
++    );
++  }
+   return null;
+ };
+ 
+diff --git a/src/lib.ts b/src/lib.ts
+index 1032e4c..1738897 100644
+--- a/src/lib.ts
++++ b/src/lib.ts
+@@ -272,6 +272,28 @@ export interface V2ListPromise<T>
+   ): Promise<Array<T>>;
+ }
+ 
++/** A page of API v2 search results. */
++export interface V2SearchResult<T> extends V2List<T> {
++  object: 'v2.search_result';
++
++  /** The total number of objects matching the search query. */
++  total_count: number;
++}
++
++export interface V2SearchResultPromise<T>
++  extends Promise<Response<V2SearchResult<T>>>,
++    AsyncIterableIterator<T> {
++  autoPagingEach(
++    handler: (item: T) => boolean | void | Promise<boolean | void>,
++    onDone?: (err: any) => void
++  ): Promise<void>;
++
++  autoPagingToArray(
++    opts: {limit: number},
++    onDone?: (err: any) => void
++  ): Promise<Array<T>>;
++}
++
+ /**
+  * A container for paginated lists of search results.
+  * The array of objects is on the `.data` property,
+diff --git a/src/net/FetchHttpClient.ts b/src/net/FetchHttpClient.ts
+index 5e58bdc..7644826 100644
+--- a/src/net/FetchHttpClient.ts
++++ b/src/net/FetchHttpClient.ts
+@@ -17,6 +17,8 @@ type RequestTimeout = {
+   guard: <T>(promise: Promise<T>) => Promise<T>;
+   /** Disarms the timeout; call once the body is read or handed off. */
+   release: () => void;
++  /** Aborts a response discarded before its body is read, when supported. */
++  abort?: () => void;
+ };
+ 
+ const NOOP_REQUEST_TIMEOUT: RequestTimeout = {
+@@ -147,6 +149,7 @@ export class FetchHttpClient extends HttpClient
+         // interrupts the body read.
+         guard: (promise) => promise.catch(normalizeAbortError),
+         release,
++        abort: () => abort.abort(),
+       };
+ 
+       try {
+@@ -228,6 +231,20 @@ export class FetchHttpClientResponse extends HttpClientResponse
+     return this._res;
+   }
+ 
++  dispose(): void {
++    this._requestTimeout.release();
++    this._requestTimeout.abort?.();
++    const body = this._res.body as
++      | (ReadableStream<Uint8Array> & {destroy?: () => void})
++      | null;
++    if (body && typeof body.cancel === 'function' && !body.locked) {
++      body.cancel().catch(() => {});
++    } else if (body && typeof body.destroy === 'function') {
++      // node-fetch exposes a Node Readable instead of a Web ReadableStream.
++      body.destroy();
++    }
++  }
++
+   toStream(
+     streamCompleteCallback: () => void
+   ): ReadableStream<Uint8Array> | null {
+diff --git a/src/net/HttpClient.ts b/src/net/HttpClient.ts
+index 444378e..e9f0db5 100644
+--- a/src/net/HttpClient.ts
++++ b/src/net/HttpClient.ts
+@@ -22,6 +22,8 @@ export interface HttpClientResponseInterface {
+   getRawResponse: () => unknown;
+   toStream: (streamCompleteCallback: () => void) => unknown;
+   toJSON: () => Promise<any>;
++  /** Releases resources when a response is discarded before its body is read. */
++  dispose?: () => void;
+ }
+ 
+ /**
+diff --git a/src/stripe.cjs.node.ts b/src/stripe.cjs.node.ts
+index 753920c..b84648f 100644
+--- a/src/stripe.cjs.node.ts
++++ b/src/stripe.cjs.node.ts
+@@ -15819,8 +15819,6 @@ declare namespace StripeConstructor {
+   export type TreasuryReceivedCreditFailedEvent = Stripe_.TreasuryReceivedCreditFailedEvent;
+   export type TreasuryReceivedCreditSucceededEvent = Stripe_.TreasuryReceivedCreditSucceededEvent;
+   export type TreasuryReceivedDebitCreatedEvent = Stripe_.TreasuryReceivedDebitCreatedEvent;
+-  export type V2List<T> = Stripe_.V2List<T>;
+-  export type V2ListPromise<T> = Stripe_.V2ListPromise<T>;
+   // StripeInterfaceCJSExports: The end of the section generated from our OpenAPI spec
+ 
+   export type Response<T> = Stripe_.Response<T>;
+@@ -15828,6 +15826,10 @@ declare namespace StripeConstructor {
+   export type RawRequestOptions = Stripe_.RawRequestOptions;
+   export type ApiList<T> = Stripe_.ApiList<T>;
+   export type ApiListPromise<T> = Stripe_.ApiListPromise<T>;
++  export type V2List<T> = Stripe_.V2List<T>;
++  export type V2ListPromise<T> = Stripe_.V2ListPromise<T>;
++  export type V2SearchResult<T> = Stripe_.V2SearchResult<T>;
++  export type V2SearchResultPromise<T> = Stripe_.V2SearchResultPromise<T>;
+   export type ApiSearchResultPromise<T> = Stripe_.ApiSearchResultPromise<T>;
+   export type ApiSearchResult<T> = Stripe_.ApiSearchResult<T>;
+   export type StripeStreamResponse = Stripe_.StripeStreamResponse;
+diff --git a/src/stripe.core.ts b/src/stripe.core.ts
+index 7c42a16..bc558d9 100644
+--- a/src/stripe.core.ts
++++ b/src/stripe.core.ts
+@@ -38,6 +38,8 @@ import {
+   ApiListPromise,
+   V2List,
+   V2ListPromise,
++  V2SearchResult,
++  V2SearchResultPromise,
+   ApiSearchResultPromise,
+   ApiSearchResult,
+   StripeStreamResponse,
+@@ -974,7 +976,7 @@ const defaultRequestSenderFactory: RequestSenderFactory = (stripe) =>
+   new RequestSender(stripe, StripeResource.MAX_BUFFERED_REQUEST_METRICS);
+ 
+ export class Stripe {
+-  static PACKAGE_VERSION = '23.0.0';
++  static PACKAGE_VERSION = '23.0.1';
+   static API_VERSION: typeof ApiVersion = ApiVersion;
+   /**
+    * The major API version that this SDK uses. Objects retrieved using the same
+@@ -2666,6 +2668,8 @@ export declare namespace Stripe {
+     ApiListPromise,
+     V2List,
+     V2ListPromise,
++    V2SearchResult,
++    V2SearchResultPromise,
+     ApiSearchResultPromise,
+     ApiSearchResult,
+     StripeStreamResponse,
+diff --git a/src/stripe.esm.node.ts b/src/stripe.esm.node.ts
+index a612425..f427a32 100644
+--- a/src/stripe.esm.node.ts
++++ b/src/stripe.esm.node.ts
+@@ -38,6 +38,8 @@ import {
+   ApiListPromise,
+   V2List,
+   V2ListPromise,
++  V2SearchResult,
++  V2SearchResultPromise,
+   ApiSearchResultPromise,
+   ApiSearchResult,
+   StripeStreamResponse,
+@@ -975,7 +977,7 @@ const defaultRequestSenderFactory: RequestSenderFactory = (stripe) =>
+   new RequestSender(stripe, StripeResource.MAX_BUFFERED_REQUEST_METRICS);
+ 
+ export class Stripe {
+-  static PACKAGE_VERSION = '23.0.0';
++  static PACKAGE_VERSION = '23.0.1';
+   static API_VERSION: typeof ApiVersion = ApiVersion;
+   /**
+    * The major API version that this SDK uses. Objects retrieved using the same
+@@ -2677,6 +2679,8 @@ export declare namespace Stripe {
+     ApiListPromise,
+     V2List,
+     V2ListPromise,
++    V2SearchResult,
++    V2SearchResultPromise,
+     ApiSearchResultPromise,
+     ApiSearchResult,
+     StripeStreamResponse,
+diff --git a/src/utils.ts b/src/utils.ts
+index 3efaf0a..525bc0a 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -510,6 +510,10 @@ export function parsePayload(
+   return JSON.parse(raw) as Record<string, unknown>;
+ }
+ 
++export function isBlankWebhookSecret(secret: string): boolean {
++  return !secret || /^[ \t\r\n\f\v]*$/.test(secret);
++}
++
+ export function maybeExtractFromCloudProviderEnvelope(
+   payload: string | Uint8Array
+ ): Record<string, unknown> {
+diff --git a/test/Integration.spec.ts b/test/Integration.spec.ts
+index f6ab9c5..084a61a 100644
+--- a/test/Integration.spec.ts
++++ b/test/Integration.spec.ts
+@@ -11,7 +11,7 @@ describe('Integration test', function() {
+     }
+   });
+ 
+-  this.timeout(50000);
++  this.timeout(90000);
+   const testExec = (cmd: string): Promise<void> => {
+     const child = childProcess.exec(cmd);
+ 
+diff --git a/test/RequestSender.spec.ts b/test/RequestSender.spec.ts
+index dc25a4f..15b0e4c 100644
+--- a/test/RequestSender.spec.ts
++++ b/test/RequestSender.spec.ts
+@@ -1,6 +1,7 @@
+ // @ts-nocheck
+ import {expect} from 'chai';
+ import nock = require('nock');
++import {Readable} from 'stream';
+ 
+ import {
+   StripeAPIError,
+@@ -26,6 +27,7 @@ import {
+   HttpClientResponse,
+   HttpClientResponseBodyError,
+ } from '../src/net/HttpClient.js';
++import {FetchHttpClient} from '../src/net/FetchHttpClient.js';
+ import {
+   FAKE_API_KEY,
+   getSpyableStripe,
+@@ -40,6 +42,199 @@ const IDEMPOTENCY_KEY = /^stripe-node-retry-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}
+ describe('RequestSender', () => {
+   const sender = new RequestSender(stripe, 0);
+ 
++  describe('lastResponse statusCode', () => {
++    for (const [name, ResponseClass] of [
++      ['native fetch', Response],
++      ['node-fetch', require('node-fetch').Response],
++    ]) {
++      for (const statusCode of [200, 201]) {
++        it(`exposes HTTP ${statusCode} with ${name} without replacing the raw response`, async () => {
++          const rawResponse = new ResponseClass(
++            JSON.stringify({object: 'balance'}),
++            {
++              status: statusCode,
++              headers: {'request-id': 'req_test_status_code'},
++            }
++          );
++          const originalHeaders = rawResponse.headers;
++          const client = require('../src/stripe.cjs.node.js')(FAKE_API_KEY, {
++            httpClient: new FetchHttpClient(() => Promise.resolve(rawResponse)),
++          });
++
++          const result = await client.balance.retrieve();
++
++          expect(result.lastResponse.statusCode).to.equal(statusCode);
++          expect(result.lastResponse).to.equal(rawResponse);
++          expect(rawResponse.status).to.equal(statusCode);
++          expect(rawResponse.headers).to.equal(originalHeaders);
++          expect(rawResponse.headers.get('request-id')).to.equal(
++            'req_test_status_code'
++          );
++          expect(result.lastResponse.requestId).to.equal(
++            'req_test_status_code'
++          );
++          expect(
++            Object.getOwnPropertyDescriptor(result, 'lastResponse')
++          ).to.deep.equal({
++            value: rawResponse,
++            enumerable: false,
++            writable: false,
++            configurable: false,
++          });
++          expect(Object.keys(result)).to.deep.equal(['object']);
++        });
++      }
++    }
++
++    for (const location of ['own', 'inherited']) {
++      for (const existingStatusCode of [201, undefined]) {
++        it(`preserves an ${location} read-only statusCode of ${existingStatusCode}`, async () => {
++          const rawResponse = new Response(
++            JSON.stringify({object: 'balance'}),
++            {
++              status: 201,
++            }
++          );
++          const propertyHolder =
++            location === 'own'
++              ? rawResponse
++              : Object.create(Object.getPrototypeOf(rawResponse));
++          if (location === 'inherited') {
++            Object.setPrototypeOf(rawResponse, propertyHolder);
++          }
++          Object.defineProperty(propertyHolder, 'statusCode', {
++            value: existingStatusCode,
++          });
++          const originalDescriptor = Object.getOwnPropertyDescriptor(
++            propertyHolder,
++            'statusCode'
++          );
++          const client = require('../src/stripe.cjs.node.js')(FAKE_API_KEY, {
++            httpClient: new FetchHttpClient(() => Promise.resolve(rawResponse)),
++          });
++
++          const result = await client.balance.retrieve();
++
++          expect(result.lastResponse).to.equal(rawResponse);
++          expect(result.lastResponse.statusCode).to.equal(existingStatusCode);
++          expect(
++            Object.getOwnPropertyDescriptor(propertyHolder, 'statusCode')
++          ).to.deep.equal(originalDescriptor);
++          expect(
++            Object.prototype.hasOwnProperty.call(rawResponse, 'statusCode')
++          ).to.equal(location === 'own');
++        });
++      }
++    }
++
++    it('exposes HTTP 201 with the Node transport', (done) => {
++      getTestServerStripe(
++        {},
++        (req, res) => {
++          res.writeHead(201, {'request-id': 'req_test_status_code'});
++          res.end(JSON.stringify({object: 'balance'}));
++        },
++        (err, client, closeServer) => {
++          if (err) {
++            closeServer();
++            return done(err);
++          }
++          client.balance
++            .retrieve()
++            .then((result) => {
++              expect(result.lastResponse.statusCode).to.equal(201);
++              expect(result.lastResponse.requestId).to.equal(
++                'req_test_status_code'
++              );
++            })
++            .then(() => {
++              closeServer();
++              done();
++            })
++            .catch((error) => {
++              closeServer();
++              done(error);
++            });
++        }
++      );
++    });
++  });
++
++  it('disposes a discarded fetch response before retrying', async () => {
++    let canceled = false;
++    let requests = 0;
++    const retryBody = new ReadableStream({
++      cancel() {
++        canceled = true;
++      },
++    });
++    const fetchFn = () => {
++      requests += 1;
++      if (requests === 1) {
++        return Promise.resolve(new Response(retryBody, {status: 503}));
++      }
++      return Promise.resolve(
++        new Response(JSON.stringify({id: 'ch_123', object: 'charge'}), {
++          status: 200,
++        })
++      );
++    };
++    const client = require('../src/stripe.cjs.node.js')(FAKE_API_KEY, {
++      httpClient: new FetchHttpClient(fetchFn as typeof fetch),
++      maxNetworkRetries: 1,
++      timeout: 2000,
++    });
++
++    const charge = await client.charges.retrieve('ch_123');
++
++    expect(charge.id).to.equal('ch_123');
++    expect(requests).to.equal(2);
++    expect(canceled).to.be.true;
++  });
++
++  it('aborts a stalled node-fetch response before retrying', async () => {
++    let sentPartialBody = false;
++    const stalledBody = new Readable({
++      read() {
++        if (!sentPartialBody) {
++          sentPartialBody = true;
++          this.push('partial');
++        }
++      },
++    });
++    nock('https://api.stripe.com')
++      .get('/v1/charges/ch_123')
++      .reply(503, () => stalledBody)
++      .get('/v1/charges/ch_123')
++      .reply(200, {id: 'ch_123', object: 'charge'});
++
++    const nodeFetch = require('node-fetch');
++    let firstSignal: AbortSignal | undefined;
++    let firstBody: Readable | undefined;
++    const fetchFn = async (
++      url: string,
++      init: RequestInit
++    ): Promise<Response> => {
++      const res = await nodeFetch(url, init);
++      if (!firstBody) {
++        firstSignal = init.signal as AbortSignal;
++        firstBody = res.body;
++      }
++      return res;
++    };
++    const client = require('../src/stripe.cjs.node.js')(FAKE_API_KEY, {
++      httpClient: new FetchHttpClient(fetchFn as typeof fetch),
++      maxNetworkRetries: 1,
++      timeout: 5000,
++    });
++
++    const charge = await client.charges.retrieve('ch_123');
++
++    expect(charge.id).to.equal('ch_123');
++    expect(firstSignal?.aborted).to.be.true;
++    expect(firstBody?.destroyed).to.be.true;
++  });
++
+   describe('_normalizeStripeContext', () => {
+     it('returns the req string if it exists, representation of the context if it exists', () => {
+       const result = sender._normalizeStripeContext('req', 'client');
+diff --git a/test/StripeEventNotificationHandler.spec.ts b/test/StripeEventNotificationHandler.spec.ts
+index f9b2f89..0b1b67e 100644
+--- a/test/StripeEventNotificationHandler.spec.ts
++++ b/test/StripeEventNotificationHandler.spec.ts
+@@ -6,6 +6,7 @@ import {
+   getTestServerStripe,
+   FAKE_API_KEY,
+ } from './testUtils.js';
++import {WebPlatformFunctions} from '../src/platform/WebPlatformFunctions.js';
+ 
+ const DUMMY_WEBHOOK_SECRET = 'whsec_test_secret';
+ 
+@@ -71,6 +72,26 @@ describe('StripeEventNotificationHandler', () => {
+   });
+ 
+   describe('handler registration and routing', () => {
++    it('verifies notifications with an asynchronous crypto provider', async () => {
++      const webStripe = getSpyableStripe({});
++      (webStripe as any)._platformFunctions = new WebPlatformFunctions();
++      const handler = webStripe.notificationHandler(
++        DUMMY_WEBHOOK_SECRET,
++        async () => {}
++      );
++      let handled = false;
++      handler.on('v1.billing.meter.error_report_triggered', async () => {
++        handled = true;
++      });
++
++      await handler.handle(
++        v1BillingMeterPayload,
++        generateHeader(v1BillingMeterPayload)
++      );
++
++      expect(handled).to.be.true;
++    });
++
+     it('should route event to registered handler', async () => {
+       let callbackCalled = false;
+       let receivedEvent: any = null;
+@@ -709,6 +730,57 @@ describe('StripeEventNotificationHandler', () => {
+ 
+       expect(errorThrown).to.be.true;
+     });
++
++    it('should reject blank webhook secrets', () => {
++      const blankSecrets = [
++        '',
++        ' ',
++        '\t',
++        '\r',
++        '\n',
++        '\f',
++        '\v',
++        ' \t\r\n\f\v',
++      ];
++
++      for (const secret of blankSecrets) {
++        expect(() => {
++          stripe.notificationHandler(secret, async () => {});
++        }).to.throw('webhookSecret must be a non-empty string');
++      }
++    });
++
++    it('should preserve surrounding whitespace in the webhook secret', async () => {
++      const secret = ` \t${DUMMY_WEBHOOK_SECRET}\r\n`;
++      let fallbackCalled = false;
++      const handler = stripe.notificationHandler(secret, async () => {
++        fallbackCalled = true;
++      });
++      const header = stripe.webhooks.generateTestHeaderString({
++        payload: v1BillingMeterPayload,
++        secret,
++      });
++
++      await handler.handle(v1BillingMeterPayload, header);
++
++      expect(fallbackCalled).to.be.true;
++    });
++
++    it('should accept a non-breaking-space-only webhook secret', async () => {
++      const secret = '\u00a0';
++      let fallbackCalled = false;
++      const handler = stripe.notificationHandler(secret, async () => {
++        fallbackCalled = true;
++      });
++      const header = stripe.webhooks.generateTestHeaderString({
++        payload: v1BillingMeterPayload,
++        secret,
++      });
++
++      await handler.handle(v1BillingMeterPayload, header);
++
++      expect(fallbackCalled).to.be.true;
++    });
+   });
+ 
+   describe('registeredEventTypes', () => {
+@@ -927,12 +999,6 @@ describe('StripeEventNotificationHandlerWithoutVerification', () => {
+     expect(typeof handler.handle).to.equal('function');
+   });
+ 
+-  it('should throw when constructing the original handler with an empty webhookSecret', () => {
+-    expect(() => {
+-      stripe.notificationHandler('', async () => {});
+-    }).to.throw(/webhookSecret must be a non-empty string/);
+-  });
+-
+   describe('preHandle', () => {
+     it('should run the registered handler when no preHandle hook is registered', async () => {
+       let callbackCalled = false;
+diff --git a/test/Webhook.spec.ts b/test/Webhook.spec.ts
+index ca3f1d7..42fc8f8 100644
+--- a/test/Webhook.spec.ts
++++ b/test/Webhook.spec.ts
+@@ -485,25 +485,60 @@ function createWebhooksTestSuite(stripe) {
+         );
+       });
+ 
+-      it('should raise a SignatureVerificationError when the signing secret is empty or nullish', async () => {
++      it('should raise a SignatureVerificationError when the signing secret is blank or nullish', async () => {
+         const header = stripe.webhooks.generateTestHeaderString({
+           payload: EVENT_PAYLOAD_STRING,
+           secret: SECRET,
+         });
+ 
+         const expectedMessage = /No webhook secret value was provided\. It should start with `whsec_`/;
++        const blankSecrets = [
++          '',
++          ' ',
++          '\t',
++          '\r',
++          '\n',
++          '\f',
++          '\v',
++          ' \t\r\n\f\v',
++          null,
++          undefined,
++        ];
++
++        await Promise.all(
++          blankSecrets.map((secret) =>
++            expect(
++              verifyHeaderFn(EVENT_PAYLOAD_STRING, header, secret)
++            ).to.be.rejectedWith(
++              StripeSignatureVerificationError,
++              expectedMessage
++            )
++          )
++        );
++      });
+ 
+-        await expect(
+-          verifyHeaderFn(EVENT_PAYLOAD_STRING, header, '')
+-        ).to.be.rejectedWith(StripeSignatureVerificationError, expectedMessage);
++      it('should preserve surrounding whitespace in the signing secret', async () => {
++        const secret = ` \t${SECRET}\r\n`;
++        const header = stripe.webhooks.generateTestHeaderString({
++          payload: EVENT_PAYLOAD_STRING,
++          secret,
++        });
+ 
+-        await expect(
+-          verifyHeaderFn(EVENT_PAYLOAD_STRING, header, null)
+-        ).to.be.rejectedWith(StripeSignatureVerificationError, expectedMessage);
++        expect(
++          await verifyHeaderFn(EVENT_PAYLOAD_STRING, header, secret, 0)
++        ).to.equal(true);
++      });
+ 
+-        await expect(
+-          verifyHeaderFn(EVENT_PAYLOAD_STRING, header, undefined)
+-        ).to.be.rejectedWith(StripeSignatureVerificationError, expectedMessage);
++      it('should accept a non-breaking-space-only signing secret', async () => {
++        const secret = '\u00a0';
++        const header = stripe.webhooks.generateTestHeaderString({
++          payload: EVENT_PAYLOAD_STRING,
++          secret,
++        });
++
++        expect(
++          await verifyHeaderFn(EVENT_PAYLOAD_STRING, header, secret, 0)
++        ).to.equal(true);
+       });
+ 
+       describe('custom CryptoProvider', () => {
+diff --git a/test/autoPagination.spec.ts b/test/autoPagination.spec.ts
+index 5f574a3..35d7a4e 100644
+--- a/test/autoPagination.spec.ts
++++ b/test/autoPagination.spec.ts
+@@ -6,6 +6,7 @@ import {makeAutoPaginationMethods} from '../src/autoPagination.js';
+ import {StripeResource} from '../src/StripeResource.js';
+ import {getMockStripe} from './testUtils.js';
+ import {StripeAPIError} from '../src/Error.js';
++import {Decimal} from '../src/Decimal.js';
+ 
+ describe('auto pagination', () => {
+   const testCase = (mockPaginationFn) => ({
+@@ -913,6 +914,179 @@ describe('auto pagination', () => {
+       expect(paramsLog).to.deep.equal(['?page=foo']);
+     });
+   });
++  describe('V2 search pagination', () => {
++    it('replays the original POST body for every next page URL', async () => {
++      const body = {
++        query: 'status:"active"',
++        sort: ['name', '-created'],
++        limit: 2,
++        future_field: {enabled: true},
++      };
++      const requests: Array<{method: string; path: string; data: unknown}> = [];
++      const pages = [
++        {data: [], next_page_url: '/v2/items/search?page=2&limit=2'},
++        {data: [{id: 'item_2'}], next_page_url: null},
++      ];
++      let page = 0;
++      const mockStripe = getMockStripe(
++        {},
++        (method, _host, path, data, _auth, _options, _usage, callback) => {
++          requests.push({method, path, data});
++          callback(null, Promise.resolve(pages[page]));
++          page += 1;
++        }
++      );
++      const paginator = makeAutoPaginationMethods(
++        new StripeResource(mockStripe),
++        body,
++        {stripeContext: 'ctx_123'},
++        'POST',
++        '/v2/items/search',
++        {methodType: 'search'},
++        Promise.resolve({
++          data: [{id: 'item_1'}],
++          next_page_url: '/v2/items/search?page=1&limit=2',
++        })
++      );
++
++      const result = await paginator.autoPagingToArray({limit: 10});
++      expect(result.map((item) => item.id)).to.deep.equal(['item_1', 'item_2']);
++      const requestBody = {
++        query: 'status:"active"',
++        sort: ['name', '-created'],
++        future_field: {enabled: true},
++      };
++      expect(requests).to.deep.equal([
++        {
++          method: 'POST',
++          path: '/v2/items/search?page=1&limit=2',
++          data: requestBody,
++        },
++        {
++          method: 'POST',
++          path: '/v2/items/search?page=2&limit=2',
++          data: requestBody,
++        },
++      ]);
++    });
++
++    it('preserves a bigint int64_string field across every replayed page', async () => {
++      const body = {
++        query: 'status:"active"',
++        amount: 10n,
++        limit: 2,
++      };
++      const requestSchema = {
++        kind: 'object',
++        fields: {
++          amount: {kind: 'int64_string'},
++        },
++      };
++      const requests: Array<{method: string; path: string; data: unknown}> = [];
++      const pages = [
++        {data: [], next_page_url: '/v2/items/search?page=2&limit=2'},
++        {data: [{id: 'item_2'}], next_page_url: null},
++      ];
++      let page = 0;
++      const mockStripe = getMockStripe(
++        {},
++        (method, _host, path, data, _auth, _options, _usage, callback) => {
++          requests.push({method, path, data});
++          callback(null, Promise.resolve(pages[page]));
++          page += 1;
++        }
++      );
++
++      // Constructing the paginator must not throw: JSON.stringify throws
++      // synchronously on a bigint, which the old JSON-based snapshot hit.
++      const paginator = makeAutoPaginationMethods(
++        new StripeResource(mockStripe),
++        body,
++        {},
++        'POST',
++        '/v2/items/search',
++        {methodType: 'search', requestSchema},
++        Promise.resolve({
++          data: [{id: 'item_1'}],
++          next_page_url: '/v2/items/search?page=1&limit=2',
++        })
++      );
++
++      const result = await paginator.autoPagingToArray({limit: 10});
++      expect(result.map((item) => item.id)).to.deep.equal(['item_1', 'item_2']);
++      const requestBody = {query: 'status:"active"', amount: '10'};
++      expect(requests).to.deep.equal([
++        {
++          method: 'POST',
++          path: '/v2/items/search?page=1&limit=2',
++          data: requestBody,
++        },
++        {
++          method: 'POST',
++          path: '/v2/items/search?page=2&limit=2',
++          data: requestBody,
++        },
++      ]);
++    });
++
++    it('preserves a Decimal decimal_string field across every replayed page', async () => {
++      const body = {
++        query: 'status:"active"',
++        fee: Decimal.from('1.50'),
++        limit: 2,
++      };
++      const requestSchema = {
++        kind: 'object',
++        fields: {
++          fee: {kind: 'decimal_string'},
++        },
++      };
++      const requests: Array<{method: string; path: string; data: unknown}> = [];
++      const pages = [
++        {data: [], next_page_url: '/v2/items/search?page=2&limit=2'},
++        {data: [{id: 'item_2'}], next_page_url: null},
++      ];
++      let page = 0;
++      const mockStripe = getMockStripe(
++        {},
++        (method, _host, path, data, _auth, _options, _usage, callback) => {
++          requests.push({method, path, data});
++          callback(null, Promise.resolve(pages[page]));
++          page += 1;
++        }
++      );
++
++      const paginator = makeAutoPaginationMethods(
++        new StripeResource(mockStripe),
++        body,
++        {},
++        'POST',
++        '/v2/items/search',
++        {methodType: 'search', requestSchema},
++        Promise.resolve({
++          data: [{id: 'item_1'}],
++          next_page_url: '/v2/items/search?page=1&limit=2',
++        })
++      );
++
++      const result = await paginator.autoPagingToArray({limit: 10});
++      expect(result.map((item) => item.id)).to.deep.equal(['item_1', 'item_2']);
++      const requestBody = {query: 'status:"active"', fee: '1.5'};
++      expect(requests).to.deep.equal([
++        {
++          method: 'POST',
++          path: '/v2/items/search?page=1&limit=2',
++          data: requestBody,
++        },
++        {
++          method: 'POST',
++          path: '/v2/items/search?page=2&limit=2',
++          data: requestBody,
++        },
++      ]);
++    });
++  });
++
+   describe('stack traces', () => {
+     // Builds a paginator whose first page succeeds but whose second page
+     // request fails with an error that has only fake SDK-internal frames,
+diff --git a/testProjects/types-cjs-node16/typescriptTest.ts b/testProjects/types-cjs-node16/typescriptTest.ts
+index 95aa4a9..74c9600 100644
+--- a/testProjects/types-cjs-node16/typescriptTest.ts
++++ b/testProjects/types-cjs-node16/typescriptTest.ts
+@@ -109,6 +109,20 @@ async (): Promise<void> => {
+       const meter: Stripe.Billing.Meter = await event.fetchRelatedObject();
+     }
+   );
++  unverifiedHandler.on('custom.event', async (event) => {
++    const notification: Stripe.V2.Core.EventNotification = event;
++    // @ts-expect-error - an unknown name must not narrow to a known event
++    const known: Stripe.Events.V1BillingMeterErrorReportTriggeredEventNotification = event;
++  });
++  const mixedType: 'v1.billing.meter.error_report_triggered' | 'custom.event' =
++    Math.random() < 0.5
++      ? 'v1.billing.meter.error_report_triggered'
++      : 'custom.event';
++  unverifiedHandler.on(mixedType, async (event) => {
++    const notification: Stripe.V2.Core.EventNotification = event;
++    // @ts-expect-error - the custom alternative prevents known-event narrowing
++    const known: Stripe.Events.V1BillingMeterErrorReportTriggeredEventNotification = event;
++  });
+ 
+   // handle() takes only the body; there is no signature to pass
+   const res: void = await unverifiedHandler.handle('');
+diff --git a/testProjects/types-cjs/typescriptTest.ts b/testProjects/types-cjs/typescriptTest.ts
+index be95802..05a2b8a 100644
+--- a/testProjects/types-cjs/typescriptTest.ts
++++ b/testProjects/types-cjs/typescriptTest.ts
+@@ -464,6 +464,20 @@ async (): Promise<void> => {
+       const meter: Stripe.Billing.Meter = await event.fetchRelatedObject();
+     }
+   );
++  unverifiedHandler.on('custom.event', async (event) => {
++    const notification: Stripe.V2.Core.EventNotification = event;
++    // @ts-expect-error - an unknown name must not narrow to a known event
++    const known: Stripe.Events.V1BillingMeterErrorReportTriggeredEventNotification = event;
++  });
++  const mixedType: 'v1.billing.meter.error_report_triggered' | 'custom.event' =
++    Math.random() < 0.5
++      ? 'v1.billing.meter.error_report_triggered'
++      : 'custom.event';
++  unverifiedHandler.on(mixedType, async (event) => {
++    const notification: Stripe.V2.Core.EventNotification = event;
++    // @ts-expect-error - the custom alternative prevents known-event narrowing
++    const known: Stripe.Events.V1BillingMeterErrorReportTriggeredEventNotification = event;
++  });
+ 
+   // handle() takes only the body; there is no signature to pass
+   const res: void = await unverifiedHandler.handle('');
+diff --git a/testProjects/types/typescriptTest.ts b/testProjects/types/typescriptTest.ts
+index ceacd68..f18f007 100644
+--- a/testProjects/types/typescriptTest.ts
++++ b/testProjects/types/typescriptTest.ts
+@@ -178,6 +178,9 @@ stripe = new Stripe('sk_test_123', {unknownProperty: true});
+ const maxBufferedRequestMetrics: number =
+   Stripe.StripeResource.MAX_BUFFERED_REQUEST_METRICS;
+ 
++declare const v2SearchResult: Stripe.V2SearchResult<Stripe.V2.Core.Event>;
++declare const v2SearchResultPromise: Stripe.V2SearchResultPromise<Stripe.V2.Core.Event>;
++
+ // Test NodeHttpClient request processing.
+ import {Agent} from 'http';
+ async (): Promise<void> => {
+@@ -433,8 +436,23 @@ async (): Promise<void> => {
+       // @ts-expect-error - shouldn't be available
+       const meter: Stripe.Billing.Meter = await event.fetchRelatedObject();
+       const evt: Stripe.Events.V1BillingMeterNoMeterFoundEvent = await event.fetchEvent();
++    })
++    .on('custom.event', async (event) => {
++      const e: Stripe.V2.Core.EventNotification = event;
++      // @ts-expect-error - a custom event cannot be narrowed to a known event
++      const known: Stripe.Events.V1BillingMeterNoMeterFoundEventNotification = event;
+     });
+ 
++  const mixedType: 'v1.billing.meter.error_report_triggered' | 'custom.event' =
++    Math.random() < 0.5
++      ? 'v1.billing.meter.error_report_triggered'
++      : 'custom.event';
++  handler.on(mixedType, async (event) => {
++    const notification: Stripe.V2.Core.EventNotification = event;
++    // @ts-expect-error - the custom alternative prevents known-event narrowing
++    const known: Stripe.Events.V1BillingMeterErrorReportTriggeredEventNotification = event;
++  });
++
+   const res: void = await handler.handle('', '');
+ 
+   // @ts-expect-error - preHandle callback must resolve boolean, not void

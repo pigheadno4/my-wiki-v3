@@ -2,9 +2,17 @@
 title: "GitHub changelog: stripe/stripe-node"
 type: source
 date_ingested: 2026-08-08
-date_updated: 2026-10-18
+date_updated: 2026-12-05
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-node/snapshots/2026-12-05-dd92429/manifest.json"
+  - "github/stripe/stripe-node/supplements/2026-12-05-dd92429-f4537fce/manifest.json"
+  - "github/stripe/stripe-node/releases/stripe/23.2.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/manifest.json"
+  - "github/stripe/stripe-node/releases/stripe/23.1.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/manifest.json"
+  - "github/stripe/stripe-node/supplements/2026-12-05-3af59f7-592e5d3f/manifest.json"
+  - "github/stripe/stripe-node/releases/stripe/23.0.1/2026-12-05/manifest.json"
   - "github/stripe/stripe-node/snapshots/2026-10-18-fe645f6/manifest.json"
   - "github/stripe/stripe-node/supplements/2026-10-18-fe645f6-8f77364b/manifest.json"
   - "github/stripe/stripe-node/snapshots/2026-09-21-d9d0927/manifest.json"
@@ -19,6 +27,30 @@ tags: [stripe, stripe-node, node-js, changelog, github-repository]
 ## Overview
 
 Package-qualified retained release history for `stripe/stripe-node`. Cumulative implementation knowledge belongs in [[source-github-stripe-node]].
+
+## `stripe@23.2.0` - Change Set `dd92429` (2026-11-18)
+
+- **Identity:** `stripe@23.1.0` -> `stripe@23.2.0`, exact SHA `dd924299e2517e2b4e3b571aa7f20f295289ea71`, API `2026-11-18.endive`, OpenAPI `v2602`.
+- **Mode:** Full additive with focused reading, 2026-12-05. Exact-SHA notification handler included. Earlier history retained.
+- **Findings:** Pins November Endive. Corrects event fetch scoping, improves webhook diagnostics and multipart encoding, and adds Checkout tax-address precision and PaymentIntent lodging/car-rental data.
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/manifest.json), [release](../../../../raw/github/stripe/stripe-node/releases/stripe/23.2.0/2026-12-05/manifest.json), [exact-SHA changelog](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.1.0--23.2.0/comparison.json), [handler supplement](../../../../raw/github/stripe/stripe-node/supplements/2026-12-05-dd92429-f4537fce/manifest.json), [attachment](../../../../tracking/github/repos/stripe/stripe-node/evidence-attachments/github-055daf7e1482b7c40ffc/attachment.json). Implementation and limits: [[source-github-stripe-node]].
+
+## `stripe@23.1.0` - Change Set `6d5ed96` (2026-10-29)
+
+- **Identity:** `stripe@23.0.1` -> `stripe@23.1.0`, exact SHA `6d5ed967d602224ac3056dc3f0befbb55487ee50`, API `2026-10-28.endive`, OpenAPI `v2596`.
+- **Mode:** Full additive with focused reading, 2026-12-05. Earlier history retained.
+- **Findings:** Pins October Endive. Adds active Elements Session PaymentIntent updates, `hi-IN`, card credential-usage fields, and generated Billing, 3DS, and V2 Money Management contracts.
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/manifest.json), [release](../../../../raw/github/stripe/stripe-node/releases/stripe/23.1.0/2026-12-05/manifest.json), [exact-SHA changelog](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.0.1--23.1.0/comparison.json). Implementation and limits: [[source-github-stripe-node]].
+
+## `stripe@23.0.1` - Change Set `3af59f7` (2026-10-22)
+
+- **Identity:** `stripe@23.0.0` -> `stripe@23.0.1`, exact SHA `3af59f7c86a2350a8ea5298473f258d622bd8651`, API `2026-09-30.endive`, OpenAPI `v2526`.
+- **Mode:** Delta with focused reading, 2026-12-05. Exact-SHA notification handler included. Earlier history retained.
+- **Findings:** Verified webhook-secret validation, async notification handling, V2 Search pagination, and Fetch retry/status fixes. API pin unchanged.
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/manifest.json), [release](../../../../raw/github/stripe/stripe-node/releases/stripe/23.0.1/2026-12-05/manifest.json), [exact-SHA changelog](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.0.0--23.0.1/comparison.json), [handler supplement](../../../../raw/github/stripe/stripe-node/supplements/2026-12-05-3af59f7-592e5d3f/manifest.json), [attachment](../../../../tracking/github/repos/stripe/stripe-node/evidence-attachments/github-af97ef60ffbee54cce5f/attachment.json). Implementation and limits: [[source-github-stripe-node]].
 
 ## `stripe@23.0.0` - Change Set `fe645f6` (2026-09-30)
 

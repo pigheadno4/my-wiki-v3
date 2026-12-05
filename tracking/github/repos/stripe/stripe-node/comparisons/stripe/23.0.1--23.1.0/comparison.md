@@ -1,0 +1,191 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-node`
+- Package: `stripe`
+- From: `23.0.1` (`3af59f7c86a2350a8ea5298473f258d622bd8651`)
+- To: `23.1.0` (`6d5ed967d602224ac3056dc3f0befbb55487ee50`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `.hark/changes/2026-10-29_stripe-openapi_30cc2031.change.md`
+- `.hark/releases.json`
+- `CHANGELOG.md`
+- `CODEGEN_VERSION`
+- `OPENAPI_VERSION`
+- `VERSION`
+- `package.json`
+- `src/Error.ts`
+- `src/StripeEventNotificationHandler.ts`
+- `src/Types.ts`
+- `src/apiVersion.ts`
+- `src/resources.ts`
+- `src/resources/AccountSessions.ts`
+- `src/resources/Accounts.ts`
+- `src/resources/Apps/Installs.ts`
+- `src/resources/BillingPortal/Configurations.ts`
+- `src/resources/BillingPortal/Sessions.ts`
+- `src/resources/Cards.ts`
+- `src/resources/Charges.ts`
+- `src/resources/Checkout/Sessions.ts`
+- `src/resources/CustomerCashBalanceTransactions.ts`
+- `src/resources/Customers.ts`
+- `src/resources/Disputes.ts`
+- `src/resources/Events.ts`
+- `src/resources/FinancialConnections/Accounts.ts`
+- `src/resources/InvoiceItems.ts`
+- `src/resources/Invoices.ts`
+- `src/resources/Issuing/Cards.ts`
+- `src/resources/PaymentAttemptRecords.ts`
+- `src/resources/PaymentIntents.ts`
+- `src/resources/PaymentLinks.ts`
+- `src/resources/PaymentRecords.ts`
+- `src/resources/Payouts.ts`
+- `src/resources/Refunds.ts`
+- `src/resources/SetupAttempts.ts`
+- `src/resources/SetupIntents.ts`
+- `src/resources/SourceMandateNotifications.ts`
+- `src/resources/SubscriptionItems.ts`
+- `src/resources/SubscriptionSchedules.ts`
+- `src/resources/Subscriptions.ts`
+- `src/resources/Tax/CalculationLineItems.ts`
+- `src/resources/Tax/Calculations.ts`
+- `src/resources/Tax/Registrations.ts`
+- `src/resources/Tax/Transactions.ts`
+- `src/resources/TaxIds.ts`
+- `src/resources/TaxRates.ts`
+- `src/resources/Terminal/Configurations.ts`
+- `src/resources/Terminal/Readers.ts`
+- `src/resources/TestHelpers/Customers.ts`
+- `src/resources/Tokens.ts`
+- `src/resources/Treasury/ReceivedCredits.ts`
+- `src/resources/Treasury/TransactionEntries.ts`
+- `src/resources/Treasury/Transactions.ts`
+- `src/resources/V2/Core/AccountPersons.ts`
+- `src/resources/V2/Core/AccountTokens.ts`
+- `src/resources/V2/Core/Accounts.ts`
+- `src/resources/V2/Core/Accounts/PersonTokens.ts`
+- `src/resources/V2/Core/Accounts/Persons.ts`
+- `src/resources/V2/Core/EventDestinations.ts`
+- `src/resources/V2/Core/Events.ts`
+- `src/resources/V2/Core/Vault/GbBankAccounts.ts`
+- `src/resources/V2/Core/Vault/UsBankAccounts.ts`
+- `src/resources/V2/Core/Vault/index.ts`
+- `src/resources/V2/Core/index.ts`
+- `src/resources/V2/MoneyManagement/Adjustments.ts`
+- `src/resources/V2/MoneyManagement/FinancialAccounts.ts`
+- `src/resources/V2/MoneyManagement/FinancialAddressCreditSimulations.ts`
+- `src/resources/V2/MoneyManagement/FinancialAddresses.ts`
+- `src/resources/V2/MoneyManagement/InboundTransfers.ts`
+- `src/resources/V2/MoneyManagement/OutboundPayments.ts`
+- `src/resources/V2/MoneyManagement/OutboundSetupIntents.ts`
+- `src/resources/V2/MoneyManagement/PayoutIntents.ts`
+- `src/resources/V2/MoneyManagement/PayoutMethods.ts`
+- `src/resources/V2/MoneyManagement/PayoutMethodsBankAccountSpec.ts`
+- `src/resources/V2/MoneyManagement/ReceivedCredits.ts`
+- `src/resources/V2/MoneyManagement/RecipientVerifications.ts`
+- `src/resources/V2/MoneyManagement/TestHelpers/FinancialAddresses.ts`
+- `src/resources/V2/MoneyManagement/TestHelpers/index.ts`
+- `src/resources/V2/MoneyManagement/TransactionEntries.ts`
+- `src/resources/V2/MoneyManagement/Transactions.ts`
+- `src/resources/V2/MoneyManagement/index.ts`
+- `src/resources/V2/TestHelpers/MoneyManagement.ts`
+- `src/resources/V2/TestHelpers/index.ts`
+- `src/resources/V2/index.ts`
+- `src/resources/WebhookEndpoints.ts`
+- `src/stripe.cjs.node.ts`
+- `src/stripe.core.ts`
+- `src/stripe.esm.node.ts`
+- `test/resources/generated_examples_test.spec.js`
+
+## Upstream changes
+
+- `added`: `.hark/changes/2026-10-29_stripe-openapi_30cc2031.change.md`
+- `modified`: `.hark/releases.json`
+- `modified`: `CHANGELOG.md`
+- `modified`: `CODEGEN_VERSION`
+- `modified`: `OPENAPI_VERSION`
+- `modified`: `VERSION`
+- `modified`: `package.json`
+- `modified`: `src/Error.ts`
+- `modified`: `src/StripeEventNotificationHandler.ts`
+- `modified`: `src/Types.ts`
+- `modified`: `src/apiVersion.ts`
+- `modified`: `src/resources.ts`
+- `modified`: `src/resources/AccountSessions.ts`
+- `modified`: `src/resources/Accounts.ts`
+- `modified`: `src/resources/Apps/Installs.ts`
+- `modified`: `src/resources/BillingPortal/Configurations.ts`
+- `modified`: `src/resources/BillingPortal/Sessions.ts`
+- `modified`: `src/resources/Cards.ts`
+- `modified`: `src/resources/Charges.ts`
+- `modified`: `src/resources/Checkout/Sessions.ts`
+- `modified`: `src/resources/CustomerCashBalanceTransactions.ts`
+- `modified`: `src/resources/Customers.ts`
+- `modified`: `src/resources/Disputes.ts`
+- `modified`: `src/resources/Events.ts`
+- `modified`: `src/resources/FinancialConnections/Accounts.ts`
+- `modified`: `src/resources/InvoiceItems.ts`
+- `modified`: `src/resources/Invoices.ts`
+- `modified`: `src/resources/Issuing/Cards.ts`
+- `modified`: `src/resources/PaymentAttemptRecords.ts`
+- `modified`: `src/resources/PaymentIntents.ts`
+- `modified`: `src/resources/PaymentLinks.ts`
+- `modified`: `src/resources/PaymentRecords.ts`
+- `modified`: `src/resources/Payouts.ts`
+- `modified`: `src/resources/Refunds.ts`
+- `modified`: `src/resources/SetupAttempts.ts`
+- `modified`: `src/resources/SetupIntents.ts`
+- `modified`: `src/resources/SourceMandateNotifications.ts`
+- `modified`: `src/resources/SubscriptionItems.ts`
+- `modified`: `src/resources/SubscriptionSchedules.ts`
+- `modified`: `src/resources/Subscriptions.ts`
+- `modified`: `src/resources/Tax/CalculationLineItems.ts`
+- `modified`: `src/resources/Tax/Calculations.ts`
+- `modified`: `src/resources/Tax/Registrations.ts`
+- `modified`: `src/resources/Tax/Transactions.ts`
+- `modified`: `src/resources/TaxIds.ts`
+- `modified`: `src/resources/TaxRates.ts`
+- `modified`: `src/resources/Terminal/Configurations.ts`
+- `modified`: `src/resources/Terminal/Readers.ts`
+- `modified`: `src/resources/TestHelpers/Customers.ts`
+- `modified`: `src/resources/Tokens.ts`
+- `modified`: `src/resources/Treasury/ReceivedCredits.ts`
+- `modified`: `src/resources/Treasury/TransactionEntries.ts`
+- `modified`: `src/resources/Treasury/Transactions.ts`
+- `modified`: `src/resources/V2/Core/AccountPersons.ts`
+- `modified`: `src/resources/V2/Core/AccountTokens.ts`
+- `modified`: `src/resources/V2/Core/Accounts.ts`
+- `modified`: `src/resources/V2/Core/Accounts/PersonTokens.ts`
+- `modified`: `src/resources/V2/Core/Accounts/Persons.ts`
+- `modified`: `src/resources/V2/Core/EventDestinations.ts`
+- `modified`: `src/resources/V2/Core/Events.ts`
+- `added`: `src/resources/V2/Core/Vault/GbBankAccounts.ts`
+- `added`: `src/resources/V2/Core/Vault/UsBankAccounts.ts`
+- `added`: `src/resources/V2/Core/Vault/index.ts`
+- `modified`: `src/resources/V2/Core/index.ts`
+- `added`: `src/resources/V2/MoneyManagement/Adjustments.ts`
+- `added`: `src/resources/V2/MoneyManagement/FinancialAccounts.ts`
+- `added`: `src/resources/V2/MoneyManagement/FinancialAddressCreditSimulations.ts`
+- `added`: `src/resources/V2/MoneyManagement/FinancialAddresses.ts`
+- `added`: `src/resources/V2/MoneyManagement/InboundTransfers.ts`
+- `added`: `src/resources/V2/MoneyManagement/OutboundPayments.ts`
+- `added`: `src/resources/V2/MoneyManagement/OutboundSetupIntents.ts`
+- `added`: `src/resources/V2/MoneyManagement/PayoutIntents.ts`
+- `added`: `src/resources/V2/MoneyManagement/PayoutMethods.ts`
+- `added`: `src/resources/V2/MoneyManagement/PayoutMethodsBankAccountSpec.ts`
+- `added`: `src/resources/V2/MoneyManagement/ReceivedCredits.ts`
+- `added`: `src/resources/V2/MoneyManagement/RecipientVerifications.ts`
+- `added`: `src/resources/V2/MoneyManagement/TestHelpers/FinancialAddresses.ts`
+- `added`: `src/resources/V2/MoneyManagement/TestHelpers/index.ts`
+- `added`: `src/resources/V2/MoneyManagement/TransactionEntries.ts`
+- `added`: `src/resources/V2/MoneyManagement/Transactions.ts`
+- `added`: `src/resources/V2/MoneyManagement/index.ts`
+- `added`: `src/resources/V2/TestHelpers/MoneyManagement.ts`
+- `added`: `src/resources/V2/TestHelpers/index.ts`
+- `modified`: `src/resources/V2/index.ts`
+- `modified`: `src/resources/WebhookEndpoints.ts`
+- `modified`: `src/stripe.cjs.node.ts`
+- `modified`: `src/stripe.core.ts`
+- `modified`: `src/stripe.esm.node.ts`
+- `modified`: `test/resources/generated_examples_test.spec.js`

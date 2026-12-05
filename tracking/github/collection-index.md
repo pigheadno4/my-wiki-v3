@@ -71,7 +71,7 @@ Generated: `2026-12-05`
 | stripe | `stripe/link-cli` | tier2 | semver-tags / tagged-tree-v1 | monthly | 2026-08-15 | ingested | 2026-09-15 | `collect-baseline` |
 | stripe | `stripe/stripe-apps` | tier2 | commit / commit-tree-v1 | monthly | 2026-11-30 | ingested | 2026-12-30 | `wait` |
 | stripe | `stripe/stripe-cli` | tier2 | semver-tags / tagged-tree-v1 | monthly | 2026-11-30 | ingested | 2026-12-30 | `wait` |
-| stripe | `stripe/stripe-node` | tier2 | semver-tags / npm-tracked-source-v1 | monthly | 2026-10-18 | ingested | 2026-11-18 | `collect-baseline` |
+| stripe | `stripe/stripe-node` | tier2 | semver-tags / npm-tracked-source-v1 | monthly | 2026-12-05 | ingested | 2027-01-05 | `wait` |
 | stripe | `stripe/stripe-php` | tier2 | semver-tags / tagged-tree-v1 | monthly | 2026-10-18 | ingested | 2026-11-18 | `collect-baseline` |
 | stripe | `stripe/sync-engine` | tier2 | commit / commit-tree-v1 | monthly | 2026-11-30 | ingested | 2026-12-30 | `wait` |
 | stripe | `stripe/stripe-ios-spm` | tier3 | semver-tags / tagged-tree-v1 | on-demand | 2026-11-30 | ingested | - | `wait` |

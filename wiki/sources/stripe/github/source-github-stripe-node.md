@@ -2,9 +2,17 @@
 title: "GitHub: stripe/stripe-node"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-10-18
+date_updated: 2026-12-05
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-node/snapshots/2026-12-05-dd92429/manifest.json"
+  - "github/stripe/stripe-node/supplements/2026-12-05-dd92429-f4537fce/manifest.json"
+  - "github/stripe/stripe-node/releases/stripe/23.2.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/manifest.json"
+  - "github/stripe/stripe-node/releases/stripe/23.1.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/manifest.json"
+  - "github/stripe/stripe-node/supplements/2026-12-05-3af59f7-592e5d3f/manifest.json"
+  - "github/stripe/stripe-node/releases/stripe/23.0.1/2026-12-05/manifest.json"
   - "github/stripe/stripe-node/snapshots/2026-10-18-fe645f6/manifest.json"
   - "github/stripe/stripe-node/supplements/2026-10-18-fe645f6-8f77364b/manifest.json"
   - "github/stripe/stripe-node/snapshots/2026-09-21-d9d0927/manifest.json"
@@ -23,7 +31,7 @@ tags: [stripe, stripe-node, node-js, sdk, typescript, payment-intents, checkout,
 
 Repository: <https://github.com/stripe/stripe-node>
 
-**Latest ingested:** additive full baseline `stripe@23.0.0`, SHA `fe645f63d645011aca38dff9e245c1cf7b9ae60e`, API `2026-09-30.endive`. The earlier generic sections below describe retained v22 knowledge; the v23 chapter explicitly qualifies changed contracts. No v22 version chapter is replaced.
+**Latest ingested:** `stripe@23.2.0`, SHA `dd924299e2517e2b4e3b571aa7f20f295289ea71`, API `2026-11-18.endive`. The earlier generic sections describe retained v22 knowledge; the version-qualified v23 sections preserve the 23.0.0 baseline and later changes.
 
 ## Evidence Boundary
 
@@ -63,7 +71,7 @@ The 22.6.1 delta uses an explicitly approved focused-reading exception: changed 
 
 | Package | Latest ingested release | Pinned API | OpenAPI marker | Node support | Evidence status |
 | --- | --- | --- | --- | --- | --- |
-| `stripe` | `23.0.0` | `2026-09-30.endive` | `v2526` | Node.js 20+ | Approved full with focused reading and exact-SHA handler supplement; v22 retained |
+| `stripe` | `23.2.0` | `2026-11-18.endive` | `v2602` | Node.js 20+ | Full additive with focused reading; all earlier versions retained |
 
 This table reports wiki ingest progress, not the latest release currently published upstream.
 
@@ -356,6 +364,43 @@ Subscription update/resume billing-cycle anchors change from scalar enums to `{t
 ### Retained Limits and Query Routing
 
 Unchanged public APIs, pagination, error classes, request hardening, V1 idempotency at zero retries and extensibility constraints remain the v22 baseline unless overridden above. The 24-to-240 handler set does not mean every generated notification implementation was retained. Newly exported Apps Install, ProductCatalog TrialOffer, Tax Location and ThreeDSecure Authentication and non-checkout V2/Financial Connections changes remain navigation/release-note scope only. Collect/read their exact implementation before detailed behavioral answers. No SDK install/build, upstream tests, browser or provider payment execution was performed.
+
+## 23.0.1 Notification Verification, V2 Search and Fetch Cleanup
+
+`stripe@23.0.0` -> `stripe@23.0.1`, exact SHA `3af59f7c86a2350a8ea5298473f258d622bd8651`. Upstream changelog date 2026-10-22; delta ingest on 2026-12-05 with focused reading. API pin `2026-09-30.endive`; OpenAPI `v2526`.
+
+- **Webhook and notification handling:** Shared verification and the handler constructor reject empty or ASCII-whitespace-only secrets; this is not trimming a nonblank secret or skipping signature verification. The verified handler switches from the synchronous thin parser to awaiting `parseEventNotificationAsync`. Its `on()` type falls back to the full notification union when a requested event name cannot be narrowed.
+- **V2 Search:** `V2SearchResult<T>` exposes `total_count`; the promise supports async iteration and auto-pagination. Page requests use POST, with a serialized snapshot of the search parameters rather than later caller mutations; `limit` belongs in the URL on the first page. This is SDK machinery, not evidence that all V2 resources expose a search endpoint.
+- **Fetch:** The retry branch disposes of a response it is discarding before retrying, releasing timeout resources and attempting to abort or close the unread body. The successful JSON path sets `lastResponse.statusCode` when the raw transport response lacks it. This does not widen retry eligibility or imply a new body-read retry loop.
+
+**Grounding:** [`parseEventNotificationAsync`](../../../../raw/github/stripe/stripe-node/supplements/2026-12-05-3af59f7-592e5d3f/files/src/StripeEventNotificationHandler.ts#L408), [`isBlankWebhookSecret`](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/files/src/utils.ts#L513), [`V2SearchResultPromise`](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/files/src/lib.ts#L283), and [`res.dispose?.()`](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/files/src/RequestSender.ts#L744).
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/manifest.json), [release](../../../../raw/github/stripe/stripe-node/releases/stripe/23.0.1/2026-12-05/manifest.json), [exact-SHA changelog](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-3af59f7/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.0.0--23.0.1/comparison.json), [handler supplement](../../../../raw/github/stripe/stripe-node/supplements/2026-12-05-3af59f7-592e5d3f/manifest.json), [attachment](../../../../tracking/github/repos/stripe/stripe-node/evidence-attachments/github-af97ef60ffbee54cce5f/attachment.json). No upstream build, tests, live API or payment execution. Earlier version chapters remain in place.
+
+## 23.1.0 October Endive Checkout and Generated Contracts
+
+`stripe@23.0.1` -> `stripe@23.1.0`, exact SHA `6d5ed967d602224ac3056dc3f0befbb55487ee50`. Upstream changelog date 2026-10-29; full additive ingest on 2026-12-05 with focused reading. API pin `2026-10-28.endive`; OpenAPI `v2596`.
+
+- **Checkout Session updates:** The new `SessionUpdateParams.payment_intent_data` subset includes description, metadata and future-use configuration. The generated comments restrict it to active Elements (`ui_mode: 'elements'`) Sessions in payment mode. Updating during an action or confirmation abandons that attempt and returns the intent to `requires_payment_method`; processing or terminal states are excluded. A `setup_future_usage` mutation must be wrapped in and awaited through `runServerUpdate`.
+- **Checkout and card declarations:** Adds `hi-IN` for Checkout locale, subscription invoice settings for tax IDs and invoice text/custom fields, and separate `setup_credential_usage` and `stored_credential_usage` card options. These declarations are not client rollout, consent, or merchant eligibility evidence.
+- **Billing and event shapes:** Subscription Schedule response `pause_schedules` becomes required; do not copy that response requirement to create/update requests. The generated snapshot events add 3DS authentication lifecycle types. The handler exact comparison expands its known-event list for invoice/subscription and V2 Money Management notifications; it does not change dispatch or signature verification in this release.
+- **V2 and scope:** Retained registry and error mapping add Money Management/Vault namespaces and typed errors such as `CannotProceedError`. Individual new resource implementations and Billing Portal pause/expiration changes are outside this checkout-focused capsule; use the release changelog for overview, not detailed operational claims.
+
+**Grounding:** [API version](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/files/src/apiVersion.ts#L3), [`payment_intent_data`](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/files/src/resources/Checkout/Sessions.ts#L7757), [`setup_credential_usage`](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/files/src/resources/PaymentIntents.ts#L2509), and [`pause_schedules`](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/files/src/resources/SubscriptionSchedules.ts#L278).
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/manifest.json), [release](../../../../raw/github/stripe/stripe-node/releases/stripe/23.1.0/2026-12-05/manifest.json), [exact-SHA changelog](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-6d5ed96/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.0.1--23.1.0/comparison.json). No upstream build, tests, live API or payment execution. Earlier version chapters remain in place.
+
+## 23.2.0 November Endive Event Context, Diagnostics and Checkout Types
+
+`stripe@23.1.0` -> `stripe@23.2.0`, exact SHA `dd924299e2517e2b4e3b571aa7f20f295289ea71`. Upstream changelog date 2026-11-18; full additive ingest on 2026-12-05 with focused reading. API pin `2026-11-18.endive`; OpenAPI `v2602`.
+
+- **Notification context:** `fetchEvent()` and `fetchRelatedObject()` use a client derived with `withStripeContext(parsed.context)`. That client does not inherit the original `stripeAccount`; the missing-related-object branch still resolves to null. Stripe also reports a corresponding fix for events retrieve/list enrichment; the helper's implementation is outside the retained capsule. The attached handler change adds five Claimable Sandbox entries to its known-event set, not a new dispatch or signature-verification path.
+- **Diagnostics and transport:** Signature-mismatch diagnostics can distinguish signing-secret and body mismatches when header metadata is available; generic errors remain the fallback. They do not relax verification. `StripeError.message` prefixes a request ID when one is available. Multipart serialization in `utils.ts` omits `undefined`, emits an empty string for `null`, and converts dates to Unix seconds; file/buffer handling remains a separate branch. Stripe's changelog also documents RFC 3339 V2 time filters; retained numeric types are not evidence the server accepts numeric bounds.
+- **Checkout/Payments contracts:** Checkout automatic tax gains `address_collection_precision` (`full` or `minimal`) for form-mode Sessions under the billing-address conditions in the generated comments. PaymentIntent `payment_details` gains car-rental and lodging arrays on create, confirm, update, capture and response. Payment Links type capture method on update and allow its emptyable form on create. These are SDK declarations, not merchant eligibility, terminal behavior, or a guarantee of interchange outcomes.
+
+**Grounding:** [API version](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/apiVersion.ts#L3), [event-scoped fetch](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/stripe.core.ts#L1658), [signature diagnostics](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/Webhooks.ts#L493), and [Checkout tax address precision](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/src/resources/Checkout/Sessions.ts#L4226).
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/manifest.json), [release](../../../../raw/github/stripe/stripe-node/releases/stripe/23.2.0/2026-12-05/manifest.json), [exact-SHA changelog](../../../../raw/github/stripe/stripe-node/snapshots/2026-12-05-dd92429/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-node/comparisons/stripe/23.1.0--23.2.0/comparison.json), [handler supplement](../../../../raw/github/stripe/stripe-node/supplements/2026-12-05-dd92429-f4537fce/manifest.json), [attachment](../../../../tracking/github/repos/stripe/stripe-node/evidence-attachments/github-055daf7e1482b7c40ffc/attachment.json). No upstream build, tests, live API or payment execution. Earlier version chapters remain in place.
 
 ## Retained History
 

@@ -6,6 +6,18 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-05] ingest | Stripe Node `23.2.0`
+
+Full additive with focused reading, `github-055daf7e1482b7c40ffc`. Pins November Endive. Corrects event fetch scoping, improves webhook diagnostics and multipart encoding, and adds Checkout tax-address precision and PaymentIntent lodging/car-rental data. Earlier history preserved. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
+
+## [2026-12-05] ingest | Stripe Node `23.1.0`
+
+Full additive with focused reading, `github-38cd7b5a7d390b4d1ea7`. Pins October Endive. Adds active Elements Session PaymentIntent updates, `hi-IN`, card credential-usage fields, and generated Billing, 3DS, and V2 Money Management contracts. Earlier history preserved. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
+
+## [2026-12-05] ingest | Stripe Node `23.0.1`
+
+Delta with focused reading, `github-af97ef60ffbee54cce5f`. Verified webhook-secret validation, async notification handling, V2 Search pagination, and Fetch retry/status fixes. API pin unchanged. Earlier history preserved. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
+
 ## [2026-11-30] ingest | Stripe Sync Engine `default-branch@559fc8e`
 
 Approved full additive ingest with focused reading, `github-a714f435f1c270aedd60`. Read all 11 changed retained files; verified 154 unchanged files and preserved the August baseline. Recorded the wizard and CLI validation changes, remote diagnostics, Supabase wrapper limits, and Postgres SSL handling. See [[source-github-sync-engine]] and [[changelog-github-sync-engine]]. No runtime checks were run.
