@@ -1,0 +1,354 @@
+# GitHub ingest packet
+
+- Repository: `adyen/adyen-web`
+- Work item: `github-8de73c4b19aad005bc70`
+- Snapshot: `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `high`
+
+## `@adyen/adyen-web`
+
+- Version: `6.48.1` -> `6.49.0`
+- Recommendation: `delta` / `high`
+- Unchanged retained files: `158`
+
+### Required reading
+
+- `raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json`
+- `raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/release-notes.md`
+- `raw/github/adyen/adyen-web/snapshots/2026-11-08-6ccc03f/manifest.json`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/package.json`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/package.json`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/Card.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/CardInput.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/components/AvailableBrands/AvailableBrands.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/components/CardFields.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/components/CardFieldsWrapper.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/components/CardNumber.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/components/ExpirationDate.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/components/Installments/Installments.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/components/StoredCardFields.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/components/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/handlers.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/useSRPanelForCardInputErrors.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/CardInput/utils.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/ClickToPayHolder.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/Fastlane/FastlaneSignup.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/Fastlane/InfoButton.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/Fastlane/InfoModal.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/Fastlane/USOnlyPhoneInput.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Card/components/Fastlane/utils/mobile-number-formatter.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/Dropin.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/components/DropinComponent.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/components/PaymentMethod/OrderPaymentMethods.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodBrands/PaymentMethodBrands.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodItem/PaymentMethodItem.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodList.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodsContainer.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/elements/filters.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/Dropin/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/ThreeDS2Challenge.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/ThreeDS2DeviceFingerprint.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/callSubmit3DS2Fingerprint.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/components/Challenge/PrepareChallenge3DS2.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/components/Challenge/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/PrepareFingerprint3DS2.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/components/utils.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/components/ThreeDS2/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Analytics/Analytics.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Analytics/AnalyticsService.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Analytics/events/AnalyticsErrorEvent.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Analytics/events/AnalyticsInfoEvent.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Analytics/events/AnalyticsLogEvent.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Analytics/utils.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/CheckoutSession/CheckoutSession.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/CheckoutSession/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Context/AmountProvider.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Context/CoreProvider.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Environment/Environment.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Errors/SRPanel.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Errors/SRPanelContext.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Errors/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Errors/utils.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/ProcessResponse/PaymentMethods/PaymentMethods.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/ProcessResponse/PaymentMethods/utils.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/RiskModule/RiskModule.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/RiskModule/components/DeviceFingerprint/DeviceFingerprint.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/RiskModule/components/DeviceFingerprint/GetDeviceFingerprint.tsx`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Services/sessions/cancel-donation.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/Services/sessions/constants.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/core.registry.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/core.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/types.ts`
+- `raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json`
+- `tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.48.1--6.49.0/comparison.json`
+- `tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.48.1--6.49.0/comparison.md`
+- `tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.48.1--6.49.0/diff.patch`
+
+### Upstream changes
+
+- `deleted` `.agents/skills/generate-changeset/SKILL.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.github/hotfix-templates/README.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.github/hotfix-templates/affected-release-fix-pending.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.github/hotfix-templates/affected-release-fixed.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.github/hotfix-templates/hotfix-release-note.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.github/scripts/hotfix-notice.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.github/workflows/flag-affected-release.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/gh-release.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.github/workflows/hotfix-release.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/release-notifications.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/sonarcloud.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/validate-changesets.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.gitignore`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `AGENTS.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `package.json`: `retained-evidence` (snapshot-file)
+- `modified` `packages/e2e-playwright/package.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/e2e-playwright/tests/automated/ally/ally.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/e2e-playwright/tests/e2e/dropin/sessions/upi.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/e2e-playwright/tests/e2e/upi/__screenshots__/linux/chromium/upi-intent-list-selected.png`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/e2e-playwright/tests/e2e/upi/__screenshots__/linux/firefox/upi-intent-list-selected.png`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/e2e-playwright/tests/e2e/upi/__screenshots__/linux/webkit/upi-intent-list-selected.png`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/e2e-playwright/tests/utils/assertions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/.size-limit.cjs`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/.storybook/main.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/CHANGELOG.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/config/rollup.prod.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `deleted` `packages/lib/config/rollup.size.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/eslint-rules/strict-null-checks.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/package.json`: `retained-evidence` (snapshot-file)
+- `added` `packages/lib/scripts/build.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/AGENTS.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ANCV/ANCV.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/ANCV/ANCV.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Ach/components/useSRPanelForACHErrors.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/AfterPay/AfterPay.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/AmazonPay/AmazonPay.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/AmazonPay/AmazonPay.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ApplePay/ApplePay.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/ApplePay/ApplePay.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ApplePay/defaultProps.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ApplePay/services/ApplePaySdkLoader.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ApplePay/services/ApplePayService.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ApplePay/types.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ApplePay/utils/map-adyen-brands-to-applepay-brands.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ApplePay/utils/payment-request.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/ApplePay/utils/payment-request.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ApplePay/utils/resolve-supported-version.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/ApplePay/utils/resolve-supported-version.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/BacsDD/BacsDD.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Blik/Blik.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Card/Card.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/CardInput.dualBrandUI.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Card/components/CardInput/CardInput.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Card/components/CardInput/CardInput.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/AvailableBrands/AvailableBrands.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/AvailableBrands/AvailableBrands.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/CardFields.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/CardFieldsWrapper.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/CardNumber.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/CardNumber.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/ExpirationDate.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/Installments/Installments.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/Installments/Installments.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/StoredCardFields.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/StoredCardFields.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/components/types.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/handlers.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Card/components/CardInput/handlers.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/types.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/useSRPanelForCardInputErrors.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/CardInput/utils.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Card/components/CardInput/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/ClickToPayHolder.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/Fastlane/FastlaneSignup.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/Fastlane/InfoButton.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/Fastlane/InfoModal.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/Fastlane/USOnlyPhoneInput.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Card/components/Fastlane/utils/mobile-number-formatter.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/CustomCard/CustomCard.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `packages/lib/src/components/CustomCard/CustomCardInput/CustomCardInput.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/CustomCard/CustomCardInput/CustomCardInput.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Donation/DonationCampaignService.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Donation/DonationCampaignService.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Donation/components/DonationComponent.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Donation/components/FixedAmounts.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Donation/stories/Donation.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Dropin/Dropin.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Dropin/Dropin.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Dropin/components/DropinComponent.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Dropin/components/PaymentMethod/OrderPaymentMethods.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodBrands/PaymentMethodBrands.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodItem/PaymentMethodItem.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodList.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodList.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodsContainer.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Dropin/elements/filters.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Dropin/types.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/Giftcard/components/GiftcardPinField.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Giftcard/components/useSRPanelForGiftcardErrors.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/GooglePay/GooglePay.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/GooglePay/GooglePay.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/GooglePay/GooglePayService.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/GooglePay/GooglePayService.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/GooglePay/components/GooglePayButton.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/GooglePay/requests.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/GooglePay/requests.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Iris/Iris.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Klarna/KlarnaPayments.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/Klarna/KlarnaPayments.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/MBWay/MBWay.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `packages/lib/src/components/MealVoucherFR/components/MealVoucherExpiryField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/MealVoucherFR/components/MealVoucherExpiryField.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/PayPalFastlane/types.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/PayTo/PayTo.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/Pix/Pix.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/ThreeDS2/ThreeDS2Challenge.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/ThreeDS2/ThreeDS2Challenge.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/ThreeDS2/ThreeDS2DeviceFingerprint.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/ThreeDS2/ThreeDS2DeviceFingerprint.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/ThreeDS2/callSubmit3DS2Fingerprint.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/ThreeDS2/components/Challenge/PrepareChallenge3DS2.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/ThreeDS2/components/Challenge/PrepareChallenge3DS2.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/ThreeDS2/components/Challenge/types.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/PrepareFingerprint3DS2.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/PrepareFingerprint3DS2.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/types.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/ThreeDS2/components/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/ThreeDS2/types.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/components/UPI/UPI.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/helpers/QRLoaderContainer/QRLoaderContainer.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/Address/types.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.scss`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `packages/lib/src/components/internal/Countdown/useCountdownA11yReporter.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/Countdown/useCountdownA11yReporter.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/IssuerList/IssuerList.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/OpenInvoice/useSRPanelForOpenInvoiceErrors.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/PayButton/PayButton.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/PhoneInput/PhoneInputForm.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/QRLoader/QRLoader.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/SecuredFields/SFP/SFPUtils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProviderHandlers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/SFP/types.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/binLookup/extensions.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/AbstractCSF.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `packages/lib/src/components/internal/SecuredFields/lib/CSF/CSF.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/CSF.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/createSecuredFields.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleBrandFromBinLookup.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleConfig.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleEncryption.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleIOSTouchEvents.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleIOSTouchEvents.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleTab.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleBinValue.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleFocus.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleFocus.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleIframeConfigFeedback.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/isConfigured.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/postMessageToAllIframes.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processAutoComplete.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processBrand.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processBrand.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/setFocusOnFrame.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/validateForm.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/types.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/cardType.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/iframes/postMessageToIframe.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/processErrors.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/processErrors.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioCreditCard.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioGiftCard.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioKCP.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/utils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/constants.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/securedField/AbstractSecuredField.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/SecuredFields/lib/types.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/UIElement/UIElement.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/components/internal/UIElement/UIElement.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/components/internal/UIElement/types.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/core/Analytics/Analytics.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Analytics/AnalyticsService.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Analytics/events/AnalyticsErrorEvent.ts`: `retained-evidence` (snapshot-file)
+- `added` `packages/lib/src/core/Analytics/events/AnalyticsInfoEvent.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/core/Analytics/events/AnalyticsInfoEvent.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Analytics/events/AnalyticsLogEvent.ts`: `retained-evidence` (snapshot-file)
+- `added` `packages/lib/src/core/Analytics/utils.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/core/Analytics/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/CheckoutSession/CheckoutSession.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/core/CheckoutSession/CheckoutSession.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/CheckoutSession/types.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Context/AmountProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Context/CoreProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Environment/Environment.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Errors/SRPanel.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/core/Errors/SRPanel.tsx`: `retained-evidence` (snapshot-file)
+- `added` `packages/lib/src/core/Errors/SRPanelContext.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/core/Errors/SRPanelContext.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Errors/types.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Errors/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/ProcessResponse/PaymentMethods/PaymentMethods.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/core/ProcessResponse/PaymentMethods/PaymentMethods.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/ProcessResponse/PaymentMethods/utils.ts`: `retained-evidence` (snapshot-file)
+- `added` `packages/lib/src/core/RiskModule/RiskModule.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/core/RiskModule/RiskModule.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/RiskModule/components/DeviceFingerprint/DeviceFingerprint.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/RiskModule/components/DeviceFingerprint/GetDeviceFingerprint.tsx`: `retained-evidence` (snapshot-file)
+- `added` `packages/lib/src/core/Services/sessions/cancel-donation.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/Services/sessions/constants.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/core.registry.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/core.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/core/core.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/lib/src/core/types.ts`: `retained-evidence` (snapshot-file)
+- `added` `packages/lib/src/utils/arrayUtils.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/utils/arrayUtils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/utils/clipboard.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/utils/clipboard.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/src/utils/windowScrollTo.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/lib/src/utils/windowScrollTo.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/storybook/helpers/checkout-api-calls.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/lib/storybook/stories/RedirectResultContainer.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `packages/playground/config/vite.config.mts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/playground/package.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/package.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/ar.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/bg-BG.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/ca-ES.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/cs-CZ.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/da-DK.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/de-DE.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/el-GR.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/en-US.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/es-ES.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/et-EE.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/fi-FI.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/fr-FR.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/hr-HR.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/hu-HU.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/is-IS.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/it-IT.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/ja-JP.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/ko-KR.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/lt-LT.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/lv-LV.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/nl-NL.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/no-NO.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/pl-PL.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/pt-BR.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/pt-PT.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/ro-RO.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/ru-RU.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/sk-SK.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/sl-SI.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/sv-SE.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/zh-CN.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/server/translations/zh-TW.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sonar-project.properties`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `yarn.lock`: `intentional-policy-exclusion` (outside-capsule-policy)

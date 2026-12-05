@@ -1,0 +1,421 @@
+# GitHub package comparison
+
+- Repository: `adyen/adyen-web`
+- Package: `@adyen/adyen-web`
+- From: `6.48.1` (`6ccc03f83b064c2171bc836edd9b35444e582823`)
+- To: `6.49.0` (`75f5e714266df596f14eb7246954ccca88497d3a`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `packages/lib/.size-limit.cjs`
+- `packages/lib/.storybook/main.ts`
+- `packages/lib/CHANGELOG.md`
+- `packages/lib/config/rollup.prod.js`
+- `packages/lib/config/rollup.size.js`
+- `packages/lib/eslint-rules/strict-null-checks.js`
+- `packages/lib/package.json`
+- `packages/lib/scripts/build.js`
+- `packages/lib/src/components/AGENTS.md`
+- `packages/lib/src/components/ANCV/ANCV.test.tsx`
+- `packages/lib/src/components/ANCV/ANCV.tsx`
+- `packages/lib/src/components/Ach/components/useSRPanelForACHErrors.ts`
+- `packages/lib/src/components/AfterPay/AfterPay.test.ts`
+- `packages/lib/src/components/AmazonPay/AmazonPay.test.tsx`
+- `packages/lib/src/components/AmazonPay/AmazonPay.tsx`
+- `packages/lib/src/components/ApplePay/ApplePay.test.ts`
+- `packages/lib/src/components/ApplePay/ApplePay.tsx`
+- `packages/lib/src/components/ApplePay/defaultProps.ts`
+- `packages/lib/src/components/ApplePay/services/ApplePaySdkLoader.ts`
+- `packages/lib/src/components/ApplePay/services/ApplePayService.ts`
+- `packages/lib/src/components/ApplePay/types.ts`
+- `packages/lib/src/components/ApplePay/utils/map-adyen-brands-to-applepay-brands.ts`
+- `packages/lib/src/components/ApplePay/utils/payment-request.test.ts`
+- `packages/lib/src/components/ApplePay/utils/payment-request.ts`
+- `packages/lib/src/components/ApplePay/utils/resolve-supported-version.test.ts`
+- `packages/lib/src/components/ApplePay/utils/resolve-supported-version.ts`
+- `packages/lib/src/components/BacsDD/BacsDD.test.ts`
+- `packages/lib/src/components/Blik/Blik.tsx`
+- `packages/lib/src/components/Card/Card.tsx`
+- `packages/lib/src/components/Card/components/CardInput/CardInput.dualBrandUI.test.tsx`
+- `packages/lib/src/components/Card/components/CardInput/CardInput.test.tsx`
+- `packages/lib/src/components/Card/components/CardInput/CardInput.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/AvailableBrands/AvailableBrands.test.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/AvailableBrands/AvailableBrands.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/CardFields.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/CardFieldsWrapper.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/CardNumber.test.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/CardNumber.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/ExpirationDate.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/Installments/Installments.test.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/Installments/Installments.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/StoredCardFields.test.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/StoredCardFields.tsx`
+- `packages/lib/src/components/Card/components/CardInput/components/types.ts`
+- `packages/lib/src/components/Card/components/CardInput/handlers.test.tsx`
+- `packages/lib/src/components/Card/components/CardInput/handlers.ts`
+- `packages/lib/src/components/Card/components/CardInput/types.ts`
+- `packages/lib/src/components/Card/components/CardInput/useSRPanelForCardInputErrors.ts`
+- `packages/lib/src/components/Card/components/CardInput/utils.test.ts`
+- `packages/lib/src/components/Card/components/CardInput/utils.ts`
+- `packages/lib/src/components/Card/components/ClickToPayHolder.tsx`
+- `packages/lib/src/components/Card/components/Fastlane/FastlaneSignup.tsx`
+- `packages/lib/src/components/Card/components/Fastlane/InfoButton.tsx`
+- `packages/lib/src/components/Card/components/Fastlane/InfoModal.tsx`
+- `packages/lib/src/components/Card/components/Fastlane/USOnlyPhoneInput.tsx`
+- `packages/lib/src/components/Card/components/Fastlane/utils/mobile-number-formatter.ts`
+- `packages/lib/src/components/CustomCard/CustomCard.tsx`
+- `packages/lib/src/components/CustomCard/CustomCardInput/CustomCardInput.test.tsx`
+- `packages/lib/src/components/CustomCard/CustomCardInput/CustomCardInput.tsx`
+- `packages/lib/src/components/Donation/DonationCampaignService.test.tsx`
+- `packages/lib/src/components/Donation/DonationCampaignService.tsx`
+- `packages/lib/src/components/Donation/components/DonationComponent.test.tsx`
+- `packages/lib/src/components/Donation/components/FixedAmounts.tsx`
+- `packages/lib/src/components/Donation/stories/Donation.stories.tsx`
+- `packages/lib/src/components/Dropin/Dropin.test.ts`
+- `packages/lib/src/components/Dropin/Dropin.tsx`
+- `packages/lib/src/components/Dropin/components/DropinComponent.tsx`
+- `packages/lib/src/components/Dropin/components/PaymentMethod/OrderPaymentMethods.tsx`
+- `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodBrands/PaymentMethodBrands.tsx`
+- `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodItem/PaymentMethodItem.tsx`
+- `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodList.test.tsx`
+- `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodList.tsx`
+- `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodsContainer.tsx`
+- `packages/lib/src/components/Dropin/elements/filters.ts`
+- `packages/lib/src/components/Dropin/types.ts`
+- `packages/lib/src/components/Giftcard/components/GiftcardPinField.tsx`
+- `packages/lib/src/components/Giftcard/components/useSRPanelForGiftcardErrors.ts`
+- `packages/lib/src/components/GooglePay/GooglePay.test.ts`
+- `packages/lib/src/components/GooglePay/GooglePay.tsx`
+- `packages/lib/src/components/GooglePay/GooglePayService.test.ts`
+- `packages/lib/src/components/GooglePay/GooglePayService.ts`
+- `packages/lib/src/components/GooglePay/components/GooglePayButton.tsx`
+- `packages/lib/src/components/GooglePay/requests.test.ts`
+- `packages/lib/src/components/GooglePay/requests.ts`
+- `packages/lib/src/components/Iris/Iris.tsx`
+- `packages/lib/src/components/Klarna/KlarnaPayments.test.tsx`
+- `packages/lib/src/components/Klarna/KlarnaPayments.tsx`
+- `packages/lib/src/components/MBWay/MBWay.tsx`
+- `packages/lib/src/components/MealVoucherFR/components/MealVoucherExpiryField.test.tsx`
+- `packages/lib/src/components/MealVoucherFR/components/MealVoucherExpiryField.tsx`
+- `packages/lib/src/components/PayPalFastlane/types.ts`
+- `packages/lib/src/components/PayTo/PayTo.tsx`
+- `packages/lib/src/components/Pix/Pix.tsx`
+- `packages/lib/src/components/ThreeDS2/ThreeDS2Challenge.test.tsx`
+- `packages/lib/src/components/ThreeDS2/ThreeDS2Challenge.tsx`
+- `packages/lib/src/components/ThreeDS2/ThreeDS2DeviceFingerprint.test.tsx`
+- `packages/lib/src/components/ThreeDS2/ThreeDS2DeviceFingerprint.tsx`
+- `packages/lib/src/components/ThreeDS2/callSubmit3DS2Fingerprint.ts`
+- `packages/lib/src/components/ThreeDS2/components/Challenge/PrepareChallenge3DS2.test.tsx`
+- `packages/lib/src/components/ThreeDS2/components/Challenge/PrepareChallenge3DS2.tsx`
+- `packages/lib/src/components/ThreeDS2/components/Challenge/types.ts`
+- `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/PrepareFingerprint3DS2.test.tsx`
+- `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/PrepareFingerprint3DS2.tsx`
+- `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/types.ts`
+- `packages/lib/src/components/ThreeDS2/components/utils.ts`
+- `packages/lib/src/components/ThreeDS2/types.ts`
+- `packages/lib/src/components/UPI/UPI.tsx`
+- `packages/lib/src/components/helpers/QRLoaderContainer/QRLoaderContainer.tsx`
+- `packages/lib/src/components/internal/Address/types.ts`
+- `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.scss`
+- `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.test.tsx`
+- `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.tsx`
+- `packages/lib/src/components/internal/Countdown/useCountdownA11yReporter.test.tsx`
+- `packages/lib/src/components/internal/Countdown/useCountdownA11yReporter.ts`
+- `packages/lib/src/components/internal/IssuerList/IssuerList.tsx`
+- `packages/lib/src/components/internal/OpenInvoice/useSRPanelForOpenInvoiceErrors.ts`
+- `packages/lib/src/components/internal/PayButton/PayButton.test.tsx`
+- `packages/lib/src/components/internal/PhoneInput/PhoneInputForm.test.tsx`
+- `packages/lib/src/components/internal/QRLoader/QRLoader.test.tsx`
+- `packages/lib/src/components/internal/SecuredFields/SFP/SFPUtils.ts`
+- `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.test.tsx`
+- `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.ts`
+- `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProviderHandlers.ts`
+- `packages/lib/src/components/internal/SecuredFields/SFP/types.ts`
+- `packages/lib/src/components/internal/SecuredFields/binLookup/extensions.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/AbstractCSF.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/CSF.test.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/CSF.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/createSecuredFields.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleBrandFromBinLookup.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleConfig.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleEncryption.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleIOSTouchEvents.test.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleIOSTouchEvents.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleTab.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleBinValue.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleFocus.test.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleFocus.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleIframeConfigFeedback.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/isConfigured.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/postMessageToAllIframes.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processAutoComplete.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processBrand.test.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processBrand.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/setFocusOnFrame.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/validateForm.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/types.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/cardType.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/iframes/postMessageToIframe.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/processErrors.test.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/processErrors.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioCreditCard.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioGiftCard.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioKCP.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/utils.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/constants.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/securedField/AbstractSecuredField.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.test.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/types.ts`
+- `packages/lib/src/components/internal/UIElement/UIElement.test.tsx`
+- `packages/lib/src/components/internal/UIElement/UIElement.tsx`
+- `packages/lib/src/components/internal/UIElement/types.ts`
+- `packages/lib/src/core/Analytics/Analytics.ts`
+- `packages/lib/src/core/Analytics/AnalyticsService.ts`
+- `packages/lib/src/core/Analytics/events/AnalyticsErrorEvent.ts`
+- `packages/lib/src/core/Analytics/events/AnalyticsInfoEvent.test.ts`
+- `packages/lib/src/core/Analytics/events/AnalyticsInfoEvent.ts`
+- `packages/lib/src/core/Analytics/events/AnalyticsLogEvent.ts`
+- `packages/lib/src/core/Analytics/utils.test.ts`
+- `packages/lib/src/core/Analytics/utils.ts`
+- `packages/lib/src/core/CheckoutSession/CheckoutSession.test.ts`
+- `packages/lib/src/core/CheckoutSession/CheckoutSession.ts`
+- `packages/lib/src/core/CheckoutSession/types.ts`
+- `packages/lib/src/core/Context/AmountProvider.tsx`
+- `packages/lib/src/core/Context/CoreProvider.tsx`
+- `packages/lib/src/core/Environment/Environment.ts`
+- `packages/lib/src/core/Errors/SRPanel.test.tsx`
+- `packages/lib/src/core/Errors/SRPanel.tsx`
+- `packages/lib/src/core/Errors/SRPanelContext.test.tsx`
+- `packages/lib/src/core/Errors/SRPanelContext.ts`
+- `packages/lib/src/core/Errors/types.ts`
+- `packages/lib/src/core/Errors/utils.ts`
+- `packages/lib/src/core/ProcessResponse/PaymentMethods/PaymentMethods.test.ts`
+- `packages/lib/src/core/ProcessResponse/PaymentMethods/PaymentMethods.ts`
+- `packages/lib/src/core/ProcessResponse/PaymentMethods/utils.ts`
+- `packages/lib/src/core/RiskModule/RiskModule.test.tsx`
+- `packages/lib/src/core/RiskModule/RiskModule.tsx`
+- `packages/lib/src/core/RiskModule/components/DeviceFingerprint/DeviceFingerprint.tsx`
+- `packages/lib/src/core/RiskModule/components/DeviceFingerprint/GetDeviceFingerprint.tsx`
+- `packages/lib/src/core/Services/sessions/cancel-donation.ts`
+- `packages/lib/src/core/Services/sessions/constants.ts`
+- `packages/lib/src/core/core.registry.ts`
+- `packages/lib/src/core/core.test.ts`
+- `packages/lib/src/core/core.ts`
+- `packages/lib/src/core/types.ts`
+- `packages/lib/src/utils/arrayUtils.test.ts`
+- `packages/lib/src/utils/arrayUtils.ts`
+- `packages/lib/src/utils/clipboard.test.ts`
+- `packages/lib/src/utils/clipboard.ts`
+- `packages/lib/src/utils/windowScrollTo.test.tsx`
+- `packages/lib/src/utils/windowScrollTo.ts`
+- `packages/lib/storybook/helpers/checkout-api-calls.ts`
+- `packages/lib/storybook/stories/RedirectResultContainer.tsx`
+
+## Upstream changes
+
+- `modified`: `packages/lib/.size-limit.cjs`
+- `modified`: `packages/lib/.storybook/main.ts`
+- `modified`: `packages/lib/CHANGELOG.md`
+- `modified`: `packages/lib/config/rollup.prod.js`
+- `deleted`: `packages/lib/config/rollup.size.js`
+- `modified`: `packages/lib/eslint-rules/strict-null-checks.js`
+- `modified`: `packages/lib/package.json`
+- `added`: `packages/lib/scripts/build.js`
+- `modified`: `packages/lib/src/components/AGENTS.md`
+- `modified`: `packages/lib/src/components/ANCV/ANCV.test.tsx`
+- `modified`: `packages/lib/src/components/ANCV/ANCV.tsx`
+- `modified`: `packages/lib/src/components/Ach/components/useSRPanelForACHErrors.ts`
+- `modified`: `packages/lib/src/components/AfterPay/AfterPay.test.ts`
+- `modified`: `packages/lib/src/components/AmazonPay/AmazonPay.test.tsx`
+- `modified`: `packages/lib/src/components/AmazonPay/AmazonPay.tsx`
+- `modified`: `packages/lib/src/components/ApplePay/ApplePay.test.ts`
+- `modified`: `packages/lib/src/components/ApplePay/ApplePay.tsx`
+- `modified`: `packages/lib/src/components/ApplePay/defaultProps.ts`
+- `modified`: `packages/lib/src/components/ApplePay/services/ApplePaySdkLoader.ts`
+- `modified`: `packages/lib/src/components/ApplePay/services/ApplePayService.ts`
+- `modified`: `packages/lib/src/components/ApplePay/types.ts`
+- `modified`: `packages/lib/src/components/ApplePay/utils/map-adyen-brands-to-applepay-brands.ts`
+- `modified`: `packages/lib/src/components/ApplePay/utils/payment-request.test.ts`
+- `modified`: `packages/lib/src/components/ApplePay/utils/payment-request.ts`
+- `modified`: `packages/lib/src/components/ApplePay/utils/resolve-supported-version.test.ts`
+- `modified`: `packages/lib/src/components/ApplePay/utils/resolve-supported-version.ts`
+- `modified`: `packages/lib/src/components/BacsDD/BacsDD.test.ts`
+- `modified`: `packages/lib/src/components/Blik/Blik.tsx`
+- `modified`: `packages/lib/src/components/Card/Card.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/CardInput.dualBrandUI.test.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/CardInput.test.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/CardInput.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/AvailableBrands/AvailableBrands.test.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/AvailableBrands/AvailableBrands.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/CardFields.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/CardFieldsWrapper.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/CardNumber.test.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/CardNumber.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/ExpirationDate.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/Installments/Installments.test.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/Installments/Installments.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/StoredCardFields.test.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/StoredCardFields.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/components/types.ts`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/handlers.test.tsx`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/handlers.ts`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/types.ts`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/useSRPanelForCardInputErrors.ts`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/utils.test.ts`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/utils.ts`
+- `modified`: `packages/lib/src/components/Card/components/ClickToPayHolder.tsx`
+- `modified`: `packages/lib/src/components/Card/components/Fastlane/FastlaneSignup.tsx`
+- `modified`: `packages/lib/src/components/Card/components/Fastlane/InfoButton.tsx`
+- `modified`: `packages/lib/src/components/Card/components/Fastlane/InfoModal.tsx`
+- `modified`: `packages/lib/src/components/Card/components/Fastlane/USOnlyPhoneInput.tsx`
+- `modified`: `packages/lib/src/components/Card/components/Fastlane/utils/mobile-number-formatter.ts`
+- `modified`: `packages/lib/src/components/CustomCard/CustomCard.tsx`
+- `added`: `packages/lib/src/components/CustomCard/CustomCardInput/CustomCardInput.test.tsx`
+- `modified`: `packages/lib/src/components/CustomCard/CustomCardInput/CustomCardInput.tsx`
+- `modified`: `packages/lib/src/components/Donation/DonationCampaignService.test.tsx`
+- `modified`: `packages/lib/src/components/Donation/DonationCampaignService.tsx`
+- `modified`: `packages/lib/src/components/Donation/components/DonationComponent.test.tsx`
+- `modified`: `packages/lib/src/components/Donation/components/FixedAmounts.tsx`
+- `modified`: `packages/lib/src/components/Donation/stories/Donation.stories.tsx`
+- `modified`: `packages/lib/src/components/Dropin/Dropin.test.ts`
+- `modified`: `packages/lib/src/components/Dropin/Dropin.tsx`
+- `modified`: `packages/lib/src/components/Dropin/components/DropinComponent.tsx`
+- `modified`: `packages/lib/src/components/Dropin/components/PaymentMethod/OrderPaymentMethods.tsx`
+- `modified`: `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodBrands/PaymentMethodBrands.tsx`
+- `modified`: `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodItem/PaymentMethodItem.tsx`
+- `modified`: `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodList.test.tsx`
+- `modified`: `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodList.tsx`
+- `modified`: `packages/lib/src/components/Dropin/components/PaymentMethod/PaymentMethodsContainer.tsx`
+- `modified`: `packages/lib/src/components/Dropin/elements/filters.ts`
+- `modified`: `packages/lib/src/components/Dropin/types.ts`
+- `modified`: `packages/lib/src/components/Giftcard/components/GiftcardPinField.tsx`
+- `modified`: `packages/lib/src/components/Giftcard/components/useSRPanelForGiftcardErrors.ts`
+- `modified`: `packages/lib/src/components/GooglePay/GooglePay.test.ts`
+- `modified`: `packages/lib/src/components/GooglePay/GooglePay.tsx`
+- `modified`: `packages/lib/src/components/GooglePay/GooglePayService.test.ts`
+- `modified`: `packages/lib/src/components/GooglePay/GooglePayService.ts`
+- `modified`: `packages/lib/src/components/GooglePay/components/GooglePayButton.tsx`
+- `modified`: `packages/lib/src/components/GooglePay/requests.test.ts`
+- `modified`: `packages/lib/src/components/GooglePay/requests.ts`
+- `modified`: `packages/lib/src/components/Iris/Iris.tsx`
+- `modified`: `packages/lib/src/components/Klarna/KlarnaPayments.test.tsx`
+- `modified`: `packages/lib/src/components/Klarna/KlarnaPayments.tsx`
+- `modified`: `packages/lib/src/components/MBWay/MBWay.tsx`
+- `added`: `packages/lib/src/components/MealVoucherFR/components/MealVoucherExpiryField.test.tsx`
+- `modified`: `packages/lib/src/components/MealVoucherFR/components/MealVoucherExpiryField.tsx`
+- `modified`: `packages/lib/src/components/PayPalFastlane/types.ts`
+- `modified`: `packages/lib/src/components/PayTo/PayTo.tsx`
+- `modified`: `packages/lib/src/components/Pix/Pix.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/ThreeDS2Challenge.test.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/ThreeDS2Challenge.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/ThreeDS2DeviceFingerprint.test.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/ThreeDS2DeviceFingerprint.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/callSubmit3DS2Fingerprint.ts`
+- `modified`: `packages/lib/src/components/ThreeDS2/components/Challenge/PrepareChallenge3DS2.test.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/components/Challenge/PrepareChallenge3DS2.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/components/Challenge/types.ts`
+- `modified`: `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/PrepareFingerprint3DS2.test.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/PrepareFingerprint3DS2.tsx`
+- `modified`: `packages/lib/src/components/ThreeDS2/components/DeviceFingerprint/types.ts`
+- `modified`: `packages/lib/src/components/ThreeDS2/components/utils.ts`
+- `modified`: `packages/lib/src/components/ThreeDS2/types.ts`
+- `modified`: `packages/lib/src/components/UPI/UPI.tsx`
+- `modified`: `packages/lib/src/components/helpers/QRLoaderContainer/QRLoaderContainer.tsx`
+- `modified`: `packages/lib/src/components/internal/Address/types.ts`
+- `modified`: `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.scss`
+- `added`: `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.test.tsx`
+- `modified`: `packages/lib/src/components/internal/ButtonGroup/ButtonGroup.tsx`
+- `added`: `packages/lib/src/components/internal/Countdown/useCountdownA11yReporter.test.tsx`
+- `modified`: `packages/lib/src/components/internal/Countdown/useCountdownA11yReporter.ts`
+- `modified`: `packages/lib/src/components/internal/IssuerList/IssuerList.tsx`
+- `modified`: `packages/lib/src/components/internal/OpenInvoice/useSRPanelForOpenInvoiceErrors.ts`
+- `modified`: `packages/lib/src/components/internal/PayButton/PayButton.test.tsx`
+- `modified`: `packages/lib/src/components/internal/PhoneInput/PhoneInputForm.test.tsx`
+- `modified`: `packages/lib/src/components/internal/QRLoader/QRLoader.test.tsx`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/SFP/SFPUtils.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.test.tsx`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProviderHandlers.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/SFP/types.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/binLookup/extensions.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/AbstractCSF.ts`
+- `added`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/CSF.test.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/CSF.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/createSecuredFields.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleBrandFromBinLookup.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleConfig.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleEncryption.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleIOSTouchEvents.test.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleIOSTouchEvents.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/handleTab.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleBinValue.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleFocus.test.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleFocus.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/handleIframeConfigFeedback.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/isConfigured.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/postMessageToAllIframes.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processAutoComplete.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processBrand.test.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/processBrand.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/setFocusOnFrame.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/partials/validateForm.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/types.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/cardType.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/iframes/postMessageToIframe.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/processErrors.test.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/processErrors.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioCreditCard.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioGiftCard.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/tabScenarioKCP.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/utils/tabbing/utils.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/constants.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/securedField/AbstractSecuredField.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.test.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/types.ts`
+- `modified`: `packages/lib/src/components/internal/UIElement/UIElement.test.tsx`
+- `modified`: `packages/lib/src/components/internal/UIElement/UIElement.tsx`
+- `modified`: `packages/lib/src/components/internal/UIElement/types.ts`
+- `modified`: `packages/lib/src/core/Analytics/Analytics.ts`
+- `modified`: `packages/lib/src/core/Analytics/AnalyticsService.ts`
+- `modified`: `packages/lib/src/core/Analytics/events/AnalyticsErrorEvent.ts`
+- `added`: `packages/lib/src/core/Analytics/events/AnalyticsInfoEvent.test.ts`
+- `modified`: `packages/lib/src/core/Analytics/events/AnalyticsInfoEvent.ts`
+- `modified`: `packages/lib/src/core/Analytics/events/AnalyticsLogEvent.ts`
+- `added`: `packages/lib/src/core/Analytics/utils.test.ts`
+- `modified`: `packages/lib/src/core/Analytics/utils.ts`
+- `modified`: `packages/lib/src/core/CheckoutSession/CheckoutSession.test.ts`
+- `modified`: `packages/lib/src/core/CheckoutSession/CheckoutSession.ts`
+- `modified`: `packages/lib/src/core/CheckoutSession/types.ts`
+- `modified`: `packages/lib/src/core/Context/AmountProvider.tsx`
+- `modified`: `packages/lib/src/core/Context/CoreProvider.tsx`
+- `modified`: `packages/lib/src/core/Environment/Environment.ts`
+- `modified`: `packages/lib/src/core/Errors/SRPanel.test.tsx`
+- `modified`: `packages/lib/src/core/Errors/SRPanel.tsx`
+- `added`: `packages/lib/src/core/Errors/SRPanelContext.test.tsx`
+- `modified`: `packages/lib/src/core/Errors/SRPanelContext.ts`
+- `modified`: `packages/lib/src/core/Errors/types.ts`
+- `modified`: `packages/lib/src/core/Errors/utils.ts`
+- `modified`: `packages/lib/src/core/ProcessResponse/PaymentMethods/PaymentMethods.test.ts`
+- `modified`: `packages/lib/src/core/ProcessResponse/PaymentMethods/PaymentMethods.ts`
+- `modified`: `packages/lib/src/core/ProcessResponse/PaymentMethods/utils.ts`
+- `added`: `packages/lib/src/core/RiskModule/RiskModule.test.tsx`
+- `modified`: `packages/lib/src/core/RiskModule/RiskModule.tsx`
+- `modified`: `packages/lib/src/core/RiskModule/components/DeviceFingerprint/DeviceFingerprint.tsx`
+- `modified`: `packages/lib/src/core/RiskModule/components/DeviceFingerprint/GetDeviceFingerprint.tsx`
+- `added`: `packages/lib/src/core/Services/sessions/cancel-donation.ts`
+- `modified`: `packages/lib/src/core/Services/sessions/constants.ts`
+- `modified`: `packages/lib/src/core/core.registry.ts`
+- `modified`: `packages/lib/src/core/core.test.ts`
+- `modified`: `packages/lib/src/core/core.ts`
+- `modified`: `packages/lib/src/core/types.ts`
+- `added`: `packages/lib/src/utils/arrayUtils.test.ts`
+- `modified`: `packages/lib/src/utils/arrayUtils.ts`
+- `modified`: `packages/lib/src/utils/clipboard.test.ts`
+- `modified`: `packages/lib/src/utils/clipboard.ts`
+- `modified`: `packages/lib/src/utils/windowScrollTo.test.tsx`
+- `modified`: `packages/lib/src/utils/windowScrollTo.ts`
+- `modified`: `packages/lib/storybook/helpers/checkout-api-calls.ts`
+- `modified`: `packages/lib/storybook/stories/RedirectResultContainer.tsx`

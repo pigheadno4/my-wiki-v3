@@ -6,6 +6,11 @@ tags: [adyen, github-repository, operations]
 
 > Adyen-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-05] ingest | Adyen Web `6.49.0`
+
+- Full additive ingest with approved focused reading, `github-8de73c4b19aad005bc70`, from `6.48.1` to exact SHA `75f5e714266df596f14eb7246954ccca88497d3a`. Included all eight same-SHA supplemental files. Verified the prior/current capsules and retained the 6.45.1 warning.
+- Updated [[adyen-online-payments]], [[source-github-adyen-web]], [[changelog-github-adyen-web]], the company page and catalog. Recorded wallet cancellation, Sessions Donation decline, redirect details typing, and Drop-in changes. No new source page, SDK execution, commit, or push.
+
 ## [2026-11-30] ingest | Adyen SDK Automation `default-branch@ae7e576`
 
 Approved full additive ingest with focused reading, `github-c2270bda8f0963f2ba96`: shared 32-service catalog, PHP Generator 7.11.0 and webhook generation, reviewer assignment, and PR/release-note tooling. Included six same-SHA supplemental files, verified 28 unchanged retained files by hash, and preserved the August baseline and source count. No CI or generator run. See [[source-github-adyen-sdk-automation]] and [[changelog-github-adyen-sdk-automation]].

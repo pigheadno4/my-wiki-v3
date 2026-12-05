@@ -2,9 +2,12 @@
 title: "GitHub: Adyen/adyen-web"
 type: source
 date_ingested: 2026-07-26
-date_updated: 2026-11-08
+date_updated: 2026-12-05
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json"
+  - "github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/manifest.json"
+  - "github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json"
   - "github/adyen/adyen-web/snapshots/2026-11-08-6ccc03f/manifest.json"
   - "github/adyen/adyen-web/supplements/2026-11-08-6ccc03f-543c5280/manifest.json"
   - "github/adyen/adyen-web/releases/adyen-web/6.48.1/2026-11-08/manifest.json"
@@ -36,9 +39,11 @@ tags: [adyen, checkout, web-sdk, cards, 3d-secure, github-repository]
 
 Repository: <https://github.com/Adyen/adyen-web>
 
+The latest ingested release is `@adyen/adyen-web@6.49.0` at `75f5e714266df596f14eb7246954ccca88497d3a`. The 6.49.0 section adds to the historical architecture and release findings below.
+
 ## Evidence boundary
 
-The newest ingested release is `@adyen/adyen-web@6.48.1`, SHA `6ccc03f83b064c2171bc836edd9b35444e582823`, delta-ingested 2026-11-08 after completing 6.48.0. Approved focused reading covers both modified retained package manifests, the one-file exact-SHA secured-fields constants supplement, release notes and affected prior context; generated inventories, 220 unchanged retained files and duplicated diff were checked mechanically. The primary payment-method announcements remain release-note-qualified rather than full IRIS/UPI/hosted-runtime verification. This records latest ingested evidence, not a live freshness guarantee.
+The prior `@adyen/adyen-web@6.48.1` release, SHA `6ccc03f83b064c2171bc836edd9b35444e582823`, was delta-ingested 2026-11-08 after completing 6.48.0. Approved focused reading covered both modified retained package manifests, the one-file exact-SHA secured-fields constants supplement, release notes and affected prior context; generated inventories, 220 unchanged retained files and duplicated diff were checked mechanically. The primary payment-method announcements remain release-note-qualified rather than full IRIS/UPI/hosted-runtime verification. An ingest is not a live freshness guarantee.
 
 The preceding `@adyen/adyen-web@6.48.0` delta used SHA `a05c1184195fa73ce7dc9e956fa080cb40638209`, ingested 2026-11-08 with approved focused reading. All 10 changed retained files and the five exact-SHA supplemental files were read, with affected prior/dependency context; unchanged files, generated inventories and duplicated diff were verified mechanically. Both 222-file snapshots and the supplement pass identity/hash/size checks. All older source sections, captures and warnings remain; this is not whole-repository, hosted-runtime or executed-payment verification.
 
@@ -594,7 +599,27 @@ Review affected beta-host/card integration and IRIS/UPI shopper journeys in the 
 >
 > [Release notes, line 9](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.48.1/2026-11-08/release-notes.md#L9)
 
+## `6.49.0` checkout callbacks, Donation and null-safety
+
+Released 2026-12-02; full additive ingest 2026-12-05 against `6.48.1`, exact SHA `75f5e714266df596f14eb7246954ccca88497d3a`. Focused review covered the release transition and all eight attached implementation files. The current capsule has 223 files: 65 new or modified and 158 unchanged. All 445 files across both capsules matched their size, SHA-256 and Git blob IDs. The full-mode assignment contains 242 paths; this was not a whole-repository or runtime review.
+
+- **Wallet cancellation versus payment failure:** Sessions `beforeSubmit` rejection creates a `CancelError`. Apple Pay rejects to the wallet with `STATUS_FAILURE` and resets the element to ready. Google Pay resolves a wallet authorization result with `transactionState: 'ERROR'`, resets ready, and returns before calling the SDK failure handler. Amazon Pay's fallback and ANCV use shared `executePaymentsCall`, which resets ready and returns on cancellation. These paths no longer turn merchant cancellation into `onPaymentFailed`; genuine failed responses remain separate. ANCV also skips the payments call if order creation reported an error and neither an existing nor a new order is available.
+- **Donation decline:** The Sessions component calls `Session.cancelDonation()`. The request includes current `sessionData` when present; a response with new `sessionData` updates the Session. The service awaits the request, logs cancellation errors without invoking `onDonationFailure` for this decline path, then calls `onDonationSuccess({ didDonate: false })`. That flag is the shopper's decision, not proof of server-side token cancellation. This does not describe Advanced-flow donation handling.
+- **Details and amount compatibility:** `onAdditionalDetails` now types the second argument as `UIElement | undefined`, matching the existing no-component redirect path in `checkout.submitDetails()`. With `shouldReinitializeCheckout: false`, a secondary-only amount update reuses the current primary amount when there is one; without a primary amount the update is skipped. The protected `UIElement.onActionComplete` now names the internal completion method; it forwards to additional-details handling. The challenge and fingerprint subcomponents rename their internal completion props, not the merchant's `onAdditionalDetails` callback.
+- **Google Pay setup:** Missing `configuration.merchantId` throws an `IMPLEMENTATION_ERROR`. The SDK loader separately checks again after script loading and reports SDK unavailability if `window.google?.payments` is absent. These are different failure conditions.
+- **Drop-in and diagnostics:** Standalone markup now depends on the combined stored and regular method count, so a one-item group can still be selectable when the other group contains methods. Partial-order rendering hides the deducted amount when that entry lacks an amount. Card refs, risk callbacks, and screen-reader setup add null guards; the screen-reader panel falls back to `body` when its node is explicitly undefined. Secured Fields config-failure code `503` is analytics, not direct merchant payment rejection or proof of hosted-runtime behavior.
+- **Dependencies and limits:** `@paypal/paypal-js` changes from `11.2.1` to `11.3.0`; dependent runtime changes belong to [[source-github-paypal-js]]. Build scripts and tooling also change. Apple Pay's wider type changes, Donation radio focus, and clipboard fixes are not fully covered by the supplement. No SDK build, browser, wallet, or payment transaction was run.
+
+**Grounding:**
+
+- `reject: () => reject(new CancelError('beforeSubmitRejected'))` ([shared UIElement](../../../../raw/github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/files/packages/lib/src/components/internal/UIElement/UIElement.tsx#L315)).
+- `this.onDonationCompleted?.({ didDonate: false });` ([Donation service](../../../../raw/github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/files/packages/lib/src/components/Donation/DonationCampaignService.tsx#L121)).
+- `if (paymentResponse instanceof CancelError) return;` ([Google Pay](../../../../raw/github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/files/packages/lib/src/components/GooglePay/GooglePay.tsx#L241)).
+- `const amountToUpdate = amount ?? this.options.amount;` ([Core](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/core.ts#L306)).
+
 ## Raw sources
+
+- 6.49.0 evidence: [snapshot](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json), [release manifest](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json), [release notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/release-notes.md), [eight-file supplement](../../../../raw/github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/manifest.json), [attachment](../../../../tracking/github/repos/adyen/adyen-web/evidence-attachments/github-8de73c4b19aad005bc70/attachment.json), [comparison](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.48.1--6.49.0/comparison.json).
 
 - [6.48.1 snapshot](../../../../raw/github/adyen/adyen-web/snapshots/2026-11-08-6ccc03f/manifest.json), [release identity](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.48.1/2026-11-08/manifest.json) and [release notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.48.1/2026-11-08/release-notes.md)
 - [6.48.1 constants supplement](../../../../raw/github/adyen/adyen-web/supplements/2026-11-08-6ccc03f-543c5280/manifest.json) and [work-item attachment](../../../../tracking/github/repos/adyen/adyen-web/evidence-attachments/github-63a67800194fcf63cd6f/attachment.json)

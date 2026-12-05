@@ -13,6 +13,12 @@ Adyen Online Payments is Adyen's documentation area for accepting card, wallet, 
 
 At overview level, the integration is divided among a payments server that calls Checkout API endpoints, a client website or app that collects shopper payment details and passes payment information to the server, and a webhook server that receives payment-status and other payments-related activity. The overview recommends API Libraries and Drop-in/Components; it does not state that those choices are mandatory. Library/API updates and the product lifecycle remain qualifications when applying the overview to a specific implementation.
 
+## Web SDK 6.49.0 callback and Donation behavior
+
+In `@adyen/adyen-web@6.49.0`, Sessions `beforeSubmit` rejection takes a cancellation path for Apple Pay, Google Pay, Amazon Pay, and ANCV rather than notifying the merchant through `onPaymentFailed`. Apple Pay and Google Pay still complete their wallet-facing failure responses. This does not suppress genuine payment failures. In the redirect-return path, `checkout.submitDetails()` already passed no Component to `onAdditionalDetails`; the callback type now explicitly permits `undefined`.
+
+Declining a Sessions donation attempts token cancellation before reporting `onDonationSuccess({ didDonate: false })`. The flag describes the shopper's decision, not confirmation that cancellation succeeded. Successful cancellation can update Session continuation data. See [[source-github-adyen-web]] and [[changelog-github-adyen-web]] for exact release evidence.
+
 ## Web SDK 6.48.1 version-selection and announcement boundary
 
 `@adyen/adyen-web@6.48.1` advances the selected hosted secured-fields version from 6.4.0 to 6.4.1 and the PayPal JS dependency from 11.2.0 to 11.2.1. The exact-SHA constants supplement and retained package metadata prove selection/pins, not the remote hosted validation implementation, its deployment or delegated PayPal behavior. The release notes announce checkoutshopper-beta URL-validation compatibility, mobile IRIS bank-list-only presentation and UPI regulatory-related changes; the complete IRIS/UPI implementation is outside this approved capsule, and no regulatory-compliance or eligibility guarantee is inferred. All 6.48.0 and earlier knowledge below remains version-qualified. [[source-github-adyen-web]] [[changelog-github-adyen-web]]

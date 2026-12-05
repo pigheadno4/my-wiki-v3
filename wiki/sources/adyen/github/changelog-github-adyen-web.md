@@ -2,9 +2,12 @@
 title: "GitHub changelog: Adyen/adyen-web"
 type: source
 date_ingested: 2026-07-26
-date_updated: 2026-11-08
+date_updated: 2026-12-05
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json"
+  - "github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/manifest.json"
+  - "github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json"
   - "github/adyen/adyen-web/snapshots/2026-11-08-6ccc03f/manifest.json"
   - "github/adyen/adyen-web/supplements/2026-11-08-6ccc03f-543c5280/manifest.json"
   - "github/adyen/adyen-web/releases/adyen-web/6.48.1/2026-11-08/manifest.json"
@@ -33,6 +36,16 @@ tags: [adyen, checkout, web-sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `Adyen/adyen-web`. Cumulative implementation knowledge belongs in [[source-github-adyen-web]] and the linked immutable snapshots.
+
+## `@adyen/adyen-web@6.49.0` (2026-12-02)
+
+`@adyen/adyen-web@6.48.1` -> `@adyen/adyen-web@6.49.0`; exact SHA `75f5e714266df596f14eb7246954ccca88497d3a`. Full additive ingest with focused reading and eight same-SHA supplemental files on 2026-12-05. Full mode overrides the generated high-priority delta recommendation because checkout behavior changes across multiple wallet, action, and Donation paths.
+
+**Changes:** Sessions wallet cancellation no longer invokes the SDK's `onPaymentFailed` for Apple Pay, Google Pay, Amazon Pay, or ANCV; wallet-specific failure responses remain. ANCV skips payment without an order. Sessions Donation decline attempts cancellation and reports `didDonate: false` even if cancellation fails. `onAdditionalDetails` explicitly admits an undefined Component, non-reinitializing secondary-amount updates can reuse the current amount, and `UIElement.onActionComplete` is an internal rename. Drop-in fixes combined-list keyboard selection and hides missing deducted amounts. Secured Fields gains configuration-failure analytics code `503`; PayPal JS moves to `11.3.0`.
+
+**Migration:** Guard the Component argument, separate cancellation from failure telemetry, and do not interpret the declined-donation callback as token-cancellation acknowledgement. Retest those flows and mixed stored/regular payment selection on upgrade. No runtime verification or merchant enablement claim.
+
+**Evidence:** [snapshot](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json), [release manifest](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json), [release notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/release-notes.md), [eight-file supplement](../../../../raw/github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/manifest.json), [attachment](../../../../tracking/github/repos/adyen/adyen-web/evidence-attachments/github-8de73c4b19aad005bc70/attachment.json), [comparison](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.48.1--6.49.0/comparison.json). See [[source-github-adyen-web]] for exact implementation qualifications. All earlier releases, raw links, and the 6.45.1 warning remain in place.
 
 ## `@adyen/adyen-web@6.48.1` (2026-11-05)
 

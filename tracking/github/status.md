@@ -4477,6 +4477,32 @@
   Release: [manifest](../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.4.0/2026-08-30/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-js/comparisons/react-paypal-js/10.3.0--10.4.0/comparison.json)
 
+## `github-8de73c4b19aad005bc70`
+
+- Repository: `adyen/adyen-web`
+- SHA: `75f5e714266df596f14eb7246954ccca88497d3a`
+- Collection date: `2026-12-05`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-web/ingest-packets/github-8de73c4b19aad005bc70/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-web/evidence-attachments/github-8de73c4b19aad005bc70/attachment.json)
+- Review priority: `high`
+- Required reading: `84` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/adyen-web@6.49.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-web/comparisons/adyen-web/6.48.1--6.49.0/comparison.json)
+
 ## `github-8eee50d578a32111fa93`
 
 - Repository: `stripe/stripe-cli`

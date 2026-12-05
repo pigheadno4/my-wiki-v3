@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-05] ingest | Adyen Web `6.49.0`
+
+Full additive ingest with eight exact-SHA supplements covering wallet cancellation, Sessions Donation decline, details callback typing and Drop-in fixes. Preserved earlier history and source count. Details [[adyen-log]], [[source-github-adyen-web]] and [[changelog-github-adyen-web]].
+
 ## [2026-11-30] ingest | PayPal v6 Web SDK sample `default-branch@8c60d0d`
 
 Recorded the Nequi and PSE sample-only Address Line 2 validation change. See [[paypal-log]].
