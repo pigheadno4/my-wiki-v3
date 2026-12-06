@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-06] ingest | Stripe Android `24.0.0`
+
+Full additive with focused reading, `github-402e001028c5eee020b0`. Adds the Android/toolchain floor, PaymentSheet migration, preview boundaries, and an explicit release-note versus tagged default request-version discrepancy. v23 and earlier history retained. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].
+
 ## [2026-12-06] ingest | Stripe iOS `27.0.0`
 
 Full additive with focused reading, `github-9fcf07050c0b71727a2e`. Adds the Endive API and sheet migration, removed loader fallbacks, Checkout preview SPI and Identity trait requirements. v26 and earlier history retained. See [[source-github-stripe-ios]], [[changelog-github-stripe-ios]] and [[stripe-ios-sdk]].

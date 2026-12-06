@@ -1901,6 +1901,31 @@
   Release: [manifest](../../raw/github/stripe/stripe-ios/releases/stripe-ios/26.16.1/2026-11-24/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-ios/comparisons/stripe-ios/26.16.0--26.16.1/comparison.json)
 
+## `github-402e001028c5eee020b0`
+
+- Repository: `stripe/stripe-android`
+- SHA: `6046498c7a6699251e1f56201146d0c1b3805751`
+- Collection date: `2026-12-06`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-android/ingest-packets/github-402e001028c5eee020b0/packet.md)
+- Review priority: `high`
+- Required reading: `37` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-android@24.0.0` (recommended `full`)
+  Release: [manifest](../../raw/github/stripe/stripe-android/releases/stripe-android/24.0.0/2026-12-06/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-android/comparisons/stripe-android/23.26.0--24.0.0/comparison.json)
+
 ## `github-4108c3990b081a22a6e2`
 
 - Repository: `paypal-examples/v6-web-sdk-sample-integration`

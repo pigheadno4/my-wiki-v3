@@ -2,9 +2,10 @@
 title: "GitHub: stripe/stripe-android"
 type: source
 date_ingested: 2026-05-13
-date_updated: 2026-11-25
+date_updated: 2026-12-06
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-android/snapshots/2026-12-06-6046498/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-11-24-e65b11a/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-11-24-ecd20c3/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-10-27-bb0d8d0/manifest.json"
@@ -34,6 +35,7 @@ Repository: <https://github.com/stripe/stripe-android>
 
 ## Evidence Boundary
 
+- The `24.0.0` additive baseline uses approved focused reading of migration guidance, changed implementation and public declarations, with mechanical verification of both manifests and unchanged evidence. Relative to `23.26.0`, 21 retained files changed, seven were newly retained, and 31 were unchanged. The separately inspected request-header files are exact-tag upstream references, not files retained in the packet. No SDK build, HTTP trace, device test, or payment execution was performed.
 - The `23.26.0` focused delta verifies both 52-file snapshots (9 modified, 43 unchanged) and the packet/comparison hashes. Reviewed changed authored code, affected prior source, API declaration blocks and release/patch content; checked unchanged inventory and raw history mechanically. The raw changelog retains all 4,931 older lines and inserts 11. The packet classifies 9 retained and 424 excluded upstream changes. No SDK build, device or payment testing.
 
 - The `23.25.2` focused delta verifies both 52-file snapshots (8 modified, 44 unchanged) and the packet/comparison hashes. Reviewed changed authored files and affected prior code, API declarations in context and the release/patch; checked unchanged inventories and raw history mechanically. All 4,926 earlier raw changelog lines remain with five new lines. The packet classifies 8 retained and 998 excluded upstream changes. No SDK build, device or payment testing.
@@ -82,9 +84,42 @@ Repository: <https://github.com/stripe/stripe-android>
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `stripe-android` | `23.26.0` | `e65b11abde0b3e19124c605d77b6a5bcdb91e836` | Approved delta with focused reading; all older baselines/deltas retained |
+| `stripe-android` | `24.0.0` | `6046498c7a6699251e1f56201146d0c1b3805751` | Approved full additive ingest with focused reading; all v23 and earlier history retained |
 
 This table reports wiki ingest progress, not the latest release published upstream.
+
+## `stripe-android@24.0.0` Additive Baseline
+
+### Build and app compatibility
+
+The tagged migration guide requires Android 7.0/API 24, compile and target SDK 37, Kotlin 2.3.21, and minimum AGP 9.1.1 and Gradle 9.3.1. The tagged SDK's own build pins AGP 9.4.0 and Gradle 9.6.0; these are not the minimum consumer requirements. It also declares Jetpack Compose 1.12.1 and AndroidX Lifecycle 2.11.0. An app upgrading from the API 23 floor should explicitly review its supported device population and release strategy.
+
+### Client API version discrepancy
+
+> [!warning] Contradiction
+> The GitHub release notes report `2026-09-30.endive` replacing `2020-08-27`. In the exact Android Git tags, `ApiVersion.kt` instead defines `2026-10-28.endive` in v24 and `2020-03-02` in v23.26.0. These are separate evidence claims; do not copy the release-note pin into Android configuration or infer a backend migration requirement.
+
+Static review of the [v24 repository default](https://github.com/stripe/stripe-android/blob/6046498c7a6699251e1f56201146d0c1b3805751/payments-core/src/main/java/com/stripe/android/networking/StripeApiRepository.kt#L160), [request factory](https://github.com/stripe/stripe-android/blob/6046498c7a6699251e1f56201146d0c1b3805751/stripe-core/src/main/java/com/stripe/android/core/networking/ApiRequest.kt#L127) and [header builder](https://github.com/stripe/stripe-android/blob/6046498c7a6699251e1f56201146d0c1b3805751/stripe-core/src/main/java/com/stripe/android/core/networking/RequestHeadersFactory.kt#L91) traces the default to the `Stripe-Version` header, where configured beta tokens can be appended. This establishes the default code path, not the header of every endpoint or a published artifact's behavior on a device. Stripe states the server can keep its current API version.
+
+### Integration changes
+
+Low-level `ConfirmPaymentIntentParams.returnUrl` and `ConfirmSetupIntentParams.returnUrl` are read-only; review Kotlin assignments and Java setter calls. Deferred PaymentSheet payments require an explicit `CaptureMethod` matching the server-created PaymentIntent; choose `Automatic` to retain the old default. IntentConfiguration builders support payment-method lists and other optional fields; the new builders do not replace the removed getters, Parcelable support or value semantics. Audit code that passes these objects through Android state containers or compares them by value.
+
+External Payment Methods still work but are deprecated. Migrate configuration to the Dashboard-created Custom Payment Method ID, update explicit payment method ordering, and switch both the confirmation callback and result handler. The Google Places API key argument is removed from PaymentSheet and AddressLauncher, not autocomplete. Stripe also deprecates the shipping-address availability toggle and announces explicit light/dark theme selection. Mobile Checkout Elements remains private preview, consistent with the retained controller annotation. Stripe balance is a separate private preview and requires a CustomerSession for the announced sheet flows. The retained Onramp configuration exposes separate Link and Google Pay card-brand acceptance options; the release-note logout fix and eligibility still need separate evidence.
+
+**Grounding excerpts**
+
+> `const val API_VERSION_CODE: String = "2026-10-28.endive"`
+>
+> `raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/files/stripe-core/src/main/java/com/stripe/android/core/ApiVersion.kt:33`
+
+> `override val returnUrl: String? = null,`
+>
+> `raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/files/payments-core/src/main/java/com/stripe/android/model/ConfirmPaymentIntentParams.kt:61`
+
+> `@CheckoutSessionPreview`
+>
+> `raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/files/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt:73`
 
 ## `stripe-android@23.26.0` Integration Delta
 
@@ -745,6 +780,10 @@ The v23 migration raises the Android and SDK floors. The v22 migration removes l
 
 ## Version History
 
+### `stripe-android@24.0.0`
+
+Full additive major baseline: Android toolchain floor, PaymentSheet breaking changes, private-preview Checkout Session UI, and the source-versus-notes API-version discrepancy. See [[changelog-github-stripe-android]].
+
 ### `stripe-android@23.24.0`
 
 Upstream changelog date 2026-10-19; publication 2026-10-20 03:03 China time. Approved additive full mode with focused reading for preview-annotation migration; adds four payment-method declarations and restricted KYC delegation with announcement-only behavior explicitly qualified. Retrospective Identity attribution changes and all older histories remain preserved. See [[changelog-github-stripe-android]].
@@ -829,6 +868,12 @@ The May 2026 manual capsule established PaymentSheet, FlowController, CustomerSh
 - History: [[changelog-github-stripe-android]]
 
 ## Raw Sources
+
+- `raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/manifest.json` - exact-SHA 24.0.0 capsule
+- `raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/files/MIGRATING.md` - tagged migration guide
+- `raw/github/stripe/stripe-android/releases/stripe-android/24.0.0/2026-12-06/manifest.json` - package release identity and date
+- `raw/github/stripe/stripe-android/releases/stripe-android/24.0.0/2026-12-06/release-notes.md` - release announcements
+- `tracking/github/repos/stripe/stripe-android/comparisons/stripe-android/23.26.0--24.0.0/comparison.json` - exact-SHA comparison
 
 - `raw/github/stripe/stripe-android/snapshots/2026-11-24-e65b11a/manifest.json` - exact-SHA 23.26.0 capsule
 - `raw/github/stripe/stripe-android/releases/stripe-android/23.26.0/2026-11-24/manifest.json` - package release identity and date

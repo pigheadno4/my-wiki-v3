@@ -267,8 +267,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-manual-payment-gated-commits]] — Stripe product mapping, invoice voiding, and retry boundary for a Metronome-gated commit
 - [[source-metronome-guides-customers-billing-manage-customers-schedule-billing-provider-change]] — contract invoice-routing transitions between Stripe, NetSuite, and marketplaces
 - [[source-github-stripe-postman]] — Stripe API Postman collection: 107 endpoint groups, 4 versioned collections in public workspace, fork/import setup, 2024-04-15 changelog
-- [[source-github-stripe-android]] — cumulative Android SDK through v23.26.0: PaymentSheet public-preview API configuration, Klarna private-preview declarations and published fix boundaries
-- [[changelog-github-stripe-android]] — package-qualified Android history through v23.26.0; contracts, announcements and retrospective attribution distinguished
+- [[source-github-stripe-android]] — cumulative Android SDK through v24.0.0: toolchain and PaymentSheet migration, private previews, and the tagged request-header discrepancy
+- [[changelog-github-stripe-android]] — package-qualified Android history through v24.0.0; all v23 and earlier evidence retained
 - [[source-github-stripe-ios]] — cumulative SDK through v26.16.1: Checkout confirmation, Apple Pay and shipping, native Link, SwiftPM and historical CocoaPods migration
 - [[changelog-github-stripe-ios]] — package-qualified iOS history through v26.16.1; migration, compatibility, release announcements and preserved historical attribution
 - [[source-github-stripe-ios-spm]] — SwiftPM distribution and toolchain contract at 26.16.1

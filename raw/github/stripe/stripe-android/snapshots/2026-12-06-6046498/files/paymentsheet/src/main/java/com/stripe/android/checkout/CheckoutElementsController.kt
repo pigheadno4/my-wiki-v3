@@ -1,0 +1,1560 @@
+package com.stripe.android.checkout
+
+import android.app.Application
+import android.content.Context
+import android.graphics.drawable.Drawable
+import android.os.Bundle
+import android.os.Parcelable
+import androidx.activity.ComponentActivity
+import androidx.annotation.MainThread
+import androidx.annotation.RestrictTo
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.AnnotatedString
+import androidx.lifecycle.SavedStateHandle
+import com.stripe.android.checkout.analytics.CheckoutAnalyticsEvent.InvocationSource
+import com.stripe.android.checkout.analytics.CheckoutAnalyticsEvent.Operation
+import com.stripe.android.checkout.analytics.LocalOperation
+import com.stripe.android.checkout.analytics.measureDuration
+import com.stripe.android.checkout.analytics.toAnalyticsMap
+import com.stripe.android.checkout.injection.CheckoutElementsPresenterSubcomponent
+import com.stripe.android.checkout.injection.DaggerCheckoutElementsControllerComponent
+import com.stripe.android.common.exception.stripeErrorMessage
+import com.stripe.android.common.ui.PaymentElementActivityResultCaller
+import com.stripe.android.core.injection.ViewModelScope
+import com.stripe.android.core.reactnative.ReactNativeSdkInternal
+import com.stripe.android.core.utils.StatusBarCompat
+import com.stripe.android.elements.CurrencySelectorElement
+import com.stripe.android.elements.ExpressCheckoutElement
+import com.stripe.android.elements.PaymentElement
+import com.stripe.android.elements.ShippingAddressElement
+import com.stripe.android.elements.ece.ExpressButtonType
+import com.stripe.android.link.account.DefaultLinkStore
+import com.stripe.android.paymentelement.callbacks.PaymentElementCallbackIdentifier
+import com.stripe.android.paymentelement.embedded.content.SheetStateHolder
+import com.stripe.android.payments.core.analytics.ErrorReporter
+import com.stripe.android.paymentsheet.model.CheckoutSessionClientSecret
+import com.stripe.android.paymentsheet.model.PaymentOptionResource
+import com.stripe.android.paymentsheet.model.PaymentSelection
+import com.stripe.android.paymentsheet.model.billingDetails
+import com.stripe.android.paymentsheet.repositories.CheckoutSessionRepository
+import com.stripe.android.paymentsheet.repositories.CheckoutSessionResponse
+import com.stripe.android.paymentsheet.repositories.validateShippingCountry
+import com.stripe.android.paymentsheet.state.SavedPaymentMethodSelectionState
+import com.stripe.android.paymentsheet.verticalmode.CurrencySelectorOptions
+import com.stripe.android.uicore.elements.EmailConfig
+import com.stripe.android.uicore.utils.mapAsStateFlow
+import dev.drewhamilton.poko.Poko
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.parcelize.Parcelize
+import java.math.BigDecimal
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
+
+private val SERVER_UPDATE_TIMEOUT_MS = 20.seconds.inWholeMilliseconds
+
+/**
+ * Controls a Stripe Checkout Session: load it with [configure], observe it through
+ * [session], mutate it with the various `update`/`apply`/`select` methods, and present
+ * payment UI with a [CheckoutElementsPresenter] created via [createPresenter].
+ *
+ * Create instances with [Builder].
+ */
+@Singleton
+@CheckoutSessionPreview
+@Suppress("TooManyFunctions")
+class CheckoutElementsController @Inject internal constructor(
+    private val displayMessageResolver: CheckoutDisplayMessageResolver,
+    @ViewModelScope private val viewModelScope: CoroutineScope,
+    private val checkoutSessionRepository: CheckoutSessionRepository,
+    private val localOperationFactory: LocalOperation.Factory,
+    private val checkoutSessionTaxRegionUpdater: CheckoutSessionTaxRegionUpdater,
+    private val errorReporter: ErrorReporter,
+    private val checkoutStateLoader: CheckoutStateLoader,
+    private val stateHolder: CheckoutElementsControllerStateHolder,
+    private val sheetStateHolder: SheetStateHolder,
+    private val operationCoordinator: CheckoutOperationCoordinator,
+    private val checkoutElementsPresenterSubcomponentFactory: CheckoutElementsPresenterSubcomponent.Factory,
+    @PaymentElementCallbackIdentifier internal val paymentElementCallbackIdentifier: String,
+    private val savedState: CheckoutElementsControllerSavedState,
+) {
+    companion object {
+        /**
+         * Deletes persisted authentication state associated with a customer.
+         *
+         * Call this when the customer logs out of your app.
+         *
+         * @param context The application [Context].
+         */
+        fun clearLocalCustomerData(context: Context) {
+            DefaultLinkStore(context).clear()
+            val localOperationFactory = LocalOperation.createFallbackFactory(context)
+            localOperationFactory.create(
+                operation = Operation.ClearLocalCustomerData,
+                params = emptyMap(),
+            ).invoked(response = null)
+        }
+    }
+
+    private var isDestroyed = false
+
+    /**
+     * The latest [Session] data, or `null` when no checkout is configured. After successful confirmation,
+     * this is cleared after [ResultCallback] returns.
+     */
+    val session: StateFlow<Session?>
+        get() = stateHolder.session
+
+    /**
+     * Whether a mutation or confirmation is currently in progress or queued.
+     */
+    val isUpdating: StateFlow<Boolean> = operationCoordinator.status.mapAsStateFlow {
+        it != CheckoutOperationCoordinator.Status.Idle
+    }
+
+    init {
+        viewModelScope.launch {
+            operationCoordinator.observeConfirmationResults()
+        }
+    }
+
+    /**
+     * Loads the Checkout Session identified by [clientSecret] and prepares the
+     * payment UI, populating [session] on success.
+     *
+     * Returns [OperationResult.Failed] immediately if [destroy] has been called.
+     *
+     * @param clientSecret The client secret of the Checkout Session to load.
+     * @param configuration Options controlling how the checkout is configured and displayed.
+     */
+    suspend fun configure(
+        clientSecret: String,
+        configuration: Configuration = Configuration(),
+    ): OperationResult = withContext(Dispatchers.Main.immediate) {
+        if (isDestroyed) {
+            return@withContext kotlin.Result.failure(
+                IllegalStateException("Cannot configure checkout session after the controller has been destroyed.")
+            )
+        }
+        // A re-configure while a payment flow is presented would reload the session out from under
+        // the open sheet. The first configure runs with null state, so this only blocks re-configures.
+        if (sheetStateHolder.sheetIsOpen) {
+            return@withContext integrationLaunchedFailure()
+        }
+        val parsedClientSecret = try {
+            CheckoutSessionClientSecret(clientSecret)
+        } catch (e: IllegalArgumentException) {
+            return@withContext kotlin.Result.failure(e)
+        }
+        val configurationState = configuration.build()
+        operationCoordinator.runConfigure(configurationState) {
+            checkoutSessionRepository.init(
+                clientSecret = parsedClientSecret,
+                adaptivePricingAllowed = configurationState.currencySelectorElementConfiguration != null,
+                analyticsParams = configurationState.toAnalyticsMap(),
+            ).mapCatching { response ->
+                val initialLoad = checkoutStateLoader.loadInitial(
+                    configuration = configurationState,
+                    checkoutSessionResponse = response,
+                )
+                val addressSource = response.taxAddressSource
+                val taxAddress = when (addressSource) {
+                    CheckoutSessionResponse.TaxAddressSource.SHIPPING ->
+                        initialLoad.state.collectedDetails.shippingAddress
+                    CheckoutSessionResponse.TaxAddressSource.BILLING ->
+                        initialLoad.state.paymentSelection?.billingDetails?.address?.toCheckoutAddress()
+                            ?: configurationState.defaults.billingDetails?.address
+                    null -> null
+                }
+                if (taxAddress != null && addressSource != null && response.automaticTaxEnabled) {
+                    val updatedResponse = checkoutSessionTaxRegionUpdater.updateServerStateIfNeeded(
+                        checkoutSessionResponse = response,
+                        addressSource = addressSource,
+                        invocationSource = InvocationSource.Merchant,
+                        address = taxAddress,
+                    ).getOrThrow()
+                    // The updated totals change payment method metadata, so rebuild it before publishing.
+                    checkoutStateLoader.reload(initialLoad.state.copy(checkoutSessionResponse = updatedResponse))
+                } else {
+                    checkoutStateLoader.publish(initialLoad)
+                }
+            }
+        }
+    }.toOperationResult()
+
+    /**
+     * Applies a promotion code to the checkout session.
+     *
+     * @param promotionCode The promotion code to apply. Leading/trailing whitespace is trimmed.
+     */
+    // applyPromotionCode won't live on this class long term, and is not ready to be exposed.
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    suspend fun applyPromotionCode(
+        promotionCode: String,
+    ): OperationResult = withCheckoutState {
+        checkoutSessionRepository.applyPromotionCode(
+            checkoutSessionResponse = checkoutSessionResponse,
+            promotionCode = promotionCode.trim(),
+        )
+    }.toOperationResult()
+
+    /**
+     * Removes the currently applied promotion code from the checkout session.
+     */
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    suspend fun removePromotionCode(): OperationResult = withCheckoutState {
+        checkoutSessionRepository.removePromotionCode(checkoutSessionResponse)
+    }.toOperationResult()
+
+    /**
+     * Sets the shipping address for this checkout.
+     *
+     * The address is stored locally and used when presenting payment UI. If automatic tax is
+     * enabled and the tax address source is shipping, the address is also sent to the server
+     * to compute updated tax amounts.
+     *
+     * @param name The recipient's name.
+     * @param address The shipping address.
+     */
+    suspend fun updateShippingAddress(
+        name: String?,
+        address: Address?,
+    ): OperationResult {
+        if (address == null) {
+            return clearShippingAddress().toOperationResult()
+        }
+        stateHolder.state?.checkoutSessionResponse
+            ?.validateShippingCountry(address.build().country)
+            ?.onFailure { return kotlin.Result.failure<Unit>(it).toOperationResult() }
+        val built = address.build()
+        return withCheckoutState(
+            additionalStateMutations = {
+                copy(
+                    collectedDetails = collectedDetails.copy(
+                        shippingName = name,
+                        shippingAddress = built,
+                    ),
+                )
+            },
+        ) {
+            checkoutSessionTaxRegionUpdater.updateServerStateIfNeeded(
+                checkoutSessionResponse = checkoutSessionResponse,
+                addressSource = CheckoutSessionResponse.TaxAddressSource.SHIPPING,
+                invocationSource = InvocationSource.Merchant,
+                address = built,
+            )
+        }.toOperationResult()
+    }
+
+    internal suspend fun commitShippingAddress(
+        name: String?,
+        address: Address.State,
+        updatedCheckoutSessionResponse: CheckoutSessionResponse,
+    ): kotlin.Result<Unit> = withCheckoutState(
+        additionalStateMutations = {
+            copy(
+                collectedDetails = collectedDetails.copy(
+                    shippingName = name,
+                    shippingAddress = address,
+                ),
+            )
+        },
+    ) {
+        kotlin.Result.success(updatedCheckoutSessionResponse)
+    }
+
+    /**
+     * Updates the customer's email address.
+     *
+     * Returns [OperationResult.Failed] if the Checkout Session has `customer_email` or a Customer with an email.
+     *
+     * @param email The email address to set. Leading/trailing whitespace is trimmed. Pass `null` to
+     * clear the customer's email. Returns [OperationResult.Failed] if the email is not a valid email
+     * address.
+     */
+    suspend fun updateEmail(
+        email: String?,
+    ): OperationResult {
+        val trimmedEmail = email?.trim()
+        if (trimmedEmail != null && !EmailConfig.PATTERN.matcher(trimmedEmail).matches()) {
+            return kotlin.Result.failure<Unit>(InvalidEmailException(trimmedEmail)).toOperationResult()
+        }
+        return withCheckoutState(
+            additionalStateMutations = {
+                copy(collectedDetails = collectedDetails.copy(email = trimmedEmail))
+            },
+        ) {
+            if (checkoutSessionResponse.fixedEmail != null) {
+                return@withCheckoutState kotlin.Result.failure(
+                    IllegalStateException(
+                        "Email cannot be set locally when the Checkout Session was created with " +
+                            "customer_email or a Customer with an email."
+                    )
+                )
+            }
+            kotlin.Result.success(checkoutSessionResponse).also {
+                localOperationFactory.create(
+                    operation = Operation.UpdateEmail,
+                    params = emptyMap(),
+                ).succeeded(checkoutSessionResponse)
+            }
+        }.toOperationResult()
+    }
+
+    internal suspend fun selectSavedPaymentMethod(
+        selection: PaymentSelection.Saved,
+    ): kotlin.Result<Unit> {
+        return withCheckoutState(
+            additionalStateMutations = { commitSelection(selection) },
+        ) {
+            stateHolder.state = copy(
+                savedPaymentMethodSelectionState = SavedPaymentMethodSelectionState.Pending(
+                    selection.paymentMethod.id,
+                ),
+            )
+            val address = selection.billingDetails?.address?.toCheckoutAddress()
+            if (address == null) {
+                if (
+                    checkoutSessionTaxRegionUpdater.requiresUpdate(
+                        checkoutSessionResponse = checkoutSessionResponse,
+                        addressSource = CheckoutSessionResponse.TaxAddressSource.BILLING,
+                    )
+                ) {
+                    // Billing-tax filtering should prevent this state from reaching selection.
+                    errorReporter.report(
+                        errorEvent = ErrorReporter.UnexpectedErrorEvent
+                            .CHECKOUT_SAVED_PAYMENT_METHOD_MISSING_BILLING_ADDRESS,
+                    )
+                }
+                return@withCheckoutState kotlin.Result.success(checkoutSessionResponse)
+            }
+            checkoutSessionTaxRegionUpdater.updateServerStateIfNeeded(
+                checkoutSessionResponse = checkoutSessionResponse,
+                addressSource = CheckoutSessionResponse.TaxAddressSource.BILLING,
+                invocationSource = InvocationSource.PaymentElement,
+                address = address,
+            ).onFailure {
+                stateHolder.state = stateHolder.state?.copy(
+                    savedPaymentMethodSelectionState = SavedPaymentMethodSelectionState.Failed(
+                        error = it.stripeErrorMessage(),
+                    ),
+                )
+            }
+        }
+    }
+
+    /**
+     * Runs an async function that calls your server to update the Checkout Session,
+     * then automatically refreshes [session] with the latest session data.
+     *
+     * A 20-second timeout is enforced. If [serverUpdate] doesn't complete within 20 seconds,
+     * this method returns an [OperationResult.Failed] with a timeout exception.
+     *
+     * @param serverUpdate A suspend function that makes a request to your server to update
+     * the Checkout Session.
+     */
+    suspend fun runServerUpdate(
+        serverUpdate: suspend () -> kotlin.Result<Unit>,
+    ): OperationResult {
+        // Preserve the merchant's context while keeping the callback a child of the mutation's
+        // timeout and cancellation scope.
+        val callerContext = currentCoroutineContext().minusKey(Job)
+        return withCheckoutState {
+            val analyticsParams = mutableMapOf<String, Any?>()
+            checkoutSessionRepository.measure(
+                operation = Operation.RunServerUpdate,
+                checkoutSessionResponse = checkoutSessionResponse,
+                params = analyticsParams,
+            ) {
+                runCatching {
+                    analyticsParams.measureDuration("merchant_update_duration") {
+                        withContext(callerContext) {
+                            withTimeout(SERVER_UPDATE_TIMEOUT_MS) { serverUpdate() }
+                        }.getOrThrow()
+                    }
+                    analyticsParams.measureDuration("refresh_duration") {
+                        checkoutSessionRepository.fetch(
+                            clientSecret = checkoutSessionResponse.clientSecret,
+                        ).getOrThrow()
+                    }
+                }
+            }
+        }.toOperationResult()
+    }
+
+    private suspend fun clearShippingAddress(): kotlin.Result<Unit> = withCheckoutState(
+        additionalStateMutations = {
+            copy(
+                collectedDetails = collectedDetails.copy(
+                    shippingName = null,
+                    shippingAddress = null,
+                ),
+            )
+        },
+    ) {
+        val previousAddress = collectedDetails.shippingAddress
+        if (previousAddress == null) {
+            kotlin.Result.success(checkoutSessionResponse).also {
+                localOperationFactory.create(
+                    operation = Operation.UpdateShippingAddress,
+                    params = mapOf(
+                        "invocation_source" to InvocationSource.Merchant.code,
+                        "did_request_tax_update" to false,
+                    ),
+                ).succeeded(checkoutSessionResponse)
+            }
+        } else {
+            checkoutSessionTaxRegionUpdater.updateServerStateIfNeeded(
+                checkoutSessionResponse = checkoutSessionResponse,
+                addressSource = CheckoutSessionResponse.TaxAddressSource.SHIPPING,
+                invocationSource = InvocationSource.Merchant,
+                address = null,
+            )
+        }
+    }
+
+    /**
+     * Runs a mutation against the checkout session, serializing it behind the operation coordinator
+     * so mutations run in sequence. [block] produces the updated [CheckoutSessionResponse]; the
+     * result is folded into a new [CheckoutElementsControllerState] (with any [additionalStateMutations]
+     * applied) and handed to [checkoutStateLoader] to reload the payment element and atomically
+     * commit the new state.
+     *
+     * Returns [kotlin.Result.failure] if the session hasn't been configured yet or a payment flow is
+     * currently presented.
+     */
+    private suspend fun withCheckoutState(
+        additionalStateMutations: CheckoutElementsControllerState.() -> CheckoutElementsControllerState = { this },
+        block: suspend CheckoutElementsControllerState.() -> kotlin.Result<CheckoutSessionResponse>,
+    ): kotlin.Result<Unit> = withContext(Dispatchers.Main.immediate) {
+        stateHolder.state
+            ?: return@withContext kotlin.Result.failure(
+                IllegalStateException("Cannot mutate checkout session before it is configured.")
+            )
+        if (sheetStateHolder.sheetIsOpen) {
+            return@withContext kotlin.Result.failure(
+                IllegalStateException("Cannot mutate checkout session while a payment flow is presented.")
+            )
+        }
+        operationCoordinator.runMutation {
+            runCatching {
+                // Re-read the latest committed state inside the lock so serialized mutations
+                // build on each other's results rather than a stale snapshot.
+                val state = requireNotNull(stateHolder.state)
+                val response = state.block().getOrThrow()
+                val newState = state
+                    .copy(checkoutSessionResponse = response)
+                    .additionalStateMutations()
+                // reload resolves flag images (reusing newState's carried-over cache) and commits
+                // the fully reloaded state to the holder.
+                checkoutStateLoader.reload(newState)
+            }
+        }
+    }
+
+    private fun kotlin.Result<Unit>.toOperationResult(): OperationResult = fold(
+        onSuccess = { OperationResult.Succeeded() },
+        onFailure = { error ->
+            OperationResult.Failed(
+                error = error,
+                displayMessage = displayMessageResolver.resolve(error),
+            )
+        },
+    )
+
+    private fun integrationLaunchedFailure(): kotlin.Result<Nothing> = kotlin.Result.failure(
+        IllegalStateException("Cannot mutate checkout session while a payment flow is presented.")
+    )
+
+    internal suspend fun updateCurrency(currency: String): kotlin.Result<Unit> {
+        return withCheckoutState {
+            checkoutSessionRepository.updateCurrency(
+                checkoutSessionResponse = checkoutSessionResponse,
+                currencyCode = currency,
+            )
+        }
+    }
+
+    /**
+     * Creates a [CheckoutElementsPresenter] bound to [activity], used to present the payment UI for this
+     * checkout session.
+     *
+     * @param activity The activity the payment UI will be presented from.
+     */
+    @MainThread
+    fun createPresenter(activity: ComponentActivity): CheckoutElementsPresenter {
+        val subcomponent = checkoutElementsPresenterSubcomponentFactory.create(
+            activityResultCaller = PaymentElementActivityResultCaller(
+                key = "CheckoutElementsController(instance = $paymentElementCallbackIdentifier)",
+                registryOwner = activity,
+            ),
+            lifecycleOwner = activity,
+            activityResultRegistry = activity.activityResultRegistry,
+            statusBarColor = StatusBarCompat.color(activity),
+        )
+        subcomponent.initializer.initialize()
+        return subcomponent.presenter
+    }
+
+    /**
+     * Releases resources held by this controller and clears its loaded state. Call this when the
+     * controller is no longer needed.
+     */
+    @MainThread
+    fun destroy() {
+        isDestroyed = true
+        viewModelScope.cancel()
+        checkoutStateLoader.clear()
+        savedState.clear()
+    }
+
+    /**
+     * Clears the customer's selected payment option, resetting it to `null`.
+     *
+     * Returns [OperationResult.Failed] if the session hasn't been configured yet, a payment flow is
+     * currently presented.
+     */
+    suspend fun clearPaymentOption(): OperationResult {
+        return withCheckoutState(
+            additionalStateMutations = {
+                copy(
+                    paymentSelection = null,
+                    temporarySelection = null,
+                    previousNewSelections = Bundle(),
+                )
+            },
+        ) {
+            localOperationFactory.create(
+                operation = Operation.ClearPaymentOption,
+                params = emptyMap(),
+            ).invoked(checkoutSessionResponse)
+            checkoutSessionTaxRegionUpdater.updateServerStateIfNeeded(
+                checkoutSessionResponse = checkoutSessionResponse,
+                addressSource = CheckoutSessionResponse.TaxAddressSource.BILLING,
+                invocationSource = InvocationSource.Merchant,
+                address = null,
+            )
+        }.toOperationResult()
+    }
+
+    /**
+     * A [Session] tracks the process of collecting a payment from your customer.
+     *
+     * - [Checkout Sessions Overview](https://docs.stripe.com/payments/checkout)
+     * - [Checkout Sessions API Reference](https://docs.stripe.com/api/checkout/sessions)
+     */
+    @Poko
+    @CheckoutSessionPreview
+    class Session internal constructor(
+        /**
+         * The checkout session ID (e.g., "cs_xxx").
+         */
+        val id: String,
+        /**
+         * The business name configured in the Business Public Details settings of your Stripe account,
+         * or `null` if unavailable.
+         */
+        val businessName: String?,
+        /**
+         * The status of the [Session] (open, complete, or expired).
+         */
+        val status: Status,
+        /**
+         * Whether this checkout session was created in live mode.
+         */
+        val livemode: Boolean,
+        /**
+         * The three-letter ISO currency code (e.g., "usd"), or `null` if the session has no currency.
+         */
+        val currency: String?,
+        /**
+         * Details about the currency presented to the customer, or `null` if the session is not using
+         * adaptive pricing.
+         */
+        val presentmentDetails: PresentmentDetails?,
+        /**
+         * Aggregate discounts across all order-summary items.
+         */
+        val discountAmounts: List<DiscountAmount>,
+        /**
+         * The customer's email address from the checkout session.
+         */
+        val email: String?,
+        /**
+         * The items the customer is purchasing.
+         */
+        val orderSummaryItems: List<OrderSummaryItem>,
+        /**
+         * The factor used to convert amounts in the smallest currency unit to the major currency unit
+         * (e.g., `100` for USD and `1` for JPY), or `null` if the session has no currency.
+         */
+        val minorUnitsAmountDivisor: Int?,
+        /**
+         * The customer's currently selected payment option, or `null` if none has been selected yet.
+         */
+        val paymentOption: PaymentOptionDisplayData?,
+        /**
+         * The customer's shipping contact details and postal address, if one has been collected.
+         */
+        val shippingAddress: ShippingAddress?,
+        /**
+         * Tax computation state, when available.
+         */
+        val tax: Tax?,
+        /**
+         * Aggregate tax amounts, or null before tax is computed.
+         */
+        val taxAmounts: List<TaxAmount>?,
+        /**
+         * The tax and discount breakdown for the computed session total.
+         */
+        val totals: Totals,
+        internal val currencySelectorOptions: CurrencySelectorOptions?,
+        internal val availableExpressButtonTypes: List<ExpressButtonType>,
+    ) {
+
+        /** Payment methods ready to be displayed in [ExpressCheckoutElement].
+         *
+         * When empty, Express Checkout Element will render empty content.
+         */
+        val availableExpressCheckoutPaymentMethods: Set<ExpressCheckoutElement.PaymentMethod> =
+            availableExpressButtonTypes.mapTo(mutableSetOf()) { type ->
+                when (type) {
+                    is ExpressButtonType.GooglePay -> ExpressCheckoutElement.PaymentMethod.GooglePay()
+                    ExpressButtonType.Link -> ExpressCheckoutElement.PaymentMethod.Link()
+                }
+            }
+
+        /**
+         * Whether Currency Selector Element has content to display for this checkout session.
+         */
+        val isCurrencySelectorAvailable: Boolean = currencySelectorOptions != null
+
+        /**
+         * The status of a checkout session.
+         */
+        @CheckoutSessionPreview
+        sealed class Status {
+            /**
+             * The checkout session is still in progress. Payment processing has not started.
+             */
+            @CheckoutSessionPreview
+            class Open internal constructor() : Status() {
+                override fun equals(other: Any?): Boolean = other is Open
+
+                override fun hashCode(): Int = Open::class.hashCode()
+            }
+
+            /**
+             * The checkout session is complete. Payment processing may still be in progress.
+             */
+            @CheckoutSessionPreview
+            @Poko
+            class Complete internal constructor(
+                /**
+                 * The payment status of this completed session.
+                 */
+                val paymentStatus: PaymentStatus,
+            ) : Status()
+
+            /**
+             * The payment status of a completed checkout session.
+             */
+            @CheckoutSessionPreview
+            enum class PaymentStatus {
+                /**
+                 * The payment funds are available in your account.
+                 */
+                Paid,
+
+                /**
+                 * The payment funds are not yet available in your account.
+                 */
+                Unpaid,
+
+                /**
+                 * The payment is delayed to a future date, or the session is in setup mode and doesn't
+                 * require a payment at this time.
+                 */
+                NoPaymentRequired,
+            }
+
+            /**
+             * The checkout session has expired. No further processing will occur.
+             */
+            @CheckoutSessionPreview
+            class Expired internal constructor() : Status() {
+                override fun equals(other: Any?): Boolean = other is Expired
+
+                override fun hashCode(): Int = Expired::class.hashCode()
+            }
+        }
+
+        /**
+         * Tax computation state for a checkout session.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class Tax internal constructor(
+            /**
+             * The current tax computation status.
+             */
+            val status: Status,
+        ) {
+            /**
+             * The status of tax computation.
+             */
+            @CheckoutSessionPreview
+            enum class Status {
+                /**
+                 * The final tax amount is computed, and the session is ready for confirmation.
+                 */
+                Ready,
+
+                /**
+                 * A shipping address must be provided to calculate tax.
+                 */
+                RequiresShippingAddress,
+
+                /**
+                 * A billing address must be provided to calculate tax.
+                 */
+                RequiresBillingAddress,
+            }
+        }
+
+        /**
+         * A localized monetary amount and its unformatted minor-unit value.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class Amount internal constructor(
+            /**
+             * A localized, currency-formatted string representing the amount (e.g., "$9.99").
+             */
+            val amount: String,
+            /**
+             * The unformatted amount in the smallest currency unit (e.g., cents for USD).
+             */
+            val minorUnitsAmount: Long,
+        )
+
+        /**
+         * A localized monetary amount that supports fractional minor units.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class DecimalAmount internal constructor(
+            /**
+             * A localized, currency-formatted string representing the amount.
+             */
+            val amount: String,
+            /**
+             * The unformatted amount in the smallest currency unit, including fractional units.
+             */
+            val minorUnitsAmount: BigDecimal,
+        )
+
+        /**
+         * Aggregate amounts for the checkout session.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class Totals internal constructor(
+            /**
+             * The subtotal before discounts and taxes.
+             */
+            val subtotal: Amount,
+            /**
+             * The total tax added on top of the subtotal.
+             */
+            val taxExclusive: Amount,
+            /**
+             * The total tax already included in the subtotal.
+             */
+            val taxInclusive: Amount,
+            /**
+             * The total of all discounts applied.
+             */
+            val discount: Amount,
+            /**
+             * The grand total for the session.
+             */
+            val total: Amount,
+        )
+
+        /**
+         * Information about the currency presented to the customer during payment.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class PresentmentDetails internal constructor(
+            /**
+             * The three-letter ISO currency code presented to the customer (e.g., "eur").
+             */
+            val presentmentCurrency: String,
+        )
+
+        /**
+         * An aggregate discount calculated across all items.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class DiscountAmount internal constructor(
+            /**
+             * A localized, currency-formatted string representing the discount amount.
+             */
+            val amount: String,
+            /**
+             * The unformatted discount amount in the smallest currency unit.
+             */
+            val minorUnitsAmount: Long,
+            /**
+             * The display name of the discount.
+             */
+            val displayName: String,
+            /**
+             * The promotion code that produced this discount, if any.
+             */
+            @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+            val promotionCode: String?,
+            /**
+             * The percentage off applied by this discount, if it is percentage-based.
+             */
+            val percentOff: Double?,
+        )
+
+        /**
+         * A tax amount included in an item or aggregated across the session.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class TaxAmount internal constructor(
+            /**
+             * A localized, currency-formatted string representing the tax amount.
+             */
+            val amount: String,
+            /**
+             * The unformatted tax amount in the smallest currency unit.
+             */
+            val minorUnitsAmount: Long,
+            /**
+             * Whether this tax is already included in the price.
+             */
+            val inclusive: Boolean,
+            /**
+             * The display name of the tax (e.g., "Sales Tax").
+             */
+            val displayName: String,
+            /**
+             * The tax rate as a percentage (e.g., `8.25`), if percentage-based.
+             */
+            val percentage: Double?,
+        )
+
+        /**
+         * The customer's shipping contact details and postal address.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class ShippingAddress internal constructor(
+            /**
+             * The recipient's name, if collected.
+             */
+            val name: String?,
+            /**
+             * The shipping postal address.
+             */
+            val address: Address,
+        ) {
+            /**
+             * A shipping postal address on the checkout session.
+             */
+            @Poko
+            @CheckoutSessionPreview
+            class Address internal constructor(
+                /**
+                 * The city, district, suburb, town, or village.
+                 */
+                val city: String?,
+                /**
+                 * The two-letter ISO country code (e.g., "US").
+                 */
+                val country: String,
+                /**
+                 * The first line of the address (e.g., street or PO box).
+                 */
+                val line1: String?,
+                /**
+                 * The second line of the address (e.g., apartment, suite, or unit).
+                 */
+                val line2: String?,
+                /**
+                 * The postal or ZIP code.
+                 */
+                val postalCode: String?,
+                /**
+                 * The state, county, province, or region.
+                 */
+                val state: String?,
+            )
+        }
+
+        /**
+         * The configuration and bounds for adjusting an item's quantity.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class AdjustableQuantity internal constructor(
+            /**
+             * Whether the item's quantity can be adjusted.
+             */
+            val enabled: Boolean,
+            /**
+             * The maximum allowed quantity.
+             */
+            val maximum: Int,
+            /**
+             * The minimum allowed quantity.
+             */
+            val minimum: Int,
+        )
+
+        /**
+         * An item included in the order summary.
+         */
+        @CheckoutSessionPreview
+        abstract class OrderSummaryItem private constructor() {
+            /**
+             * The stable identity of this order summary item within its Checkout Session.
+             */
+            abstract val id: String
+
+            /**
+             * A group of one-time Prices.
+             */
+            @Poko
+            @CheckoutSessionPreview
+            class OneTimePrice internal constructor(
+                /**
+                 * A stable key that uniquely identifies this item within the Checkout Session.
+                 */
+                val key: String,
+                /**
+                 * A description of the one-time Price group.
+                 */
+                val description: String?,
+                /**
+                 * The one-time Prices included in this group.
+                 */
+                val items: List<Item>,
+            ) : OrderSummaryItem() {
+                /**
+                 * The stable identity of this group within its Checkout Session.
+                 */
+                override val id: String get() = key
+
+                /**
+                 * A one-time Price included in the group.
+                 */
+                @Poko
+                @CheckoutSessionPreview
+                class Item internal constructor(
+                    /**
+                     * A stable key that identifies this item.
+                     */
+                    val key: String,
+                    /**
+                     * The customer-facing name of the product.
+                     */
+                    val displayName: String,
+                    /**
+                     * URLs of images for the product.
+                     */
+                    val images: List<String>,
+                    /**
+                     * The unit amount for the Price.
+                     */
+                    val unitAmount: Amount,
+                    /**
+                     * The unit amount with additional decimal precision, if available.
+                     */
+                    val unitAmountDecimal: DecimalAmount?,
+                    /**
+                     * The label that describes how units of the product are named.
+                     */
+                    val unitLabel: String?,
+                    /**
+                     * The quantity of the Price included in the Checkout Session.
+                     */
+                    val quantity: Int,
+                    /**
+                     * The allowed quantity range when the customer can adjust the quantity.
+                     */
+                    val adjustableQuantity: AdjustableQuantity?,
+                    /**
+                     * The computed amounts for this Price.
+                     */
+                    val amountDetails: AmountDetails,
+                ) {
+                    /**
+                     * The stable identity of this item within its group.
+                     */
+                    val id: String get() = key
+
+                    /**
+                     * The computed amounts for a one-time Price.
+                     */
+                    @Poko
+                    @CheckoutSessionPreview
+                    class AmountDetails internal constructor(
+                        /**
+                         * The total amount for the Price.
+                         */
+                        val total: Amount,
+                        /**
+                         * The subtotal amount for the Price before exclusive tax.
+                         */
+                        val subtotal: Amount,
+                        /**
+                         * The tax amounts applied to the Price, or `null` when no tax was applied.
+                         */
+                        val taxAmounts: List<TaxAmount>?,
+                        /**
+                         * The tax amount included in the Price.
+                         */
+                        val taxInclusive: Amount,
+                        /**
+                         * The tax amount added to the Price.
+                         */
+                        val taxExclusive: Amount,
+                    )
+                }
+            }
+        }
+
+        /**
+         * Display data for the customer's currently selected payment option.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class PaymentOptionDisplayData internal constructor(
+            private val paymentOptionResource: PaymentOptionResource,
+            /**
+             * The primary text representing the payment option; e.g. "Google Pay" or "Visa" for a card.
+             */
+            val label: String,
+            /**
+             * Optional secondary details for the payment option; e.g. "···· 4242" for a card.
+             */
+            val sublabel: String?,
+            /**
+             * The billing details associated with the customer's selected payment method, if any were collected.
+             */
+            val billingDetails: BillingDetails?,
+            /**
+             * A string representation of the customer's desired payment method:
+             * - If this is a Stripe payment method, see
+             *      https://stripe.com/docs/api/payment_methods/object#payment_method_object-type for possible values.
+             * - If this is an external payment method, see
+             *      https://docs.stripe.com/payments/mobile/external-payment-methods?platform=android
+             *      for possible values.
+             * - If this is Google Pay, the value is "google_pay".
+             */
+            val paymentMethodType: String,
+            private val mandateTextProvider: () -> AnnotatedString?,
+        ) {
+            /**
+             * If you set [PaymentElement.Configuration.embeddedViewDisplaysMandateText] to `false`, this text
+             * must be displayed to the customer near your "Buy" button to comply with regulations.
+             */
+            val mandateText: AnnotatedString?
+                get() = mandateTextProvider()
+
+            /**
+             * Loads the payment method image for the provided raw system theme. Appearance-based theme
+             * overrides are resolved internally.
+             */
+            @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+            @ReactNativeSdkInternal
+            suspend fun loadIcon(isSystemDarkTheme: Boolean): Drawable {
+                return paymentOptionResource.load(isSystemDarkTheme)
+            }
+
+            /**
+             * The billing details collected for a payment method.
+             */
+            @Poko
+            @CheckoutSessionPreview
+            class BillingDetails internal constructor(
+                /**
+                 * The customer's billing address.
+                 */
+                val address: Address?,
+                /**
+                 * The customer's email address.
+                 */
+                val email: String?,
+                /**
+                 * The customer's full name.
+                 */
+                val name: String?,
+                /**
+                 * The customer's phone number.
+                 */
+                val phone: String?,
+            ) {
+                /**
+                 * A billing address.
+                 */
+                @Poko
+                @CheckoutSessionPreview
+                class Address internal constructor(
+                    /**
+                     * City, district, suburb, town, or village.
+                     */
+                    val city: String?,
+                    /**
+                     * Two-letter country code (ISO 3166-1 alpha-2).
+                     */
+                    val country: String?,
+                    /**
+                     * Address line 1 (e.g., street, PO Box, or company name).
+                     */
+                    val line1: String?,
+                    /**
+                     * Address line 2 (e.g., apartment, suite, unit, or building).
+                     */
+                    val line2: String?,
+                    /**
+                     * ZIP or postal code.
+                     */
+                    val postalCode: String?,
+                    /**
+                     * State, county, province, or region.
+                     */
+                    val state: String?,
+                )
+            }
+
+            /**
+             * An image representing a payment method; e.g. the Google Pay logo or a VISA logo.
+             */
+            val iconPainter: Painter
+                @Composable
+                get() = paymentOptionResource.rememberPainter()
+        }
+    }
+
+    /**
+     * Builds [CheckoutElementsController] instances.
+     *
+     * @param application The application context.
+     * @param savedStateHandle The [SavedStateHandle] used to persist and restore controller state
+     * across process death.
+     */
+    @CheckoutSessionPreview
+    class Builder(
+        private val application: Application,
+        private val savedStateHandle: SavedStateHandle,
+    ) {
+        private var resultCallback: ResultCallback = ResultCallback {}
+        private var integrationName: String = "stripe_checkout"
+        private var rowSelectionBehavior: PaymentElement.RowSelectionBehavior =
+            PaymentElement.RowSelectionBehavior.default()
+
+        /**
+         * Sets the [ResultCallback] invoked when a payment flow finishes or confirmation cannot start.
+         */
+        fun resultCallback(
+            resultCallback: ResultCallback
+        ): Builder = apply {
+            this.resultCallback = resultCallback
+        }
+
+        /**
+         * Sets how payment-option row selections are handled.
+         */
+        fun rowSelectionBehavior(
+            rowSelectionBehavior: PaymentElement.RowSelectionBehavior,
+        ): Builder = apply {
+            this.rowSelectionBehavior = rowSelectionBehavior
+        }
+
+        /**
+         * Sets a unique name identifying this integration, allowing multiple [CheckoutElementsController]
+         * instances to coexist.
+         *
+         * The name namespaces the controller's persisted state within [savedStateHandle] and its
+         * entry in global callback state, so instances built from the same [savedStateHandle] stay
+         * isolated from one another. Defaults to `"stripe_checkout"`; provide a distinct name for
+         * each controller when building more than one.
+         */
+        fun integrationName(
+            integrationName: String
+        ): Builder = apply {
+            this.integrationName = integrationName
+        }
+
+        /**
+         * Builds a [CheckoutElementsController] from the current configuration.
+         */
+        @MainThread
+        fun build(): CheckoutElementsController {
+            val checkoutElementsControllerSavedState = CheckoutElementsControllerSavedState(
+                parentHandle = savedStateHandle,
+                integrationName = integrationName,
+            )
+            val component = DaggerCheckoutElementsControllerComponent.factory().create(
+                application = application,
+                paymentElementCallbackIdentifier = integrationName,
+                resultCallback = resultCallback,
+                rowSelectionBehavior = rowSelectionBehavior,
+                checkoutElementsControllerSavedState = checkoutElementsControllerSavedState,
+            )
+
+            return component.checkoutElementsController
+        }
+    }
+
+    /**
+     * Configuration options for a [CheckoutElementsController], including per-element configuration and
+     * feature toggles. Build with the fluent setters and pass to [CheckoutElementsController.configure].
+     */
+    @CheckoutSessionPreview
+    class Configuration {
+        private var merchantDisplayName: String? = null
+        private var defaults: Defaults = Defaults()
+        private var paymentElementConfiguration: PaymentElement.Configuration? = null
+        private var currencySelectorElementConfiguration: CurrencySelectorElement.Configuration? = null
+        private var shippingAddressElementConfiguration: ShippingAddressElement.Configuration? = null
+        private var expressCheckoutElementConfiguration: ExpressCheckoutElement.Configuration? = null
+
+        /**
+         * Sets the merchant display name shown to the customer during checkout.
+         *
+         * If not set, the business name from the checkout session is used, falling back to the
+         * name of your app.
+         */
+        fun merchantDisplayName(
+            merchantDisplayName: String,
+        ): Configuration = apply {
+            this.merchantDisplayName = merchantDisplayName
+        }
+
+        /**
+         * Sets the configuration for the payment element.
+         *
+         * This is required if using [PaymentElement].
+         */
+        fun paymentElement(
+            configuration: PaymentElement.Configuration
+        ): Configuration = apply {
+            this.paymentElementConfiguration = configuration
+        }
+
+        /**
+         * Sets the configuration for the currency selector element.
+         *
+         * This is required if using [CurrencySelectorElement].
+         */
+        fun currencySelectorElement(
+            configuration: CurrencySelectorElement.Configuration
+        ): Configuration = apply {
+            this.currencySelectorElementConfiguration = configuration
+        }
+
+        /**
+         * Sets the configuration for the shipping address element.
+         *
+         * This is required if using [ShippingAddressElement].
+         */
+        fun shippingAddressElement(
+            configuration: ShippingAddressElement.Configuration
+        ): Configuration = apply {
+            this.shippingAddressElementConfiguration = configuration
+        }
+
+        /**
+         * Sets the configuration for the express checkout element.
+         *
+         * This is required if using [ExpressCheckoutElement].
+         */
+        fun expressCheckoutElement(
+            configuration: ExpressCheckoutElement.Configuration
+        ): Configuration = apply {
+            this.expressCheckoutElementConfiguration = configuration
+        }
+
+        /**
+         * Prefill values for the customer's details. If known up front, these prepopulate the
+         * elements (and the Checkout Session) so the customer doesn't re-enter them.
+         */
+        fun defaults(
+            defaults: Defaults
+        ): Configuration = apply {
+            this.defaults = defaults
+        }
+
+        @Parcelize
+        internal data class State(
+            val merchantDisplayName: String?,
+            val defaults: Defaults.State,
+            val paymentElementConfiguration: PaymentElement.Configuration.State?,
+            val currencySelectorElementConfiguration: CurrencySelectorElement.Configuration.State?,
+            val shippingAddressElementConfiguration: ShippingAddressElement.Configuration.State?,
+            val expressCheckoutElementConfiguration: ExpressCheckoutElement.Configuration.State?,
+        ) : Parcelable
+
+        internal fun build(): State {
+            val defaultsState = defaults.build()
+            return State(
+                merchantDisplayName = merchantDisplayName,
+                paymentElementConfiguration = paymentElementConfiguration?.build(),
+                currencySelectorElementConfiguration = currencySelectorElementConfiguration?.build(),
+                shippingAddressElementConfiguration = shippingAddressElementConfiguration?.build(),
+                expressCheckoutElementConfiguration = expressCheckoutElementConfiguration?.build(),
+                defaults = defaultsState,
+            )
+        }
+
+        /**
+         * Prefill values for the customer's billing/shipping details, email, and phone number.
+         */
+        @CheckoutSessionPreview
+        class Defaults {
+            private var billingDetails: ContactDetails? = null
+            private var shippingDetails: ContactDetails? = null
+            private var email: String? = null
+            private var phone: String? = null
+
+            /**
+             * The customer's known billing contact details.
+             */
+            fun billingDetails(billingDetails: ContactDetails): Defaults = apply {
+                this.billingDetails = billingDetails
+            }
+
+            /**
+             * The customer's known shipping contact details.
+             */
+            fun shippingDetails(shippingDetails: ContactDetails): Defaults = apply {
+                this.shippingDetails = shippingDetails
+            }
+
+            /**
+             * The customer's known email address.
+             */
+            fun email(email: String?): Defaults = apply {
+                this.email = email
+            }
+
+            /**
+             * The customer's known phone number. Pass `null` to clear the default phone number.
+             */
+            fun phone(phone: String?): Defaults = apply {
+                this.phone = phone
+            }
+
+            @Parcelize
+            internal data class State(
+                val billingDetails: ContactDetails.State?,
+                val shippingDetails: ContactDetails.State?,
+                val email: String?,
+                val phone: String?,
+            ) : Parcelable
+
+            internal fun build(): State = State(
+                billingDetails = billingDetails?.build(),
+                shippingDetails = shippingDetails?.build(),
+                email = email,
+                phone = phone,
+            )
+
+            /**
+             * A name and postal address for a customer.
+             */
+            @CheckoutSessionPreview
+            class ContactDetails {
+                private var name: String? = null
+                private var address: Address? = null
+
+                fun name(name: String?): ContactDetails = apply { this.name = name }
+
+                fun address(address: Address): ContactDetails = apply { this.address = address }
+
+                @Parcelize
+                internal data class State(
+                    val name: String?,
+                    val address: Address.State?,
+                ) : Parcelable
+
+                internal fun build(): State = State(
+                    name = name,
+                    address = address?.build(),
+                )
+            }
+        }
+    }
+
+    /**
+     * Builder for an address passed to [updateShippingAddress].
+     *
+     * @param country The two-letter country code (ISO 3166-1 alpha-2).
+     */
+    @CheckoutSessionPreview
+    class Address(
+        private val country: String,
+    ) {
+        private var city: String? = null
+        private var line1: String? = null
+        private var line2: String? = null
+        private var postalCode: String? = null
+        private var state: String? = null
+
+        /**
+         * Sets the city, district, suburb, town, or village.
+         */
+        fun city(city: String?) = apply {
+            this.city = city
+        }
+
+        /**
+         * Sets address line 1 (e.g., street, PO Box, or company name).
+         */
+        fun line1(line1: String?) = apply {
+            this.line1 = line1
+        }
+
+        /**
+         * Sets address line 2 (e.g., apartment, suite, unit, or building).
+         */
+        fun line2(line2: String?) = apply {
+            this.line2 = line2
+        }
+
+        /**
+         * Sets the ZIP or postal code.
+         */
+        fun postalCode(postalCode: String?) = apply {
+            this.postalCode = postalCode
+        }
+
+        /**
+         * Sets the state, county, province, or region.
+         */
+        fun state(state: String?) = apply {
+            this.state = state
+        }
+
+        @Parcelize
+        internal data class State(
+            val city: String?,
+            val country: String,
+            val line1: String?,
+            val line2: String?,
+            val postalCode: String?,
+            val state: String?,
+        ) : Parcelable
+
+        internal fun build(): State {
+            return State(
+                city = city?.trim(),
+                country = country.trim(),
+                line1 = line1?.trim(),
+                line2 = line2?.trim(),
+                postalCode = postalCode?.trim(),
+                state = state?.trim(),
+            )
+        }
+    }
+
+    /**
+     * The result of a Checkout Controller operation such as [configure] or [applyPromotionCode].
+     * Use [Failed.displayMessage] for customer-facing text. [Failed.error] retains diagnostic details.
+     */
+    @CheckoutSessionPreview
+    sealed interface OperationResult {
+        /**
+         * The operation succeeded.
+         * The updated session is available through the [CheckoutElementsController.session] state flow.
+         */
+        @CheckoutSessionPreview
+        class Succeeded internal constructor() : OperationResult
+
+        /**
+         * The operation failed with [error].
+         *
+         * @property error Diagnostic details for the operation failure.
+         * @property displayMessage A localized user-facing message, with a generic fallback when no specific
+         * display message is available.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class Failed internal constructor(
+            val error: Throwable,
+            val displayMessage: String,
+        ) : OperationResult
+    }
+
+    /**
+     * The result of a checkout payment flow, delivered to [ResultCallback].
+     */
+    @CheckoutSessionPreview
+    sealed interface Result {
+        /**
+         * The customer completed the payment flow.
+         *
+         * @property paymentStatus The payment status after Checkout completed.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class Completed internal constructor(
+            val paymentStatus: Session.Status.PaymentStatus,
+        ) : Result
+
+        /**
+         * The customer canceled the payment flow.
+         */
+        @CheckoutSessionPreview
+        class Canceled internal constructor() : Result
+
+        /**
+         * The payment flow failed with [error], or confirmation could not start.
+         *
+         * @property error The error that caused the payment flow to fail, or an [IllegalStateException]
+         * explaining why confirmation could not start.
+         * @property displayMessage A localized user-facing message, with a generic fallback when no specific
+         * display message is available.
+         */
+        @Poko
+        @CheckoutSessionPreview
+        class Failed internal constructor(
+            val error: Throwable,
+            val displayMessage: String,
+        ) : Result
+    }
+
+    /**
+     * Callback invoked with the [Result] of a checkout payment flow, including failures before
+     * confirmation starts. Each rejected [CheckoutElementsPresenter.confirm] call delivers [Result.Failed]
+     * with an [IllegalStateException] explaining the reason. An active confirmation continues and
+     * delivers its own result.
+     */
+    @CheckoutSessionPreview
+    fun interface ResultCallback {
+        /**
+         * Called when the payment flow finishes or confirmation cannot start, with [result].
+         */
+        fun onResult(result: Result)
+    }
+}

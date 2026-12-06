@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-06] ingest | Stripe Android `24.0.0`
+
+Full additive with focused reading; v23 and earlier history retained. See [[stripe-log]] and [[changelog-github-stripe-android]].
+
 ## [2026-12-06] ingest | Stripe iOS `27.0.0`
 
 Full additive with focused reading; v26 and earlier history preserved. See [[stripe-log]] and [[changelog-github-stripe-ios]].

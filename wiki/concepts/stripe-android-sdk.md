@@ -227,6 +227,12 @@ Stripe announces a fix for PaymentSheet becoming unresponsive during passive CAP
 
 The Klarna confirmation options are private preview. Retained signatures show the new options type, not token serialization or eligibility. Bank method visibility and Activity retention during CAPTCHA warm-up are release-note fixes; their implementations are outside this snapshot. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].
 
+## `24.0.0` Additive Baseline
+
+Stripe Android v24 requires Android 7.0 (API 24), compile and target SDK 37, and Kotlin 2.3.21 per the tagged migration guide. Deferred PaymentSheet payments need an explicit capture method; match the server's PaymentIntent and do not assume an automatic default. The two low-level confirmation models expose a read-only `returnUrl`. If existing code mutates that value, reconcile it with the request construction or applicable launcher flow. The new intent configuration builders do not restore removed getters or Parcelable support.
+
+The tagged default request-header path uses `2026-10-28.endive`, unlike the release notes' `2026-09-30.endive` statement. This is a client-side source result, not a network trace or a recommendation to change the server's API version. Mobile Checkout Elements and Stripe balance are private previews; ordinary PaymentSheet completion still does not prove settlement. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].
+
 ## Related
 
 - Source: [[source-github-stripe-android]]

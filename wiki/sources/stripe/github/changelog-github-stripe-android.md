@@ -2,9 +2,10 @@
 title: "GitHub changelog: stripe/stripe-android"
 type: source
 date_ingested: 2026-07-31
-date_updated: 2026-11-25
+date_updated: 2026-12-06
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-android/snapshots/2026-12-06-6046498/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-11-24-e65b11a/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-11-24-ecd20c3/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-10-27-bb0d8d0/manifest.json"
@@ -29,6 +30,17 @@ tags: [stripe, android, kotlin, mobile, sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-android`. Durable architecture and integration knowledge belongs in [[source-github-stripe-android]] and the linked immutable evidence.
+
+## `stripe-android@24.0.0` - Change Set `6046498`
+
+Approved full additive ingest with focused reading from `stripe-android@23.26.0` to `stripe-android@24.0.0`, SHA `6046498c7a6699251e1f56201146d0c1b3805751`, ingested 2026-12-06. Released 2026-11-30 UTC. Earlier entries remain version-qualified and unchanged.
+
+**Migration:** Android API 24 minimum; SDK 37 compile/target; Kotlin 2.3.21. Deferred PaymentSheet payments require explicit capture mode and the low-level confirmation models drop the `returnUrl` setters. Intent builders replace several optional constructor patterns; callers must not rely on the removed getters or parceling. Google Places API key parameters are removed but autocomplete remains. External Payment Methods are deprecated in favor of Custom Payment Methods. Mobile Checkout Elements and Stripe balance are private previews, not general availability.
+
+> [!warning] Contradiction
+> Release notes name `2026-09-30.endive`; the tagged Android default request code uses `2026-10-28.endive`. See [[source-github-stripe-android]] for the static header path and its limits. No HTTP or payment test was run.
+
+Evidence: [snapshot](raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/manifest.json), [migration guide](raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/files/MIGRATING.md), [release](raw/github/stripe/stripe-android/releases/stripe-android/24.0.0/2026-12-06/manifest.json), [notes](raw/github/stripe/stripe-android/releases/stripe-android/24.0.0/2026-12-06/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-android/comparisons/stripe-android/23.26.0--24.0.0/comparison.json). Updated [[source-github-stripe-android]] and [[stripe-android-sdk]].
 
 ## `stripe-android@23.26.0` - Change Set `e65b11a` (changelog date 2026-11-09)
 
