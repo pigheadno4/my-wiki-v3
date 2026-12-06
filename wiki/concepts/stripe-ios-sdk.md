@@ -214,6 +214,12 @@ The release notes announce a card-entry title change. The retained Checkout Paym
 
 PaymentSheet logout cleanup delegates to the shared Link context; Instant Bank Payments passes the configured customer provider to Link brand lookup. Selected existing CustomerSheet and method-type declarations gain React Native SPI. SwiftPM adds a `StripeCore` dependency to `Stripe3DS2`; 3DS runtime is outside this patch capsule. The new raw changelog puts Identity packaging back under 26.16.0, without changing the preserved older observation. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
 
+### Version-qualified `27.0.0` additive baseline
+
+The native SDK now sends Stripe API version `2026-09-30.endive`; the server can keep its own API version. Audit uses of `additionalAPIParameters`, `allResponseFields`, and hard-coded redirect/payment error values. Deferred PaymentSheet payments require an explicit `captureMethod`; payment-method filters must match the server-created Intent. Initialize and use PaymentSheet, FlowController, and CustomerSheet on the main actor. The former public sheet error types are now internal.
+
+The retained loader no longer falls back to a reduced payment-method list in some failed Elements Session loads. The Checkout Sessions-powered Mobile Checkout Elements controller is private-preview SPI, separate from ordinary PaymentSheet; Stripe balance is also private preview and requires a CustomerSession in the sheet configuration. Neither preview availability nor successful settlement follows from retained callers. SwiftPM users of StripeIdentity or alpha StripeCryptoOnramp must enable the `Identity` trait. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
 ## Apple Pay
 
 `STPApplePayContext` creates a Stripe PaymentMethod from a `PKPayment`, asks the delegate for confirmation details, and reports completion. It supports UIKit, SwiftUI-compatible presentation, async delegate methods, request customization, shipping and coupon changes, and explicit dismissal.
@@ -256,6 +262,7 @@ The alpha `CryptoOnrampCoordinator` supports Link account discovery and authenti
 
 | Version | Important boundary |
 | --- | --- |
+| `27.0.0` | Endive client API pin; explicit deferred capture method; main-actor sheet APIs; private-preview Mobile Checkout Elements; Identity trait required for Identity/CryptoOnramp |
 | `26.16.1` | Card-entry copy announcement; Checkout Apple Pay/shipping and Link customer routing; 3DS package dependency |
 | `26.16.0` | Checkout Session polling/state and SPI changes; Link return URL preview and native auth announcements; Swift tools 6.1 and Identity trait |
 | `26.15.1` | CocoaPods removed after 26.15.0; SPM/XCFramework migration; announced React Native initialization fix; internal Checkout confirmation, SEPA and SPI lifecycle changes |

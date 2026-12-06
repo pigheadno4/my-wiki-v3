@@ -806,6 +806,7 @@ def _packet_inputs(document: dict) -> Tuple[PackagePacketInput, ...]:
         if not isinstance(upstream_rows, list):
             raise PacketBuildError("packet upstream changes must be an array")
         upstream = []
+        historical_renames = []
         for change in upstream_rows:
             if not isinstance(change, dict):
                 raise PacketBuildError("packet upstream change row is invalid")
@@ -817,7 +818,10 @@ def _packet_inputs(document: dict) -> Tuple[PackagePacketInput, ...]:
                 for value in (status, old_path, new_path)
             ):
                 raise PacketBuildError("packet upstream change row is invalid")
-            upstream.append(UpstreamChange(status, old_path, new_path))
+            upstream_change = UpstreamChange(status, old_path, new_path)
+            upstream.append(upstream_change)
+            if change.get("reason") == "renamed-outside-capsule-policy":
+                historical_renames.append(upstream_change)
         recommendation = row.get("recommendation")
         reasons = (
             recommendation.get("reasons")
@@ -837,6 +841,7 @@ def _packet_inputs(document: dict) -> Tuple[PackagePacketInput, ...]:
                     row.get("prior_snapshot_manifest", "")
                 ),
                 upstream_changes=tuple(upstream),
+                historical_out_of_scope_renames=tuple(historical_renames),
                 release_notes_revision=(
                     isinstance(reasons, list)
                     and "release-notes-revision" in reasons

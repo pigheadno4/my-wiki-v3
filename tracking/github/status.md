@@ -5331,6 +5331,31 @@
   Release: [manifest](../../raw/github/adyen/adyen-web/releases/adyen-web/6.41.0/2026-07-26/manifest.json)
   Comparison: Not applicable
 
+## `github-9fcf07050c0b71727a2e`
+
+- Repository: `stripe/stripe-ios`
+- SHA: `e1508a3a028e3c7e1eb30e21f911355b128a34a8`
+- Collection date: `2026-12-06`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-ios/ingest-packets/github-9fcf07050c0b71727a2e/packet.md)
+- Review priority: `high`
+- Required reading: `68` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-ios@27.0.0` (recommended `full`)
+  Release: [manifest](../../raw/github/stripe/stripe-ios/releases/stripe-ios/27.0.0/2026-12-06/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-ios/comparisons/stripe-ios/26.16.1--27.0.0/comparison.json)
+
 ## `github-a1919986dddc21258c59`
 
 - Repository: `stripe/stripe-cli`

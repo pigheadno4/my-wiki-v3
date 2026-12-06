@@ -2,9 +2,10 @@
 title: "GitHub changelog: stripe/stripe-ios"
 type: source
 date_ingested: 2026-07-31
-date_updated: 2026-11-24
+date_updated: 2026-12-06
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-11-24-4de377e/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-11-24-186341f/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-10-29-2f45476/manifest.json"
@@ -35,6 +36,23 @@ tags: [stripe, ios, swift, mobile, sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-ios`. Durable architecture and integration knowledge belongs in [[source-github-stripe-ios]] and the linked immutable evidence.
+
+## `stripe-ios@27.0.0` - Change Set `e1508a3`
+
+| Package | From | To | Release date | SHA | Ingest mode |
+| --- | --- | --- | --- | --- | --- |
+| `stripe-ios` | `stripe-ios@26.16.1` | `stripe-ios@27.0.0` | 2026-12-01 UTC | `e1508a3a028e3c7e1eb30e21f911355b128a34a8` | Full additive, approved focused reading |
+
+The tagged changelog is headed 2026-11-30; GitHub published the release on 2026-12-01 UTC. The SDK API pin moves to `2026-09-30.endive`, without forcing a backend API migration. Audit custom request fields, raw response access, and redirect/decline-code branches. The SDK requires explicit deferred capture mode, adds intent allow/exclude lists, isolates the sheets on the main actor, and makes their former public errors internal. The migration guide replaces External Payment Methods with Custom Payment Methods.
+
+Retained loader code removes some fallback paths; handle checkout loading failures explicitly. The Checkout Sessions-powered controller moves to Checkout preview SPI. Stripe announces Mobile Checkout Elements and Stripe balance as private previews; it also announces Pix, embedded BLIK/MB WAY/Bizum, and Link fixes. Those announcements do not establish availability or tested payment behavior. The SwiftPM Identity trait is required for Identity/CryptoOnramp. CocoaPods distribution remains frozen at 26.15.0; prior v26 history is retained.
+
+- Updated knowledge: [[source-github-stripe-ios]] and [[stripe-ios-sdk]].
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.0.0/2026-12-06/manifest.json` - identity and publication.
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.0.0/2026-12-06/release-notes.md` - announcements and upgrade changes.
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/manifest.json` - exact retained source.
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/MIGRATING.md` and `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/MIGRATING-COCOAPODS.md` - pinned migration guides.
+- `tracking/github/repos/stripe/stripe-ios/comparisons/stripe-ios/26.16.1--27.0.0/comparison.json` - exact-SHA comparison.
 
 ## `stripe-ios@26.16.1` - Change Set `4de377e`
 

@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-06] ingest | Stripe iOS `27.0.0`
+
+Full additive with focused reading, `github-9fcf07050c0b71727a2e`. Adds the Endive API and sheet migration, removed loader fallbacks, Checkout preview SPI and Identity trait requirements. v26 and earlier history retained. See [[source-github-stripe-ios]], [[changelog-github-stripe-ios]] and [[stripe-ios-sdk]].
+
 ## [2026-12-06] ingest | Stripe PHP `23.1.0`
 
 Full additive with focused reading, `github-71a9ec60cf76ab3d0f3c`. Updates the API pin, preserves custom API bases during pagination, and drops keys from serialized clients and clients from serialized notifications. Earlier releases retained. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].

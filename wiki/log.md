@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-06] ingest | Stripe iOS `27.0.0`
+
+Full additive with focused reading; v26 and earlier history preserved. See [[stripe-log]] and [[changelog-github-stripe-ios]].
+
 ## [2026-12-06] ingest | Stripe PHP `23.1.0`
 
 Full additive with focused reading; older history preserved. See [[stripe-log]] and [[changelog-github-stripe-php]].

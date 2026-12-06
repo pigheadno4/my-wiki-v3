@@ -2,9 +2,10 @@
 title: "GitHub: stripe/stripe-ios"
 type: source
 date_ingested: 2026-05-13
-date_updated: 2026-11-24
+date_updated: 2026-12-06
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-11-24-4de377e/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-11-24-186341f/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-10-29-2f45476/manifest.json"
@@ -42,6 +43,7 @@ The approved `stripe-ios@26.5.0` delta at `a1ea788163dee511239e2cfefe27cad576f04
 
 ## Evidence Boundary
 
+- The `27.0.0` full additive ingest uses approved focused reading: current changed source, affected v26 code and the v27 migration sections, with mechanical verification of unchanged evidence and generated inventories. The exact comparison is against `26.16.1`: 43 shared files changed, seven files newly retained, nine retained paths deleted upstream, and 248 unchanged retained files. Both snapshots passed size, SHA-256 and Git blob verification. The packet covers a selected capsule, not the entire upstream tree. No device build or payment execution was performed.
 - The `26.16.1` delta uses approved focused reading of all 19 changed retained files (changed sections for cumulative raw changelog), affected 26.16.0 code and both cumulative wiki pages. The packet assigns 28 paths; 281 unchanged files and generated evidence were verified mechanically. Both 300-file snapshots passed size, SHA-256 and Git blob checks. The packet classifies 19 retained and 446 policy-excluded changes. Link context, wallet, serializer, card-entry rendering and 3DS internals are not established by retained callers. No build, device or payment execution.
 
 - The `26.16.0` full additive ingest uses approved focused reading of 131 new/changed retained files (changed sections for cumulative raw changelog), affected prior code, and both cumulative wiki pages. The 311-path full assignment remains intact; 169 unchanged files, generated inventories and duplicated diff were verified mechanically. Both 300-file snapshots passed size, SHA-256 and Git blob checks. The packet classifies 133 retained and 9,004 policy-excluded upstream changes, not a semantic review of excluded code. No SDK build, device, payment or eligibility testing.
@@ -107,7 +109,7 @@ The approved `stripe-ios@26.5.0` delta at `a1ea788163dee511239e2cfefe27cad576f04
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `stripe-ios` | `26.16.1` | `4de377e6c82b17d2e3aca819bc7155c67c3373e6` | Approved delta with focused reading; 26.16.0 and earlier history retained |
+| `stripe-ios` | `27.0.0` | `e1508a3a028e3c7e1eb30e21f911355b128a34a8` | Approved full additive ingest with focused reading; v26 and earlier history retained |
 
 This table reports wiki ingest progress, not the latest release published upstream.
 
@@ -859,6 +861,38 @@ The new cumulative changelog moves the earlier Identity packaging bullets into i
 >
 > `raw/github/stripe/stripe-ios/snapshots/2026-11-24-4de377e/files/Package.swift:85`
 
+## `stripe-ios@27.0.0` Additive Baseline
+
+### API contract and error handling
+
+`STPAPIClient.swift` changes the SDK's API pin from `2020-08-27` to `2026-09-30.endive`. Stripe does not require a simultaneous upgrade to the merchant server's API version. Audit SDK-side `additionalAPIParameters` (for example, do not send `payment_method_types` at PaymentIntent confirmation) and consumers of `allResponseFields` (for example, an expired authorization can now report `expired` rather than `automatic`). The release notes also document platform-scoped bank-account fingerprints with a platform publishable key and `stripeAccount`, and the new version passed to Issuing's ephemeral-key provider. Audit matching on old redirect authentication codes: the migration guide documents more specific API codes and `.paymentErrorCode` for affected handler errors. Do not use localized messages or internal error codes as stable branching keys.
+
+### PaymentSheet and CustomerSheet integration
+
+Deferred `PaymentSheet.IntentConfiguration.Mode.payment` requires `captureMethod` explicitly. Match the server-created PaymentIntent, using `.automatic` when preserving the previous default. Mirror the server's `payment_method_types`, `allowed_payment_method_types`, or `excluded_payment_method_types` in the corresponding intent configuration; CustomerSheet applies this to its SetupIntent. Initialize and access PaymentSheet, FlowController and CustomerSheet on the main actor. `PaymentSheetError` and `CustomerSheetError` are no longer public. Existing shipping-address allow switches on PaymentSheet and Embedded Payment Element are deprecated and no longer restrict payment method availability.
+
+Replace deprecated External Payment Methods with Custom Payment Methods: create the method in Dashboard and configure its provider/backend, pass its ID in `customPaymentMethodConfiguration`, use that ID in `paymentMethodOrder` where applicable, and change the confirmation handler input from a name string to the custom-method object. Both handlers return `PaymentSheetResult`. This is not an automatic conversion of an existing external provider.
+
+### Loading, previews, and packaging
+
+`PaymentSheetLoader.swift` now logs and rethrows failures on affected PaymentIntent, SetupIntent and deferred Elements Session load paths instead of synthesizing a backup session. Apps relying on that fallback should handle checkout start failures and provide a retry or recovery path. Retained `CheckoutElementsController` switches to `CheckoutSessionPreview` SPI alongside React Native SPI; it loads a Checkout Session and applies shipping defaults before downstream setup. This is the announced **private preview** Mobile Checkout Elements path, not a general-availability API or an ordinary PaymentSheet option. Stripe balance is a separate private preview for PaymentSheet, FlowController and Embedded Payment Element and requires a CustomerSession; the selected loader evidence does not prove eligibility or settlement.
+
+The `Package.swift` trait description broadens from 3D face capture to enabling StripeIdentity; the v27 migration guide requires the trait for SwiftPM users of either Identity or alpha CryptoOnramp, which depends on Identity. Apps using neither need no trait change. The pinned CocoaPods migration guide confirms `26.15.0` was the last CocoaPods distribution and points to the SwiftPM mirror or manual XCFrameworks. Existing installed versions are not automatically disabled. Several legacy podspecs are deleted in the v27 Git tree; the removal of one Issuing source file is not evidence that the whole module was removed.
+
+### Grounding excerpts
+
+> `private let APIVersion = "2026-09-30.endive"`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/StripeCore/StripeCore/Source/API Bindings/STPAPIClient.swift:289`
+
+> `@_spi(CheckoutSessionPreview)`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController.swift:19`
+
+> `description: "Enables StripeIdentity."`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/Package.swift:63`
+
 ## Completion and Delayed Methods
 
 `PaymentSheetResult` returns `completed`, `canceled`, or `failed`. `completed` is the end of the SDK interaction, not settlement proof. The source explicitly directs merchants to transition to a generic receipt and fulfill only after receiving a successful Stripe payment event.
@@ -917,6 +951,10 @@ The alpha `CryptoOnrampCoordinator` covers Link account discovery and authentica
 Version 26 raises the deployment target from iOS 13 to iOS 15. Version 25 broadly adopts async APIs and strict-concurrency annotations, makes Customer Sessions and Confirmation Tokens generally available, renames several payment APIs, and removes deprecated Source-era behaviors. Applications crossing either major version must follow `MIGRATING.md` and regression-test payment completion, redirects, 3DS, delayed methods, saved methods, Apple Pay, and Swift concurrency.
 
 ## Version History
+
+### `stripe-ios@27.0.0`
+
+Full additive major baseline: SDK-side Endive API pin, explicit deferred capture mode, main-actor sheet APIs, changed load failures and error mapping, a private-preview Checkout Sessions controller, and Identity trait migration. The v26 and earlier sections below remain version-specific.
 
 ### `stripe-ios@26.16.1`
 
@@ -1007,6 +1045,12 @@ The May 2026 manual capsule established the modular SDK, PaymentSheet, FlowContr
 
 ## Raw Sources
 
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/manifest.json` - exact-SHA 27.0.0 capsule
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/MIGRATING.md` - integration migration and Identity trait instructions
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/MIGRATING-COCOAPODS.md` - CocoaPods distribution cutoff and alternatives
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.0.0/2026-12-06/manifest.json` - release identity and GitHub publication
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.0.0/2026-12-06/release-notes.md` - upstream announcements and preview status
+- `tracking/github/repos/stripe/stripe-ios/comparisons/stripe-ios/26.16.1--27.0.0/comparison.json` - exact-SHA comparison
 - `raw/github/stripe/stripe-ios/snapshots/2026-11-24-4de377e/manifest.json` - exact-SHA 26.16.1 capsule
 - `raw/github/stripe/stripe-ios/releases/stripe-ios/26.16.1/2026-11-24/manifest.json` - release identity and publication
 - `raw/github/stripe/stripe-ios/releases/stripe-ios/26.16.1/2026-11-24/release-notes.md` - announced card-entry copy change

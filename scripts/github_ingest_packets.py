@@ -159,6 +159,7 @@ class PackagePacketInput:
     prior_snapshot_manifest: str
     upstream_changes: Tuple[UpstreamChange, ...]
     release_notes_revision: bool = False
+    historical_out_of_scope_renames: Tuple[UpstreamChange, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -237,9 +238,14 @@ def build_ingest_packet(
     current = _load_snapshot(root, snapshot_manifest, config.id)
     capsule = config.capsules[0]
     policy_hash = build_effective_policy(capsule, (), (), ()).policy_hash
+    historical_scope = False
     if capsule_policy_sha256_override is not None:
         if _SHA256.fullmatch(capsule_policy_sha256_override) is None:
             raise PacketBuildError("packet policy hash override is invalid")
+        historical_scope = (
+            capsule_policy_sha256_override != policy_hash
+            and capsule_policy_sha256_override in capsule.historical_policy_hashes
+        )
         policy_hash = capsule_policy_sha256_override
     package_documents = []
     all_required = set()
@@ -254,6 +260,7 @@ def build_ingest_packet(
             item,
             policy_hash,
             format_version,
+            historical_scope,
         )
         package_documents.append(package_document)
         all_required.update(package_document["required_reading"])
@@ -763,6 +770,7 @@ def _build_package(
     item: PackagePacketInput,
     policy_hash: str,
     format_version: int,
+    historical_scope: bool,
 ) -> dict:
     _validate_package_input(item, config.id, current.manifest["sha"])
     release = _load_release(root, item.release_manifest, config.id, item)
@@ -799,6 +807,8 @@ def _build_package(
         package_paths,
         item.package,
         report_scope=format_version >= 2,
+        historical_scope=historical_scope,
+        historical_out_of_scope_renames=item.historical_out_of_scope_renames,
     )
     changed_rows = [
         row for row in retained["files"] if row["status"] != "unchanged"
@@ -1376,12 +1386,18 @@ def _upstream_dispositions(
     capsule: CapsuleConfig,
     package_roots: Sequence[str],
     package: str,
-    *, report_scope: bool = True,
+    *,
+    report_scope: bool = True,
+    historical_scope: bool = False,
+    historical_out_of_scope_renames: Sequence[UpstreamChange] = (),
 ) -> Tuple[List[dict], List[dict]]:
     prior_files = prior.files if prior else {}
     prior_excluded = prior.excluded if prior else {}
     rows = []
     gaps = []
+    # Historical hashes identify the recorded scope, not today's required paths.
+    # Retention and explicit exclusions still come from verified snapshots.
+    historical_renames = set(historical_out_of_scope_renames) if historical_scope else set()
     for change in sorted(
         set(changes),
         key=lambda item: (item.new_path or item.old_path, item.old_path, item.status),
@@ -1410,16 +1426,16 @@ def _upstream_dispositions(
             report_scope
             and change.status == "renamed"
             and change.old_path in prior_files
-            and _required_by_policy(
-                change.old_path, package_roots, capsule, package
-            )
-            and not _required_by_policy(
-                change.new_path, package_roots, capsule, package
+            and (
+                change in historical_renames
+                if historical_scope
+                else _required_by_policy(change.old_path, package_roots, capsule, package)
+                and not _required_by_policy(change.new_path, package_roots, capsule, package)
             )
         ):
             disposition = "intentional-policy-exclusion"
             reason = "renamed-outside-capsule-policy"
-        elif any(
+        elif not historical_scope and any(
             _required_by_policy(path, package_roots, capsule, package)
             for path in paths
         ):

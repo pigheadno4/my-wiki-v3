@@ -23,6 +23,7 @@ from github_ingest_packets import (  # noqa: E402
     publish_queued_packet,
 )
 from github_registry import load_registry  # noqa: E402
+from github_pilot_store import UpstreamChange  # noqa: E402
 from github_validation import inspect_github, validate_github  # noqa: E402
 from github_work_items import (  # noqa: E402
     PacketStatusSummary,
@@ -323,7 +324,7 @@ default_required_roots=[""" + roots + "]\n" + historical_policy + """default_gen
     def relative(self, path):
         return path.resolve().relative_to(self.root.resolve()).as_posix()
 
-    def enable_packet(self):
+    def enable_packet(self, upstream_changes=()):
         config = load_registry(
             self.root / "tracking/github/repo-registry.toml"
         )[0]
@@ -342,7 +343,7 @@ default_required_roots=[""" + roots + "]\n" + historical_policy + """default_gen
                     release_manifest=self.release_relative,
                     comparison_manifest="",
                     prior_snapshot_manifest="",
-                    upstream_changes=(),
+                    upstream_changes=upstream_changes,
                 ),
             ),
             "queued",
@@ -449,8 +450,12 @@ default_required_roots=[""" + roots + "]\n" + historical_policy + """default_gen
         )
 
     def test_packet_rebuild_uses_registered_historical_policy(self):
-        packet_path = self.enable_packet()
+        changed_path = "packages/paypal-js/types/new.d.ts"
+        change = UpstreamChange("added", "", changed_path)
+        packet_path = self.enable_packet((change,))
         document = json.loads(packet_path.read_text(encoding="utf-8"))
+        markdown = packet_path.with_suffix(".md").read_bytes()
+        packet_bytes = packet_path.read_bytes()
 
         self.write_registry(
             historical_policy_hashes=(document["capsule_policy_sha256"],),
@@ -458,6 +463,18 @@ default_required_roots=[""" + roots + "]\n" + historical_policy + """default_gen
         )
 
         self.assertEqual([], validate_github(inspect_github(self.root)))
+        self.assertEqual(packet_bytes, packet_path.read_bytes())
+        self.assertEqual(markdown, packet_path.with_suffix(".md").read_bytes())
+
+        # Newly collected packets must still reject the same missing required file.
+        with self.assertRaisesRegex(ValueError, "blocking evidence gap: " + changed_path):
+            self.enable_packet((change,))
+
+        self.write_registry(default_required_roots=("src", "types"))
+        self.assertTrue(any(
+            "packet policy hash is not current or registered historical policy" in error
+            for error in validate_github(inspect_github(self.root))
+        ))
 
     def test_packet_path_and_work_item_identity_mismatch_is_rejected(self):
         packet_path = self.enable_packet()

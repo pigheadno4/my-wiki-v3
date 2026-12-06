@@ -95,6 +95,8 @@ The `26.16.0` iOS additive baseline updates internal Checkout confirmation to pr
 
 The `26.16.1` iOS delta goes beyond the announced card-entry heading: retained Checkout source changes the internal Apple Pay merchant-ID guard and no-method shipping arguments; Link and CustomerSheet adjust customer lookup/reset plumbing. The SPM 3DS target adds a dependency, not verified runtime behavior. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]] for both versions.
 
+The `27.0.0` iOS additive baseline moves the SDK to the Endive API without requiring a server API bump, requires explicit deferred capture mode and main-actor sheet access, changes some load failure paths, and declares Mobile Checkout Elements private preview. SwiftPM users of Identity or CryptoOnramp must enable the Identity trait. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]] for the migration and earlier versions.
+
 The separate SwiftPM mirror baseline, `stripe-ios-spm@26.16.1`, records tools version 6.1, Swift 5 language mode, iOS 15, and the package products and dependency graph. Its manifest matches the same-version main SDK manifest; the mirror baseline does not duplicate native SDK behavior. See [[source-github-stripe-ios-spm]] and [[changelog-github-stripe-ios-spm]].
 
 React Native `0.83.0` adds opt-in private-preview Checkout shipping-address UI and incompatible preview type changes, plus Connect initialization serialization repair and Android keyless-autocomplete deprecation guidance. Presentation resolves before selection/dismissal; native pins are Android 23.24.0/iOS 26.15.0. Ordinary PaymentSheet remains separate and earlier history is preserved in [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].

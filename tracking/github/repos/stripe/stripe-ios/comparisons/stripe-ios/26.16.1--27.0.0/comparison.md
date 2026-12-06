@@ -1,0 +1,129 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-ios`
+- Package: `stripe-ios`
+- From: `26.16.1` (`4de377e6c82b17d2e3aca819bc7155c67c3373e6`)
+- To: `27.0.0` (`e1508a3a028e3c7e1eb30e21f911355b128a34a8`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `CHANGELOG.md`
+- `Example/PaymentSheet Example/PaymentSheet Example/ExampleCheckoutViewController.swift`
+- `Example/PaymentSheet Example/PaymentSheet Example/ExampleEmbeddedElementCheckoutViewController.swift`
+- `Example/PaymentSheet Example/PaymentSheet Example/ExampleSwiftUIPaymentSheet.swift`
+- `MIGRATING.md`
+- `Package.swift`
+- `StripeApplePay.podspec`
+- `StripeConnect.podspec`
+- `StripeConnect/StripeConnect/Source/EmbeddedComponentManager.swift`
+- `StripeCore/StripeCore/Source/API Bindings/STPAPIClient.swift`
+- `StripeCryptoOnramp.podspec`
+- `StripeCryptoOnramp/StripeCryptoOnramp/Source/Components/CryptoOnrampCoordinator.swift`
+- `StripeFinancialConnections.podspec`
+- `StripeIdentity.podspec`
+- `StripeIssuing.podspec`
+- `StripeIssuing/StripeIssuing/Source/StripeIssuing.swift`
+- `StripePaymentSheet.podspec`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController+Confirm+Link.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController+Confirm.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheet+PaymentMethodAvailability.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheet+SwiftUI.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheet.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheetDataSource.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheetError.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedFormViewController.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+Internal.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElementConfiguration.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentMethodsView.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineVerificationEligibility.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineVerificationView.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/MandateTextProvider.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/InstantBankPaymentsController.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/LinkAvailabilityDiagnostic.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/LinkConfiguration.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/LinkController.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/LinkFlowControllerHelpers.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/PayWithLinkController.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/PayWithNativeLinkController.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentElementConfiguration.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+API.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+DeferredAPI.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+SwiftUI.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetConfiguration.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetError.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetFlowController+AsyncPublicAPIs.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetFlowController.swift`
+- `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetLoader.swift`
+- `StripePayments.podspec`
+- `StripePayments/StripePayments/Source/API Bindings/Models/ConfirmationTokens/STPConfirmationTokenClientContext.swift`
+- `StripePayments/StripePayments/Source/API Bindings/Models/PaymentMethods/STPPaymentMethodEnums.swift`
+- `StripePayments/StripePayments/Source/API Bindings/Models/PaymentMethods/STPPaymentMethodParams.swift`
+- `StripePayments/StripePayments/Source/API Bindings/STPAPIClient+LinkAccountSession.swift`
+- `StripePayments/StripePayments/Source/PaymentHandler/STPPaymentHandler.swift`
+- `VERSION`
+- `modules.yaml`
+
+## Upstream changes
+
+- `modified`: `CHANGELOG.md`
+- `modified`: `Example/PaymentSheet Example/PaymentSheet Example/ExampleCheckoutViewController.swift`
+- `modified`: `Example/PaymentSheet Example/PaymentSheet Example/ExampleEmbeddedElementCheckoutViewController.swift`
+- `modified`: `Example/PaymentSheet Example/PaymentSheet Example/ExampleSwiftUIPaymentSheet.swift`
+- `modified`: `MIGRATING.md`
+- `modified`: `Package.swift`
+- `deleted`: `StripeApplePay.podspec`
+- `deleted`: `StripeConnect.podspec`
+- `modified`: `StripeConnect/StripeConnect/Source/EmbeddedComponentManager.swift`
+- `modified`: `StripeCore/StripeCore/Source/API Bindings/STPAPIClient.swift`
+- `deleted`: `StripeCryptoOnramp.podspec`
+- `modified`: `StripeCryptoOnramp/StripeCryptoOnramp/Source/Components/CryptoOnrampCoordinator.swift`
+- `deleted`: `StripeFinancialConnections.podspec`
+- `deleted`: `StripeIdentity.podspec`
+- `deleted`: `StripeIssuing.podspec`
+- `deleted`: `StripeIssuing/StripeIssuing/Source/StripeIssuing.swift`
+- `deleted`: `StripePaymentSheet.podspec`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController+Confirm+Link.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController+Confirm.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheet+PaymentMethodAvailability.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheet+SwiftUI.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheet.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheetDataSource.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/CustomerSheet/CustomerSheetError.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedFormViewController.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+Internal.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElementConfiguration.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentMethodsView.swift`
+- `added`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineVerificationEligibility.swift`
+- `added`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineVerificationView.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/MandateTextProvider.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/InstantBankPaymentsController.swift`
+- `added`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/LinkAvailabilityDiagnostic.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/LinkConfiguration.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/LinkController.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/LinkFlowControllerHelpers.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/PayWithLinkController.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Link/PayWithNativeLinkController.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentElementConfiguration.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+API.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+DeferredAPI.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+SwiftUI.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetConfiguration.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetError.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetFlowController+AsyncPublicAPIs.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetFlowController.swift`
+- `modified`: `StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetLoader.swift`
+- `deleted`: `StripePayments.podspec`
+- `modified`: `StripePayments/StripePayments/Source/API Bindings/Models/ConfirmationTokens/STPConfirmationTokenClientContext.swift`
+- `modified`: `StripePayments/StripePayments/Source/API Bindings/Models/PaymentMethods/STPPaymentMethodEnums.swift`
+- `modified`: `StripePayments/StripePayments/Source/API Bindings/Models/PaymentMethods/STPPaymentMethodParams.swift`
+- `modified`: `StripePayments/StripePayments/Source/API Bindings/STPAPIClient+LinkAccountSession.swift`
+- `modified`: `StripePayments/StripePayments/Source/PaymentHandler/STPPaymentHandler.swift`
+- `modified`: `VERSION`
+- `modified`: `modules.yaml`
