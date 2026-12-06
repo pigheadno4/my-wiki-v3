@@ -133,7 +133,7 @@ The additive `1.50.1` ingest adds exact OAuth access-service destination checks,
 
 ### Stripe PHP SDK
 
-Latest additive ingest: `stripe-php@22.0.0`; PHP7.4/API `2026-09-30.endive`, callback account-context fix, singleton/thin event expansion and request/Billing migration contracts. All 21.2.x/21.3.x history remains, including the original 21.2.0 paragraph below. See [[source-github-stripe-php]], [[changelog-github-stripe-php]] and [[stripe-php-sdk]].
+Latest additive ingest: `stripe-php@23.1.0`, API `2026-11-18.endive`, PHP 7.4+. Updates the API pin, preserves custom API bases during pagination, and drops keys from serialized clients and clients from serialized notifications. The 22.0.0 Endive migration and earlier v21 evidence remain in [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
 
 `stripe-php@21.2.0` is Stripe's retained server-side PHP SDK baseline, pinned to Stripe API `2026-07-29.dahlia` and requiring PHP 7.2+. It covers Checkout, PaymentIntents, SetupIntents, Payment Links, subscriptions, webhooks and event notifications, and Terminal server operations. Public webhooks still require signature verification; the v21.2.0 `WithoutVerification` helpers are only for previously verified or trusted payloads. See [[source-github-stripe-php]], [[changelog-github-stripe-php]], and [[stripe-php-sdk]].
 
@@ -287,8 +287,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[changelog-github-sync-engine]] — commit-qualified Sync Engine baseline and November update, with trust and evidence boundaries
 - [[source-github-stripe-apps]] — August manifest and Dashboard UI baseline plus `default-branch@696d0d9` Pizzazz Loyalty routing and tooling delta; example remains mock-backed
 - [[changelog-github-stripe-apps]] — commit-qualified Stripe Apps baseline, schema/example drift, and November example delta
-- [[source-github-stripe-php]] — cumulative Stripe PHP through `22.0.0`: PHP7.4/Endive, event context, Checkout/Billing migrations and all retained v21 history
-- [[changelog-github-stripe-php]] — package-qualified Stripe PHP release history through `22.0.0`, with exact-SHA evidence and separate full/delta entries
+- [[source-github-stripe-php]] — cumulative Stripe PHP through `23.1.0`: November Endive, pagination endpoint continuity and client/notification serialization; older versions retained (updated 2026-12-06)
+- [[changelog-github-stripe-php]] — package-qualified Stripe PHP history through `23.1.0`, preserving all earlier ingests
 - [[source-stripe-billing-benchmarks]] — billing benchmarking: k-NN peer matching, ≥5 subs access, peer eligibility ≥100 subs, 7 metrics benchmarked, percentile display
 - [[source-stripe-billing-analytics]] — Stripe Billing's Dashboard analytics guide defines recurring-revenue, subscriber, trial, churn, retention, and usage metrics. (S01 reviewed update, 2026-11-08; dated source qualifications apply.)
 - [[source-stripe-subscriptions-backdate]] — backdating: classic vs flexible line items, 3 patterns (charge/no-charge/anchor), coupon duration counts from backdate not API call

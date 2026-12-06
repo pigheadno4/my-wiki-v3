@@ -1,0 +1,663 @@
+# GitHub ingest packet
+
+- Repository: `stripe/stripe-php`
+- Work item: `github-030ffdd18375b6dfe208`
+- Snapshot: `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `normal`
+
+## `stripe-php`
+
+- Version: `22.0.1` -> `22.1.0`
+- Recommendation: `delta` / `normal`
+- Unchanged retained files: `839`
+
+### Required reading
+
+- `raw/github/stripe/stripe-php/releases/stripe-php/22.1.0/2026-12-05/manifest.json`
+- `raw/github/stripe/stripe-php/releases/stripe-php/22.1.0/2026-12-05/release-notes.md`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/CHANGELOG.md`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/init.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/AbstractEventNotificationHandler.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Account.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/AccountSession.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/ApiRequestor.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/ApplicationFee.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Apps/Install.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/BaseStripeClient.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/BillingPortal/Configuration.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/BillingPortal/Session.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Card.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Charge.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Checkout/Session.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Dispute.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/ErrorObject.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Event.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/EventData/V1InvoiceUpcomingEventData.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/EventData/V2MoneyManagementInboundTransferAvailableEventData.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/EventData/V2MoneyManagementReceivedCreditAvailableEventData.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/EventData/V2MoneyManagementTransactionCreatedEventData.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/EventData/V2MoneyManagementTransactionUpdatedEventData.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerDiscountSourceChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerDiscountSourceChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionActiveEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionActiveEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionCancelAtChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionCancelAtChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionDefaultPaymentMethodChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionDefaultPaymentMethodChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionIncompleteEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionIncompleteEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionIncompleteExpiredEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionIncompleteExpiredEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemAddedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemAddedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemPriceChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemPriceChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemQuantityChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemQuantityChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemRemovedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemRemovedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemTaxRatesChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionItemTaxRatesChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionPastDueEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionPastDueEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionTrialingEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionTrialingEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionUnpaidEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1CustomerSubscriptionUnpaidEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementAddedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementAddedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementRemovedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementRemovedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountBalanceRefreshFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountBalanceRefreshFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountBalanceRefreshSucceededEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountBalanceRefreshSucceededEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshSucceededEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshSucceededEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountOwnershipRefreshFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountOwnershipRefreshFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountOwnershipRefreshSucceededEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountOwnershipRefreshSucceededEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshSucceededEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshSucceededEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountTransactionsRefreshFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountTransactionsRefreshFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountTransactionsRefreshSucceededEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1FinancialConnectionsAccountTransactionsRefreshSucceededEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceDiscountAddedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceDiscountAddedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceDiscountRemovedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceDiscountRemovedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceLineItemAddedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceLineItemAddedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceLineItemPricingChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceLineItemPricingChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceLineItemQuantityChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceLineItemQuantityChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceLineItemRemovedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceLineItemRemovedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoicePaymentCanceledEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoicePaymentCanceledEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoicePaymentOpenEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoicePaymentOpenEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceUpcomingEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceitemAmountChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceitemAmountChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceitemDiscountAddedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceitemDiscountAddedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceitemDiscountRemovedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1InvoiceitemDiscountRemovedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PriceActivatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PriceActivatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PriceDeactivatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PriceDeactivatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PriceLookupKeyChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PriceLookupKeyChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PriceTaxBehaviorChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PriceTaxBehaviorChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1ProductActivatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1ProductActivatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1ProductDeactivatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1ProductDeactivatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1ProductDefaultPriceChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1ProductDefaultPriceChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1ProductTaxCodeChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1ProductTaxCodeChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PromotionCodeFullyRedeemedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1PromotionCodeFullyRedeemedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseAddedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseAddedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseDefaultTaxRatesChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseDefaultTaxRatesChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseEndDateChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseEndDateChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseRemovedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseRemovedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseTrialEndChangedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V1SubscriptionSchedulePhaseTrialEndChangedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementAdjustmentCreatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementAdjustmentCreatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementFinancialAccountCreatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementFinancialAccountCreatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementFinancialAccountUpdatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementFinancialAccountUpdatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementFinancialAddressActivatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementFinancialAddressActivatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementFinancialAddressFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementFinancialAddressFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferAvailableEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferAvailableEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitProcessingEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitProcessingEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitQueuedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitQueuedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitReturnedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitReturnedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitSucceededEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementInboundTransferBankDebitSucceededEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentCanceledEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentCanceledEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentCreatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentCreatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentPostedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentPostedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentReturnedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentReturnedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentUnderReviewEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentUnderReviewEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentUpdatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementOutboundPaymentUpdatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentCanceledEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentCanceledEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentCreatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentCreatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentPendingEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentPendingEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentPostedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentPostedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentProcessingEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentProcessingEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentRequiresActionEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentRequiresActionEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentUpdatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutIntentUpdatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutMethodCreatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutMethodCreatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutMethodUpdatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementPayoutMethodUpdatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementReceivedCreditAvailableEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementReceivedCreditAvailableEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementReceivedCreditFailedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementReceivedCreditFailedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementReceivedCreditReturnedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementReceivedCreditReturnedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementReceivedCreditSucceededEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementReceivedCreditSucceededEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementRecipientVerificationCreatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementRecipientVerificationCreatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementRecipientVerificationUpdatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementRecipientVerificationUpdatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementTransactionCreatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementTransactionCreatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementTransactionUpdatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Events/V2MoneyManagementTransactionUpdatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/AlreadyCanceledException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/BlockedByStripeException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/CannotProceedException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/CapabilityNotEnabledException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/ControlledByAlternateResourceException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/FeatureNotEnabledException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/FinancialAccountNotOpenException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/FxQuoteNeedsRefreshException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/InsufficientFundsException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/InvalidPaymentMethodException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/InvalidPayoutMethodException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/InvalidVaultedCredentialException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/NotCancelableException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/QuotaExceededException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/RecipientNotNotifiableException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/VerificationAttemptFailedException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/VerificationExpiredException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Exception/VerificationNotInitiatedException.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/FinancialConnections/Account.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/HttpClient/CurlClient.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/HttpClient/StreamingClientInterface.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Issuing/Card.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/PaymentAttemptRecord.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/PaymentIntent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/PaymentLink.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/PaymentRecord.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Payout.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Refund.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/AccountService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/AccountSessionService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/Apps/InstallService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/BillingPortal/ConfigurationService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/BillingPortal/SessionService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/Checkout/SessionService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/DisputeService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/InvoiceService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/Issuing/CardService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/PaymentIntentService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/PaymentLinkService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/SetupIntentService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/SubscriptionService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/Tax/RegistrationService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/Terminal/ConfigurationService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/TestHelpers/CustomerService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/TokenService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/Core/AccountService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/Core/CoreServiceFactory.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/Core/Vault/GbBankAccountService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/Core/Vault/UsBankAccountService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/Core/Vault/VaultServiceFactory.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/AdjustmentService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/FinancialAccountService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/FinancialAddressService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/InboundTransferService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/MoneyManagementServiceFactory.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/OutboundPaymentService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/OutboundSetupIntentService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/PayoutIntentService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/PayoutMethodService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/PayoutMethodsBankAccountSpecService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/ReceivedCreditService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/RecipientVerificationService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/TestHelpers/FinancialAddressService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/TestHelpers/TestHelpersServiceFactory.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/TransactionEntryService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/MoneyManagement/TransactionService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/TestHelpers/MoneyManagementService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/TestHelpers/TestHelpersServiceFactory.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Service/V2/V2ServiceFactory.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/SetupIntent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Source.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/SourceMandateNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Stripe.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Subscription.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/SubscriptionSchedule.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Tax/Registration.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/TaxId.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/TaxRate.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Terminal/Configuration.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Terminal/Reader.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Token.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/CreditReversal.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/DebitReversal.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/FinancialAccount.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/InboundTransfer.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/OutboundPayment.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/OutboundTransfer.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/ReceivedCredit.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/ReceivedDebit.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/Transaction.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Treasury/TransactionEntry.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Util/ApiVersion.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Util/EventNotificationTypes.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Util/EventTypes.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Util/ObjectTypes.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/Core/Account.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/Core/EventDestination.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/Core/EventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/Core/Vault/GbBankAccount.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/Core/Vault/UsBankAccount.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/Adjustment.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/FinancialAccount.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/FinancialAddress.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/FinancialAddressCreditSimulation.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/InboundTransfer.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/OutboundPayment.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/OutboundSetupIntent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/PayoutIntent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/PayoutMethod.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/PayoutMethodsBankAccountSpec.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/ReceivedCredit.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/RecipientVerification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/Transaction.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/MoneyManagement/TransactionEntry.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/SearchResult.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/WebhookSignature.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/manifest.json`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/manifest.json`
+- `tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.0.1--22.1.0/comparison.json`
+- `tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.0.1--22.1.0/comparison.md`
+- `tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.0.1--22.1.0/diff.patch`
+
+### Upstream changes
+
+- `added` `.hark/changes/2026-10-02_zacchua_reject-blank-webhook-secrets.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-10-05_unknown_fix-client-retry-idempotency.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-10-08_jar_v2-search-support.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.hark/changes/2026-10-27_jar_ca-bundle-patch.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-10-27_zacchua_preserve-event-context.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-10-29_stripe-openapi_571382a7.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.hark/releases.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `CODEGEN_VERSION`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `OPENAPI_VERSION`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `VERSION`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `init.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/AbstractEventNotificationHandler.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Account.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/AccountSession.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/ApiRequestor.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/ApplicationFee.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Apps/Install.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/BaseStripeClient.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/BillingPortal/Configuration.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/BillingPortal/Session.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Card.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Charge.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Checkout/Session.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Dispute.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/ErrorObject.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Event.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/EventData/V1InvoiceUpcomingEventData.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/EventData/V2MoneyManagementInboundTransferAvailableEventData.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/EventData/V2MoneyManagementReceivedCreditAvailableEventData.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/EventData/V2MoneyManagementTransactionCreatedEventData.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/EventData/V2MoneyManagementTransactionUpdatedEventData.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerDiscountSourceChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerDiscountSourceChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionActiveEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionActiveEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionCancelAtChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionCancelAtChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionDefaultPaymentMethodChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionDefaultPaymentMethodChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionIncompleteEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionIncompleteEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionIncompleteExpiredEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionIncompleteExpiredEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemAddedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemAddedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemPriceChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemPriceChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemQuantityChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemQuantityChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemRemovedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemRemovedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemTaxRatesChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionItemTaxRatesChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionPastDueEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionPastDueEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionTrialingEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionTrialingEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionUnpaidEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1CustomerSubscriptionUnpaidEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementAddedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementAddedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementRemovedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementRemovedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountBalanceRefreshFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountBalanceRefreshFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountBalanceRefreshSucceededEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountBalanceRefreshSucceededEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshSucceededEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshSucceededEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshSucceededEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshSucceededEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshSucceededEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshSucceededEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshSucceededEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshSucceededEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceDiscountAddedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceDiscountAddedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceDiscountRemovedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceDiscountRemovedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceLineItemAddedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceLineItemAddedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceLineItemPricingChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceLineItemPricingChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceLineItemQuantityChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceLineItemQuantityChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceLineItemRemovedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceLineItemRemovedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoicePaymentCanceledEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoicePaymentCanceledEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoicePaymentOpenEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoicePaymentOpenEventNotification.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Events/V1InvoiceUpcomingEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceitemAmountChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceitemAmountChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceitemDiscountAddedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceitemDiscountAddedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceitemDiscountRemovedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1InvoiceitemDiscountRemovedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PriceActivatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PriceActivatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PriceDeactivatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PriceDeactivatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PriceLookupKeyChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PriceLookupKeyChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PriceTaxBehaviorChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PriceTaxBehaviorChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1ProductActivatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1ProductActivatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1ProductDeactivatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1ProductDeactivatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1ProductDefaultPriceChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1ProductDefaultPriceChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1ProductTaxCodeChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1ProductTaxCodeChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PromotionCodeFullyRedeemedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1PromotionCodeFullyRedeemedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseAddedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseAddedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseDefaultTaxRatesChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseDefaultTaxRatesChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseEndDateChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseEndDateChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseRemovedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseRemovedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseTrialEndChangedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V1SubscriptionSchedulePhaseTrialEndChangedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementAdjustmentCreatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementAdjustmentCreatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementFinancialAccountCreatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementFinancialAccountCreatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementFinancialAccountUpdatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementFinancialAccountUpdatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementFinancialAddressActivatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementFinancialAddressActivatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementFinancialAddressFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementFinancialAddressFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferAvailableEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferAvailableEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitProcessingEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitProcessingEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitQueuedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitQueuedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitReturnedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitReturnedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitSucceededEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementInboundTransferBankDebitSucceededEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentCanceledEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentCanceledEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentCreatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentCreatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentPostedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentPostedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentReturnedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentReturnedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentUnderReviewEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentUnderReviewEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentUpdatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementOutboundPaymentUpdatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentCanceledEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentCanceledEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentCreatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentCreatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentPendingEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentPendingEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentPostedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentPostedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentProcessingEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentProcessingEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentRequiresActionEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentRequiresActionEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentUpdatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutIntentUpdatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutMethodCreatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutMethodCreatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutMethodUpdatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementPayoutMethodUpdatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementReceivedCreditAvailableEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementReceivedCreditAvailableEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementReceivedCreditFailedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementReceivedCreditFailedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementReceivedCreditReturnedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementReceivedCreditReturnedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementReceivedCreditSucceededEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementReceivedCreditSucceededEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementRecipientVerificationCreatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementRecipientVerificationCreatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementRecipientVerificationUpdatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementRecipientVerificationUpdatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementTransactionCreatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementTransactionCreatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementTransactionUpdatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2MoneyManagementTransactionUpdatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/AlreadyCanceledException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/BlockedByStripeException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/CannotProceedException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/CapabilityNotEnabledException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/ControlledByAlternateResourceException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/FeatureNotEnabledException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/FinancialAccountNotOpenException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/FxQuoteNeedsRefreshException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/InsufficientFundsException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/InvalidPaymentMethodException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/InvalidPayoutMethodException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/InvalidVaultedCredentialException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/NotCancelableException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/QuotaExceededException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/RecipientNotNotifiableException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/VerificationAttemptFailedException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/VerificationExpiredException.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Exception/VerificationNotInitiatedException.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/FinancialConnections/Account.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/HttpClient/CurlClient.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/HttpClient/StreamingClientInterface.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Issuing/Card.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/PaymentAttemptRecord.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/PaymentIntent.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/PaymentLink.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/PaymentRecord.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Payout.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Refund.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/AccountService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/AccountSessionService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Apps/InstallService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/BillingPortal/ConfigurationService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/BillingPortal/SessionService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Checkout/SessionService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/DisputeService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/InvoiceService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Issuing/CardService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/PaymentIntentService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/PaymentLinkService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/SetupIntentService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/SubscriptionService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Tax/RegistrationService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Terminal/ConfigurationService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/TestHelpers/CustomerService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/TokenService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/V2/Core/AccountService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/V2/Core/CoreServiceFactory.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/Core/Vault/GbBankAccountService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/Core/Vault/UsBankAccountService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/Core/Vault/VaultServiceFactory.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/AdjustmentService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/FinancialAccountService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/FinancialAddressService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/InboundTransferService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/MoneyManagementServiceFactory.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/OutboundPaymentService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/OutboundSetupIntentService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/PayoutIntentService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/PayoutMethodService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/PayoutMethodsBankAccountSpecService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/ReceivedCreditService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/RecipientVerificationService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/TestHelpers/FinancialAddressService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/TestHelpers/TestHelpersServiceFactory.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/TransactionEntryService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/MoneyManagement/TransactionService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/TestHelpers/MoneyManagementService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/TestHelpers/TestHelpersServiceFactory.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/V2/V2ServiceFactory.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/SetupIntent.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Source.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/SourceMandateNotification.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Stripe.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Subscription.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/SubscriptionSchedule.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Tax/Registration.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/TaxId.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/TaxRate.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Terminal/Configuration.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Terminal/Reader.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Token.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/CreditReversal.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/DebitReversal.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/FinancialAccount.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/InboundTransfer.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/OutboundPayment.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/OutboundTransfer.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/ReceivedCredit.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/ReceivedDebit.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/Transaction.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/TransactionEntry.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/ApiVersion.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/EventNotificationTypes.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/EventTypes.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/ObjectTypes.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/V2/Core/Account.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/V2/Core/EventDestination.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/V2/Core/EventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/Core/Vault/GbBankAccount.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/Core/Vault/UsBankAccount.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/Adjustment.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/FinancialAccount.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/FinancialAddress.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/FinancialAddressCreditSimulation.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/InboundTransfer.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/OutboundPayment.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/OutboundSetupIntent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/PayoutIntent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/PayoutMethod.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/PayoutMethodsBankAccountSpec.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/ReceivedCredit.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/RecipientVerification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/Transaction.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/MoneyManagement/TransactionEntry.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/SearchResult.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/WebhookSignature.php`: `retained-evidence` (snapshot-file)
+- `modified` `tests/Stripe/BaseStripeClientTest.php`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `tests/Stripe/GeneratedExamplesTest.php`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `tests/Stripe/HttpClient/CurlClientTest.php`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `tests/Stripe/V2/SearchResultTest.php`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `tests/Stripe/WebhookTest.php`: `intentional-policy-exclusion` (outside-capsule-policy)

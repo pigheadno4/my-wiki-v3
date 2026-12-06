@@ -6,6 +6,22 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-06] ingest | Stripe PHP `23.1.0`
+
+Full additive with focused reading, `github-71a9ec60cf76ab3d0f3c`. Updates the API pin, preserves custom API bases during pagination, and drops keys from serialized clients and clients from serialized notifications. Earlier releases retained. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
+
+## [2026-12-06] ingest | Stripe PHP `23.0.0`
+
+Full additive with focused reading, `github-3167f927603a463fc98c`. Removes credentials from native resource serialization, isolates instance clients from global Stripe account state, and fixes duplicate V2 Search dispatch. Earlier releases retained. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
+
+## [2026-12-06] ingest | Stripe PHP `22.1.0`
+
+Full additive with focused reading, `github-030ffdd18375b6dfe208`. Updates the API pin and adds per-client retry idempotency, V2 Search pagination, and event-context handling. Earlier releases retained. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
+
+## [2026-12-06] ingest | Stripe PHP `22.0.1`
+
+Full additive with focused reading, `github-959ca4c66c6303eeb400`. Replaces the bundled TLS roots without changing the API or PHP floor. Earlier releases retained. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
+
 ## [2026-12-05] ingest | Stripe Node `23.2.0`
 
 Full additive with focused reading, `github-055daf7e1482b7c40ffc`. Pins November Endive. Corrects event fetch scoping, improves webhook diagnostics and multipart encoding, and adds Checkout tax-address precision and PaymentIntent lodging/car-rental data. Earlier history preserved. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].

@@ -482,8 +482,8 @@ Operations history: [[stripe-log]]
 - [[changelog-github-sync-engine]] — commit-qualified Sync Engine history from `93321ab` through `559fc8e` (github-repo, updated 2026-11-30)
 - [[source-github-stripe-apps]] — Stripe App manifest and Dashboard UI baseline plus `default-branch@696d0d9` tier-filter and tooling delta in the mock-backed full-page example (github-repo, updated 2026-11-30)
 - [[changelog-github-stripe-apps]] — commit-qualified baseline, schema/example drift, SDK-history boundary, and November example delta (github-repo, updated 2026-11-30)
-- [[source-github-stripe-php]] — cumulative Stripe PHP through `22.0.0`: PHP7.4/Endive, event context, request/Billing migrations and retained v21 history (github-repo, updated 2026-10-18)
-- [[changelog-github-stripe-php]] — package-qualified Stripe PHP history through `22.0.0`, preserving every retained full/delta ingest (github-repo, updated 2026-10-18)
+- [[source-github-stripe-php]] — cumulative Stripe PHP through `23.1.0`: November Endive, pagination endpoint continuity and client/notification serialization; older versions retained (updated 2026-12-06)
+- [[changelog-github-stripe-php]] — package-qualified Stripe PHP history through `23.1.0`, preserving all earlier ingests
 - [[source-github-react-stripe-js]] — `@stripe/react-stripe-js` history through v7.1.0: Embedded Checkout registration, beta pricing and field events, and the Stripe.js 10.3.0 peer minimum (github-repo, updated 2026-11-29)
 - [[changelog-github-react-stripe-js]] — package-qualified `stripe/react-stripe-js` history through v7.1.0 with migration and exact-source evidence (github-repo, updated 2026-11-29)
 - [[stripe-financial-account-disclosures]] — React TreasuryDisclosure contract, error/lifecycle limits and eligibility boundary
@@ -730,7 +730,7 @@ Operations history: [[stripe-log]]
 - [[stripe-node-sdk]] — Stripe Node.js SDK through `23.2.0`: Endive API pins, notification context and verification, V2 Search, retries, and checkout contracts
 - [[stripe-cli]] — Stripe CLI history from `1.50.0` through `1.55.15`; authentication, account grouping, webhook/request tooling and checkout evidence boundaries
 - [[stripe-link-cli]] — Link CLI `0.13.0`: agent-facing Link wallet, approval-gated virtual cards, SPT/MPP, Link Pay Token, MCP, and financial-data access
-- [[stripe-php-sdk]] — Stripe PHP SDK through `22.0.0`: PHP7.4/Endive migration, thin handlers/context, security guards and retained v21 contracts
+- [[stripe-php-sdk]] — Stripe PHP SDK through `23.1.0`: November Endive, pagination endpoint continuity and client/notification serialization and versioned migration notes
 - [[stripe-currencies]] — Stripe Currencies — reviewed source routes and dated qualifications (S02, 2026-11-09)
 - [[stripe-declines]] — Stripe Declines — reviewed source routes and dated qualifications (S02, 2026-11-09)
 - [[stripe-3d-secure]] — Stripe 3D Secure (3DS) — reviewed source routes and dated qualifications (S02, 2026-11-09)

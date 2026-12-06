@@ -50,6 +50,31 @@
   Release: [manifest](../../raw/github/stripe/stripe-ios/releases/stripe-ios/26.5.0/2026-09-29/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-ios/comparisons/stripe-ios/26.4.1--26.5.0/comparison.json)
 
+## `github-030ffdd18375b6dfe208`
+
+- Repository: `stripe/stripe-php`
+- SHA: `24ffd4c5708bdd490362baedb1df8efe4bf76484`
+- Collection date: `2026-12-05`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-php/ingest-packets/github-030ffdd18375b6dfe208/packet.md)
+- Review priority: `normal`
+- Required reading: `320` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-php@22.1.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-php/releases/stripe-php/22.1.0/2026-12-05/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-php/comparisons/stripe-php/22.0.1--22.1.0/comparison.json)
+
 ## `github-03f5682f5c6d30579f8c`
 
 - Repository: `adyen/adyen-ios`
@@ -1421,6 +1446,31 @@
 - `stripe-cli@1.50.8` (recommended `delta`)
   Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.50.8/2026-10-06/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.50.7--1.50.8/comparison.json)
+
+## `github-3167f927603a463fc98c`
+
+- Repository: `stripe/stripe-php`
+- SHA: `f29b7a44597531c304360c3d42959aaf52e33618`
+- Collection date: `2026-12-05`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-php/ingest-packets/github-3167f927603a463fc98c/packet.md)
+- Review priority: `normal`
+- Required reading: `18` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-php@23.0.0` (recommended `full`)
+  Release: [manifest](../../raw/github/stripe/stripe-php/releases/stripe-php/23.0.0/2026-12-05/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-php/comparisons/stripe-php/22.1.0--23.0.0/comparison.json)
 
 ## `github-318cfc2eff0d537cfc99`
 
@@ -3408,6 +3458,31 @@
   Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.50.6/2026-10-06/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.50.5--1.50.6/comparison.json)
 
+## `github-71a9ec60cf76ab3d0f3c`
+
+- Repository: `stripe/stripe-php`
+- SHA: `6694b4d8826927896c9a1e57a26a8dbffb69f732`
+- Collection date: `2026-12-05`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-php/ingest-packets/github-71a9ec60cf76ab3d0f3c/packet.md)
+- Review priority: `normal`
+- Required reading: `78` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-php@23.1.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-php/releases/stripe-php/23.1.0/2026-12-05/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-php/comparisons/stripe-php/23.0.0--23.1.0/comparison.json)
+
 ## `github-71e9aef96d1a15daf405`
 
 - Repository: `stripe/stripe-ios`
@@ -4835,6 +4910,31 @@
   From SHA: `3a89f427466a0a978dbfcfd953913f4e76c3264a`
   To SHA: `9f76e60580da00f6740a20692d0b5ea2f313d93e`
   Comparison: [manifest](repos/braintree/graphql-api/comparisons/default-branch/3a89f42--9f76e60/comparison.json)
+
+## `github-959ca4c66c6303eeb400`
+
+- Repository: `stripe/stripe-php`
+- SHA: `4acff32c29243bb716c54ecec78b5ecb729ce2be`
+- Collection date: `2026-12-05`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-php/ingest-packets/github-959ca4c66c6303eeb400/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-php@22.0.1` (recommended `full`)
+  Release: [manifest](../../raw/github/stripe/stripe-php/releases/stripe-php/22.0.1/2026-12-05/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-php/comparisons/stripe-php/22.0.0--22.0.1/comparison.json)
 
 ## `github-961c3611b36c6341ad56`
 

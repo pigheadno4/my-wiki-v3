@@ -2,9 +2,17 @@
 title: "GitHub: stripe/stripe-php"
 type: source
 date_ingested: 2026-08-15
-date_updated: 2026-10-18
+date_updated: 2026-12-06
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/manifest.json"
+  - "github/stripe/stripe-php/releases/stripe-php/23.1.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/manifest.json"
+  - "github/stripe/stripe-php/releases/stripe-php/23.0.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/manifest.json"
+  - "github/stripe/stripe-php/releases/stripe-php/22.1.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-php/snapshots/2026-12-05-4acff32/manifest.json"
+  - "github/stripe/stripe-php/releases/stripe-php/22.0.1/2026-12-05/manifest.json"
   - "github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/manifest.json"
   - "github/stripe/stripe-php/snapshots/2026-10-18-0d8b075/manifest.json"
   - "github/stripe/stripe-php/snapshots/2026-10-18-1298699/manifest.json"
@@ -22,7 +30,7 @@ Repository: <https://github.com/stripe/stripe-php>
 
 ## Evidence Boundary
 
-**Latest routing:** the latest ingested full baseline is 22.0.0, API `2026-09-30.endive`, PHP7.4+. Sections describing the initial 21.2.0 capsule below are historical, not current defaults. Read the separately labeled version chapters and [[changelog-github-stripe-php]] for upgrades; all six retained release ingests occurred at their recorded dates.
+**Latest routing:** `stripe-php@23.1.0`, API `2026-11-18.endive`, PHP 7.4+. The initial capsule and all preceding release chapters remain historical evidence. Read the version-qualified sections and [[changelog-github-stripe-php]] for upgrade questions.
 
 - The retained repository proves PHP client behavior, generated resource models and services, request encoding, webhook helpers, and release history. It does not prove merchant eligibility, geographic availability, Dashboard configuration, or production enablement.
 - This is a server SDK. Browser or native collection of customer payment details belongs to Stripe.js or Stripe's mobile SDKs.
@@ -56,7 +64,7 @@ Repository: <https://github.com/stripe/stripe-php>
 
 | Package | Latest ingested release | Pinned API | PHP support | Evidence status |
 | --- | --- | --- | --- | --- |
-| `stripe/stripe-php` | `22.0.0` | `2026-09-30.endive` | PHP 7.4+ | Approved full; all v21 history retained |
+| `stripe/stripe-php` | `23.1.0` | `2026-11-18.endive` | PHP 7.4+ | Full additive with focused reading; earlier history retained |
 
 This table reports wiki ingest progress, not the latest release currently published upstream.
 
@@ -223,6 +231,55 @@ Non-checkout resource additions (`Apps.Install`, `ProductCatalog.TrialOffer`, `T
 Five exact excerpts under this snapshot: `files/composer.json:18` `"php": ">=7.4.0",`; `files/lib/Util/ApiVersion.php:9` `const CURRENT = '2026-09-30.endive';`; `files/lib/AbstractEventNotificationHandler.php:101` `$config['stripe_account'] = null;`; `files/lib/ApiRequestor.php:648` `$suppressionValue = $getEnv('STRIPE_SUPPRESS_NOTICES');`; `files/lib/Service/SubscriptionService.php:136` `public function pause($id, $params = null, $opts = null)`.
 
 [Snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/22.0.0/2026-10-18/manifest.json), [exact-SHA changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/21.3.2--22.0.0/comparison.json), [requestor](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/ApiRequestor.php), [callback handler](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/AbstractEventNotificationHandler.php), [notification runtime](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/V2/Core/EventNotification.php), [singleton](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/RelatedSingletonObject.php), [Checkout service](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/Service/Checkout/SessionService.php), [PaymentIntent service](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/Service/PaymentIntentService.php), [SetupIntent service](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/Service/SetupIntentService.php), [subscription service](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/Service/SubscriptionService.php), [schedule](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/SubscriptionSchedule.php), [typed Checkout notification](../../../../raw/github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/files/lib/Events/V1CheckoutSessionCompletedEventNotification.php). No new cross-company comparison is warranted.
+
+## 22.0.1 Full Additive Ingest: Bundled TLS Trust Roots
+
+`stripe-php@22.0.0` -> `stripe-php@22.0.1`, exact SHA `4acff32c29243bb716c54ecec78b5ecb729ce2be`. Upstream changelog date 2026-10-27; ingested 2026-12-06 with focused reading. API `2026-09-30.endive`, PHP 7.4+.
+
+- The exact Git comparison shows 144 PEM certificate entries in the old bundle and 12 in the replacement. The new `data/ca-certificates.crt` is retained under the approved capsule; the earlier immutable snapshot was not modified to add it.
+- `Stripe::getDefaultCABundlePath()` still points at `data/ca-certificates.crt`; the other change in `lib/Stripe.php` is its package version constant. This is a change to bundled trust roots, not a change to webhook signing or proof of a successful connection. Custom bundle settings and live TLS negotiation were not tested.
+
+**Grounding:** [bundle](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/files/data/ca-certificates.crt), [default bundle path](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/files/lib/Stripe.php#L148), and [API pin](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/files/lib/Util/ApiVersion.php#L9).
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/22.0.1/2026-12-05/manifest.json), [exact changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.0.0--22.0.1/comparison.json). No SDK test, live API or payment execution. Earlier release evidence remains intact.
+
+## 22.1.0 Full Additive Ingest: October Endive, V2 Search and Per-Client Retries
+
+`stripe-php@22.0.1` -> `stripe-php@22.1.0`, exact SHA `24ffd4c5708bdd490362baedb1df8efe4bf76484`. Upstream changelog date 2026-10-29; ingested 2026-12-06 with focused reading. API `2026-10-28.endive`, PHP 7.4+.
+
+- **Retry semantics:** cURL uses the passed `maxNetworkRetries` when present, with the global value as a fallback. Its V1 POST branch auto-generates an idempotency key when retries are enabled and a key was not supplied. Streaming forwards the API mode and effective retry count. Do not infer every request is retryable or that a generated key deduplicates separate application requests.
+- **V2 Search:** `Stripe\\V2\\SearchResult` exposes `total_count`; ordinary iteration and `count()` use the current page. `autoPagingIterator()` POSTs to the next-page URL with stored filters minus `limit`, which is already in the URL. New result support is not an assertion that each V2 resource implements search.
+- **Events and signing:** Thin event notifications attach a client via `withStripeContext($this->context)` for related-object fetching. `WebhookSignature` also rejects ASCII-whitespace-only secrets in addition to the prior PHP-empty checks; this does not normalize nonblank secrets or weaken verification.
+- **Generated contracts:** Checkout Session update PHPDoc now includes a limited `payment_intent_data` shape; Checkout subscription invoice settings and card credential usage expand. Money Management/Vault resources, Billing Portal flows, and new event types broaden the generated surface. These are package declarations, not merchant eligibility or proof of runtime rollout. The CA bundle remains byte-identical to 22.0.1.
+
+**Grounding:** [API pin](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/Util/ApiVersion.php#L9), [idempotency header check](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/HttpClient/CurlClient.php#L289), [V2 Search iterator](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/SearchResult.php#L50), and [event context](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/lib/V2/Core/EventNotification.php#L75).
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/22.1.0/2026-12-05/manifest.json), [exact changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.0.1--22.1.0/comparison.json). No SDK test, live API or payment execution. Earlier release evidence remains intact.
+
+## 23.0.0 Full Additive Ingest: Serialization and Stripe Account Migration
+
+`stripe-php@22.1.0` -> `stripe-php@23.0.0`, exact SHA `f29b7a44597531c304360c3d42959aaf52e33618`. Upstream changelog date 2026-11-11; ingested 2026-12-06 with focused reading. API `2026-10-28.endive`, PHP 7.4+.
+
+- **Native resource serialization:** `RequestOptions` substitutes a credential sentinel when serialized and discards keys from older serialized options when restored. `StripeObject::reattachApiKey()` accepts a valid application-supplied key only on a restored resource that has not already been reattached. It uses a visited-object set to update nested restored resources without replacing their other stored request options. A restored resource must be reattached before making API calls; do not persist keys alongside the serialized object.
+- **Explicit account scope:** `StripeClient` no longer inherits the legacy global Stripe account. Explicit `stripe_account: null` clears the account for the request, including inherited defaults. Legacy static calls still use the global account when the option is omitted. A directly retrieved V2 Event drops the retrieving account from its options and applies its own context for follow-up calls; configured account and event context are distinct.
+- **Other runtime changes:** V2 Search branches before dispatching, avoiding an extra initial call, and webhook signature errors can use available metadata to distinguish wrong-secret and body-mismatch diagnostics. Neither change removes the need for signature verification. API pin, PHP minimum and TLS bundle are unchanged versus 22.1.0.
+
+**Grounding:** [`reattachApiKey()`](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/files/lib/StripeObject.php#L139), [serialization](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/files/lib/Util/RequestOptions.php#L58), [explicit account clearing](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/files/lib/Util/RequestOptions.php#L205), and [V2 Event context](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/files/lib/V2/Core/Event.php#L41).
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/23.0.0/2026-12-05/manifest.json), [exact changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.1.0--23.0.0/comparison.json). No SDK test, live API or payment execution. Earlier release evidence remains intact.
+
+## 23.1.0 Full Additive Ingest: November Endive, Pagination and Client Serialization
+
+`stripe-php@23.0.0` -> `stripe-php@23.1.0`, exact SHA `6694b4d8826927896c9a1e57a26a8dbffb69f732`. Upstream changelog date 2026-11-18; ingested 2026-12-06 with focused reading. API `2026-11-18.endive`, PHP 7.4+.
+
+- **Pagination:** The client stores the effective base URL in the request options carried into the result. This lets follow-up next-page, previous-page and auto-pagination calls keep the configured `api_base` rather than reverting to the global base. This is endpoint continuity, not automatic cross-account routing.
+- **Client serialization and dumps:** Native serialization clears the API key on the client; restoring older serialized clients also discards any old key. The client debug representation redacts the key. The implementation does not promise that arbitrary app logs or stored payloads contain no secrets.
+- **Notification serialization:** `EventNotification` omits the attached client when serializing or dumping, and restores the notification fields without a client. `fetchEvent()` and `fetchRelatedObject()` require one and throw `AuthenticationException` when it is absent. Use a configured `StripeClient` to parse the original notification with signature verification for follow-up requests. Do not apply the 23.0.0 resource reattachment method to restored client/notification objects.
+- **Contract additions:** November Endive adds Checkout automatic-tax address precision, PaymentIntent lodging/car rental data, Payment Link capture-method shapes, and Claimable Sandbox declarations. They are SDK surfaces, not proof of merchant availability or financial outcomes. PHP 7.4+ and the 22.0.1 TLS bundle are unchanged.
+
+**Grounding:** [API pin](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Util/ApiVersion.php#L9), [client serialization](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/BaseStripeClient.php#L112), [notification serialization](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/V2/Core/EventNotification.php#L175), and [missing-client exception](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/V2/Core/EventNotification.php#L212).
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/23.1.0/2026-12-05/manifest.json), [exact changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/23.0.0--23.1.0/comparison.json). No SDK test, live API or payment execution. Earlier release evidence remains intact.
 
 ## Related
 

@@ -1,5 +1,21 @@
 # Wiki Log
 
+## [2026-12-06] ingest | Stripe PHP `23.1.0`
+
+Full additive with focused reading; older history preserved. See [[stripe-log]] and [[changelog-github-stripe-php]].
+
+## [2026-12-06] ingest | Stripe PHP `23.0.0`
+
+Full additive with focused reading; older history preserved. See [[stripe-log]] and [[changelog-github-stripe-php]].
+
+## [2026-12-06] ingest | Stripe PHP `22.1.0`
+
+Full additive with focused reading; older history preserved. See [[stripe-log]] and [[changelog-github-stripe-php]].
+
+## [2026-12-06] ingest | Stripe PHP `22.0.1`
+
+Full additive with focused reading; older history preserved. See [[stripe-log]] and [[changelog-github-stripe-php]].
+
 ## [2026-12-05] ingest | Stripe Node `23.2.0`
 
 Full additive with focused reading; preserved earlier history. See [[stripe-log]] and [[changelog-github-stripe-node]].

@@ -2,9 +2,17 @@
 title: "GitHub changelog: stripe/stripe-php"
 type: source
 date_ingested: 2026-08-15
-date_updated: 2026-10-18
+date_updated: 2026-12-06
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/manifest.json"
+  - "github/stripe/stripe-php/releases/stripe-php/23.1.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/manifest.json"
+  - "github/stripe/stripe-php/releases/stripe-php/23.0.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/manifest.json"
+  - "github/stripe/stripe-php/releases/stripe-php/22.1.0/2026-12-05/manifest.json"
+  - "github/stripe/stripe-php/snapshots/2026-12-05-4acff32/manifest.json"
+  - "github/stripe/stripe-php/releases/stripe-php/22.0.1/2026-12-05/manifest.json"
   - "github/stripe/stripe-php/snapshots/2026-10-18-c4c1f65/manifest.json"
   - "github/stripe/stripe-php/snapshots/2026-10-18-0d8b075/manifest.json"
   - "github/stripe/stripe-php/snapshots/2026-10-18-1298699/manifest.json"
@@ -17,6 +25,30 @@ tags: [stripe, stripe-php, php, changelog, github-repository]
 ## Overview
 
 Package-qualified retained release history for `stripe/stripe-php`. Cumulative implementation knowledge belongs in [[source-github-stripe-php]].
+
+## `stripe-php@23.1.0` - Full (2026-11-18)
+
+From `stripe-php@23.0.0` to `stripe-php@23.1.0`, SHA `6694b4d8826927896c9a1e57a26a8dbffb69f732`; full additive focused ingest on 2026-12-06. API `2026-11-18.endive`. Updates the API pin, preserves custom API bases during pagination, and drops keys from serialized clients and clients from serialized notifications.
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/23.1.0/2026-12-05/manifest.json), [exact changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/23.0.0--23.1.0/comparison.json). Implementation and limits: [[source-github-stripe-php]].
+
+## `stripe-php@23.0.0` - Full (2026-11-11)
+
+From `stripe-php@22.1.0` to `stripe-php@23.0.0`, SHA `f29b7a44597531c304360c3d42959aaf52e33618`; full additive focused ingest on 2026-12-06. API `2026-10-28.endive`. Removes credentials from native resource serialization, isolates instance clients from global Stripe account state, and fixes duplicate V2 Search dispatch.
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/23.0.0/2026-12-05/manifest.json), [exact changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.1.0--23.0.0/comparison.json). Implementation and limits: [[source-github-stripe-php]].
+
+## `stripe-php@22.1.0` - Full (2026-10-29)
+
+From `stripe-php@22.0.1` to `stripe-php@22.1.0`, SHA `24ffd4c5708bdd490362baedb1df8efe4bf76484`; full additive focused ingest on 2026-12-06. API `2026-10-28.endive`. Updates the API pin and adds per-client retry idempotency, V2 Search pagination, and event-context handling.
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/22.1.0/2026-12-05/manifest.json), [exact changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-24ffd4c/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.0.1--22.1.0/comparison.json). Implementation and limits: [[source-github-stripe-php]].
+
+## `stripe-php@22.0.1` - Full (2026-10-27)
+
+From `stripe-php@22.0.0` to `stripe-php@22.0.1`, SHA `4acff32c29243bb716c54ecec78b5ecb729ce2be`; full additive focused ingest on 2026-12-06. API `2026-09-30.endive`. Replaces the bundled TLS roots without changing the API or PHP floor.
+
+**Evidence:** [snapshot](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/manifest.json), [release](../../../../raw/github/stripe/stripe-php/releases/stripe-php/22.0.1/2026-12-05/manifest.json), [exact changelog](../../../../raw/github/stripe/stripe-php/snapshots/2026-12-05-4acff32/files/CHANGELOG.md), [comparison](../../../../tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/22.0.0--22.0.1/comparison.json). Implementation and limits: [[source-github-stripe-php]].
 
 ## `stripe-php@22.0.0` - Full (2026-09-30)
 

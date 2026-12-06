@@ -1,0 +1,175 @@
+# GitHub ingest packet
+
+- Repository: `stripe/stripe-php`
+- Work item: `github-71a9ec60cf76ab3d0f3c`
+- Snapshot: `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `normal`
+
+## `stripe-php`
+
+- Version: `23.0.0` -> `23.1.0`
+- Recommendation: `delta` / `normal`
+- Unchanged retained files: `1093`
+
+### Required reading
+
+- `raw/github/stripe/stripe-php/releases/stripe-php/23.1.0/2026-12-05/manifest.json`
+- `raw/github/stripe/stripe-php/releases/stripe-php/23.1.0/2026-12-05/release-notes.md`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/CHANGELOG.md`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/init.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/AbstractEventNotificationHandler.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Apps/Install.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/BalanceTransaction.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/BaseStripeClient.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Charge.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Checkout/Session.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Coupon.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Dispute.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/ErrorObject.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Event.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxClaimedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxClaimedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxCreatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxCreatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxExpiredEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxExpiredEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxExpiringEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxExpiringEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxUpdatedEvent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Events/V2CoreClaimableSandboxUpdatedEventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Issuing/Card.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/PaymentAttemptRecord.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/PaymentIntent.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/PaymentLink.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/PaymentRecord.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Product.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Radar/PaymentEvaluation.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Refund.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Reporting/ReportRun.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Reserve/Hold.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/Apps/InstallService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/Checkout/SessionService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/EventService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/PaymentIntentService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/PaymentLinkService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/ProductService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/Reporting/ReportRunService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/Tax/RegistrationService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/TestHelpers/Treasury/InboundTransferService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/TestHelpers/Treasury/OutboundPaymentService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/TestHelpers/Treasury/OutboundTransferService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/TestHelpers/Treasury/ReceivedCreditService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/TestHelpers/Treasury/ReceivedDebitService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/V2/Core/AccountLinkService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/V2/Core/AccountService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/V2/Core/AccountTokenService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/V2/Core/Accounts/PersonTokenService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/V2/Core/ClaimableSandboxService.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Service/V2/Core/CoreServiceFactory.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Stripe.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Tax/Registration.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Terminal/Reader.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Treasury/InboundTransfer.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Treasury/OutboundPayment.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Treasury/OutboundTransfer.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Util/ApiVersion.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Util/EventNotificationTypes.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Util/EventTypes.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Util/ObjectTypes.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Util/RequestOptions.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/Util/Util.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/V2/Core/Account.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/V2/Core/AccountLink.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/V2/Core/AccountPersonToken.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/V2/Core/AccountToken.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/V2/Core/ClaimableSandbox.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/files/lib/V2/Core/EventNotification.php`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-6694b4d/manifest.json`
+- `raw/github/stripe/stripe-php/snapshots/2026-12-05-f29b7a4/manifest.json`
+- `tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/23.0.0--23.1.0/comparison.json`
+- `tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/23.0.0--23.1.0/comparison.md`
+- `tracking/github/repos/stripe/stripe-php/comparisons/stripe-php/23.0.0--23.1.0/diff.patch`
+
+### Upstream changes
+
+- `added` `.hark/changes/2026-10-26_zacchua_preserve-api-base-pagination.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.hark/changes/2026-10-30_zacchua_omit-api-keys-from-native-serialization.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-11-12_zacchua_omit-api-keys-from-event-notification-serialization.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `.hark/changes/2026-11-19_stripe-openapi_4bc2b3ce.change.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.hark/releases.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `CODEGEN_VERSION`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `OPENAPI_VERSION`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `VERSION`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `init.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/AbstractEventNotificationHandler.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Apps/Install.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/BalanceTransaction.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/BaseStripeClient.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Charge.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Checkout/Session.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Coupon.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Dispute.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/ErrorObject.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Event.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxClaimedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxClaimedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxCreatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxCreatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxExpiredEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxExpiredEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxExpiringEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxExpiringEventNotification.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxUpdatedEvent.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Events/V2CoreClaimableSandboxUpdatedEventNotification.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Issuing/Card.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/PaymentAttemptRecord.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/PaymentIntent.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/PaymentLink.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/PaymentRecord.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Product.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Radar/PaymentEvaluation.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Refund.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Reporting/ReportRun.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Reserve/Hold.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Apps/InstallService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Checkout/SessionService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/EventService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/PaymentIntentService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/PaymentLinkService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/ProductService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Reporting/ReportRunService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/Tax/RegistrationService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/TestHelpers/Treasury/InboundTransferService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/TestHelpers/Treasury/OutboundPaymentService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/TestHelpers/Treasury/OutboundTransferService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/TestHelpers/Treasury/ReceivedCreditService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/TestHelpers/Treasury/ReceivedDebitService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/V2/Core/AccountLinkService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/V2/Core/AccountService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/V2/Core/AccountTokenService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/V2/Core/Accounts/PersonTokenService.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/Service/V2/Core/ClaimableSandboxService.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Service/V2/Core/CoreServiceFactory.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Stripe.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Tax/Registration.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Terminal/Reader.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/InboundTransfer.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/OutboundPayment.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Treasury/OutboundTransfer.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/ApiVersion.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/EventNotificationTypes.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/EventTypes.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/ObjectTypes.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/RequestOptions.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/Util/Util.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/V2/Core/Account.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/V2/Core/AccountLink.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/V2/Core/AccountPersonToken.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/V2/Core/AccountToken.php`: `retained-evidence` (snapshot-file)
+- `added` `lib/V2/Core/ClaimableSandbox.php`: `retained-evidence` (snapshot-file)
+- `modified` `lib/V2/Core/EventNotification.php`: `retained-evidence` (snapshot-file)
+- `modified` `tests/Stripe/BaseStripeClientTest.php`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `tests/Stripe/GeneratedExamplesTest.php`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `tests/Stripe/StripeClientTest.php`: `intentional-policy-exclusion` (outside-capsule-policy)

@@ -1,0 +1,413 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 58d22f4..6324ced 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,24 @@ Instead, edit a corresponding `.change.md` file and run `hark build`.
+ 
+ # Changelog
+ 
++## <a id="23-0-0"></a>23.0.0 - 2026-11-11
++* Improve webhook signature verification error messages
++  - When diagnostic metadata is present in the `Stripe-Signature` header, error messages help identify an incorrect signing secret or altered request body.
++* ⚠️ Omit API keys from native PHP serialization
++
++  Native PHP serialization of SDK resources no longer preserves API keys. Deserialization also discards keys embedded by earlier SDK versions. Before making requests through a restored resource, call `reattachApiKey($apiKey)`. This also reattaches API keys to nested objects.
++
++  See the [v23 migration guide](https://github.com/stripe/stripe-php/blob/sdk-release/next-major/.hark/migration-guides/v23.md#api-keys-no-longer-survive-native-php-serialization) for details.
++* [#2187](https://github.com/stripe/stripe-php/pull/2187) Fix issue where v2 search requests can send multiple API requests
++* Preserve event context when fetching related objects from a directly retrieved Event
++* ⚠️ StripeClient no longer inherits the legacy global Stripe::$accountId
++
++  ⚠️ `StripeClient` no longer inherits the global account set by `Stripe::setAccountId()`. Previously, a client without a configured `stripe_account` could send requests under an unrelated account set elsewhere in the process.
++
++  If you relied on this behavior, pass `['stripe_account' => $accountId]` when constructing the client or making a request.
++
++  An explicit `['stripe_account' => null]` now clears the account for a request, overriding both the client's configured account and the global account. Legacy static API calls still inherit the global account when `stripe_account` is omitted.
++
+ ## <a id="22-1-0"></a>22.1.0 - 2026-10-29
+ This release changes the pinned API version to `2026-10-28.endive`.
+ 
+diff --git a/README.md b/README.md
+index f06975b..1c9c433 100644
+--- a/README.md
++++ b/README.md
+@@ -309,11 +309,6 @@ just test tests/Stripe/UtilTest.php
+ # or: ./vendor/bin/phpunit tests/Stripe/UtilTest.php
+ ```
+ 
+-Update bundled CA certificates from the [Mozilla cURL release][curl]:
+-
+-```bash
+-./update_certs.php
+-```
+ 
+ The library uses [PHP CS Fixer][php-cs-fixer] for code formatting. Code must be formatted before PRs are submitted, otherwise CI will fail. Run the formatter with:
+ 
+@@ -338,7 +333,6 @@ See the "SSL / TLS compatibility issues" paragraph above for full context. If yo
+ 
+ [composer]: https://getcomposer.org/
+ [connect]: https://stripe.com/connect
+-[curl]: http://curl.haxx.se/docs/caextract.html
+ [idempotency-keys]: https://stripe.com/docs/api/?lang=php#idempotent_requests
+ [php-cs-fixer]: https://github.com/FriendsOfPHP/PHP-CS-Fixer
+ [psr3]: http://www.php-fig.org/psr/psr-3/
+diff --git a/lib/ApiRequestor.php b/lib/ApiRequestor.php
+index 3eebb11..e5b83df 100644
+--- a/lib/ApiRequestor.php
++++ b/lib/ApiRequestor.php
+@@ -754,6 +754,8 @@ class ApiRequestor
+             $myApiKey = Stripe::$apiKey;
+         }
+ 
++        Util\RequestOptions::assertApiKeyAttached($myApiKey);
++
+         if (!$myApiKey) {
+             $msg = 'No API key provided.  (HINT: set your API key using '
+                 . '"Stripe::setApiKey(<API-KEY>)".  You can generate API keys from '
+@@ -822,6 +824,12 @@ class ApiRequestor
+         }
+ 
+         $combinedHeaders = \array_merge($defaultHeaders, $headers);
++
++        // Remove the explicit-clear sentinel after it overrides the process-global account.
++        if (isset($combinedHeaders['Stripe-Account']) && Util\RequestOptions::STRIPE_ACCOUNT_UNSET === $combinedHeaders['Stripe-Account']) {
++            unset($combinedHeaders['Stripe-Account']);
++        }
++
+         $rawHeaders = [];
+ 
+         foreach ($combinedHeaders as $header => $value) {
+diff --git a/lib/BaseStripeClient.php b/lib/BaseStripeClient.php
+index 3a6e8e5..ca07667 100644
+--- a/lib/BaseStripeClient.php
++++ b/lib/BaseStripeClient.php
+@@ -388,9 +388,9 @@ class BaseStripeClient implements StripeClientInterface, StripeStreamingClientIn
+      */
+     public function requestSearchResult($method, $path, $params, $opts)
+     {
+-        $obj = $this->request($method, $path, $params, $opts);
+         $apiMode = Util::getApiMode($path);
+         if ('v1' === $apiMode) {
++            $obj = $this->request($method, $path, $params, $opts);
+             if (!$obj instanceof SearchResult) {
+                 $received_class = \get_class($obj);
+                 $msg = "Expected to receive `Stripe\\SearchResult` object from Stripe API. Instead received `{$received_class}`.";
+@@ -401,9 +401,9 @@ class BaseStripeClient implements StripeClientInterface, StripeStreamingClientIn
+         } else {
+             $params = null === $params ? [] : $params;
+             $filters = $params;
++            $path = \explode('?', $path, 2)[0];
+             if (\array_key_exists('limit', $params)) {
+-                $separator = false === \strpos($path, '?') ? '?' : '&';
+-                $path .= $separator . 'limit=' . \rawurlencode((string) $params['limit']);
++                $path .= '?limit=' . \rawurlencode((string) $params['limit']);
+                 unset($params['limit']);
+             }
+             $obj = $this->request($method, $path, $params, $opts);
+diff --git a/lib/Stripe.php b/lib/Stripe.php
+index 742dcbe..5a0ecda 100644
+--- a/lib/Stripe.php
++++ b/lib/Stripe.php
+@@ -64,7 +64,7 @@ class Stripe
+     /** @var float Initial delay between retries, in seconds */
+     private static $initialNetworkRetryDelay = 0.5;
+ 
+-    const VERSION = '22.1.0';
++    const VERSION = '23.0.0';
+ 
+     /**
+      * @return string the API key used for requests
+diff --git a/lib/StripeObject.php b/lib/StripeObject.php
+index 6c3b306..adc579b 100644
+--- a/lib/StripeObject.php
++++ b/lib/StripeObject.php
+@@ -128,6 +128,52 @@ class StripeObject implements \ArrayAccess, \Countable, \JsonSerializable
+         }
+     }
+ 
++    /**
++     * Reattaches credentials to an unserialized object and its nested objects.
++     * Each object retains its saved request options.
++     *
++     * @param string $apiKey
++     *
++     * @throws Exception\InvalidArgumentException
++     */
++    public function reattachApiKey($apiKey)
++    {
++        if (Util\RequestOptions::API_KEY_SERIALIZATION_CONSTANT !== $this->_opts->apiKey) {
++            throw new Exception\InvalidArgumentException(
++                'API credentials can only be reattached to an unserialized '
++                . 'object that has not already been reattached.'
++            );
++        }
++        if (!\is_string($apiKey) || '' === \trim($apiKey) || '0' === $apiKey || Util\RequestOptions::API_KEY_SERIALIZATION_CONSTANT === $apiKey) {
++            throw new Exception\InvalidArgumentException('apiKey must be a non-empty, valid API key.');
++        }
++
++        $seen = new \SplObjectStorage();
++        $reattach = static function ($value) use ($apiKey, $seen, &$reattach) {
++            if ($value instanceof StripeObject) {
++                if ($seen->contains($value)) {
++                    return;
++                }
++                $seen->attach($value);
++                if (Util\RequestOptions::API_KEY_SERIALIZATION_CONSTANT === $value->_opts->apiKey) {
++                    $value->_opts = clone $value->_opts;
++                    $value->_opts->apiKey = $apiKey;
++                }
++                foreach ($value->_values as $nested) {
++                    $reattach($nested);
++                }
++                foreach ($value->_originalValues as $nested) {
++                    $reattach($nested);
++                }
++            } elseif (\is_array($value)) {
++                foreach ($value as $nested) {
++                    $reattach($nested);
++                }
++            }
++        };
++        $reattach($this);
++    }
++
+     // Standard accessor magic methods
+     public function __set($k, $v)
+     {
+diff --git a/lib/Util/RequestOptions.php b/lib/Util/RequestOptions.php
+index d7b23c9..eb9ff3d 100644
+--- a/lib/Util/RequestOptions.php
++++ b/lib/Util/RequestOptions.php
+@@ -9,6 +9,14 @@ namespace Stripe\Util;
+  */
+ class RequestOptions
+ {
++    const API_KEY_SERIALIZATION_CONSTANT = 'API_KEY_SERIALIZATION_CONSTANT';
++
++    /**
++     * @internal Explicitly clears Stripe-Account, including the process-global fallback.
++     * An empty string cannot identify an account and is removed before sending headers.
++     */
++    const STRIPE_ACCOUNT_UNSET = '';
++
+     /**
+      * @var array<string> a list of headers that should be persisted across requests
+      */
+@@ -44,6 +52,32 @@ class RequestOptions
+         $this->maxNetworkRetries = $maxNetworkRetries;
+     }
+ 
++    /**
++     * Serializes request options without the API key.
++     */
++    public function __serialize(): array
++    {
++        return [
++            'apiKey' => self::API_KEY_SERIALIZATION_CONSTANT,
++            'headers' => $this->headers,
++            'apiBase' => $this->apiBase,
++            'maxNetworkRetries' => $this->maxNetworkRetries,
++        ];
++    }
++
++    /**
++     * Restores request options with a placeholder, discarding API keys embedded
++     * by older SDK versions too. Restored resources require reattachApiKey()
++     * before making requests.
++     */
++    public function __unserialize(array $data): void
++    {
++        $this->apiKey = self::API_KEY_SERIALIZATION_CONSTANT;
++        $this->headers = $data['headers'] ?? [];
++        $this->apiBase = $data['apiBase'] ?? null;
++        $this->maxNetworkRetries = $data['maxNetworkRetries'] ?? null;
++    }
++
+     /**
+      * @return array<string, string>
+      */
+@@ -68,6 +102,7 @@ class RequestOptions
+      */
+     public function merge($options, $strict = false)
+     {
++        self::assertApiKeyAttached($this->apiKey);
+         $other_options = self::parse($options, $strict);
+         if (null === $other_options->apiKey) {
+             $other_options->apiKey = $this->apiKey;
+@@ -89,6 +124,25 @@ class RequestOptions
+         return $other_options;
+     }
+ 
++    /**
++     * @internal
++     *
++     * @param null|string $apiKey
++     *
++     * @throws \Stripe\Exception\AuthenticationException
++     */
++    public static function assertApiKeyAttached($apiKey)
++    {
++        if (self::API_KEY_SERIALIZATION_CONSTANT === $apiKey) {
++            throw new \Stripe\Exception\AuthenticationException(
++                'This object was unserialized without API credentials. Call '
++                . 'reattachApiKey($apiKey) on the object before making requests. '
++                . 'Global and per-call API keys do not reattach credentials '
++                . 'to an unserialized object.'
++            );
++        }
++    }
++
+     /**
+      * Discards all headers that we don't want to persist across requests.
+      */
+@@ -147,9 +201,8 @@ class RequestOptions
+                 unset($options['idempotency_key']);
+             }
+             if (\array_key_exists('stripe_account', $options)) {
+-                if (null !== $options['stripe_account']) {
+-                    $headers['Stripe-Account'] = $options['stripe_account'];
+-                }
++                // Preserve explicit null so ApiRequestor can suppress the global fallback.
++                $headers['Stripe-Account'] = null !== $options['stripe_account'] ? $options['stripe_account'] : self::STRIPE_ACCOUNT_UNSET;
+                 unset($options['stripe_account']);
+             }
+             if (\array_key_exists('stripe_context', $options)) {
+diff --git a/lib/V2/Core/Event.php b/lib/V2/Core/Event.php
+index 4e597b8..cbb8f4a 100644
+--- a/lib/V2/Core/Event.php
++++ b/lib/V2/Core/Event.php
+@@ -18,4 +18,31 @@ namespace Stripe\V2\Core;
+ class Event extends \Stripe\ApiResource
+ {
+     const OBJECT_NAME = 'v2.core.event';
++
++    /**
++     * Scopes this event's request options to its own `context`, discarding any
++     * `Stripe-Account` header carried over from the client used to retrieve it.
++     * This mirrors EventNotification's constructor, which does the same thing via
++     * `BaseStripeClient::withStripeContext()`. Without it, `fetchRelatedObject()`
++     * (defined on generated subclasses) would merge its per-request `stripe_context`
++     * override onto this event's base options, but a stale `Stripe-Account` header
++     * from the retrieving client would survive that merge and be sent alongside it.
++     *
++     * @param array $values
++     * @param null|array|string|\Stripe\Util\RequestOptions $opts
++     * @param bool $partial
++     * @param 'v1'|'v2' $apiMode
++     */
++    public function refreshFrom($values, $opts, $partial = false, $apiMode = 'v1')
++    {
++        parent::refreshFrom($values, $opts, $partial, $apiMode);
++
++        // Explicitly clear the account so the process-global fallback cannot refill it.
++        $this->_opts->headers['Stripe-Account'] = \Stripe\Util\RequestOptions::STRIPE_ACCOUNT_UNSET;
++        if (isset($this->context)) {
++            $this->_opts->headers['Stripe-Context'] = (string) $this->context;
++        } else {
++            unset($this->_opts->headers['Stripe-Context']);
++        }
++    }
+ }
+diff --git a/lib/WebhookSignature.php b/lib/WebhookSignature.php
+index 8b6b4c9..1b822ef 100644
+--- a/lib/WebhookSignature.php
++++ b/lib/WebhookSignature.php
+@@ -64,7 +64,7 @@ abstract class WebhookSignature
+         }
+         if (!$signatureFound) {
+             throw Exception\SignatureVerificationException::factory(
+-                'No signatures found matching the expected signature for payload',
++                self::getSignatureErrorMessage($header, $payload, $secret),
+                 $payload,
+                 $header
+             );
+@@ -82,6 +82,89 @@ abstract class WebhookSignature
+         return true;
+     }
+ 
++    /**
++     * Builds a signature verification error message using optional header metadata.
++     *
++     * @param string $header the contents of the signature header passed in
++     * @param string $payload the payload sent by Stripe
++     * @param string $secret secret used to generate the signature
++     *
++     * @return string the diagnostic or generic error message
++     */
++    private static function getSignatureErrorMessage($header, $payload, $secret)
++    {
++        $metadata = self::getSignatureDebugMetadata($header);
++
++        // If metadata has an asterisk-masked secret, compare against its length and last four characters
++        $maskedSecret = $metadata['secret'] ?? '';
++        $maskedLength = \strlen($maskedSecret);
++        $maskedSuffix = \substr($maskedSecret, -4);
++        $secretLength = \strlen($secret);
++        $secretSuffix = \substr($secret, -4);
++        if (false !== \strpos($maskedSecret, '*') && ($secretLength !== $maskedLength || $secretSuffix !== $maskedSuffix)) {
++            $dashboardUrl = 'https://dashboard.stripe.com/webhooks';
++            if (isset($metadata['destination'])) {
++                $dashboardUrl .= '/' . \urlencode($metadata['destination']);
++            }
++
++            return "Webhook signature verification failed. This request may not have originated from Stripe.\n\n"
++                . "The signing secret you provided is {$secretLength} characters long and ends in `{$secretSuffix}`. "
++                . "However, the signing secret for this destination is {$maskedLength} characters long "
++                . "and looks like `{$maskedSecret}`. Ensure you're using the signing secret for this "
++                . "destination, as shown on the Dashboard: {$dashboardUrl}\n\n"
++                . 'Learn more: https://docs.stripe.com/webhooks/signature';
++        }
++
++        // If metadata includes the truncated payload hash, compare with the payload passed in
++        if (isset($metadata['payload']) && \preg_match('/\A[0-9a-fA-F]{8}\z/', $metadata['payload'])) {
++            $expectedHash = \strtolower($metadata['payload']);
++            $actualHash = \substr(\hash('sha256', $payload), -8);
++            if ($expectedHash !== $actualHash) {
++                return "Webhook signature verification failed.\n\n"
++                    . 'The request body you passed to this function differs from the request body sent by Stripe '
++                    . "to this webhook destination.\n"
++                    . "The SHA-256 hash of the body should end in `{$expectedHash}`. However, "
++                    . "the SHA-256 hash of the body you provided ends in `{$actualHash}`.\n\n"
++                    . 'Make sure your code does not reformat or otherwise alter the raw HTTP request body '
++                    . "before passing it to this function.\n\n"
++                    . 'Learn more: https://docs.stripe.com/webhooks/signature';
++            }
++        }
++
++        // Fall back to the generic message if no debug metadata available
++        return 'No signatures found matching the expected signature for payload';
++    }
++
++    /**
++     * Extracts metadata from the stripe-signature header value to help debug verification failures.
++     *
++     * @param string $header the signature header
++     *
++     * @return array{secret?: null|string, destination?: null|string, payload?: null|string} recognized fields, with unusable values set to null
++     */
++    private static function getSignatureDebugMetadata($header)
++    {
++        // For each metadata key, extract the first value found in the header
++        $metadata = [];
++        foreach (\preg_split('/,\s*/', $header) as $item) {
++            $parts = \explode('=', $item, 2);
++            $key = $parts[0];
++            if (\in_array($key, ['secret', 'destination', 'payload'], true) && !\array_key_exists($key, $metadata)) {
++                $value = $parts[1] ?? null;
++                $value = self::isSafeMetadataValue($value) ? \trim($value) : null;
++                $metadata[$key] = '' === $value ? null : $value;
++            }
++        }
++
++        return $metadata;
++    }
++
++    private static function isSafeMetadataValue($value)
++    {
++        // Ignore overly long, potentially attacker-provided metadata values
++        return null !== $value && \strlen($value) <= 100;
++    }
++
+     /**
+      * Extracts the timestamp in a signature header.
+      *

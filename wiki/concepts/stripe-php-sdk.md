@@ -7,7 +7,7 @@ tags: [stripe, php, sdk, payment-intents, checkout, subscriptions, webhooks, ide
 
 ## Definition
 
-The official Stripe server SDK for PHP, distributed as the `stripe/stripe-php` Composer package. The latest ingested full baseline is `stripe-php@22.0.0` at SHA `c4c1f658483e717519935222e47af224ef4a508b`, pinned to Stripe API `2026-09-30.endive` and requiring PHP 7.4+. The original `21.2.0` PHP7.2/Dahlia baseline and all intermediate chapters remain historical evidence in [[source-github-stripe-php]].
+The official Stripe server SDK for PHP, distributed as the `stripe/stripe-php` Composer package. The latest ingested release is `stripe-php@23.1.0`, pinned to API `2026-11-18.endive` and requiring PHP 7.4+. The earlier full baselines and all intermediate releases remain version-qualified in [[source-github-stripe-php]].
 
 ## 21.2.1 Agent Hint Delta
 
@@ -37,6 +37,22 @@ The requestor now requires a string path starting with one slash, rejecting prot
 - Subscriptions add a true `pause` endpoint, schedule pause plans, object-shaped update/resume anchors and item-level trials. See [[stripe-subscriptions]] for the preserved conflict between the older trial-only status comment and the new explicit endpoint.
 
 Source: [[source-github-stripe-php]] and [[changelog-github-stripe-php]]. This is an additive full ingest using approved focused reading, not execution of SDK tests or payments.
+
+## 22.0.1 Bundled TLS Trust Roots
+
+The patch replaces the SDK's default bundled CA file without changing its lookup path, API pin or PHP floor. An application using a custom CA bundle does not inherit the new trust set through that override. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
+
+## 22.1.0 October Endive, V2 Search and Per-Client Retries
+
+cURL uses the effective retry count when deciding whether to generate a missing V1 POST idempotency key; streamed requests now forward API mode and retries as well. V2 Search provides POST-based auto-pagination with retained filters. Thin notifications attach an event-context client. The prior TLS bundle is unchanged. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
+
+## 23.0.0 Serialization and Stripe Account Migration
+
+Restored resources now require explicit credential reattachment before API requests. Instance `StripeClient` no longer inherits the legacy global account; pass `stripe_account` explicitly or pass null to clear it for a request. Legacy static calls retain their separate fallback semantics. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
+
+## 23.1.0 November Endive, Pagination and Client Serialization
+
+Paginated follow-up requests preserve the custom client API base. Native serialization drops the client's API key and the notification's client; restoring a notification preserves fields but not its ability to fetch. Use a configured client to parse the original verified-notification input for follow-up requests. The 23.0.0 restored-resource reattachment path remains separate. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
 
 ## Integration Pattern
 

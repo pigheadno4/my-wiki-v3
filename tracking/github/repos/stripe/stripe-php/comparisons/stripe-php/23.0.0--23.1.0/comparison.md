@@ -1,0 +1,151 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-php`
+- Package: `stripe-php`
+- From: `23.0.0` (`f29b7a44597531c304360c3d42959aaf52e33618`)
+- To: `23.1.0` (`6694b4d8826927896c9a1e57a26a8dbffb69f732`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `CHANGELOG.md`
+- `init.php`
+- `lib/AbstractEventNotificationHandler.php`
+- `lib/Apps/Install.php`
+- `lib/BalanceTransaction.php`
+- `lib/BaseStripeClient.php`
+- `lib/Charge.php`
+- `lib/Checkout/Session.php`
+- `lib/Coupon.php`
+- `lib/Dispute.php`
+- `lib/ErrorObject.php`
+- `lib/Event.php`
+- `lib/Events/V2CoreClaimableSandboxClaimedEvent.php`
+- `lib/Events/V2CoreClaimableSandboxClaimedEventNotification.php`
+- `lib/Events/V2CoreClaimableSandboxCreatedEvent.php`
+- `lib/Events/V2CoreClaimableSandboxCreatedEventNotification.php`
+- `lib/Events/V2CoreClaimableSandboxExpiredEvent.php`
+- `lib/Events/V2CoreClaimableSandboxExpiredEventNotification.php`
+- `lib/Events/V2CoreClaimableSandboxExpiringEvent.php`
+- `lib/Events/V2CoreClaimableSandboxExpiringEventNotification.php`
+- `lib/Events/V2CoreClaimableSandboxUpdatedEvent.php`
+- `lib/Events/V2CoreClaimableSandboxUpdatedEventNotification.php`
+- `lib/Issuing/Card.php`
+- `lib/PaymentAttemptRecord.php`
+- `lib/PaymentIntent.php`
+- `lib/PaymentLink.php`
+- `lib/PaymentRecord.php`
+- `lib/Product.php`
+- `lib/Radar/PaymentEvaluation.php`
+- `lib/Refund.php`
+- `lib/Reporting/ReportRun.php`
+- `lib/Reserve/Hold.php`
+- `lib/Service/Apps/InstallService.php`
+- `lib/Service/Checkout/SessionService.php`
+- `lib/Service/EventService.php`
+- `lib/Service/PaymentIntentService.php`
+- `lib/Service/PaymentLinkService.php`
+- `lib/Service/ProductService.php`
+- `lib/Service/Reporting/ReportRunService.php`
+- `lib/Service/Tax/RegistrationService.php`
+- `lib/Service/TestHelpers/Treasury/InboundTransferService.php`
+- `lib/Service/TestHelpers/Treasury/OutboundPaymentService.php`
+- `lib/Service/TestHelpers/Treasury/OutboundTransferService.php`
+- `lib/Service/TestHelpers/Treasury/ReceivedCreditService.php`
+- `lib/Service/TestHelpers/Treasury/ReceivedDebitService.php`
+- `lib/Service/V2/Core/AccountLinkService.php`
+- `lib/Service/V2/Core/AccountService.php`
+- `lib/Service/V2/Core/AccountTokenService.php`
+- `lib/Service/V2/Core/Accounts/PersonTokenService.php`
+- `lib/Service/V2/Core/ClaimableSandboxService.php`
+- `lib/Service/V2/Core/CoreServiceFactory.php`
+- `lib/Stripe.php`
+- `lib/Tax/Registration.php`
+- `lib/Terminal/Reader.php`
+- `lib/Treasury/InboundTransfer.php`
+- `lib/Treasury/OutboundPayment.php`
+- `lib/Treasury/OutboundTransfer.php`
+- `lib/Util/ApiVersion.php`
+- `lib/Util/EventNotificationTypes.php`
+- `lib/Util/EventTypes.php`
+- `lib/Util/ObjectTypes.php`
+- `lib/Util/RequestOptions.php`
+- `lib/Util/Util.php`
+- `lib/V2/Core/Account.php`
+- `lib/V2/Core/AccountLink.php`
+- `lib/V2/Core/AccountPersonToken.php`
+- `lib/V2/Core/AccountToken.php`
+- `lib/V2/Core/ClaimableSandbox.php`
+- `lib/V2/Core/EventNotification.php`
+
+## Upstream changes
+
+- `modified`: `CHANGELOG.md`
+- `modified`: `init.php`
+- `modified`: `lib/AbstractEventNotificationHandler.php`
+- `modified`: `lib/Apps/Install.php`
+- `modified`: `lib/BalanceTransaction.php`
+- `modified`: `lib/BaseStripeClient.php`
+- `modified`: `lib/Charge.php`
+- `modified`: `lib/Checkout/Session.php`
+- `modified`: `lib/Coupon.php`
+- `modified`: `lib/Dispute.php`
+- `modified`: `lib/ErrorObject.php`
+- `modified`: `lib/Event.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxClaimedEvent.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxClaimedEventNotification.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxCreatedEvent.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxCreatedEventNotification.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxExpiredEvent.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxExpiredEventNotification.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxExpiringEvent.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxExpiringEventNotification.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxUpdatedEvent.php`
+- `added`: `lib/Events/V2CoreClaimableSandboxUpdatedEventNotification.php`
+- `modified`: `lib/Issuing/Card.php`
+- `modified`: `lib/PaymentAttemptRecord.php`
+- `modified`: `lib/PaymentIntent.php`
+- `modified`: `lib/PaymentLink.php`
+- `modified`: `lib/PaymentRecord.php`
+- `modified`: `lib/Product.php`
+- `modified`: `lib/Radar/PaymentEvaluation.php`
+- `modified`: `lib/Refund.php`
+- `modified`: `lib/Reporting/ReportRun.php`
+- `modified`: `lib/Reserve/Hold.php`
+- `modified`: `lib/Service/Apps/InstallService.php`
+- `modified`: `lib/Service/Checkout/SessionService.php`
+- `modified`: `lib/Service/EventService.php`
+- `modified`: `lib/Service/PaymentIntentService.php`
+- `modified`: `lib/Service/PaymentLinkService.php`
+- `modified`: `lib/Service/ProductService.php`
+- `modified`: `lib/Service/Reporting/ReportRunService.php`
+- `modified`: `lib/Service/Tax/RegistrationService.php`
+- `modified`: `lib/Service/TestHelpers/Treasury/InboundTransferService.php`
+- `modified`: `lib/Service/TestHelpers/Treasury/OutboundPaymentService.php`
+- `modified`: `lib/Service/TestHelpers/Treasury/OutboundTransferService.php`
+- `modified`: `lib/Service/TestHelpers/Treasury/ReceivedCreditService.php`
+- `modified`: `lib/Service/TestHelpers/Treasury/ReceivedDebitService.php`
+- `modified`: `lib/Service/V2/Core/AccountLinkService.php`
+- `modified`: `lib/Service/V2/Core/AccountService.php`
+- `modified`: `lib/Service/V2/Core/AccountTokenService.php`
+- `modified`: `lib/Service/V2/Core/Accounts/PersonTokenService.php`
+- `added`: `lib/Service/V2/Core/ClaimableSandboxService.php`
+- `modified`: `lib/Service/V2/Core/CoreServiceFactory.php`
+- `modified`: `lib/Stripe.php`
+- `modified`: `lib/Tax/Registration.php`
+- `modified`: `lib/Terminal/Reader.php`
+- `modified`: `lib/Treasury/InboundTransfer.php`
+- `modified`: `lib/Treasury/OutboundPayment.php`
+- `modified`: `lib/Treasury/OutboundTransfer.php`
+- `modified`: `lib/Util/ApiVersion.php`
+- `modified`: `lib/Util/EventNotificationTypes.php`
+- `modified`: `lib/Util/EventTypes.php`
+- `modified`: `lib/Util/ObjectTypes.php`
+- `modified`: `lib/Util/RequestOptions.php`
+- `modified`: `lib/Util/Util.php`
+- `modified`: `lib/V2/Core/Account.php`
+- `modified`: `lib/V2/Core/AccountLink.php`
+- `modified`: `lib/V2/Core/AccountPersonToken.php`
+- `modified`: `lib/V2/Core/AccountToken.php`
+- `added`: `lib/V2/Core/ClaimableSandbox.php`
+- `modified`: `lib/V2/Core/EventNotification.php`

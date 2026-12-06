@@ -1,0 +1,635 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-php`
+- Package: `stripe-php`
+- From: `22.0.1` (`4acff32c29243bb716c54ecec78b5ecb729ce2be`)
+- To: `22.1.0` (`24ffd4c5708bdd490362baedb1df8efe4bf76484`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `CHANGELOG.md`
+- `init.php`
+- `lib/AbstractEventNotificationHandler.php`
+- `lib/Account.php`
+- `lib/AccountSession.php`
+- `lib/ApiRequestor.php`
+- `lib/ApplicationFee.php`
+- `lib/Apps/Install.php`
+- `lib/BaseStripeClient.php`
+- `lib/BillingPortal/Configuration.php`
+- `lib/BillingPortal/Session.php`
+- `lib/Card.php`
+- `lib/Charge.php`
+- `lib/Checkout/Session.php`
+- `lib/Dispute.php`
+- `lib/ErrorObject.php`
+- `lib/Event.php`
+- `lib/EventData/V1InvoiceUpcomingEventData.php`
+- `lib/EventData/V2MoneyManagementInboundTransferAvailableEventData.php`
+- `lib/EventData/V2MoneyManagementReceivedCreditAvailableEventData.php`
+- `lib/EventData/V2MoneyManagementTransactionCreatedEventData.php`
+- `lib/EventData/V2MoneyManagementTransactionUpdatedEventData.php`
+- `lib/Events/V1CustomerDiscountSourceChangedEvent.php`
+- `lib/Events/V1CustomerDiscountSourceChangedEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionActiveEvent.php`
+- `lib/Events/V1CustomerSubscriptionActiveEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionCancelAtChangedEvent.php`
+- `lib/Events/V1CustomerSubscriptionCancelAtChangedEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionDefaultPaymentMethodChangedEvent.php`
+- `lib/Events/V1CustomerSubscriptionDefaultPaymentMethodChangedEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionIncompleteEvent.php`
+- `lib/Events/V1CustomerSubscriptionIncompleteEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionIncompleteExpiredEvent.php`
+- `lib/Events/V1CustomerSubscriptionIncompleteExpiredEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionItemAddedEvent.php`
+- `lib/Events/V1CustomerSubscriptionItemAddedEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionItemPriceChangedEvent.php`
+- `lib/Events/V1CustomerSubscriptionItemPriceChangedEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionItemQuantityChangedEvent.php`
+- `lib/Events/V1CustomerSubscriptionItemQuantityChangedEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionItemRemovedEvent.php`
+- `lib/Events/V1CustomerSubscriptionItemRemovedEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionItemTaxRatesChangedEvent.php`
+- `lib/Events/V1CustomerSubscriptionItemTaxRatesChangedEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionPastDueEvent.php`
+- `lib/Events/V1CustomerSubscriptionPastDueEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionTrialingEvent.php`
+- `lib/Events/V1CustomerSubscriptionTrialingEventNotification.php`
+- `lib/Events/V1CustomerSubscriptionUnpaidEvent.php`
+- `lib/Events/V1CustomerSubscriptionUnpaidEventNotification.php`
+- `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementAddedEvent.php`
+- `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementAddedEventNotification.php`
+- `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementRemovedEvent.php`
+- `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementRemovedEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountBalanceRefreshFailedEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountBalanceRefreshFailedEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountBalanceRefreshSucceededEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountBalanceRefreshSucceededEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshFailedEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshFailedEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshSucceededEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshSucceededEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshFailedEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshFailedEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshSucceededEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshSucceededEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshFailedEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshFailedEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshSucceededEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshSucceededEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshFailedEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshFailedEventNotification.php`
+- `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshSucceededEvent.php`
+- `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshSucceededEventNotification.php`
+- `lib/Events/V1InvoiceDiscountAddedEvent.php`
+- `lib/Events/V1InvoiceDiscountAddedEventNotification.php`
+- `lib/Events/V1InvoiceDiscountRemovedEvent.php`
+- `lib/Events/V1InvoiceDiscountRemovedEventNotification.php`
+- `lib/Events/V1InvoiceLineItemAddedEvent.php`
+- `lib/Events/V1InvoiceLineItemAddedEventNotification.php`
+- `lib/Events/V1InvoiceLineItemPricingChangedEvent.php`
+- `lib/Events/V1InvoiceLineItemPricingChangedEventNotification.php`
+- `lib/Events/V1InvoiceLineItemQuantityChangedEvent.php`
+- `lib/Events/V1InvoiceLineItemQuantityChangedEventNotification.php`
+- `lib/Events/V1InvoiceLineItemRemovedEvent.php`
+- `lib/Events/V1InvoiceLineItemRemovedEventNotification.php`
+- `lib/Events/V1InvoicePaymentCanceledEvent.php`
+- `lib/Events/V1InvoicePaymentCanceledEventNotification.php`
+- `lib/Events/V1InvoicePaymentOpenEvent.php`
+- `lib/Events/V1InvoicePaymentOpenEventNotification.php`
+- `lib/Events/V1InvoiceUpcomingEvent.php`
+- `lib/Events/V1InvoiceitemAmountChangedEvent.php`
+- `lib/Events/V1InvoiceitemAmountChangedEventNotification.php`
+- `lib/Events/V1InvoiceitemDiscountAddedEvent.php`
+- `lib/Events/V1InvoiceitemDiscountAddedEventNotification.php`
+- `lib/Events/V1InvoiceitemDiscountRemovedEvent.php`
+- `lib/Events/V1InvoiceitemDiscountRemovedEventNotification.php`
+- `lib/Events/V1PriceActivatedEvent.php`
+- `lib/Events/V1PriceActivatedEventNotification.php`
+- `lib/Events/V1PriceDeactivatedEvent.php`
+- `lib/Events/V1PriceDeactivatedEventNotification.php`
+- `lib/Events/V1PriceLookupKeyChangedEvent.php`
+- `lib/Events/V1PriceLookupKeyChangedEventNotification.php`
+- `lib/Events/V1PriceTaxBehaviorChangedEvent.php`
+- `lib/Events/V1PriceTaxBehaviorChangedEventNotification.php`
+- `lib/Events/V1ProductActivatedEvent.php`
+- `lib/Events/V1ProductActivatedEventNotification.php`
+- `lib/Events/V1ProductDeactivatedEvent.php`
+- `lib/Events/V1ProductDeactivatedEventNotification.php`
+- `lib/Events/V1ProductDefaultPriceChangedEvent.php`
+- `lib/Events/V1ProductDefaultPriceChangedEventNotification.php`
+- `lib/Events/V1ProductTaxCodeChangedEvent.php`
+- `lib/Events/V1ProductTaxCodeChangedEventNotification.php`
+- `lib/Events/V1PromotionCodeFullyRedeemedEvent.php`
+- `lib/Events/V1PromotionCodeFullyRedeemedEventNotification.php`
+- `lib/Events/V1SubscriptionSchedulePhaseAddedEvent.php`
+- `lib/Events/V1SubscriptionSchedulePhaseAddedEventNotification.php`
+- `lib/Events/V1SubscriptionSchedulePhaseDefaultTaxRatesChangedEvent.php`
+- `lib/Events/V1SubscriptionSchedulePhaseDefaultTaxRatesChangedEventNotification.php`
+- `lib/Events/V1SubscriptionSchedulePhaseEndDateChangedEvent.php`
+- `lib/Events/V1SubscriptionSchedulePhaseEndDateChangedEventNotification.php`
+- `lib/Events/V1SubscriptionSchedulePhaseRemovedEvent.php`
+- `lib/Events/V1SubscriptionSchedulePhaseRemovedEventNotification.php`
+- `lib/Events/V1SubscriptionSchedulePhaseTrialEndChangedEvent.php`
+- `lib/Events/V1SubscriptionSchedulePhaseTrialEndChangedEventNotification.php`
+- `lib/Events/V2MoneyManagementAdjustmentCreatedEvent.php`
+- `lib/Events/V2MoneyManagementAdjustmentCreatedEventNotification.php`
+- `lib/Events/V2MoneyManagementFinancialAccountCreatedEvent.php`
+- `lib/Events/V2MoneyManagementFinancialAccountCreatedEventNotification.php`
+- `lib/Events/V2MoneyManagementFinancialAccountUpdatedEvent.php`
+- `lib/Events/V2MoneyManagementFinancialAccountUpdatedEventNotification.php`
+- `lib/Events/V2MoneyManagementFinancialAddressActivatedEvent.php`
+- `lib/Events/V2MoneyManagementFinancialAddressActivatedEventNotification.php`
+- `lib/Events/V2MoneyManagementFinancialAddressFailedEvent.php`
+- `lib/Events/V2MoneyManagementFinancialAddressFailedEventNotification.php`
+- `lib/Events/V2MoneyManagementInboundTransferAvailableEvent.php`
+- `lib/Events/V2MoneyManagementInboundTransferAvailableEventNotification.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitFailedEvent.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitFailedEventNotification.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitProcessingEvent.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitProcessingEventNotification.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitQueuedEvent.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitQueuedEventNotification.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitReturnedEvent.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitReturnedEventNotification.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitSucceededEvent.php`
+- `lib/Events/V2MoneyManagementInboundTransferBankDebitSucceededEventNotification.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentCanceledEvent.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentCanceledEventNotification.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentCreatedEvent.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentCreatedEventNotification.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentFailedEvent.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentFailedEventNotification.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentPostedEvent.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentPostedEventNotification.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentReturnedEvent.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentReturnedEventNotification.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentUnderReviewEvent.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentUnderReviewEventNotification.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentUpdatedEvent.php`
+- `lib/Events/V2MoneyManagementOutboundPaymentUpdatedEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutIntentCanceledEvent.php`
+- `lib/Events/V2MoneyManagementPayoutIntentCanceledEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutIntentCreatedEvent.php`
+- `lib/Events/V2MoneyManagementPayoutIntentCreatedEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutIntentPendingEvent.php`
+- `lib/Events/V2MoneyManagementPayoutIntentPendingEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutIntentPostedEvent.php`
+- `lib/Events/V2MoneyManagementPayoutIntentPostedEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutIntentProcessingEvent.php`
+- `lib/Events/V2MoneyManagementPayoutIntentProcessingEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutIntentRequiresActionEvent.php`
+- `lib/Events/V2MoneyManagementPayoutIntentRequiresActionEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutIntentUpdatedEvent.php`
+- `lib/Events/V2MoneyManagementPayoutIntentUpdatedEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutMethodCreatedEvent.php`
+- `lib/Events/V2MoneyManagementPayoutMethodCreatedEventNotification.php`
+- `lib/Events/V2MoneyManagementPayoutMethodUpdatedEvent.php`
+- `lib/Events/V2MoneyManagementPayoutMethodUpdatedEventNotification.php`
+- `lib/Events/V2MoneyManagementReceivedCreditAvailableEvent.php`
+- `lib/Events/V2MoneyManagementReceivedCreditAvailableEventNotification.php`
+- `lib/Events/V2MoneyManagementReceivedCreditFailedEvent.php`
+- `lib/Events/V2MoneyManagementReceivedCreditFailedEventNotification.php`
+- `lib/Events/V2MoneyManagementReceivedCreditReturnedEvent.php`
+- `lib/Events/V2MoneyManagementReceivedCreditReturnedEventNotification.php`
+- `lib/Events/V2MoneyManagementReceivedCreditSucceededEvent.php`
+- `lib/Events/V2MoneyManagementReceivedCreditSucceededEventNotification.php`
+- `lib/Events/V2MoneyManagementRecipientVerificationCreatedEvent.php`
+- `lib/Events/V2MoneyManagementRecipientVerificationCreatedEventNotification.php`
+- `lib/Events/V2MoneyManagementRecipientVerificationUpdatedEvent.php`
+- `lib/Events/V2MoneyManagementRecipientVerificationUpdatedEventNotification.php`
+- `lib/Events/V2MoneyManagementTransactionCreatedEvent.php`
+- `lib/Events/V2MoneyManagementTransactionCreatedEventNotification.php`
+- `lib/Events/V2MoneyManagementTransactionUpdatedEvent.php`
+- `lib/Events/V2MoneyManagementTransactionUpdatedEventNotification.php`
+- `lib/Exception/AlreadyCanceledException.php`
+- `lib/Exception/BlockedByStripeException.php`
+- `lib/Exception/CannotProceedException.php`
+- `lib/Exception/CapabilityNotEnabledException.php`
+- `lib/Exception/ControlledByAlternateResourceException.php`
+- `lib/Exception/FeatureNotEnabledException.php`
+- `lib/Exception/FinancialAccountNotOpenException.php`
+- `lib/Exception/FxQuoteNeedsRefreshException.php`
+- `lib/Exception/InsufficientFundsException.php`
+- `lib/Exception/InvalidPaymentMethodException.php`
+- `lib/Exception/InvalidPayoutMethodException.php`
+- `lib/Exception/InvalidVaultedCredentialException.php`
+- `lib/Exception/NotCancelableException.php`
+- `lib/Exception/QuotaExceededException.php`
+- `lib/Exception/RecipientNotNotifiableException.php`
+- `lib/Exception/VerificationAttemptFailedException.php`
+- `lib/Exception/VerificationExpiredException.php`
+- `lib/Exception/VerificationNotInitiatedException.php`
+- `lib/FinancialConnections/Account.php`
+- `lib/HttpClient/CurlClient.php`
+- `lib/HttpClient/StreamingClientInterface.php`
+- `lib/Issuing/Card.php`
+- `lib/PaymentAttemptRecord.php`
+- `lib/PaymentIntent.php`
+- `lib/PaymentLink.php`
+- `lib/PaymentRecord.php`
+- `lib/Payout.php`
+- `lib/Refund.php`
+- `lib/Service/AccountService.php`
+- `lib/Service/AccountSessionService.php`
+- `lib/Service/Apps/InstallService.php`
+- `lib/Service/BillingPortal/ConfigurationService.php`
+- `lib/Service/BillingPortal/SessionService.php`
+- `lib/Service/Checkout/SessionService.php`
+- `lib/Service/DisputeService.php`
+- `lib/Service/InvoiceService.php`
+- `lib/Service/Issuing/CardService.php`
+- `lib/Service/PaymentIntentService.php`
+- `lib/Service/PaymentLinkService.php`
+- `lib/Service/SetupIntentService.php`
+- `lib/Service/SubscriptionService.php`
+- `lib/Service/Tax/RegistrationService.php`
+- `lib/Service/Terminal/ConfigurationService.php`
+- `lib/Service/TestHelpers/CustomerService.php`
+- `lib/Service/TokenService.php`
+- `lib/Service/V2/Core/AccountService.php`
+- `lib/Service/V2/Core/CoreServiceFactory.php`
+- `lib/Service/V2/Core/Vault/GbBankAccountService.php`
+- `lib/Service/V2/Core/Vault/UsBankAccountService.php`
+- `lib/Service/V2/Core/Vault/VaultServiceFactory.php`
+- `lib/Service/V2/MoneyManagement/AdjustmentService.php`
+- `lib/Service/V2/MoneyManagement/FinancialAccountService.php`
+- `lib/Service/V2/MoneyManagement/FinancialAddressService.php`
+- `lib/Service/V2/MoneyManagement/InboundTransferService.php`
+- `lib/Service/V2/MoneyManagement/MoneyManagementServiceFactory.php`
+- `lib/Service/V2/MoneyManagement/OutboundPaymentService.php`
+- `lib/Service/V2/MoneyManagement/OutboundSetupIntentService.php`
+- `lib/Service/V2/MoneyManagement/PayoutIntentService.php`
+- `lib/Service/V2/MoneyManagement/PayoutMethodService.php`
+- `lib/Service/V2/MoneyManagement/PayoutMethodsBankAccountSpecService.php`
+- `lib/Service/V2/MoneyManagement/ReceivedCreditService.php`
+- `lib/Service/V2/MoneyManagement/RecipientVerificationService.php`
+- `lib/Service/V2/MoneyManagement/TestHelpers/FinancialAddressService.php`
+- `lib/Service/V2/MoneyManagement/TestHelpers/TestHelpersServiceFactory.php`
+- `lib/Service/V2/MoneyManagement/TransactionEntryService.php`
+- `lib/Service/V2/MoneyManagement/TransactionService.php`
+- `lib/Service/V2/TestHelpers/MoneyManagementService.php`
+- `lib/Service/V2/TestHelpers/TestHelpersServiceFactory.php`
+- `lib/Service/V2/V2ServiceFactory.php`
+- `lib/SetupIntent.php`
+- `lib/Source.php`
+- `lib/SourceMandateNotification.php`
+- `lib/Stripe.php`
+- `lib/Subscription.php`
+- `lib/SubscriptionSchedule.php`
+- `lib/Tax/Registration.php`
+- `lib/TaxId.php`
+- `lib/TaxRate.php`
+- `lib/Terminal/Configuration.php`
+- `lib/Terminal/Reader.php`
+- `lib/Token.php`
+- `lib/Treasury/CreditReversal.php`
+- `lib/Treasury/DebitReversal.php`
+- `lib/Treasury/FinancialAccount.php`
+- `lib/Treasury/InboundTransfer.php`
+- `lib/Treasury/OutboundPayment.php`
+- `lib/Treasury/OutboundTransfer.php`
+- `lib/Treasury/ReceivedCredit.php`
+- `lib/Treasury/ReceivedDebit.php`
+- `lib/Treasury/Transaction.php`
+- `lib/Treasury/TransactionEntry.php`
+- `lib/Util/ApiVersion.php`
+- `lib/Util/EventNotificationTypes.php`
+- `lib/Util/EventTypes.php`
+- `lib/Util/ObjectTypes.php`
+- `lib/V2/Core/Account.php`
+- `lib/V2/Core/EventDestination.php`
+- `lib/V2/Core/EventNotification.php`
+- `lib/V2/Core/Vault/GbBankAccount.php`
+- `lib/V2/Core/Vault/UsBankAccount.php`
+- `lib/V2/MoneyManagement/Adjustment.php`
+- `lib/V2/MoneyManagement/FinancialAccount.php`
+- `lib/V2/MoneyManagement/FinancialAddress.php`
+- `lib/V2/MoneyManagement/FinancialAddressCreditSimulation.php`
+- `lib/V2/MoneyManagement/InboundTransfer.php`
+- `lib/V2/MoneyManagement/OutboundPayment.php`
+- `lib/V2/MoneyManagement/OutboundSetupIntent.php`
+- `lib/V2/MoneyManagement/PayoutIntent.php`
+- `lib/V2/MoneyManagement/PayoutMethod.php`
+- `lib/V2/MoneyManagement/PayoutMethodsBankAccountSpec.php`
+- `lib/V2/MoneyManagement/ReceivedCredit.php`
+- `lib/V2/MoneyManagement/RecipientVerification.php`
+- `lib/V2/MoneyManagement/Transaction.php`
+- `lib/V2/MoneyManagement/TransactionEntry.php`
+- `lib/V2/SearchResult.php`
+- `lib/WebhookSignature.php`
+
+## Upstream changes
+
+- `modified`: `CHANGELOG.md`
+- `modified`: `init.php`
+- `modified`: `lib/AbstractEventNotificationHandler.php`
+- `modified`: `lib/Account.php`
+- `modified`: `lib/AccountSession.php`
+- `modified`: `lib/ApiRequestor.php`
+- `modified`: `lib/ApplicationFee.php`
+- `modified`: `lib/Apps/Install.php`
+- `modified`: `lib/BaseStripeClient.php`
+- `modified`: `lib/BillingPortal/Configuration.php`
+- `modified`: `lib/BillingPortal/Session.php`
+- `modified`: `lib/Card.php`
+- `modified`: `lib/Charge.php`
+- `modified`: `lib/Checkout/Session.php`
+- `modified`: `lib/Dispute.php`
+- `modified`: `lib/ErrorObject.php`
+- `modified`: `lib/Event.php`
+- `added`: `lib/EventData/V1InvoiceUpcomingEventData.php`
+- `added`: `lib/EventData/V2MoneyManagementInboundTransferAvailableEventData.php`
+- `added`: `lib/EventData/V2MoneyManagementReceivedCreditAvailableEventData.php`
+- `added`: `lib/EventData/V2MoneyManagementTransactionCreatedEventData.php`
+- `added`: `lib/EventData/V2MoneyManagementTransactionUpdatedEventData.php`
+- `added`: `lib/Events/V1CustomerDiscountSourceChangedEvent.php`
+- `added`: `lib/Events/V1CustomerDiscountSourceChangedEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionActiveEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionActiveEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionCancelAtChangedEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionCancelAtChangedEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionDefaultPaymentMethodChangedEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionDefaultPaymentMethodChangedEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionIncompleteEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionIncompleteEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionIncompleteExpiredEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionIncompleteExpiredEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemAddedEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemAddedEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemPriceChangedEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemPriceChangedEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemQuantityChangedEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemQuantityChangedEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemRemovedEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemRemovedEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemTaxRatesChangedEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionItemTaxRatesChangedEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionPastDueEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionPastDueEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionTrialingEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionTrialingEventNotification.php`
+- `added`: `lib/Events/V1CustomerSubscriptionUnpaidEvent.php`
+- `added`: `lib/Events/V1CustomerSubscriptionUnpaidEventNotification.php`
+- `added`: `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementAddedEvent.php`
+- `added`: `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementAddedEventNotification.php`
+- `added`: `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementRemovedEvent.php`
+- `added`: `lib/Events/V1EntitlementsActiveEntitlementSummaryEntitlementRemovedEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountBalanceRefreshFailedEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountBalanceRefreshFailedEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountBalanceRefreshSucceededEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountBalanceRefreshSucceededEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshFailedEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshFailedEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshSucceededEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountInferredBalancesRefreshSucceededEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshFailedEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshFailedEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshSucceededEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountOwnershipRefreshSucceededEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshFailedEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshFailedEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshSucceededEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountRiskIntelligenceRefreshSucceededEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshFailedEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshFailedEventNotification.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshSucceededEvent.php`
+- `added`: `lib/Events/V1FinancialConnectionsAccountTransactionsRefreshSucceededEventNotification.php`
+- `added`: `lib/Events/V1InvoiceDiscountAddedEvent.php`
+- `added`: `lib/Events/V1InvoiceDiscountAddedEventNotification.php`
+- `added`: `lib/Events/V1InvoiceDiscountRemovedEvent.php`
+- `added`: `lib/Events/V1InvoiceDiscountRemovedEventNotification.php`
+- `added`: `lib/Events/V1InvoiceLineItemAddedEvent.php`
+- `added`: `lib/Events/V1InvoiceLineItemAddedEventNotification.php`
+- `added`: `lib/Events/V1InvoiceLineItemPricingChangedEvent.php`
+- `added`: `lib/Events/V1InvoiceLineItemPricingChangedEventNotification.php`
+- `added`: `lib/Events/V1InvoiceLineItemQuantityChangedEvent.php`
+- `added`: `lib/Events/V1InvoiceLineItemQuantityChangedEventNotification.php`
+- `added`: `lib/Events/V1InvoiceLineItemRemovedEvent.php`
+- `added`: `lib/Events/V1InvoiceLineItemRemovedEventNotification.php`
+- `added`: `lib/Events/V1InvoicePaymentCanceledEvent.php`
+- `added`: `lib/Events/V1InvoicePaymentCanceledEventNotification.php`
+- `added`: `lib/Events/V1InvoicePaymentOpenEvent.php`
+- `added`: `lib/Events/V1InvoicePaymentOpenEventNotification.php`
+- `modified`: `lib/Events/V1InvoiceUpcomingEvent.php`
+- `added`: `lib/Events/V1InvoiceitemAmountChangedEvent.php`
+- `added`: `lib/Events/V1InvoiceitemAmountChangedEventNotification.php`
+- `added`: `lib/Events/V1InvoiceitemDiscountAddedEvent.php`
+- `added`: `lib/Events/V1InvoiceitemDiscountAddedEventNotification.php`
+- `added`: `lib/Events/V1InvoiceitemDiscountRemovedEvent.php`
+- `added`: `lib/Events/V1InvoiceitemDiscountRemovedEventNotification.php`
+- `added`: `lib/Events/V1PriceActivatedEvent.php`
+- `added`: `lib/Events/V1PriceActivatedEventNotification.php`
+- `added`: `lib/Events/V1PriceDeactivatedEvent.php`
+- `added`: `lib/Events/V1PriceDeactivatedEventNotification.php`
+- `added`: `lib/Events/V1PriceLookupKeyChangedEvent.php`
+- `added`: `lib/Events/V1PriceLookupKeyChangedEventNotification.php`
+- `added`: `lib/Events/V1PriceTaxBehaviorChangedEvent.php`
+- `added`: `lib/Events/V1PriceTaxBehaviorChangedEventNotification.php`
+- `added`: `lib/Events/V1ProductActivatedEvent.php`
+- `added`: `lib/Events/V1ProductActivatedEventNotification.php`
+- `added`: `lib/Events/V1ProductDeactivatedEvent.php`
+- `added`: `lib/Events/V1ProductDeactivatedEventNotification.php`
+- `added`: `lib/Events/V1ProductDefaultPriceChangedEvent.php`
+- `added`: `lib/Events/V1ProductDefaultPriceChangedEventNotification.php`
+- `added`: `lib/Events/V1ProductTaxCodeChangedEvent.php`
+- `added`: `lib/Events/V1ProductTaxCodeChangedEventNotification.php`
+- `added`: `lib/Events/V1PromotionCodeFullyRedeemedEvent.php`
+- `added`: `lib/Events/V1PromotionCodeFullyRedeemedEventNotification.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseAddedEvent.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseAddedEventNotification.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseDefaultTaxRatesChangedEvent.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseDefaultTaxRatesChangedEventNotification.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseEndDateChangedEvent.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseEndDateChangedEventNotification.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseRemovedEvent.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseRemovedEventNotification.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseTrialEndChangedEvent.php`
+- `added`: `lib/Events/V1SubscriptionSchedulePhaseTrialEndChangedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementAdjustmentCreatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementAdjustmentCreatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementFinancialAccountCreatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementFinancialAccountCreatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementFinancialAccountUpdatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementFinancialAccountUpdatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementFinancialAddressActivatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementFinancialAddressActivatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementFinancialAddressFailedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementFinancialAddressFailedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferAvailableEvent.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferAvailableEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitFailedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitFailedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitProcessingEvent.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitProcessingEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitQueuedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitQueuedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitReturnedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitReturnedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitSucceededEvent.php`
+- `added`: `lib/Events/V2MoneyManagementInboundTransferBankDebitSucceededEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentCanceledEvent.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentCanceledEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentCreatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentCreatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentFailedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentFailedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentPostedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentPostedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentReturnedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentReturnedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentUnderReviewEvent.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentUnderReviewEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentUpdatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementOutboundPaymentUpdatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentCanceledEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentCanceledEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentCreatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentCreatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentPendingEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentPendingEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentPostedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentPostedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentProcessingEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentProcessingEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentRequiresActionEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentRequiresActionEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentUpdatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutIntentUpdatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutMethodCreatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutMethodCreatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutMethodUpdatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementPayoutMethodUpdatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementReceivedCreditAvailableEvent.php`
+- `added`: `lib/Events/V2MoneyManagementReceivedCreditAvailableEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementReceivedCreditFailedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementReceivedCreditFailedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementReceivedCreditReturnedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementReceivedCreditReturnedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementReceivedCreditSucceededEvent.php`
+- `added`: `lib/Events/V2MoneyManagementReceivedCreditSucceededEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementRecipientVerificationCreatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementRecipientVerificationCreatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementRecipientVerificationUpdatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementRecipientVerificationUpdatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementTransactionCreatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementTransactionCreatedEventNotification.php`
+- `added`: `lib/Events/V2MoneyManagementTransactionUpdatedEvent.php`
+- `added`: `lib/Events/V2MoneyManagementTransactionUpdatedEventNotification.php`
+- `added`: `lib/Exception/AlreadyCanceledException.php`
+- `added`: `lib/Exception/BlockedByStripeException.php`
+- `added`: `lib/Exception/CannotProceedException.php`
+- `added`: `lib/Exception/CapabilityNotEnabledException.php`
+- `added`: `lib/Exception/ControlledByAlternateResourceException.php`
+- `added`: `lib/Exception/FeatureNotEnabledException.php`
+- `added`: `lib/Exception/FinancialAccountNotOpenException.php`
+- `added`: `lib/Exception/FxQuoteNeedsRefreshException.php`
+- `added`: `lib/Exception/InsufficientFundsException.php`
+- `added`: `lib/Exception/InvalidPaymentMethodException.php`
+- `added`: `lib/Exception/InvalidPayoutMethodException.php`
+- `added`: `lib/Exception/InvalidVaultedCredentialException.php`
+- `added`: `lib/Exception/NotCancelableException.php`
+- `added`: `lib/Exception/QuotaExceededException.php`
+- `added`: `lib/Exception/RecipientNotNotifiableException.php`
+- `added`: `lib/Exception/VerificationAttemptFailedException.php`
+- `added`: `lib/Exception/VerificationExpiredException.php`
+- `added`: `lib/Exception/VerificationNotInitiatedException.php`
+- `modified`: `lib/FinancialConnections/Account.php`
+- `modified`: `lib/HttpClient/CurlClient.php`
+- `modified`: `lib/HttpClient/StreamingClientInterface.php`
+- `modified`: `lib/Issuing/Card.php`
+- `modified`: `lib/PaymentAttemptRecord.php`
+- `modified`: `lib/PaymentIntent.php`
+- `modified`: `lib/PaymentLink.php`
+- `modified`: `lib/PaymentRecord.php`
+- `modified`: `lib/Payout.php`
+- `modified`: `lib/Refund.php`
+- `modified`: `lib/Service/AccountService.php`
+- `modified`: `lib/Service/AccountSessionService.php`
+- `modified`: `lib/Service/Apps/InstallService.php`
+- `modified`: `lib/Service/BillingPortal/ConfigurationService.php`
+- `modified`: `lib/Service/BillingPortal/SessionService.php`
+- `modified`: `lib/Service/Checkout/SessionService.php`
+- `modified`: `lib/Service/DisputeService.php`
+- `modified`: `lib/Service/InvoiceService.php`
+- `modified`: `lib/Service/Issuing/CardService.php`
+- `modified`: `lib/Service/PaymentIntentService.php`
+- `modified`: `lib/Service/PaymentLinkService.php`
+- `modified`: `lib/Service/SetupIntentService.php`
+- `modified`: `lib/Service/SubscriptionService.php`
+- `modified`: `lib/Service/Tax/RegistrationService.php`
+- `modified`: `lib/Service/Terminal/ConfigurationService.php`
+- `modified`: `lib/Service/TestHelpers/CustomerService.php`
+- `modified`: `lib/Service/TokenService.php`
+- `modified`: `lib/Service/V2/Core/AccountService.php`
+- `modified`: `lib/Service/V2/Core/CoreServiceFactory.php`
+- `added`: `lib/Service/V2/Core/Vault/GbBankAccountService.php`
+- `added`: `lib/Service/V2/Core/Vault/UsBankAccountService.php`
+- `added`: `lib/Service/V2/Core/Vault/VaultServiceFactory.php`
+- `added`: `lib/Service/V2/MoneyManagement/AdjustmentService.php`
+- `added`: `lib/Service/V2/MoneyManagement/FinancialAccountService.php`
+- `added`: `lib/Service/V2/MoneyManagement/FinancialAddressService.php`
+- `added`: `lib/Service/V2/MoneyManagement/InboundTransferService.php`
+- `added`: `lib/Service/V2/MoneyManagement/MoneyManagementServiceFactory.php`
+- `added`: `lib/Service/V2/MoneyManagement/OutboundPaymentService.php`
+- `added`: `lib/Service/V2/MoneyManagement/OutboundSetupIntentService.php`
+- `added`: `lib/Service/V2/MoneyManagement/PayoutIntentService.php`
+- `added`: `lib/Service/V2/MoneyManagement/PayoutMethodService.php`
+- `added`: `lib/Service/V2/MoneyManagement/PayoutMethodsBankAccountSpecService.php`
+- `added`: `lib/Service/V2/MoneyManagement/ReceivedCreditService.php`
+- `added`: `lib/Service/V2/MoneyManagement/RecipientVerificationService.php`
+- `added`: `lib/Service/V2/MoneyManagement/TestHelpers/FinancialAddressService.php`
+- `added`: `lib/Service/V2/MoneyManagement/TestHelpers/TestHelpersServiceFactory.php`
+- `added`: `lib/Service/V2/MoneyManagement/TransactionEntryService.php`
+- `added`: `lib/Service/V2/MoneyManagement/TransactionService.php`
+- `added`: `lib/Service/V2/TestHelpers/MoneyManagementService.php`
+- `added`: `lib/Service/V2/TestHelpers/TestHelpersServiceFactory.php`
+- `modified`: `lib/Service/V2/V2ServiceFactory.php`
+- `modified`: `lib/SetupIntent.php`
+- `modified`: `lib/Source.php`
+- `modified`: `lib/SourceMandateNotification.php`
+- `modified`: `lib/Stripe.php`
+- `modified`: `lib/Subscription.php`
+- `modified`: `lib/SubscriptionSchedule.php`
+- `modified`: `lib/Tax/Registration.php`
+- `modified`: `lib/TaxId.php`
+- `modified`: `lib/TaxRate.php`
+- `modified`: `lib/Terminal/Configuration.php`
+- `modified`: `lib/Terminal/Reader.php`
+- `modified`: `lib/Token.php`
+- `modified`: `lib/Treasury/CreditReversal.php`
+- `modified`: `lib/Treasury/DebitReversal.php`
+- `modified`: `lib/Treasury/FinancialAccount.php`
+- `modified`: `lib/Treasury/InboundTransfer.php`
+- `modified`: `lib/Treasury/OutboundPayment.php`
+- `modified`: `lib/Treasury/OutboundTransfer.php`
+- `modified`: `lib/Treasury/ReceivedCredit.php`
+- `modified`: `lib/Treasury/ReceivedDebit.php`
+- `modified`: `lib/Treasury/Transaction.php`
+- `modified`: `lib/Treasury/TransactionEntry.php`
+- `modified`: `lib/Util/ApiVersion.php`
+- `modified`: `lib/Util/EventNotificationTypes.php`
+- `modified`: `lib/Util/EventTypes.php`
+- `modified`: `lib/Util/ObjectTypes.php`
+- `modified`: `lib/V2/Core/Account.php`
+- `modified`: `lib/V2/Core/EventDestination.php`
+- `modified`: `lib/V2/Core/EventNotification.php`
+- `added`: `lib/V2/Core/Vault/GbBankAccount.php`
+- `added`: `lib/V2/Core/Vault/UsBankAccount.php`
+- `added`: `lib/V2/MoneyManagement/Adjustment.php`
+- `added`: `lib/V2/MoneyManagement/FinancialAccount.php`
+- `added`: `lib/V2/MoneyManagement/FinancialAddress.php`
+- `added`: `lib/V2/MoneyManagement/FinancialAddressCreditSimulation.php`
+- `added`: `lib/V2/MoneyManagement/InboundTransfer.php`
+- `added`: `lib/V2/MoneyManagement/OutboundPayment.php`
+- `added`: `lib/V2/MoneyManagement/OutboundSetupIntent.php`
+- `added`: `lib/V2/MoneyManagement/PayoutIntent.php`
+- `added`: `lib/V2/MoneyManagement/PayoutMethod.php`
+- `added`: `lib/V2/MoneyManagement/PayoutMethodsBankAccountSpec.php`
+- `added`: `lib/V2/MoneyManagement/ReceivedCredit.php`
+- `added`: `lib/V2/MoneyManagement/RecipientVerification.php`
+- `added`: `lib/V2/MoneyManagement/Transaction.php`
+- `added`: `lib/V2/MoneyManagement/TransactionEntry.php`
+- `added`: `lib/V2/SearchResult.php`
+- `modified`: `lib/WebhookSignature.php`

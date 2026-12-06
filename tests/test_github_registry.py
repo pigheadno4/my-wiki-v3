@@ -1951,6 +1951,7 @@ class RegistryTests(unittest.TestCase):
                     ("21.2.0",),
                 ),
                 VersionTrack("package:stripe-php@22", "all-stable", "all-stable"),
+                VersionTrack("package:stripe-php@23", "all-stable", "all-stable"),
             ),
             repo.version_tracks,
         )
@@ -1964,13 +1965,20 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(("lib",), capsule.default_required_roots)
         self.assertEqual((), capsule.default_generated_target_paths)
         self.assertEqual(
-            ("CHANGELOG.md", "LICENSE", "README.md", "composer.json", "init.php"),
+            (
+                "CHANGELOG.md",
+                "LICENSE",
+                "README.md",
+                "composer.json",
+                "data/ca-certificates.crt",
+                "init.php",
+            ),
             capsule.include_paths,
         )
         self.assertEqual(("fixtures", "tests"), capsule.excluded_categories)
         self.assertEqual("text-secrets-v1", capsule.secret_detector)
         self.assertEqual(1000000, capsule.max_file_bytes)
-        self.assertEqual(1000, capsule.max_capsule_files)
+        self.assertEqual(1200, capsule.max_capsule_files)
         self.assertEqual(4000000, capsule.max_capsule_utf8_bytes)
         self.assertEqual(1200, capsule.max_packet_files)
         self.assertEqual(8000000, capsule.max_packet_utf8_bytes)
@@ -1980,6 +1988,10 @@ class RegistryTests(unittest.TestCase):
         )
         self.assertIn(
             "8ec12e4ea949ea1d03e3bad14ace973b4e888228fe77b7fbd85dd30c0168f172",
+            capsule.historical_policy_hashes,
+        )
+        self.assertIn(
+            "fb41ac5ff5d6911a2b97fc0c44487acc8527e7641c2c48180436e7baf8fd6361",
             capsule.historical_policy_hashes,
         )
 
