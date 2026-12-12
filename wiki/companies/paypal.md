@@ -353,7 +353,7 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[source-paypal-react-paypal-js-readme]] — @paypal/react-paypal-js v8.x README: PayPalScriptProvider, all components, hooks, Card Fields vs Hosted Fields
 - [[source-github-paypal-js]] — cumulative GitHub evidence through core `11.3.1` and React `10.6.2`: stricter v6 declaration checks, React 19 JSX compatibility, and corrected PayPal Credit save-payment routing; preserved v8 onward history
 - [[changelog-github-paypal-js]] — package-qualified paypal/paypal-js ledger through core `11.3.1` and React `10.6.2`, with dependency, migration, contradictions and immutable evidence
-- [[source-github-paypal-checkout-components]] — cumulative runtime through unreleased `f2c422a`: Hosted Buttons protected iframe-helper export; earlier `dcd6abf`, accepted release `5.0.438` and all earlier history preserved
+- [[source-github-paypal-checkout-components]] — cumulative source through stable `5.0.442`: Card Fields cookie-setting propagation in `5.0.441`, npm publishing tooling in `5.0.442`; earlier history preserved
 - [[changelog-github-paypal-checkout-components]] — package-qualified release ledger through `5.0.438`, plus independently qualified unreleased `dcd6abf` and `f2c422a` checkpoints
 - [[source-github-paypal-sdk-release]] — `@paypal/sdk-release@5.0.569` baseline through `5.0.588`: Checkout pin `5.0.440`, Messaging pin `1.101.0` and preserved assembly history
 - [[changelog-github-paypal-sdk-release]] — package-qualified SDK release-assembly ledger

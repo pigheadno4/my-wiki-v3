@@ -6,6 +6,14 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-12] ingest | PayPal Checkout Components `5.0.442`
+
+Focused delta `github-188fa6aca99bd9626cea`: splits stable and alpha npm publishing and adopts trusted publishing. No authored checkout runtime changes. See [[changelog-github-paypal-checkout-components]].
+
+## [2026-12-12] ingest | PayPal Checkout Components `5.0.441`
+
+Focused delta `github-56161f716353751f6a01`: forwards internal Card Fields cookie settings to child frames. Prior history preserved. See [[changelog-github-paypal-checkout-components]].
+
 ## [2026-12-12] ingest | PayPal JS core `11.3.1` and React `10.6.2`
 
 Approved focused delta `github-9d06c2ccbc41c20b3e5e` at `7ffa7e5`: strict v6 declaration checks, React 19 JSX compatibility, and the dedicated PayPal Credit save-payment factory. Preserved earlier history and source count. See [[source-github-paypal-js]] and [[changelog-github-paypal-js]].

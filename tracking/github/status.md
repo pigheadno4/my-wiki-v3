@@ -638,6 +638,31 @@
   Release: [manifest](../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.5.1/2026-09-26/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-js/comparisons/react-paypal-js/10.5.0--10.5.1/comparison.json)
 
+## `github-188fa6aca99bd9626cea`
+
+- Repository: `paypal/paypal-checkout-components`
+- SHA: `0a3828bfd09969d3ab526fe855659f61f29b1027`
+- Collection date: `2026-12-12`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-12-0a3828b/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-checkout-components/ingest-packets/github-188fa6aca99bd9626cea/packet.md)
+- Review priority: `normal`
+- Required reading: `16` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@paypal/checkout-components@5.0.442` (recommended `delta`)
+  Release: [manifest](../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.442/2026-12-12/manifest.json)
+  Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.441--5.0.442/comparison.json)
+
 ## `github-1a16bda9bfe31d157849`
 
 - Repository: `stripe/stripe-react-native`
@@ -2490,6 +2515,31 @@
 - `@paypal/checkout-components@5.0.437` (recommended `delta`)
   Release: [manifest](../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.437/2026-10-15/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.436--5.0.437/comparison.json)
+
+## `github-56161f716353751f6a01`
+
+- Repository: `paypal/paypal-checkout-components`
+- SHA: `1d854fc3e9263de78f7fd8acd96dd8061c7ac08e`
+- Collection date: `2026-12-12`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-12-1d854fc/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-checkout-components/ingest-packets/github-56161f716353751f6a01/packet.md)
+- Review priority: `normal`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@paypal/checkout-components@5.0.441` (recommended `delta`)
+  Release: [manifest](../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.441/2026-12-12/manifest.json)
+  Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.440--5.0.441/comparison.json)
 
 ## `github-5628d6852ea277446ed1`
 

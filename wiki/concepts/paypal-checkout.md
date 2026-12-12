@@ -249,6 +249,10 @@ The `5.0.439` tag carries the protected Hosted Buttons `allowIframe` fix and the
 
 The `5.0.440` tag reverts the `5.0.439` masking metadata and interaction relay. It retains the protected Hosted Buttons export and does not change its domain restrictions. Keep the earlier tagged and unreleased checkpoints as historical evidence, not as descriptions of `5.0.440`. See [[source-github-paypal-checkout-components]] and [[changelog-github-paypal-checkout-components]].
 
+### Tagged Checkout Components `5.0.441`
+
+Card Fields now passes the internal SDK `disableSetCookie` setting to its child field frames as an optional boolean query parameter. This is plumbing inside the component, not a documented merchant option, evidence that all cookies are disabled, or a change to the separate SDK release assembly. See [[source-github-paypal-checkout-components]] and [[changelog-github-paypal-checkout-components]].
+
 ### SDK release assembly baseline: `@paypal/sdk-release@5.0.569`
 
 The independent `paypal/paypal-sdk-release` repository records the component bill of materials used to assemble and release the combined PayPal and Braintree browser SDK. Baseline `5.0.569` pins Checkout Components `5.0.428`, Messaging Components `1.94.0`, Apple Pay Components `1.8.2`, Google Pay Components `1.3.5`, SDK Client `4.0.204`, and seven other direct PayPal component packages.

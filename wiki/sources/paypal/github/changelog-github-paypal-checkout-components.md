@@ -2,9 +2,11 @@
 title: "GitHub changelog: paypal/paypal-checkout-components"
 type: source
 date_ingested: 2026-09-01
-date_updated: 2026-11-19
+date_updated: 2026-12-12
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-checkout-components/snapshots/2026-12-12-0a3828b/manifest.json"
+  - "github/paypal/paypal-checkout-components/snapshots/2026-12-12-1d854fc/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-11-19-19a756d/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-11-19-e477310/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-11-09-f2c422a/manifest.json"
@@ -30,6 +32,18 @@ tags: [paypal, checkout, javascript-sdk, changelog, github-repository, venmo]
 ## Overview
 
 Chronological release synthesis for `paypal/paypal-checkout-components`. Cumulative implementation knowledge belongs in [[source-github-paypal-checkout-components]] and the linked immutable snapshots.
+
+## `@paypal/checkout-components@5.0.442` (2026-12-04)
+
+Approved focused delta from `5.0.441`, exact SHA `0a3828bfd09969d3ab526fe855659f61f29b1027`, ingested 2026-12-12. Stable and alpha npm publishing now use separate workflows and isolated trusted-publishing jobs. The stable path separates versioning and tag push from npm publication; alpha uses a prerelease tarball and branch-specific distribution tag. No authored checkout runtime change or executed release workflow was verified. See [[source-github-paypal-checkout-components]].
+
+[Snapshot](../../../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-12-0a3828b/manifest.json) | [Release record](../../../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.442/2026-12-12/manifest.json) | [Comparison](../../../../tracking/github/repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.441--5.0.442/comparison.json)
+
+## `@paypal/checkout-components@5.0.441` (2026-11-30)
+
+Approved focused delta from `5.0.440`, exact SHA `1d854fc3e9263de78f7fd8acd96dd8061c7ac08e`, ingested 2026-12-12. The Card Fields component passes the internal `disableSetCookie` setting from the SDK client to child frames. No buyer-cookie behavior or hosted deployment was verified. Earlier release and branch history is preserved. See [[source-github-paypal-checkout-components]] and [[paypal-checkout]].
+
+[Snapshot](../../../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-12-1d854fc/manifest.json) | [Release record](../../../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.441/2026-12-12/manifest.json) | [Comparison](../../../../tracking/github/repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.440--5.0.441/comparison.json)
 
 ## `@paypal/checkout-components@5.0.440` (2026-11-12)
 

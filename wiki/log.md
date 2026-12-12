@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-12] ingest | PayPal Checkout Components `5.0.442`
+
+Focused delta for stable and alpha npm publishing. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].
+
+## [2026-12-12] ingest | PayPal Checkout Components `5.0.441`
+
+Focused delta for internal Card Fields cookie-setting propagation. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].
+
 ## [2026-12-12] ingest | PayPal JS core `11.3.1` and React `10.6.2`
 
 One focused delta covering v6 declaration checks, React 19 JSX compatibility, and the PayPal Credit save-payment fix. See [[paypal-log]] and [[changelog-github-paypal-js]].

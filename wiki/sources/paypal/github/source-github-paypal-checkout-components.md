@@ -2,9 +2,11 @@
 title: "GitHub: paypal/paypal-checkout-components"
 type: source
 date_ingested: 2026-09-01
-date_updated: 2026-11-19
+date_updated: 2026-12-12
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-checkout-components/snapshots/2026-12-12-0a3828b/manifest.json"
+  - "github/paypal/paypal-checkout-components/snapshots/2026-12-12-1d854fc/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-11-19-19a756d/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-11-19-e477310/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-11-09-f2c422a/manifest.json"
@@ -33,7 +35,27 @@ tags: [paypal, checkout, javascript-sdk, github-repository, venmo, pay-later]
 
 Repository: <https://github.com/paypal/paypal-checkout-components>
 
-Current ingested stable release: `@paypal/checkout-components@5.0.440` (2026-11-19 ingest). The earlier status paragraphs describe their own historical checkpoints, not the current release.
+Current ingested stable release: `@paypal/checkout-components@5.0.442` (2026-12-12 ingest). The earlier status paragraphs describe their own historical checkpoints, not the current release.
+
+## `@paypal/checkout-components@5.0.442` (2026-12-04)
+
+Focused delta from `5.0.441` to exact SHA `0a3828bfd09969d3ab526fe855659f61f29b1027`. This changes release tooling, not authored checkout runtime. The stable workflow restricts versioning to the default branch and atomically pushes the release commit and Git tag. A separate Node 24 publish job checks out that tag and uses npm trusted publishing via OIDC. The alpha workflow builds on a feature branch, transfers a prerelease tarball to a separate publish job, and uses an `alpha-<short-sha>` npm tag without pushing a version commit or Git tag. The workflow configuration establishes intent, not evidence of a successful npm run or hosted SDK rollout.
+
+The scoped comparison has four newly retained paths, three modified and 211 unchanged. The generated bundle changed, but no authored checkout source changed between the tags. No separate GitHub release notes were available; the tagged changelog records the publishing change.
+
+Grounding: stable `.github/workflows/publish.yml` declares `id-token: write` and `npm publish --ignore-scripts --tag latest`; `scripts/postversion.sh` uses `git push --atomic origin HEAD "v$version"`.
+
+[Snapshot](../../../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-12-0a3828b/manifest.json) | [Release record](../../../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.442/2026-12-12/manifest.json) | [Comparison](../../../../tracking/github/repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.441--5.0.442/comparison.json)
+
+## `@paypal/checkout-components@5.0.441` (2026-11-30)
+
+Focused delta from `5.0.440` to exact SHA `1d854fc3e9263de78f7fd8acd96dd8061c7ac08e`. The Card Fields container obtains `disableSetCookie` from the SDK client, declares it as an optional boolean query parameter, and passes the parent value to its child field frames. This confirms the sender-side configuration only; it does not establish the receiving frame's cookie behavior, a merchant-facing configuration option, or a hosted rollout.
+
+The cumulative changelog identifies the ACDC/Card Fields fix. The bounded comparison has four modified retained files and 210 unchanged, with the generated bundle verified mechanically. No separate GitHub release notes were available.
+
+Grounding in `src/zoid/card-fields/component.jsx`: `disableSetCookie?: boolean,` (line 79), `value: ({ props }) => props.parent.props.disableSetCookie,` (line 262), and `value: getDisableSetCookie,` (parent property).
+
+[Snapshot](../../../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-12-1d854fc/manifest.json) | [Release record](../../../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.441/2026-12-12/manifest.json) | [Comparison](../../../../tracking/github/repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.440--5.0.441/comparison.json)
 
 ## `@paypal/checkout-components@5.0.440` (2026-11-12)
 
