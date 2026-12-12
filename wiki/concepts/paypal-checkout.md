@@ -132,6 +132,10 @@ At `03cb21a` (released October 23, 2026; ingested November 2), `@paypal/react-pa
 
 The minimum dependency now includes the already-ingested core token-replacement declaration, 60-second per-attempt loader timeout and v6 namespace check. Those remain core features, not newly implemented React components, automatic token renewal, a new saved-payment editing wrapper or proof of hosted SDK support. Historical package-qualified behavior and contradictions above remain intact. Source: [[source-github-paypal-js]]; timeline: [[changelog-github-paypal-js]]. No package, browser or payment execution was performed.
 
+### Core 11.3.1 and React 10.6.2 Patch Boundary
+
+At shared commit `7ffa7e5`, core removes invalid default initializers from optional v6 `start()` declaration parameters; this fixes strict library type checking without changing the documented default. React switches its component return annotations to `React.JSX.Element` for React 19 types. The existing Credit save-payment button delegates to a hook that now calls `createPayPalCreditSavePaymentSession` instead of the generic PayPal save factory. Existing setup-token and callback inputs are unchanged; this is neither a new View/Edit Saved Payment wrapper nor evidence of merchant eligibility or completed server vaulting. See [[source-github-paypal-js]] and [[changelog-github-paypal-js]].
+
 ### Historical v6 sample baseline at `b5f2df2`
 
 The `paypal-examples/v6-web-sdk-sample-integration` baseline combines static JavaScript, React/TypeScript, and Node.js examples. The standard PayPal flow fetches a server-owned client ID, checks PayPal, Pay Later, and Credit eligibility separately, starts the selected session with an unresolved create-order promise to preserve browser transient activation, and captures on approval.

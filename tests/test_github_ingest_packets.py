@@ -1513,6 +1513,7 @@ class GitHubIngestPacketTests(unittest.TestCase):
             ".github/codecov.yml": "coverage:\n  status: {}\n",
             ".github/issue_label_bot.yaml": "labels: []\n",
             "babel.config.json": '{"presets":[]}',
+            "packages/paypal-js/typedoc.json": '{"tsconfig":"./tsconfig.lib.json"}',
         }
         prior = {
             "package.json": self.manifest_content("10.0.0"),

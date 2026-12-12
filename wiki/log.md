@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-12] ingest | PayPal JS core `11.3.1` and React `10.6.2`
+
+One focused delta covering v6 declaration checks, React 19 JSX compatibility, and the PayPal Credit save-payment fix. See [[paypal-log]] and [[changelog-github-paypal-js]].
+
 ## [2026-12-06] ingest | Stripe Android `24.0.0`
 
 Full additive with focused reading; v23 and earlier history retained. See [[stripe-log]] and [[changelog-github-stripe-android]].

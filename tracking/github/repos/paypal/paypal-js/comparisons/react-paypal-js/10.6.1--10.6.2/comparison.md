@@ -1,0 +1,83 @@
+# GitHub package comparison
+
+- Repository: `paypal/paypal-js`
+- Package: `@paypal/react-paypal-js`
+- From: `10.6.1` (`03cb21a40d22c7685690a1fdc28015c505700a1b`)
+- To: `10.6.2` (`7ffa7e56246a9736bcd829c03df06b253fb8f25c`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `packages/react-paypal-js/.eslintrc.json`
+- `packages/react-paypal-js/CHANGELOG.md`
+- `packages/react-paypal-js/CONTRIBUTING.md`
+- `packages/react-paypal-js/README.md`
+- `packages/react-paypal-js/package.json`
+- `packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx`
+- `packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx`
+- `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx`
+- `packages/react-paypal-js/src/v6/components/ApplePayOneTimePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/Braintree/BraintreePayPalBillingAgreementButton.tsx`
+- `packages/react-paypal-js/src/v6/components/Braintree/BraintreePayPalCheckoutWithVaultButton.tsx`
+- `packages/react-paypal-js/src/v6/components/Braintree/BraintreePayPalOneTimePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/Braintree/BraintreePayPalPayLaterButton.tsx`
+- `packages/react-paypal-js/src/v6/components/GooglePayOneTimePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/LPMOneTimePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/LPMPaymentProvider.tsx`
+- `packages/react-paypal-js/src/v6/components/PayLaterOneTimePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalCardCvvField.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalCardExpiryField.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalCardField.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalCardFieldsProvider.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalCardNameField.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalCardNumberField.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalCreditOneTimePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalCreditSavePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalGuestPaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalOneTimePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalSavePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalSubscriptionButton.tsx`
+- `packages/react-paypal-js/src/v6/components/VenmoOneTimePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/components/VenmoSavePaymentButton.tsx`
+- `packages/react-paypal-js/src/v6/hooks/usePayPalCreditSavePaymentSession.test.ts`
+- `packages/react-paypal-js/src/v6/hooks/usePayPalCreditSavePaymentSession.ts`
+- `packages/react-paypal-js/src/v6/lpmExports.ts`
+- `packages/react-paypal-js/tsconfig.json`
+
+## Upstream changes
+
+- `modified`: `packages/react-paypal-js/.eslintrc.json`
+- `modified`: `packages/react-paypal-js/CHANGELOG.md`
+- `modified`: `packages/react-paypal-js/CONTRIBUTING.md`
+- `modified`: `packages/react-paypal-js/README.md`
+- `modified`: `packages/react-paypal-js/package.json`
+- `modified`: `packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/ApplePayOneTimePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/Braintree/BraintreePayPalBillingAgreementButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/Braintree/BraintreePayPalCheckoutWithVaultButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/Braintree/BraintreePayPalOneTimePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/Braintree/BraintreePayPalPayLaterButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/GooglePayOneTimePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/LPMOneTimePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/LPMPaymentProvider.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayLaterOneTimePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalCardCvvField.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalCardExpiryField.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalCardField.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalCardFieldsProvider.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalCardNameField.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalCardNumberField.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalCreditOneTimePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalCreditSavePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalGuestPaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalOneTimePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalSavePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalSubscriptionButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/VenmoOneTimePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/VenmoSavePaymentButton.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/hooks/usePayPalCreditSavePaymentSession.test.ts`
+- `modified`: `packages/react-paypal-js/src/v6/hooks/usePayPalCreditSavePaymentSession.ts`
+- `modified`: `packages/react-paypal-js/src/v6/lpmExports.ts`
+- `modified`: `packages/react-paypal-js/tsconfig.json`

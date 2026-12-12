@@ -1248,6 +1248,7 @@ def _classify_file(path: str, row: Mapping[str, Any]) -> str:
         "openapi_version",
         "pnpm-workspace.yaml",
         "renovate.json",
+        "typedoc.json",
     ):
         return "build-configuration"
     if lowered == ".factory/settings.json":

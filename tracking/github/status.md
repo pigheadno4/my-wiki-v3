@@ -5229,6 +5229,34 @@
   Release: [manifest](../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.3.0/2026-08-08/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-js/comparisons/react-paypal-js/10.2.1--10.3.0/comparison.json)
 
+## `github-9d06c2ccbc41c20b3e5e`
+
+- Repository: `paypal/paypal-js`
+- SHA: `7ffa7e56246a9736bcd829c03df06b253fb8f25c`
+- Collection date: `2026-12-12`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-js/ingest-packets/github-9d06c2ccbc41c20b3e5e/packet.md)
+- Review priority: `high`
+- Required reading: `60` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@paypal/paypal-js@11.3.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/paypal/paypal-js/releases/paypal-js/11.3.1/2026-12-12/manifest.json)
+  Comparison: [manifest](repos/paypal/paypal-js/comparisons/paypal-js/11.3.0--11.3.1/comparison.json)
+- `@paypal/react-paypal-js@10.6.2` (recommended `delta`)
+  Release: [manifest](../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.2/2026-12-12/manifest.json)
+  Comparison: [manifest](repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.1--10.6.2/comparison.json)
+
 ## `github-9d505b454cf636ac1ed1`
 
 - Repository: `stripe/stripe-android`

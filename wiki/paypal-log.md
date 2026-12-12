@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-12] ingest | PayPal JS core `11.3.1` and React `10.6.2`
+
+Approved focused delta `github-9d06c2ccbc41c20b3e5e` at `7ffa7e5`: strict v6 declaration checks, React 19 JSX compatibility, and the dedicated PayPal Credit save-payment factory. Preserved earlier history and source count. See [[source-github-paypal-js]] and [[changelog-github-paypal-js]].
+
 ## [2026-11-30] ingest | Direct v6 samples `default-branch@8c60d0d`
 
 Approved focused delta `github-46ae892976299d9f4d10`: Nequi and PSE reject blank Address Line 2 in their HTML samples before order creation. Both versions of the two changed files were read; 314 unchanged retained files verified. Preserved all prior history and source count. See [[source-github-v6-web-sdk-sample-integration]] and [[changelog-github-v6-web-sdk-sample-integration]].

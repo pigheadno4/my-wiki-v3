@@ -1,0 +1,251 @@
+diff --git a/packages/paypal-js/CHANGELOG.md b/packages/paypal-js/CHANGELOG.md
+index cad21a1..1237c10 100644
+--- a/packages/paypal-js/CHANGELOG.md
++++ b/packages/paypal-js/CHANGELOG.md
+@@ -1,5 +1,11 @@
+ # Changelog
+ 
++## 11.3.1
++
++### Patch Changes
++
++- 4bb1a94: Remove default-value initializers from optional `start()` parameters in the v6 type declarations. Initializers are not allowed in `.d.ts` files and caused TS1015/TS2371 errors for projects type checking with `skipLibCheck: false`. The published types are now type checked with `skipLibCheck` disabled.
++
+ ## 11.3.0
+ 
+ ### Minor Changes
+diff --git a/packages/paypal-js/package.json b/packages/paypal-js/package.json
+index 5ee1912..357ff65 100644
+--- a/packages/paypal-js/package.json
++++ b/packages/paypal-js/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@paypal/paypal-js",
+-  "version": "11.3.0",
++  "version": "11.3.1",
+   "description": "Loading wrapper and TypeScript types for the PayPal JS SDK",
+   "main": "index.js",
+   "module": "dist/esm/paypal-js.js",
+@@ -30,7 +30,7 @@
+     "test:e2e": "playwright test",
+     "test:e2e:debug": "PWDEBUG=1 playwright test --project=\"chromium\"",
+     "test:e2e:start": "node e2e-tests/http-server.js",
+-    "typecheck": "tsc --noEmit --allowSyntheticDefaultImports",
++    "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.json",
+     "openapi": "npm run openapi-orders && npm run openapi-subscriptions",
+     "openapi-orders": "openapi-typescript node_modules/@paypal/paypal-rest-api-specifications/openapi/checkout_orders_v2.json -o types/apis/openapi/checkout_orders_v2.d.ts",
+     "openapi-subscriptions": "openapi-typescript node_modules/@paypal/paypal-rest-api-specifications/openapi/billing_subscriptions_v1.json -o types/apis/openapi/billing_subscriptions_v1.d.ts"
+@@ -58,17 +58,17 @@
+   },
+   "devDependencies": {
+     "@paypal/paypal-rest-api-specifications": "^1.0.0",
+-    "@playwright/test": "^1.56.1",
++    "@playwright/test": "~1.64.1",
+     "@rollup/plugin-commonjs": "^28.0.0",
+     "@rollup/plugin-node-resolve": "^16.0.1",
+     "@rollup/plugin-replace": "^6.0.2",
+-    "@rollup/plugin-terser": "^0.4.4",
++    "@rollup/plugin-terser": "^1.1.0",
+     "@rollup/plugin-typescript": "^12.1.4",
+     "@types/node": "^20.10.5",
+     "@types/promise-polyfill": "6.0.6",
+     "@typescript-eslint/eslint-plugin": "8.59.0",
+     "@typescript-eslint/parser": "8.59.0",
+-    "@vitest/coverage-v8": "4.1.0",
++    "@vitest/coverage-v8": "4.1.11",
+     "eslint": "8.57.1",
+     "eslint-plugin-tsdoc": "^0.4.0",
+     "filesize": "10.1.0",
+@@ -76,12 +76,12 @@
+     "jsdom": "^23.0.1",
+     "lint-staged": "15.2.0",
+     "openapi-typescript": "^7.13.0",
+-    "rollup": "^4.9.1",
++    "rollup": "^4.65.0",
+     "semver": "7.5.4",
+     "tslib": "2.6.2",
+     "typedoc": "^0.28.13",
+     "typedoc-material-theme": "^1.4.0",
+-    "vitest": "4.1.0"
++    "vitest": "4.1.11"
+   },
+   "dependencies": {
+     "promise-polyfill": "^8.3.0"
+diff --git a/packages/paypal-js/rollup.config.js b/packages/paypal-js/rollup.config.js
+index 0250c86..2bfdbb5 100644
+--- a/packages/paypal-js/rollup.config.js
++++ b/packages/paypal-js/rollup.config.js
+@@ -20,6 +20,7 @@ const outputConfigForBrowserBundle = {
+     "\nwindow.paypalLoadScript = paypalLoadScript.loadScript;",
+ };
+ const tsconfigOverride = {
++  tsconfig: "./tsconfig.lib.json",
+   exclude: ["node_modules", "**/*.test.ts"],
+ };
+ 
+diff --git a/packages/paypal-js/tsconfig.json b/packages/paypal-js/tsconfig.json
+index d7c8707..b61f3b3 100644
+--- a/packages/paypal-js/tsconfig.json
++++ b/packages/paypal-js/tsconfig.json
+@@ -7,10 +7,11 @@
+     "moduleResolution": "bundler",
+     "target": "es5",
+     "strict": true,
+-    // TODO: Remove skipLibCheck once we upgrade react-paypal-js storybook to v10.
+-    // Currently there's a chai type conflict due to version mismatch and will cause CI/CD pipeline to fail:
+-    // - vitest@1.6.1 -> @vitest/expect@1.6.1
+-    // - storybook@10.2.6 -> @vitest/expect@3.2.4 -> @types/chai@5.2.2
++    // This config includes test files so editors and the test typecheck see them.
++    // Vitest's declarations fail type checking (@vitest/expect chai assertion clash,
++    // and #private fields under target es5), so library checks are skipped here.
++    // Published code (src + hand-written types/*.d.ts) is checked with
++    // skipLibCheck disabled via tsconfig.lib.json.
+     "skipLibCheck": true,
+ 
+     // these are overridden by the Rollup plugin
+diff --git a/packages/paypal-js/tsconfig.lib.json b/packages/paypal-js/tsconfig.lib.json
+new file mode 100644
+index 0000000..8849911
+--- /dev/null
++++ b/packages/paypal-js/tsconfig.lib.json
+@@ -0,0 +1,10 @@
++{
++  // Type checks the published surface (src + hand-written types/*.d.ts) with
++  // library checking enabled, so invalid declarations are caught before release.
++  // Used by `npm run typecheck`, the Rollup build, and typedoc.
++  "extends": "./tsconfig.json",
++  "compilerOptions": {
++    "skipLibCheck": false
++  },
++  "exclude": ["**/*.test.ts"]
++}
+diff --git a/packages/paypal-js/typedoc.json b/packages/paypal-js/typedoc.json
+index 2adc4a6..d872df9 100644
+--- a/packages/paypal-js/typedoc.json
++++ b/packages/paypal-js/typedoc.json
+@@ -4,7 +4,7 @@
+   "plugin": ["typedoc-material-theme"],
+   "readme": "../../docs/readmes/web-sdk-v6-reference.md",
+   "themeColor": "#1a202c",
+-  "tsconfig": "./tsconfig.json",
++  "tsconfig": "./tsconfig.lib.json",
+   "customCss": "../../docs/styles/combined-styles.css",
+   "hideGenerator": true,
+   "customFooterHtml": "<p>© 2025 PayPal, Inc. All rights reserved.</p>",
+diff --git a/packages/paypal-js/types/v6/components/base-component.d.ts b/packages/paypal-js/types/v6/components/base-component.d.ts
+index 2fbecfc..362a3bc 100644
+--- a/packages/paypal-js/types/v6/components/base-component.d.ts
++++ b/packages/paypal-js/types/v6/components/base-component.d.ts
+@@ -92,7 +92,8 @@ export type CreateOrderCallback = () => CreateOrderPromise;
+  */
+ export type BasePaymentSession = {
+   start: (
+-    options?: PresentationModeOptionsForAuto = { presentationMode: "auto" },
++    /** Defaults to `{ presentationMode: "auto" }` when omitted. */
++    options?: PresentationModeOptionsForAuto,
+     PaymentSessionPromise?: CreateOrderPromise,
+   ) => Promise<void>;
+   destroy: () => void;
+diff --git a/packages/paypal-js/types/v6/components/paypal-guest-payments.d.ts b/packages/paypal-js/types/v6/components/paypal-guest-payments.d.ts
+index 6606d05..e5dd7d1 100644
+--- a/packages/paypal-js/types/v6/components/paypal-guest-payments.d.ts
++++ b/packages/paypal-js/types/v6/components/paypal-guest-payments.d.ts
+@@ -38,9 +38,8 @@ export type PayPalGuestOneTimePaymentSession = Omit<
+   "start"
+ > & {
+   start: (
+-    presentationModeOptions?: PayPalGuestPresentationModeOptions = {
+-      presentationMode: "auto",
+-    },
++    /** Defaults to `{ presentationMode: "auto" }` when omitted. */
++    presentationModeOptions?: PayPalGuestPresentationModeOptions,
+     paymentSessionPromise?: PayPalGuestOneTimePaymentSessionPromise,
+   ) => Promise<void>;
+ };
+diff --git a/packages/paypal-js/types/v6/components/paypal-legacy-billing-agreements.d.ts b/packages/paypal-js/types/v6/components/paypal-legacy-billing-agreements.d.ts
+index 2ea514b..b4d8a71 100644
+--- a/packages/paypal-js/types/v6/components/paypal-legacy-billing-agreements.d.ts
++++ b/packages/paypal-js/types/v6/components/paypal-legacy-billing-agreements.d.ts
+@@ -46,9 +46,8 @@ export type PayPalLegacyBillingAgreementsSession = Omit<
+   "start"
+ > & {
+   start: (
+-    presentationModeOptions?: PayPalLegacyBillingPresentationModeOptions = {
+-      presentationMode: "auto",
+-    },
++    /** Defaults to `{ presentationMode: "auto" }` when omitted. */
++    presentationModeOptions?: PayPalLegacyBillingPresentationModeOptions,
+     paymentSessionPromise?: PayPalLegacyBillingAgreementsSessionPromise,
+   ) => Promise<void>;
+ };
+diff --git a/packages/paypal-js/types/v6/components/paypal-payments.d.ts b/packages/paypal-js/types/v6/components/paypal-payments.d.ts
+index c0296e4..284f0aa 100644
+--- a/packages/paypal-js/types/v6/components/paypal-payments.d.ts
++++ b/packages/paypal-js/types/v6/components/paypal-payments.d.ts
+@@ -118,9 +118,8 @@ export type PayPalPresentationModeOptions =
+ 
+ export type OneTimePaymentSession = BasePaymentSession & {
+   start: (
+-    presentationModeOptions?: PayPalPresentationModeOptions = {
+-      presentationMode: "auto",
+-    },
++    /** Defaults to `{ presentationMode: "auto" }` when omitted. */
++    presentationModeOptions?: PayPalPresentationModeOptions,
+     paymentSessionPromise?: Promise<{ orderId: string }>,
+   ) => Promise<void | { redirectURL?: string }>;
+   hasReturned?: () => boolean;
+@@ -129,9 +128,8 @@ export type OneTimePaymentSession = BasePaymentSession & {
+ 
+ export type SavePaymentSession = Omit<BasePaymentSession, "start"> & {
+   start: (
+-    presentationModeOptions?: PayPalPresentationModeOptions = {
+-      presentationMode: "auto",
+-    },
++    /** Defaults to `{ presentationMode: "auto" }` when omitted. */
++    presentationModeOptions?: PayPalPresentationModeOptions,
+     paymentSessionPromise?: Promise<{ vaultSetupToken: string }>,
+   ) => Promise<void>;
+   hasReturned?: () => boolean;
+diff --git a/packages/paypal-js/types/v6/components/paypal-subscriptions.d.ts b/packages/paypal-js/types/v6/components/paypal-subscriptions.d.ts
+index f55981c..f59d9e3 100644
+--- a/packages/paypal-js/types/v6/components/paypal-subscriptions.d.ts
++++ b/packages/paypal-js/types/v6/components/paypal-subscriptions.d.ts
+@@ -36,9 +36,8 @@ export type PayPalSubscriptionPaymentSession = Omit<
+   "start"
+ > & {
+   start: (
+-    presentationModeOptions?: PayPalSubscriptionPresentationModeOptions = {
+-      presentationMode: "auto",
+-    },
++    /** Defaults to `{ presentationMode: "auto" }` when omitted. */
++    presentationModeOptions?: PayPalSubscriptionPresentationModeOptions,
+     subscriptionsOptionsPromise?: Promise<{ subscriptionId: string }>,
+   ) => Promise<void | { redirectURL?: string }>;
+   hasReturned?: () => boolean;
+diff --git a/packages/paypal-js/types/v6/components/venmo-payments.d.ts b/packages/paypal-js/types/v6/components/venmo-payments.d.ts
+index 56c677a..b2906b1 100644
+--- a/packages/paypal-js/types/v6/components/venmo-payments.d.ts
++++ b/packages/paypal-js/types/v6/components/venmo-payments.d.ts
+@@ -32,18 +32,16 @@ export type VenmoSavePaymentSessionPromise = Promise<{
+ 
+ export type VenmoOneTimePaymentSession = Omit<BasePaymentSession, "start"> & {
+   start: (
+-    presentationModeOptions?: VenmoPresentationModeOptions = {
+-      presentationMode: "auto",
+-    },
++    /** Defaults to `{ presentationMode: "auto" }` when omitted. */
++    presentationModeOptions?: VenmoPresentationModeOptions,
+     paymentSessionPromise?: VenmoOneTimePaymentSessionPromise,
+   ) => Promise<void>;
+ };
+ 
+ export type VenmoSavePaymentSession = Omit<BasePaymentSession, "start"> & {
+   start: (
+-    presentationModeOptions?: VenmoPresentationModeOptions = {
+-      presentationMode: "auto",
+-    },
++    /** Defaults to `{ presentationMode: "auto" }` when omitted. */
++    presentationModeOptions?: VenmoPresentationModeOptions,
+     paymentSessionPromise?: VenmoSavePaymentSessionPromise,
+   ) => Promise<void>;
+ };

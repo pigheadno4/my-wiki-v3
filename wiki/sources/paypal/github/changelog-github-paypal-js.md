@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal/paypal-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-11-02
+date_updated: 2026-12-12
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-10-24-21435c2/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-10-11-f58396a/manifest.json"
@@ -32,6 +33,17 @@ tags: [paypal, javascript-sdk, react, npm, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for the independently versioned packages in `paypal/paypal-js`. Detailed implementation knowledge belongs in [[source-github-paypal-js]] and the linked immutable snapshots.
+
+## Repository change set: `7ffa7e5` (2026-12-11 UTC)
+
+| Package | From | To | SHA | Ingest mode |
+| --- | --- | --- | --- | --- |
+| `@paypal/paypal-js` | `11.3.0` | `11.3.1` | `7ffa7e56246a9736bcd829c03df06b253fb8f25c` | Delta |
+| `@paypal/react-paypal-js` | `10.6.1` | `10.6.2` | `7ffa7e56246a9736bcd829c03df06b253fb8f25c` | Delta |
+
+`@paypal/paypal-js@11.3.1` and `@paypal/react-paypal-js@10.6.2` were ingested December 12 as one approved focused delta, `github-9d06c2ccbc41c20b3e5e`. Core fixes v6 declaration checks without changing the optional argument contract. React switches the existing Credit save-payment hook to the dedicated Credit factory and fixes React 19 JSX return types; its core dependency is now `^11.3.1`. See [[source-github-paypal-js]] and [[paypal-checkout]] for the integration boundary. No new saved-payment editing wrapper, eligibility claim, or payment execution was verified. Both package histories remain intact.
+
+Evidence: [shared snapshot](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json), [core release](../../../../raw/github/paypal/paypal-js/releases/paypal-js/11.3.1/2026-12-12/manifest.json), [core notes](../../../../raw/github/paypal/paypal-js/releases/paypal-js/11.3.1/2026-12-12/release-notes.md), [core comparison](../../../../tracking/github/repos/paypal/paypal-js/comparisons/paypal-js/11.3.0--11.3.1/comparison.json), [React release](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.2/2026-12-12/manifest.json), [React notes](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.2/2026-12-12/release-notes.md), and [React comparison](../../../../tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.1--10.6.2/comparison.json).
 
 ## Repository change set: `03cb21a` (2026-10-23 UTC)
 

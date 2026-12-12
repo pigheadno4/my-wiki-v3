@@ -2,9 +2,10 @@
 title: "GitHub: paypal/paypal-js"
 type: source
 date_ingested: 2026-04-13
-date_updated: 2026-11-02
+date_updated: 2026-12-12
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-10-24-21435c2/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-10-11-f58396a/manifest.json"
@@ -32,7 +33,11 @@ tags: [paypal, javascript-sdk, react, npm, typescript, github-repository, venmo]
 
 ## Overview
 
-Latest checkpoint (ingested November 2, 2026): `@paypal/paypal-js@11.3.0` remains the retained core release, and `@paypal/react-paypal-js@10.6.1` raises its core dependency to `^11.3.0` without changing React implementation or exports. This is a dependency-minimum update, not a new React token-refresh or saved-payment editing API. Earlier package histories and warnings remain unchanged below.
+Latest checkpoint (ingested December 12, 2026): core `11.3.1` and React `10.6.2` share commit `7ffa7e5`. Core fixes v6 library declaration checks; React fixes React 19 JSX types and dispatches PayPal Credit save-payment to the intended factory. Neither introduces a new returning-buyer View/Edit Saved Payment wrapper.
+
+### November 2 checkpoint (historical)
+
+At this checkpoint, `@paypal/paypal-js@11.3.0` remained the retained core release, and `@paypal/react-paypal-js@10.6.1` raised its core dependency to `^11.3.0` without changing React implementation or exports. This was a dependency-minimum update, not a new React token-refresh or saved-payment editing API. Earlier package histories and warnings remain unchanged below.
 
 ### October 24 checkpoint (historical)
 
@@ -353,10 +358,28 @@ Repository: <https://github.com/paypal/paypal-js>
 
 | Package | Latest ingested release | Evidence status |
 | --- | --- | --- |
-| `@paypal/paypal-js` | `11.3.0` | Serial delta ingest; v8 through 11.2.2 history retained |
-| `@paypal/react-paypal-js` | `10.6.1` | Dependency-only serial delta; v8 through 10.6.0 and all Storybook supplements retained |
+| `@paypal/paypal-js` | `11.3.1` | Shared-SHA delta; v8 through 11.3.0 history retained |
+| `@paypal/react-paypal-js` | `10.6.2` | Shared-SHA delta; v8 through 10.6.1 and all Storybook supplements retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
+
+## Core `11.3.1` and React `10.6.2` Shared-SHA Delta
+
+Approved focused delta for work item `github-9d06c2ccbc41c20b3e5e` at `7ffa7e56246a9736bcd829c03df06b253fb8f25c`. Both comparisons and release records are separate; the snapshot and review item are shared.
+
+### Core: v6 declaration compatibility
+
+The patch removes illegal default-value initializers from optional `start()` arguments in v6 `.d.ts` files, addressing TS1015/TS2371 with `skipLibCheck: false`. The parameter remains optional; for example, the base auto-presentation declaration now documents the default in a comment. The package adds a library TypeScript configuration with `skipLibCheck: false`, and its TypeDoc config uses it. This corrects type checking; it does not change loader runtime defaults or add a new payment-session API.
+
+### React: PayPal Credit save-payment routing
+
+The existing `PayPalCreditSavePaymentButton` calls `usePayPalCreditSavePaymentSession`. In `10.6.1`, the hook incorrectly invoked the generic `sdkInstance.createPayPalSavePaymentSession`. In `10.6.2`, it invokes `sdkInstance.createPayPalCreditSavePaymentSession`, forwarding the same `vaultSetupToken` and proxied callbacks. The hook still supports either a supplied token or an async `createVaultToken` callback. The tagged upstream test diff updates its mock and call assertions to target the Credit factory; tests are excluded from this retained capsule and were not run. This changes client-side session routing, not server token exchange, merchant eligibility, or View/Edit Saved Payment. The React patch also uses `React.JSX.Element` rather than global `JSX.Element` on affected components for React 19 typing compatibility, and raises its core dependency range to `^11.3.1`; verify the actual lockfile resolution.
+
+### Grounding excerpts
+
+- Core declaration, `packages/paypal-js/types/v6/components/base-component.d.ts:96` in the shared snapshot: `options?: PresentationModeOptionsForAuto,`
+- Credit hook, `packages/react-paypal-js/src/v6/hooks/usePayPalCreditSavePaymentSession.ts:108`: `sdkInstance.createPayPalCreditSavePaymentSession({`
+- Credit button, `packages/react-paypal-js/src/v6/components/PayPalCreditSavePaymentButton.tsx:38`: `}: PayPalCreditSavePaymentButtonProps): React.JSX.Element | null => {`
 
 ## `@paypal/paypal-js`
 
@@ -1147,6 +1170,7 @@ See [[changelog-github-paypal-js]] for the chronological package release ledger 
 
 ## Raw Sources
 
+- [Core and React shared snapshot](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json), [core release](../../../../raw/github/paypal/paypal-js/releases/paypal-js/11.3.1/2026-12-12/manifest.json), [React release](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.2/2026-12-12/manifest.json), [core comparison](../../../../tracking/github/repos/paypal/paypal-js/comparisons/paypal-js/11.3.0--11.3.1/comparison.json), and [React comparison](../../../../tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.1--10.6.2/comparison.json).
 - [React 10.6.1 snapshot](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/manifest.json), [release record](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.1/2026-11-02/manifest.json), [notes](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.1/2026-11-02/release-notes.md), [comparison](../../../../tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.0--10.6.1/comparison.json) and [patch](../../../../tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.0--10.6.1/diff.patch)
 - [React package metadata](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/files/packages/react-paypal-js/package.json), [React changelog](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/files/packages/react-paypal-js/CHANGELOG.md), [core loader](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/files/packages/paypal-js/src/v6/load-script-with-retry.ts) and [core instance declaration](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/files/packages/paypal-js/types/v6/index.d.ts)
 
