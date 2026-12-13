@@ -74,6 +74,10 @@ These are response/display contracts for merchant-built summaries, not a pricing
 
 `@stripe/stripe-js@10.4.0` adds optional `value.payment?.billingDetails?.name` to Checkout Form's `change` and `getValue()` types. It also adds `availablepaymentmethodschange` to the Checkout Sessions Express Checkout Element. These are typed client observations, not authoritative payment status or independent React-wrapper changes. See [[source-github-stripe-js]] and [[stripe-express-checkout-element]].
 
+## Stripe.js 10.5.0 Checkout Form Amount Summary
+
+The Checkout Form SDK's `createForm()` accepts `features.amountSummary.expanded` in `@stripe/stripe-js@10.5.0`. By the declaration, `'auto'` (default) starts collapsed when there is expandable content and lets the buyer toggle it; `'always'` keeps it open. This is a Form creation option, not an API for setting the Session amount, and does not establish hosted rollout or a React-wrapper change. See [[source-github-stripe-js]].
+
 ## React Stripe.js v6.8 Binding
 
 `@stripe/react-stripe-js@6.8.0` binds the v9 Checkout contracts into two provider-specific React surfaces:

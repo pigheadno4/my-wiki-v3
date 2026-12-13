@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-13] ingest | Stripe.js `10.5.0`
+
+Full additive ingest with focused reading, `github-01c837ea38b1eea70ea4`: typed card wallet response and Checkout Form amount summary option. Endive loader and earlier history retained. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
 ## [2026-12-06] ingest | Stripe Android `24.0.0`
 
 Full additive with focused reading, `github-402e001028c5eee020b0`. Adds the Android/toolchain floor, PaymentSheet migration, preview boundaries, and an explicit release-note versus tagged default request-version discrepancy. v23 and earlier history retained. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].

@@ -2,9 +2,10 @@
 title: "GitHub: stripe/stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-11-29
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json"
@@ -124,7 +125,7 @@ Repository: <https://github.com/stripe/stripe-js>
 
 | Package | Latest ingested release | Stripe.js train | Evidence status |
 | --- | --- | --- | --- |
-| `@stripe/stripe-js` | `10.4.0` | `endive` | Approved delta ingest; earlier history retained |
+| `@stripe/stripe-js` | `10.5.0` | `endive` | Full additive ingest with focused reading; earlier history retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
 
@@ -504,6 +505,24 @@ Released 2026-11-24 UTC; Delta ingested 2026-11-29 from `@stripe/stripe-js@10.3.
 
 > `export interface StripeExpressCheckoutElementAvailablePaymentMethodsChangeEvent {` - [`types/stripe-js/elements/express-checkout.d.ts:600`](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/files/types/stripe-js/elements/express-checkout.d.ts#L600).
 
+### `@stripe/stripe-js@10.5.0` - Card Wallet Types And Checkout Form Amount Summary
+
+Released 2026-12-01 UTC. Full additive ingest on 2026-12-13 from `10.4.0` (`62262ed3bfac32c81e44539d2c3046393dec7072`) to `10.5.0` (`22f93ecbb0b7eeb5dbed20d9436b89bc7f259f22`), item `github-01c837ea38b1eea70ea4`. The approved full mode overrides the packet's delta recommendation because the public declaration loses its open-ended index signature.
+
+**Card wallet:** `PaymentMethod.Card.wallet` changes from `null | {[k: string]: any}` to `Card.Wallet | null`. The object requires a typed `type` and nullable `dynamic_last4`. Optional subtype objects cover `amex_express_checkout`, `apple_pay`, `google_pay`, `link`, `masterpass`, `samsung_pay` and `visa_checkout`. Masterpass and Visa Checkout declare nullable billing/shipping addresses, name and email; the other named subtype interfaces do not declare fields. The already-existing ConfirmationToken preview reuses `PaymentMethod.Card`, so its wallet gets the same contract. Null-check the card/wallet and optional subtype, use known keys instead of arbitrary indexing, and update typed mocks. This is not a new wallet eligibility list or evidence that PayPal payment-method support was removed. See [[stripe-wallets]].
+
+**Checkout Form:** The new optional `features.amountSummary.expanded` accepts `'auto'` (default) or `'always'`. Per the declaration, `'auto'` initially collapses the summary when it has expandable content and allows toggling; `'always'` prevents collapse. It is a client display option passed at form creation, not a change to server pricing, the general Payment Element, or the separate Elements SDK. The existing beta annotation on the Form SDK remains. See [[stripe-checkout]].
+
+```ts
+const form = checkoutFormSdk.createForm({
+  features: {amountSummary: {expanded: 'always'}},
+});
+```
+
+Grounding in the [exact snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json): `types/api/payment-methods.d.ts:310` has `wallet: Card.Wallet | null;`; line 347 has `dynamic_last4: string | null;`; `types/stripe-js/checkout.d.ts:544` declares `expanded?: 'auto' | 'always';` and line 964 accepts `StripeCheckoutFormOptions` in `createForm()`.
+
+**Evidence scope:** Focused reading covered changed declarations, affected prior contracts, release notes and the comparison. Both 80-file inventories were verified, with 77 unchanged paths. The third retained change is the manifest version bump only. Two type-test changes are present in the comparison but excluded from the snapshot and were not run. The loader remains on Endive; no hosted-runtime, eligibility, payment, or React-wrapper change is established. Earlier history remains intact.
+
 ## Compatibility and Operational Notes
 
 - Stripe.js must be loaded from `js.stripe.com` for the documented PCI boundary.
@@ -526,6 +545,8 @@ Released 2026-11-24 UTC; Delta ingested 2026-11-29 from `@stripe/stripe-js@10.3.
 
 ## Raw Sources
 
+- [10.5.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json), [release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/manifest.json), [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/diff.patch).
+- 10.5.0 declarations: [card wallet](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/api/payment-methods.d.ts#L310), [Checkout Form options](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/stripe-js/checkout.d.ts#L543).
 - [10.4.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json)
 - [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/release-notes.md)
 - [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/diff.patch)

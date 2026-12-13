@@ -487,8 +487,8 @@ Operations history: [[stripe-log]]
 - [[source-github-react-stripe-js]] — `@stripe/react-stripe-js` history through v7.1.0: Embedded Checkout registration, beta pricing and field events, and the Stripe.js 10.3.0 peer minimum (github-repo, updated 2026-11-29)
 - [[changelog-github-react-stripe-js]] — package-qualified `stripe/react-stripe-js` history through v7.1.0 with migration and exact-source evidence (github-repo, updated 2026-11-29)
 - [[stripe-financial-account-disclosures]] — React TreasuryDisclosure contract, error/lifecycle limits and eligibility boundary
-- [[source-github-stripe-js]] — cumulative `@stripe/stripe-js` through v10.4.0: Endive loader history, Payment Element migration and events, beta Pricing SDK, tax ID and Checkout Sessions availability types (github-repo, updated 2026-11-29)
-- [[changelog-github-stripe-js]] — package-qualified `stripe/stripe-js` history through v10.4.0 with migration and exact evidence boundaries (github-repo, updated 2026-11-29)
+- [[source-github-stripe-js]] — cumulative `@stripe/stripe-js` through v10.5.0: typed card wallets, Checkout Form amount summary, and preserved Endive loader and earlier declaration history (github-repo, updated 2026-12-13)
+- [[changelog-github-stripe-js]] — package-qualified `stripe/stripe-js` history through v10.5.0 with migration and exact evidence boundaries (github-repo, updated 2026-12-13)
 - [[source-stripe-declines-overview]] — Stripe's May 9 and November 7, 2026 guides distinguish issuer or payment-provider declines, Stripe-blocked payments, and invalid API calls. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-card-declines]] — The May 9 and November 7, 2026 [[stripe]] guide captures explain card-issuer declines, their network and Stripe advice fields, retry guidance, and on-session versus off-session handling. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-decline-codes]] — This is Stripe's decline-code reference for card and local payment method (LPM) failures, captured on May 9 and November 7, 2026. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)

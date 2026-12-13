@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-13] ingest | Stripe.js `10.5.0`
+
+Full additive ingest for the public card-wallet type narrowing and Checkout Form amount-summary option. See [[stripe-log]] and [[changelog-github-stripe-js]].
+
 ## [2026-12-13] ingest | PayPal Messaging Components `0fc759a` (unreleased)
 
 Delta for APR disclosure fallback, the Spending Power card, and US content changes. See [[paypal-log]] and [[changelog-github-paypal-messaging-components]].

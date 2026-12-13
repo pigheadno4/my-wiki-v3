@@ -2,9 +2,10 @@
 title: "GitHub changelog: stripe/stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-11-29
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json"
@@ -24,6 +25,14 @@ tags: [stripe, stripe-js, javascript, typescript, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-js`. Cumulative implementation knowledge belongs in [[source-github-stripe-js]] and the linked immutable snapshots.
+
+## `@stripe/stripe-js@10.5.0` - Change Set `22f93ec` (2026-12-01 UTC)
+
+Full additive ingest with focused reading on 2026-12-13, from `10.4.0` (`62262ed3bfac32c81e44539d2c3046393dec7072`) to `10.5.0` (`22f93ecbb0b7eeb5dbed20d9436b89bc7f259f22`), item `github-01c837ea38b1eea70ea4`.
+
+- **Changes:** Narrows the nullable card wallet response to `Card.Wallet`, adds typed wallet subtype objects, and adds `features.amountSummary.expanded` to Checkout Form creation.
+- **Migration:** Replace unsupported wallet-key access with named fields and handle optional subtypes. Typed fixtures may need the new required fields; the optional form option needs no migration. Endive loader behavior is unchanged. No hosted runtime or payment testing was performed.
+- **Evidence:** Three retained paths changed and 77 are unchanged; two upstream type-test changes are intentionally outside the capsule. See [snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json), [release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/manifest.json), [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/diff.patch), and [[source-github-stripe-js]].
 
 ## `@stripe/stripe-js@10.4.0` - Change Set `62262ed` (2026-11-24 UTC)
 

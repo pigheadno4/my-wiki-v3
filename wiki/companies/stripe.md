@@ -225,6 +225,10 @@ The beta browser Pricing SDK adds typed currency selection, localized price look
 
 The beta Payment Element `fieldchange` declaration exposes field state and nested validation errors, not raw values or payment success. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
 
+### Stripe.js 10.5.0 Card wallet types and Checkout Form amount summary
+
+Narrows `PaymentMethod.Card.wallet` to a typed nullable object and adds `features.amountSummary.expanded` for Checkout Form creation. The Endive loader remains unchanged; the declarations do not establish hosted rollout. See [[source-github-stripe-js]], [[changelog-github-stripe-js]], [[stripe-wallets]] and [[stripe-checkout]].
+
 ### Stripe.js 10.4.0 Billing names and Checkout Sessions Express Checkout availability
 
 Adds optional billing-name types to Payment Element and Checkout Form, and the availability-change overload to Checkout Sessions Express Checkout. The Endive loader remains unchanged. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].

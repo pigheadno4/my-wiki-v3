@@ -9,6 +9,10 @@ tags: [stripe, wallets, alipay, amazon-pay, apple-pay, cash-app, google-pay, gra
 
 Wallet payment methods let customers pay using either a saved payment credential (tokenized card or bank account) or a stored wallet balance. The wallet authenticates the customer and passes payment details to Stripe without the merchant handling sensitive data directly.
 
+## Stripe.js Card Wallet Response Types
+
+In `@stripe/stripe-js@10.5.0`, `PaymentMethod.Card.wallet` changes from an open-ended object to `Card.Wallet | null`, including when read through a ConfirmationToken's card preview. Use known wallet keys, retain null and optional-field handling, and update typed fixtures to provide `type` and nullable `dynamic_last4` when the wallet object is present. This card response union is not the payment-method enum or the wallet availability matrix below; for example, it does not include the separate `paypal` payment method. See [[source-github-stripe-js]].
+
 ## Supported Wallets
 
 | Wallet | API enum | Redirect | SetupIntents | Terminal |

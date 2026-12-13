@@ -25,6 +25,31 @@
   Release: [manifest](../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-11-07/manifest.json)
   Comparison: [manifest](repos/adyen/adyen-react-native/comparisons/react-native/2.13.0--2.14.0/comparison.json)
 
+## `github-01c837ea38b1eea70ea4`
+
+- Repository: `stripe/stripe-js`
+- SHA: `22f93ecbb0b7eeb5dbed20d9436b89bc7f259f22`
+- Collection date: `2026-12-13`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-js/ingest-packets/github-01c837ea38b1eea70ea4/packet.md)
+- Review priority: `high`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-js@10.5.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/comparison.json)
+
 ## `github-024fc77b5961ca8ac047`
 
 - Repository: `stripe/stripe-ios`

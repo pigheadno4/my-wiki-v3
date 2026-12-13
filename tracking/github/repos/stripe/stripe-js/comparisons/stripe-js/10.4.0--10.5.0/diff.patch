@@ -1,0 +1,224 @@
+diff --git a/package.json b/package.json
+index 95f5151..75393ef 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/stripe-js",
+-  "version": "10.4.0",
++  "version": "10.5.0",
+   "description": "Stripe.js loading utility",
+   "repository": "github:stripe/stripe-js",
+   "main": "lib/index.js",
+diff --git a/tests/types/src/invalid.ts b/tests/types/src/invalid.ts
+index 0f2f48e..a225939 100644
+--- a/tests/types/src/invalid.ts
++++ b/tests/types/src/invalid.ts
+@@ -719,6 +719,10 @@ stripe
+     }
+     // @ts-expect-error mandate_data is not a valid parameter
+     result.confirmationToken.mandate_data;
++
++    const wallet = result.confirmationToken.payment_method_preview.card?.wallet;
++    // @ts-expect-error 'paypal' is not a card wallet type
++    wallet?.type === 'paypal';
+   });
+ 
+ stripe.createConfirmationToken({
+@@ -962,6 +966,15 @@ checkoutFormSdk.createForm({
+   },
+ });
+ 
++checkoutFormSdk.createForm({
++  features: {
++    amountSummary: {
++      // @ts-expect-error: expanded must be 'auto' | 'always'
++      expanded: 'invalid',
++    },
++  },
++});
++
+ // StripeCheckoutFormSdk.loadActions() omits client-only update methods that
+ // are driven by the CheckoutForm UI rather than imperative calls.
+ checkoutFormSdk.loadActions().then((loadActionsResult) => {
+diff --git a/tests/types/src/valid.ts b/tests/types/src/valid.ts
+index 9a8b39f..735891d 100644
+--- a/tests/types/src/valid.ts
++++ b/tests/types/src/valid.ts
+@@ -16,6 +16,7 @@ import {
+   StripeCardCvcElement,
+   StripeCardElementChangeEvent,
+   PaymentIntent,
++  PaymentMethod,
+   Token,
+   StripeError,
+   SetupIntent,
+@@ -2665,6 +2666,11 @@ stripe
+     const c = result.confirmationToken.shipping;
+     const d = result.confirmationToken.payment_intent;
+     const e = result.confirmationToken.use_stripe_sdk;
++    const walletType: PaymentMethod.Card.Wallet.Type | undefined =
++      result.confirmationToken.payment_method_preview.card?.wallet?.type;
++    const walletEmail: string | null | undefined =
++      result.confirmationToken.payment_method_preview.card?.wallet
++        ?.visa_checkout?.email;
+   });
+ 
+ stripe
+@@ -4184,6 +4190,20 @@ checkoutFormSdk.createForm({
+     promotionCodeCollection: 'never',
+   },
+ });
++checkoutFormSdk.createForm({
++  features: {
++    amountSummary: {
++      expanded: 'auto',
++    },
++  },
++});
++checkoutFormSdk.createForm({
++  features: {
++    amountSummary: {
++      expanded: 'always',
++    },
++  },
++});
+ const retrievedCheckoutForm: StripeCheckoutForm | null = checkoutFormSdk.getForm();
+ 
+ checkoutFormSdk.createCurrencySelectorElement();
+diff --git a/types/api/payment-methods.d.ts b/types/api/payment-methods.d.ts
+index 15a2102..2c02f39 100644
+--- a/types/api/payment-methods.d.ts
++++ b/types/api/payment-methods.d.ts
+@@ -307,7 +307,7 @@ export namespace PaymentMethod {
+     /**
+      * If this Card is part of a card wallet, this contains the details of the card wallet.
+      */
+-    wallet: null | {[k: string]: any};
++    wallet: Card.Wallet | null;
+   }
+ 
+   export namespace Card {
+@@ -334,6 +334,97 @@ export namespace PaymentMethod {
+        */
+       supported: boolean;
+     }
++
++    export interface Wallet {
++      /**
++       * The type of the card wallet, one of `amex_express_checkout`, `apple_pay`, `google_pay`, `link`, `masterpass`, `samsung_pay`, or `visa_checkout`.
++       */
++      type: Wallet.Type;
++
++      /**
++       * (For tokenized numbers only.) The last four digits of the device account number.
++       */
++      dynamic_last4: string | null;
++
++      amex_express_checkout?: Wallet.AmexExpressCheckout;
++
++      apple_pay?: Wallet.ApplePay;
++
++      google_pay?: Wallet.GooglePay;
++
++      link?: Wallet.Link;
++
++      masterpass?: Wallet.Masterpass;
++
++      samsung_pay?: Wallet.SamsungPay;
++
++      visa_checkout?: Wallet.VisaCheckout;
++    }
++
++    export namespace Wallet {
++      export type Type =
++        | 'amex_express_checkout'
++        | 'apple_pay'
++        | 'google_pay'
++        | 'link'
++        | 'masterpass'
++        | 'samsung_pay'
++        | 'visa_checkout';
++
++      export interface AmexExpressCheckout {}
++
++      export interface ApplePay {}
++
++      export interface GooglePay {}
++
++      export interface Link {}
++
++      export interface Masterpass {
++        /**
++         * Owner's verified billing address. Values are verified or provided by the wallet directly (if supported) at the time of authorization or settlement. They cannot be set or mutated.
++         */
++        billing_address: Address | null;
++
++        /**
++         * Owner's verified email. Values are verified or provided by the wallet directly (if supported) at the time of authorization or settlement. They cannot be set or mutated.
++         */
++        email: string | null;
++
++        /**
++         * Owner's verified full name. Values are verified or provided by the wallet directly (if supported) at the time of authorization or settlement. They cannot be set or mutated.
++         */
++        name: string | null;
++
++        /**
++         * Owner's verified shipping address. Values are verified or provided by the wallet directly (if supported) at the time of authorization or settlement. They cannot be set or mutated.
++         */
++        shipping_address: Address | null;
++      }
++
++      export interface SamsungPay {}
++
++      export interface VisaCheckout {
++        /**
++         * Owner's verified billing address. Values are verified or provided by the wallet directly (if supported) at the time of authorization or settlement. They cannot be set or mutated.
++         */
++        billing_address: Address | null;
++
++        /**
++         * Owner's verified email. Values are verified or provided by the wallet directly (if supported) at the time of authorization or settlement. They cannot be set or mutated.
++         */
++        email: string | null;
++
++        /**
++         * Owner's verified full name. Values are verified or provided by the wallet directly (if supported) at the time of authorization or settlement. They cannot be set or mutated.
++         */
++        name: string | null;
++
++        /**
++         * Owner's verified shipping address. Values are verified or provided by the wallet directly (if supported) at the time of authorization or settlement. They cannot be set or mutated.
++         */
++        shipping_address: Address | null;
++      }
++    }
+   }
+ 
+   export interface CardPresent {}
+diff --git a/types/stripe-js/checkout.d.ts b/types/stripe-js/checkout.d.ts
+index 0a2a816..24cdd6a 100644
+--- a/types/stripe-js/checkout.d.ts
++++ b/types/stripe-js/checkout.d.ts
+@@ -529,6 +529,20 @@ export type StripeCheckoutFormOptions = {
+      * @docs https://stripe.com/docs/checkout/promotion-codes
+      */
+     promotionCodeCollection?: 'auto' | 'never';
++    /**
++     * Control whether the amount summary can be collapsed in the CheckoutForm.
++     *
++     * By default, the amount summary starts collapsed when it has expandable
++     * content, and the customer can expand or collapse it.
++     *
++     * Set to `'always'` to keep the amount summary expanded and prevent it from
++     * being collapsed.
++     *
++     * @default 'auto'
++     */
++    amountSummary?: {
++      expanded?: 'auto' | 'always';
++    };
+   };
+ };
+ 
