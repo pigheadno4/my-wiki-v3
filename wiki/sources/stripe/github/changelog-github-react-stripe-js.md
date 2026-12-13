@@ -2,9 +2,10 @@
 title: "GitHub changelog: stripe/react-stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-11-29
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-10-16-3b42f3d/manifest.json"
@@ -22,6 +23,14 @@ tags: [stripe, react, stripe-js, elements, checkout, changelog, github-repositor
 ## Overview
 
 Chronological release synthesis for `stripe/react-stripe-js`. Cumulative implementation knowledge belongs in [[source-github-react-stripe-js]] and the linked immutable evidence.
+
+## `@stripe/react-stripe-js@8.0.0` - Change Set `47045c6` (2026-12-03 UTC)
+
+Full additive ingest with focused reading on 2026-12-13, from `7.1.0` (`d6670a276b1271b934b3fd58359ec554a6fe30ec`) to `8.0.0` (`47045c6cec0672cd00d5ab5b519657ccd6ed5453`), item `github-59106c85cb5563387aac`.
+
+- **Breaking change:** Removes the `FinancialAccountDisclosure` implementation and root export. Use the already-available `TreasuryDisclosure` with the same reviewed props and update test mocks to the new hosted factory name. The replacement implementation and its error/lifecycle limits are unchanged from v7.1.0.
+- **Other changes:** Version and Storybook resolution in the manifest, development lockfile changes, and removal of the old component test. Checkout Form forwarding and peer ranges are unchanged. No hosted rollout or account compatibility was tested.
+- **Evidence:** [snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json), [release identity](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.0/2026-12-13/manifest.json), [notes](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.0/2026-12-13/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.1.0--8.0.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.1.0--8.0.0/diff.patch) and [[source-github-react-stripe-js]].
 
 ## `@stripe/react-stripe-js@7.1.0` - Change Set `d6670a2` (2026-11-13 UTC)
 

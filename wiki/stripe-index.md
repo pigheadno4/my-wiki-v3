@@ -484,8 +484,8 @@ Operations history: [[stripe-log]]
 - [[changelog-github-stripe-apps]] — commit-qualified baseline, schema/example drift, SDK-history boundary, and November example delta (github-repo, updated 2026-11-30)
 - [[source-github-stripe-php]] — cumulative Stripe PHP through `23.1.0`: November Endive, pagination endpoint continuity and client/notification serialization; older versions retained (updated 2026-12-06)
 - [[changelog-github-stripe-php]] — package-qualified Stripe PHP history through `23.1.0`, preserving all earlier ingests
-- [[source-github-react-stripe-js]] — `@stripe/react-stripe-js` history through v7.1.0: Embedded Checkout registration, beta pricing and field events, and the Stripe.js 10.3.0 peer minimum (github-repo, updated 2026-11-29)
-- [[changelog-github-react-stripe-js]] — package-qualified `stripe/react-stripe-js` history through v7.1.0 with migration and exact-source evidence (github-repo, updated 2026-11-29)
+- [[source-github-react-stripe-js]] — `@stripe/react-stripe-js` history through v8.0.0: TreasuryDisclosure migration, unchanged Checkout Form forwarding and earlier release history (github-repo, updated 2026-12-13)
+- [[changelog-github-react-stripe-js]] — package-qualified `stripe/react-stripe-js` history through v8.0.0 with migration and exact-source evidence (github-repo, updated 2026-12-13)
 - [[stripe-financial-account-disclosures]] — React TreasuryDisclosure contract, error/lifecycle limits and eligibility boundary
 - [[source-github-stripe-js]] — cumulative `@stripe/stripe-js` through v10.5.0: typed card wallets, Checkout Form amount summary, and preserved Endive loader and earlier declaration history (github-repo, updated 2026-12-13)
 - [[changelog-github-stripe-js]] — package-qualified `stripe/stripe-js` history through v10.5.0 with migration and exact evidence boundaries (github-repo, updated 2026-12-13)

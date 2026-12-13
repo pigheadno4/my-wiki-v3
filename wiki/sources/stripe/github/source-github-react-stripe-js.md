@@ -2,9 +2,10 @@
 title: "GitHub: stripe/react-stripe-js"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-29
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-10-16-3b42f3d/manifest.json"
@@ -24,6 +25,8 @@ tags: [stripe, react, stripe-js, elements, checkout, typescript, github-reposito
 `stripe/react-stripe-js` publishes `@stripe/react-stripe-js`, the official React component and hook layer for Stripe.js and Elements. This cumulative page preserves the legacy `6.3.0` manual capsule, the approved `6.8.0` baseline and deltas through `6.12.0`, and adds the full `@stripe/react-stripe-js@7.0.0` baseline at commit `3b42f3d838c5f2279e719a4faac93b617c7e83af`.
 
 The `7.0.1` delta fixes Embedded Checkout wrapper attribution. The `7.1.0` full additive ingest records the Stripe.js 10.3.0 peer minimum, beta `/pricing` subpath, and beta Payment Element field event binding without replacing earlier knowledge.
+
+The `8.0.0` full additive ingest records removal of the old Financial Accounts disclosure wrapper and migration to the existing `TreasuryDisclosure` export. All earlier history remains available below.
 
 Repository: <https://github.com/stripe/react-stripe-js>
 
@@ -68,7 +71,7 @@ Repository: <https://github.com/stripe/react-stripe-js>
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `@stripe/react-stripe-js` | `7.1.0` | `d6670a276b1271b934b3fd58359ec554a6fe30ec` | Approved additive full ingest; prior v6/v7 history retained |
+| `@stripe/react-stripe-js` | `8.0.0` | `47045c6cec0672cd00d5ab5b519657ccd6ed5453` | Full additive ingest with focused reading; v7 and earlier history retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
 
@@ -144,6 +147,31 @@ Billing and shipping wrappers inject their fixed address mode. Unsupported Eleme
 Standard and Checkout providers also allow a `null` Stripe value for server rendering. This is an initialization allowance, not permission to swap between populated Stripe instances later.
 
 ## Version History
+
+### `@stripe/react-stripe-js@8.0.0` - TreasuryDisclosure Migration
+
+Released 2026-12-03 UTC. Full additive ingest with focused reading on 2026-12-13, from `7.1.0` (`d6670a276b1271b934b3fd58359ec554a6fe30ec`) to `8.0.0` (`47045c6cec0672cd00d5ab5b519657ccd6ed5453`), item `github-59106c85cb5563387aac`.
+
+**Breaking root export removal:** v8 deletes `FinancialAccountDisclosure.tsx` and its root export. Replace the import and JSX component with `TreasuryDisclosure` from `@stripe/react-stripe-js`, not the `/checkout` subpath. The replacement is byte-identical to v7.1.0 and already shipped alongside the old wrapper. Both accept a Stripe object/promise (or null for initial rendering), optional `options.businessName` and `options.learnMoreLink`, and `onLoad`/`onError`. The wrapper is standalone; its implementation does not consume Elements provider context.
+
+```tsx
+import {TreasuryDisclosure} from '@stripe/react-stripe-js';
+
+<TreasuryDisclosure
+  stripe={stripePromise}
+  options={{businessName, learnMoreLink}}
+  onLoad={handleLoad}
+  onError={handleError}
+/>;
+```
+
+**What to verify:** The React wrapper calls the hosted `createTreasuryDisclosure` factory, not `createFinancialAccountDisclosure`. Update mocks accordingly and check rendering and callbacks with the target Stripe instance. The unchanged wrapper calls `onError` for a returned error object; it does not catch rejected calls or add a post-await unmount or stale-response guard. Source inspection does not verify hosted factory availability, disclosure wording, or account eligibility. See [[stripe-financial-account-disclosures]].
+
+**Checkout and tooling:** The root, `/checkout` and beta `/pricing` export maps and all peer ranges are unchanged: Stripe.js `>=10.3.0 <11.0.0`, React and React DOM `>=16.8.0 <20.0.0`. `CheckoutForm.options` still uses the installed Stripe.js `StripeCheckoutFormOptions` and forwards it to `createForm()`. Thus React v7.1.0 and v8.0.0 both expose `options.features.amountSummary.expanded` with Stripe.js `10.5.0`; React v8 is not required for it. The other manifest change pins the Storybook `open` resolution; the comparison shows separate lockfile updates, not checkout changes.
+
+**Grounding:** [Root export](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/files/src/index.ts#L35): `export {TreasuryDisclosure} from './components/TreasuryDisclosure';`. [Replacement factory](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/files/src/components/TreasuryDisclosure.tsx#L99): `).createTreasuryDisclosure({`. The [prior wrapper](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/files/src/components/FinancialAccountDisclosure.tsx#L96) used `).createFinancialAccountDisclosure({`. The [Checkout Form props](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/files/src/types/index.ts#L334) declare `options?: stripeJs.StripeCheckoutFormOptions;`.
+
+**Evidence scope:** 65 current retained files, two modified, one prior retained file deleted, and 63 unchanged. Both inventories were verified mechanically. The old component test and lockfile are outside the capsule but visible in the comparison. No package build, browser, hosted disclosure or payment test was run.
 
 ### `@stripe/react-stripe-js@7.1.0` - Pricing subpath, field events and Stripe.js peer migration
 
@@ -410,6 +438,8 @@ The `6.8.0` baseline preserves these responsibilities while adding later public 
 - History: [[changelog-github-react-stripe-js]]
 
 ## Raw Sources
+
+- [8.0.0 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json), [release identity](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.0/2026-12-13/manifest.json), [release notes](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.0/2026-12-13/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.1.0--8.0.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.1.0--8.0.0/diff.patch).
 
 - [7.1.0 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/manifest.json)
 - [Release identity](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/7.1.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/7.1.0/2026-11-29/release-notes.md)

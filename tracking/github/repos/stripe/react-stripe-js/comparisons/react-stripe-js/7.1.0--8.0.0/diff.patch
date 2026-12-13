@@ -1,0 +1,483 @@
+diff --git a/package.json b/package.json
+index 8a3cf45..978517d 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/react-stripe-js",
+-  "version": "7.1.0",
++  "version": "8.0.0",
+   "description": "React components for Stripe.js and Stripe Elements",
+   "main": "dist/react-stripe.js",
+   "module": "dist/react-stripe.esm.mjs",
+@@ -145,7 +145,8 @@
+     "typescript": "5.6.3"
+   },
+   "resolutions": {
+-    "@types/react": "^19.0.0"
++    "@types/react": "^19.0.0",
++    "storybook/open": "11.0.4"
+   },
+   "peerDependencies": {
+     "@stripe/stripe-js": ">=10.3.0 <11.0.0",
+diff --git a/src/components/FinancialAccountDisclosure.test.tsx b/src/components/FinancialAccountDisclosure.test.tsx
+deleted file mode 100644
+index 0e4be9a..0000000
+--- a/src/components/FinancialAccountDisclosure.test.tsx
++++ /dev/null
+@@ -1,97 +0,0 @@
+-import React from 'react';
+-import {render} from '@testing-library/react';
+-import {FinancialAccountDisclosure} from './FinancialAccountDisclosure';
+-import {StripeErrorType} from '@stripe/stripe-js';
+-import {mockStripe as baseMockStripe} from '../../test/mocks';
+-
+-const apiError: StripeErrorType = 'api_error';
+-
+-const mockSuccessfulStripeJsCall = () => {
+-  return {
+-    ...baseMockStripe(),
+-    createFinancialAccountDisclosure: jest.fn(() =>
+-      Promise.resolve({
+-        htmlElement: document.createElement('div'),
+-      })
+-    ),
+-  };
+-};
+-
+-const mockStripeJsWithError = () => {
+-  return {
+-    ...baseMockStripe(),
+-    createFinancialAccountDisclosure: jest.fn(() =>
+-      Promise.resolve({
+-        error: {
+-          type: apiError,
+-          message: 'This is a test error',
+-        },
+-      })
+-    ),
+-  };
+-};
+-
+-describe('FinancialAccountDisclosure', () => {
+-  let mockStripe: any;
+-
+-  beforeEach(() => {
+-    mockStripe = mockSuccessfulStripeJsCall();
+-  });
+-
+-  afterEach(() => {
+-    jest.restoreAllMocks();
+-  });
+-
+-  it('should render', () => {
+-    render(<FinancialAccountDisclosure stripe={mockStripe} />);
+-  });
+-
+-  it('should render with options', () => {
+-    const options = {
+-      businessName: 'Test Business',
+-      learnMoreLink: 'https://test.com',
+-    };
+-    render(
+-      <FinancialAccountDisclosure stripe={mockStripe} options={options} />
+-    );
+-  });
+-
+-  it('should render when there is an error', () => {
+-    mockStripe = mockStripeJsWithError();
+-    render(<FinancialAccountDisclosure stripe={mockStripe} />);
+-  });
+-
+-  it('should render with an onLoad callback', async () => {
+-    const onLoad = jest.fn();
+-    render(<FinancialAccountDisclosure stripe={mockStripe} onLoad={onLoad} />);
+-    await new Promise((resolve) => setTimeout(resolve, 0));
+-    expect(onLoad).toHaveBeenCalled();
+-  });
+-
+-  it('should not call onLoad if there is an error', async () => {
+-    const onLoad = jest.fn();
+-    mockStripe = mockStripeJsWithError();
+-    render(<FinancialAccountDisclosure stripe={mockStripe} onLoad={onLoad} />);
+-    await new Promise((resolve) => setTimeout(resolve, 0));
+-    expect(onLoad).not.toHaveBeenCalled();
+-  });
+-
+-  it('should render with an onError callback', async () => {
+-    const onError = jest.fn();
+-    mockStripe = mockStripeJsWithError();
+-    render(
+-      <FinancialAccountDisclosure stripe={mockStripe} onError={onError} />
+-    );
+-    await new Promise((resolve) => setTimeout(resolve, 0));
+-    expect(onError).toHaveBeenCalled();
+-  });
+-
+-  it('should not call onError if there is no error', async () => {
+-    const onError = jest.fn();
+-    render(
+-      <FinancialAccountDisclosure stripe={mockStripe} onError={onError} />
+-    );
+-    await new Promise((resolve) => setTimeout(resolve, 0));
+-    expect(onError).not.toHaveBeenCalled();
+-  });
+-});
+diff --git a/src/components/FinancialAccountDisclosure.tsx b/src/components/FinancialAccountDisclosure.tsx
+deleted file mode 100644
+index 1ee2e27..0000000
+--- a/src/components/FinancialAccountDisclosure.tsx
++++ /dev/null
+@@ -1,117 +0,0 @@
+-import * as stripeJs from '@stripe/stripe-js';
+-import React, {FunctionComponent} from 'react';
+-import {parseStripeProp} from '../utils/parseStripeProp';
+-import {registerWithStripeJs} from '../utils/registerWithStripeJs';
+-import {StripeError} from '@stripe/stripe-js';
+-import {usePrevious} from '../utils/usePrevious';
+-
+-interface FinancialAccountDisclosureProps {
+-  /**
+-   * A [Stripe object](https://stripe.com/docs/js/initializing) or a `Promise` resolving to a `Stripe` object.
+-   * The easiest way to initialize a `Stripe` object is with the the [Stripe.js wrapper module](https://github.com/stripe/stripe-js/blob/master/README.md#readme).
+-   * Once this prop has been set, it can not be changed.
+-   *
+-   * You can also pass in `null` or a `Promise` resolving to `null` if you are performing an initial server-side render or when generating a static site.
+-   */
+-  stripe: PromiseLike<stripeJs.Stripe | null> | stripeJs.Stripe | null;
+-
+-  /**
+-   * Callback function called after the disclosure content loads.
+-   */
+-  onLoad?: () => void;
+-
+-  /**
+-   * Callback function called when an error occurs during disclosure creation.
+-   */
+-  onError?: (error: StripeError) => void;
+-
+-  /**
+-   * Optional Financial Account Disclosure configuration options.
+-   *
+-   * businessName: The name of your business as you would like it to appear in the disclosure. If not provided, the business name will be inferred from the Stripe account.
+-   * learnMoreLink: A supplemental link to for your users to learn more about Financial Accounts for platforms or any other relevant information included in the disclosure.
+-   */
+-  options?: {
+-    businessName?: string;
+-    learnMoreLink?: string;
+-  };
+-}
+-
+-export const FinancialAccountDisclosure: FunctionComponent<
+-  FinancialAccountDisclosureProps
+-> = ({stripe: rawStripeProp, onLoad, onError, options}) => {
+-  const businessName = options?.businessName;
+-  const learnMoreLink = options?.learnMoreLink;
+-
+-  const containerRef = React.useRef<HTMLDivElement>(null);
+-  const parsed = React.useMemo(
+-    () => parseStripeProp(rawStripeProp),
+-    [rawStripeProp]
+-  );
+-  const [stripeState, setStripeState] = React.useState<stripeJs.Stripe | null>(
+-    parsed.tag === 'sync' ? parsed.stripe : null
+-  );
+-
+-  React.useEffect(() => {
+-    let isMounted = true;
+-
+-    if (parsed.tag === 'async') {
+-      parsed.stripePromise.then((stripePromise: stripeJs.Stripe | null) => {
+-        if (stripePromise && isMounted) {
+-          setStripeState(stripePromise);
+-        }
+-      });
+-    } else if (parsed.tag === 'sync') {
+-      setStripeState(parsed.stripe);
+-    }
+-
+-    return () => {
+-      isMounted = false;
+-    };
+-  }, [parsed]);
+-
+-  // Warn on changes to stripe prop
+-  const prevStripe = usePrevious(rawStripeProp);
+-  React.useEffect(() => {
+-    if (prevStripe !== null && prevStripe !== rawStripeProp) {
+-      console.warn(
+-        'Unsupported prop change on FinancialAccountDisclosure: You cannot change the `stripe` prop after setting it.'
+-      );
+-    }
+-  }, [prevStripe, rawStripeProp]);
+-
+-  // Attach react-stripe-js version to stripe.js instance
+-  React.useEffect(() => {
+-    registerWithStripeJs(stripeState);
+-  }, [stripeState]);
+-
+-  React.useEffect(() => {
+-    const createDisclosure = async () => {
+-      if (!stripeState || !containerRef.current) {
+-        return;
+-      }
+-
+-      const {htmlElement: disclosureContent, error} = await (
+-        stripeState as any
+-      ).createFinancialAccountDisclosure({
+-        businessName,
+-        learnMoreLink,
+-      });
+-
+-      if (error && onError) {
+-        onError(error);
+-      } else if (disclosureContent) {
+-        const container = containerRef.current;
+-        container.innerHTML = '';
+-        container.appendChild(disclosureContent);
+-        if (onLoad) {
+-          onLoad();
+-        }
+-      }
+-    };
+-
+-    createDisclosure();
+-  }, [stripeState, businessName, learnMoreLink, onLoad, onError]);
+-
+-  return React.createElement('div', {ref: containerRef});
+-};
+diff --git a/src/index.ts b/src/index.ts
+index a31e3bf..33a3cb7 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -31,7 +31,6 @@ export {useElements, Elements, ElementsConsumer} from './components/Elements';
+ 
+ export {EmbeddedCheckout} from './components/EmbeddedCheckout';
+ export {EmbeddedCheckoutProvider} from './components/EmbeddedCheckoutProvider';
+-export {FinancialAccountDisclosure} from './components/FinancialAccountDisclosure';
+ export {IssuingDisclosure} from './components/IssuingDisclosure';
+ export {TreasuryDisclosure} from './components/TreasuryDisclosure';
+ export {useStripe} from './components/useStripe';
+diff --git a/yarn.lock b/yarn.lock
+index 036d23d..6786738 100644
+--- a/yarn.lock
++++ b/yarn.lock
+@@ -2898,11 +2898,6 @@ acorn@^8.15.0, acorn@^8.16.0:
+   resolved "https://registry.yarnpkg.com/acorn/-/acorn-8.17.0.tgz#1785adb84faf8d8add10369b93826fc2bd08f1fe"
+   integrity sha512-xRQbDb9BnwDafYNn6Vwl839DYVjqXYb1XVGtWAZ1kcDc6iwAL4hg3B1dZlRiuENFeO2H53gFG3in621AdERVAg==
+ 
+-acorn@^8.8.2:
+-  version "8.11.3"
+-  resolved "https://registry.yarnpkg.com/acorn/-/acorn-8.11.3.tgz#71e0b14e13a4ec160724b38fb7b0f233b1b81d7a"
+-  integrity sha512-Y9rRfJG5jcKOE0CLisYbojUjIrIEE7AGMzA/Sm4BslANhbS+cDMpgBdcPT91oJ7OuJ9hYJBx59RjbhxVnrF8Xg==
+-
+ agent-base@6:
+   version "6.0.2"
+   resolved "https://registry.yarnpkg.com/agent-base/-/agent-base-6.0.2.tgz#49fff58577cfee3f37176feab4c22e00f86d7f77"
+@@ -2974,29 +2969,24 @@ ansi-html-community@0.0.8:
+   integrity sha512-1APHAyr3+PCamwNw3bXCPp4HFLONZt/yIH0sZp0/469KWNTEy+qN5jQ3GVX6DMZ1UXAi34yVwtTeaG/HpBuuzw==
+ 
+ ansi-regex@^3.0.0:
+-  version "3.0.0"
+-  resolved "https://registry.yarnpkg.com/ansi-regex/-/ansi-regex-3.0.0.tgz#ed0317c322064f79466c02966bddb605ab37d998"
+-  integrity sha1-7QMXwyIGT3lGbAKWa922Bas32Zg=
++  version "3.0.1"
++  resolved "https://registry.yarnpkg.com/ansi-regex/-/ansi-regex-3.0.1.tgz#123d6479e92ad45ad897d4054e3c7ca7db4944e1"
++  integrity sha512-+O9Jct8wf++lXxxFc4hc8LsjaSq0HFzzL7cVsw8pRDIPdjKD2mT4ytDZlLuSBZ4cLKZFXIrMGO7DbQCtMJJMKw==
+ 
+ ansi-regex@^4.1.0:
+-  version "4.1.0"
+-  resolved "https://registry.yarnpkg.com/ansi-regex/-/ansi-regex-4.1.0.tgz#8b9f8f08cf1acb843756a839ca8c7e3168c51997"
+-  integrity sha512-1apePfXM1UOSqw0o9IiFAovVz9M5S1Dg+4TrDwfMewQ6p/rmMueb7tWZjQ1rx4Loy1ArBggoqGpfqqdI4rondg==
+-
+-ansi-regex@^5.0.0:
+-  version "5.0.0"
+-  resolved "https://registry.yarnpkg.com/ansi-regex/-/ansi-regex-5.0.0.tgz#388539f55179bf39339c81af30a654d69f87cb75"
+-  integrity sha512-bY6fj56OUQ0hU1KjFNDQuJFezqKdrAyFdIevADiqrWHwSlbmBNMHp5ak2f40Pm8JTFyM2mqxkG6ngkHO11f/lg==
++  version "4.1.1"
++  resolved "https://registry.yarnpkg.com/ansi-regex/-/ansi-regex-4.1.1.tgz#164daac87ab2d6f6db3a29875e2d1766582dabed"
++  integrity sha512-ILlv4k/3f6vfQ4OoP2AGvirOktlQ98ZEL1k9FaQjxa3L1abBgbuTDAdPOpvbGncC0BTVQrl+OM8xZGK6tWXt7g==
+ 
+-ansi-regex@^5.0.1:
++ansi-regex@^5.0.0, ansi-regex@^5.0.1:
+   version "5.0.1"
+   resolved "https://registry.yarnpkg.com/ansi-regex/-/ansi-regex-5.0.1.tgz#082cb2c89c9fe8659a311a53bd6a4dc5301db304"
+   integrity sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==
+ 
+ ansi-regex@^6.1.0:
+-  version "6.3.0"
+-  resolved "https://registry.yarnpkg.com/ansi-regex/-/ansi-regex-6.3.0.tgz#247c8e7b70a1a43b10ce14c0226fcbf58e8815d5"
+-  integrity sha512-WpDfL7NO6j7tH88IDBNVdUJxDh9nmCteAVW9dsep846XdwF4naCBK+/tGLX3KJgcpgMRXCFlTM2hKGoK9FsdrQ==
++  version "6.6.0"
++  resolved "https://registry.yarnpkg.com/ansi-regex/-/ansi-regex-6.6.0.tgz#268bc9253164768541ca6bebee112c83be2c67f2"
++  integrity sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==
+ 
+ ansi-styles@^3.2.0, ansi-styles@^3.2.1:
+   version "3.2.1"
+@@ -3979,9 +3969,9 @@ create-jest@^29.7.0:
+     prompts "^2.0.1"
+ 
+ cross-spawn@^6.0.5:
+-  version "6.0.5"
+-  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-6.0.5.tgz#4a5ec7c64dfae22c3a14124dbacdee846d80cbc4"
+-  integrity sha512-eTVLrBSt7fjbDygz805pMnstIs2VTBNkRm0qxZd+M7A5XDdxVRWO5MxGBXZhjY4cqLYLdtrGqRf8mBPmzwSpWQ==
++  version "6.0.10"
++  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-6.0.10.tgz#6e6b54f1a344b0f098b853cd61341266f935b5ec"
++  integrity sha512-mnRI2snHxN8nPvnqtsrVOngbIkcUnyary9aVcA7+tlvMDPRMo0Uo5zqrQl6AvuIdzlbiXGyOTvQ+meGTYaTi4A==
+   dependencies:
+     nice-try "^1.0.4"
+     path-key "^2.0.1"
+@@ -3990,9 +3980,9 @@ cross-spawn@^6.0.5:
+     which "^1.2.9"
+ 
+ cross-spawn@^7.0.3:
+-  version "7.0.6"
+-  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.0.6.tgz#8a58fe78f00dcd70c370451759dfbfaf03e8ee9f"
+-  integrity sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==
++  version "7.1.2"
++  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.1.2.tgz#3e2739b30512a074fd9d40681f087ec1dc961f43"
++  integrity sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==
+   dependencies:
+     path-key "^3.1.0"
+     shebang-command "^2.0.0"
+@@ -4179,10 +4169,10 @@ default-browser-id@^5.0.0:
+   resolved "https://registry.yarnpkg.com/default-browser-id/-/default-browser-id-5.0.1.tgz#f7a7ccb8f5104bf8e0f71ba3b1ccfa5eafdb21e8"
+   integrity sha512-x1VCxdX4t+8wVfd1so/9w+vQ4vx7lKd2Qp5tDRutErwmR85OgmfX7RlLRMWafRMY7hbEiXIbudNrjOAPa/hL8Q==
+ 
+-default-browser@^5.2.1:
+-  version "5.5.0"
+-  resolved "https://registry.yarnpkg.com/default-browser/-/default-browser-5.5.0.tgz#2792e886f2422894545947cc80e1a444496c5976"
+-  integrity sha512-H9LMLr5zwIbSxrmvikGuI/5KGhZ8E2zH3stkMgM5LpOWDutGM2JZaj460Udnf1a+946zc7YBgrqEWwbk7zHvGw==
++default-browser@^5.5.1:
++  version "5.5.1"
++  resolved "https://registry.yarnpkg.com/default-browser/-/default-browser-5.5.1.tgz#1790affc52680fbb11e17cab2752d69aa2a37d2c"
++  integrity sha512-m1pAzaJgZ/gssEqlOhJkPJp8Xly7QyW6xcrkUa2KKcDeDSEMP7X8xipU3snUcfisTQx0w1AGae+9UtJSfVnXGw==
+   dependencies:
+     bundle-name "^4.1.0"
+     default-browser-id "^5.0.0"
+@@ -6029,6 +6019,11 @@ is-glob@^4.0.0, is-glob@^4.0.1, is-glob@~4.0.1:
+   dependencies:
+     is-extglob "^2.1.1"
+ 
++is-in-ssh@^1.0.0:
++  version "1.0.0"
++  resolved "https://registry.yarnpkg.com/is-in-ssh/-/is-in-ssh-1.0.0.tgz#8eb73c1cabba77748d389588eeea132a63057622"
++  integrity sha512-jYa6Q9rH90kR1vKB6NM7qqd1mge3Fx4Dhw5TVlK1MUBqhEOuCagrEHMevNuCcbECmXZ0ThXkRm+Ymr51HwEPAw==
++
+ is-inside-container@^1.0.0:
+   version "1.0.0"
+   resolved "https://registry.yarnpkg.com/is-inside-container/-/is-inside-container-1.0.0.tgz#e81fba699662eb31dbdaf26766a61d4814717ea4"
+@@ -7152,14 +7147,7 @@ min-indent@^1.0.0:
+   resolved "https://registry.yarnpkg.com/min-indent/-/min-indent-1.0.1.tgz#a63f681673b30571fbe8bc25686ae746eefa9869"
+   integrity sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==
+ 
+-minimatch@^3.0.4:
+-  version "3.1.2"
+-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-3.1.2.tgz#19cd194bfd3e428f049a70817c038d89ab4be35b"
+-  integrity sha512-J7p63hRiAjw1NDEww1W7i37+ByIrOWO5XQQAzZ3VOcL0PNybwpfmV/N05zFAzwQ9USyEcX6t3UO+K5aqBQOIHw==
+-  dependencies:
+-    brace-expansion "^1.1.7"
+-
+-minimatch@^3.1.2:
++minimatch@^3.0.4, minimatch@^3.1.2:
+   version "3.1.5"
+   resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-3.1.5.tgz#580c88f8d5445f2bd6aa8f3cadefa0de79fbd69e"
+   integrity sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==
+@@ -7167,9 +7155,9 @@ minimatch@^3.1.2:
+     brace-expansion "^1.1.7"
+ 
+ minimatch@^5.0.1:
+-  version "5.1.6"
+-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-5.1.6.tgz#1cfcb8cf5522ea69952cd2af95ae09477f122a96"
+-  integrity sha512-lKwV/1brpG6mBUFHtb7NUmtABCb2WZZmm2wNiOA5hAb8VdCS4B3dtMWyvcoViccwAW/COERjXLt0zP1zXUN26g==
++  version "5.1.9"
++  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-5.1.9.tgz#1293ef15db0098b394540e8f9f744f9fda8dee4b"
++  integrity sha512-7o1wEA2RyMP7Iu7GNba9vc0RWWGACJOCZBJX2GJWip0ikV+wcOsgVuY9uE8CPiyQhkGFSlhuSkZPavN7u1c2Fw==
+   dependencies:
+     brace-expansion "^2.0.1"
+ 
+@@ -7497,15 +7485,17 @@ onetime@^5.1.0, onetime@^5.1.2:
+   dependencies:
+     mimic-fn "^2.1.0"
+ 
+-open@^10.2.0:
+-  version "10.2.0"
+-  resolved "https://registry.yarnpkg.com/open/-/open-10.2.0.tgz#b9d855be007620e80b6fb05fac98141fe62db73c"
+-  integrity sha512-YgBpdJHPyQ2UE5x+hlSXcnejzAvD0b22U2OuAP+8OnlJT+PjWPxtgmGqKKc+RgTM63U9gN0YzrYc71R2WT/hTA==
++open@11.0.4, open@^10.2.0:
++  version "11.0.4"
++  resolved "https://registry.yarnpkg.com/open/-/open-11.0.4.tgz#10d20dfdb558c71e5149b2d789ad6995caf697ca"
++  integrity sha512-++Zlftm0kVLPmzC06t6epuWmcRMDbI4z5P3NNX979WA/k23+NtSOynEGzsVfZwguKw2mi5umVgnBlJQMwRz4Pg==
+   dependencies:
+-    default-browser "^5.2.1"
++    default-browser "^5.5.1"
+     define-lazy-prop "^3.0.0"
++    is-in-ssh "^1.0.0"
+     is-inside-container "^1.0.0"
+-    wsl-utils "^0.1.0"
++    powershell-utils "^0.2.1"
++    wsl-utils "^1.0.0"
+ 
+ optionator@^0.8.2:
+   version "0.8.3"
+@@ -7857,6 +7847,11 @@ postcss@^8.4.40:
+     picocolors "^1.1.1"
+     source-map-js "^1.2.1"
+ 
++powershell-utils@^0.2.0, powershell-utils@^0.2.1:
++  version "0.2.1"
++  resolved "https://registry.yarnpkg.com/powershell-utils/-/powershell-utils-0.2.1.tgz#0853016f5b3c12d52b9571c8fe8059677d9ddbe2"
++  integrity sha512-C+y9x90UElAddDZmV4qOx9W53B61PO7cIqWz2dQsWlwswuq4mr8NEwytdGKboYbQlGZ3awrkTeNvcZiZNHnQ8A==
++
+ prelude-ls@~1.1.2:
+   version "1.1.2"
+   resolved "https://registry.yarnpkg.com/prelude-ls/-/prelude-ls-1.1.2.tgz#21932a549f5e52ffd9a827f570e04be62a97da54"
+@@ -9118,26 +9113,16 @@ terser-webpack-plugin@^5.3.17:
+     schema-utils "^4.3.0"
+     terser "^5.31.1"
+ 
+-terser@^5.10.0, terser@^5.31.1:
+-  version "5.49.0"
+-  resolved "https://registry.yarnpkg.com/terser/-/terser-5.49.0.tgz#30b341fdf70cfc98486965125ae660fda8403670"
+-  integrity sha512-SNiDnXyHSrxVcIOtVbULzcTmniUiwcV7Nwdyj1twVubeTmbjoa8p69KKDpfkdoOavuM4/GRm1+ykI8qqnavHoA==
++terser@^5.10.0, terser@^5.17.4, terser@^5.31.1:
++  version "5.51.4"
++  resolved "https://registry.yarnpkg.com/terser/-/terser-5.51.4.tgz#b3874fdb414054ec2cb54522fef78c6773a0fc85"
++  integrity sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==
+   dependencies:
+     "@jridgewell/source-map" "^0.3.3"
+     acorn "^8.15.0"
+     commander "^2.20.0"
+     source-map-support "~0.5.20"
+ 
+-terser@^5.17.4:
+-  version "5.28.1"
+-  resolved "https://registry.yarnpkg.com/terser/-/terser-5.28.1.tgz#bf00f7537fd3a798c352c2d67d67d65c915d1b28"
+-  integrity sha512-wM+bZp54v/E9eRRGXb5ZFDvinrJIOaTapx3WUokyVGZu5ucVCK55zEgGd5Dl2fSr3jUo5sDiERErUWLY6QPFyA==
+-  dependencies:
+-    "@jridgewell/source-map" "^0.3.3"
+-    acorn "^8.8.2"
+-    commander "^2.20.0"
+-    source-map-support "~0.5.20"
+-
+ test-exclude@^6.0.0:
+   version "6.0.0"
+   resolved "https://registry.yarnpkg.com/test-exclude/-/test-exclude-6.0.0.tgz#04a8698661d805ea6fa293b6cb9e63ac044ef15e"
+@@ -9814,12 +9799,13 @@ ws@^8.11.0, ws@^8.21.1:
+   resolved "https://registry.yarnpkg.com/ws/-/ws-8.22.0.tgz#40f16e1d7588ac0575041be5c49b8eb261c28e73"
+   integrity sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==
+ 
+-wsl-utils@^0.1.0:
+-  version "0.1.0"
+-  resolved "https://registry.yarnpkg.com/wsl-utils/-/wsl-utils-0.1.0.tgz#8783d4df671d4d50365be2ee4c71917a0557baab"
+-  integrity sha512-h3Fbisa2nKGPxCpm89Hk33lBLsnaGBvctQopaBSOW/uIs6FTe1ATyAnKFJrzVs9vpGdsTe73WF3V4lIsk4Gacw==
++wsl-utils@^1.0.0:
++  version "1.0.1"
++  resolved "https://registry.yarnpkg.com/wsl-utils/-/wsl-utils-1.0.1.tgz#7caaa5a713e5ed1b625e7ee95e505c53c2e41c80"
++  integrity sha512-c16PKLIRxBYpR3jSWsdS7SFp0COm5SOQdiFjY818dYFHJbMGuLBszpF07LBWmOS1uzrHa9VGdynsEgoeKy0oOQ==
+   dependencies:
+     is-wsl "^3.1.0"
++    powershell-utils "^0.2.0"
+ 
+ xml-name-validator@^4.0.0:
+   version "4.0.0"

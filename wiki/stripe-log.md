@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-13] ingest | React Stripe.js `8.0.0`
+
+Full additive ingest with focused reading, `github-59106c85cb5563387aac`. Records the removed FinancialAccountDisclosure export and migration to TreasuryDisclosure. Checkout Form forwarding, peers and earlier evidence are unchanged. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
+
 ## [2026-12-13] ingest | Stripe.js `10.5.0`
 
 Full additive ingest with focused reading, `github-01c837ea38b1eea70ea4`: typed card wallet response and Checkout Form amount summary option. Endive loader and earlier history retained. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].

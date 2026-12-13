@@ -2616,6 +2616,31 @@
   Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/6.11.0/2026-09-27/manifest.json)
   Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/6.10.0--6.11.0/comparison.json)
 
+## `github-59106c85cb5563387aac`
+
+- Repository: `stripe/react-stripe-js`
+- SHA: `47045c6cec0672cd00d5ab5b519657ccd6ed5453`
+- Collection date: `2026-12-13`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json)
+- Packet: [review packet](repos/stripe/react-stripe-js/ingest-packets/github-59106c85cb5563387aac/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/react-stripe-js@8.0.0` (recommended `full`)
+  Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.0/2026-12-13/manifest.json)
+  Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.1.0--8.0.0/comparison.json)
+
 ## `github-5a683102056b1fc02ac3`
 
 - Repository: `stripe/stripe-cli`

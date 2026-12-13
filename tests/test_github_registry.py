@@ -2058,6 +2058,7 @@ class RegistryTests(unittest.TestCase):
                     "all-stable",
                 ),
                 VersionTrack("package:@stripe/react-stripe-js@7", "all-stable", "all-stable"),
+                VersionTrack("package:@stripe/react-stripe-js@8", "all-stable", "all-stable"),
             ),
             react_stripe_js.version_tracks,
         )

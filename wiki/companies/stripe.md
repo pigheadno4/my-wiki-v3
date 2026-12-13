@@ -249,6 +249,10 @@ Adds optional billing-name types to Payment Element and Checkout Form, and the a
 
 Fixes wrapper attribution for Embedded Checkout by passing the Stripe instance rather than its ref to registration. Public entrypoints and peer ranges are unchanged. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
 
+## React Stripe.js 8.0.0 Disclosure Migration
+
+Version `8.0.0` removes the root `FinancialAccountDisclosure` export in favor of the existing `TreasuryDisclosure`. The replacement's source, Checkout Form forwarding and peer ranges are unchanged from 7.1.0. See [[stripe-financial-account-disclosures]], [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
+
 ## React Stripe.js 7.1.0 Update
 
 Adds beta React pricing providers/hooks and Payment Element field state callbacks. Stripe.js peers rise to `>=10.3.0 <11.0.0`; React/React DOM ranges are unchanged. See [[stripe-pricing-sdk]] and [[stripe-elements]]. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
@@ -725,7 +729,7 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[source-stripe-react-stripejs]] — React Stripe.js Elements and Checkout providers with navigation to the November documentation variants.
 - [[source-github-stripe-node]] — cumulative Node SDK through `23.2.0`: November Endive pin, event fetch context, webhook diagnostics and checkout types; older versions retained (updated 2026-12-05)
 - [[changelog-github-stripe-node]] — package-qualified Stripe Node history through `23.2.0`, preserving v22 and earlier v23 entries
-- [[source-github-react-stripe-js]] — cumulative React Stripe.js through `7.1.0`: Stripe.js 10.3.0 peer minimum, beta pricing and field events, and retained v6/v7 history
+- [[source-github-react-stripe-js]] — cumulative React Stripe.js through `8.0.0`: TreasuryDisclosure migration, unchanged Stripe.js 10.3.0 peer floor, and retained earlier history
 - [[changelog-github-react-stripe-js]] — package-qualified react-stripe-js release history
 - [[source-stripe-bizum]] — Bizum is a customer-initiated, real-time payment method for customers in Spain: the customer enters a Bizum-registered phone number and approves the payment in their bank app. (S03 reviewed update, 2026-11-15; capture-dated qualifications apply.)
 - [[source-stripe-declines-overview]] — Stripe's May 9 and November 7, 2026 guides distinguish issuer or payment-provider declines, Stripe-blocked payments, and invalid API calls. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)

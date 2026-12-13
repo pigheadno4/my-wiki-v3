@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-13] ingest | React Stripe.js `8.0.0`
+
+Full additive ingest for removal of FinancialAccountDisclosure and migration to TreasuryDisclosure. See [[stripe-log]] and [[changelog-github-react-stripe-js]].
+
 ## [2026-12-13] ingest | Stripe.js `10.5.0`
 
 Full additive ingest for the public card-wallet type narrowing and Checkout Form amount-summary option. See [[stripe-log]] and [[changelog-github-stripe-js]].

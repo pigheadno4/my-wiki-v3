@@ -13,6 +13,10 @@ Financial Accounts disclosure rendering is distinct from checkout or payment con
 
 Import `TreasuryDisclosure` from the root `@stripe/react-stripe-js` entrypoint. It accepts its own Stripe object/promise (or null for initial server rendering), optional `businessName` and `learnMoreLink`, and `onLoad`/`onError` callbacks. The wrapper calls the hosted runtime's `createTreasuryDisclosure` through an `any` cast and inserts the returned HTML element. No Elements provider is required by this implementation. See [[source-github-react-stripe-js]].
 
+## React Stripe.js 8.0.0 Migration
+
+`@stripe/react-stripe-js@8.0.0` removes the old `FinancialAccountDisclosure` root export and implementation. Use the root-package `TreasuryDisclosure` component instead. It already existed in v7.1.0 and its source is unchanged in v8. The reviewed `stripe`, `options.businessName`, `options.learnMoreLink`, `onLoad` and `onError` props have the same shape. Update integration mocks from `createFinancialAccountDisclosure` to `createTreasuryDisclosure`, and verify actual rendering and error handling in the target environment. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
+
 ## Version 6.12.0 Limits
 
 - `onError` receives returned error objects, not uncaught promise rejections or thrown failures.
