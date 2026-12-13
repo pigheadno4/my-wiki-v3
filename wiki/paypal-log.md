@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-13] ingest | PayPal SDK Release `default-branch@546918e` (unreleased)
+
+Approved focused delta `github-eab22f8700f44b9ad883`: Checkout Components pin `5.0.440` -> `5.0.442` in the unreleased manifest. The tagged assembly and all earlier history remain unchanged. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
+
 ## [2026-12-13] ingest | Direct v6 samples `default-branch@b724ff9`
 
 Dependency-only delta `github-ea8bf46512e444dd845d`: core loader, React wrapper and Zod version ranges. All prior sample history preserved. See [[changelog-github-v6-web-sdk-sample-integration]].

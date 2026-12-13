@@ -2,9 +2,10 @@
 title: "GitHub: paypal/paypal-sdk-release"
 type: source
 date_ingested: 2026-08-21
-date_updated: 2026-11-19
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-831ecb3/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-71b3985/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-d34cc9c/manifest.json"
@@ -34,7 +35,17 @@ tags: [paypal, javascript-sdk, release-automation, dependency-manifest, github-r
 
 Repository: <https://github.com/paypal/paypal-sdk-release>
 
-Current locally ingested assembly: `@paypal/sdk-release@5.0.588`, accepted November 19, 2026 after serial deltas for `5.0.586` and `5.0.587`. Its exact Checkout Components pin is `5.0.440`; this does not establish hosted rollout.
+Current locally ingested **tagged** assembly: `@paypal/sdk-release@5.0.588`, accepted November 19, 2026 after serial deltas for `5.0.586` and `5.0.587`. Its exact Checkout Components pin is `5.0.440`; this does not establish hosted rollout. The later `5.0.442` pin is separate unreleased branch evidence.
+
+## Unreleased `default-branch@546918e`
+
+Delta ingested 2026-12-13 in `github-eab22f8700f44b9ad883`. Exact transition: tagged `831ecb39961da23b3cfd6a74855af0920ba6712a` to `main` at `546918ea21081ca3d6db4e4f68afd37bc71ad5ac` (2026-12-07T20:15:23Z).
+
+Only `package.json` changed in the retained capsule. The Checkout Components pin moves from `5.0.440` to `5.0.442`; the other eleven direct pins and all other manifest fields are unchanged. The ten other retained files are byte-identical. Grounding: both manifests say `"version": "5.0.588",` (line 3); line 70 changes from `"@paypal/checkout-components": "5.0.440",` to `"@paypal/checkout-components": "5.0.442",`.
+
+The exact Git tree comparison also identifies 218 policy-out-of-scope `cdn/` paths and one out-of-scope `package-lock.json` change; their contents were not ingested. The `546918e` tree lists `cdn/5.0.588/paypal/checkout-components/tarballs/5.0.440.tgz`, not a `5.0.442` tarball under that artifact directory. This is tree-path evidence, not tarball inspection or a live CDN check. The new pin proves neither publication of a new SDK assembly nor deployment, merchant migration, or a PayPal JS/React upgrade. For independent component changes, see [[changelog-github-paypal-checkout-components]].
+
+Evidence: [prior package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-11-19-831ecb3/files/package.json), [current package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/files/package.json), [scoped comparison](../../../../tracking/github/repos/paypal/paypal-sdk-release/comparisons/default-branch/831ecb3--546918e/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-sdk-release/comparisons/default-branch/831ecb3--546918e/diff.patch) and [Git tree at exact SHA](https://github.com/paypal/paypal-sdk-release/tree/546918ea21081ca3d6db4e4f68afd37bc71ad5ac/cdn/5.0.588/paypal/checkout-components/tarballs).
 
 ## `@paypal/sdk-release@5.0.588` (tag timestamp 2026-11-16T20:15:32Z)
 
@@ -306,6 +317,8 @@ For future `@paypal/sdk-release` updates, compare `package.json` first. A compon
 - SDK artwork: [[source-github-paypal-sdk-logos]]
 
 ## Raw Sources
+
+- Unreleased `default-branch@546918e`: [snapshot](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/manifest.json), [package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/files/package.json).
 
 - `5.0.585`: [snapshot](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-11-03-84f436c/manifest.json), [package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-11-03-84f436c/files/package.json), [release](../../../../raw/github/paypal/paypal-sdk-release/releases/sdk-release/5.0.585/2026-11-03/manifest.json), [notes](../../../../raw/github/paypal/paypal-sdk-release/releases/sdk-release/5.0.585/2026-11-03/release-notes.md).
 

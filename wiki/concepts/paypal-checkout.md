@@ -313,6 +313,8 @@ Assembly `@paypal/sdk-release@5.0.587`: Checkout Components advances from `5.0.4
 
 Assembly `@paypal/sdk-release@5.0.588`: Checkout Components advances from `5.0.439` to exactly `5.0.440`; the other 11 direct pins are unchanged. The independently ingested component tag reverts the temporary buyer-IP masking signal and retains the protected Hosted Buttons fix. This is composition evidence, not proof of hosted rollout or merchant availability. Sources: [[source-github-paypal-sdk-release]], [[changelog-github-paypal-sdk-release]].
 
+Unreleased assembly `main` at `546918e` pins Checkout Components `5.0.442` in its source manifest. This does not change the tagged `@paypal/sdk-release@5.0.588` pin of `5.0.440` or establish that `5.0.442` shipped. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
+
 ### Historical package evidence: `@paypal/paypal-js@8.4.2`
 
 

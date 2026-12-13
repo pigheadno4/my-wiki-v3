@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal/paypal-sdk-release"
 type: source
 date_ingested: 2026-08-21
-date_updated: 2026-11-19
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-831ecb3/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-71b3985/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-d34cc9c/manifest.json"
@@ -31,6 +32,13 @@ tags: [paypal, javascript-sdk, release-automation, changelog, github-repository]
 ## Overview
 
 Package-qualified release history for `paypal/paypal-sdk-release`. Durable assembly and release behavior belongs in [[source-github-paypal-sdk-release]]; this page records version transitions and their evidence.
+
+## Unreleased `default-branch@546918e` (2026-12-13 ingest)
+
+- **Transition:** tagged `@paypal/sdk-release@5.0.588` at `831ecb39961da23b3cfd6a74855af0920ba6712a` to `main` at `546918ea21081ca3d6db4e4f68afd37bc71ad5ac`; approved focused delta, item `github-eab22f8700f44b9ad883`.
+- **Change:** Checkout Components `5.0.440` -> `5.0.442` in `package.json`. The declared assembly version stays `5.0.588`, all other manifest fields stay unchanged, and the other ten retained files are byte-identical. The lockfile and 218 generated CDN paths lie outside the capsule.
+- **Impact:** The tree still lists the `5.0.440` Checkout Components tarball for assembly `5.0.588`, with no `5.0.442` tarball listed in that directory. No new tag, deployment or merchant migration is inferred. The tagged assembly pin remains `5.0.440`.
+- **Evidence:** [snapshot](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/manifest.json), [package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/files/package.json), [comparison](../../../../tracking/github/repos/paypal/paypal-sdk-release/comparisons/default-branch/831ecb3--546918e/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-sdk-release/comparisons/default-branch/831ecb3--546918e/diff.patch); separate evidence and scope notes in [[source-github-paypal-sdk-release]].
 
 ## `@paypal/sdk-release@5.0.588` (tag timestamp 2026-11-16T20:15:32Z)
 

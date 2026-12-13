@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-13] ingest | PayPal SDK Release `546918e` (unreleased)
+
+Manifest-only retained delta for the Checkout Components `5.0.442` pin. See [[paypal-log]] and [[changelog-github-paypal-sdk-release]].
+
 ## [2026-12-13] ingest | Direct PayPal v6 samples `b724ff9`
 
 Dependency-only delta for loader, React wrapper and Zod. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
