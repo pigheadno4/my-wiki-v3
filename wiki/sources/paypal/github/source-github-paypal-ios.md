@@ -2,9 +2,11 @@
 title: "GitHub: paypal/paypal-ios"
 type: source
 date_ingested: 2026-04-13
-date_updated: 2026-11-15
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/manifest.json"
+  - "github/paypal/paypal-ios/supplements/2026-12-13-ad5a8a8-c3dcbac1/manifest.json"
   - "github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/manifest.json"
   - "github/paypal/paypal-ios/supplements/2026-11-15-7eb8f7b-763917b6/manifest.json"
   - "github/paypal/paypal-ios/snapshots/2026-10-16-de98414/manifest.json"
@@ -26,6 +28,8 @@ Delta `paypal-ios@3.1.1` at `de98414f5cf74dc3db2239a4828b4760ef391d20` forwards 
 Repository: <https://github.com/paypal/paypal-ios>
 
 Full additive `paypal-ios@3.2.0` at `7eb8f7b7f9162e8f8114abae7f5dba9b525eae64`, including the ten-file exact-SHA supplement, adds a separate native Venmo checkout module and embedded demo. All v1/v2/3.0/3.1 sections below remain historical evidence; their absence-of-Venmo findings do not describe this newer module.
+
+A separate full additive ingest at unreleased `default-branch@ad5a8a8` records the Venmo guide and embedded demo changes. It does not change the latest ingested tagged package, `paypal-ios@3.2.0`.
 
 ## Evidence Boundary
 
@@ -67,6 +71,19 @@ Full additive `paypal-ios@3.2.0` at `7eb8f7b7f9162e8f8114abae7f5dba9b525eae64`, 
 | `paypal-ios` | `3.2.0` | `7eb8f7b7f9162e8f8114abae7f5dba9b525eae64` | Approved full additive with ten-file Venmo supplement; all earlier releases retained |
 
 This reports wiki ingest progress, not the latest release published upstream.
+
+## Unreleased `ad5a8a8`: Venmo Guide and SwiftUI Demo
+
+**Boundary:** `paypal-ios@3.2.0` (`7eb8f7b7f9162e8f8114abae7f5dba9b525eae64`) to main (`ad5a8a883e8b7d59cb3e143a3f52ab92404f7d48`), ingested in full additive mode with focused reading on 2026-12-13. The retained comparison has 35 additions, 8 modifications, and 34 removals; the seven-file supplement covers the guides and Venmo demo files. The upstream comparison shows no SDK source, package manifest or release-note change. Demo and guide evidence does not demonstrate a build, device handoff, merchant eligibility or a completed payment.
+
+The dedicated guide describes one-time Venmo checkout: create an Orders v2 order with `payment_source.venmo.experience_context` containing `return_url`, `cancel_url`, and `app_switch_context.source = NATIVE_APP`; pass only the order ID to the app. Retain `VenmoClient(config:)`, call `start(orderID:)` without `createPayPalSession()`, and forward the expected return to `handleReturnURL(_:)`. A successful result carries order and payer IDs. The walkthrough captures on the merchant server after approval; neither a URL return nor the demo result establishes settlement. The guide calls out US buyers, USD, and US merchants, names Venmo app `26.26.0` as the production app-switch minimum, and directs merchants to their PayPal account team for production. These are guide statements, not independently verified rollout or account eligibility. The optional `com.venmo.touch.v2` scheme query measures app installation; it is not a routing gate.
+
+> [!warning] Contradiction - Venmo completion and URL setup
+> The guide's statement that completion only fires on return applies to the launched approval flow, not all errors: the released client also reports URL construction or launch failures before a return. After a successful launch, dismissal without a return has no automatic completion. The dedicated guide places return and cancel URLs on the order, permits a registered custom scheme, and says `VenmoClient` does not read `PayPalURLConfig`; generic setup language is broader and the dedicated go-live checklist recommends Universal Links. Use the method-specific evidence, not the generic setup as a Venmo API contract.
+
+The embedded SwiftUI refactor uses typed navigation and view models for the payment/vault screens and shared forms for the staged order flow. Venmo disables the vault-with-purchase control, tracks create/approve/complete states, receives `.onOpenURL`, and offers a demo capture or authorize action based on the chosen order intent. The guide walkthrough covers capture, not a verified authorization rollout. The demo displays the approval order ID but completion uses the currently created order ID, and creating another order does not clear old approval state. Keep each approval tied to its own order and validate the order server-side rather than copying the demo's state handling into production.
+
+**Evidence:** [snapshot](raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/manifest.json), [exact comparison](tracking/github/repos/paypal/paypal-ios/comparisons/default-branch/7eb8f7b--ad5a8a8/comparison.json), [seven-file supplement](raw/github/paypal/paypal-ios/supplements/2026-12-13-ad5a8a8-c3dcbac1/manifest.json), [Venmo guide](raw/github/paypal/paypal-ios/supplements/2026-12-13-ad5a8a8-c3dcbac1/files/Guides/integration-guides/venmo-checkout.md), [demo view model](raw/github/paypal/paypal-ios/supplements/2026-12-13-ad5a8a8-c3dcbac1/files/Demo/Demo/VenmoPayments/VenmoViewModel.swift), [released client](raw/github/paypal/paypal-ios/supplements/2026-11-15-7eb8f7b-763917b6/files/Sources/VenmoPayments/VenmoClient.swift).
 
 ## Version 3.2.0 Full Additive Baseline
 

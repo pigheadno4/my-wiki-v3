@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-13] ingest | PayPal iOS `ad5a8a8` (unreleased)
+
+Full additive ingest for the native Venmo guide and demo refactor; the `3.2.0` release remains separate. See [[paypal-log]] and [[changelog-github-paypal-ios]].
+
 ## [2026-12-13] ingest | React Stripe.js `8.0.0`
 
 Full additive ingest for removal of FinancialAccountDisclosure and migration to TreasuryDisclosure. See [[stripe-log]] and [[changelog-github-react-stripe-js]].

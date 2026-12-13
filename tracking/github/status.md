@@ -3357,6 +3357,34 @@
   Release: [manifest](../../raw/github/paypal/paypal-messaging-components/releases/messaging-components/1.101.0/2026-10-25/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-messaging-components/comparisons/messaging-components/1.100.0--1.101.0/comparison.json)
 
+## `github-69277523fe15b98c6e97`
+
+- Repository: `paypal/paypal-ios`
+- SHA: `ad5a8a883e8b7d59cb3e143a3f52ab92404f7d48`
+- Collection date: `2026-12-13`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-ios/ingest-packets/github-69277523fe15b98c6e97/packet.md)
+- Evidence attachment: [manifest](repos/paypal/paypal-ios/evidence-attachments/github-69277523fe15b98c6e97/attachment.json)
+- Review priority: `high`
+- Required reading: `345` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@ad5a8a8` (recommended `full`)
+  Ref: `main`
+  From SHA: `7eb8f7b7f9162e8f8114abae7f5dba9b525eae64`
+  To SHA: `ad5a8a883e8b7d59cb3e143a3f52ab92404f7d48`
+  Comparison: [manifest](repos/paypal/paypal-ios/comparisons/default-branch/7eb8f7b--ad5a8a8/comparison.json)
+
 ## `github-693ac689f28fa8030374`
 
 - Repository: `stripe/stripe-js`

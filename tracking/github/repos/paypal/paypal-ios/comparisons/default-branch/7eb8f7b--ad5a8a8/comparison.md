@@ -1,0 +1,166 @@
+# GitHub repository ref comparison
+
+- Repository: `paypal/paypal-ios`
+- Ref: `default-branch/main`
+- From SHA: `7eb8f7b7f9162e8f8114abae7f5dba9b525eae64`
+- To SHA: `ad5a8a883e8b7d59cb3e143a3f52ab92404f7d48`
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `Demo/Demo/CardPayments/CardPaymentView.swift`
+- `Demo/Demo/CardPayments/CardPaymentViewModel.swift`
+- `Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentState.swift`
+- `Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentViewModel.swift`
+- `Demo/Demo/CardPayments/CardViewComponents/CardOrderActionButton.swift`
+- `Demo/Demo/CardPayments/CardViewComponents/CardOrderApproveView.swift`
+- `Demo/Demo/CardPayments/CardViewComponents/CardPaymentOrderCompletionView.swift`
+- `Demo/Demo/CardPayments/CardViewComponents/CardPaymentView.swift`
+- `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardApprovalResultView.swift`
+- `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardOrderCompletionResultView.swift`
+- `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/OrderCreateCardResultView.swift`
+- `Demo/Demo/CardPayments/CardViewComponents/CreateOrderCardPaymentView.swift`
+- `Demo/Demo/CardVault/CardVaultView.swift`
+- `Demo/Demo/CardVault/CardVaultViewModel.swift`
+- `Demo/Demo/CardVault/CardVaultViewModel/CardVaultViewModel.swift`
+- `Demo/Demo/CardVault/CardVaultViews/CardVaultView.swift`
+- `Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenResultView.swift`
+- `Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenView.swift`
+- `Demo/Demo/Extensions/CardResult+Hashable.swift`
+- `Demo/Demo/Extensions/CardVaultResult+Hashable.swift`
+- `Demo/Demo/Extensions/PayPalCheckoutResult+Hashable.swift`
+- `Demo/Demo/Extensions/PayPalVaultResult+Hashable.swift`
+- `Demo/Demo/Extensions/SCA+CaseIterable.swift`
+- `Demo/Demo/Extensions/VenmoCheckoutResult+Hashable.swift`
+- `Demo/Demo/Models/ApprovalResult.swift`
+- `Demo/Demo/Models/AsyncState.swift`
+- `Demo/Demo/Models/CreateSetupTokenResponse.swift`
+- `Demo/Demo/Models/DemoApproveOrderWithCardRequest.swift`
+- `Demo/Demo/Models/DemoApproveOrderWithPayPalRequest.swift`
+- `Demo/Demo/Models/DemoCard.swift`
+- `Demo/Demo/Models/DemoCreateCardSetupTokenRequest.swift`
+- `Demo/Demo/Models/DemoCreateOrderRequest.swift`
+- `Demo/Demo/Models/DemoCreatePayPalSetupTokenRequest.swift`
+- `Demo/Demo/Models/DemoUpdatePayPalSetupTokenRequest.swift`
+- `Demo/Demo/Models/Order.swift`
+- `Demo/Demo/Models/PaymentTokenResponse.swift`
+- `Demo/Demo/Networking/DemoMerchantAPI.swift`
+- `Demo/Demo/PayPalPayments/PayPalPaymentView.swift`
+- `Demo/Demo/PayPalPayments/PayPalPaymentViewModel.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebButtonsView.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebCreateOrderView.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebPaymentsView.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalApprovalResultView.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCompletionResultView.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCreateResultView.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalWebTransactionView.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalPaymentState.swift`
+- `Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalWebViewModel.swift`
+- `Demo/Demo/PayPalVault/PayPalVaultView.swift`
+- `Demo/Demo/PayPalVault/PayPalVaultViewModel.swift`
+- `Demo/Demo/PayPalVault/PayPalVaultViewModel/PayPalVaultViewModel.swift`
+- `Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultResultView.swift`
+- `Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultView.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/AsyncStateView.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/ButtonWithProgress.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/CompleteOrderForm.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/CreateCardSetupTokenForm.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/CreatePayPalSetupTokenForm.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/CreateSetupTokenResponseView.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/FormGroup.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/OrderView.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/PaymentTokenResponseView.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/ScrollAnchor.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/SegmentedEnumPicker.swift`
+- `Demo/Demo/SwiftUIComponents/CommonComponents/StepHeader.swift`
+- `Demo/Demo/SwiftUIComponents/CreateOrderForm.swift`
+- `Demo/Demo/SwiftUIComponents/CurrentState.swift`
+- `Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift`
+- `Demo/Demo/Vault/VaultViewModel/VaultState.swift`
+- `Demo/Demo/Vault/VaultViewModel/VaultViewModel.swift`
+- `Demo/Demo/Vault/VaultViews/CreatePaymentTokenView.swift`
+- `Demo/Demo/Vault/VaultViews/CreateSetupTokenView.swift`
+- `Demo/Demo/Vault/VaultViews/PaymentTokenResultView.swift`
+- `Demo/Demo/Vault/VaultViews/SetupTokenResultView.swift`
+- `README.md`
+
+## Upstream changes
+
+- `added`: `Demo/Demo/CardPayments/CardPaymentView.swift`
+- `added`: `Demo/Demo/CardPayments/CardPaymentViewModel.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentState.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentViewModel.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardViewComponents/CardOrderActionButton.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardViewComponents/CardOrderApproveView.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardViewComponents/CardPaymentOrderCompletionView.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardViewComponents/CardPaymentView.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardApprovalResultView.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardOrderCompletionResultView.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/OrderCreateCardResultView.swift`
+- `deleted`: `Demo/Demo/CardPayments/CardViewComponents/CreateOrderCardPaymentView.swift`
+- `added`: `Demo/Demo/CardVault/CardVaultView.swift`
+- `added`: `Demo/Demo/CardVault/CardVaultViewModel.swift`
+- `deleted`: `Demo/Demo/CardVault/CardVaultViewModel/CardVaultViewModel.swift`
+- `deleted`: `Demo/Demo/CardVault/CardVaultViews/CardVaultView.swift`
+- `deleted`: `Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenResultView.swift`
+- `deleted`: `Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenView.swift`
+- `added`: `Demo/Demo/Extensions/CardResult+Hashable.swift`
+- `added`: `Demo/Demo/Extensions/CardVaultResult+Hashable.swift`
+- `added`: `Demo/Demo/Extensions/PayPalCheckoutResult+Hashable.swift`
+- `added`: `Demo/Demo/Extensions/PayPalVaultResult+Hashable.swift`
+- `added`: `Demo/Demo/Extensions/SCA+CaseIterable.swift`
+- `added`: `Demo/Demo/Extensions/VenmoCheckoutResult+Hashable.swift`
+- `deleted`: `Demo/Demo/Models/ApprovalResult.swift`
+- `added`: `Demo/Demo/Models/AsyncState.swift`
+- `modified`: `Demo/Demo/Models/CreateSetupTokenResponse.swift`
+- `added`: `Demo/Demo/Models/DemoApproveOrderWithCardRequest.swift`
+- `added`: `Demo/Demo/Models/DemoApproveOrderWithPayPalRequest.swift`
+- `added`: `Demo/Demo/Models/DemoCard.swift`
+- `added`: `Demo/Demo/Models/DemoCreateCardSetupTokenRequest.swift`
+- `added`: `Demo/Demo/Models/DemoCreateOrderRequest.swift`
+- `added`: `Demo/Demo/Models/DemoCreatePayPalSetupTokenRequest.swift`
+- `added`: `Demo/Demo/Models/DemoUpdatePayPalSetupTokenRequest.swift`
+- `modified`: `Demo/Demo/Models/Order.swift`
+- `modified`: `Demo/Demo/Models/PaymentTokenResponse.swift`
+- `modified`: `Demo/Demo/Networking/DemoMerchantAPI.swift`
+- `added`: `Demo/Demo/PayPalPayments/PayPalPaymentView.swift`
+- `added`: `Demo/Demo/PayPalPayments/PayPalPaymentViewModel.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebButtonsView.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebCreateOrderView.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebPaymentsView.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalApprovalResultView.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCompletionResultView.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCreateResultView.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalWebTransactionView.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalPaymentState.swift`
+- `deleted`: `Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalWebViewModel.swift`
+- `added`: `Demo/Demo/PayPalVault/PayPalVaultView.swift`
+- `added`: `Demo/Demo/PayPalVault/PayPalVaultViewModel.swift`
+- `deleted`: `Demo/Demo/PayPalVault/PayPalVaultViewModel/PayPalVaultViewModel.swift`
+- `deleted`: `Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultResultView.swift`
+- `deleted`: `Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultView.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/AsyncStateView.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/ButtonWithProgress.swift`
+- `modified`: `Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/CompleteOrderForm.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/CreateCardSetupTokenForm.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/CreatePayPalSetupTokenForm.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/CreateSetupTokenResponseView.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/FormGroup.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/OrderView.swift`
+- `renamed`: `Demo/Demo/Vault/VaultViews/PaymentTokenResultView.swift` -> `Demo/Demo/SwiftUIComponents/CommonComponents/PaymentTokenResponseView.swift`
+- `modified`: `Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/ScrollAnchor.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/SegmentedEnumPicker.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CommonComponents/StepHeader.swift`
+- `added`: `Demo/Demo/SwiftUIComponents/CreateOrderForm.swift`
+- `deleted`: `Demo/Demo/SwiftUIComponents/CurrentState.swift`
+- `modified`: `Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift`
+- `deleted`: `Demo/Demo/Vault/VaultViewModel/VaultState.swift`
+- `deleted`: `Demo/Demo/Vault/VaultViewModel/VaultViewModel.swift`
+- `deleted`: `Demo/Demo/Vault/VaultViews/CreatePaymentTokenView.swift`
+- `deleted`: `Demo/Demo/Vault/VaultViews/CreateSetupTokenView.swift`
+- `deleted`: `Demo/Demo/Vault/VaultViews/SetupTokenResultView.swift`
+- `modified`: `README.md`

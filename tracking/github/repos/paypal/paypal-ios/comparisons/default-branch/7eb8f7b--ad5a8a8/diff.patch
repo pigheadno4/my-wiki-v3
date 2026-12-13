@@ -1,0 +1,4429 @@
+diff --git a/Demo/Demo/CardPayments/CardPaymentView.swift b/Demo/Demo/CardPayments/CardPaymentView.swift
+new file mode 100644
+index 0000000..b80b82c
+--- /dev/null
++++ b/Demo/Demo/CardPayments/CardPaymentView.swift
+@@ -0,0 +1,91 @@
++import SwiftUI
++import CardPayments
++
++struct CardPaymentView: View {
++    
++    @Environment(CardPaymentViewModel.self)
++    var viewModel
++    
++    var createOrderState: AsyncState<Order> { viewModel.createOrderState }
++    var approveOrderState: AsyncState<CardResult> { viewModel.approveOrderState }
++    var completeOrderState: AsyncState<Order> { viewModel.completeOrderState }
++    
++    var body: some View {
++        ScrollViewReader { proxy in
++            ScrollView {
++                VStack(spacing: 16) {
++                    CreateOrderForm(isLoading: createOrderState.isLoading) { request in
++                        viewModel.createOrder(using: request)
++                    }
++                    AsyncStateView(createOrderState) { order in
++                        OrderView(order: order)
++                        ApproveOrderWithCardForm(isLoading: approveOrderState.isLoading) { request in
++                            viewModel.approveOrder(using: request)
++                        }
++                    }
++                    AsyncStateView(approveOrderState) { cardResult in
++                        CardResultView(cardResult: cardResult)
++                        let intent = viewModel.orderIntent
++                        CompleteOrderForm(intent: intent, isLoading: completeOrderState.isLoading) {
++                            viewModel.completeOrder()
++                        }
++                    }
++                    AsyncStateView(completeOrderState) { completeOrderResult in
++                        OrderView(order: completeOrderResult)
++                    }
++                    ScrollAnchor(id: "bottomAnchor")
++                }
++                .onChange(of: viewModel.stateHash) {
++                    withAnimation {
++                        proxy.scrollTo("bottomAnchor")
++                    }
++                }
++            }
++        }
++    }
++}
++
++struct ApproveOrderWithCardForm: View {
++    
++    let isLoading: Bool
++    let onSubmit: (_ request: DemoApproveOrderWithCardRequest) -> Void
++
++    @State var request = DemoApproveOrderWithCardRequest()
++
++    var body: some View {
++        FormGroup {
++            StepHeader(text: "Enter Card Information")
++            CardFormView(
++                cards: DemoCard.allCards,
++                cardNumberText: $request.cardNumber,
++                expirationDateText: $request.cardExpirationDate,
++                cvvText: $request.cardCVV
++            )
++            SegmentedEnumPicker(label: "SCA", selection: $request.sca)
++                .frame(height: 48)
++            
++            ButtonWithProgress(label: "Approve Order", isLoading: isLoading) {
++                onSubmit(request)
++            }
++        }
++    }
++}
++
++struct CardResultView: View {
++    
++    let cardResult: CardResult
++    
++    var body: some View {
++        FormGroup {
++            StepHeader(text: "Card Approval Result")
++            LeadingText("ID", weight: .bold)
++            LeadingText("\(cardResult.orderID)")
++            if let status = cardResult.status {
++                LeadingText("Order Status", weight: .bold)
++                LeadingText("\(status)")
++            }
++            LeadingText("didAttemptThreeDSecureAuthentication", weight: .bold)
++            LeadingText("\(cardResult.didAttemptThreeDSecureAuthentication)")
++        }
++    }
++}
+diff --git a/Demo/Demo/CardPayments/CardPaymentViewModel.swift b/Demo/Demo/CardPayments/CardPaymentViewModel.swift
+new file mode 100644
+index 0000000..64b6721
+--- /dev/null
++++ b/Demo/Demo/CardPayments/CardPaymentViewModel.swift
+@@ -0,0 +1,121 @@
++import Foundation
++import CardPayments
++import FraudProtection
++
++@MainActor
++@Observable
++class CardPaymentViewModel {
++    
++    let api = DemoMerchantAPI.shared
++
++    // HACK: it'd be better if we could get this information from the newly created order
++    var orderIntent: Intent = .authorize
++    
++    private let cardClient: CardClient
++    private let payPalDataCollector: PayPalDataCollector
++    
++    var createOrderState: AsyncState<Order> = .idle
++    var approveOrderState: AsyncState<CardResult> = .idle
++    var completeOrderState: AsyncState<Order> = .idle
++    
++    init() {
++        let configManager = CoreConfigManager(domain: "Card Payments")
++        let config = configManager.getCoreConfig()
++        
++        cardClient = CardClient(config: config)
++        payPalDataCollector = PayPalDataCollector(config: config)
++    }
++    
++    // this is used to track changes and drive the scroll-to-bottom animation
++    var stateHash: Int {
++        return combinedHash(of: createOrderState, approveOrderState, completeOrderState)
++    }
++
++    func createOrder(using request: DemoCreateOrderRequest) {
++        // HACK: keep a record of the intent (unless we can get it from the create order state var)
++        orderIntent = request.intent
++        
++        var vaultCardPaymentSource: OrderCardPaymentSource?
++        if request.shouldVault {
++            let customerID = request.vaultCustomerID
++            let customer = customerID.isEmpty ? nil : Customer(id: customerID)
++            let attributes = Attributes(vault: Vault(storeInVault: "ON_SUCCESS"), customer: customer)
++            let card = CardSource(attributes: attributes)
++            vaultCardPaymentSource = OrderCardPaymentSource(card: card)
++        }
++
++        var vaultPaymentSource: OrderPaymentSource?
++        if let vaultCardPaymentSource {
++            vaultPaymentSource = .card(vaultCardPaymentSource)
++        }
++
++        let amountRequest = Amount(currencyCode: "USD", value: request.amount)
++        let params = CreateOrderParams(
++            intent: request.intent.rawValue,
++            purchaseUnits: [PurchaseUnit(amount: amountRequest)],
++            paymentSource: vaultPaymentSource
++        )
++        createOrderState = .loading
++        Task {
++            do {
++                let order = try await api.createOrder(orderParams: params)
++                createOrderState = .loaded(order)
++            } catch {
++                createOrderState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++    
++    func approveOrder(using request: DemoApproveOrderWithCardRequest) {
++        guard let orderID = createOrderState.value?.id else {
++            approveOrderState = .error(message: "Order ID Required.")
++            return
++        }
++        approveOrderState = .loading
++        Task {
++            do {
++                let card = Card.createCard(
++                    cardNumber: request.cardNumber,
++                    expirationDate: request.cardExpirationDate,
++                    cvv: request.cardCVV
++                )
++                let cardRequest = CardRequest(orderID: orderID, card: card, sca: request.sca)
++                let result = try await cardClient.approveOrder(request: cardRequest)
++                approveOrderState = .loaded(result)
++            } catch {
++                print("failed in checkout with card. \(error.localizedDescription)")
++                approveOrderState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++    
++    func completeOrder() {
++        guard let orderID = createOrderState.value?.id else {
++            completeOrderState = .error(message: "Order ID Required.")
++            return
++        }
++        completeOrderState = .loading
++        Task {
++            do {
++                let clientMetadataID = payPalDataCollector.collectDeviceData()
++                let completedOrder: Order
++                switch orderIntent {
++                case .capture:
++                    completedOrder = try await api.captureOrder(
++                        orderID: orderID,
++                        clientMetadataID: clientMetadataID
++                    )
++                case .authorize:
++                    completedOrder = try await api.authorizeOrder(
++                        orderID: orderID,
++                        clientMetadataID: clientMetadataID
++                    )
++                }
++                completeOrderState = .loaded(completedOrder)
++            } catch {
++                print("Error capturing order: \(error.localizedDescription)")
++                completeOrderState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++}
+diff --git a/Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentState.swift b/Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentState.swift
+deleted file mode 100644
+index 135cb46..0000000
+--- a/Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentState.swift
++++ /dev/null
+@@ -1,51 +0,0 @@
+-import Foundation
+-import CardPayments
+-
+-struct CardPaymentState: Equatable {
+-
+-    struct CardResult: Decodable, Equatable {
+-
+-        let id: String
+-        let status: String?
+-        let didAttemptThreeDSecureAuthentication: Bool
+-    }
+-
+-    var createOrder: Order?
+-    var authorizedOrder: Order?
+-    var capturedOrder: Order?
+-    var intent: Intent = .authorize
+-    var scaSelection: SCA = .scaWhenRequired
+-    var approveResult: CardResult?
+-
+-    var createdOrderResponse: LoadingState<Order> = .idle {
+-        didSet {
+-            if case .loaded(let value) = createdOrderResponse {
+-                createOrder = value
+-            }
+-        }
+-    }
+-
+-    var approveResultResponse: LoadingState<CardResult> = .idle {
+-        didSet {
+-            if case .loaded(let value) = approveResultResponse {
+-                approveResult = value
+-            }
+-        }
+-    }
+-
+-    var capturedOrderResponse: LoadingState<Order> = .idle {
+-        didSet {
+-            if case .loaded(let value) = capturedOrderResponse {
+-                capturedOrder = value
+-            }
+-        }
+-    }
+-
+-    var authorizedOrderResponse: LoadingState<Order> = .idle {
+-        didSet {
+-            if case .loaded(let value) = authorizedOrderResponse {
+-                authorizedOrder = value
+-            }
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentViewModel.swift b/Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentViewModel.swift
+deleted file mode 100644
+index df466b2..0000000
+--- a/Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentViewModel.swift
++++ /dev/null
+@@ -1,152 +0,0 @@
+-import Foundation
+-import CardPayments
+-import CorePayments
+-import FraudProtection
+-
+-@MainActor
+-class CardPaymentViewModel: ObservableObject {
+-
+-    @Published var state = CardPaymentState()
+-    private var payPalDataCollector: PayPalDataCollector?
+-
+-    let configManager = CoreConfigManager(domain: "Card Payments")
+-
+-    private var cardClient: CardClient?
+-
+-    /// Card supports:
+-    /// - S1: no vault (paymentSource = nil)
+-    /// - S5: vault (paymentSource.card.attributes.vault)
+-    func createOrder(
+-        amount: String,
+-        selectedMerchantIntegration: MerchantIntegration,
+-        intent: String,
+-        shouldVault: Bool,
+-        customerID: String? = nil
+-    ) async throws {
+-
+-        let amountRequest = Amount(currencyCode: "USD", value: amount)
+-
+-        var paymentSource: OrderPaymentSource?
+-        if shouldVault {
+-            let customer = customerID.map { Customer(id: $0) }
+-            let attributes = Attributes(vault: Vault(storeInVault: "ON_SUCCESS"), customer: customer)
+-            let card = CardSource(attributes: attributes)
+-            paymentSource = .card(OrderCardPaymentSource(card: card))
+-        }
+-
+-        let params = CreateOrderParams(
+-            intent: intent,
+-            purchaseUnits: [PurchaseUnit(amount: amountRequest)],
+-            paymentSource: paymentSource
+-        )
+-
+-        do {
+-            DispatchQueue.main.async { self.state.createdOrderResponse = .loading }
+-            let order = try await DemoMerchantAPI.shared.createOrder(
+-                orderParams: params, integration: selectedMerchantIntegration
+-            )
+-            DispatchQueue.main.async {
+-                self.state.createdOrderResponse = .loaded(order)
+-                print("✅ fetched orderID: \(order.id) with status: \(order.status)")
+-            }
+-        } catch {
+-            DispatchQueue.main.async {
+-                self.state.createdOrderResponse = .error(message: error.localizedDescription)
+-                print("❌ failed to fetch orderID: \(error)")
+-            }
+-        }
+-    }
+-
+-    func captureOrder(orderID: String, selectedMerchantIntegration: MerchantIntegration) async throws {
+-        do {
+-            DispatchQueue.main.async {
+-                self.state.capturedOrderResponse = .loading
+-            }
+-            let payPalClientMetadataID = payPalDataCollector?.collectDeviceData()
+-            let order = try await DemoMerchantAPI.shared.captureOrder(
+-                orderID: orderID,
+-                integration: selectedMerchantIntegration,
+-                clientMetadataID: payPalClientMetadataID
+-            )
+-            DispatchQueue.main.async {
+-                self.state.capturedOrderResponse = .loaded(order)
+-            }
+-        } catch {
+-            DispatchQueue.main.async {
+-                self.state.capturedOrderResponse = .error(message: error.localizedDescription)
+-            }
+-            print("Error capturing order: \(error.localizedDescription)")
+-        }
+-    }
+-
+-    func authorizeOrder(orderID: String, selectedMerchantIntegration: MerchantIntegration) async throws {
+-        do {
+-            DispatchQueue.main.async {
+-                self.state.authorizedOrderResponse = .loading
+-            }
+-            let payPalClientMetadataID = payPalDataCollector?.collectDeviceData()
+-            let order = try await DemoMerchantAPI.shared.authorizeOrder(
+-                orderID: orderID,
+-                integration: selectedMerchantIntegration,
+-                clientMetadataID: payPalClientMetadataID
+-            )
+-            DispatchQueue.main.async {
+-                self.state.authorizedOrderResponse = .loaded(order)
+-            }
+-        } catch {
+-            DispatchQueue.main.async {
+-                self.state.authorizedOrderResponse = .error(message: error.localizedDescription)
+-            }
+-            print("Error capturing order: \(error.localizedDescription)")
+-        }
+-    }
+-
+-    func checkoutWith(card: Card, orderID: String, sca: SCA) {
+-        DispatchQueue.main.async {
+-            self.state.approveResultResponse = .loading
+-        }
+-        let config = configManager.getCoreConfig()
+-        cardClient = CardClient(config: config)
+-        payPalDataCollector = PayPalDataCollector(config: config)
+-        let cardRequest = CardRequest(orderID: orderID, card: card, sca: sca)
+-        cardClient?.approveOrder(request: cardRequest) { result in
+-            switch result {
+-            case .success(let cardResult):
+-                self.setApprovalSuccessResult(
+-                    approveResult: CardPaymentState.CardResult(
+-                        id: cardResult.orderID,
+-                        status: cardResult.status,
+-                        didAttemptThreeDSecureAuthentication: cardResult.didAttemptThreeDSecureAuthentication
+-                    )
+-                )
+-            case .failure(let error):
+-                if error == CardError.threeDSecureCanceledError {
+-                    self.setApprovalCancelResult()
+-                } else {
+-                    self.setApprovalFailureResult(error: error)
+-                }
+-            }
+-        }
+-    }
+-
+-    func setApprovalSuccessResult(approveResult: CardPaymentState.CardResult) {
+-        DispatchQueue.main.async {
+-            self.state.approveResultResponse = .loaded(
+-                approveResult
+-            )
+-        }
+-    }
+-
+-    func setApprovalFailureResult(error: Error) {
+-        DispatchQueue.main.async {
+-            self.state.approveResultResponse = .error(message: error.localizedDescription)
+-        }
+-    }
+-
+-    func setApprovalCancelResult() {
+-        print("Canceled")
+-        DispatchQueue.main.async {
+-            self.state.approveResultResponse = .idle
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardViewComponents/CardOrderActionButton.swift b/Demo/Demo/CardPayments/CardViewComponents/CardOrderActionButton.swift
+deleted file mode 100644
+index e84a28a..0000000
+--- a/Demo/Demo/CardPayments/CardViewComponents/CardOrderActionButton.swift
++++ /dev/null
+@@ -1,53 +0,0 @@
+-import SwiftUI
+-
+-struct CardOrderActionButton: View {
+-
+-    let intent: Intent
+-    let orderID: String
+-    let selectedMerchantIntegration: MerchantIntegration
+-
+-    @ObservedObject var cardPaymentViewModel: CardPaymentViewModel
+-
+-    var body: some View {
+-        ZStack {
+-            Button("\(intent.rawValue)") {
+-                completeOrder()
+-            }
+-            .buttonStyle(RoundedBlueButtonStyle())
+-            .padding()
+-
+-            if .loading == cardPaymentViewModel.state.authorizedOrderResponse ||
+-                .loading == cardPaymentViewModel.state.capturedOrderResponse {
+-                CircularProgressView()
+-            }
+-        }
+-    }
+-
+-    private func completeOrder() {
+-        if intent == .capture {
+-            Task {
+-                do {
+-                    try await cardPaymentViewModel.captureOrder(
+-                        orderID: orderID,
+-                        selectedMerchantIntegration: selectedMerchantIntegration
+-                    )
+-                    print("Order Captured. ID: \(cardPaymentViewModel.state.capturedOrder?.id ?? "")")
+-                } catch {
+-                    print("Error capturing order: \(error.localizedDescription)")
+-                }
+-            }
+-        } else {
+-            Task {
+-                do {
+-                    try await cardPaymentViewModel.authorizeOrder(
+-                        orderID: orderID,
+-                        selectedMerchantIntegration: selectedMerchantIntegration
+-                    )
+-                    print("Order Authorized. ID: \(cardPaymentViewModel.state.authorizedOrder?.id ?? "")")
+-                } catch {
+-                    print("Error authorizing order: \(error.localizedDescription)")
+-                }
+-            }
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardViewComponents/CardOrderApproveView.swift b/Demo/Demo/CardPayments/CardViewComponents/CardOrderApproveView.swift
+deleted file mode 100644
+index 4d4ea62..0000000
+--- a/Demo/Demo/CardPayments/CardViewComponents/CardOrderApproveView.swift
++++ /dev/null
+@@ -1,95 +0,0 @@
+-import SwiftUI
+-import CardPayments
+-import CorePayments
+-
+-struct CardOrderApproveView: View {
+-
+-    let cardSections: [CardSection] = [
+-        CardSection(title: "Successful Authentication Visa", numbers: ["4868 7194 6070 7704"]),
+-        CardSection(title: "Vault with Purchase (no 3DS)", numbers: ["4000 0000 0000 0002"]),
+-        CardSection(title: "Step up", numbers: ["5314 6090 4083 0349"]),
+-        CardSection(title: "Frictionless - LiabilityShift Possible", numbers: ["4005 5192 0000 0004"]),
+-        CardSection(title: "Frictionless - LiabilityShift NO", numbers: ["4020 0278 5185 3235"]),
+-        CardSection(title: "No Challenge", numbers: ["4111 1111 1111 1111"])
+-    ]
+-    let orderID: String
+-
+-    @ObservedObject var cardPaymentViewModel: CardPaymentViewModel
+-    @State private var cardNumberText: String = "4111 1111 1111 1111"
+-    @State private var expirationDateText: String = "01 / 27"
+-    @State private var cvvText: String = "123"
+-
+-    var body: some View {
+-        ScrollView {
+-            ScrollViewReader { scrollView in
+-                VStack {
+-                    VStack(spacing: 16) {
+-                        HStack {
+-                            Text("Enter Card Information")
+-                                .font(.system(size: 20))
+-                            Spacer()
+-                        }
+-
+-                        CardFormView(
+-                            cardSections: cardSections,
+-                            cardNumberText: $cardNumberText,
+-                            expirationDateText: $expirationDateText,
+-                            cvvText: $cvvText
+-                        )
+-
+-                        let card = Card.createCard(
+-                            cardNumber: cardNumberText,
+-                            expirationDate: expirationDateText,
+-                            cvv: cvvText
+-                        )
+-
+-                        Picker("SCA", selection: $cardPaymentViewModel.state.scaSelection) {
+-                            Text(SCA.scaWhenRequired.rawValue).tag(SCA.scaWhenRequired)
+-                            Text(SCA.scaAlways.rawValue).tag(SCA.scaAlways)
+-                        }
+-                        .pickerStyle(SegmentedPickerStyle())
+-                        .frame(height: 50)
+-
+-                        ZStack {
+-                            Button("Approve Order") {
+-                                cardPaymentViewModel.checkoutWith(
+-                                    card: card,
+-                                    orderID: orderID,
+-                                    sca: cardPaymentViewModel.state.scaSelection
+-                                )
+-                            }
+-                            .buttonStyle(RoundedBlueButtonStyle())
+-                            if case .loading = cardPaymentViewModel.state.approveResultResponse {
+-                                CircularProgressView()
+-                            }
+-                        }
+-                    }
+-                    .padding()
+-                    .background(
+-                        RoundedRectangle(cornerRadius: 10)
+-                            .stroke(.gray, lineWidth: 2)
+-                            .padding(5)
+-                    )
+-                    CardApprovalResultView(cardPaymentViewModel: cardPaymentViewModel)
+-                    if cardPaymentViewModel.state.approveResult != nil {
+-                        NavigationLink {
+-                            CardPaymentOrderCompletionView(orderID: orderID, cardPaymentViewModel: cardPaymentViewModel)
+-                        } label: {
+-                            Text("Complete Order Transaction")
+-                        }
+-                        .buttonStyle(RoundedBlueButtonStyle())
+-                        .padding()
+-                    }
+-                    Text("")
+-                        .id("bottomView")
+-                    Spacer()
+-                }
+-                .onChange(of: cardPaymentViewModel.state) { _ in
+-                    withAnimation {
+-                        scrollView.scrollTo("bottomView")
+-                    }
+-                }
+-            }
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentOrderCompletionView.swift b/Demo/Demo/CardPayments/CardViewComponents/CardPaymentOrderCompletionView.swift
+deleted file mode 100644
+index f653100..0000000
+--- a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentOrderCompletionView.swift
++++ /dev/null
+@@ -1,38 +0,0 @@
+-import SwiftUI
+-
+-struct CardPaymentOrderCompletionView: View {
+-
+-    let orderID: String
+-    @ObservedObject var cardPaymentViewModel: CardPaymentViewModel
+-
+-    var body: some View {
+-        let state = cardPaymentViewModel.state
+-        ScrollView {
+-            ScrollViewReader { scrollView in
+-                VStack {
+-                    CardApprovalResultView(cardPaymentViewModel: cardPaymentViewModel)
+-                    if state.approveResult != nil {
+-                        CardOrderActionButton(
+-                            intent: state.intent,
+-                            orderID: orderID,
+-                            selectedMerchantIntegration: DemoSettings.merchantIntegration,
+-                            cardPaymentViewModel: cardPaymentViewModel
+-                        )
+-                    }
+-
+-                    if state.authorizedOrder != nil || state.capturedOrder != nil {
+-                        CardOrderCompletionResultView(cardPaymentViewModel: cardPaymentViewModel)
+-                    }
+-                    Text("")
+-                        .id("bottomView")
+-                    Spacer()
+-                }
+-                .onChange(of: state) { _ in
+-                    withAnimation {
+-                        scrollView.scrollTo("bottomView")
+-                    }
+-                }
+-            }
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentView.swift b/Demo/Demo/CardPayments/CardViewComponents/CardPaymentView.swift
+deleted file mode 100644
+index 38e933d..0000000
+--- a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentView.swift
++++ /dev/null
+@@ -1,28 +0,0 @@
+-import SwiftUI
+-
+-struct CardPaymentView: View {
+-
+-    @StateObject var cardPaymentViewModel = CardPaymentViewModel()
+-
+-    var body: some View {
+-        ScrollView {
+-            VStack(spacing: 16) {
+-                CreateOrderCardPaymentView(
+-                    cardPaymentViewModel: cardPaymentViewModel,
+-                    selectedMerchantIntegration: DemoSettings.merchantIntegration
+-                )
+-                
+-                if let order = cardPaymentViewModel.state.createOrder {
+-                    OrderCreateCardResultView(cardPaymentViewModel: cardPaymentViewModel)
+-                    NavigationLink {
+-                        CardOrderApproveView(orderID: order.id, cardPaymentViewModel: cardPaymentViewModel)
+-                    } label: {
+-                        Text("Approve Order with Card")
+-                    }
+-                    .buttonStyle(RoundedBlueButtonStyle())
+-                    .padding()
+-                }
+-            }
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardApprovalResultView.swift b/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardApprovalResultView.swift
+deleted file mode 100644
+index bd19f25..0000000
+--- a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardApprovalResultView.swift
++++ /dev/null
+@@ -1,42 +0,0 @@
+-import SwiftUI
+-
+-struct CardApprovalResultView: View {
+-
+-    @ObservedObject var cardPaymentViewModel: CardPaymentViewModel
+-
+-    var body: some View {
+-        switch cardPaymentViewModel.state.approveResultResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let approvalResult):
+-            getSuccessView(approvalResult: approvalResult)
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-    }
+-
+-    func getSuccessView(approvalResult: CardPaymentState.CardResult) -> some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Card Approval Result")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            LeadingText("ID", weight: .bold)
+-            LeadingText("\(approvalResult.id)")
+-            if let status = approvalResult.status {
+-                LeadingText("Order Status", weight: .bold)
+-                LeadingText("\(status)")
+-            }
+-            LeadingText("didAttemptThreeDSecureAuthentication", weight: .bold)
+-            LeadingText("\(approvalResult.didAttemptThreeDSecureAuthentication)")
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardOrderCompletionResultView.swift b/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardOrderCompletionResultView.swift
+deleted file mode 100644
+index 58853f8..0000000
+--- a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardOrderCompletionResultView.swift
++++ /dev/null
+@@ -1,69 +0,0 @@
+-import SwiftUI
+-
+-struct CardOrderCompletionResultView: View {
+-
+-    @ObservedObject var cardPaymentViewModel: CardPaymentViewModel
+-
+-    var body: some View {
+-        switch cardPaymentViewModel.state.authorizedOrderResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let authorizedOrderResponse):
+-            getOrderSuccessView(orderResponse: authorizedOrderResponse, intent: "Authorized")
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-
+-        switch cardPaymentViewModel.state.capturedOrderResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let capturedOrderResponse):
+-            getOrderSuccessView(orderResponse: capturedOrderResponse, intent: "Captured")
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-    }
+-
+-    func getOrderSuccessView(orderResponse: Order, intent: String) -> some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Order \(intent)")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            LeadingText("Order ID", weight: .bold)
+-            LeadingText("\(orderResponse.id)")
+-            LeadingText("Status", weight: .bold)
+-            LeadingText("\(orderResponse.status)")
+-            if let lastDigits = orderResponse.paymentSource?.card?.lastDigits {
+-                LeadingText("Card Last Digits", weight: .bold)
+-                LeadingText("\(lastDigits)")
+-            }
+-            if let brand = orderResponse.paymentSource?.card?.brand {
+-                LeadingText("Brand", weight: .bold)
+-                LeadingText("\(brand)")
+-            }
+-            if let vaultStatus = orderResponse.paymentSource?.card?.attributes?.vault.status {
+-                LeadingText("Vault Status", weight: .bold)
+-                LeadingText("\(vaultStatus)")
+-            }
+-            if let vaultID = orderResponse.paymentSource?.card?.attributes?.vault.id {
+-                LeadingText("Vault ID / Payment Token", weight: .bold)
+-                LeadingText("\(vaultID)")
+-            }
+-            if let customerID = orderResponse.paymentSource?.card?.attributes?.vault.customer?.id {
+-                LeadingText("Customer ID", weight: .bold)
+-                LeadingText("\(customerID)")
+-            }
+-            Text("")
+-                .id("bottomView")
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/OrderCreateCardResultView.swift b/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/OrderCreateCardResultView.swift
+deleted file mode 100644
+index a6ade99..0000000
+--- a/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/OrderCreateCardResultView.swift
++++ /dev/null
+@@ -1,38 +0,0 @@
+-import SwiftUI
+-
+-struct OrderCreateCardResultView: View {
+-
+-    @ObservedObject var cardPaymentViewModel: CardPaymentViewModel
+-
+-    var body: some View {
+-        switch cardPaymentViewModel.state.createdOrderResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let createOrderResponse):
+-            getSuccessView(createOrderResponse: createOrderResponse)
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-    }
+-
+-    func getSuccessView(createOrderResponse: Order) -> some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Order")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            LeadingText("Order ID", weight: .bold)
+-            LeadingText("\(createOrderResponse.id)")
+-            LeadingText("Status", weight: .bold)
+-            LeadingText("\(createOrderResponse.status)")
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/CardPayments/CardViewComponents/CreateOrderCardPaymentView.swift b/Demo/Demo/CardPayments/CardViewComponents/CreateOrderCardPaymentView.swift
+deleted file mode 100644
+index 7bc130f..0000000
+--- a/Demo/Demo/CardPayments/CardViewComponents/CreateOrderCardPaymentView.swift
++++ /dev/null
+@@ -1,70 +0,0 @@
+-import SwiftUI
+-
+-struct CreateOrderCardPaymentView: View {
+-
+-    let selectedMerchantIntegration: MerchantIntegration
+-
+-    @ObservedObject var cardPaymentViewModel: CardPaymentViewModel
+-
+-    @State private var selectedIntent: Intent = .authorize
+-    @State private var vaultCustomerID: String = ""
+-    @State var shouldVaultSelected = false
+-
+-    public init(
+-        cardPaymentViewModel: CardPaymentViewModel,
+-        selectedMerchantIntegration: MerchantIntegration
+-    ) {
+-        self.cardPaymentViewModel = cardPaymentViewModel
+-        self.selectedMerchantIntegration = selectedMerchantIntegration
+-    }
+-
+-    var body: some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Create an Order")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            .frame(maxWidth: .infinity)
+-            .font(.headline)
+-            Picker("Intent", selection: $selectedIntent) {
+-                Text("AUTHORIZE").tag(Intent.authorize)
+-                Text("CAPTURE").tag(Intent.capture)
+-            }
+-            .pickerStyle(SegmentedPickerStyle())
+-            HStack {
+-                Toggle("Should Vault with Purchase", isOn: $shouldVaultSelected)
+-                Spacer()
+-            }
+-            FloatingLabelTextField(placeholder: "Vault Customer ID (Optional)", text: $vaultCustomerID)
+-            ZStack {
+-                Button("Create an Order") {
+-                    Task {
+-                        do {
+-                            cardPaymentViewModel.state.intent = selectedIntent
+-                            try await cardPaymentViewModel.createOrder(
+-                                amount: "10.00",
+-                                selectedMerchantIntegration: DemoSettings.merchantIntegration,
+-                                intent: selectedIntent.rawValue,
+-                                shouldVault: shouldVaultSelected,
+-                                customerID: vaultCustomerID.isEmpty ? nil : vaultCustomerID
+-                            )
+-                        } catch {
+-                            print("Error in getting setup token. \(error.localizedDescription)")
+-                        }
+-                    }
+-                }
+-                .buttonStyle(RoundedBlueButtonStyle())
+-                if case .loading = cardPaymentViewModel.state.createdOrderResponse {
+-                    CircularProgressView()
+-                }
+-            }
+-        }
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/CardVault/CardVaultView.swift b/Demo/Demo/CardVault/CardVaultView.swift
+new file mode 100644
+index 0000000..8049dc4
+--- /dev/null
++++ b/Demo/Demo/CardVault/CardVaultView.swift
+@@ -0,0 +1,159 @@
++import SwiftUI
++import CardPayments
++import CorePayments
++
++struct CardVaultView: View {
++    
++    @Environment(CardVaultViewModel.self)
++    var viewModel
++    
++    var createSetupTokenState: AsyncState<CreateSetupTokenResponse> { viewModel.createSetupTokenState }
++    var updateSetupTokenState: AsyncState<CardVaultResult> { viewModel.updateSetupTokenState }
++    var createPaymentTokenState: AsyncState<PaymentTokenResponse> { viewModel.createPaymentTokenState }
++
++    // MARK: Views
++    var body: some View {
++        ScrollViewReader { proxy in
++            ScrollView {
++                VStack(spacing: 16) {
++                    CreateCardSetupTokenForm(isLoading: createSetupTokenState.isLoading) { request in
++                        viewModel.createSetupToken(with: request)
++                    }
++                    AsyncStateView(createSetupTokenState) { createSetupTokenResponse in
++                        CreateSetupTokenResponseView(response: createSetupTokenResponse)
++                        UpdateCardSetupTokenForm(isLoading: updateSetupTokenState.isLoading) { card in
++                            viewModel.updateSetupToken(with: card)
++                        }
++                    }
++                    AsyncStateView(updateSetupTokenState) { updateSetupTokenResult in
++                        UpdateSetupTokenResultView(result: updateSetupTokenResult)
++                        CreatePaymentTokenForm(isLoading: createPaymentTokenState.isLoading) {
++                            viewModel.createPaymentToken()
++                        }
++                    }
++                    AsyncStateView(createPaymentTokenState) { paymentTokenResponse in
++                        PaymentTokenResponseView(response: paymentTokenResponse)
++                    }
++                    ScrollAnchor(id: "bottomAnchor")
++                }
++                .onChange(of: viewModel.stateHash) {
++                    withAnimation {
++                        proxy.scrollTo("bottomAnchor")
++                    }
++                }
++            }
++        }
++    }
++}
++
++struct UpdateCardSetupTokenForm: View {
++    
++    let isLoading: Bool
++    let onSubmit: (_ card: Card) -> Void
++    
++    @State private var cardNumberText: String = "4111 1111 1111 1111"
++    @State private var expirationDateText: String = "01 / 27"
++    @State private var cvvText: String = "123"
++
++    var body: some View {
++        VStack(spacing: 16) {
++            HStack {
++                Text("Vault Card")
++                    .font(.system(size: 20))
++                Spacer()
++            }
++
++            CardFormView(
++                cards: DemoCard.allCards,
++                cardNumberText: $cardNumberText,
++                expirationDateText: $expirationDateText,
++                cvvText: $cvvText
++            )
++
++            let card = Card.createCard(
++                cardNumber: cardNumberText,
++                expirationDate: expirationDateText,
++                cvv: cvvText
++            )
++            ZStack {
++                ButtonWithProgress(label: "Update Setup Token", isLoading: isLoading) {
++                    onSubmit(card)
++                }
++            }
++        }
++        .padding()
++        .background(
++            RoundedRectangle(cornerRadius: 10)
++                .stroke(.gray, lineWidth: 2)
++                .padding(5)
++        )
++    }
++}
++
++struct UpdateSetupTokenResultView: View {
++    
++    let result: CardVaultResult
++
++    var body: some View {
++        VStack(spacing: 16) {
++            HStack {
++                Text("Vault Success")
++                    .font(.system(size: 20))
++                Spacer()
++            }
++            LeadingText("ID", weight: .bold)
++            LeadingText("\(result.setupTokenID)")
++            if let status = result.status {
++                LeadingText("status", weight: .bold)
++                LeadingText("\(status)")
++            }
++
++            LeadingText("didAttemptThreeDSecureAuthentication", weight: .bold)
++            LeadingText("\(result.didAttemptThreeDSecureAuthentication)")
++        }
++        .frame(maxWidth: .infinity)
++        .padding()
++        .background(
++            RoundedRectangle(cornerRadius: 10)
++                .stroke(.gray, lineWidth: 2)
++                .padding(5)
++        )
++    }
++}
++
++struct CreatePaymentTokenForm: View {
++    
++    let isLoading: Bool
++    let onSubmit: () -> Void
++
++    var body: some View {
++        VStack(spacing: 16) {
++            HStack {
++                Text("Create a Payment Method Token")
++                    .font(.system(size: 20))
++                Spacer()
++            }
++            .frame(maxWidth: .infinity)
++            .font(.headline)
++            ZStack {
++                ButtonWithProgress(label: "Create Payment Token", isLoading: isLoading) {
++                    onSubmit()
++                }
++            }
++        }
++        .padding()
++        .background(
++            RoundedRectangle(cornerRadius: 10)
++                .stroke(.gray, lineWidth: 2)
++                .padding(5)
++        )
++    }
++}
++
++struct CardVault_Previews: PreviewProvider {
++
++    static var previews: some View {
++        CardVaultView()
++            .environment(CardVaultViewModel())
++    }
++}
+diff --git a/Demo/Demo/CardVault/CardVaultViewModel.swift b/Demo/Demo/CardVault/CardVaultViewModel.swift
+new file mode 100644
+index 0000000..340cc9d
+--- /dev/null
++++ b/Demo/Demo/CardVault/CardVaultViewModel.swift
+@@ -0,0 +1,90 @@
++import Foundation
++import CardPayments
++import CorePayments
++
++@Observable
++@MainActor
++class CardVaultViewModel {
++    
++    // MARK: Private Properties
++    private let api = DemoMerchantAPI.shared
++    private let cardClient: CardClient
++    
++    // MARK: Observable Properties
++    var createSetupTokenState: AsyncState<CreateSetupTokenResponse> = .idle
++    var updateSetupTokenState: AsyncState<CardVaultResult> = .idle
++    var createPaymentTokenState: AsyncState<PaymentTokenResponse> = .idle
++    
++    // this is used to track changes and drive the scroll-to-bottom animation
++    var stateHash: Int {
++        return combinedHash(of: createSetupTokenState, updateSetupTokenState, createPaymentTokenState)
++    }
++
++    // MARK: Initializers
++    init() {
++        let configManager = CoreConfigManager(domain: "Card Payments")
++        let config = configManager.getCoreConfig()
++        cardClient = CardClient(config: config)
++    }
++
++    // MARK: Methods
++    func createSetupToken(with request: DemoCreateCardSetupTokenRequest) {
++        createSetupTokenState = .loading
++        Task {
++            do {
++                let response = try await api.createSetupToken(using: request)
++                createSetupTokenState = .loaded(response)
++            } catch {
++                createSetupTokenState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++    
++    func updateSetupToken(with card: Card) {
++        if let setupTokenResult = createSetupTokenState.value {
++            updateSetupTokenState = .loading
++            Task {
++                let setupTokenID = setupTokenResult.id
++                let vaultRequest = CardVaultRequest(card: card, setupTokenID: setupTokenID)
++                cardClient.vault(vaultRequest) { vaultResult in
++                    Task { @MainActor [weak self] in
++                        self?.captureVaultResult(vaultResult)
++                    }
++                }
++            }
++        } else {
++            updateSetupTokenState = .error(message: "Setup Token Required.")
++        }
++    }
++    
++    private func captureVaultResult(_ vaultResult: Result<CardVaultResult, CoreSDKError>) {
++        switch vaultResult {
++        case .success(let vaultResult):
++            updateSetupTokenState = .loaded(vaultResult)
++        case .failure(let error):
++            if error == CardError.threeDSecureCanceledError {
++                updateSetupTokenState = .idle
++            } else {
++                let errorMessage = error.localizedDescription
++                updateSetupTokenState = .error(message: errorMessage)
++            }
++        }
++    }
++    
++    func createPaymentToken() {
++        guard let setupTokenID = createSetupTokenState.value?.id else {
++            createPaymentTokenState = .error(message: "Setup Token Required.")
++            return
++        }
++        
++        createPaymentTokenState = .loading
++        Task {
++            do {
++                let result = try await api.createPaymentToken(setupTokenID: setupTokenID)
++                createPaymentTokenState = .loaded(result)
++            } catch {
++                createPaymentTokenState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++}
+diff --git a/Demo/Demo/CardVault/CardVaultViewModel/CardVaultViewModel.swift b/Demo/Demo/CardVault/CardVaultViewModel/CardVaultViewModel.swift
+deleted file mode 100644
+index 4ce0217..0000000
+--- a/Demo/Demo/CardVault/CardVaultViewModel/CardVaultViewModel.swift
++++ /dev/null
+@@ -1,56 +0,0 @@
+-import Foundation
+-import CardPayments
+-import CorePayments
+-
+-@MainActor
+-class CardVaultViewModel: VaultViewModel {
+-
+-    let configManager = CoreConfigManager(domain: "Card Vault")
+-
+-    func vault(card: Card, setupToken: String) {
+-        DispatchQueue.main.async {
+-            self.state.updateSetupTokenResponse = .loading
+-        }
+-        let config = configManager.getCoreConfig()
+-        let cardClient = CardClient(config: config)
+-        let cardVaultRequest = CardVaultRequest(card: card, setupTokenID: setupToken)
+-        cardClient.vault(cardVaultRequest) { result in
+-            switch result {
+-            case .success(let cardVaultResult):
+-                self.setUpdateSetupTokenResult(vaultResult: cardVaultResult, vaultError: nil)
+-            case .failure(let error):
+-                self.setUpdateSetupTokenResult(vaultResult: nil, vaultError: error)
+-            }
+-        }
+-    }
+-
+-    func isCardFormValid(cardNumber: String, expirationDate: String, cvv: String) -> Bool {
+-        let cleanedCardNumber = cardNumber.replacingOccurrences(of: " ", with: "")
+-        let cleanedExpirationDate = expirationDate.replacingOccurrences(of: " / ", with: "")
+-
+-        let enabled = cleanedCardNumber.count >= 15 && cleanedCardNumber.count <= 19
+-        && cleanedExpirationDate.count == 4 && cvv.count >= 3 && cvv.count <= 4
+-        return enabled
+-    }
+-
+-    func setUpdateSetupTokenResult(vaultResult: CardVaultResult? = nil, vaultError: Error? = nil) {
+-        DispatchQueue.main.async {
+-            if let vaultResult {
+-                self.state.updateSetupTokenResponse = .loaded(
+-                    UpdateSetupTokenResult(
+-                        id: vaultResult.setupTokenID,
+-                        status: vaultResult.status,
+-                        didAttemptThreeDSecureAuthentication: vaultResult.didAttemptThreeDSecureAuthentication
+-                    )
+-                )
+-            } else if let vaultError {
+-                if let error = vaultError as? CoreSDKError, error == CardError.threeDSecureCanceledError {
+-                    print("Canceled")
+-                    self.state.updateSetupTokenResponse = .idle
+-                } else {
+-                    self.state.updateSetupTokenResponse = .error(message: vaultError.localizedDescription)
+-                }
+-            }
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/CardVault/CardVaultViews/CardVaultView.swift b/Demo/Demo/CardVault/CardVaultViews/CardVaultView.swift
+deleted file mode 100644
+index fa63e35..0000000
+--- a/Demo/Demo/CardVault/CardVaultViews/CardVaultView.swift
++++ /dev/null
+@@ -1,68 +0,0 @@
+-import SwiftUI
+-
+-struct CardVaultView: View {
+-
+-    @StateObject var cardVaultViewModel = CardVaultViewModel()
+-    @State var sca: String? = "SCA_WHEN_REQUIRED"
+-
+-    // MARK: Views
+-
+-    var body: some View {
+-        ScrollView {
+-            ScrollViewReader { scrollView in
+-                VStack(spacing: 16) {
+-                    CreateSetupTokenView(
+-                        selectedMerchantIntegration: DemoSettings.merchantIntegration,
+-                        vaultViewModel: cardVaultViewModel,
+-                        paymentType: .card
+-                    )
+-                    SetupTokenResultView(vaultViewModel: cardVaultViewModel)
+-                    if let setupToken = cardVaultViewModel.state.setupToken {
+-                        UpdateSetupTokenView(cardVaultViewModel: cardVaultViewModel, setupToken: setupToken.id)
+-                    }
+-                    UpdateSetupTokenResultView(cardVaultViewModel: cardVaultViewModel)
+-                    if let updateSetupToken = cardVaultViewModel.state.updateSetupToken {
+-                        CreatePaymentTokenView(
+-                            vaultViewModel: cardVaultViewModel,
+-                            selectedMerchantIntegration: DemoSettings.merchantIntegration,
+-                            setupToken: updateSetupToken.id
+-                        )
+-                    }
+-                    PaymentTokenResultView(vaultViewModel: cardVaultViewModel)
+-                    switch cardVaultViewModel.state.paymentTokenResponse {
+-                    case .loaded, .error:
+-                        VStack {
+-                            Button("Reset") {
+-                                cardVaultViewModel.resetState()
+-                            }
+-                            .foregroundColor(.black)
+-                            .padding()
+-                            .frame(maxWidth: .infinity)
+-                            .background(.gray)
+-                            .cornerRadius(10)
+-                        }
+-                        .padding(5)
+-                    default:
+-                        EmptyView()
+-                    }
+-                    Text("")
+-                        .id("bottomView")
+-                        .frame(maxWidth: .infinity, alignment: .top)
+-                        .padding(.horizontal, 10)
+-                        .onChange(of: cardVaultViewModel.state) { _ in
+-                            withAnimation {
+-                                scrollView.scrollTo("bottomView")
+-                            }
+-                        }
+-                }
+-            }
+-        }
+-    }
+-}
+-
+-struct CardVault_Previews: PreviewProvider {
+-
+-    static var previews: some View {
+-        CardVaultView()
+-    }
+-}
+diff --git a/Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenResultView.swift b/Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenResultView.swift
+deleted file mode 100644
+index 2e3c926..0000000
+--- a/Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenResultView.swift
++++ /dev/null
+@@ -1,43 +0,0 @@
+-import SwiftUI
+-
+-struct UpdateSetupTokenResultView: View {
+-
+-    @ObservedObject var cardVaultViewModel: CardVaultViewModel
+-
+-    var body: some View {
+-        switch cardVaultViewModel.state.updateSetupTokenResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let updateSetupTokenResponse):
+-            getSuccessView(updateSetupTokenResponse: updateSetupTokenResponse)
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-    }
+-
+-    func getSuccessView(updateSetupTokenResponse: UpdateSetupTokenResult) -> some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Vault Success")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            LeadingText("ID", weight: .bold)
+-            LeadingText("\(updateSetupTokenResponse.id)")
+-            if let status = updateSetupTokenResponse.status {
+-                LeadingText("status", weight: .bold)
+-                LeadingText("\(status)")
+-            }
+-
+-            LeadingText("didAttemptThreeDSecureAuthentication", weight: .bold)
+-            LeadingText("\(updateSetupTokenResponse.didAttemptThreeDSecureAuthentication)")
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenView.swift b/Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenView.swift
+deleted file mode 100644
+index b90045b..0000000
+--- a/Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenView.swift
++++ /dev/null
+@@ -1,68 +0,0 @@
+-import SwiftUI
+-import CardPayments
+-import CorePayments
+-
+-struct UpdateSetupTokenView: View {
+-
+-    let setupToken: String
+-    let cardSections: [CardSection] = [
+-        // source: https://developer.paypal.com/api/rest/sandbox/card-testing/#link-testcardnumbers
+-        CardSection(title: "Successful Step Up Authentication - Visa", numbers: ["4005 5192 0000 0004"]),
+-        // source: https://developer.paypal.com/api/rest/sandbox/card-testing/#link-testcardnumbers
+-        CardSection(title: "Successful Step Up Authentication, LiabilityShift NO  - American Express", numbers: ["371449635398431"]),
+-        CardSection(title: "Failed Step Up Authentication - Matercard", numbers: ["5131 0160 7884 5457"]),
+-        CardSection(title: "Frictionless - LiabilityShift Possible", numbers: ["4005 5192 0000 0004"]),
+-        CardSection(title: "Frictionless - LiabilityShift NO", numbers: ["4020 0278 5185 3235"]),
+-        CardSection(title: "No Challenge", numbers: ["4111 1111 1111 1111"])
+-    ]
+-
+-    @State private var cardNumberText: String = "4111 1111 1111 1111"
+-    @State private var expirationDateText: String = "01 / 27"
+-    @State private var cvvText: String = "123"
+-
+-    @ObservedObject var cardVaultViewModel: CardVaultViewModel
+-
+-    public init(cardVaultViewModel: CardVaultViewModel, setupToken: String) {
+-        self.cardVaultViewModel = cardVaultViewModel
+-        self.setupToken = setupToken
+-    }
+-
+-    var body: some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Vault Card")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-
+-            CardFormView(
+-                cardSections: cardSections,
+-                cardNumberText: $cardNumberText,
+-                expirationDateText: $expirationDateText,
+-                cvvText: $cvvText
+-            )
+-
+-            let card = Card.createCard(
+-                cardNumber: cardNumberText,
+-                expirationDate: expirationDateText,
+-                cvv: cvvText
+-            )
+-
+-            ZStack {
+-                Button("Vault Card") {
+-                    cardVaultViewModel.vault(card: card, setupToken: setupToken)
+-                }
+-                .buttonStyle(RoundedBlueButtonStyle())
+-                if case .loading = cardVaultViewModel.state.updateSetupTokenResponse {
+-                    CircularProgressView()
+-                }
+-            }
+-        }
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/Extensions/CardResult+Hashable.swift b/Demo/Demo/Extensions/CardResult+Hashable.swift
+new file mode 100644
+index 0000000..81af346
+--- /dev/null
++++ b/Demo/Demo/Extensions/CardResult+Hashable.swift
+@@ -0,0 +1,16 @@
++import CardPayments
++
++extension CardResult: @retroactive Hashable {
++    
++    public static func == (lhs: CardResult, rhs: CardResult) -> Bool {
++        return lhs.orderID == rhs.orderID
++        && lhs.status == rhs.status
++        && lhs.didAttemptThreeDSecureAuthentication == rhs.didAttemptThreeDSecureAuthentication
++    }
++    
++    public func hash(into hasher: inout Hasher) {
++        hasher.combine(orderID)
++        hasher.combine(status)
++        hasher.combine(didAttemptThreeDSecureAuthentication)
++    }
++}
+diff --git a/Demo/Demo/Extensions/CardVaultResult+Hashable.swift b/Demo/Demo/Extensions/CardVaultResult+Hashable.swift
+new file mode 100644
+index 0000000..0b48534
+--- /dev/null
++++ b/Demo/Demo/Extensions/CardVaultResult+Hashable.swift
+@@ -0,0 +1,16 @@
++import CardPayments
++
++extension CardVaultResult: @retroactive Hashable {
++    
++    public static func == (lhs: CardVaultResult, rhs: CardVaultResult) -> Bool {
++        return lhs.setupTokenID == rhs.setupTokenID
++        && lhs.status == rhs.status
++        && lhs.didAttemptThreeDSecureAuthentication == rhs.didAttemptThreeDSecureAuthentication
++    }
++
++    public func hash(into hasher: inout Hasher) {
++        hasher.combine(setupTokenID)
++        hasher.combine(status)
++        hasher.combine(didAttemptThreeDSecureAuthentication)
++    }
++}
+diff --git a/Demo/Demo/Extensions/PayPalCheckoutResult+Hashable.swift b/Demo/Demo/Extensions/PayPalCheckoutResult+Hashable.swift
+new file mode 100644
+index 0000000..0660eeb
+--- /dev/null
++++ b/Demo/Demo/Extensions/PayPalCheckoutResult+Hashable.swift
+@@ -0,0 +1,13 @@
++import PayPalPayments
++
++extension PayPalCheckoutResult: @retroactive Hashable {
++    
++    public static func == (lhs: PayPalCheckoutResult, rhs: PayPalCheckoutResult) -> Bool {
++        return lhs.orderID == rhs.orderID && lhs.payerID == rhs.payerID
++    }
++    
++    public func hash(into hasher: inout Hasher) {
++        hasher.combine(orderID)
++        hasher.combine(payerID)
++    }
++}
+diff --git a/Demo/Demo/Extensions/PayPalVaultResult+Hashable.swift b/Demo/Demo/Extensions/PayPalVaultResult+Hashable.swift
+new file mode 100644
+index 0000000..7e7e2e0
+--- /dev/null
++++ b/Demo/Demo/Extensions/PayPalVaultResult+Hashable.swift
+@@ -0,0 +1,13 @@
++import PayPalPayments
++
++extension PayPalVaultResult: @retroactive Hashable {
++    
++    public static func == (lhs: PayPalVaultResult, rhs: PayPalVaultResult) -> Bool {
++        return lhs.tokenID == rhs.tokenID && lhs.approvalSessionID == rhs.approvalSessionID
++    }
++    
++    public func hash(into hasher: inout Hasher) {
++        hasher.combine(tokenID)
++        hasher.combine(approvalSessionID)
++    }
++}
+diff --git a/Demo/Demo/Extensions/SCA+CaseIterable.swift b/Demo/Demo/Extensions/SCA+CaseIterable.swift
+new file mode 100644
+index 0000000..1942c32
+--- /dev/null
++++ b/Demo/Demo/Extensions/SCA+CaseIterable.swift
+@@ -0,0 +1,6 @@
++import CardPayments
++
++extension SCA: @retroactive CaseIterable {
++    
++    public static let allCases: [SCA] = [.scaAlways, .scaWhenRequired]
++}
+diff --git a/Demo/Demo/Extensions/VenmoCheckoutResult+Hashable.swift b/Demo/Demo/Extensions/VenmoCheckoutResult+Hashable.swift
+new file mode 100644
+index 0000000..081e989
+--- /dev/null
++++ b/Demo/Demo/Extensions/VenmoCheckoutResult+Hashable.swift
+@@ -0,0 +1,13 @@
++import VenmoPayments
++
++extension VenmoCheckoutResult: @retroactive Hashable {
++
++    public static func == (lhs: VenmoCheckoutResult, rhs: VenmoCheckoutResult) -> Bool {
++        return lhs.orderID == rhs.orderID && lhs.payerID == rhs.payerID
++    }
++
++    public func hash(into hasher: inout Hasher) {
++        hasher.combine(orderID)
++        hasher.combine(payerID)
++    }
++}
+diff --git a/Demo/Demo/Models/ApprovalResult.swift b/Demo/Demo/Models/ApprovalResult.swift
+deleted file mode 100644
+index 249aa94..0000000
+--- a/Demo/Demo/Models/ApprovalResult.swift
++++ /dev/null
+@@ -1,5 +0,0 @@
+-struct ApprovalResult {
+-
+-    let orderId: String
+-    let payerId: String
+-}
+diff --git a/Demo/Demo/Models/AsyncState.swift b/Demo/Demo/Models/AsyncState.swift
+new file mode 100644
+index 0000000..625d6e9
+--- /dev/null
++++ b/Demo/Demo/Models/AsyncState.swift
+@@ -0,0 +1,32 @@
++enum AsyncState<T: Hashable>: Hashable {
++
++    case idle
++    case loading
++    case error(message: String)
++    case loaded(_ value: T)
++    
++    var value: T? {
++        switch self {
++        case .loaded(let value): return value
++        default: return nil
++        }
++    }
++    
++    var isLoading: Bool {
++        switch self {
++        case .loading:
++            return true
++        default:
++            return false
++        }
++    }
++    
++    var isIdleOrLoading: Bool {
++        switch self {
++        case .idle, .loading:
++            return true
++        default:
++            return false
++        }
++    }
++}
+diff --git a/Demo/Demo/Models/CreateSetupTokenResponse.swift b/Demo/Demo/Models/CreateSetupTokenResponse.swift
+index 5bdc8f2..234f3f3 100644
+--- a/Demo/Demo/Models/CreateSetupTokenResponse.swift
++++ b/Demo/Demo/Models/CreateSetupTokenResponse.swift
+@@ -1,6 +1,6 @@
+ import Foundation
+ 
+-struct CreateSetupTokenResponse: Decodable, Equatable {
++struct CreateSetupTokenResponse: Decodable, Equatable, Hashable {
+ 
+     static func == (lhs: CreateSetupTokenResponse, rhs: CreateSetupTokenResponse) -> Bool {
+         lhs.id == rhs.id
+@@ -9,7 +9,7 @@ struct CreateSetupTokenResponse: Decodable, Equatable {
+     let id, status: String
+     let customer: Customer?
+ 
+-    struct Customer: Decodable {
++    struct Customer: Decodable, Hashable {
+         
+         let id: String
+     }
+diff --git a/Demo/Demo/Models/DemoApproveOrderWithCardRequest.swift b/Demo/Demo/Models/DemoApproveOrderWithCardRequest.swift
+new file mode 100644
+index 0000000..1621702
+--- /dev/null
++++ b/Demo/Demo/Models/DemoApproveOrderWithCardRequest.swift
+@@ -0,0 +1,11 @@
++import Foundation
++import CardPayments
++
++@Observable
++class DemoApproveOrderWithCardRequest {
++    
++    var cardNumber: String = "4111 1111 1111 1111"
++    var cardExpirationDate: String = "01 / 28"
++    var cardCVV: String = "123"
++    var sca: SCA = .scaAlways
++}
+diff --git a/Demo/Demo/Models/DemoApproveOrderWithPayPalRequest.swift b/Demo/Demo/Models/DemoApproveOrderWithPayPalRequest.swift
+new file mode 100644
+index 0000000..292c5c2
+--- /dev/null
++++ b/Demo/Demo/Models/DemoApproveOrderWithPayPalRequest.swift
+@@ -0,0 +1,13 @@
++import Foundation
++import PayPalPayments
++
++@Observable
++class DemoApproveOrderWithPayPalRequest {
++    
++    var userAction: PayPalUserAction = .payNow
++    var userIdentity: UserIdentitySelection = .none
++    var email = ""
++    var phone = ""
++    var ssid = ""
++    var amount = "10.00"
++}
+diff --git a/Demo/Demo/Models/DemoCard.swift b/Demo/Demo/Models/DemoCard.swift
+new file mode 100644
+index 0000000..861bc88
+--- /dev/null
++++ b/Demo/Demo/Models/DemoCard.swift
+@@ -0,0 +1,18 @@
++import Foundation
++
++struct DemoCard: Identifiable {
++
++    let id = UUID()
++    let title: String
++    let numbers: [String]
++    
++    // source: https://developer.paypal.com/api/rest/sandbox/card-testing/#link-testcardnumbers
++    static let allCards = [
++        DemoCard(title: "Successful Authentication Visa", numbers: ["4868 7194 6070 7704"]),
++        DemoCard(title: "Vault with Purchase (no 3DS)", numbers: ["4000 0000 0000 0002"]),
++        DemoCard(title: "Step up", numbers: ["5314 6090 4083 0349"]),
++        DemoCard(title: "Frictionless - LiabilityShift Possible", numbers: ["4005 5192 0000 0004"]),
++        DemoCard(title: "Frictionless - LiabilityShift NO", numbers: ["4020 0278 5185 3235"]),
++        DemoCard(title: "No Challenge", numbers: ["4111 1111 1111 1111"])
++    ]
++}
+diff --git a/Demo/Demo/Models/DemoCreateCardSetupTokenRequest.swift b/Demo/Demo/Models/DemoCreateCardSetupTokenRequest.swift
+new file mode 100644
+index 0000000..5f5b94b
+--- /dev/null
++++ b/Demo/Demo/Models/DemoCreateCardSetupTokenRequest.swift
+@@ -0,0 +1,9 @@
++import Foundation
++import CardPayments
++
++@Observable
++class DemoCreateCardSetupTokenRequest {
++    
++    var sca: SCA = .scaAlways
++    var customerID = ""
++}
+diff --git a/Demo/Demo/Models/DemoCreateOrderRequest.swift b/Demo/Demo/Models/DemoCreateOrderRequest.swift
+new file mode 100644
+index 0000000..67f93c1
+--- /dev/null
++++ b/Demo/Demo/Models/DemoCreateOrderRequest.swift
+@@ -0,0 +1,10 @@
++import Foundation
++
++@Observable
++class DemoCreateOrderRequest {
++    
++    var amount = "10.00"
++    var intent: Intent = .authorize
++    var shouldVault = false
++    var vaultCustomerID = ""
++}
+diff --git a/Demo/Demo/Models/DemoCreatePayPalSetupTokenRequest.swift b/Demo/Demo/Models/DemoCreatePayPalSetupTokenRequest.swift
+new file mode 100644
+index 0000000..fdb5cae
+--- /dev/null
++++ b/Demo/Demo/Models/DemoCreatePayPalSetupTokenRequest.swift
+@@ -0,0 +1,7 @@
++import Foundation
++
++@Observable
++class DemoCreatePayPalSetupTokenRequest {
++    
++    var customerID = ""
++}
+diff --git a/Demo/Demo/Models/DemoUpdatePayPalSetupTokenRequest.swift b/Demo/Demo/Models/DemoUpdatePayPalSetupTokenRequest.swift
+new file mode 100644
+index 0000000..f28c592
+--- /dev/null
++++ b/Demo/Demo/Models/DemoUpdatePayPalSetupTokenRequest.swift
+@@ -0,0 +1,12 @@
++import Foundation
++import PayPalPayments
++
++@Observable
++class DemoUpdatePayPalSetupTokenRequest {
++    
++    var userAction: PayPalUserAction = .setupNow
++    var userIdentity: UserIdentitySelection = .none
++    var email = ""
++    var phone = ""
++    var ssid = ""
++}
+diff --git a/Demo/Demo/Models/Order.swift b/Demo/Demo/Models/Order.swift
+index 4076070..04e50aa 100644
+--- a/Demo/Demo/Models/Order.swift
++++ b/Demo/Demo/Models/Order.swift
+@@ -1,10 +1,10 @@
+-struct Order: Codable, Equatable {
++struct Order: Codable, Equatable, Hashable {
+     
+     let id: String
+     let status: String
+     let paymentSource: PaymentSource?
+ 
+-    struct PaymentSource: Codable, Equatable {
++    struct PaymentSource: Codable, Equatable, Hashable {
+         
+         let card: Card?
+         let paypal: PayPal?
+@@ -29,32 +29,32 @@ struct Order: Codable, Equatable {
+         paymentSource = try container.decodeIfPresent(PaymentSource.self, forKey: .paymentSource)
+     }
+ 
+-    struct Card: Codable, Equatable {
++    struct Card: Codable, Equatable, Hashable {
+ 
+         let lastDigits: String?
+         let brand: String?
+         let attributes: Attributes?
+     }
+ 
+-    struct PayPal: Codable, Equatable {
++    struct PayPal: Codable, Equatable, Hashable {
+ 
+         let emailAddress: String?
+         let attributes: Attributes?
+     }
+ 
+-    struct Attributes: Codable, Equatable {
++    struct Attributes: Codable, Equatable, Hashable {
+         
+         let vault: Vault
+     }
+ 
+-    struct Vault: Codable, Equatable {
++    struct Vault: Codable, Equatable, Hashable {
+         
+         let id: String?
+         let status: String
+         let customer: Customer?
+     }
+ 
+-    struct Customer: Codable, Equatable {
++    struct Customer: Codable, Equatable, Hashable {
+         
+         let id: String
+     }
+diff --git a/Demo/Demo/Models/PaymentTokenResponse.swift b/Demo/Demo/Models/PaymentTokenResponse.swift
+index c0566ba..8ae0011 100644
+--- a/Demo/Demo/Models/PaymentTokenResponse.swift
++++ b/Demo/Demo/Models/PaymentTokenResponse.swift
+@@ -1,31 +1,31 @@
+ import Foundation
+ 
+-struct PaymentTokenResponse: Decodable, Equatable {
++struct PaymentTokenResponse: Decodable, Equatable, Hashable {
+     
+     let id: String
+     let customer: Customer
+     let paymentSource: PaymentSource
+ }
+ 
+-struct Customer: Codable, Equatable {
++struct Customer: Codable, Equatable, Hashable {
+ 
+     let id: String
+ }
+ 
+-struct PaymentSource: Decodable, Equatable {
++struct PaymentSource: Decodable, Equatable, Hashable {
+     
+     var card: CardPaymentSource?
+     var paypal: PayPalPaymentSource?
+ }
+ 
+-struct CardPaymentSource: Decodable, Equatable {
++struct CardPaymentSource: Decodable, Equatable, Hashable {
+ 
+     let brand: String?
+     let lastDigits: String
+     let expiry: String
+ }
+ 
+-struct PayPalPaymentSource: Decodable, Equatable {
++struct PayPalPaymentSource: Decodable, Equatable, Hashable {
+ 
+     let emailAddress: String
+ }
+diff --git a/Demo/Demo/Networking/DemoMerchantAPI.swift b/Demo/Demo/Networking/DemoMerchantAPI.swift
+index d81756a..82706f3 100644
+--- a/Demo/Demo/Networking/DemoMerchantAPI.swift
++++ b/Demo/Demo/Networking/DemoMerchantAPI.swift
+@@ -42,14 +42,39 @@ final class DemoMerchantAPI {
+     static let shared = DemoMerchantAPI()
+ 
+     private init() {}
+-
++    
++    func createSetupToken(
++        using request: DemoCreateCardSetupTokenRequest
++    ) async throws -> CreateSetupTokenResponse {
++        let experienceContext = VaultExperienceContext()
++        let verification = request.sca.rawValue
++        return try await createSetupToken(
++            customerID: request.customerID,
++            paymentSource: .card(verification: verification, experienceContext: experienceContext)
++        )
++    }
++    
+     func createSetupToken(
++        using request: DemoCreatePayPalSetupTokenRequest
++    ) async throws -> CreateSetupTokenResponse {
++        let appSwitchURL = DemoSettings.environment.returnBaseURL
++        let experienceContext =
++            VaultExperienceContext(appSwitchContext: AppSwitchContext(appUrl: appSwitchURL))
++        return try await createSetupToken(
++            customerID: request.customerID,
++            paymentSource: .paypal(usageType: "MERCHANT", experienceContext: experienceContext)
++        )
++    }
++    
++    private func createSetupToken(
+         customerID: String? = nil,
+-        integration: MerchantIntegration,
+         paymentSource: PaymentSourceType
+     ) async throws -> CreateSetupTokenResponse {
+         do {
+-            let customer = VaultCustomer(id: customerID)
++            var customer: VaultCustomer?
++            if let customerID, !customerID.isEmpty {
++                customer = VaultCustomer(id: customerID)
++            }
+             let requestBody =
+                 CreateSetupTokenParam(customer: customer, paymentSource: paymentSource)
+ 
+@@ -65,12 +90,9 @@ final class DemoMerchantAPI {
+         }
+     }
+ 
+-    func createPaymentToken(
+-        setupToken: String,
+-        integration: MerchantIntegration
+-    ) async throws -> PaymentTokenResponse {
++    func createPaymentToken(setupTokenID: String) async throws -> PaymentTokenResponse {
+         do {
+-            let paymentSource = PaymentTokenParam.PaymentSource(setupTokenID: setupToken)
++            let paymentSource = PaymentTokenParam.PaymentSource(setupTokenID: setupTokenID)
+             let requestBody = PaymentTokenParam(paymentSource: paymentSource)
+             guard let url = buildURL(for: .paymentTokens) else {
+                 throw URLResponseError.invalidURL
+@@ -108,7 +130,6 @@ final class DemoMerchantAPI {
+ 
+     func captureOrder(
+         orderID: String,
+-        integration: MerchantIntegration,
+         clientMetadataID: String? = nil
+     ) async throws -> Order {
+         guard let url = buildURL(for: .orderCapture(orderID: orderID)) else {
+@@ -125,7 +146,6 @@ final class DemoMerchantAPI {
+     
+     func authorizeOrder(
+         orderID: String,
+-        integration: MerchantIntegration,
+         clientMetadataID: String? = nil
+     ) async throws -> Order {
+         guard let url = buildURL(for: .orderAuthorize(orderID: orderID)) else {
+@@ -142,14 +162,11 @@ final class DemoMerchantAPI {
+     
+     /// This function replicates a way a merchant may go about creating an order on their server
+     /// and is not part of the SDK flow.
+-    /// 
++    ///
+     /// - Parameter orderParams: the parameters to create the order with
+     /// - Returns: an order
+     /// - Throws: an error explaining why create order failed
+-    func createOrder(
+-        orderParams: CreateOrderParams,
+-        integration: MerchantIntegration
+-    ) async throws -> Order {
++    func createOrder(orderParams: CreateOrderParams) async throws -> Order {
+         guard let url = buildURL(for: .orders) else {
+             throw URLResponseError.invalidURL
+         }
+diff --git a/Demo/Demo/PayPalPayments/PayPalPaymentView.swift b/Demo/Demo/PayPalPayments/PayPalPaymentView.swift
+new file mode 100644
+index 0000000..a24013e
+--- /dev/null
++++ b/Demo/Demo/PayPalPayments/PayPalPaymentView.swift
+@@ -0,0 +1,113 @@
++import SwiftUI
++import PayPalPayments
++
++struct PayPalPaymentView: View {
++    
++    @Environment(PayPalPaymentViewModel.self)
++    var viewModel
++    
++    var createOrderState: AsyncState<Order> { viewModel.createOrderState }
++    var approveOrderState: AsyncState<PayPalCheckoutResult> { viewModel.approveOrderState }
++    var completeOrderState: AsyncState<Order> { viewModel.completeOrderState }
++
++    var body: some View {
++        ScrollViewReader { proxy in
++            ScrollView {
++                VStack(spacing: 16) {
++                    CreateOrderForm(isLoading: createOrderState.isLoading) { request in
++                        viewModel.createOrder(using: request)
++                    }
++                    AsyncStateView(createOrderState) { order in
++                        OrderView(order: order)
++                        ApproveOrderWithPayPalForm(isLoading: approveOrderState.isLoading) { request in
++                            viewModel.approveOrder(using: request)
++                        }
++                    }
++
++                    AsyncStateView(approveOrderState) { approveOrderResult in
++                        PayPalCheckoutResultView(result: approveOrderResult)
++                        let intent = viewModel.orderIntent
++                        CompleteOrderForm(intent: intent, isLoading: completeOrderState.isLoading) {
++                            viewModel.completeOrder()
++                        }
++                    }
++
++                    AsyncStateView(completeOrderState) { completeOrderResult in
++                        OrderView(order: completeOrderResult)
++                    }
++                    ScrollAnchor(id: "bottomAnchor")
++                }
++                .onChange(of: viewModel.stateHash) {
++                    withAnimation {
++                        proxy.scrollTo("bottomAnchor")
++                    }
++                }
++            }
++        }
++        .onOpenURL { url in
++            viewModel.handleUniversalLink(url)
++        }
++    }
++    
++    struct ApproveOrderWithPayPalForm: View {
++        
++        let isLoading: Bool
++        let onSubmit: (_ request: DemoApproveOrderWithPayPalRequest) -> Void
++        
++        let userActions: [PayPalUserAction] = [.payNow, .continue]
++
++        @State var request = DemoApproveOrderWithPayPalRequest()
++
++        var body: some View {
++            FormGroup {
++                Text("User Action")
++                    .font(.subheadline)
++                    .foregroundColor(.primary)
++                Picker("User Action", selection: $request.userAction) {
++                    ForEach(userActions, id: \.self) {
++                        Text($0.title).tag($0)
++                    }
++                }
++                .pickerStyle(SegmentedPickerStyle())
++                UserIdentityView(
++                    selectedUserIdentity: $request.userIdentity,
++                    email: $request.email,
++                    phone: $request.phone,
++                    ssid: $request.ssid
++                )
++                FloatingLabelTextField(
++                    placeholder: "Amount",
++                    text: $request.amount,
++                    keyboardType: .decimalPad
++                )
++                ButtonWithProgress(label: "Checkout with PayPal", isLoading: isLoading) {
++                    onSubmit(request)
++                }
++            }
++        }
++    }
++    
++    struct PayPalCheckoutResultView: View {
++        
++        let result: PayPalCheckoutResult
++        
++        var body: some View {
++            VStack(alignment: .leading, spacing: 16) {
++                Text("PayPal Checkout Result")
++                    .font(.headline)
++                LeadingText("Order ID", weight: .bold)
++                    .font(.system(size: 20))
++                LeadingText(result.orderID)
++                LeadingText("Payer ID", weight: .bold)
++                LeadingText(result.payerID)
++            }
++            .frame(maxWidth: .infinity)
++            .padding()
++            .background(
++                RoundedRectangle(cornerRadius: 10)
++                    .stroke(.gray, lineWidth: 2)
++                    .padding(5)
++            )
++        }
++    }
++}
+diff --git a/Demo/Demo/PayPalPayments/PayPalPaymentViewModel.swift b/Demo/Demo/PayPalPayments/PayPalPaymentViewModel.swift
+new file mode 100644
+index 0000000..4464dd9
+--- /dev/null
++++ b/Demo/Demo/PayPalPayments/PayPalPaymentViewModel.swift
+@@ -0,0 +1,166 @@
++import Foundation
++import PayPalPayments
++import CorePayments
++import FraudProtection
++
++@Observable
++@MainActor
++class PayPalPaymentViewModel {
++    
++    let api = DemoMerchantAPI.shared
++    var orderIntent: Intent = .authorize
++    
++    var createOrderState: AsyncState<Order> = .idle
++    var approveOrderState: AsyncState<PayPalCheckoutResult> = .idle
++    var completeOrderState: AsyncState<Order> = .idle
++
++    private let payPalClient: PayPalClient
++    private let payPalDataCollector: PayPalDataCollector
++
++    init() {
++        let configManager = CoreConfigManager(domain: "PayPalWeb Payments")
++        let config = configManager.getCoreConfig()
++
++        payPalClient = PayPalClient(config: config)
++        payPalDataCollector = PayPalDataCollector(config: config)
++    }
++    
++    // this is used to track changes and drive the scroll-to-bottom animation
++    var stateHash: Int {
++        return combinedHash(of: createOrderState, approveOrderState, completeOrderState)
++    }
++
++    func createOrder(using request: DemoCreateOrderRequest) {
++        orderIntent = request.intent
++        createOrderState = .loading
++        Task {
++            let params = makePayPalOrderParams(request: request)
++            do {
++                let order = try await api.createOrder(orderParams: params)
++                createOrderState = .loaded(order)
++            } catch {
++                createOrderState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++    
++    func approveOrder(using request: DemoApproveOrderWithPayPalRequest) {
++        guard let orderID = createOrderState.value?.id else {
++            approveOrderState = .error(message: "Order ID Required.")
++            return
++        }
++        
++        approveOrderState = .loading
++        Task {
++            do {
++                try initiatePayPalSession(using: request)
++                let result = try await startPayPalCheckout(withOrderID: orderID)
++                approveOrderState = .loaded(result)
++            } catch {
++                if error as? CoreSDKError == PayPalError.checkoutCanceledError {
++                    approveOrderState = .error(message: "PayPal checkout was canceled.")
++                } else {
++                    approveOrderState = .error(message: error.localizedDescription)
++                }
++            }
++        }
++    }
++    
++    func completeOrder() {
++        guard let orderID = createOrderState.value?.id else {
++            completeOrderState = .error(message: "Order ID Required.")
++            return
++        }
++        
++        completeOrderState = .loading
++        Task {
++            do {
++                let clientMetadataID = payPalDataCollector.collectDeviceData()
++                let completedOrder: Order
++                switch orderIntent {
++                case .capture:
++                    completedOrder = try await api.captureOrder(
++                        orderID: orderID,
++                        clientMetadataID: clientMetadataID
++                    )
++                case .authorize:
++                    completedOrder = try await api.authorizeOrder(
++                        orderID: orderID,
++                        clientMetadataID: clientMetadataID
++                    )
++                }
++                completeOrderState = .loaded(completedOrder)
++            } catch {
++                print("Error capturing order: \(error.localizedDescription)")
++                completeOrderState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++
++    private func makePayPalOrderParams(request: DemoCreateOrderRequest) -> CreateOrderParams {
++        let defaultAmount = "10.00"
++        let value = request.amount.isEmpty ? defaultAmount : request.amount
++        let amountRequest = Amount(currencyCode: "USD", value: value)
++        
++        let appSwitchURL = DemoSettings.environment.returnBaseURL
++        let experience = PayPalExperienceContext(
++            returnUrl: "\(appSwitchURL)/success",
++            cancelUrl: "\(appSwitchURL)/cancel",
++            nativeApp: NativeApp(appUrl: appSwitchURL)
++        )
++        
++        var attributes: Attributes?
++        if request.shouldVault {
++            let vaultAttributes =
++                Vault(storeInVault: "ON_SUCCESS", usageType: "MERCHANT", customerType: "CONSUMER")
++            attributes = Attributes(vault: vaultAttributes)
++        }
++        
++        let paypal = PayPalSource(attributes: attributes, experienceContext: experience)
++        let paymentSource = OrderPaymentSource.paypal(OrderPayPalPaymentSource(paypal: paypal))
++        return CreateOrderParams(
++            intent: orderIntent.rawValue,
++            purchaseUnits: [PurchaseUnit(amount: amountRequest)],
++            paymentSource: paymentSource
++        )
++    }
++    
++    private func initiatePayPalSession(using request: DemoApproveOrderWithPayPalRequest) throws {
++        let urlConfig: PayPalURLConfig
++        do {
++            urlConfig = try ShopperSessionURLConfigFactory.makeURLConfig()
++        } catch {
++            throw error
++        }
++        let userIdentity = UserIdentityFactory.makeUserIdentity(
++            selection: request.userIdentity,
++            email: request.email,
++            phone: request.phone,
++            ssid: request.ssid
++        )
++        payPalClient.createPayPalSession(
++            sessionType: .checkout,
++            userIdentity: userIdentity,
++            urlConfig: urlConfig,
++            userAction: request.userAction
++        )
++    }
++    
++    private func startPayPalCheckout(withOrderID orderID: String) async throws -> PayPalCheckoutResult {
++        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<PayPalCheckoutResult, Error>) in
++            payPalClient.start(orderID: orderID) { result in
++                switch result {
++                case .success(let result):
++                    continuation.resume(returning: result)
++                case .failure(let error):
++                    continuation.resume(throwing: error)
++                }
++            }
++        }
++    }
++    
++    // for testing until singleton router class is implemented
++    func handleUniversalLink(_ url: URL) {
++        payPalClient.handleReturnURL(url)
++    }
++}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebButtonsView.swift b/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebButtonsView.swift
+deleted file mode 100644
+index f925a00..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebButtonsView.swift
++++ /dev/null
+@@ -1,62 +0,0 @@
+-import SwiftUI
+-import PaymentButtons
+-import PayPalPayments
+-
+-struct PayPalWebButtonsView: View {
+-
+-    @ObservedObject var payPalWebViewModel: PayPalWebViewModel
+-
+-    @State private var selectedFundingSource: PayPalCheckoutFundingSource = .paypal
+-
+-    var body: some View {
+-        VStack {
+-            VStack(alignment: .center, spacing: 16) {
+-                HStack {
+-                    Text("Checkout with PayPal")
+-                        .font(.system(size: 20))
+-                    Spacer()
+-                }
+-                .frame(maxWidth: .infinity)
+-                .font(.headline)
+-                Picker("Funding Source", selection: $selectedFundingSource) {
+-                    Text("PayPal").tag(PayPalCheckoutFundingSource.paypal)
+-                    Text("PayPal Credit").tag(PayPalCheckoutFundingSource.paypalCredit)
+-                    Text("Pay Later").tag(PayPalCheckoutFundingSource.paylater)
+-                }
+-                .pickerStyle(SegmentedPickerStyle())
+-                ZStack {
+-                    switch selectedFundingSource {
+-                    case .paypalCredit:
+-                        PayPalCreditButton.Representable(color: .black, size: .full) {
+-                            payPalWebViewModel.paymentButtonTapped(funding: .paypalCredit)
+-                        }
+-                    case .paylater:
+-                        PayPalPayLaterButton.Representable(color: .silver, edges: .softEdges, size: .full) {
+-                            payPalWebViewModel.paymentButtonTapped(funding: .paylater)
+-                        }
+-                    case .paypal:
+-                        PayPalButton.Representable(color: .blue, size: .full) {
+-                            payPalWebViewModel.paymentButtonTapped(funding: .paypal)
+-                        }
+-                    }
+-                    if payPalWebViewModel.state.approveResultResponse == .loading &&
+-                        payPalWebViewModel.checkoutResult == nil &&
+-                        payPalWebViewModel.orderID != nil {
+-                        CircularProgressView()
+-                    }
+-                }
+-            }
+-            .frame(height: 150)
+-            .padding(20)
+-            .background(
+-                RoundedRectangle(cornerRadius: 10)
+-                    .stroke(.gray, lineWidth: 2)
+-                    .padding(5)
+-            )
+-        }
+-        // for testing, this will be moved to app level with singleton router
+-        .onOpenURL { url in
+-            payPalWebViewModel.handleUniversalLinkReturn(url)
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebCreateOrderView.swift b/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebCreateOrderView.swift
+deleted file mode 100644
+index 3051011..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebCreateOrderView.swift
++++ /dev/null
+@@ -1,109 +0,0 @@
+-import SwiftUI
+-import PayPalPayments
+-
+-extension PayPalUserAction {
+-
+-    static let checkoutActions: [PayPalUserAction] = [.payNow, .continue]
+-}
+-
+-struct PayPalWebCreateOrderView: View {
+-
+-    @ObservedObject var payPalWebViewModel: PayPalWebViewModel
+-
+-    @State private var selectedIntent: Intent = .authorize
+-    @State private var selectedUserAction: PayPalUserAction = .payNow
+-    @State private var selectedUserIdentity: UserIdentitySelection = .none
+-    @State private var email: String = ""
+-    @State private var phone: String = ""
+-    @State private var ssid: String = ""
+-    @State private var amount: String = "10.00"
+-    @State var shouldVaultSelected = false
+-
+-    var body: some View {
+-        ScrollView {
+-            VStack(spacing: 16) {
+-                HStack {
+-                    Text("Checkout")
+-                        .font(.system(size: 20))
+-                    Spacer()
+-                    Button("Reset") {
+-                        payPalWebViewModel.resetState()
+-                    }
+-                }
+-                .frame(maxWidth: .infinity)
+-                .font(.headline)
+-                VStack(alignment: .leading, spacing: 8) {
+-                    Text("Intent")
+-                        .font(.subheadline)
+-                        .foregroundColor(.primary)
+-                    Picker("Intent", selection: $selectedIntent) {
+-                        ForEach(Intent.allCases, id: \.self) {
+-                            Text($0.rawValue).tag($0)
+-                        }
+-                    }
+-                    .pickerStyle(SegmentedPickerStyle())
+-                }
+-                VStack(alignment: .leading, spacing: 8) {
+-                    Text("User Action")
+-                        .font(.subheadline)
+-                        .foregroundColor(.primary)
+-                    Picker("User Action", selection: $selectedUserAction) {
+-                        ForEach(PayPalUserAction.checkoutActions, id: \.self) {
+-                            Text($0.title).tag($0)
+-                        }
+-                    }
+-                    .pickerStyle(SegmentedPickerStyle())
+-                }
+-                UserIdentityView(
+-                    selectedUserIdentity: $selectedUserIdentity,
+-                    email: $email,
+-                    phone: $phone,
+-                    ssid: $ssid
+-                )
+-                FloatingLabelTextField(placeholder: "Amount", text: $amount, keyboardType: .decimalPad)
+-                HStack {
+-                    Toggle("Should Vault with Purchase", isOn: $shouldVaultSelected)
+-                    Spacer()
+-                }
+-                ZStack {
+-                    Button("Checkout") {
+-                        Task {
+-                            do {
+-                                payPalWebViewModel.intent = selectedIntent
+-                                try await payPalWebViewModel.checkout(
+-                                    shouldVault: shouldVaultSelected,
+-                                    userAction: selectedUserAction,
+-                                    userIdentity: UserIdentityFactory.makeUserIdentity(
+-                                        selection: selectedUserIdentity,
+-                                        email: email,
+-                                        phone: phone,
+-                                        ssid: ssid
+-                                    ),
+-                                    amount: amount
+-                                )
+-                            } catch {
+-                                print("Error in checkout. \(error.localizedDescription)")
+-                            }
+-                        }
+-                    }
+-                    .buttonStyle(RoundedBlueButtonStyle())
+-                    if case .loading = payPalWebViewModel.state.createdOrderResponse {
+-                        CircularProgressView()
+-                    }
+-                }
+-            }
+-            .onAppear {
+-                UISegmentedControl.appearance().selectedSegmentTintColor = .systemBlue
+-                UISegmentedControl.appearance().setTitleTextAttributes(
+-                    [.foregroundColor: UIColor.white], for: .selected
+-                )
+-            }
+-            .padding()
+-            .background(
+-                RoundedRectangle(cornerRadius: 10)
+-                    .stroke(.gray, lineWidth: 2)
+-                    .padding(5)
+-            )
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebPaymentsView.swift b/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebPaymentsView.swift
+deleted file mode 100644
+index 44d2b33..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebPaymentsView.swift
++++ /dev/null
+@@ -1,48 +0,0 @@
+-import SwiftUI
+-
+-struct PayPalWebPaymentsView: View {
+-    
+-    @StateObject var payPalWebViewModel = PayPalWebViewModel()
+-    
+-    var body: some View {
+-        ScrollView {
+-            ScrollViewReader { scrollView in
+-                VStack(spacing: 16) {
+-                    
+-                    PayPalWebCreateOrderView(payPalWebViewModel: payPalWebViewModel)
+-                    
+-                    if case .loaded = payPalWebViewModel.state.createdOrderResponse {
+-                        PayPalOrderCreateResultView(payPalWebViewModel: payPalWebViewModel)
+-                    } else if case .error = payPalWebViewModel.state.createdOrderResponse {
+-                        PayPalOrderCreateResultView(payPalWebViewModel: payPalWebViewModel)
+-                    }
+-                    
+-                    if case .loaded = payPalWebViewModel.state.approveResultResponse {
+-                        PayPalApprovalResultView(payPalWebViewModel: payPalWebViewModel)
+-                        
+-                        PayPalWebTransactionView(payPalWebViewModel: payPalWebViewModel)
+-                            .padding(.bottom, 20)
+-                    } else if case .error = payPalWebViewModel.state.approveResultResponse {
+-                        PayPalApprovalResultView(payPalWebViewModel: payPalWebViewModel)
+-                    }
+-                    
+-                    if case .loaded = payPalWebViewModel.state.capturedOrderResponse {
+-                        PayPalOrderCompletionResultView(payPalWebViewModel: payPalWebViewModel)
+-                    } else if case .loaded = payPalWebViewModel.state.authorizedOrderResponse {
+-                        PayPalOrderCompletionResultView(payPalWebViewModel: payPalWebViewModel)
+-                    }
+-                    Text("")
+-                        .id("bottomView")
+-                }
+-                .onChange(of: payPalWebViewModel.state) { _ in
+-                    withAnimation {
+-                        scrollView.scrollTo("bottomView")
+-                    }
+-                }
+-            }
+-        }
+-        .onOpenURL { url in
+-            payPalWebViewModel.handleUniversalLinkReturn(url)
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalApprovalResultView.swift b/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalApprovalResultView.swift
+deleted file mode 100644
+index 8971283..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalApprovalResultView.swift
++++ /dev/null
+@@ -1,39 +0,0 @@
+-import SwiftUI
+-
+-struct PayPalApprovalResultView: View {
+-    
+-    @ObservedObject var payPalWebViewModel: PayPalWebViewModel
+-    
+-    var body: some View {
+-        switch payPalWebViewModel.state.approveResultResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .error(let message):
+-            ErrorView(errorMessage: message)
+-        case .loaded(let approvalResult):
+-            getApprovalSuccessView(approvalResult: approvalResult)
+-        }
+-    }
+-    
+-    func getApprovalSuccessView(approvalResult: PayPalPaymentState.ApprovalResult) -> some View {
+-        VStack(alignment: .leading, spacing: 16) {
+-            Text("Approval Result")
+-                .font(.headline)
+-            LeadingText("Approval ID", weight: .bold)
+-                .font(.system(size: 20))
+-            
+-            LeadingText(approvalResult.id)
+-            if let status = approvalResult.status {
+-                LeadingText("Status", weight: .bold)
+-                LeadingText(status)
+-            }
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCompletionResultView.swift b/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCompletionResultView.swift
+deleted file mode 100644
+index 2f15491..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCompletionResultView.swift
++++ /dev/null
+@@ -1,51 +0,0 @@
+-import SwiftUI
+-
+-struct PayPalOrderCompletionResultView: View {
+-    
+-    @ObservedObject var payPalWebViewModel: PayPalWebViewModel
+-    
+-    var body: some View {
+-        VStack {
+-            if case .loaded(let authorizedOrder) = payPalWebViewModel.state.authorizedOrderResponse {
+-                getCompletionSuccessView(order: authorizedOrder, intent: "Authorized")
+-            }
+-            if case .loaded(let capturedOrder) = payPalWebViewModel.state.capturedOrderResponse {
+-                getCompletionSuccessView(order: capturedOrder, intent: "Captured")
+-            }
+-        }
+-    }
+-    
+-    func getCompletionSuccessView(order: Order, intent: String) -> some View {
+-        VStack(alignment: .leading, spacing: 16) {
+-            Text("Order \(intent) Successfully")
+-                .font(.system(size: 20))
+-            
+-            LabelViewText("Order ID:", bodyText: order.id)
+-            
+-            LabelViewText("Status:", bodyText: order.status)
+-
+-            if let payerID = payPalWebViewModel.checkoutResult?.payerID {
+-                LabelViewText("Payer ID:", bodyText: payerID)
+-            }
+-
+-            if let emailAddress = order.paymentSource?.paypal?.emailAddress {
+-                LabelViewText("Email:", bodyText: emailAddress)
+-            }
+-
+-            if let vaultID = order.paymentSource?.paypal?.attributes?.vault.id {
+-                LabelViewText("Payment Token:", bodyText: vaultID)
+-            }
+-
+-            if let customerID = order.paymentSource?.paypal?.attributes?.vault.customer?.id {
+-                LabelViewText("Customer ID:", bodyText: customerID)
+-            }
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCreateResultView.swift b/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCreateResultView.swift
+deleted file mode 100644
+index a9e693f..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCreateResultView.swift
++++ /dev/null
+@@ -1,54 +0,0 @@
+-import SwiftUI
+-
+-struct PayPalOrderCreateResultView: View {
+-
+-    @ObservedObject var payPalWebViewModel: PayPalWebViewModel
+-
+-    var body: some View {
+-        switch payPalWebViewModel.state.createdOrderResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let createOrderResponse):
+-            getSuccessView(createOrderResponse: createOrderResponse)
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-    }
+-
+-    func getSuccessView(createOrderResponse: Order) -> some View {
+-        VStack(alignment: .leading, spacing: 16) {
+-            HStack {
+-                Text("Order Details")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            
+-            LabelViewText("Order ID:", bodyText: createOrderResponse.id)
+-            
+-            LabelViewText("Status:", bodyText: createOrderResponse.status)
+-
+-            if let payerID = payPalWebViewModel.checkoutResult?.payerID {
+-                LabelViewText("Payer ID:", bodyText: payerID)
+-            }
+-
+-            if let emailAddress = createOrderResponse.paymentSource?.paypal?.emailAddress {
+-                LabelViewText("Email:", bodyText: emailAddress)
+-            }
+-
+-            if let vaultID = createOrderResponse.paymentSource?.paypal?.attributes?.vault.id {
+-                LabelViewText("Payment Token:", bodyText: vaultID)
+-            }
+-
+-            if let customerID = createOrderResponse.paymentSource?.paypal?.attributes?.vault.customer?.id {
+-                LabelViewText("Customer ID:", bodyText: customerID)
+-            }
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalWebTransactionView.swift b/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalWebTransactionView.swift
+deleted file mode 100644
+index 965509a..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalWebTransactionView.swift
++++ /dev/null
+@@ -1,29 +0,0 @@
+-import SwiftUI
+-
+-struct PayPalWebTransactionView: View {
+-
+-    @ObservedObject var payPalWebViewModel: PayPalWebViewModel
+-
+-    var body: some View {
+-        VStack {
+-            ZStack {
+-                Button("\(payPalWebViewModel.intent.rawValue.capitalized) Order") {
+-                    Task {
+-                        do {
+-                            try await payPalWebViewModel.completeTransaction()
+-                        } catch {
+-                            print("Error capturing order: \(error.localizedDescription)")
+-                        }
+-                    }
+-                }
+-                .buttonStyle(RoundedBlueButtonStyle())
+-                .padding()
+-
+-                if payPalWebViewModel.state.capturedOrderResponse == .loading ||
+-                    payPalWebViewModel.state.authorizedOrderResponse == .loading {
+-                    CircularProgressView()
+-                }
+-            }
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalPaymentState.swift b/Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalPaymentState.swift
+deleted file mode 100644
+index 9d799c8..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalPaymentState.swift
++++ /dev/null
+@@ -1,49 +0,0 @@
+-import Foundation
+-import PayPalPayments
+-
+-struct PayPalPaymentState: Equatable {
+-    
+-    struct ApprovalResult: Decodable, Equatable {
+-        
+-        let id: String
+-        let status: String?
+-    }
+-    
+-    var createOrder: Order?
+-    var authorizedOrder: Order?
+-    var capturedOrder: Order?
+-    var intent: Intent = .authorize
+-    var approveResult: ApprovalResult?
+-    
+-    var createdOrderResponse: LoadingState<Order> = .idle {
+-        didSet {
+-            if case .loaded(let value) = createdOrderResponse {
+-                createOrder = value
+-            }
+-        }
+-    }
+-
+-    var approveResultResponse: LoadingState<ApprovalResult> = .idle {
+-        didSet {
+-            if case .loaded(let value) = approveResultResponse {
+-                approveResult = value
+-            }
+-        }
+-    }
+-
+-    var capturedOrderResponse: LoadingState<Order> = .idle {
+-        didSet {
+-            if case .loaded(let value) = capturedOrderResponse {
+-                capturedOrder = value
+-            }
+-        }
+-    }
+-
+-    var authorizedOrderResponse: LoadingState<Order> = .idle {
+-        didSet {
+-            if case .loaded(let value) = authorizedOrderResponse {
+-                authorizedOrder = value
+-            }
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalWebViewModel.swift b/Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalWebViewModel.swift
+deleted file mode 100644
+index 5ce74c1..0000000
+--- a/Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalWebViewModel.swift
++++ /dev/null
+@@ -1,236 +0,0 @@
+-import Foundation
+-import CorePayments
+-import PayPalPayments
+-import FraudProtection
+-
+-@MainActor
+-class PayPalWebViewModel: ObservableObject {
+-
+-    private enum DemoFixtures {
+-        static let vaultAttributes = Vault(storeInVault: "ON_SUCCESS", usageType: "MERCHANT", customerType: "CONSUMER")
+-    }
+-
+-    @Published var state = PayPalPaymentState()
+-    @Published var intent: Intent = .authorize
+-    @Published var order: Order?
+-    @Published var checkoutResult: PayPalCheckoutResult?
+-
+-    /// Callback host for app switch, resolved from the environment selected in Demo settings.
+-    /// Read as a computed property so switching environment at runtime is picked up.
+-    var appSwitchURL: String { DemoSettings.environment.returnBaseURL }
+-
+-    var payPalClient: PayPalClient?
+-
+-    var orderID: String? {
+-        order?.id
+-    }
+-
+-    let configManager = CoreConfigManager(domain: "PayPalWeb Payments")
+-    private var payPalDataCollector: PayPalDataCollector?
+-
+-    func checkout(
+-        shouldVault: Bool,
+-        userAction: PayPalUserAction,
+-        userIdentity: PayPalUserIdentity?,
+-        amount: String
+-    ) async throws {
+-        state.createdOrderResponse = .loading
+-
+-        let client = makePayPalClient()
+-        payPalClient = client
+-
+-        let urlConfig: PayPalURLConfig
+-        do {
+-            urlConfig = try ShopperSessionURLConfigFactory.makeURLConfig()
+-        } catch {
+-            state.createdOrderResponse = .error(message: error.localizedDescription)
+-            throw error
+-        }
+-
+-        client.createPayPalSession(
+-            sessionType: .checkout,
+-            userIdentity: userIdentity,
+-            urlConfig: urlConfig,
+-            userAction: userAction
+-        )
+-
+-        async let orderTask = fetchOrder(shouldVault: shouldVault, amount: amount)
+-        let order = try await orderTask
+-
+-        state.approveResultResponse = .loading
+-
+-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+-            client.start(orderID: order.id) { result in
+-                switch result {
+-                case .success(let paypalResult):
+-                    self.state.approveResultResponse = .loaded(
+-                        PayPalPaymentState.ApprovalResult(id: paypalResult.orderID, status: "APPROVED")
+-                    )
+-                    self.checkoutResult = paypalResult
+-                    continuation.resume()
+-                case .failure(let error):
+-                    if error == PayPalError.checkoutCanceledError {
+-                        self.state.approveResultResponse = .error(message: "PayPal checkout was canceled.")
+-                        continuation.resume()
+-                    } else {
+-                        self.state.approveResultResponse = .error(message: error.localizedDescription)
+-                        continuation.resume(throwing: error)
+-                    }
+-                }
+-            }
+-        }
+-    }
+-
+-    /// S1: No payment source (non app-switch, non vault)
+-    /// S2: PayPal app-switch (no vault) -> experienceContext with appSwitchContext
+-    /// S3: PayPal vault (no app-switch)  -> attributes.vault + experienceContext
+-    /// S4: PayPal vault + app-switch     -> attributes.vault + experienceContext.appSwitchContext
+-    private func fetchOrder(shouldVault: Bool, amount: String) async throws -> Order {
+-        do {
+-            let defaultAmount = "10.00"
+-            let amountRequest = Amount(
+-                currencyCode: "USD",
+-                value: amount.isEmpty ? defaultAmount : amount
+-            )
+-
+-            var paymentSource: OrderPaymentSource?
+-
+-            let experience = PayPalExperienceContext(
+-                returnUrl: "\(appSwitchURL)/success",
+-                cancelUrl: "\(appSwitchURL)/cancel",
+-                nativeApp: NativeApp(appUrl: appSwitchURL)
+-            )
+-
+-            let attributes: Attributes? = shouldVault ? Attributes(vault: DemoFixtures.vaultAttributes) : nil
+-
+-            let paypal = PayPalSource(attributes: attributes, experienceContext: experience)
+-            paymentSource = .paypal(OrderPayPalPaymentSource(paypal: paypal))
+-
+-            let params = CreateOrderParams(
+-                intent: intent.rawValue,
+-                purchaseUnits: [PurchaseUnit(amount: amountRequest)],
+-                paymentSource: paymentSource
+-            )
+-
+-            state.createdOrderResponse = .loading
+-            let order = try await DemoMerchantAPI.shared.createOrder(
+-                orderParams: params,
+-                integration: DemoSettings.merchantIntegration
+-            )
+-            self.order = order
+-            state.createdOrderResponse = .loaded(order)
+-            return order
+-        } catch {
+-            state.createdOrderResponse = .error(message: error.localizedDescription)
+-            throw error
+-        }
+-    }
+-
+-    func paymentButtonTapped(funding: PayPalCheckoutFundingSource) {
+-        state.approveResultResponse = .loading
+-
+-        if payPalClient == nil {
+-            payPalClient = makePayPalClient()
+-        }
+-        guard let payPalClient, let orderID = state.createOrder?.id else {
+-            state.approveResultResponse = .error(message: "Missing PayPal client or order ID")
+-            return
+-        }
+-
+-        payPalClient.start(orderID: orderID) { result in
+-            switch result {
+-            case .success(let paypalResult):
+-                self.state.approveResultResponse = .loaded(
+-                    PayPalPaymentState.ApprovalResult(id: paypalResult.orderID, status: "APPROVED")
+-                )
+-                self.checkoutResult = paypalResult
+-            case .failure(let error):
+-                if error == PayPalError.checkoutCanceledError {
+-                    self.state.approveResultResponse = .error(message: "PayPal checkout was canceled.")
+-                } else {
+-                    self.state.approveResultResponse = .error(message: error.localizedDescription)
+-                }
+-            }
+-        }
+-    }
+-
+-    func makePayPalClient() -> PayPalClient {
+-        let config = configManager.getCoreConfig()
+-        let payPalClient = PayPalClient(config: config)
+-        payPalDataCollector = PayPalDataCollector(config: config)
+-        return payPalClient
+-    }
+-
+-    func completeTransaction() async throws {
+-        do {
+-            setLoadingState()
+-            if let orderID = state.createOrder?.id {
+-                let payPalClientMetadataID = payPalDataCollector?.collectDeviceData()
+-                let order = try await DemoMerchantAPI.shared.completeOrder(
+-                    intent: intent,
+-                    orderID: orderID,
+-                    clientMetadataID: payPalClientMetadataID
+-                )
+-                setOrderCompletionLoadedState(order: order)
+-            }
+-        } catch {
+-            setErrorState(message: error.localizedDescription)
+-        }
+-    }
+-
+-    private func setLoadingState() {
+-        DispatchQueue.main.async {
+-            switch self.intent {
+-            case .authorize:
+-                self.state.authorizedOrderResponse = .loading
+-            case .capture:
+-                self.state.capturedOrderResponse = .loading
+-            }
+-        }
+-    }
+-
+-    private func setOrderCompletionLoadedState(order: Order) {
+-        DispatchQueue.main.async {
+-            switch self.intent {
+-            case .authorize:
+-                self.state.authorizedOrderResponse = .loaded(order)
+-            case .capture:
+-                self.state.capturedOrderResponse = .loaded(order)
+-            }
+-        }
+-    }
+-
+-    private func setErrorState(message: String) {
+-        DispatchQueue.main.async {
+-            switch self.intent {
+-            case .authorize:
+-                self.state.authorizedOrderResponse = .error(message: message)
+-            case .capture:
+-                self.state.capturedOrderResponse = .error(message: message)
+-            }
+-        }
+-    }
+-
+-    func resetState() {
+-        self.state = PayPalPaymentState()
+-        order = nil
+-        checkoutResult = nil
+-    }
+-
+-    // for testing until singleton router class is implemented
+-    func handleUniversalLinkReturn(_ url: URL) {
+-        guard let payPalClient else { return }
+-        payPalClient.handleReturnURL(url)
+-    }
+-}
+-
+-private enum CheckoutError: LocalizedError {
+-    case clientInitializationFailed(String)
+-
+-    var errorDescription: String? {
+-        switch self {
+-        case .clientInitializationFailed(let message):
+-            return message
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/PayPalVault/PayPalVaultView.swift b/Demo/Demo/PayPalVault/PayPalVaultView.swift
+new file mode 100644
+index 0000000..63860a5
+--- /dev/null
++++ b/Demo/Demo/PayPalVault/PayPalVaultView.swift
+@@ -0,0 +1,107 @@
++import SwiftUI
++import PayPalPayments
++
++struct PayPalVaultView: View {
++    
++    @Environment(PayPalVaultViewModel.self)
++    var viewModel
++    
++    var createSetupTokenState: AsyncState<CreateSetupTokenResponse> { viewModel.createSetupTokenState }
++    var updateSetupTokenState: AsyncState<PayPalVaultResult> { viewModel.updateSetupTokenState }
++    var createPaymentTokenState: AsyncState<PaymentTokenResponse> { viewModel.createPaymentTokenState }
++
++    var body: some View {
++        ScrollView {
++            ScrollViewReader { proxy in
++                VStack(spacing: 16) {
++                    CreatePayPalSetupTokenForm(isLoading: createSetupTokenState.isLoading) { request in
++                        viewModel.createSetupToken(using: request)
++                    }
++                    AsyncStateView(createSetupTokenState) { createSetupTokenResponse in
++                        CreateSetupTokenResponseView(response: createSetupTokenResponse)
++                        UpdatePayPalSetupTokenForm(isLoading: updateSetupTokenState.isLoading) { request in
++                            viewModel.updateSetupToken(using: request)
++                        }
++                    }
++                    AsyncStateView(updateSetupTokenState) { updateSetupTokenResponse in
++                        PayPalVaultResultView(result: updateSetupTokenResponse)
++                        CreatePaymentTokenForm(isLoading: createPaymentTokenState.isLoading) {
++                            viewModel.createPaymentToken()
++                        }
++                    }
++                    AsyncStateView(createPaymentTokenState) { paymentTokenResponse in
++                        PaymentTokenResponseView(response: paymentTokenResponse)
++                    }
++                    ScrollAnchor(id: "bottomAnchor")
++                }
++                .onChange(of: viewModel.stateHash) {
++                    withAnimation {
++                        proxy.scrollTo("bottomAnchor")
++                    }
++                }
++            }
++        }
++        .onOpenURL { url in
++            viewModel.handleUniversalLink(url)
++        }
++    }
++}
++
++struct UpdatePayPalSetupTokenForm: View {
++    
++    let isLoading: Bool
++    let onSubmit: (_ request: DemoUpdatePayPalSetupTokenRequest) -> Void
++    
++    let userActions: [PayPalUserAction] = [.setupNow, .continue]
++    @State var request = DemoUpdatePayPalSetupTokenRequest()
++
++    var body: some View {
++        FormGroup {
++            Text("Vault PayPal")
++                .font(.system(size: 20))
++            Text("User Action")
++                .font(.subheadline)
++                .foregroundColor(.primary)
++            Picker("User Action", selection: $request.userAction) {
++                ForEach(userActions, id: \.self) {
++                    Text($0.title).tag($0)
++                }
++            }
++            .pickerStyle(SegmentedPickerStyle())
++            UserIdentityView(
++                selectedUserIdentity: $request.userIdentity,
++                email: $request.email,
++                phone: $request.phone,
++                ssid: $request.ssid
++            )
++            ButtonWithProgress(label: "Update Setup Token", isLoading: isLoading) {
++                onSubmit(request)
++            }
++        }
++    }
++}
++
++struct PayPalVaultResultView: View {
++    
++    let result: PayPalVaultResult
++    
++    var body: some View {
++        VStack(spacing: 16) {
++            HStack {
++                Text("Vault Success")
++                    .font(.system(size: 20))
++                Spacer()
++            }
++            LeadingText("ID", weight: .bold)
++            LeadingText("\(result.tokenID)")
++            LeadingText("Approval Session ID", weight: .bold)
++            LeadingText("\(result.approvalSessionID)")
++        }
++        .padding()
++        .background(
++            RoundedRectangle(cornerRadius: 10)
++                .stroke(.gray, lineWidth: 2)
++                .padding(5)
++        )
++    }
++}
+diff --git a/Demo/Demo/PayPalVault/PayPalVaultViewModel.swift b/Demo/Demo/PayPalVault/PayPalVaultViewModel.swift
+new file mode 100644
+index 0000000..e3da851
+--- /dev/null
++++ b/Demo/Demo/PayPalVault/PayPalVaultViewModel.swift
+@@ -0,0 +1,119 @@
++import UIKit
++import PayPalPayments
++import FraudProtection
++import CorePayments
++
++@MainActor
++@Observable
++class PayPalVaultViewModel {
++    
++    // MARK: Private Properties
++    private let api = DemoMerchantAPI.shared
++    
++    private let payPalClient: PayPalClient
++    private let payPalDataCollector: PayPalDataCollector
++
++    // MARK: Observable Properties
++    var createSetupTokenState: AsyncState<CreateSetupTokenResponse> = .idle
++    var updateSetupTokenState: AsyncState<PayPalVaultResult> = .idle
++    var createPaymentTokenState: AsyncState<PaymentTokenResponse> = .idle
++    
++    // this is used to track changes and drive the scroll-to-bottom animation
++    var stateHash: Int {
++        return combinedHash(of: createSetupTokenState, updateSetupTokenState, createPaymentTokenState)
++    }
++
++    // MARK: Initializers
++    init() {
++        let configManager = CoreConfigManager(domain: "PayPal Vault")
++        let config = configManager.getCoreConfig()
++
++        payPalClient = PayPalClient(config: config)
++        payPalDataCollector = PayPalDataCollector(config: config)
++    }
++
++    // MARK: Methods
++    func createSetupToken(using request: DemoCreatePayPalSetupTokenRequest) {
++        createSetupTokenState = .loading
++        Task {
++            do {
++                let response = try await api.createSetupToken(using: request)
++                createSetupTokenState = .loaded(response)
++            } catch {
++                createSetupTokenState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++    
++    func updateSetupToken(using request: DemoUpdatePayPalSetupTokenRequest) {
++        guard let setupTokenID = createSetupTokenState.value?.id else {
++            updateSetupTokenState = .error(message: "Setup Token Required.")
++            return
++        }
++        
++        updateSetupTokenState = .loading
++        Task {
++            do {
++                try initiatePayPalSession(using: request)
++                let result = try await startPayPalVault(withSetupTokenID: setupTokenID)
++                updateSetupTokenState = .loaded(result)
++            } catch {
++                if error as? CoreSDKError == PayPalError.vaultCanceledError {
++                    updateSetupTokenState = .error(message: "PayPal vault was canceled.")
++                } else {
++                    updateSetupTokenState = .error(message: error.localizedDescription)
++                }
++            }
++        }
++    }
++    
++    func createPaymentToken() {
++        guard let setupTokenID = createSetupTokenState.value?.id else {
++            createPaymentTokenState = .error(message: "Setup Token Required.")
++            return
++        }
++
++        createPaymentTokenState = .loading
++        Task {
++            do {
++                let result = try await api.createPaymentToken(setupTokenID: setupTokenID)
++                createPaymentTokenState = .loaded(result)
++            } catch {
++                createPaymentTokenState = .error(message: error.localizedDescription)
++            }
++        }
++    }
++
++    func handleUniversalLink(_ url: URL) {
++        payPalClient.handleReturnURL(url)
++    }
++
++    private func startPayPalVault(withSetupTokenID setupTokenID: String) async throws -> PayPalVaultResult {
++        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<PayPalVaultResult, Error>) in
++            payPalClient.vault(setupTokenID: setupTokenID) { result in
++                switch result {
++                case .success(let result):
++                    continuation.resume(returning: result)
++                case .failure(let error):
++                    continuation.resume(throwing: error)
++                }
++            }
++        }
++    }
++
++    private func initiatePayPalSession(using request: DemoUpdatePayPalSetupTokenRequest) throws {
++        let urlConfig = try ShopperSessionURLConfigFactory.makeURLConfig()
++        let userIdentity = UserIdentityFactory.makeUserIdentity(
++            selection: request.userIdentity,
++            email: request.email,
++            phone: request.phone,
++            ssid: request.ssid
++        )
++        payPalClient.createPayPalSession(
++            sessionType: .vaultWithoutPurchase,
++            userIdentity: userIdentity,
++            urlConfig: urlConfig,
++            userAction: request.userAction
++        )
++    }
++}
+diff --git a/Demo/Demo/PayPalVault/PayPalVaultViewModel/PayPalVaultViewModel.swift b/Demo/Demo/PayPalVault/PayPalVaultViewModel/PayPalVaultViewModel.swift
+deleted file mode 100644
+index ce39704..0000000
+--- a/Demo/Demo/PayPalVault/PayPalVaultViewModel/PayPalVaultViewModel.swift
++++ /dev/null
+@@ -1,86 +0,0 @@
+-import UIKit
+-import PayPalPayments
+-import CorePayments
+-
+-@MainActor
+-class PayPalVaultViewModel: VaultViewModel {
+-
+-    let configManager = CoreConfigManager(domain: "PayPal Vault")
+-    var paypalClient: PayPalClient?
+-
+-    func vault() async throws {
+-        state.setupTokenResponse = .loading
+-
+-        let client = makePayPalClient()
+-        paypalClient = client
+-        
+-        let resolvedUserIdentity = UserIdentityFactory.makeUserIdentity(
+-            selection: selectedUserIdentity,
+-            email: userEmail,
+-            phone: userPhone,
+-            ssid: userSSID
+-        )
+-        let urlConfig: PayPalURLConfig
+-        do {
+-            urlConfig = try ShopperSessionURLConfigFactory.makeURLConfig()
+-        } catch {
+-            state.setupTokenResponse = .error(message: error.localizedDescription)
+-            throw error
+-        }
+-
+-        client.createPayPalSession(
+-            sessionType: .vaultWithoutPurchase,
+-            userIdentity: resolvedUserIdentity,
+-            urlConfig: urlConfig,
+-            userAction: selectedUserAction
+-        )
+-
+-        let setupToken = try await fetchSetupToken(
+-            customerID: customerID.isEmpty ? nil : customerID,
+-            selectedMerchantIntegration: DemoSettings.merchantIntegration,
+-            paymentType: .paypal,
+-            appSwitchURL: DemoSettings.environment.returnBaseURL
+-        )
+-
+-        state.paypalVaultTokenResponse = .loading
+-
+-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+-            client.vault(setupTokenID: setupToken.id) { result in
+-                switch result {
+-                case .success(let vaultResult):
+-                    self.state.paypalVaultTokenResponse = .loaded(vaultResult)
+-                    continuation.resume()
+-                case .failure(let error):
+-                    if error == PayPalError.vaultCanceledError {
+-                        self.state.paypalVaultTokenResponse = .error(message: "PayPal vault was canceled.")
+-                        continuation.resume()
+-                    } else {
+-                        self.state.paypalVaultTokenResponse = .error(message: error.localizedDescription)
+-                        continuation.resume(throwing: error)
+-                    }
+-                }
+-            }
+-        }
+-    }
+-
+-    func makePayPalClient() -> PayPalClient {
+-        let config = configManager.getCoreConfig()
+-        return PayPalClient(config: config)
+-    }
+-
+-    func handleUniversalLinkReturn(_ url: URL) {
+-        guard let paypalClient else { return }
+-        paypalClient.handleReturnURL(url)
+-    }
+-}
+-
+-private enum VaultFlowError: LocalizedError {
+-    case clientInitializationFailed(String)
+-
+-    var errorDescription: String? {
+-        switch self {
+-        case .clientInitializationFailed(let message):
+-            return message
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultResultView.swift b/Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultResultView.swift
+deleted file mode 100644
+index 62477f7..0000000
+--- a/Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultResultView.swift
++++ /dev/null
+@@ -1,41 +0,0 @@
+-import SwiftUI
+-import PayPalPayments
+-
+-struct PayPalVaultResultView: View {
+-
+-    @ObservedObject var viewModel: PayPalVaultViewModel
+-
+-    var body: some View {
+-        switch viewModel.state.paypalVaultTokenResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let vaultResult):
+-            getSuccessView(result: vaultResult)
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-    }
+-
+-    func getSuccessView(result: PayPalVaultResult) -> some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Vault Success")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            LeadingText("ID", weight: .bold)
+-            LeadingText("\(result.tokenID)")
+-            LeadingText("Status", weight: .bold)
+-            LeadingText("APPROVED")
+-            LeadingText("Approval Session ID", weight: .bold)
+-            LeadingText("\(result.approvalSessionID)")
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultView.swift b/Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultView.swift
+deleted file mode 100644
+index 38c24a2..0000000
+--- a/Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultView.swift
++++ /dev/null
+@@ -1,58 +0,0 @@
+-import SwiftUI
+-
+-struct PayPalVaultView: View {
+-
+-    @StateObject var paypalVaultViewModel = PayPalVaultViewModel()
+-
+-    var body: some View {
+-        ScrollView {
+-            ScrollViewReader { scrollView in
+-                VStack(spacing: 16) {
+-                    CreateSetupTokenView(
+-                        selectedMerchantIntegration: DemoSettings.merchantIntegration,
+-                        vaultViewModel: paypalVaultViewModel,
+-                        paymentType: .paypal
+-                    )
+-                    SetupTokenResultView(vaultViewModel: paypalVaultViewModel)
+-                    PayPalVaultResultView(viewModel: paypalVaultViewModel)
+-                    if let paypalVaultResult = paypalVaultViewModel.state.paypalVaultToken {
+-                        CreatePaymentTokenView(
+-                            vaultViewModel: paypalVaultViewModel,
+-                            selectedMerchantIntegration: DemoSettings.merchantIntegration,
+-                            setupToken: paypalVaultResult.tokenID
+-                        )
+-                    }
+-                    PaymentTokenResultView(vaultViewModel: paypalVaultViewModel)
+-                    switch paypalVaultViewModel.state.paymentTokenResponse {
+-                    case .loaded, .error:
+-                        VStack {
+-                            Button("Reset") {
+-                                paypalVaultViewModel.resetState()
+-                            }
+-                            .foregroundColor(.black)
+-                            .padding()
+-                            .frame(maxWidth: .infinity)
+-                            .background(.gray)
+-                            .cornerRadius(10)
+-                        }
+-                        .padding(5)
+-                    default:
+-                        EmptyView()
+-                    }
+-                    Text("")
+-                        .id("bottomView")
+-                        .frame(maxWidth: .infinity, alignment: .top)
+-                        .padding(.horizontal, 10)
+-                        .onChange(of: paypalVaultViewModel.state) { _ in
+-                            withAnimation {
+-                                scrollView.scrollTo("bottomView")
+-                            }
+-                        }
+-                }
+-            }
+-        }
+-        .onOpenURL { url in
+-            paypalVaultViewModel.handleUniversalLinkReturn(url)
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/AsyncStateView.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/AsyncStateView.swift
+new file mode 100644
+index 0000000..f598b46
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/AsyncStateView.swift
+@@ -0,0 +1,23 @@
++import SwiftUI
++
++struct AsyncStateView<T: Hashable, Content: View>: View {
++    
++    let state: AsyncState<T>
++    let content: (T) -> Content
++    
++    init(_ state: AsyncState<T>, @ViewBuilder content: @escaping (T) -> Content) {
++        self.state = state
++        self.content = content
++    }
++    
++    var body: some View {
++        switch state {
++        case .loaded(let value):
++            content(value)
++        case .error(let errorMessage):
++            ErrorView(errorMessage: errorMessage)
++        case .idle, .loading:
++            EmptyView()
++        }
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/ButtonWithProgress.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/ButtonWithProgress.swift
+new file mode 100644
+index 0000000..c066d2b
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/ButtonWithProgress.swift
+@@ -0,0 +1,22 @@
++import SwiftUI
++
++struct ButtonWithProgress: View {
++    
++    let label: String
++    let isLoading: Bool
++    let action: () -> Void
++    
++    var body: some View {
++        ZStack {
++            Button(action: action) {
++                Text(label)
++            }
++            .buttonStyle(RoundedBlueButtonStyle(isLabelVisible: !isLoading))
++            .accessibilityLabel(isLoading ? "Loading" : label)
++            if isLoading {
++                ProgressView()
++                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
++            }
++        }
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift
+index affef4a..295c272 100644
+--- a/Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift
+@@ -1,15 +1,8 @@
+ import SwiftUI
+ 
+-struct CardSection: Identifiable {
+-
+-    let id = UUID()
+-    let title: String
+-    let numbers: [String]
+-}
+-
+ struct CardFormView: View {
+ 
+-    let cardSections: [CardSection]
++    let cards: [DemoCard]
+     private let cardFormatter = CardFormatter()
+ 
+     @Binding var cardNumberText: String
+@@ -20,16 +13,16 @@ struct CardFormView: View {
+         VStack(spacing: 16) {
+             HStack {
+                 FloatingLabelTextField(placeholder: "Card Number", text: $cardNumberText)
+-                    .onChange(of: cardNumberText) { newValue in
++                    .onChange(of: cardNumberText) { _, newValue in
+                         cardNumberText = cardFormatter.formatFieldWith(newValue, field: .cardNumber)
+                         // 4 digit cvv for amex
+                         cvvText = CardType.unknown.getCardType(newValue) == .americanExpress ? "1234" : "123"
+                     }
+-                if !cardSections.isEmpty {
++                if !cards.isEmpty {
+                     Menu {
+-                        ForEach(cardSections, id: \.self.title) { section in
+-                            Section(header: Text(section.title)) {
+-                                ForEach(section.numbers, id: \.self) { number in
++                        ForEach(cards, id: \.self.title) { card in
++                            Section(header: Text(card.title)) {
++                                ForEach(card.numbers, id: \.self) { number in
+                                     Button(number) {
+                                         cardNumberText = number
+                                     }
+@@ -42,11 +35,11 @@ struct CardFormView: View {
+                 }
+             }
+             FloatingLabelTextField(placeholder: "Expiration Date", text: $expirationDateText)
+-                .onChange(of: expirationDateText) { newValue in
++                .onChange(of: expirationDateText) { _, newValue in
+                     expirationDateText = cardFormatter.formatFieldWith(newValue, field: .expirationDate)
+                 }
+             FloatingLabelTextField(placeholder: "CVV", text: $cvvText)
+-                .onChange(of: cvvText) { newValue in
++                .onChange(of: cvvText) { _, newValue in
+                     cvvText = cardFormatter.formatFieldWith(newValue, field: .cvv)
+                 }
+         }
+@@ -58,14 +51,10 @@ struct CardFormView_Previews: PreviewProvider {
+     @State static var mockCardNumberText: String = "41111111111111111"
+     @State static var mockExpirationDateText: String = "01/25"
+     @State static var mockCvvText: String = "123"
+-    static let cardData: [CardSection] = [
+-        CardSection(title: "Step up", numbers: ["1234 5678 9012 3456"]),
+-        CardSection(title: "Frictionless", numbers: ["3456 6789 0123 4567"])
+-    ]
+ 
+     static var previews: some View {
+         CardFormView(
+-            cardSections: cardData,
++            cards: Array(DemoCard.allCards[0..<2]),
+             cardNumberText: $mockCardNumberText,
+             expirationDateText: $mockExpirationDateText,
+             cvvText: $mockCvvText
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/CompleteOrderForm.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/CompleteOrderForm.swift
+new file mode 100644
+index 0000000..327fcbf
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/CompleteOrderForm.swift
+@@ -0,0 +1,19 @@
++import SwiftUI
++
++struct CompleteOrderForm: View {
++
++    let intent: Intent
++    let isLoading: Bool
++    let onSubmit: () -> Void
++
++    var body: some View {
++        let capitalizedIntent = intent.rawValue.capitalized
++        FormGroup {
++            StepHeader(text: "Complete Order")
++            let buttonLabel = "\(capitalizedIntent) Order"
++            ButtonWithProgress(label: buttonLabel, isLoading: isLoading) {
++                onSubmit()
++            }
++        }
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/CreateCardSetupTokenForm.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/CreateCardSetupTokenForm.swift
+new file mode 100644
+index 0000000..bcc9d41
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/CreateCardSetupTokenForm.swift
+@@ -0,0 +1,43 @@
++import SwiftUI
++import PayPalPayments
++
++struct CreateCardSetupTokenForm: View {
++
++    let isLoading: Bool
++    let onSubmit: (_ request: DemoCreateCardSetupTokenRequest) -> Void
++
++    @State var request = DemoCreateCardSetupTokenRequest()
++    
++    var body: some View {
++        VStack(spacing: 16) {
++            HStack {
++                Text("Vault without Purchase requires creation of setup token:")
++                    .font(.system(size: 20))
++                Spacer()
++            }
++            .frame(maxWidth: .infinity)
++            .font(.headline)
++            FloatingLabelTextField(
++                placeholder: "Vault Customer ID (Optional)", text: $request.customerID)
++            SegmentedEnumPicker(label: "SCA", selection: $request.sca)
++                .frame(height: 48)
++            ZStack {
++                ButtonWithProgress(label: "Create Setup Token", isLoading: isLoading) {
++                    onSubmit(request)
++                }
++            }
++        }
++        .onAppear {
++            UISegmentedControl.appearance().selectedSegmentTintColor = .systemBlue
++            UISegmentedControl.appearance().setTitleTextAttributes(
++                [.foregroundColor: UIColor.white], for: .selected
++            )
++        }
++        .padding()
++        .background(
++            RoundedRectangle(cornerRadius: 10)
++                .stroke(.gray, lineWidth: 2)
++                .padding(5)
++        )
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/CreatePayPalSetupTokenForm.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/CreatePayPalSetupTokenForm.swift
+new file mode 100644
+index 0000000..5dfb7a1
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/CreatePayPalSetupTokenForm.swift
+@@ -0,0 +1,41 @@
++import SwiftUI
++import PayPalPayments
++
++struct CreatePayPalSetupTokenForm: View {
++
++    let isLoading: Bool
++    let onSubmit: (_ request: DemoCreatePayPalSetupTokenRequest) -> Void
++
++    @State var request = DemoCreatePayPalSetupTokenRequest()
++    
++    var body: some View {
++        VStack(spacing: 16) {
++            HStack {
++                Text("Vault without Purchase requires creation of setup token:")
++                    .font(.system(size: 20))
++                Spacer()
++            }
++            .frame(maxWidth: .infinity)
++            .font(.headline)
++            FloatingLabelTextField(
++                placeholder: "Vault Customer ID (Optional)", text: $request.customerID)
++            ZStack {
++                ButtonWithProgress(label: "Create Setup Token", isLoading: isLoading) {
++                    onSubmit(request)
++                }
++            }
++        }
++        .onAppear {
++            UISegmentedControl.appearance().selectedSegmentTintColor = .systemBlue
++            UISegmentedControl.appearance().setTitleTextAttributes(
++                [.foregroundColor: UIColor.white], for: .selected
++            )
++        }
++        .padding()
++        .background(
++            RoundedRectangle(cornerRadius: 10)
++                .stroke(.gray, lineWidth: 2)
++                .padding(5)
++        )
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/CreateSetupTokenResponseView.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/CreateSetupTokenResponseView.swift
+new file mode 100644
+index 0000000..41706ac
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/CreateSetupTokenResponseView.swift
+@@ -0,0 +1,30 @@
++import SwiftUI
++import CardPayments
++
++struct CreateSetupTokenResponseView: View {
++
++    let response: CreateSetupTokenResponse
++
++    var body: some View {
++        VStack(spacing: 16) {
++            HStack {
++                Text("Setup Token")
++                    .font(.system(size: 20))
++                Spacer()
++            }
++            LeadingText("ID", weight: .bold)
++            LeadingText("\(response.id)")
++            LeadingText("Customer ID", weight: .bold)
++            LeadingText("\(response.customer?.id ?? "")")
++            LeadingText("Status", weight: .bold)
++            LeadingText("\(response.status)")
++        }
++        .frame(maxWidth: .infinity)
++        .padding()
++        .background(
++            RoundedRectangle(cornerRadius: 10)
++                .stroke(.gray, lineWidth: 2)
++                .padding(5)
++        )
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/FormGroup.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/FormGroup.swift
+new file mode 100644
+index 0000000..c02978f
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/FormGroup.swift
+@@ -0,0 +1,17 @@
++import SwiftUI
++
++// Ref: https://www.swiftbysundell.com/tips/creating-custom-swiftui-container-views/
++struct FormGroup<Content: View>: View {
++
++    @ViewBuilder var content: () -> Content
++
++    var body: some View {
++        VStack(spacing: 16, content: content)
++            .padding()
++            .background(
++                RoundedRectangle(cornerRadius: 8)
++                    .stroke(.gray, lineWidth: 2)
++                    .padding(8)
++            )
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/OrderView.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/OrderView.swift
+new file mode 100644
+index 0000000..3fbcddd
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/OrderView.swift
+@@ -0,0 +1,27 @@
++import SwiftUI
++
++struct OrderView: View {
++    
++    let order: Order
++    
++    var body: some View {
++        VStack(spacing: 16) {
++            HStack {
++                Text("Order")
++                    .font(.system(size: 20))
++                Spacer()
++            }
++            LeadingText("Order ID", weight: .bold)
++            LeadingText("\(order.id)")
++            LeadingText("Status", weight: .bold)
++            LeadingText("\(order.status)")
++        }
++        .frame(maxWidth: .infinity)
++        .padding()
++        .background(
++            RoundedRectangle(cornerRadius: 10)
++                .stroke(.gray, lineWidth: 2)
++                .padding(5)
++        )
++    }
++}
+diff --git a/Demo/Demo/Vault/VaultViews/PaymentTokenResultView.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/PaymentTokenResponseView.swift
+similarity index 53%
+rename from Demo/Demo/Vault/VaultViews/PaymentTokenResultView.swift
+rename to Demo/Demo/SwiftUIComponents/CommonComponents/PaymentTokenResponseView.swift
+index 24c7e1b..eeadbf0 100644
+--- a/Demo/Demo/Vault/VaultViews/PaymentTokenResultView.swift
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/PaymentTokenResponseView.swift
+@@ -1,21 +1,12 @@
+ import SwiftUI
++import CardPayments
++import CorePayments
+ 
+-struct PaymentTokenResultView: View {
++struct PaymentTokenResponseView: View {
+ 
+-    @ObservedObject var vaultViewModel: VaultViewModel
++    let response: PaymentTokenResponse
+ 
+     var body: some View {
+-        switch vaultViewModel.state.paymentTokenResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let paymentTokenResponse):
+-            getSucessView(paymentTokenResponse: paymentTokenResponse)
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-    }
+-
+-    func getSucessView(paymentTokenResponse: PaymentTokenResponse) -> some View {
+         VStack(spacing: 16) {
+             HStack {
+                 Text("Payment Token")
+@@ -23,15 +14,15 @@ struct PaymentTokenResultView: View {
+                 Spacer()
+             }
+             LeadingText("ID", weight: .bold)
+-            LeadingText("\(paymentTokenResponse.id)")
++            LeadingText("\(response.id)")
+             LeadingText("Customer ID", weight: .bold)
+-            LeadingText("\(paymentTokenResponse.customer.id)")
+-            if let card = paymentTokenResponse.paymentSource.card {
++            LeadingText("\(response.customer.id)")
++            if let card = response.paymentSource.card {
+                 LeadingText("Card Brand", weight: .bold)
+                 LeadingText("\(card.brand ?? "")")
+                 LeadingText("Card Last 4", weight: .bold)
+                 LeadingText("\(card.lastDigits)")
+-            } else if let paypal = paymentTokenResponse.paymentSource.paypal {
++            } else if let paypal = response.paymentSource.paypal {
+                 LeadingText("Email", weight: .bold)
+                 LeadingText("\(paypal.emailAddress)")
+             }
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift
+index dbf2349..3960cbe 100644
+--- a/Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift
+@@ -2,12 +2,14 @@ import SwiftUI
+ 
+ struct RoundedBlueButtonStyle: ButtonStyle {
+     
++    var isLabelVisible = true
++    
+     func makeBody(configuration: Configuration) -> some View {
+         configuration.label
+-            .foregroundColor(.white)
++            .foregroundColor(isLabelVisible ? .white : .clear)
+             .padding()
+             .frame(maxWidth: .infinity)
+             .background(.blue)
+-            .cornerRadius(10)
++            .cornerRadius(8)
+     }
+ }
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/ScrollAnchor.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/ScrollAnchor.swift
+new file mode 100644
+index 0000000..ea32bc6
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/ScrollAnchor.swift
+@@ -0,0 +1,11 @@
++import SwiftUI
++
++struct ScrollAnchor: View {
++    
++    let id: String
++    var body: some View {
++        Spacer()
++            .id(id)
++            .frame(height: 0)
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/SegmentedEnumPicker.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/SegmentedEnumPicker.swift
+new file mode 100644
+index 0000000..25bab51
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/SegmentedEnumPicker.swift
+@@ -0,0 +1,17 @@
++import SwiftUI
++
++struct SegmentedEnumPicker<T: RawRepresentable<String> & Hashable & CaseIterable>: View {
++    
++    let label: String
++    let selection: Binding<T>
++    private let values = Array(T.allCases)
++    
++    var body: some View {
++        Picker(label, selection: selection) {
++            ForEach(values, id: \.rawValue) { value in
++                Text(value.rawValue).tag(value)
++            }
++        }
++        .pickerStyle(SegmentedPickerStyle())
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CommonComponents/StepHeader.swift b/Demo/Demo/SwiftUIComponents/CommonComponents/StepHeader.swift
+new file mode 100644
+index 0000000..a3a0e17
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CommonComponents/StepHeader.swift
+@@ -0,0 +1,12 @@
++import SwiftUI
++
++struct StepHeader: View {
++    
++    let text: String
++    
++    var body: some View {
++        Text(text)
++            .font(.headline)
++            .frame(maxWidth: .infinity, alignment: .leading)
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CreateOrderForm.swift b/Demo/Demo/SwiftUIComponents/CreateOrderForm.swift
+new file mode 100644
+index 0000000..ddf9347
+--- /dev/null
++++ b/Demo/Demo/SwiftUIComponents/CreateOrderForm.swift
+@@ -0,0 +1,35 @@
++import SwiftUI
++
++struct CreateOrderForm: View {
++
++    let isLoading: Bool
++    let shouldOfferVaultWithPurchase: Bool
++    let onSubmit: (_ request: DemoCreateOrderRequest) -> Void
++
++    @State var request = DemoCreateOrderRequest()
++    
++    init(
++        isLoading: Bool,
++        shouldOfferVaultWithPurchase: Bool = true,
++        onSubmit: @escaping (_ request: DemoCreateOrderRequest) -> Void
++    ) {
++        self.isLoading = isLoading
++        self.shouldOfferVaultWithPurchase = shouldOfferVaultWithPurchase
++        self.onSubmit = onSubmit
++    }
++    
++    var body: some View {
++        FormGroup {
++            StepHeader(text: "Create Order")
++            SegmentedEnumPicker(label: "Intent", selection: $request.intent)
++            if shouldOfferVaultWithPurchase {
++                Toggle("Should Vault with Purchase", isOn: $request.shouldVault)
++                FloatingLabelTextField(placeholder: "Vault Customer ID (Optional)", text: $request.vaultCustomerID)
++            }
++            FloatingLabelTextField(placeholder: "Amount", text: $request.amount, keyboardType: .decimalPad)
++            ButtonWithProgress(label: "Create an Order", isLoading: isLoading) {
++                onSubmit(request)
++            }
++        }
++    }
++}
+diff --git a/Demo/Demo/SwiftUIComponents/CurrentState.swift b/Demo/Demo/SwiftUIComponents/CurrentState.swift
+deleted file mode 100644
+index 818dc16..0000000
+--- a/Demo/Demo/SwiftUIComponents/CurrentState.swift
++++ /dev/null
+@@ -1,8 +0,0 @@
+-import Foundation
+-
+-enum CurrentState: Equatable {
+-    case idle
+-    case loading
+-    case success
+-    case error(message: String)
+-}
+diff --git a/Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift b/Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift
+index 83dba41..238ff49 100644
+--- a/Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift
++++ b/Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift
+@@ -1,16 +1,28 @@
+ import SwiftUI
+ 
++enum Feature: Int {
++    case cardPayment
++    case cardVaulting
++    case payPalWeb
++    case payPalVaulting
++    case venmo
++    case paymentButtons
++}
++
+ struct FeatureSelectionView: View {
+ 
+     @State private var selectedEnvironment: DemoEnvironment = DemoSettings.environment
+     @State private var selectedIntegration: MerchantIntegration = DemoSettings.merchantIntegration
++    
+     #if DEBUG
+     @State private var lastCommittedEnvironment: DemoEnvironment = DemoSettings.environment
+     @State private var showCustomEnvironmentSheet = false
+     #endif
+-
++    
++    @State private var path: [Feature] = []
++    
+     var body: some View {
+-        NavigationView {
++        NavigationStack(path: $path) {
+             List {
+                 Section(header: Text("Settings")) {
+                     Picker("Environment", selection: $selectedEnvironment.onChange(updateEnvironment)) {
+@@ -35,47 +47,45 @@ struct FeatureSelectionView: View {
+                     }
+                     .pickerStyle(MenuPickerStyle())
+                 }
+-
++                
+                 Section(header: Text("Features")) {
+-                    NavigationLink {
+-                        CardPaymentView()
+-                            .navigationTitle("Card Payment")
+-                    } label: {
+-                        Text("Card Payment")
+-                    }
+-                    NavigationLink {
+-                        CardVaultView()
+-                            .navigationTitle("Card Vaulting")
+-                    } label: {
+-                        Text("Card Vaulting")
+-                    }
+-                    NavigationLink {
+-                        PayPalWebPaymentsView()
+-                            .navigationTitle("PayPal Web")
+-                    } label: {
+-                        Text("PayPal Web")
+-                    }
+-                    NavigationLink {
+-                        VenmoPaymentsView()
+-                            .navigationTitle("Venmo")
+-                    } label: {
+-                        Text("Venmo")
+-                    }
+-                    NavigationLink {
+-                        PayPalVaultView()
+-                            .navigationTitle("PayPal Vaulting")
+-                    } label: {
+-                        Text("PayPal Vaulting")
+-                    }
+-                    NavigationLink {
+-                        SwiftUIPaymentButtonDemo()
+-                    } label: {
+-                        Text("Payment Button")
+-                    }
++                    NavigationLink("Card Payment", value: Feature.cardPayment)
++                    NavigationLink("Card Vaulting", value: Feature.cardVaulting)
++                    NavigationLink("PayPal Web", value: Feature.payPalWeb)
++                    NavigationLink("PayPal Vaulting", value: Feature.payPalVaulting)
++                    NavigationLink("Venmo", value: Feature.venmo)
++                    NavigationLink("Payment Button", value: Feature.paymentButtons)
+                 }
+                 .listStyle(InsetGroupedListStyle())
+                 .navigationTitle("Feature Selection")
+             }
++            .navigationDestination(for: Feature.self) { feature in
++                switch feature {
++                case .cardPayment:
++                    CardPaymentView()
++                        .navigationTitle("Card Payment")
++                        .environment(CardPaymentViewModel())
++                case .cardVaulting:
++                    CardVaultView()
++                        .navigationTitle("Card Vaulting")
++                        .environment(CardVaultViewModel())
++                case .payPalWeb:
++                    PayPalPaymentView()
++                        .navigationTitle("PayPal Web")
++                        .environment(PayPalPaymentViewModel())
++                case .payPalVaulting:
++                    PayPalVaultView()
++                        .navigationTitle("PayPal Vaulting")
++                        .environment(PayPalVaultViewModel())
++                case .venmo:
++                    VenmoPaymentsView()
++                        .navigationTitle("Venmo")
++                        .environment(VenmoViewModel())
++                case .paymentButtons:
++                    SwiftUIPaymentButtonDemo()
++                }
++            }
++            
+             #if DEBUG
+             .sheet(isPresented: $showCustomEnvironmentSheet) {
+                 CustomEnvironmentView(
+diff --git a/Demo/Demo/Vault/VaultViewModel/VaultState.swift b/Demo/Demo/Vault/VaultViewModel/VaultState.swift
+deleted file mode 100644
+index 946704a..0000000
+--- a/Demo/Demo/Vault/VaultViewModel/VaultState.swift
++++ /dev/null
+@@ -1,62 +0,0 @@
+-import Foundation
+-import CardPayments
+-import PayPalPayments
+-
+-struct UpdateSetupTokenResult: Decodable, Equatable {
+-
+-    var id: String
+-    var status: String?
+-    var didAttemptThreeDSecureAuthentication: Bool
+-}
+-
+-struct VaultState: Equatable {
+-
+-    var setupToken: CreateSetupTokenResponse?
+-    var paymentToken: PaymentTokenResponse?
+-    // result for card vault
+-    var updateSetupToken: UpdateSetupTokenResult?
+-    // result for paypal vault
+-    var paypalVaultToken: PayPalVaultResult?
+-
+-    var setupTokenResponse: LoadingState<CreateSetupTokenResponse> = .idle {
+-        didSet {
+-            if case .loaded(let value) = setupTokenResponse {
+-                setupToken = value
+-            }
+-        }
+-    }
+-
+-    var paymentTokenResponse: LoadingState<PaymentTokenResponse> = .idle {
+-        didSet {
+-            if case .loaded(let value) = paymentTokenResponse {
+-                paymentToken = value
+-            }
+-        }
+-    }
+-
+-    // response from Card Vault
+-    var updateSetupTokenResponse: LoadingState<UpdateSetupTokenResult> = .idle {
+-        didSet {
+-            if case .loaded(let value) = updateSetupTokenResponse {
+-                updateSetupToken = value
+-            }
+-        }
+-    }
+-    
+-    // response from PayPal Vault
+-    var paypalVaultTokenResponse: LoadingState<PayPalVaultResult> = .idle {
+-        didSet {
+-            if case .loaded(let value) = paypalVaultTokenResponse {
+-                paypalVaultToken = value
+-            }
+-        }
+-    }
+-}
+-
+-enum LoadingState<T: Decodable & Equatable>: Equatable {
+-
+-    case idle
+-    case loading
+-    case error(message: String)
+-    case loaded(_ value: T)
+-}
+diff --git a/Demo/Demo/Vault/VaultViewModel/VaultViewModel.swift b/Demo/Demo/Vault/VaultViewModel/VaultViewModel.swift
+deleted file mode 100644
+index c996aeb..0000000
+--- a/Demo/Demo/Vault/VaultViewModel/VaultViewModel.swift
++++ /dev/null
+@@ -1,88 +0,0 @@
+-import SwiftUI
+-import PayPalPayments
+-
+-enum PaymentType {
+-    case paypal
+-    case card
+-}
+-
+-@MainActor
+-class VaultViewModel: ObservableObject {
+-
+-    @Published var state = VaultState()
+-
+-    @Published var selectedUserAction: PayPalUserAction = .setupNow
+-    @Published var selectedUserIdentity: UserIdentitySelection = .none
+-    @Published var userEmail: String = ""
+-    @Published var userPhone: String = ""
+-    @Published var userSSID: String = ""
+-    @Published var customerID: String = ""
+-
+-    func fetchSetupToken(
+-        customerID: String? = nil,
+-        selectedMerchantIntegration: MerchantIntegration,
+-        paymentType: PaymentType,
+-        sca: String = "SCA_WHEN_REQUIRED",
+-        appSwitchURL: String? = nil
+-    ) async throws -> CreateSetupTokenResponse {
+-        do {
+-            state.setupTokenResponse = .loading
+-
+-            let experienceContext = VaultExperienceContext(
+-                appSwitchContext: appSwitchURL.map { AppSwitchContext(appUrl: $0) }
+-            )
+-
+-            let paymentSourceType: PaymentSourceType
+-            switch paymentType {
+-            case .card:
+-                paymentSourceType = PaymentSourceType.card(verification: sca, experienceContext: experienceContext)
+-            case .paypal:
+-                paymentSourceType = PaymentSourceType.paypal(usageType: "MERCHANT", experienceContext: experienceContext)
+-            }
+-
+-            let setupTokenResult = try await DemoMerchantAPI.shared.createSetupToken(
+-                customerID: customerID,
+-                integration: selectedMerchantIntegration,
+-                paymentSource: paymentSourceType
+-            )
+-            state.setupTokenResponse = .loaded(setupTokenResult)
+-            return setupTokenResult
+-        } catch {
+-            state.setupTokenResponse = .error(message: error.localizedDescription)
+-            throw error
+-        }
+-    }
+-
+-    func resetState() {
+-        state = VaultState()
+-        selectedUserAction = .setupNow
+-        selectedUserIdentity = .none
+-        userEmail = ""
+-        userPhone = ""
+-        userSSID = ""
+-        customerID = ""
+-    }
+-
+-    func getPaymentToken(
+-        setupToken: String,
+-        selectedMerchantIntegration: MerchantIntegration
+-    ) async throws {
+-        do {
+-            DispatchQueue.main.async {
+-                self.state.paymentTokenResponse = .loading
+-            }
+-            let paymentTokenResult = try await DemoMerchantAPI.shared.createPaymentToken(
+-                setupToken: setupToken,
+-                integration: selectedMerchantIntegration
+-            )
+-            DispatchQueue.main.async {
+-                self.state.paymentTokenResponse = .loaded(paymentTokenResult)
+-            }
+-        } catch {
+-            DispatchQueue.main.async {
+-                self.state.paymentTokenResponse = .error(message: error.localizedDescription)
+-            }
+-            throw error
+-        }
+-    }
+-}
+diff --git a/Demo/Demo/Vault/VaultViews/CreatePaymentTokenView.swift b/Demo/Demo/Vault/VaultViews/CreatePaymentTokenView.swift
+deleted file mode 100644
+index ded38c8..0000000
+--- a/Demo/Demo/Vault/VaultViews/CreatePaymentTokenView.swift
++++ /dev/null
+@@ -1,51 +0,0 @@
+-import SwiftUI
+-
+-struct CreatePaymentTokenView: View {
+-
+-    let selectedMerchantIntegration: MerchantIntegration
+-    let setupToken: String
+-
+-    @ObservedObject var vaultViewModel: VaultViewModel
+-
+-    public init(vaultViewModel: VaultViewModel, selectedMerchantIntegration: MerchantIntegration, setupToken: String) {
+-        self.vaultViewModel = vaultViewModel
+-        self.selectedMerchantIntegration = selectedMerchantIntegration
+-        self.setupToken = setupToken
+-    }
+-
+-    var body: some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Create a Payment Method Token")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            .frame(maxWidth: .infinity)
+-            .font(.headline)
+-            ZStack {
+-                Button("Create Payment Token") {
+-                    Task {
+-                        do {
+-                            try await vaultViewModel.getPaymentToken(
+-                                setupToken: setupToken,
+-                                selectedMerchantIntegration: selectedMerchantIntegration
+-                            )
+-                        } catch {
+-                            print("Error in getting payment token. \(error.localizedDescription)")
+-                        }
+-                    }
+-                }
+-                .buttonStyle(RoundedBlueButtonStyle())
+-                if case .loading = vaultViewModel.state.paymentTokenResponse {
+-                    CircularProgressView()
+-                }
+-            }
+-        }
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/Vault/VaultViews/CreateSetupTokenView.swift b/Demo/Demo/Vault/VaultViews/CreateSetupTokenView.swift
+deleted file mode 100644
+index 2b8c490..0000000
+--- a/Demo/Demo/Vault/VaultViews/CreateSetupTokenView.swift
++++ /dev/null
+@@ -1,99 +0,0 @@
+-import SwiftUI
+-import PayPalPayments
+-
+-struct CreateSetupTokenView: View {
+-
+-    let selectedMerchantIntegration: MerchantIntegration
+-
+-    @State private var sca: String = "SCA_WHEN_REQUIRED"
+-    @State var paymentType: PaymentType
+-
+-    @ObservedObject var vaultViewModel: VaultViewModel
+-
+-    public init(selectedMerchantIntegration: MerchantIntegration, vaultViewModel: VaultViewModel, paymentType: PaymentType) {
+-        self.selectedMerchantIntegration = selectedMerchantIntegration
+-        self.vaultViewModel = vaultViewModel
+-        self.paymentType = paymentType
+-    }
+-
+-    var body: some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Vault without Purchase requires creation of setup token:")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            .frame(maxWidth: .infinity)
+-            .font(.headline)
+-            FloatingLabelTextField(placeholder: "Vault Customer ID (Optional)", text: $vaultViewModel.customerID)
+-            if case .card = paymentType {
+-                Picker("SCA", selection: $sca) {
+-                    Text("SCA_WHEN_REQUIRED").tag("SCA_WHEN_REQUIRED")
+-                    Text("SCA_ALWAYS").tag("SCA_ALWAYS")
+-                }
+-                .pickerStyle(SegmentedPickerStyle())
+-                .frame(height: 50)
+-            }
+-
+-            if paymentType == .paypal {
+-                VStack(alignment: .leading, spacing: 8) {
+-                    Text("User Action")
+-                        .font(.subheadline)
+-                        .foregroundColor(.primary)
+-                    Picker("User Action", selection: $vaultViewModel.selectedUserAction) {
+-                        ForEach([PayPalUserAction.setupNow, PayPalUserAction.continue], id: \.self) {
+-                            Text($0.title).tag($0)
+-                        }
+-                    }
+-                    .pickerStyle(SegmentedPickerStyle())
+-                }
+-                UserIdentityView(
+-                    selectedUserIdentity: $vaultViewModel.selectedUserIdentity,
+-                    email: $vaultViewModel.userEmail,
+-                    phone: $vaultViewModel.userPhone,
+-                    ssid: $vaultViewModel.userSSID
+-                )
+-            }
+-            ZStack {
+-                Button("Checkout") {
+-                    Task {
+-                        do {
+-                            switch paymentType {
+-                            case .paypal:
+-                                guard let paypalVaultViewModel = vaultViewModel as? PayPalVaultViewModel else { return }
+-                                try await paypalVaultViewModel.vault()
+-                            case .card:
+-                                _ = try await vaultViewModel.fetchSetupToken(
+-                                    customerID: vaultViewModel.customerID.isEmpty ? nil : vaultViewModel.customerID,
+-                                    selectedMerchantIntegration: selectedMerchantIntegration,
+-                                    paymentType: paymentType,
+-                                    sca: sca
+-                                )
+-                            }
+-                        } catch {
+-                            print("Error in vault flow. \(error.localizedDescription)")
+-                        }
+-                    }
+-                }
+-                .buttonStyle(RoundedBlueButtonStyle())
+-                if case .loading = vaultViewModel.state.setupTokenResponse {
+-                    CircularProgressView()
+-                } else if paymentType == .paypal, case .loading = vaultViewModel.state.paypalVaultTokenResponse {
+-                    CircularProgressView()
+-                }
+-            }
+-        }
+-        .onAppear {
+-            UISegmentedControl.appearance().selectedSegmentTintColor = .systemBlue
+-            UISegmentedControl.appearance().setTitleTextAttributes(
+-                [.foregroundColor: UIColor.white], for: .selected
+-            )
+-        }
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/Demo/Demo/Vault/VaultViews/SetupTokenResultView.swift b/Demo/Demo/Vault/VaultViews/SetupTokenResultView.swift
+deleted file mode 100644
+index 93f2172..0000000
+--- a/Demo/Demo/Vault/VaultViews/SetupTokenResultView.swift
++++ /dev/null
+@@ -1,40 +0,0 @@
+-import SwiftUI
+-
+-struct SetupTokenResultView: View {
+-
+-    @ObservedObject var vaultViewModel: VaultViewModel
+-
+-    var body: some View {
+-        switch vaultViewModel.state.setupTokenResponse {
+-        case .idle, .loading:
+-            EmptyView()
+-        case .loaded(let setupTokenResponse):
+-            getSuccessView(setupTokenResponse: setupTokenResponse)
+-        case .error(let errorMessage):
+-            ErrorView(errorMessage: errorMessage)
+-        }
+-    }
+-
+-    func getSuccessView(setupTokenResponse: CreateSetupTokenResponse) -> some View {
+-        VStack(spacing: 16) {
+-            HStack {
+-                Text("Setup Token")
+-                    .font(.system(size: 20))
+-                Spacer()
+-            }
+-            LeadingText("ID", weight: .bold)
+-            LeadingText("\(setupTokenResponse.id)")
+-            LeadingText("Customer ID", weight: .bold)
+-            LeadingText("\(setupTokenResponse.customer?.id ?? "")")
+-            LeadingText("Status", weight: .bold)
+-            LeadingText("\(setupTokenResponse.status)")
+-        }
+-        .frame(maxWidth: .infinity)
+-        .padding()
+-        .background(
+-            RoundedRectangle(cornerRadius: 10)
+-                .stroke(.gray, lineWidth: 2)
+-                .padding(5)
+-        )
+-    }
+-}
+diff --git a/README.md b/README.md
+index 890d3eb..ffcb08c 100644
+--- a/README.md
++++ b/README.md
+@@ -34,6 +34,8 @@ The PayPal SDK uses a client ID for authentication. This can be found in your [P
+ 
+ Documentation for the PayPal iOS SDK can be found [here](https://developer.paypal.com/docs/checkout/advanced/ios/).
+ 
++Reference docs for the SDK can be found [here](https://paypal.github.io/paypal-ios/documentation).
++
+ ## Demo
+ 
+ 1. Open `PayPal.xcworkspace` in Xcode

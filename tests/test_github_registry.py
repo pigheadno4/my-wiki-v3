@@ -2520,8 +2520,11 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("Demo/Demo/PayPalPayments", capsule.default_required_roots)
         self.assertNotIn("Sources/PayPalWebPayments", capsule.default_required_roots)
         self.assertNotIn("Demo/Demo/PayPalWebPayments", capsule.default_required_roots)
+        self.assertNotIn("Demo/Demo/Vault", capsule.default_required_roots)
         self.assertIn("v3_MIGRATION_GUIDE.md", capsule.include_paths)
         self.assertIn("83c96e9b6452b55a6036f327ebe0f35ceae4ba08d63de33e56680ef556b93d21",
+                      capsule.historical_policy_hashes)
+        self.assertIn("dc398887068218259ad162f648713ca0b65d3c114e09641b231ceb60fd65dc4c",
                       capsule.historical_policy_hashes)
         self.assertEqual(300, capsule.max_capsule_files)
         self.assertEqual(2000000, capsule.max_capsule_utf8_bytes)

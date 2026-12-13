@@ -2,9 +2,11 @@
 title: "GitHub changelog: paypal/paypal-ios"
 type: source
 date_ingested: 2026-07-31
-date_updated: 2026-11-15
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/manifest.json"
+  - "github/paypal/paypal-ios/supplements/2026-12-13-ad5a8a8-c3dcbac1/manifest.json"
   - "github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/manifest.json"
   - "github/paypal/paypal-ios/supplements/2026-11-15-7eb8f7b-763917b6/manifest.json"
   - "github/paypal/paypal-ios/snapshots/2026-10-16-de98414/manifest.json"
@@ -18,6 +20,16 @@ tags: [paypal, ios, swift, mobile, sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `paypal/paypal-ios`. Durable architecture and integration guidance belongs in [[source-github-paypal-ios]].
+
+## `default-branch@ad5a8a8` - Unreleased guide and demo (ingested 2026-12-13)
+
+**Boundary:** `paypal-ios@3.2.0` (`7eb8f7b7f9162e8f8114abae7f5dba9b525eae64`) to main (`ad5a8a883e8b7d59cb3e143a3f52ab92404f7d48`), approved full additive item `github-69277523fe15b98c6e97` with focused reading and seven exact-SHA supplemental files. No tagged release, SDK API change, or package migration in this comparison; all release history below is retained.
+
+- Added dedicated one-time Venmo checkout guidance: server order setup, native app-switch context, return handling, separate server capture, and merchant responsibility for eligibility. Compared the guide's return and URL setup wording with released `3.2.0` code in [[source-github-paypal-ios]] and [[paypal-ios-sdk]].
+- Reorganized the embedded SwiftUI demo around typed navigation, reusable forms and explicit loading/result states. The Venmo example has separate create, approve and complete steps and hides vault-with-purchase. It is a sample, not evidence that authorize or capture worked against any environment.
+- The README adds a link to SDK reference documentation. The old demo `Vault` subtree was retired as card/PayPal vault flows were separated; its removed paths remain in the exact comparison and prior snapshot.
+
+**Evidence:** [snapshot](raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/manifest.json), [comparison manifest](tracking/github/repos/paypal/paypal-ios/comparisons/default-branch/7eb8f7b--ad5a8a8/comparison.json), [comparison summary](tracking/github/repos/paypal/paypal-ios/comparisons/default-branch/7eb8f7b--ad5a8a8/comparison.md), [supplement](raw/github/paypal/paypal-ios/supplements/2026-12-13-ad5a8a8-c3dcbac1/manifest.json), [attachment](tracking/github/repos/paypal/paypal-ios/evidence-attachments/github-69277523fe15b98c6e97/attachment.json).
 
 ## `paypal-ios@3.2.0` - Change Set `7eb8f7b` (2026-11-02)
 

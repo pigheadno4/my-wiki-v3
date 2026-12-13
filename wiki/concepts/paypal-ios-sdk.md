@@ -11,6 +11,13 @@ The PayPal iOS SDK provides native Swift modules for cards, PayPal checkout, Ven
 
 Repository: <https://github.com/paypal/paypal-ios>
 
+## Unreleased Venmo Guide and Demo (`ad5a8a8`)
+
+This main-branch documentation and demo update describes the existing `3.2.0` API; it is not a newer SDK version. For one-time Venmo checkout, create a Venmo Orders v2 order on the merchant server with `return_url`, `cancel_url`, and `app_switch_context.source = NATIVE_APP`. Pass the order ID to `VenmoClient.start(orderID:)`, forward the expected app return to `handleReturnURL(_:)`, and verify and capture the approved order on the server. There is no PayPal shopper-session step or Venmo `PayPalURLConfig`. The optional `com.venmo.touch.v2` entry is for installed-app analytics, not eligibility or routing.
+
+> [!warning] Contradiction - Venmo completion and URL setup
+> After a successful launch, approval or cancellation depends on a return URL; a buyer who leaves without returning may produce no callback. The released client can still report URL construction or launch errors before any return. The dedicated Venmo guide permits a registered custom scheme and does not use `PayPalURLConfig`, unlike the broader setup guidance; its production checklist recommends Universal Links. See [[source-github-paypal-ios]] for the evidence and limits.
+
 ## Version 3.2.0 Native Venmo Checkout
 
 `VenmoPayments` is a separate SPM product/target and CocoaPods `PayPal/VenmoPayments` subspec, depending on CorePayments. iOS 16 and Swift 5.9 package requirements remain. Initialize and retain `VenmoClient(config:)`, create a Venmo order on the merchant server, then call `start(orderID:completion:)` or `start(orderID:) async throws`. Unlike the separate PayPal session-first flow, this client has no shopper-session prewarm entry point.

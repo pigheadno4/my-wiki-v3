@@ -499,8 +499,9 @@ def _collect_ref_boundary_attempt(
         )
         context["snapshot_manifest"] = snapshot_manifest
 
-        before_paths = tuple(item.path for item in before_resolution.files)
-        after_paths = tuple(item.path for item in after_resolution.files)
+        # A reused snapshot may retain paths from an earlier capsule policy.
+        before_paths = before_snapshot.files
+        after_paths = after_snapshot.files
         comparison = write_ref_comparison(
             root,
             config,

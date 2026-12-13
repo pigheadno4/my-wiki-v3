@@ -1,0 +1,435 @@
+# GitHub ingest packet
+
+- Repository: `paypal/paypal-ios`
+- Work item: `github-69277523fe15b98c6e97`
+- Snapshot: `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/manifest.json`
+- Recommended mode: `full`
+- Review priority: `high`
+
+- Ref: `default-branch@ad5a8a8` (`main`)
+- Transition: `7eb8f7b7f9162e8f8114abae7f5dba9b525eae64` -> `ad5a8a883e8b7d59cb3e143a3f52ab92404f7d48`
+- Author date: `2026-11-19T13:20:15-06:00`
+- Commit date: `2026-11-19T13:20:15-06:00`
+
+## Required reading
+
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/CHANGELOG.md`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Card/CardFormatter.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Card/CardType.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentState.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardViewComponents/CardOrderActionButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardViewComponents/CardOrderApproveView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardViewComponents/CardPaymentOrderCompletionView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardViewComponents/CardPaymentView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardApprovalResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardOrderCompletionResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/OrderCreateCardResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardPayments/CardViewComponents/CreateOrderCardPaymentView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardVault/CardVaultViewModel/CardVaultViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardVault/CardVaultViews/CardVaultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/DemoSettings/CustomEnvironmentView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/DemoSettings/DemoEnvironment.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/DemoSettings/DemoSettings.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/DemoSettings/Intent.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Extensions/CardExtensions.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Extensions/PaymentButtonEnums+Extension.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/ApprovalResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/ClientIDRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/ClientIDResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/CreateOrderParams.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/CreateSetupTokenParam.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/CreateSetupTokenResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/EmptyBodyParams.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/Order.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/PaymentTokenParam.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Models/PaymentTokenResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Networking/DemoMerchantAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Networking/MerchantIntegration.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Networking/URLResponseError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebButtonsView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebCreateOrderView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebPaymentsView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalApprovalResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCompletionResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCreateResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalWebTransactionView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalPaymentState.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalWebViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalVault/PayPalVaultViewModel/PayPalVaultViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/CircularProgressView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/CoreConfigManager.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/ErrorView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/FloatingLabelTextField.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/LabelViewText.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/LeadingText.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/ShopperSessionURLConfigFactory.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/UserIdentityFactory.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CommonComponents/UserIdentityView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/CurrentState.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/SwiftUIComponents/SwiftUIPaymentButtonDemo.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Vault/VaultViewModel/VaultState.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Vault/VaultViewModel/VaultViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Vault/VaultViews/CreatePaymentTokenView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Vault/VaultViews/CreateSetupTokenView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Vault/VaultViews/PaymentTokenResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Demo/Demo/Vault/VaultViews/SetupTokenResultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/LICENSE`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Package.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/PayPal.podspec`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/README.md`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/APIRequests/CheckoutOrdersAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/APIRequests/ConfirmPaymentSourceRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/APIRequests/ConfirmPaymentSourceResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/APIRequests/UpdateSetupTokenResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/APIRequests/UpdateVaultVariables.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/APIRequests/VaultPaymentTokensAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/CardClient.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/CardError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/Models/Address.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/Models/Card.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/Models/CardRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/Models/CardResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/Models/CardVaultRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/Models/CardVaultResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/Models/PaymentSource.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/Models/SCA.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CardPayments/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/AnalyticsEventData.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/CoreConfig.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/CorePaymentsError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/CoreSDKError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/AnalyticsService.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/AuthenticationTokenResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/AuthenticationTokenServiceAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/ClientConfigResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/Enums/CoreEnvironment.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/Enums/HTTPHeader.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/Enums/HTTPMethod.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/GraphQL/GraphQLErrorResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/GraphQL/GraphQLHTTPPostBody.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/GraphQL/GraphQLHTTPResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/GraphQL/GraphQLRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/HTTP.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/HTTPRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/HTTPResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/HTTPResponseParser.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/Models/ErrorResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/NetworkingClient.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/NetworkingError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/RESTRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/TrackingEventsAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/URLSession+URLSessionProtocol.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/URLSessionProtocol.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/UpdateClientConfigAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/Networking/UpdateClientConfigVariables.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/PayPalCheckoutAnalyticsData.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/PayPalCoreConstants.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/UIApplication+URLOpener.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/CorePayments/WebAuthenticationSession.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/FraudProtection/CoreConfig+MagnesSDK.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/FraudProtection/DeviceInspector.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/FraudProtection/DeviceInspectorProtocol.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/FraudProtection/MagnesSDKProtocol.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/FraudProtection/MagnesSDKResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/FraudProtection/MagnesSetupParams.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/FraudProtection/PayPalDataCollector.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/FraudProtection/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/APIRequests/CreateShopperSessionAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/APIRequests/CreateShopperSessionResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/APIRequests/CreateShopperSessionVariables.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/CoreEnvironment+PayPal.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/Models/PayPalCheckoutAnalyticsData+Analytics.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/Models/PayPalFlowType.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/Models/PayPalURLConfig.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/Models/PayPalUserAction.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/Models/PayPalUserIdentity.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/PayPalCheckoutFundingSource.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/PayPalCheckoutResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/PayPalCheckoutURLBuilder.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/PayPalClient.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/PayPalError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/PayPalVaultResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PayPalPayments/SystemLatencyTracker.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/Coordinator.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PayPalButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PayPalCreditButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PayPalPayLaterButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PaymentButton+ImageAsset.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PaymentButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PaymentButtonColor.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PaymentButtonEdges.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PaymentButtonFont.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PaymentButtonFundingSource.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PaymentButtonLabel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PaymentButtonSize.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/Sources/PaymentButtons/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/v2_MIGRATION_GUIDE.md`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/files/v3_MIGRATION_GUIDE.md`
+- `raw/github/paypal/paypal-ios/snapshots/2026-11-15-7eb8f7b/manifest.json`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/CHANGELOG.md`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Card/CardFormatter.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Card/CardType.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/CardPayments/CardPaymentView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/CardPayments/CardPaymentViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/CardVault/CardVaultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/CardVault/CardVaultViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/DemoSettings/CustomEnvironmentView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/DemoSettings/DemoEnvironment.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/DemoSettings/DemoSettings.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/DemoSettings/Intent.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Extensions/CardExtensions.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Extensions/CardResult+Hashable.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Extensions/CardVaultResult+Hashable.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Extensions/PayPalCheckoutResult+Hashable.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Extensions/PayPalVaultResult+Hashable.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Extensions/PaymentButtonEnums+Extension.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Extensions/SCA+CaseIterable.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Extensions/VenmoCheckoutResult+Hashable.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/AsyncState.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/ClientIDRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/ClientIDResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/CreateOrderParams.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/CreateSetupTokenParam.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/CreateSetupTokenResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/DemoApproveOrderWithCardRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/DemoApproveOrderWithPayPalRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/DemoCard.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/DemoCreateCardSetupTokenRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/DemoCreateOrderRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/DemoCreatePayPalSetupTokenRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/DemoUpdatePayPalSetupTokenRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/EmptyBodyParams.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/Order.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/PaymentTokenParam.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Models/PaymentTokenResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Networking/DemoMerchantAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Networking/MerchantIntegration.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/Networking/URLResponseError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/PayPalPayments/PayPalPaymentView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/PayPalPayments/PayPalPaymentViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/PayPalVault/PayPalVaultView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/PayPalVault/PayPalVaultViewModel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/AsyncStateView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/ButtonWithProgress.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/CircularProgressView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/CompleteOrderForm.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/CoreConfigManager.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/CreateCardSetupTokenForm.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/CreatePayPalSetupTokenForm.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/CreateSetupTokenResponseView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/ErrorView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/FloatingLabelTextField.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/FormGroup.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/LabelViewText.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/LeadingText.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/OrderView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/PaymentTokenResponseView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/ScrollAnchor.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/SegmentedEnumPicker.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/ShopperSessionURLConfigFactory.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/StepHeader.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/UserIdentityFactory.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CommonComponents/UserIdentityView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/CreateOrderForm.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Demo/Demo/SwiftUIComponents/SwiftUIPaymentButtonDemo.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/LICENSE`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Package.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/PayPal.podspec`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/README.md`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/APIRequests/CheckoutOrdersAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/APIRequests/ConfirmPaymentSourceRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/APIRequests/ConfirmPaymentSourceResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/APIRequests/UpdateSetupTokenResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/APIRequests/UpdateVaultVariables.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/APIRequests/VaultPaymentTokensAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/CardClient.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/CardError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/Models/Address.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/Models/Card.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/Models/CardRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/Models/CardResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/Models/CardVaultRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/Models/CardVaultResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/Models/PaymentSource.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/Models/SCA.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CardPayments/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/AnalyticsEventData.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/CoreConfig.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/CorePaymentsError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/CoreSDKError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/AnalyticsService.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/AuthenticationTokenResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/AuthenticationTokenServiceAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/ClientConfigResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/Enums/CoreEnvironment.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/Enums/HTTPHeader.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/Enums/HTTPMethod.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/GraphQL/GraphQLErrorResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/GraphQL/GraphQLHTTPPostBody.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/GraphQL/GraphQLHTTPResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/GraphQL/GraphQLRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/HTTP.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/HTTPRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/HTTPResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/HTTPResponseParser.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/Models/ErrorResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/NetworkingClient.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/NetworkingError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/RESTRequest.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/TrackingEventsAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/URLSession+URLSessionProtocol.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/URLSessionProtocol.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/UpdateClientConfigAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/Networking/UpdateClientConfigVariables.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/PayPalCheckoutAnalyticsData.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/PayPalCoreConstants.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/UIApplication+URLOpener.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/CorePayments/WebAuthenticationSession.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/FraudProtection/CoreConfig+MagnesSDK.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/FraudProtection/DeviceInspector.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/FraudProtection/DeviceInspectorProtocol.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/FraudProtection/MagnesSDKProtocol.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/FraudProtection/MagnesSDKResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/FraudProtection/MagnesSetupParams.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/FraudProtection/PayPalDataCollector.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/FraudProtection/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/APIRequests/CreateShopperSessionAPI.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/APIRequests/CreateShopperSessionResponse.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/APIRequests/CreateShopperSessionVariables.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/CoreEnvironment+PayPal.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/Models/PayPalCheckoutAnalyticsData+Analytics.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/Models/PayPalFlowType.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/Models/PayPalURLConfig.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/Models/PayPalUserAction.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/Models/PayPalUserIdentity.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/PayPalCheckoutFundingSource.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/PayPalCheckoutResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/PayPalCheckoutURLBuilder.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/PayPalClient.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/PayPalError.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/PayPalVaultResult.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PayPalPayments/SystemLatencyTracker.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/Coordinator.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PayPalButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PayPalCreditButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PayPalPayLaterButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PaymentButton+ImageAsset.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PaymentButton.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PaymentButtonColor.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PaymentButtonEdges.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PaymentButtonFont.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PaymentButtonFundingSource.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PaymentButtonLabel.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PaymentButtonSize.swift`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/Sources/PaymentButtons/PrivacyInfo.xcprivacy`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/v2_MIGRATION_GUIDE.md`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/files/v3_MIGRATION_GUIDE.md`
+- `raw/github/paypal/paypal-ios/snapshots/2026-12-13-ad5a8a8/manifest.json`
+- `tracking/github/repos/paypal/paypal-ios/comparisons/default-branch/7eb8f7b--ad5a8a8/comparison.json`
+- `tracking/github/repos/paypal/paypal-ios/comparisons/default-branch/7eb8f7b--ad5a8a8/comparison.md`
+- `tracking/github/repos/paypal/paypal-ios/comparisons/default-branch/7eb8f7b--ad5a8a8/diff.patch`
+- `wiki/companies/paypal.md`
+- `wiki/log.md`
+- `wiki/paypal-index.md`
+- `wiki/paypal-log.md`
+- `wiki/sources/paypal/github/changelog-github-paypal-ios.md`
+- `wiki/sources/paypal/github/source-github-paypal-ios.md`
+
+## Selected changes
+
+- `added` `Demo/Demo/CardPayments/CardPaymentView.swift`
+- `added` `Demo/Demo/CardPayments/CardPaymentViewModel.swift`
+- `removed` `Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentState.swift`
+- `removed` `Demo/Demo/CardPayments/CardPaymentViewModel/CardPaymentViewModel.swift`
+- `removed` `Demo/Demo/CardPayments/CardViewComponents/CardOrderActionButton.swift`
+- `removed` `Demo/Demo/CardPayments/CardViewComponents/CardOrderApproveView.swift`
+- `removed` `Demo/Demo/CardPayments/CardViewComponents/CardPaymentOrderCompletionView.swift`
+- `removed` `Demo/Demo/CardPayments/CardViewComponents/CardPaymentView.swift`
+- `removed` `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardApprovalResultView.swift`
+- `removed` `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/CardOrderCompletionResultView.swift`
+- `removed` `Demo/Demo/CardPayments/CardViewComponents/CardPaymentsResultViews/OrderCreateCardResultView.swift`
+- `removed` `Demo/Demo/CardPayments/CardViewComponents/CreateOrderCardPaymentView.swift`
+- `added` `Demo/Demo/CardVault/CardVaultView.swift`
+- `added` `Demo/Demo/CardVault/CardVaultViewModel.swift`
+- `removed` `Demo/Demo/CardVault/CardVaultViewModel/CardVaultViewModel.swift`
+- `removed` `Demo/Demo/CardVault/CardVaultViews/CardVaultView.swift`
+- `removed` `Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenResultView.swift`
+- `removed` `Demo/Demo/CardVault/CardVaultViews/UpdateSetupTokenView.swift`
+- `added` `Demo/Demo/Extensions/CardResult+Hashable.swift`
+- `added` `Demo/Demo/Extensions/CardVaultResult+Hashable.swift`
+- `added` `Demo/Demo/Extensions/PayPalCheckoutResult+Hashable.swift`
+- `added` `Demo/Demo/Extensions/PayPalVaultResult+Hashable.swift`
+- `added` `Demo/Demo/Extensions/SCA+CaseIterable.swift`
+- `added` `Demo/Demo/Extensions/VenmoCheckoutResult+Hashable.swift`
+- `removed` `Demo/Demo/Models/ApprovalResult.swift`
+- `added` `Demo/Demo/Models/AsyncState.swift`
+- `modified` `Demo/Demo/Models/CreateSetupTokenResponse.swift`
+- `added` `Demo/Demo/Models/DemoApproveOrderWithCardRequest.swift`
+- `added` `Demo/Demo/Models/DemoApproveOrderWithPayPalRequest.swift`
+- `added` `Demo/Demo/Models/DemoCard.swift`
+- `added` `Demo/Demo/Models/DemoCreateCardSetupTokenRequest.swift`
+- `added` `Demo/Demo/Models/DemoCreateOrderRequest.swift`
+- `added` `Demo/Demo/Models/DemoCreatePayPalSetupTokenRequest.swift`
+- `added` `Demo/Demo/Models/DemoUpdatePayPalSetupTokenRequest.swift`
+- `modified` `Demo/Demo/Models/Order.swift`
+- `modified` `Demo/Demo/Models/PaymentTokenResponse.swift`
+- `modified` `Demo/Demo/Networking/DemoMerchantAPI.swift`
+- `added` `Demo/Demo/PayPalPayments/PayPalPaymentView.swift`
+- `added` `Demo/Demo/PayPalPayments/PayPalPaymentViewModel.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebButtonsView.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebCreateOrderView.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebPaymentsView.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalApprovalResultView.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCompletionResultView.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalOrderCreateResultView.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebPaymentsView/PayPalWebResultViews/PayPalWebTransactionView.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalPaymentState.swift`
+- `removed` `Demo/Demo/PayPalPayments/PayPalWebViewModel/PayPalWebViewModel.swift`
+- `added` `Demo/Demo/PayPalVault/PayPalVaultView.swift`
+- `added` `Demo/Demo/PayPalVault/PayPalVaultViewModel.swift`
+- `removed` `Demo/Demo/PayPalVault/PayPalVaultViewModel/PayPalVaultViewModel.swift`
+- `removed` `Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultResultView.swift`
+- `removed` `Demo/Demo/PayPalVault/PayPalVaultViews/PayPalVaultView.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/AsyncStateView.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/ButtonWithProgress.swift`
+- `modified` `Demo/Demo/SwiftUIComponents/CommonComponents/CardFormView.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/CompleteOrderForm.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/CreateCardSetupTokenForm.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/CreatePayPalSetupTokenForm.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/CreateSetupTokenResponseView.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/FormGroup.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/OrderView.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/PaymentTokenResponseView.swift`
+- `modified` `Demo/Demo/SwiftUIComponents/CommonComponents/RoundedBlueButtonStyle.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/ScrollAnchor.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/SegmentedEnumPicker.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CommonComponents/StepHeader.swift`
+- `added` `Demo/Demo/SwiftUIComponents/CreateOrderForm.swift`
+- `removed` `Demo/Demo/SwiftUIComponents/CurrentState.swift`
+- `modified` `Demo/Demo/SwiftUIComponents/FeatureSelectionView.swift`
+- `removed` `Demo/Demo/Vault/VaultViewModel/VaultState.swift`
+- `removed` `Demo/Demo/Vault/VaultViewModel/VaultViewModel.swift`
+- `removed` `Demo/Demo/Vault/VaultViews/CreatePaymentTokenView.swift`
+- `removed` `Demo/Demo/Vault/VaultViews/CreateSetupTokenView.swift`
+- `removed` `Demo/Demo/Vault/VaultViews/PaymentTokenResultView.swift`
+- `removed` `Demo/Demo/Vault/VaultViews/SetupTokenResultView.swift`
+- `modified` `README.md`
+
+## Excluded changes
+
+- None

@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-13] ingest | PayPal iOS `default-branch@ad5a8a8` (unreleased)
+
+Approved full additive ingest `github-69277523fe15b98c6e97` with focused reading and all seven exact-SHA supplements. Dedicated one-time Venmo guide and embedded demo refactor; no SDK API change or new tagged release. Preserved `3.2.0` and all earlier history. See [[source-github-paypal-ios]] and [[changelog-github-paypal-ios]].
+
 ## [2026-12-13] ingest | Messaging `default-branch@0fc759a` (unreleased)
 
 Approved focused delta `github-bb4141d93c0a45a40c0c`: mixed-APR fallback, inline Spending Power card and US content wording. Included both exact-SHA supplements and all 18 changed content files. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].

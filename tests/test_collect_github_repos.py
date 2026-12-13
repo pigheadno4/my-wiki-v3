@@ -1449,6 +1449,46 @@ class ExactRefBoundaryCollectionTests(unittest.TestCase):
             len(load_work_items(self.root / "tracking/github/work-items.json")),
         )
 
+    def test_retired_required_root_remains_in_retained_ref_comparison(self):
+        retired = "demo/Legacy.swift"
+        self.before_sha = commit_files(
+            self.remote, {retired: "struct Legacy {}\n"}, "add demo"
+        )
+        self.after_sha = commit_files(
+            self.remote, {"README.md": "# Demo baseline\n"}, "retain demo baseline"
+        )
+        current_capsule = self.config.capsules[0]
+        self.config = replace(
+            self.config,
+            capsules=(replace(current_capsule, default_required_roots=("src", "demo")),),
+        )
+        first = self.collect()
+        self.assertEqual("awaiting_approval", first.state)
+        old_manifest = self.root / first.snapshot_paths[-1]
+        old_content = old_manifest.read_bytes()
+
+        self.before_sha = self.after_sha
+        run_git(self.remote, "rm", retired)
+        self.after_sha = commit_files(
+            self.remote, {"README.md": "# Demo retired\n"}, "remove demo root"
+        )
+        self.config = replace(self.config, capsules=(current_capsule,))
+        result = self.collect()
+        self.assertEqual("awaiting_approval", result.state)
+        item = next(
+            item
+            for item in load_work_items(self.root / "tracking/github/work-items.json")
+            if item.sha == self.after_sha
+        )
+        comparison = json.loads(
+            (self.root / item.ref_changes[0].comparison_manifest).read_bytes()
+        )
+        self.assertIn(
+            {"status": "deleted", "old_path": retired, "new_path": ""},
+            comparison["upstream_changes"],
+        )
+        self.assertEqual(old_content, old_manifest.read_bytes())
+
     def test_npm_exact_boundary_preserves_package_version_without_release_records(self):
         self.before_sha = commit_files(
             self.remote,
