@@ -2,9 +2,11 @@
 title: "GitHub: paypal/paypal-messaging-components"
 type: source
 date_ingested: 2026-08-29
-date_updated: 2026-11-29
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json"
+  - "github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-10-25-f1092bb/manifest.json"
@@ -29,6 +31,8 @@ The latest locally ingested release here is `@paypal/messaging-components@1.101.
 Separately, the unreleased `develop` checkpoint `default-branch@b0a201e`, exact SHA `b0a201e92d95a384c2af1ceb9ab25583a0fc4df9`, was delta ingested on November 3, 2026. It forwards prequalification payer context and changes modal presentment/content; unchanged package metadata and changelog do not establish a new release.
 
 The November 29 delta adds a second unreleased checkpoint, `default-branch@8ebcac2`, for message-refresh context, UK responsive rendering and modal logo markup. It does not replace the released `1.101.0` or prior unreleased evidence.
+
+The December 13 delta adds unreleased `default-branch@0fc759a` for per-offer APR disclosure, inline prequalification and authored US messaging copy. It does not change the release baseline.
 
 Repository: <https://github.com/paypal/paypal-messaging-components>
 
@@ -391,6 +395,22 @@ Evidence: [snapshot](../../../../raw/github/paypal/paypal-messaging-components/s
 
 **Evidence scope:** the generated packet is scoped to retained paths. GitHub's [full upstream comparison](https://github.com/paypal/paypal-messaging-components/compare/b0a201e92d95a384c2af1ceb9ab25583a0fc4df9...8ebcac2c65950900a2a4db6984d6bf94bcd1447d) separately identifies 26 changes under policy-excluded `tests/`; none were retained or run. No browser, screen-reader, payment or hosted-rollout verification. See the [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json), [comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/b0a201e--8ebcac2/comparison.json) and [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/b0a201e--8ebcac2/diff.patch).
 
+## Unreleased `default-branch@0fc759a`: APR Disclosure And Spending Power
+
+**Boundary:** `develop` from `8ebcac2c65950900a2a4db6984d6bf94bcd1447d` to `0fc759aae00e69952f6815d53ce47cc3f17495b8`, three commits. Approved focused delta ingested 2026-12-13, item `github-bb4141d93c0a45a40c0c`. The retained capsule adds one file, modifies 22, and retains 704 unchanged. The package manifest and upstream changelog are byte-identical; this is not a new release or a change to tagged `1.101.0`.
+
+**APR:** For a mix of qualifying zero- and nonzero-APR offers, the previous code assigned the mixed type to every offer. The new branch retains mixed treatment for an offer when its own disclosure supplies a truthy `mixedAPR` value. Otherwise it selects zero- or nonzero-APR text from that offer, falling back to the corresponding view-level text when the offer text is nullish. Entries stay keyed by payment term. The all-zero, all-nonzero and no-qualifying-offer branches are unchanged. This changes which text is displayed, not the APR or qualification decision.
+
+**Spending Power:** LongTerm and ShortTerm replace their qualifying-only fixed prequalification CTAs with an inline card; ProductList gains the same card and receives view metadata and the checkout-design flag from BodyContent. All three gate the card on string `"true"` prequalification metadata and exclude views with a checkout CTA or the new checkout design. LongTerm and ShortTerm pass the current product; ProductList omits the offer. The component uses the existing click and redirect hook with xprops amount and server-provided payer ID, not a new merchant field. The attached stylesheet defines the card layout and a visible button focus outline; stylesheet aggregation and token changes are outside the retained evidence, so compiled or hosted appearance is not established.
+
+**Content:** Fully read all 18 changed JSON files: eight US prequalification message templates and ten US modal templates. The new generic prequalification template uses `See spending power`; seven existing templates use `See spending power & terms` in visible and screen-reader copy. Four modal templates supply the new card's headline, subtext and button text. The product-list JSON defaults prequalification to string `"false"`, so the presence of card copy alone does not enable it. Eight Pay Monthly templates remove Oregon from both versions of the exclusion text, including PL2GO, Apple Wallet-named, PLHub, switch, onboarding and standard/checkout variants. This is versioned copy, not a determination of current eligibility. Earlier disclosure history remains above.
+
+**Grounding:** LongTerm `Content.jsx:64` checks `} else if (disclaimer?.mixedAPR) {`; line 75 assigns `aprType: isZeroAPR ? 'zeroAPR' : 'nonZeroAPR'`. Supplemental `SpendingPowerCard.jsx:14` passes `{ offer, amount, payerId }` to the existing hook. `content/modals/US/v2_product_list.json:7` declares `"prequalExperience": "false"`.
+
+**Evidence scope:** 23 changed retained files and two exact-SHA supplements were used. The upstream range also includes 209 test paths, five other stylesheets and one development proxy file outside this ingest. Inventories and hashes were verified mechanically. No merchant API migration, build, runtime, accessibility or live eligibility result was established.
+
+Evidence: [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json), [comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/8ebcac2--0fc759a/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/8ebcac2--0fc759a/diff.patch), [supplement](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json) and [attachment](../../../../tracking/github/repos/paypal/paypal-messaging-components/evidence-attachments/github-bb4141d93c0a45a40c0c/attachment.json).
+
 ## Version-Qualified Use
 
 Use this source and [[changelog-github-paypal-messaging-components]] for the `1.95.1` baseline and exact `1.96.0` through `1.101.0` changes. Earlier behavior remains version-qualified rather than overwritten by the newer release. Use official Pay Later documentation for current eligibility and product availability, [[source-github-paypal-js]] for loader and React contracts, and [[source-github-paypal-sdk-release]] for the version assembled into a particular combined SDK release.
@@ -405,6 +425,8 @@ Use this source and [[changelog-github-paypal-messaging-components]] for the `1.
 
 ## Raw Sources
 
+- Unreleased `0fc759a`: [manifest](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json), [LongTerm view](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/files/src/components/modal/v2/parts/views/LongTerm/Content.jsx), [generic prequalification content](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/files/content/messages/US/prequalification/generic.json).
+- Unreleased `0fc759a` supplement: [manifest](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json), [card](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/files/src/components/modal/v2/parts/SpendingPowerCard.jsx), [stylesheet](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/files/src/components/modal/v2/styles/components/_spending-power-card.scss).
 - Unreleased `8ebcac2`: [manifest](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json), [Message.js](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/components/message/Message.js), [modal Icon.jsx](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/components/modal/v2/parts/Icon.jsx), [UK GPL layout](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/server/locale/GB/mutations/gpl.js).
 - Unreleased `b0a201e`: [manifest](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/manifest.json), [prequalification helper](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/src/components/modal/v2/lib/utils.js), [LongTerm](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/src/components/modal/v2/parts/views/LongTerm/Content.jsx), [ShortTerm](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/src/components/modal/v2/parts/views/ShortTerm/Content.jsx).
 - Unreleased content: [FR](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/content/modals/FR/short_term.json), [FR English](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/content/modals/FR/short_term_en.json), [US Credit](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/files/content/modals/US/v2_ppc_ni.json).

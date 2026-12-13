@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-13] ingest | PayPal Messaging Components `0fc759a` (unreleased)
+
+Delta for APR disclosure fallback, the Spending Power card, and US content changes. See [[paypal-log]] and [[changelog-github-paypal-messaging-components]].
+
 ## [2026-12-13] ingest | PayPal SDK Release `546918e` (unreleased)
 
 Manifest-only retained delta for the Checkout Components `5.0.442` pin. See [[paypal-log]] and [[changelog-github-paypal-sdk-release]].

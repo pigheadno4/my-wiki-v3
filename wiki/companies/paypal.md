@@ -131,6 +131,8 @@ The separate unreleased web Messaging checkpoint `default-branch@b0a201e` (delta
 
 The later unreleased web Messaging checkpoint `default-branch@8ebcac2` forwards existing `integrationType` on message refresh, adjusts four UK compact/wrapping layouts, and switches the modal PayPal logo to an image with alt text. It does not change the `1.101.0` release baseline, public checkout APIs or demonstrated buyer eligibility. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
 
+Unreleased web Messaging `default-branch@0fc759a` adds per-offer mixed-APR disclosure fallback and an inline Spending Power card in non-checkout prequalification views. US wording changes are branch evidence, not live financing eligibility. Tagged `1.101.0` is unchanged. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
+
 ### Braintree PayPal v6
 
 Braintree merchants use a separate React provider backed by Braintree's `paypalCheckoutV6` module and a server-generated Braintree client token. React 9.3.0 provides one-time, billing-agreement, and checkout-with-vault flows; React 10.1.0 adds eligibility-gated Pay Later with a prebuilt button and custom hook; React 10.2.0 adds promotional and BNPL Messages with asynchronous instance creation and content fetching. Approval flows are tokenized into a Braintree payment-method nonce and completed with a Braintree server SDK, not PayPal's Orders API. See [[paypal-braintree-integration]].
@@ -359,8 +361,8 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[changelog-github-paypal-checkout-components]] — package-qualified release ledger through `5.0.438`, plus independently qualified unreleased `dcd6abf` and `f2c422a` checkpoints
 - [[source-github-paypal-sdk-release]] — `@paypal/sdk-release@5.0.569` baseline through `5.0.588`: Checkout pin `5.0.440`, Messaging pin `1.101.0` and preserved assembly history
 - [[changelog-github-paypal-sdk-release]] — package-qualified SDK release-assembly ledger
-- [[source-github-paypal-messaging-components]] — released `1.101.0` plus unreleased history through `8ebcac2`: message refresh, UK layouts and modal markup
-- [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased `b0a201e` and `8ebcac2` checkpoints
+- [[source-github-paypal-messaging-components]] — released `1.101.0` plus unreleased history through `0fc759a`: APR disclosure and Spending Power card
+- [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints
 - [[source-github-react-paypal-js-v8]] — GitHub react-paypal-js v8 source: ScriptProvider internals, reducer state machine, Buttons lifecycle, CardFields architecture
 - [[source-paypal-expanded-checkout-integrate]] — Expanded Checkout integration: CardFields+Buttons, 3DS SCA, billing address submit, authorize routes
 - [[source-paypal-android-card-payments]] — Android SDK: CardClient, WebPayments, deprecated NativePayments, FraudProtection, 3DS SCA

@@ -2,9 +2,11 @@
 title: "GitHub changelog: paypal/paypal-messaging-components"
 type: source
 date_ingested: 2026-08-29
-date_updated: 2026-11-29
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json"
+  - "github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-11-03-b0a201e/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-10-25-f1092bb/manifest.json"
@@ -23,6 +25,13 @@ tags: [paypal, pay-later, paypal-credit, messaging, changelog, github-repository
 ## Overview
 
 Package-qualified release history for `paypal/paypal-messaging-components`. Durable implementation behavior belongs in [[source-github-paypal-messaging-components]]; this page records version transitions and their evidence.
+
+## Unreleased `default-branch@0fc759a` (ingested 2026-12-13)
+
+- **Transition:** `develop` from `8ebcac2c65950900a2a4db6984d6bf94bcd1447d` to `0fc759aae00e69952f6815d53ce47cc3f17495b8`; approved focused delta `github-bb4141d93c0a45a40c0c`. One retained addition, 22 modifications and 704 unchanged; two exact-SHA supplemental files.
+- **Changes:** Mixed qualifying APR offers fall back to their individual zero- or nonzero-APR text when the offer lacks mixed copy. A shared inline Spending Power card replaces the short-/long-term fixed prequalification CTA and adds the product-list entry outside checkout. Eight message templates update or add prequalification copy; eight Pay Monthly templates remove Oregon from both versions of the exclusion wording.
+- **Impact:** All 18 changed content files were fully read. Package metadata and upstream changelog are unchanged; `1.101.0` remains the accepted release. No new merchant API, runtime test result, rollout or current eligibility is inferred.
+- **Evidence:** [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json), [comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/8ebcac2--0fc759a/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/8ebcac2--0fc759a/diff.patch), [supplement](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json), [attachment](../../../../tracking/github/repos/paypal/paypal-messaging-components/evidence-attachments/github-bb4141d93c0a45a40c0c/attachment.json). See [[source-github-paypal-messaging-components]].
 
 ## Unreleased `default-branch@8ebcac2` (ingested 2026-11-29)
 

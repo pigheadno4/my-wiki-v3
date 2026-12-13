@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-13] ingest | Messaging `default-branch@0fc759a` (unreleased)
+
+Approved focused delta `github-bb4141d93c0a45a40c0c`: mixed-APR fallback, inline Spending Power card and US content wording. Included both exact-SHA supplements and all 18 changed content files. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
+
 ## [2026-12-13] ingest | PayPal SDK Release `default-branch@546918e` (unreleased)
 
 Approved focused delta `github-eab22f8700f44b9ad883`: Checkout Components pin `5.0.440` -> `5.0.442` in the unreleased manifest. The tagged assembly and all earlier history remain unchanged. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].

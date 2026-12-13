@@ -101,6 +101,8 @@ At the separate, unreleased Messaging Components checkpoint `default-branch@b0a2
 
 At unreleased `default-branch@8ebcac2` (delta ingested November 29, 2026), tracked message prop changes forward the existing `integrationType` to the message-render request; changing that field alone does not trigger a rerender. Four UK text layout variants adjust compact fallback and wrapping rules, and the v2 modal PayPal logo uses image alt text instead of an inline SVG label. Stable Messaging Components remains `1.101.0`. These changes do not establish an eligibility change, legal approval of UK copy, or tested screen-reader behavior. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
 
+At unreleased Messaging Components `default-branch@0fc759a` (delta ingested December 13, 2026), long-term mixed-rate offers can fall back to the zero- or nonzero-APR disclosure for each offer. A shared Spending Power card is used only in prequalification views outside checkout. Eight changed US Pay Monthly templates remove Oregon from the visible and screen-reader exclusion text; this is an unreleased copy change, not current eligibility guidance. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
+
 ### Native iOS Messages
 
 The independent `paypal-messages-ios@1.2.0` package renders Pay Later and PayPal Credit promotion in UIKit or through a SwiftUI wrapper. It accepts client ID, environment, amount, placement, preferred offer, buyer country, language/locale, and style context; PayPal's response can still select a generic message. Buyer-country override requires PayPal approval.
@@ -145,8 +147,8 @@ Pay Later offerings differ by country — Australia, France, Germany, Italy, Spa
 
 - [[source-paypal-pay-later]] — Pay Later by country (US, AU, CA, FR, DE): product tables, purchase ranges, eligibility, bilingual support (CA)
 - [[source-github-paypal-js]] — package-qualified React v10.1.2 Messages typing and v10.2.0 Braintree Messages hook behavior
-- [[source-github-paypal-messaging-components]] — web messaging through released `1.101.0` and separate unreleased checkpoints through `8ebcac2`; earlier evidence preserved
-- [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased `b0a201e` and `8ebcac2` checkpoints
+- [[source-github-paypal-messaging-components]] — web messaging through released `1.101.0` and separate unreleased checkpoints through `0fc759a`; earlier evidence preserved
+- [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints
 - [[source-github-paypal-messages-ios]] — native iOS Pay Later and PayPal Credit message configuration, rendering, modal, and lifecycle
 - [[source-github-paypal-messages-android]] — native Android message view, modal, callbacks, caching, analytics, availability warning, and `1.3.0` source risks
 - [[changelog-github-paypal-messages-android]] — managed Android `1.3.0` release plus cumulative earlier stable context

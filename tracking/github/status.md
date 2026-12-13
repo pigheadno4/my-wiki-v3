@@ -6378,6 +6378,34 @@
   Release: [manifest](../../raw/github/stripe/stripe-ios/releases/stripe-ios/26.10.0/2026-09-30/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-ios/comparisons/stripe-ios/26.9.0--26.10.0/comparison.json)
 
+## `github-bb4141d93c0a45a40c0c`
+
+- Repository: `paypal/paypal-messaging-components`
+- SHA: `0fc759aae00e69952f6815d53ce47cc3f17495b8`
+- Collection date: `2026-12-13`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-messaging-components/ingest-packets/github-bb4141d93c0a45a40c0c/packet.md)
+- Evidence attachment: [manifest](repos/paypal/paypal-messaging-components/evidence-attachments/github-bb4141d93c0a45a40c0c/attachment.json)
+- Review priority: `normal`
+- Required reading: `20` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@0fc759a` (recommended `delta`)
+  Ref: `develop`
+  From SHA: `8ebcac2c65950900a2a4db6984d6bf94bcd1447d`
+  To SHA: `0fc759aae00e69952f6815d53ce47cc3f17495b8`
+  Comparison: [manifest](repos/paypal/paypal-messaging-components/comparisons/default-branch/8ebcac2--0fc759a/comparison.json)
+
 ## `github-bbbff15398aa9f59171d`
 
 - Repository: `stripe/stripe-ios`
