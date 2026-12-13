@@ -2,9 +2,10 @@
 title: "GitHub: paypal-examples/v6-web-sdk-sample-integration"
 type: source
 date_ingested: 2026-04-17
-date_updated: 2026-11-30
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-10-04-a318bcf/manifest.json"
@@ -27,7 +28,23 @@ The October 4 locally ingested snapshot is `default-branch@a318bcf` (`a318bcf7cb
 
 The prior checkpoint `default-branch@c4333b4`, exact SHA `c4333b444368a67ad54fa4786fccb57021c5abdd`, was committed October 30 and collected/ingested November 3, 2026. It adds Fastlane 3DS and 24 local-method HTML examples; all earlier commit-qualified behavior below is preserved. This is not a semantic package release or a live upstream/hosted availability assertion.
 
-The latest locally ingested checkpoint is `default-branch@8c60d0d`, committed November 11 and ingested November 30, 2026. It changes only the Nequi and PSE HTML examples' Address Line 2 validation.
+The previous checkpoint is `default-branch@8c60d0d`, committed November 11 and ingested November 30, 2026. It changes only the Nequi and PSE HTML examples' Address Line 2 validation.
+
+The latest locally ingested checkpoint is `default-branch@b724ff9`, a dependency-only update ingested December 13, 2026.
+
+## Change from `8c60d0d` to `b724ff9`
+
+Approved delta `github-ea8bf46512e444dd845d`, exact SHA `b724ff9b6d50de95c60ef94f1178ea585298fa68` on `main`. All three changed retained manifests and their prior versions were reviewed; 313 unchanged retained files matched by SHA-256. No authored application code changed.
+
+| Sample | Declared change | Grounding in the current manifest |
+| --- | --- | --- |
+| TypeScript one-time payment | `^11.2.0` to `^11.3.1` | `"@paypal/paypal-js": "^11.3.1"` |
+| React prebuilt pages | `^10.5.2` to `^10.6.2` | `"@paypal/react-paypal-js": "^10.6.2"` |
+| Node server | `^4.5.4` to `^4.6.6` | `"zod": "^4.6.6"` |
+
+The exact commits' lockfiles corroborate the three endpoint versions, but lockfiles are outside the retained review diff. The React dependency includes the Credit save-payment factory fix documented in [[source-github-paypal-js]]; this commit does not add or exercise that flow. The PayPal Server SDK declaration remains `^2.5.0`. No install, build, or browser/payment execution was performed.
+
+[Snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json) | [Comparison manifest](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/8c60d0d--b724ff9/comparison.json) | [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/8c60d0d--b724ff9/diff.patch)
 
 ## Evidence Boundary
 

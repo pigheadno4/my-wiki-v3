@@ -159,6 +159,10 @@ This updates the September 27 direct-v6 frontend evidence gap at the sample-code
 
 The October 30, 2026 direct v6 sample commit, full additive ingested November 3, adds a Fastlane 3DS-before-order example and 24 local-payment-method HTML implementations. Fastlane uses eligibility-conditioned authentication and an enriched single-use token; ineligible cards continue without 3DS, and server-side verification remains a production responsibility. New local methods use eligibility, name/email validation, method-specific extra session data, automatic presentation and the auto-completion instruction, but their success labels do not check final payment status. Existing React, server and saved-payment implementations and package manifests are unchanged. This is sample-code evidence, not current enablement, hosted behavior or new `paypal-js`/React support. Details: [[paypal-fastlane]], [[paypal-apm]], [[source-github-v6-web-sdk-sample-integration]] and [[changelog-github-v6-web-sdk-sample-integration]].
 
+### Direct v6 sample dependency update at `b724ff9`
+
+The direct sample declares core loader `^11.3.1` in its TypeScript one-time checkout and React wrapper `^10.6.2` in its prebuilt pages. This adopts the package versions documented in [[source-github-paypal-js]] without adding a new checkout, Credit save-payment, or returning-buyer example. See [[source-github-v6-web-sdk-sample-integration]].
+
 ### Historical server-side sample at `5409a3b`
 
 The September 2023 `paypal-examples/paypal-sdk-server-side-integration` baseline uses PayPal JS SDK 5.1.x with a Fastify/TypeScript server. The browser sends cart SKU and quantity to the merchant server; the server resolves prices from its own catalog, obtains and caches an OAuth access token, creates the order, and captures or authorizes after approval. Partner examples add `PayPal-Partner-Attribution-Id` and either `PayPal-Auth-Assertion` or a payee merchant ID for connected-merchant calls.

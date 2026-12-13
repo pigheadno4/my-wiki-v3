@@ -7929,6 +7929,33 @@
   Release: [manifest](../../raw/github/paypal/paypal-sdk-release/releases/sdk-release/5.0.580/2026-10-04/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-sdk-release/comparisons/sdk-release/5.0.579--5.0.580/comparison.json)
 
+## `github-ea8bf46512e444dd845d`
+
+- Repository: `paypal-examples/v6-web-sdk-sample-integration`
+- SHA: `b724ff9b6d50de95c60ef94f1178ea585298fa68`
+- Collection date: `2026-12-13`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json)
+- Packet: [review packet](repos/paypal/v6-web-sdk-sample-integration/ingest-packets/github-ea8bf46512e444dd845d/packet.md)
+- Review priority: `normal`
+- Required reading: `14` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@b724ff9` (recommended `delta`)
+  Ref: `main`
+  From SHA: `8c60d0d0ba7f26f1cb509e7dc66d82da43cf894a`
+  To SHA: `b724ff9b6d50de95c60ef94f1178ea585298fa68`
+  Comparison: [manifest](repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/8c60d0d--b724ff9/comparison.json)
+
 ## `github-eb6d76e762d6316a4a73`
 
 - Repository: `braintree/uuid`

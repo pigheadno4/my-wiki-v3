@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-13] ingest | Direct v6 samples `default-branch@b724ff9`
+
+Dependency-only delta `github-ea8bf46512e444dd845d`: core loader, React wrapper and Zod version ranges. All prior sample history preserved. See [[changelog-github-v6-web-sdk-sample-integration]].
+
 ## [2026-12-12] ingest | PayPal Checkout Components `5.0.442`
 
 Focused delta `github-188fa6aca99bd9626cea`: splits stable and alpha npm publishing and adopts trusted publishing. No authored checkout runtime changes. See [[changelog-github-paypal-checkout-components]].

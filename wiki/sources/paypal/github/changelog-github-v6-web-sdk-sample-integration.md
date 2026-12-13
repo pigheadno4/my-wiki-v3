@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal-examples/v6-web-sdk-sample-integration"
 type: source
 date_ingested: 2026-08-04
-date_updated: 2026-11-30
+date_updated: 2026-12-13
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-10-04-a318bcf/manifest.json"
@@ -18,6 +19,12 @@ tags: [paypal, web-sdk-v6, samples, changelog, github-repository]
 ## Overview
 
 Commit-qualified history for `paypal-examples/v6-web-sdk-sample-integration`. Durable integration guidance belongs in [[source-github-v6-web-sdk-sample-integration]].
+
+## `default-branch@b724ff9` - Dependency Refresh (2026-12-11 UTC)
+
+- **Transition:** `8c60d0d0ba7f26f1cb509e7dc66d82da43cf894a` to `b724ff9b6d50de95c60ef94f1178ea585298fa68`; approved delta ingested December 13, 2026, work item `github-ea8bf46512e444dd845d`.
+- **Change:** TypeScript one-time checkout moves to loader `^11.3.1`, React prebuilt pages move to wrapper `^10.6.2`, and the Node server moves to Zod `^4.6.6`. No authored integration changed; no new Credit example or tested payment behavior. See [[source-github-v6-web-sdk-sample-integration]] and [[source-github-paypal-js]].
+- **Evidence:** [Snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json) · [Comparison manifest](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/8c60d0d--b724ff9/comparison.json) · [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/8c60d0d--b724ff9/diff.patch).
 
 ## `default-branch@8c60d0d` - Nequi and PSE Address Validation (2026-11-11)
 

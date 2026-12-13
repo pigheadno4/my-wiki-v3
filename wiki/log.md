@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-13] ingest | Direct PayPal v6 samples `b724ff9`
+
+Dependency-only delta for loader, React wrapper and Zod. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
+
 ## [2026-12-12] ingest | PayPal Checkout Components `5.0.442`
 
 Focused delta for stable and alpha npm publishing. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].
