@@ -1,0 +1,598 @@
+diff --git a/packages/paypal-js/CHANGELOG.md b/packages/paypal-js/CHANGELOG.md
+index 1237c10..82b4b96 100644
+--- a/packages/paypal-js/CHANGELOG.md
++++ b/packages/paypal-js/CHANGELOG.md
+@@ -1,5 +1,21 @@
+ # Changelog
+ 
++## 12.0.0
++
++### Major Changes
++
++- 9cd760f: Make the V6 API the default export.
++  - `@paypal/paypal-js` now exports the V6 API (`loadCoreSdkScript` and the V6 types). The root entry is ESM-only.
++  - The V5 loader (`loadScript`, `loadCustomScript` and the V5 types, including the global `window.paypal` type) moves to `@paypal/paypal-js/sdk-v5`, which still ships both ESM and CommonJS builds. It also resolves in toolchains that ignore package.json `exports` (TypeScript `moduleResolution: "node"`, webpack 4, Jest 27).
++  - `@paypal/paypal-js/sdk-v6` is deprecated but keeps working. It resolves to the same file as the root, so mixing old and new paths during migration shares one module instance. It will be removed in a future major version.
++  - The CDN builds in `dist/iife/` are unchanged and still contain the V5 loader.
++
++  See "Migrating to v12" in the README for details.
++
++### Patch Changes
++
++- e3e68ba: fix(paypal-js): only reuse a pending v6 script for the same namespace and environment
++
+ ## 11.3.1
+ 
+ ### Patch Changes
+diff --git a/packages/paypal-js/README.md b/packages/paypal-js/README.md
+index 23fca02..c2fa8bf 100644
+--- a/packages/paypal-js/README.md
++++ b/packages/paypal-js/README.md
+@@ -33,6 +33,7 @@
+   - [V6 Components](#v6-components)
+   - [V6 TypeScript Types](#v6-typescript-types)
+   - [Complete V6 Example](#complete-v6-example)
++- [Migrating to v12](#migrating-to-v12)
+ 
+ ## Why use paypal-js?
+ 
+@@ -62,6 +63,8 @@ npm install @paypal/paypal-js
+ ## Usage
+ 
+ > This section documents the **legacy V5 loader** (`loadScript` / `loadCustomScript`), which resolves with `window.paypal`. For new integrations, use the [V6 SDK Support](#v6-sdk-support) section below.
++>
++> As of v12, the V5 loader is imported from `@paypal/paypal-js/sdk-v5`. The package root (`@paypal/paypal-js`) exports the V6 API. See [Migrating to v12](#migrating-to-v12).
+ 
+ Import the `loadScript` function for asynchronously loading the Paypal JS SDK.
+ 
+@@ -73,7 +76,7 @@ Import the `loadScript` function for asynchronously loading the Paypal JS SDK.
+ #### Async/Await
+ 
+ ```js
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ 
+ let paypal;
+ 
+@@ -95,7 +98,7 @@ if (paypal) {
+ #### Promises
+ 
+ ```js
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ 
+ loadScript({ clientId: "test" })
+   .then((paypal) => {
+@@ -226,7 +229,7 @@ The `loadScript()` function takes in a second parameter for providing a Promise
+ 2. Use a [ponyfill strategy](https://github.com/sindresorhus/ponyfill) that passes a Promise library into `loadScript()` without affecting other code:
+ 
+ ```js
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ import PromisePonyfill from "promise-polyfill";
+ 
+ loadScript(options, PromisePonyfill).then((paypalObject) => {});
+@@ -240,7 +243,7 @@ We also provide a legacy build that includes the [promise-polyfill](https://gith
+ 
+ ### Using a CDN
+ 
+-The paypal-js script is also available on the [unpkg CDN](https://unpkg.com/). The iife/paypal-js.js build assigns the `loadScript` function to the window object as `window.paypalLoadScript`. Here's an example:
++The paypal-js script is also available on the [unpkg CDN](https://unpkg.com/). The iife/paypal-js.js build assigns the `loadScript` function to the window object as `window.paypalLoadScript`. The `dist/iife/` builds contain the V5 loader in every version, including v12 and later. Here's an example:
+ 
+ ```html
+ <!doctype html>
+@@ -269,7 +272,7 @@ The `loadCustomScript` function is a generic script loader function that works w
+ #### Async/Await
+ 
+ ```js
+-import { loadCustomScript } from "@paypal/paypal-js";
++import { loadCustomScript } from "@paypal/paypal-js/sdk-v5";
+ 
+ try {
+   await loadCustomScript({
+@@ -289,7 +292,7 @@ try {
+ #### Promises
+ 
+ ```js
+-import { loadCustomScript } from "@paypal/paypal-js";
++import { loadCustomScript } from "@paypal/paypal-js/sdk-v5";
+ 
+ loadCustomScript({
+   url: "https://www.example.com/index.js",
+@@ -305,7 +308,7 @@ loadCustomScript({
+ 
+ ## TypeScript Support
+ 
+-This package includes TypeScript type definitions for the PayPal JS SDK. This includes types for the `window.paypal` namespace. We support projects using TypeScript versions >= 3.8.
++This package includes TypeScript type definitions for the PayPal JS SDK. The V5 types, including the global `window.paypal` namespace, are loaded from `@paypal/paypal-js/sdk-v5`. We support projects using TypeScript versions >= 3.8.
+ 
+ ## V6 SDK Support
+ 
+@@ -318,7 +321,7 @@ For eligibility details, see the [Find Eligible Methods API reference](https://d
+ Use `loadCoreSdkScript()` to asynchronously load the V6 SDK:
+ 
+ ```ts
+-import { loadCoreSdkScript } from "@paypal/paypal-js/sdk-v6";
++import { loadCoreSdkScript } from "@paypal/paypal-js";
+ 
+ const paypal = await loadCoreSdkScript({
+   environment: "sandbox", // "sandbox" | "production"
+@@ -341,7 +344,7 @@ const paypal = await loadCoreSdkScript({
+ After loading, create an instance with `createInstance()`:
+ 
+ ```ts
+-import { loadCoreSdkScript } from "@paypal/paypal-js/sdk-v6";
++import { loadCoreSdkScript } from "@paypal/paypal-js";
+ 
+ const paypal = await loadCoreSdkScript({ environment: "sandbox" });
+ 
+@@ -378,7 +381,7 @@ These are the components that currently support the TypeScript types offered for
+ 
+ ### V6 TypeScript Types
+ 
+-Import types from the `@paypal/paypal-js/sdk-v6` subpath:
++Import types from the package root, `@paypal/paypal-js`:
+ 
+ ```ts
+ import type {
+@@ -389,14 +392,14 @@ import type {
+   SdkInstance,
+   OnApproveDataOneTimePayments,
+   OnShippingAddressChangeData,
+-} from "@paypal/paypal-js/sdk-v6";
++} from "@paypal/paypal-js";
+ ```
+ 
+ ### Complete V6 Example
+ 
+ ```ts
+-import { loadCoreSdkScript } from "@paypal/paypal-js/sdk-v6";
+-import type { OnApproveDataOneTimePayments } from "@paypal/paypal-js/sdk-v6";
++import { loadCoreSdkScript } from "@paypal/paypal-js";
++import type { OnApproveDataOneTimePayments } from "@paypal/paypal-js";
+ 
+ async function initPayPal() {
+   const paypal = await loadCoreSdkScript({ environment: "sandbox" });
+@@ -437,3 +440,28 @@ async function createOrderOnServer() {
+ ```
+ 
+ View the [Find Eligible Methods API reference](https://developer.paypal.com/docs/api/payments/v2/#find_eligible_methods) for details on the eligibility endpoint used by `findEligibleMethods()`.
++
++## Migrating to v12
++
++v12 makes the V6 API the default export of the package. The APIs themselves are unchanged; only the import paths move:
++
++| Before (v11)                                                   | v12                        |
++| -------------------------------------------------------------- | -------------------------- |
++| `@paypal/paypal-js/sdk-v6`                                     | `@paypal/paypal-js`        |
++| `@paypal/paypal-js` (V5 API: `loadScript`, `loadCustomScript`) | `@paypal/paypal-js/sdk-v5` |
++
++```ts
++// Before (v11)
++import { loadCoreSdkScript } from "@paypal/paypal-js/sdk-v6";
++import { loadScript } from "@paypal/paypal-js";
++
++// After (v12)
++import { loadCoreSdkScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
++```
++
++- **`/sdk-v6` is deprecated but still works.** It resolves to the same file as the root, so both paths share one module instance and you can migrate file by file. It will be removed in a future major version.
++- **V5 types move too.** Import V5 types such as `PayPalScriptOptions` from `@paypal/paypal-js/sdk-v5`. The global `window.paypal` type is now declared only by `/sdk-v5`, so a project that relies on it without importing from `/sdk-v5` should add `import type {} from "@paypal/paypal-js/sdk-v5";` once.
++- **The package root is ESM-only**, as `/sdk-v6` was. CommonJS consumers of the V5 API should use `require("@paypal/paypal-js/sdk-v5")`.
++- **The deprecated `/sdk-v6` path needs a toolchain that supports package.json `exports`**: TypeScript `moduleResolution` set to `bundler`, `node16`, or `nodenext`, and a bundler or test runner that reads `exports` (for example webpack 5+ or Jest 28+). The package root and `/sdk-v5` also resolve in older toolchains that ignore `exports` (TypeScript `moduleResolution: "node"`, webpack 4, Jest 27). If your toolchain can't resolve `/sdk-v6`, import from the package root instead.
++- **The CDN builds are unchanged.** `dist/iife/paypal-js.js`, `paypal-js.min.js`, and the `.legacy` variants still contain the V5 loader at the same paths.
+diff --git a/packages/paypal-js/index.js b/packages/paypal-js/index.js
+deleted file mode 100644
+index 83e4b8e..0000000
+--- a/packages/paypal-js/index.js
++++ /dev/null
+@@ -1,5 +0,0 @@
+-if (process.env.NODE_ENV === "production") {
+-  module.exports = require("./dist/cjs/paypal-js.min.js");
+-} else {
+-  module.exports = require("./dist/cjs/paypal-js.js");
+-}
+diff --git a/packages/paypal-js/package.json b/packages/paypal-js/package.json
+index 357ff65..175de00 100644
+--- a/packages/paypal-js/package.json
++++ b/packages/paypal-js/package.json
+@@ -1,15 +1,20 @@
+ {
+   "name": "@paypal/paypal-js",
+-  "version": "11.3.1",
++  "version": "12.0.0",
+   "description": "Loading wrapper and TypeScript types for the PayPal JS SDK",
+-  "main": "index.js",
+-  "module": "dist/esm/paypal-js.js",
+-  "types": "types/index.d.ts",
++  "main": "dist/v6/esm/paypal-js.js",
++  "module": "dist/v6/esm/paypal-js.js",
++  "types": "types/v6/index.d.ts",
+   "publishConfig": {
+     "access": "public"
+   },
+   "exports": {
+     ".": {
++      "types": "./types/v6/index.d.ts",
++      "import": "./dist/v6/esm/paypal-js.js",
++      "default": "./dist/v6/esm/paypal-js.js"
++    },
++    "./sdk-v5": {
+       "types": "./types/index.d.ts",
+       "import": "./dist/esm/paypal-js.js",
+       "require": "./dist/cjs/paypal-js.js"
+@@ -38,6 +43,7 @@
+   "files": [
+     "dist",
+     "types",
++    "sdk-v5",
+     "!types/**/*.test.ts"
+   ],
+   "keywords": [
+diff --git a/packages/paypal-js/sdk-v5/index.js b/packages/paypal-js/sdk-v5/index.js
+new file mode 100644
+index 0000000..8d7f815
+--- /dev/null
++++ b/packages/paypal-js/sdk-v5/index.js
+@@ -0,0 +1,8 @@
++// Legacy entry for `@paypal/paypal-js/sdk-v5`, used only by tools that ignore
++// package.json `exports` (webpack 4, Jest 27 and earlier). Tools that read
++// `exports` resolve `./sdk-v5` from the root package.json instead.
++if (process.env.NODE_ENV === "production") {
++  module.exports = require("../dist/cjs/paypal-js.min.js");
++} else {
++  module.exports = require("../dist/cjs/paypal-js.js");
++}
+diff --git a/packages/paypal-js/sdk-v5/package.json b/packages/paypal-js/sdk-v5/package.json
+new file mode 100644
+index 0000000..3ccb98e
+--- /dev/null
++++ b/packages/paypal-js/sdk-v5/package.json
+@@ -0,0 +1,6 @@
++{
++  "private": true,
++  "main": "./index.js",
++  "module": "../dist/esm/paypal-js.js",
++  "types": "../types/index.d.ts"
++}
+diff --git a/packages/paypal-js/src/exports.test.ts b/packages/paypal-js/src/exports.test.ts
+index 292bbf2..8475b9c 100644
+--- a/packages/paypal-js/src/exports.test.ts
++++ b/packages/paypal-js/src/exports.test.ts
+@@ -5,14 +5,59 @@ import { describe, test, expect } from "vitest";
+ // Read + parse instead of importing package.json so this stays valid under
+ // the tsconfig (no resolveJsonModule) and matches the bundle tests' use of fs.
+ const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
++  main: string;
++  module: string;
++  types: string;
+   exports: Record<string, Record<string, string>>;
+ };
++const sdkV5Proxy = JSON.parse(
++  readFileSync("sdk-v5/package.json", "utf8"),
++) as Record<string, string>;
+ 
+ describe("package.json exports", () => {
+-  // The "./sdk-v6" subpath must declare a "default" condition as a terminal
+-  // fallback. Without it, tracers/bundlers (e.g. @vercel/nft) can mis-resolve
+-  // the subpath and fall back to the v5 entry. See issue #979.
+-  test('"./sdk-v6" declares a default condition', () => {
+-    expect(pkg.exports["./sdk-v6"]).toHaveProperty("default");
++  // The v6 entries must declare a "default" condition as a terminal fallback.
++  // Without it, tracers/bundlers (e.g. @vercel/nft) can mis-resolve the entry
++  // and fall back to the v5 build. See issue #979.
++  test.each([".", "./sdk-v6"])('"%s" declares a default condition', (entry) => {
++    expect(pkg.exports[entry]).toHaveProperty("default");
++  });
++
++  test('"." resolves to the v6 build', () => {
++    expect(pkg.exports["."]).toEqual({
++      types: "./types/v6/index.d.ts",
++      import: "./dist/v6/esm/paypal-js.js",
++      default: "./dist/v6/esm/paypal-js.js",
++    });
++  });
++
++  // "./sdk-v6" is a deprecated alias of "." and must resolve to the exact same
++  // file, so both paths share one module instance (and one in-flight script
++  // load cache) for consumers migrating file by file.
++  test('"./sdk-v6" is an alias of "."', () => {
++    expect(pkg.exports["./sdk-v6"]).toEqual(pkg.exports["."]);
++  });
++
++  test("legacy main/module/types fields point at the v6 build", () => {
++    expect(pkg.main).toBe("dist/v6/esm/paypal-js.js");
++    expect(pkg.module).toBe("dist/v6/esm/paypal-js.js");
++    expect(pkg.types).toBe("types/v6/index.d.ts");
++  });
++
++  test('"./sdk-v5" resolves to the v5 ESM and CJS builds', () => {
++    expect(pkg.exports["./sdk-v5"]).toEqual({
++      types: "./types/index.d.ts",
++      import: "./dist/esm/paypal-js.js",
++      require: "./dist/cjs/paypal-js.js",
++    });
++  });
++
++  // The sdk-v5/ folder lets toolchains that ignore `exports` (TypeScript
++  // moduleResolution "node", webpack 4, Jest 27) resolve `/sdk-v5`.
++  test("sdk-v5 proxy folder points at the v5 builds", () => {
++    expect(sdkV5Proxy).toMatchObject({
++      main: "./index.js",
++      module: "../dist/esm/paypal-js.js",
++      types: "../types/index.d.ts",
++    });
+   });
+ });
+diff --git a/packages/paypal-js/src/v6/constants.ts b/packages/paypal-js/src/v6/constants.ts
+index 28a5f38..fe8c75a 100644
+--- a/packages/paypal-js/src/v6/constants.ts
++++ b/packages/paypal-js/src/v6/constants.ts
+@@ -6,6 +6,9 @@ export const SCRIPT_LOADING_STATE = {
+ 
+ export const DATA_ATTRIBUTE_LOADING_STATE = "data-loading-state";
+ 
++// The window namespace used when no dataNamespace is given.
++export const DEFAULT_NAMESPACE = "paypal";
++
+ export const MAX_SCRIPT_LOAD_ERROR_RETRIES = 2;
+ // Each script attempt may remain pending for this long before timing out.
+ export const SCRIPT_LOAD_TIMEOUT_MS = 60_000;
+diff --git a/packages/paypal-js/src/v6/index.test.ts b/packages/paypal-js/src/v6/index.test.ts
+index 57c95b3..9ca6075 100644
+--- a/packages/paypal-js/src/v6/index.test.ts
++++ b/packages/paypal-js/src/v6/index.test.ts
+@@ -188,6 +188,38 @@ describe("loadCoreSdkScript()", () => {
+     });
+   });
+ 
++  test("should load concurrent namespaces independently", async () => {
++    scriptAppendChildSpy.mockImplementation((node: Node) => {
++      Element.prototype.appendChild.call(document.head, node);
++      return node;
++    });
++
++    const first = loadCoreSdkScript({ environment: "sandbox" });
++    const second = loadCoreSdkScript({
++      environment: "sandbox",
++      dataNamespace: "paypalB",
++    });
++
++    const scripts = document.querySelectorAll<HTMLScriptElement>("script");
++    expect(scripts).toHaveLength(2);
++
++    const sdkA = { version: "6.0.0" };
++    vi.stubGlobal("paypal", sdkA);
++    scripts[0].dispatchEvent(new Event("load"));
++
++    await expect(first).resolves.toBe(sdkA);
++    expect(scripts[0].getAttribute("data-loading-state")).toBe("resolved");
++    expect(scripts[1].getAttribute("data-loading-state")).toBe("pending");
++
++    const sdkB = { version: "6.0.0" };
++    vi.stubGlobal("paypalB", sdkB);
++    scripts[1].dispatchEvent(new Event("load"));
++
++    await expect(second).resolves.toBe(sdkB);
++    expect(scripts[0].getAttribute("data-loading-state")).toBe("resolved");
++    expect(scripts[1].getAttribute("data-loading-state")).toBe("resolved");
++  });
++
+   describe("dataSdkIntegrationSource option", () => {
+     test("should support custom data-sdk-integration-source attribute", async () => {
+       const integrationSource = "react-paypal-js";
+diff --git a/packages/paypal-js/src/v6/index.ts b/packages/paypal-js/src/v6/index.ts
+index e256249..00f3d26 100644
+--- a/packages/paypal-js/src/v6/index.ts
++++ b/packages/paypal-js/src/v6/index.ts
+@@ -3,6 +3,7 @@ import type {
+   PayPalV6Namespace,
+   LoadCoreSdkScriptOptions,
+ } from "../../types/v6/index";
++import { DEFAULT_NAMESPACE } from "./constants";
+ import { getPayPalWindowNamespace } from "./dom";
+ import { loadScriptWithRetry } from "./load-script-with-retry";
+ import { validateArguments } from "./validate-arguments";
+@@ -29,7 +30,7 @@ function loadCoreSdkScript(options: LoadCoreSdkScriptOptions) {
+     options,
+     "dataSdkIntegrationSource",
+   );
+-  const namespace = dataNamespace ?? "paypal";
++  const namespace = dataNamespace ?? DEFAULT_NAMESPACE;
+   const paypalWindowReference = getPayPalWindowNamespace(namespace);
+   if (paypalWindowReference) {
+     return Promise.resolve(paypalWindowReference);
+diff --git a/packages/paypal-js/src/v6/load-script-with-retry.test.ts b/packages/paypal-js/src/v6/load-script-with-retry.test.ts
+index 05524c4..f4cf602 100644
+--- a/packages/paypal-js/src/v6/load-script-with-retry.test.ts
++++ b/packages/paypal-js/src/v6/load-script-with-retry.test.ts
+@@ -101,6 +101,84 @@ describe("loadScriptWithRetry()", () => {
+     expect(result).toBeDefined();
+   });
+ 
++  test("should not reuse a pending script that belongs to another namespace", async () => {
++    document.head.innerHTML = `<script src="${SCRIPT_URL}" data-loading-state="pending"></script>`;
++    const pendingScript = document.querySelector("script")!;
++    const customNamespace = { version: "6" };
++    const appendChildSpy = vi
++      .spyOn(document.head, "appendChild")
++      .mockImplementation((node) => {
++        vi.stubGlobal("customNamespace", customNamespace);
++        process.nextTick(() => node.dispatchEvent(new Event("load")));
++        return node;
++      });
++
++    const result = await loadScriptWithRetry(
++      buildParams({
++        namespace: "customNamespace",
++        dataNamespace: "customNamespace",
++      }),
++    );
++
++    expect(appendChildSpy).toHaveBeenCalledTimes(1);
++    const insertedScript = appendChildSpy.mock.calls[0][0] as HTMLScriptElement;
++    expect(insertedScript.getAttribute("data-namespace")).toBe(
++      "customNamespace",
++    );
++    expect(result).toBe(customNamespace);
++    // the other namespace's script is left as it was
++    expect(pendingScript.getAttribute("data-loading-state")).toBe("pending");
++  });
++
++  test.each([
++    {
++      description: 'without a data-namespace when called with "paypal"',
++      scriptAttributes: "",
++      dataNamespace: "paypal",
++    },
++    {
++      description: 'with data-namespace="paypal" when called without one',
++      scriptAttributes: ' data-namespace="paypal"',
++      dataNamespace: undefined,
++    },
++  ])(
++    "should reuse a pending script $description",
++    async ({ scriptAttributes, dataNamespace }) => {
++      document.head.innerHTML = `<script src="${SCRIPT_URL}"${scriptAttributes} data-loading-state="pending"></script>`;
++      const appendChildSpy = vi.spyOn(document.head, "appendChild");
++
++      process.nextTick(() => {
++        vi.stubGlobal("paypal", { version: "6" });
++        document
++          .querySelector('script[src*="/web-sdk/v6/core"]')!
++          .dispatchEvent(new Event("load"));
++      });
++
++      const result = await loadScriptWithRetry(buildParams({ dataNamespace }));
++
++      expect(appendChildSpy).not.toHaveBeenCalled();
++      expect(result).toBeDefined();
++    },
++  );
++
++  test("should not reuse a pending script for another environment", async () => {
++    document.head.innerHTML = `<script src="https://www.paypal.com/web-sdk/v6/core" data-loading-state="pending"></script>`;
++    const appendChildSpy = vi
++      .spyOn(document.head, "appendChild")
++      .mockImplementation((node) => {
++        vi.stubGlobal("paypal", { version: "6" });
++        process.nextTick(() => node.dispatchEvent(new Event("load")));
++        return node;
++      });
++
++    await loadScriptWithRetry(buildParams());
++
++    expect(appendChildSpy).toHaveBeenCalledTimes(1);
++    expect((appendChildSpy.mock.calls[0][0] as HTMLScriptElement).src).toBe(
++      SCRIPT_URL,
++    );
++  });
++
+   test("should append a cache-busting query param on retry attempts", async () => {
+     const scriptElements: HTMLScriptElement[] = [];
+     vi.spyOn(document.head, "appendChild").mockImplementation((node) => {
+diff --git a/packages/paypal-js/src/v6/load-script-with-retry.ts b/packages/paypal-js/src/v6/load-script-with-retry.ts
+index c5b4a2d..2bf388d 100644
+--- a/packages/paypal-js/src/v6/load-script-with-retry.ts
++++ b/packages/paypal-js/src/v6/load-script-with-retry.ts
+@@ -1,6 +1,7 @@
+ import type { PayPalV6Namespace } from "../../types/v6/index";
+ import {
+   DATA_ATTRIBUTE_LOADING_STATE,
++  DEFAULT_NAMESPACE,
+   MAX_SCRIPT_LOAD_ERROR_RETRIES,
+   RETRY_BASE_DELAY_MS,
+   RETRY_MAX_DELAY_MS,
+@@ -64,6 +65,41 @@ function observeTimedOutScriptOutcome(
+   scriptElement.addEventListener("error", handleLateError);
+ }
+ 
++// A pending script is only reusable when it requests the same SDK (same
++// origin and path, so production and sandbox are not mixed) for the same
++// namespace. Each data-namespace is meant to load in isolation, and a script
++// for another namespace would never set window[namespace] for this call.
++// An omitted data-namespace means DEFAULT_NAMESPACE, the same default
++// loadCoreSdkScript uses, so the two are treated as the same namespace.
++function findPendingScript(
++  url: URL,
++  dataNamespace: string | undefined,
++): HTMLScriptElement | null {
++  const pendingScripts = document.querySelectorAll<HTMLScriptElement>(
++    `script[${DATA_ATTRIBUTE_LOADING_STATE}="${SCRIPT_LOADING_STATE.PENDING}"]`,
++  );
++
++  for (const script of Array.from(pendingScripts)) {
++    let scriptUrl: URL;
++    try {
++      scriptUrl = new URL(script.src);
++    } catch {
++      continue;
++    }
++
++    if (
++      scriptUrl.origin === url.origin &&
++      scriptUrl.pathname === url.pathname &&
++      (script.getAttribute("data-namespace") ?? DEFAULT_NAMESPACE) ===
++        (dataNamespace ?? DEFAULT_NAMESPACE)
++    ) {
++      return script;
++    }
++  }
++
++  return null;
++}
++
+ export function loadScriptWithRetry({
+   url,
+   namespace,
+@@ -83,10 +119,7 @@ export function loadScriptWithRetry({
+   const scriptUrl = isRetry ? withCacheBustingParam(url, attempt) : url;
+ 
+   const scriptElement =
+-    (!isRetry &&
+-      document.querySelector<HTMLScriptElement>(
+-        `script[src*="${url.pathname}"][${DATA_ATTRIBUTE_LOADING_STATE}="${SCRIPT_LOADING_STATE.PENDING}"]`,
+-      )) ||
++    (!isRetry && findPendingScript(url, dataNamespace)) ||
+     createScriptElement({
+       url: scriptUrl.toString(),
+       attributes: {
+diff --git a/packages/paypal-js/types/v6/index.d.ts b/packages/paypal-js/types/v6/index.d.ts
+index 4fd6d10..de766f5 100644
+--- a/packages/paypal-js/types/v6/index.d.ts
++++ b/packages/paypal-js/types/v6/index.d.ts
+@@ -266,6 +266,8 @@ export function loadCoreSdkScript(
+   options: LoadCoreSdkScriptOptions,
+ ): Promise<PayPalV6Namespace | null>;
+ 
++export const version: string;
++
+ // Components
+ export * from "./components/paypal-payments";
+ export * from "./components/paypal-guest-payments";
+diff --git a/packages/paypal-js/types/v6/tests/exports.test.ts b/packages/paypal-js/types/v6/tests/exports.test.ts
+new file mode 100644
+index 0000000..bbb044d
+--- /dev/null
++++ b/packages/paypal-js/types/v6/tests/exports.test.ts
+@@ -0,0 +1,19 @@
++import { version } from "../index";
++import type * as declared from "../index";
++import type * as runtime from "../../../src/v6/index";
++
++// `version` is a runtime export of the V6 entry, so it must be declared too.
++export const declaredVersion: string = version;
++
++// Every runtime export of src/v6/index.ts must also be declared in
++// types/v6/index.d.ts. If one is missing, `MissingFromDeclarations` is no
++// longer `never`, so assigning `true` below fails type checking.
++type MissingFromDeclarations = Exclude<
++  keyof typeof runtime,
++  keyof typeof declared
++>;
++export const allRuntimeExportsDeclared: [MissingFromDeclarations] extends [
++  never,
++]
++  ? true
++  : false = true;

@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-17] ingest | PayPal JS core `12.0.0` and React `11.0.0`
+
+Full additive shared-SHA ingest for v6 default imports, v5/server migration, and the pending script matching fix. See [[paypal-log]] and [[changelog-github-paypal-js]].
+
 ## [2026-12-13] ingest | PayPal iOS `ad5a8a8` (unreleased)
 
 Full additive ingest for the native Venmo guide and demo refactor; the `3.2.0` release remains separate. See [[paypal-log]] and [[changelog-github-paypal-ios]].

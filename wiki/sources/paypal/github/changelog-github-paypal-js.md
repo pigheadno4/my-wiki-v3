@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal/paypal-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-12-12
+date_updated: 2026-12-17
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-10-24-21435c2/manifest.json"
@@ -33,6 +34,17 @@ tags: [paypal, javascript-sdk, react, npm, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for the independently versioned packages in `paypal/paypal-js`. Detailed implementation knowledge belongs in [[source-github-paypal-js]] and the linked immutable snapshots.
+
+## Repository change set: `9ff5746` (2026-12-16 UTC)
+
+| Package release | From | SHA | Ingest mode |
+| --- | --- | --- | --- |
+| `@paypal/paypal-js@12.0.0` | `11.3.1` | `9ff574656b84fb5714c7da7b34f1eb2d6814307d` | Full additive |
+| `@paypal/react-paypal-js@11.0.0` | `10.6.2` | `9ff574656b84fb5714c7da7b34f1eb2d6814307d` | Full additive |
+
+Ingested December 17 as one approved focused-reading work item, `github-9cdbc1428b0c14c7ba10`. Both ESM-only roots now expose the Web SDK v6 surface. Core moves v5 loaders and types to `/sdk-v5`, keeps the CDN v5 path, and tightens pending DOM script reuse by origin, path and namespace. React moves v6 helpers to `/server`, v5 components to `/sdk-v5`, and raises its core dependency to `^12.0.0`. Deprecated `/sdk-v6` aliases still share the replacement targets. Existing Venmo stories update their imports; no new vault capability, merchant enablement, or payment runtime was verified. See [[source-github-paypal-js]] and [[paypal-checkout]] for the migration and the namespace cache boundary.
+
+Evidence: [shared snapshot](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/manifest.json), [core release](../../../../raw/github/paypal/paypal-js/releases/paypal-js/12.0.0/2026-12-17/manifest.json), [core notes](../../../../raw/github/paypal/paypal-js/releases/paypal-js/12.0.0/2026-12-17/release-notes.md), [core comparison manifest](../../../../tracking/github/repos/paypal/paypal-js/comparisons/paypal-js/11.3.1--12.0.0/comparison.json), [React release](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/11.0.0/2026-12-17/manifest.json), [React notes](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/11.0.0/2026-12-17/release-notes.md), and [React comparison manifest](../../../../tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.2--11.0.0/comparison.json).
 
 ## Repository change set: `7ffa7e5` (2026-12-11 UTC)
 

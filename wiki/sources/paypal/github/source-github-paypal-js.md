@@ -2,9 +2,10 @@
 title: "GitHub: paypal/paypal-js"
 type: source
 date_ingested: 2026-04-13
-date_updated: 2026-12-12
+date_updated: 2026-12-17
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/manifest.json"
   - "github/paypal/paypal-js/snapshots/2026-10-24-21435c2/manifest.json"
@@ -33,7 +34,9 @@ tags: [paypal, javascript-sdk, react, npm, typescript, github-repository, venmo]
 
 ## Overview
 
-Latest checkpoint (ingested December 12, 2026): core `11.3.1` and React `10.6.2` share commit `7ffa7e5`. Core fixes v6 library declaration checks; React fixes React 19 JSX types and dispatches PayPal Credit save-payment to the intended factory. Neither introduces a new returning-buyer View/Edit Saved Payment wrapper.
+Latest ingested checkpoint (December 17, 2026): core `12.0.0` and React `11.0.0` share commit `9ff5746`. Package roots now default to v6; legacy integrations must explicitly use `/sdk-v5`. Each release has its own evidence and comparison below.
+
+December 12 checkpoint (historical): core `11.3.1` and React `10.6.2` share commit `7ffa7e5`. Core fixes v6 library declaration checks; React fixes React 19 JSX types and dispatches PayPal Credit save-payment to the intended factory. Neither introduces a new returning-buyer View/Edit Saved Payment wrapper.
 
 ### November 2 checkpoint (historical)
 
@@ -358,10 +361,26 @@ Repository: <https://github.com/paypal/paypal-js>
 
 | Package | Latest ingested release | Evidence status |
 | --- | --- | --- |
-| `@paypal/paypal-js` | `11.3.1` | Shared-SHA delta; v8 through 11.3.0 history retained |
-| `@paypal/react-paypal-js` | `10.6.2` | Shared-SHA delta; v8 through 10.6.1 and all Storybook supplements retained |
+| `@paypal/paypal-js` | `12.0.0` | Full additive; v8 through 11.3.1 history retained |
+| `@paypal/react-paypal-js` | `11.0.0` | Full additive; v8 through 10.6.2 and Storybook supplements retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
+
+## Core `12.0.0` and React `11.0.0` Shared-SHA Full Additive Baseline
+
+Approved focused full ingest `github-9cdbc1428b0c14c7ba10`: `7ffa7e56246a9736bcd829c03df06b253fb8f25c` to `9ff574656b84fb5714c7da7b34f1eb2d6814307d`. Both tags shipped December 16 UTC (December 17 Asia/Shanghai). The current snapshot retains 167 files, 38 added or changed and 129 unchanged from the prior snapshot. The assigned reading expands to 190 paths; unchanged files and generated inventories were verified mechanically. Nine paths absent from the selected current snapshot are not nine upstream deletions: only the two root `index.js` files are identified as deleted. This is source and package-manifest evidence; the generated distributions, browser behavior, merchant enablement and payment execution were not tested.
+
+### Core `12.0.0`: loader and type entry points
+
+The root's `main`, `module`, and `types` now resolve to v6, including `loadCoreSdkScript` and its v6 declarations. Move v5 `loadScript`, `loadCustomScript`, and v5 types to `@paypal/paypal-js/sdk-v5`. It offers both ESM and CommonJS, with a tracked directory entry for older resolvers. The `window.paypal` v5 global declaration moves with those types; a type-only import from `/sdk-v5` can bring it into scope. The deprecated `/sdk-v6` path targets the same module as the root. The migration guide says the IIFE CDN builds retain the v5 loader. The v6 TypeScript entry also declares its existing `version` export as `string`.
+
+`findPendingScript` accepts an existing pending DOM `<script>` only when URL origin, pathname and effective `data-namespace` match; a missing namespace is equivalent to `paypal`, and query parameters are not compared. This guards DOM pending-tag reuse, not all loader reuse. `loadCoreSdkScript` still looks up an already-loaded v6 global and an in-flight promise by namespace before constructing the environment-specific URL. Do not reuse a namespace across sandbox and production on the same page. Timeout and retry policy is not redesigned by this patch.
+
+### React `11.0.0`: browser and server imports
+
+Move v6 `PayPalProvider`, `VenmoSavePaymentButton` and other v6 exports from `/sdk-v6` to `@paypal/react-paypal-js`. Move `fetchEligibleMethods` from `/sdk-v6/server` to `/server`; keep that entry server-side and use a resolver that honors package exports. Existing v5 `PayPalScriptProvider`, `PayPalButtons` and related APIs move from the root to `/sdk-v5`, which retains CJS/ESM and a legacy resolver shim. The v6 entries have no CJS build. Deprecated browser and server aliases share their respective targets, so mixed old and new v6 imports in one package installation do not create a separate React context. The core dependency becomes `^12.0.0`; verify the actual lockfile when migrating.
+
+The v6 Venmo stories switch the existing one-time and save-payment imports to the root; the retained component/hook bodies are unchanged. This does not add a Venmo vault feature, change the server token exchange or establish production eligibility. It also does not add a View/Edit Saved Payment wrapper. Any older `/sdk-v6` examples below are version-specific history, not the recommended import for these majors.
 
 ## Core `11.3.1` and React `10.6.2` Shared-SHA Delta
 
@@ -1170,6 +1189,7 @@ See [[changelog-github-paypal-js]] for the chronological package release ledger 
 
 ## Raw Sources
 
+- [December 17 shared snapshot](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/manifest.json), [core manifest](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/package.json), [core loader](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/src/v6/load-script-with-retry.ts), [React manifest](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/package.json), [React v6 barrel](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/index.ts) and [packet](../../../../tracking/github/repos/paypal/paypal-js/ingest-packets/github-9cdbc1428b0c14c7ba10/packet.md).
 - [Core and React shared snapshot](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json), [core release](../../../../raw/github/paypal/paypal-js/releases/paypal-js/11.3.1/2026-12-12/manifest.json), [React release](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.2/2026-12-12/manifest.json), [core comparison](../../../../tracking/github/repos/paypal/paypal-js/comparisons/paypal-js/11.3.0--11.3.1/comparison.json), and [React comparison](../../../../tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.1--10.6.2/comparison.json).
 - [React 10.6.1 snapshot](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/manifest.json), [release record](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.1/2026-11-02/manifest.json), [notes](../../../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.1/2026-11-02/release-notes.md), [comparison](../../../../tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.0--10.6.1/comparison.json) and [patch](../../../../tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.0--10.6.1/diff.patch)
 - [React package metadata](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/files/packages/react-paypal-js/package.json), [React changelog](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/files/packages/react-paypal-js/CHANGELOG.md), [core loader](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/files/packages/paypal-js/src/v6/load-script-with-retry.ts) and [core instance declaration](../../../../raw/github/paypal/paypal-js/snapshots/2026-11-02-03cb21a/files/packages/paypal-js/types/v6/index.d.ts)

@@ -1,0 +1,397 @@
+# GitHub ingest packet
+
+- Repository: `paypal/paypal-js`
+- Work item: `github-9cdbc1428b0c14c7ba10`
+- Snapshot: `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/manifest.json`
+- Recommended mode: `full`
+- Review priority: `high`
+
+## `@paypal/paypal-js`
+
+- Version: `11.3.1` -> `12.0.0`
+- Recommendation: `full` / `normal`
+- Unchanged retained files: `129`
+
+### Required reading
+
+- `raw/github/paypal/paypal-js/releases/paypal-js/12.0.0/2026-12-17/manifest.json`
+- `raw/github/paypal/paypal-js/releases/paypal-js/12.0.0/2026-12-17/release-notes.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/index.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/rollup.config.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/tsconfig.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/tsconfig.lib.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/typedoc.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/react-paypal-js/.eslintrc.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/react-paypal-js/CONTRIBUTING.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/react-paypal-js/index.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/react-paypal-js/tsconfig.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/CHANGELOG.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/README.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/package.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/sdk-v5/index.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/sdk-v5/package.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/src/v6/constants.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/src/v6/index.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/src/v6/load-script-with-retry.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/types/v6/index.d.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/CHANGELOG.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/README.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/package.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/sdk-v5/index.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/sdk-v5/package.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalButtons.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalMarks.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalMessages.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalScriptProvider.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/braintree/utils.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/cardFields/context.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/index.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/paypalButtonTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/scriptProviderTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/utils.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/components/PayPalProvider.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/lpmExports.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/server.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/types/braintree.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/types/googlePay.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/types/index.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/manifest.json`
+- `tracking/github/repos/paypal/paypal-js/comparisons/paypal-js/11.3.1--12.0.0/comparison.json`
+- `tracking/github/repos/paypal/paypal-js/comparisons/paypal-js/11.3.1--12.0.0/comparison.md`
+- `tracking/github/repos/paypal/paypal-js/comparisons/paypal-js/11.3.1--12.0.0/diff.patch`
+
+### Files absent from current snapshot
+
+Snapshot absence is not proof of upstream deletion. `not-listed` refers only to the supplied upstream change inventory.
+
+- `packages/paypal-js/index.js`: `upstream-deletion`; upstream: `deleted`
+- `packages/paypal-js/rollup.config.js`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/paypal-js/tsconfig.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/paypal-js/tsconfig.lib.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/paypal-js/typedoc.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/react-paypal-js/.eslintrc.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/react-paypal-js/CONTRIBUTING.md`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/react-paypal-js/index.js`: `upstream-deletion`; upstream: `deleted`
+- `packages/react-paypal-js/tsconfig.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+
+### Upstream changes
+
+- `modified` `docs/readmes/web-sdk-v6-reference.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `package-lock.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/paypal-js/CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/README.md`: `retained-evidence` (snapshot-file)
+- `deleted` `packages/paypal-js/index.js`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/package.json`: `retained-evidence` (snapshot-file)
+- `added` `packages/paypal-js/sdk-v5/index.js`: `retained-evidence` (snapshot-file)
+- `added` `packages/paypal-js/sdk-v5/package.json`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/src/exports.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/paypal-js/src/v6/constants.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/src/v6/index.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/paypal-js/src/v6/index.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/src/v6/load-script-with-retry.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/paypal-js/src/v6/load-script-with-retry.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/types/v6/index.d.ts`: `retained-evidence` (snapshot-file)
+- `added` `packages/paypal-js/types/v6/tests/exports.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js-storybook/v5/package.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/PayPalMessages.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/braintree/BraintreePayPalButtons.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/braintree/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalButtons/PayPalButtons.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalButtons/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/payPalCardFieldsForm.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/payPalCardFieldsIndividual.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/payPalCardFieldsProvider.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/usePayPalCardFields.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalHostedFields/PayPalHostedFields.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalHostedFields/PayPalHostedFieldsProvider.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalHostedFields/codeHostedFields.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalHostedFields/codeProvider.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalMarks/PayPalMarks.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalMarks/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalScriptProvider/PayPalScriptProvider.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalScriptProvider/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/subscriptions/Subscriptions.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/subscriptions/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/utils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/venmo/VenmoButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/venmo/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/package.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/decorators/BraintreePayPalProviderDecorator.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/decorators/PayPalProviderDecorator.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/docs/EligibilityAndHydration.mdx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/docs/GettingStarted.mdx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/braintree/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/braintree/utils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/lpm/config.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/lpm/storyFactory.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/utils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/braintree/BraintreePayPalBillingAgreementButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/braintree/BraintreePayPalCheckoutWithVaultButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/braintree/BraintreePayPalOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/braintree/BraintreePayPalPayLaterButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/ApplePayOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/GooglePayOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayLaterOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalCreditSavePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalGuestPaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalSavePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalSubscriptionButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/VenmoOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/VenmoSavePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/card-fields/CardFieldsOneTimePayment.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js/CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/README.md`: `retained-evidence` (snapshot-file)
+- `deleted` `packages/react-paypal-js/index.js`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/package.json`: `retained-evidence` (snapshot-file)
+- `added` `packages/react-paypal-js/sdk-v5/index.js`: `retained-evidence` (snapshot-file)
+- `added` `packages/react-paypal-js/sdk-v5/package.json`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalButtons.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/PayPalButtons.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalMarks.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/PayPalMarks.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalMessages.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/PayPalMessages.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/PayPalScriptProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/braintree/utils.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/braintree/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalCVVField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsForm.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalExpiryField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalNameField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalNumberField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/context.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/context/scriptProviderContext.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `packages/react-paypal-js/src/exports.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/hooks/useProxyProps.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/index.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/paypalButtonTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/scriptProviderTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/utils.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/components/PayPalProvider.pollution.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/v6/components/PayPalProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/v6/components/PayPalProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/lpmExports.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/server.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/types/braintree.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/types/googlePay.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/types/index.ts`: `retained-evidence` (snapshot-file)
+
+## `@paypal/react-paypal-js`
+
+- Version: `10.6.2` -> `11.0.0`
+- Recommendation: `full` / `high`
+- Unchanged retained files: `129`
+
+### Required reading
+
+- `raw/github/paypal/paypal-js/releases/react-paypal-js/11.0.0/2026-12-17/manifest.json`
+- `raw/github/paypal/paypal-js/releases/react-paypal-js/11.0.0/2026-12-17/release-notes.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/index.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/rollup.config.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/tsconfig.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/tsconfig.lib.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/paypal-js/typedoc.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/react-paypal-js/.eslintrc.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/react-paypal-js/CONTRIBUTING.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/react-paypal-js/index.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/files/packages/react-paypal-js/tsconfig.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-12-7ffa7e5/manifest.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/CHANGELOG.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/README.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/package.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/sdk-v5/index.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/sdk-v5/package.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/src/v6/constants.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/src/v6/index.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/src/v6/load-script-with-retry.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/types/v6/index.d.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/CHANGELOG.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/README.md`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/package.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/sdk-v5/index.js`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/sdk-v5/package.json`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalButtons.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalMarks.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalMessages.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/PayPalScriptProvider.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/braintree/utils.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/cardFields/context.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/index.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/paypalButtonTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/types/scriptProviderTypes.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/utils.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/components/PayPalProvider.tsx`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/lpmExports.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/server.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/types/braintree.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/types/googlePay.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/react-paypal-js/src/v6/types/index.ts`
+- `raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/manifest.json`
+- `tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.2--11.0.0/comparison.json`
+- `tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.2--11.0.0/comparison.md`
+- `tracking/github/repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.2--11.0.0/diff.patch`
+
+### Files absent from current snapshot
+
+Snapshot absence is not proof of upstream deletion. `not-listed` refers only to the supplied upstream change inventory.
+
+- `packages/paypal-js/index.js`: `upstream-deletion`; upstream: `deleted`
+- `packages/paypal-js/rollup.config.js`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/paypal-js/tsconfig.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/paypal-js/tsconfig.lib.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/paypal-js/typedoc.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/react-paypal-js/.eslintrc.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/react-paypal-js/CONTRIBUTING.md`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+- `packages/react-paypal-js/index.js`: `upstream-deletion`; upstream: `deleted`
+- `packages/react-paypal-js/tsconfig.json`: `not-retained-in-current-snapshot`; upstream: `not-listed`
+
+### Upstream changes
+
+- `modified` `docs/readmes/web-sdk-v6-reference.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `package-lock.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/paypal-js/CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/README.md`: `retained-evidence` (snapshot-file)
+- `deleted` `packages/paypal-js/index.js`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/package.json`: `retained-evidence` (snapshot-file)
+- `added` `packages/paypal-js/sdk-v5/index.js`: `retained-evidence` (snapshot-file)
+- `added` `packages/paypal-js/sdk-v5/package.json`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/src/exports.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/paypal-js/src/v6/constants.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/src/v6/index.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/paypal-js/src/v6/index.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/src/v6/load-script-with-retry.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/paypal-js/src/v6/load-script-with-retry.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/paypal-js/types/v6/index.d.ts`: `retained-evidence` (snapshot-file)
+- `added` `packages/paypal-js/types/v6/tests/exports.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js-storybook/v5/package.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/PayPalMessages.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/braintree/BraintreePayPalButtons.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/braintree/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalButtons/PayPalButtons.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalButtons/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/payPalCardFieldsForm.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/payPalCardFieldsIndividual.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/payPalCardFieldsProvider.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalCardFields/usePayPalCardFields.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalHostedFields/PayPalHostedFields.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalHostedFields/PayPalHostedFieldsProvider.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalHostedFields/codeHostedFields.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalHostedFields/codeProvider.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalMarks/PayPalMarks.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalMarks/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalScriptProvider/PayPalScriptProvider.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/payPalScriptProvider/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/subscriptions/Subscriptions.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/subscriptions/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/utils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/venmo/VenmoButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v5/src/stories/venmo/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/package.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/decorators/BraintreePayPalProviderDecorator.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/decorators/PayPalProviderDecorator.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/docs/EligibilityAndHydration.mdx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/docs/GettingStarted.mdx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/braintree/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/braintree/utils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/code.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/lpm/config.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/lpm/storyFactory.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/shared/utils.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/braintree/BraintreePayPalBillingAgreementButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/braintree/BraintreePayPalCheckoutWithVaultButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/braintree/BraintreePayPalOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/braintree/BraintreePayPalPayLaterButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/ApplePayOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/GooglePayOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayLaterOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalCreditSavePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalGuestPaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalSavePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/PayPalSubscriptionButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/VenmoOneTimePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/buttons/VenmoSavePaymentButton.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js-storybook/v6/src/stories/card-fields/CardFieldsOneTimePayment.stories.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `packages/react-paypal-js/CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/README.md`: `retained-evidence` (snapshot-file)
+- `deleted` `packages/react-paypal-js/index.js`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/package.json`: `retained-evidence` (snapshot-file)
+- `added` `packages/react-paypal-js/sdk-v5/index.js`: `retained-evidence` (snapshot-file)
+- `added` `packages/react-paypal-js/sdk-v5/package.json`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalButtons.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/PayPalButtons.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalMarks.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/PayPalMarks.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalMessages.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/PayPalMessages.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/PayPalScriptProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/braintree/utils.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/braintree/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalCVVField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsForm.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalExpiryField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalNameField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/PayPalNumberField.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/cardFields/context.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/context/scriptProviderContext.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `added` `packages/react-paypal-js/src/exports.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/hooks/useProxyProps.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/index.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/paypalButtonTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/types/scriptProviderTypes.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/utils.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/utils.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/components/PayPalProvider.pollution.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/v6/components/PayPalProvider.test.tsx`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `packages/react-paypal-js/src/v6/components/PayPalProvider.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/lpmExports.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/server.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/types/braintree.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/types/googlePay.ts`: `retained-evidence` (snapshot-file)
+- `modified` `packages/react-paypal-js/src/v6/types/index.ts`: `retained-evidence` (snapshot-file)

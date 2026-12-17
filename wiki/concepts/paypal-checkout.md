@@ -132,6 +132,12 @@ At `03cb21a` (released October 23, 2026; ingested November 2), `@paypal/react-pa
 
 The minimum dependency now includes the already-ingested core token-replacement declaration, 60-second per-attempt loader timeout and v6 namespace check. Those remain core features, not newly implemented React components, automatic token renewal, a new saved-payment editing wrapper or proof of hosted SDK support. Historical package-qualified behavior and contradictions above remain intact. Source: [[source-github-paypal-js]]; timeline: [[changelog-github-paypal-js]]. No package, browser or payment execution was performed.
 
+### Core 12.0.0 and React 11.0.0 Import Migration
+
+At shared commit `9ff5746`, both package roots switch from the v5 surface to v6 and are ESM-only. Use `@paypal/paypal-js` for `loadCoreSdkScript`, `@paypal/react-paypal-js` for v6 providers and buttons, and `@paypal/react-paypal-js/server` for `fetchEligibleMethods`. For v5, import `loadScript`, `PayPalScriptProvider`, and `PayPalButtons` from their respective `/sdk-v5` subpaths, which retain CommonJS builds. Old `/sdk-v6` aliases still resolve to the same targets and are deprecated. These package versions do not migrate a v5 integration to v6 at runtime by themselves.
+
+The existing v6 `VenmoSavePaymentButton` moves to the root import; its setup-token flow is unchanged. This is not proof of new eligibility, native Venmo vaulting, or saved-payment editing. Core improves pending script matching but still keys loaded and in-flight reuse by namespace, so use distinct namespaces when loading multiple environments. See [[source-github-paypal-js]] and [[changelog-github-paypal-js]].
+
 ### Core 11.3.1 and React 10.6.2 Patch Boundary
 
 At shared commit `7ffa7e5`, core removes invalid default initializers from optional v6 `start()` declaration parameters; this fixes strict library type checking without changing the documented default. React switches its component return annotations to `React.JSX.Element` for React 19 types. The existing Credit save-payment button delegates to a hook that now calls `createPayPalCreditSavePaymentSession` instead of the generic PayPal save factory. Existing setup-token and callback inputs are unchanged; this is neither a new View/Edit Saved Payment wrapper nor evidence of merchant eligibility or completed server vaulting. See [[source-github-paypal-js]] and [[changelog-github-paypal-js]].

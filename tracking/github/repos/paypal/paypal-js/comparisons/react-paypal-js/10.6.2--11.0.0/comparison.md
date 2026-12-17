@@ -1,0 +1,111 @@
+# GitHub package comparison
+
+- Repository: `paypal/paypal-js`
+- Package: `@paypal/react-paypal-js`
+- From: `10.6.2` (`7ffa7e56246a9736bcd829c03df06b253fb8f25c`)
+- To: `11.0.0` (`9ff574656b84fb5714c7da7b34f1eb2d6814307d`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `packages/react-paypal-js/CHANGELOG.md`
+- `packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md`
+- `packages/react-paypal-js/README.md`
+- `packages/react-paypal-js/index.js`
+- `packages/react-paypal-js/package.json`
+- `packages/react-paypal-js/sdk-v5/index.js`
+- `packages/react-paypal-js/sdk-v5/package.json`
+- `packages/react-paypal-js/src/components/PayPalButtons.test.tsx`
+- `packages/react-paypal-js/src/components/PayPalButtons.tsx`
+- `packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx`
+- `packages/react-paypal-js/src/components/PayPalMarks.test.tsx`
+- `packages/react-paypal-js/src/components/PayPalMarks.tsx`
+- `packages/react-paypal-js/src/components/PayPalMessages.test.tsx`
+- `packages/react-paypal-js/src/components/PayPalMessages.tsx`
+- `packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx`
+- `packages/react-paypal-js/src/components/PayPalScriptProvider.tsx`
+- `packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx`
+- `packages/react-paypal-js/src/components/braintree/utils.test.ts`
+- `packages/react-paypal-js/src/components/braintree/utils.ts`
+- `packages/react-paypal-js/src/components/cardFields/PayPalCVVField.test.tsx`
+- `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsForm.test.tsx`
+- `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.test.tsx`
+- `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx`
+- `packages/react-paypal-js/src/components/cardFields/PayPalExpiryField.test.tsx`
+- `packages/react-paypal-js/src/components/cardFields/PayPalNameField.test.tsx`
+- `packages/react-paypal-js/src/components/cardFields/PayPalNumberField.test.tsx`
+- `packages/react-paypal-js/src/components/cardFields/context.ts`
+- `packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.test.tsx`
+- `packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx`
+- `packages/react-paypal-js/src/context/scriptProviderContext.test.ts`
+- `packages/react-paypal-js/src/exports.test.ts`
+- `packages/react-paypal-js/src/hooks/useProxyProps.test.ts`
+- `packages/react-paypal-js/src/index.ts`
+- `packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts`
+- `packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts`
+- `packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts`
+- `packages/react-paypal-js/src/types/paypalButtonTypes.ts`
+- `packages/react-paypal-js/src/types/scriptProviderTypes.ts`
+- `packages/react-paypal-js/src/utils.test.ts`
+- `packages/react-paypal-js/src/utils.ts`
+- `packages/react-paypal-js/src/v6/components/PayPalProvider.pollution.test.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalProvider.test.tsx`
+- `packages/react-paypal-js/src/v6/components/PayPalProvider.tsx`
+- `packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts`
+- `packages/react-paypal-js/src/v6/lpmExports.ts`
+- `packages/react-paypal-js/src/v6/server.ts`
+- `packages/react-paypal-js/src/v6/types/braintree.ts`
+- `packages/react-paypal-js/src/v6/types/googlePay.ts`
+- `packages/react-paypal-js/src/v6/types/index.ts`
+
+## Upstream changes
+
+- `modified`: `packages/react-paypal-js/CHANGELOG.md`
+- `modified`: `packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md`
+- `modified`: `packages/react-paypal-js/README.md`
+- `deleted`: `packages/react-paypal-js/index.js`
+- `modified`: `packages/react-paypal-js/package.json`
+- `added`: `packages/react-paypal-js/sdk-v5/index.js`
+- `added`: `packages/react-paypal-js/sdk-v5/package.json`
+- `modified`: `packages/react-paypal-js/src/components/PayPalButtons.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/PayPalButtons.tsx`
+- `modified`: `packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx`
+- `modified`: `packages/react-paypal-js/src/components/PayPalMarks.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/PayPalMarks.tsx`
+- `modified`: `packages/react-paypal-js/src/components/PayPalMessages.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/PayPalMessages.tsx`
+- `modified`: `packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/PayPalScriptProvider.tsx`
+- `modified`: `packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/braintree/utils.test.ts`
+- `modified`: `packages/react-paypal-js/src/components/braintree/utils.ts`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/PayPalCVVField.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsForm.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/PayPalExpiryField.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/PayPalNameField.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/PayPalNumberField.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/cardFields/context.ts`
+- `modified`: `packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.test.tsx`
+- `modified`: `packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx`
+- `modified`: `packages/react-paypal-js/src/context/scriptProviderContext.test.ts`
+- `added`: `packages/react-paypal-js/src/exports.test.ts`
+- `modified`: `packages/react-paypal-js/src/hooks/useProxyProps.test.ts`
+- `modified`: `packages/react-paypal-js/src/index.ts`
+- `modified`: `packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts`
+- `modified`: `packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts`
+- `modified`: `packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts`
+- `modified`: `packages/react-paypal-js/src/types/paypalButtonTypes.ts`
+- `modified`: `packages/react-paypal-js/src/types/scriptProviderTypes.ts`
+- `modified`: `packages/react-paypal-js/src/utils.test.ts`
+- `modified`: `packages/react-paypal-js/src/utils.ts`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalProvider.pollution.test.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalProvider.test.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/components/PayPalProvider.tsx`
+- `modified`: `packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts`
+- `modified`: `packages/react-paypal-js/src/v6/lpmExports.ts`
+- `modified`: `packages/react-paypal-js/src/v6/server.ts`
+- `modified`: `packages/react-paypal-js/src/v6/types/braintree.ts`
+- `modified`: `packages/react-paypal-js/src/v6/types/googlePay.ts`
+- `modified`: `packages/react-paypal-js/src/v6/types/index.ts`

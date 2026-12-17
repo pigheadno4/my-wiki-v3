@@ -5332,6 +5332,34 @@
   Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.80.0/2026-10-04/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.79.0--0.80.0/comparison.json)
 
+## `github-9cdbc1428b0c14c7ba10`
+
+- Repository: `paypal/paypal-js`
+- SHA: `9ff574656b84fb5714c7da7b34f1eb2d6814307d`
+- Collection date: `2026-12-17`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-js/ingest-packets/github-9cdbc1428b0c14c7ba10/packet.md)
+- Review priority: `high`
+- Required reading: `61` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@paypal/paypal-js@12.0.0` (recommended `full`)
+  Release: [manifest](../../raw/github/paypal/paypal-js/releases/paypal-js/12.0.0/2026-12-17/manifest.json)
+  Comparison: [manifest](repos/paypal/paypal-js/comparisons/paypal-js/11.3.1--12.0.0/comparison.json)
+- `@paypal/react-paypal-js@11.0.0` (recommended `full`)
+  Release: [manifest](../../raw/github/paypal/paypal-js/releases/react-paypal-js/11.0.0/2026-12-17/manifest.json)
+  Comparison: [manifest](repos/paypal/paypal-js/comparisons/react-paypal-js/10.6.2--11.0.0/comparison.json)
+
 ## `github-9ce02cb999656064a1a6`
 
 - Repository: `paypal/paypal-js`

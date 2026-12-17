@@ -1,0 +1,1605 @@
+diff --git a/packages/react-paypal-js/CHANGELOG.md b/packages/react-paypal-js/CHANGELOG.md
+index d91bb8c..5f6e68c 100644
+--- a/packages/react-paypal-js/CHANGELOG.md
++++ b/packages/react-paypal-js/CHANGELOG.md
+@@ -1,5 +1,24 @@
+ # Changelog
+ 
++## 11.0.0
++
++### Major Changes
++
++- 9cd760f: Make the V6 API the default export.
++  - `@paypal/react-paypal-js` now exports the V6 components and hooks (`PayPalProvider`, `PayPalOneTimePaymentButton`, ...). The root entry is ESM-only.
++  - The V6 server utilities (`fetchEligibleMethods`) move to `@paypal/react-paypal-js/server`.
++  - The V5 components (`PayPalScriptProvider`, `PayPalButtons`, ...) move to `@paypal/react-paypal-js/sdk-v5`, which still ships both ESM and CommonJS builds. It also resolves in toolchains that ignore package.json `exports` (TypeScript `moduleResolution: "node"`, webpack 4, Jest 27).
++  - `@paypal/react-paypal-js/sdk-v6` and `@paypal/react-paypal-js/sdk-v6/server` are deprecated but keep working. They resolve to the same files as the root and `/server`, so mixing old and new paths during migration shares one set of React contexts. They will be removed in a future major version.
++  - Now depends on `@paypal/paypal-js` v12, which makes the same change to its entry points.
++
++  See "Migrating to v11" in the README for details.
++
++### Patch Changes
++
++- Updated dependencies [9cd760f]
++- Updated dependencies [e3e68ba]
++  - @paypal/paypal-js@12.0.0
++
+ ## 10.6.2
+ 
+ ### Patch Changes
+diff --git a/packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md b/packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md
+index 59db2ce..b65f925 100644
+--- a/packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md
++++ b/packages/react-paypal-js/README-PAYPAL-JS-SDK-V5.md
+@@ -1,6 +1,8 @@
+ # react-paypal-js (PayPal JS SDK V5 Documentation)
+ 
+ > **Note:** This documentation is for react-paypal-js with the old PayPal JS SDK V5. For the latest V6 SDK integration see the [main README](./README.md).
++>
++> **v11 and later:** the V5 API is imported from `@paypal/react-paypal-js/sdk-v5`. The package root (`@paypal/react-paypal-js`) now exports the V6 API. See [Migrating to v11](./README.md#migrating-to-v11).
+ 
+ ---
+ 
+@@ -47,7 +49,10 @@ This PayPal React library consists of two main parts:
+ 
+ ```jsx
+ // App.js
+-import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
++import {
++  PayPalScriptProvider,
++  PayPalButtons,
++} from "@paypal/react-paypal-js/sdk-v5";
+ 
+ export default function App() {
+   return (
+@@ -164,7 +169,7 @@ Here's an example:
+ 
+ ```jsx
+ // App.js
+-import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
++import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js/sdk-v5";
+ 
+ export default function App() {
+     function createOrder() {
+@@ -246,7 +251,7 @@ The Braintree SDK can be used with the PayPal JS SDK to render the PayPal Button
+ import {
+   PayPalScriptProvider,
+   BraintreePayPalButtons,
+-} from "@paypal/react-paypal-js";
++} from "@paypal/react-paypal-js/sdk-v5";
+ 
+ export default function App() {
+   return (
+@@ -295,7 +300,7 @@ import {
+   PayPalHostedFieldsProvider,
+   PayPalHostedField,
+   usePayPalHostedFields,
+-} from "@paypal/react-paypal-js";
++} from "@paypal/react-paypal-js/sdk-v5";
+ 
+ const SubmitPayment = () => {
+   // Here declare the variable containing the hostedField instance
+@@ -385,7 +390,7 @@ import {
+     PayPalCardFieldsProvider,
+     PayPalCardFieldsForm
+     usePayPalCardFields,
+-} from "@paypal/react-paypal-js";
++} from "@paypal/react-paypal-js/sdk-v5";
+ 
+ const SubmitPayment = () => {
+     const { cardFields, fields } = usePayPalCardFields();
+@@ -456,7 +461,7 @@ import {
+   PayPalExpiryField,
+   PayPalCVVField,
+   usePayPalCardFields,
+-} from "@paypal/react-paypal-js";
++} from "@paypal/react-paypal-js/sdk-v5";
+ 
+ const SubmitPayment = () => {
+   const { cardFields, fields } = usePayPalCardFields();
+diff --git a/packages/react-paypal-js/README.md b/packages/react-paypal-js/README.md
+index 2488938..41037fb 100644
+--- a/packages/react-paypal-js/README.md
++++ b/packages/react-paypal-js/README.md
+@@ -15,7 +15,7 @@
+ 
+ > **Are you still using the old PayPal JS SDK V5 SDK?**
+ >
+-> This documentation teaches how to use the latest PayPal JS SDK with react. For the integration using PayPal JS SDK V5 with `PayPalScriptProvider`, `PayPalButtons`, `PayPalHostedFields`, and `BraintreePayPalButtons`, see [README-PAYPAL-JS-SDK-V5.md](./README-PAYPAL-JS-SDK-V5.md).
++> This documentation teaches how to use the latest PayPal JS SDK with react. For the integration using PayPal JS SDK V5 with `PayPalScriptProvider`, `PayPalButtons`, `PayPalHostedFields`, and `BraintreePayPalButtons`, see [README-PAYPAL-JS-SDK-V5.md](./README-PAYPAL-JS-SDK-V5.md). As of v11, the V5 API is imported from `@paypal/react-paypal-js/sdk-v5`.
+ 
+ ---
+ 
+@@ -81,9 +81,10 @@
+   - [Available Web Components](#available-web-components)
+   - [Button Types](#button-types)
+ - [Server-Side Rendering](#server-side-rendering)
++- [Migrating to v11](#migrating-to-v11)
+ - [Migration from v8.x (Legacy SDK)](#migration-from-v8x-legacy-sdk)
+   - [Before (v8.x)](#before-v8x)
+-  - [After (v9.0.0)](#after-v900)
++  - [After (v11)](#after-v11)
+ - [TypeScript](#typescript)
+   - [Web Component Types](#web-component-types)
+ - [Browser Support](#browser-support)
+@@ -144,7 +145,7 @@ npm install @paypal/react-paypal-js
+ import {
+   PayPalProvider,
+   PayPalOneTimePaymentButton,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function App() {
+   return (
+@@ -284,10 +285,7 @@ function App() {
+ Use the `usePayPal` hook to access the SDK loading status:
+ 
+ ```tsx
+-import {
+-  usePayPal,
+-  INSTANCE_LOADING_STATE,
+-} from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPal, INSTANCE_LOADING_STATE } from "@paypal/react-paypal-js";
+ 
+ function CheckoutPage() {
+   const { loadingStatus, error } = usePayPal();
+@@ -348,7 +346,7 @@ For PayPal, Pay Later, and PayPal Credit one-time payment flows, `onApprove` mus
+ Renders a PayPal button for one-time payments.
+ 
+ ```tsx
+-import { PayPalOneTimePaymentButton } from "@paypal/react-paypal-js/sdk-v6";
++import { PayPalOneTimePaymentButton } from "@paypal/react-paypal-js";
+ 
+ <PayPalOneTimePaymentButton
+   createOrder={async () => {
+@@ -384,7 +382,7 @@ Renders a Venmo button for one-time payments. Requires `"venmo-payments"` in the
+ **Props:** Accepts all [Common Button Props](#common-button-props). No additional props.
+ 
+ ```tsx
+-import { VenmoOneTimePaymentButton } from "@paypal/react-paypal-js/sdk-v6";
++import { VenmoOneTimePaymentButton } from "@paypal/react-paypal-js";
+ 
+ <PayPalProvider
+   clientId={clientId}
+@@ -432,7 +430,7 @@ import {
+   useEligibleMethods,
+   INSTANCE_LOADING_STATE,
+   usePayPal,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function GooglePayCheckout() {
+   const { loadingStatus } = usePayPal();
+@@ -512,7 +510,7 @@ Renders a Pay Later button for financing options. Country code and product code
+ import {
+   PayLaterOneTimePaymentButton,
+   useEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function PayLaterCheckout() {
+   // Fetch eligibility first (or hydrate server-side via eligibleMethodsResponse)
+@@ -555,7 +553,7 @@ Renders a guest checkout button for card payments without a PayPal account (Bran
+ **Props:** Accepts the order-creation and callback props from [Common Button Props](#common-button-props) (`orderId`/`createOrder`, `presentationMode`, `onApprove`, `onCancel`, `onError`, `onComplete`, `disabled`). This button has no `type` prop.
+ 
+ ```tsx
+-import { PayPalGuestPaymentButton } from "@paypal/react-paypal-js/sdk-v6";
++import { PayPalGuestPaymentButton } from "@paypal/react-paypal-js";
+ 
+ <PayPalProvider
+   clientId={clientId}
+@@ -596,7 +594,7 @@ Renders a button for vaulting a payment method without making a purchase.
+ <sub>\* Provide exactly one of `createVaultToken` or `vaultSetupToken`. `onApprove` receives `OnApproveDataSavePayments` (with `vaultSetupToken`).</sub>
+ 
+ ```tsx
+-import { PayPalSavePaymentButton } from "@paypal/react-paypal-js/sdk-v6";
++import { PayPalSavePaymentButton } from "@paypal/react-paypal-js";
+ 
+ <PayPalSavePaymentButton
+   createVaultToken={async () => {
+@@ -633,7 +631,7 @@ Renders a PayPal button for subscription payments. Requires `"paypal-subscriptio
+ <sub>\* Provide exactly one of `createSubscription` or `subscriptionId`.</sub>
+ 
+ ```tsx
+-import { PayPalSubscriptionButton } from "@paypal/react-paypal-js/sdk-v6";
++import { PayPalSubscriptionButton } from "@paypal/react-paypal-js";
+ 
+ <PayPalProvider
+   clientId={clientId}
+@@ -673,7 +671,7 @@ Renders a PayPal Credit button for one-time payments. The `countryCode` is autom
+ import {
+   PayPalCreditOneTimePaymentButton,
+   useEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function CreditCheckout() {
+   // Fetch eligibility first (or hydrate server-side via eligibleMethodsResponse)
+@@ -722,7 +720,7 @@ Renders a PayPal Credit button for saving a credit payment method (vaulting). Th
+ import {
+   PayPalCreditSavePaymentButton,
+   useEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function CreditSaveCheckout() {
+   // Fetch eligibility first (or hydrate server-side via eligibleMethodsResponse)
+@@ -795,7 +793,7 @@ import {
+   PayPalProvider,
+   ApplePayOneTimePaymentButton,
+   useEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ async function createOrder() {
+   const response = await fetch("/api/paypal/create-order", {
+@@ -930,7 +928,7 @@ export default function App() {
+ 
+ ## Local Payment Methods (LPM)
+ 
+-`react-paypal-js` ships pre-built components and hooks for 45+ regional Local Payment Methods (LPMs) — iDEAL, Bancontact, BLIK, Pix, Klarna, and more — from the same `@paypal/react-paypal-js/sdk-v6` entry as the other v6 payment methods. With static named imports, compatible production bundlers can remove unused LPM React wrapper components and hooks. When at least one LPM is used, the shared `LPM_REGISTRY` remains in the bundle because it is accessed by runtime key.
++`react-paypal-js` ships pre-built components and hooks for 45+ regional Local Payment Methods (LPMs) — iDEAL, Bancontact, BLIK, Pix, Klarna, and more — from the same `@paypal/react-paypal-js` root entry as the other v6 payment methods. With static named imports, compatible production bundlers can remove unused LPM React wrapper components and hooks. When at least one LPM is used, the shared `LPM_REGISTRY` remains in the bundle because it is accessed by runtime key.
+ 
+ Every LPM exposes the same three integration points, named after the method (e.g. `Ideal`, `Bancontact`, `Pix`):
+ 
+@@ -946,7 +944,7 @@ Generic (non-name-specific) exports — `LPMOneTimePaymentButton`, `useLPMOneTim
+ import {
+   PayPalProvider,
+   IdealOneTimePaymentButton,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ async function createOrder() {
+   const response = await fetch("/api/paypal/create-order", {
+@@ -993,7 +991,7 @@ LPMs only support `presentationMode="popup"` — `"auto"`, `"modal"`, and other
+ Some LPMs (e.g. Pix, MB WAY, FLOA) require additional buyer-provided data — phone number, billing address, tax ID, or date of birth — passed via session fields rather than the presentation-mode options. Check `LPM_REGISTRY["<lpm>"].sessionFields` for which fields a given LPM needs.
+ 
+ ```tsx
+-import { PixInternationalOneTimePaymentButton } from "@paypal/react-paypal-js/sdk-v6";
++import { PixInternationalOneTimePaymentButton } from "@paypal/react-paypal-js";
+ 
+ <PixInternationalOneTimePaymentButton
+   presentationMode="popup"
+@@ -1015,7 +1013,7 @@ import { PixInternationalOneTimePaymentButton } from "@paypal/react-paypal-js/sd
+ For layouts where the buyer fields need to be positioned independently of the button (e.g. fields above a form, button in a sticky footer), use the enhanced hook form instead — it returns field components and a `LPMSessionProvider` alongside the session state:
+ 
+ ```tsx
+-import { useMbwayOneTimePaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { useMbwayOneTimePaymentSession } from "@paypal/react-paypal-js";
+ 
+ function MbWayCheckout() {
+   // "phone" is a session field for MB WAY (LPM_REGISTRY.mbway.sessionFields),
+@@ -1066,7 +1064,7 @@ Wraps card field components and manages the Card Fields session.
+ import {
+   PayPalProvider,
+   PayPalCardFieldsProvider,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function App() {
+   return (
+@@ -1110,7 +1108,7 @@ function CheckoutForm() {
+ Renders a card number input field. Must be used within a [PayPalCardFieldsProvider](#paypalcardfieldsprovider) component.
+ 
+ ```tsx
+-import { PayPalCardNumberField } from "@paypal/react-paypal-js/sdk-v6";
++import { PayPalCardNumberField } from "@paypal/react-paypal-js";
+ 
+ <PayPalCardNumberField
+   placeholder="Card number"
+@@ -1123,7 +1121,7 @@ import { PayPalCardNumberField } from "@paypal/react-paypal-js/sdk-v6";
+ Renders a card expiry input field. Must be used within a [PayPalCardFieldsProvider](#paypalcardfieldsprovider) component.
+ 
+ ```tsx
+-import { PayPalCardExpiryField } from "@paypal/react-paypal-js/sdk-v6";
++import { PayPalCardExpiryField } from "@paypal/react-paypal-js";
+ 
+ <PayPalCardExpiryField
+   placeholder="MM/YY"
+@@ -1136,7 +1134,7 @@ import { PayPalCardExpiryField } from "@paypal/react-paypal-js/sdk-v6";
+ Renders a CVV input field. Must be used within a [PayPalCardFieldsProvider](#paypalcardfieldsprovider) component.
+ 
+ ```tsx
+-import { PayPalCardCvvField } from "@paypal/react-paypal-js/sdk-v6";
++import { PayPalCardCvvField } from "@paypal/react-paypal-js";
+ 
+ <PayPalCardCvvField
+   placeholder="CVV"
+@@ -1149,7 +1147,7 @@ import { PayPalCardCvvField } from "@paypal/react-paypal-js/sdk-v6";
+ Renders a Name input field. Must be used within a [PayPalCardFieldsProvider](#paypalcardfieldsprovider) component. This field is optional, and a transaction can complete without it being rendered or filled.
+ 
+ ```tsx
+-import { PayPalCardNameField } from "@paypal/react-paypal-js/sdk-v6";
++import { PayPalCardNameField } from "@paypal/react-paypal-js";
+ 
+ <PayPalCardNameField
+   placeholder="Name"
+@@ -1188,10 +1186,7 @@ All field components ([`PayPalCardNumberField`](#paypalcardnumberfield), [`PayPa
+ Returns the PayPal context including the SDK instance and loading status.
+ 
+ ```tsx
+-import {
+-  usePayPal,
+-  INSTANCE_LOADING_STATE,
+-} from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPal, INSTANCE_LOADING_STATE } from "@paypal/react-paypal-js";
+ 
+ function MyComponent() {
+   const {
+@@ -1216,7 +1211,7 @@ Returns eligible payment methods and loading state. Use this to conditionally re
+ View the [Find Eligible Methods API reference](https://developer.paypal.com/docs/api/payments/v2/#find_eligible_methods) for the underlying REST endpoint details.
+ 
+ ```tsx
+-import { useEligibleMethods } from "@paypal/react-paypal-js/sdk-v6";
++import { useEligibleMethods } from "@paypal/react-paypal-js";
+ 
+ function PaymentOptions() {
+   const { eligiblePaymentMethods, isLoading, error } = useEligibleMethods();
+@@ -1261,7 +1256,7 @@ const isPayLaterEligible =
+ Hook for integrating PayPal messaging (Pay Later promotions).
+ 
+ ```tsx
+-import { usePayPalMessages } from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPalMessages } from "@paypal/react-paypal-js";
+ 
+ function PayLaterMessage() {
+   const { error, isReady, handleFetchContent, handleCreateLearnMore } =
+@@ -1279,7 +1274,7 @@ function PayLaterMessage() {
+ Returns the Card Fields instance initialization errors. Must be used within a [PayPalCardFieldsProvider](#paypalcardfieldsprovider) component.
+ 
+ ```tsx
+-import { usePayPalCardFields } from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPalCardFields } from "@paypal/react-paypal-js";
+ 
+ function CardFields() {
+   const { error } = usePayPalCardFields();
+@@ -1317,7 +1312,7 @@ For advanced use cases where you need full control over the payment flow, use th
+ #### usePayPalOneTimePaymentSession
+ 
+ ```tsx
+-import { usePayPalOneTimePaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPalOneTimePaymentSession } from "@paypal/react-paypal-js";
+ 
+ function CustomPayPalButton() {
+   const { isPending, error, handleClick } = usePayPalOneTimePaymentSession({
+@@ -1346,7 +1341,7 @@ function CustomPayPalButton() {
+ #### useVenmoOneTimePaymentSession
+ 
+ ```tsx
+-import { useVenmoOneTimePaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { useVenmoOneTimePaymentSession } from "@paypal/react-paypal-js";
+ 
+ function CustomVenmoButton() {
+   const { handleClick } = useVenmoOneTimePaymentSession({
+@@ -1373,7 +1368,7 @@ function CustomVenmoButton() {
+ import {
+   usePayLaterOneTimePaymentSession,
+   useEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function CustomPayLaterButton() {
+   const { handleClick } = usePayLaterOneTimePaymentSession({
+@@ -1417,7 +1412,7 @@ function CustomPayLaterButton() {
+ #### usePayPalGuestPaymentSession
+ 
+ ```tsx
+-import { usePayPalGuestPaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPalGuestPaymentSession } from "@paypal/react-paypal-js";
+ 
+ function CustomPayPalGuestButton() {
+   const { handleClick, buttonRef } = usePayPalGuestPaymentSession({
+@@ -1445,7 +1440,7 @@ function CustomPayPalGuestButton() {
+ #### usePayPalSavePaymentSession
+ 
+ ```tsx
+-import { usePayPalSavePaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPalSavePaymentSession } from "@paypal/react-paypal-js";
+ 
+ function CustomPayPalSaveButton() {
+   const { handleClick } = usePayPalSavePaymentSession({
+@@ -1468,7 +1463,7 @@ function CustomPayPalSaveButton() {
+ #### usePayPalSubscriptionPaymentSession
+ 
+ ```tsx
+-import { usePayPalSubscriptionPaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPalSubscriptionPaymentSession } from "@paypal/react-paypal-js";
+ 
+ function CustomPayPalSubscriptionButton() {
+   const { handleClick } = usePayPalSubscriptionPaymentSession({
+@@ -1500,7 +1495,7 @@ For PayPal Credit one-time payments.
+ import {
+   usePayPalCreditOneTimePaymentSession,
+   useEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function CustomPayPalCreditButton() {
+   const { handleClick } = usePayPalCreditOneTimePaymentSession({
+@@ -1548,7 +1543,7 @@ For saving PayPal Credit as a payment method.
+ import {
+   usePayPalCreditSavePaymentSession,
+   useEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function CustomPayPalCreditSaveButton() {
+   const { handleClick } = usePayPalCreditSavePaymentSession({
+@@ -1596,7 +1591,7 @@ For advanced use cases where you need full control over the Apple Pay flow. Most
+ import {
+   useApplePayOneTimePaymentSession,
+   useEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function CustomApplePayButton() {
+   const { eligiblePaymentMethods, isLoading } = useEligibleMethods({
+@@ -1661,7 +1656,7 @@ Use these hooks to handle the Card Fields payment flows. The hooks must be used
+ Hook for managing one-time payment Card Fields sessions.
+ 
+ ```tsx
+-import { usePayPalCardFieldsOneTimePaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPalCardFieldsOneTimePaymentSession } from "@paypal/react-paypal-js";
+ 
+ function CardPaymentForm() {
+   const { submit, submitResponse, error } =
+@@ -1717,7 +1712,7 @@ function CardPaymentForm() {
+ Hook for managing save payment Card Fields sessions.
+ 
+ ```tsx
+-import { usePayPalCardFieldsSavePaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { usePayPalCardFieldsSavePaymentSession } from "@paypal/react-paypal-js";
+ 
+ function CardPaymentForm() {
+   const { submit, submitResponse, error } =
+@@ -1800,7 +1795,7 @@ Wraps child components with Braintree context. On mount it validates the namespa
+ 
+ ```tsx
+ import { useState, useEffect } from "react";
+-import { BraintreePayPalProvider } from "@paypal/react-paypal-js/sdk-v6";
++import { BraintreePayPalProvider } from "@paypal/react-paypal-js";
+ 
+ declare global {
+   interface Window {
+@@ -1851,8 +1846,8 @@ import {
+   BraintreePayPalProvider,
+   BraintreePayPalOneTimePaymentButton,
+   useBraintreePayPal,
+-} from "@paypal/react-paypal-js/sdk-v6";
+-import type { BraintreeApprovalData } from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
++import type { BraintreeApprovalData } from "@paypal/react-paypal-js";
+ 
+ function CheckoutPage() {
+   const { braintreePayPalCheckoutInstance } = useBraintreePayPal();
+@@ -1936,8 +1931,8 @@ Renders a `<paypal-button>` for vault-only flows — saving a buyer's PayPal acc
+ import {
+   BraintreePayPalBillingAgreementButton,
+   useBraintreePayPal,
+-} from "@paypal/react-paypal-js/sdk-v6";
+-import type { BraintreeApprovalData } from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
++import type { BraintreeApprovalData } from "@paypal/react-paypal-js";
+ 
+ function BillingAgreementButton() {
+   const { braintreePayPalCheckoutInstance } = useBraintreePayPal();
+@@ -2008,8 +2003,8 @@ Renders a `<paypal-button>` for a combined flow — charging the buyer and savin
+ import {
+   BraintreePayPalCheckoutWithVaultButton,
+   useBraintreePayPal,
+-} from "@paypal/react-paypal-js/sdk-v6";
+-import type { BraintreeApprovalData } from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
++import type { BraintreeApprovalData } from "@paypal/react-paypal-js";
+ 
+ function CheckoutWithVaultButton() {
+   const { braintreePayPalCheckoutInstance } = useBraintreePayPal();
+@@ -2076,8 +2071,8 @@ import {
+   useBraintreePayPal,
+   useBraintreeEligibleMethods,
+   INSTANCE_LOADING_STATE,
+-} from "@paypal/react-paypal-js/sdk-v6";
+-import type { BraintreeApprovalData } from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
++import type { BraintreeApprovalData } from "@paypal/react-paypal-js";
+ 
+ function PayLaterCheckout() {
+   const { loadingStatus, braintreePayPalCheckoutInstance } =
+@@ -2157,7 +2152,7 @@ Accesses the Braintree PayPal context. Returns the checkout instance, loading st
+ import {
+   useBraintreePayPal,
+   INSTANCE_LOADING_STATE,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function CustomCheckout() {
+   const { braintreePayPalCheckoutInstance, loadingStatus, error, isHydrated } =
+@@ -2196,8 +2191,8 @@ import {
+   BraintreePayPalOneTimePaymentButton,
+   BraintreePayPalPayLaterButton,
+   INSTANCE_LOADING_STATE,
+-} from "@paypal/react-paypal-js/sdk-v6";
+-import type { BraintreeApprovalData } from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
++import type { BraintreeApprovalData } from "@paypal/react-paypal-js";
+ 
+ function CheckoutButtons() {
+   const { loadingStatus, braintreePayPalCheckoutInstance } =
+@@ -2271,7 +2266,7 @@ function CheckoutButtons() {
+ Creates a one-time payment session. Returns a `handleClick` function to start the PayPal flow. Accepts the same props as `BraintreePayPalOneTimePaymentButton` (minus `type` and `disabled`).
+ 
+ ```tsx
+-import { useBraintreePayPalOneTimePaymentSession } from "@paypal/react-paypal-js/sdk-v6";
++import { useBraintreePayPalOneTimePaymentSession } from "@paypal/react-paypal-js";
+ 
+ function CustomPayButton() {
+   const { handleClick, isPending, error } =
+@@ -2298,7 +2293,7 @@ function CustomPayButton() {
+ Creates a billing agreement session for vault flows. Returns a `handleClick` function to start the flow. Accepts the same props as `BraintreePayPalBillingAgreementButton` (minus `type` and `disabled`).
+ 
+ ```tsx
+-import { useBraintreePayPalBillingAgreementSession } from "@paypal/react-paypal-js/sdk-v6";
++import { useBraintreePayPalBillingAgreementSession } from "@paypal/react-paypal-js";
+ 
+ function CustomVaultButton() {
+   const { handleClick, isPending, error } =
+@@ -2325,7 +2320,7 @@ function CustomVaultButton() {
+ Creates a checkout-with-vault session combining one-time payment and billing agreement consent. Returns a `handleClick` function. Accepts the same props as `BraintreePayPalCheckoutWithVaultButton` (minus `type` and `disabled`).
+ 
+ ```tsx
+-import { useBraintreePayPalCheckoutWithVaultSession } from "@paypal/react-paypal-js/sdk-v6";
++import { useBraintreePayPalCheckoutWithVaultSession } from "@paypal/react-paypal-js";
+ 
+ function CustomCheckoutVaultButton() {
+   const { handleClick, isPending, error } =
+@@ -2356,7 +2351,7 @@ Creates a Pay Later (Buy Now, Pay Later) session. Returns a `handleClick` functi
+ import {
+   useBraintreePayPalPayLaterSession,
+   useBraintreeEligibleMethods,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ function CustomPayLaterButton() {
+   const { handleClick, isPending } = useBraintreePayPalPayLaterSession({
+@@ -2395,7 +2390,7 @@ function CustomPayLaterButton() {
+ 
+ ### Key Braintree Types
+ 
+-Import these types from `@paypal/react-paypal-js/sdk-v6`:
++Import these types from `@paypal/react-paypal-js`:
+ 
+ ```tsx
+ import type {
+@@ -2407,7 +2402,7 @@ import type {
+   BraintreePlanMetadata,
+   BraintreePresentationMode,
+   BraintreeV6Namespace,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ ```
+ 
+ | Type                        | Description                                                                                            |
+@@ -2431,7 +2426,7 @@ import type {
+ 
+ ## Web Components
+ 
+-The V6 SDK uses web components for rendering buttons. These are automatically typed when you import from `@paypal/react-paypal-js/sdk-v6`.
++The V6 SDK uses web components for rendering buttons. These are automatically typed when you import from `@paypal/react-paypal-js`.
+ 
+ ### Available Web Components
+ 
+@@ -2469,8 +2464,8 @@ The `fetchEligibleMethods` function (from the `/server` export path) lets you pr
+ 
+ ```tsx
+ // app/checkout/page.tsx (Next.js server component)
+-import { fetchEligibleMethods } from "@paypal/react-paypal-js/sdk-v6/server";
+-import { PayPalProvider } from "@paypal/react-paypal-js/sdk-v6";
++import { fetchEligibleMethods } from "@paypal/react-paypal-js/server";
++import { PayPalProvider } from "@paypal/react-paypal-js";
+ 
+ import { CheckoutForm } from "./CheckoutForm";
+ 
+@@ -2518,7 +2513,7 @@ import {
+   useEligibleMethods,
+   PayPalOneTimePaymentButton,
+   VenmoOneTimePaymentButton,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ export function CheckoutForm() {
+   // No payload → reuses the response hydrated by the provider (no client fetch).
+@@ -2542,24 +2537,51 @@ export function CheckoutForm() {
+ 
+ > **Note:** Reuse of the hydrated response only happens when `useEligibleMethods()` is called **without** a payload. Passing a payload makes the hook fetch eligibility on the client (the server-side request payload has a different shape than the client-side `FindEligibleMethodsOptions`, so the two are not interchangeable). If you need custom, payload-specific eligibility on the client, use the [`useEligibleMethods`](#useeligiblemethods) hook directly and skip server hydration.
+ 
++## Migrating to v11
++
++v11 makes the V6 API the default export of the package. The components and hooks are unchanged; only the import paths move:
++
++| Before (v9–v10)                                                                  | v11                              |
++| -------------------------------------------------------------------------------- | -------------------------------- |
++| `@paypal/react-paypal-js/sdk-v6`                                                 | `@paypal/react-paypal-js`        |
++| `@paypal/react-paypal-js/sdk-v6/server`                                          | `@paypal/react-paypal-js/server` |
++| `@paypal/react-paypal-js` (V5 API: `PayPalScriptProvider`, `PayPalButtons`, ...) | `@paypal/react-paypal-js/sdk-v5` |
++
++```tsx
++// Before (v10)
++import { PayPalProvider } from "@paypal/react-paypal-js/sdk-v6";
++import { fetchEligibleMethods } from "@paypal/react-paypal-js/sdk-v6/server";
++import { PayPalScriptProvider } from "@paypal/react-paypal-js";
++
++// After (v11)
++import { PayPalProvider } from "@paypal/react-paypal-js";
++import { fetchEligibleMethods } from "@paypal/react-paypal-js/server";
++import { PayPalScriptProvider } from "@paypal/react-paypal-js/sdk-v5";
++```
++
++- **`/sdk-v6` and `/sdk-v6/server` are deprecated but still work.** They resolve to the same files as the root and `/server`, so mixed imports share one module instance (and one set of React contexts) and you can migrate file by file. Both paths will be removed in a future major version.
++- **The package root is ESM-only**, as `/sdk-v6` was. There is no CommonJS build of the V6 API. CommonJS consumers of the V5 API should use `require("@paypal/react-paypal-js/sdk-v5")`.
++- **`/server` and the deprecated `/sdk-v6` paths need a toolchain that supports package.json `exports`**: TypeScript `moduleResolution` set to `bundler`, `node16`, or `nodenext`, and a bundler or test runner that reads `exports` (for example webpack 5+ or Jest 28+). The package root and `/sdk-v5` also resolve in older toolchains (TypeScript `moduleResolution: "node"`, webpack 4, Jest 27), so existing V5 integrations keep the same build and resolver setup. They still need to update their import paths: the root is now the V6 API, so move V5 imports to `@paypal/react-paypal-js/sdk-v5`.
++- **`@paypal/paypal-js` moves to v12 as well.** react-paypal-js v11 depends on `@paypal/paypal-js` v12, which makes the same change (V6 at the root, V5 at `/sdk-v5`). If you import `@paypal/paypal-js` directly, for example for types, see its [Migrating to v12](https://github.com/paypal/paypal-js/tree/main/packages/paypal-js#migrating-to-v12) guide.
++
+ ## Migration from v8.x (Legacy SDK)
+ 
+-The v9.0.0 release introduces the V6 SDK with a new API. Here are the key differences:
++v9.0.0 introduced the V6 SDK with a new API, under `@paypal/react-paypal-js/sdk-v6`. From v11 it's the package root. The examples below use v11 imports. Here are the key differences:
+ 
+-| v8.x (Legacy)                   | v9.0.0 (V6 SDK)                                      |
+-| ------------------------------- | ---------------------------------------------------- |
+-| `PayPalScriptProvider`          | `PayPalProvider`                                     |
+-| `PayPalButtons`                 | `PayPalOneTimePaymentButton` or hooks                |
+-| `options={{ clientId }}`        | `clientId={clientId}` or `clientToken={clientToken}` |
+-| `createOrder` returns `orderId` | `createOrder` returns `{ orderId }`                  |
+-| `@paypal/react-paypal-js`       | `@paypal/react-paypal-js/sdk-v6`                     |
++| v8.x (Legacy)                      | v9.0.0+ (V6 SDK)                                         |
++| ---------------------------------- | -------------------------------------------------------- |
++| `PayPalScriptProvider`             | `PayPalProvider`                                         |
++| `PayPalButtons`                    | `PayPalOneTimePaymentButton` or hooks                    |
++| `options={{ clientId }}`           | `clientId={clientId}` or `clientToken={clientToken}`     |
++| `createOrder` returns `orderId`    | `createOrder` returns `{ orderId }`                      |
++| `@paypal/react-paypal-js` (V5 API) | `@paypal/react-paypal-js` (V6 API; `/sdk-v6` before v11) |
+ 
+-**Eligibility:** v8.x gated funding sources with the `FUNDING` constant. In v9,
+-check eligibility with the [`useEligibleMethods`](#useeligiblemethods) hook and
++**Eligibility:** v8.x gated funding sources with the `FUNDING` constant. In v9 and
++later, check eligibility with the [`useEligibleMethods`](#useeligiblemethods) hook and
+ render buttons conditionally:
+ 
+ ```tsx
+-import { useEligibleMethods } from "@paypal/react-paypal-js/sdk-v6";
++import { useEligibleMethods } from "@paypal/react-paypal-js";
+ 
+ const { eligiblePaymentMethods, isLoading } = useEligibleMethods({
+   payload: { currencyCode: "USD" },
+@@ -2603,13 +2625,13 @@ import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+ </PayPalScriptProvider>;
+ ```
+ 
+-### After (v9.0.0)
++### After (v11)
+ 
+ ```tsx
+ import {
+   PayPalProvider,
+   PayPalOneTimePaymentButton,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ 
+ <PayPalProvider clientId={clientId} environment="sandbox" pageType="checkout">
+   <PayPalOneTimePaymentButton
+@@ -2634,7 +2656,7 @@ This package includes full TypeScript definitions. Under the hood, `react-paypal
+ `INSTANCE_LOADING_STATE` is a runtime enum, so import it as a value (not with `import type`):
+ 
+ ```tsx
+-import { INSTANCE_LOADING_STATE } from "@paypal/react-paypal-js/sdk-v6";
++import { INSTANCE_LOADING_STATE } from "@paypal/react-paypal-js";
+ 
+ import type {
+   // Web component props
+@@ -2657,7 +2679,7 @@ import type {
+   PayPalSubscriptionButtonProps,
+   PayPalCreditOneTimePaymentButtonProps,
+   PayPalCreditSavePaymentButtonProps,
+-} from "@paypal/react-paypal-js/sdk-v6";
++} from "@paypal/react-paypal-js";
+ ```
+ 
+ ### Web Component Types
+diff --git a/packages/react-paypal-js/index.js b/packages/react-paypal-js/index.js
+deleted file mode 100644
+index 3be2957..0000000
+--- a/packages/react-paypal-js/index.js
++++ /dev/null
+@@ -1,5 +0,0 @@
+-if (process.env.NODE_ENV === "production") {
+-  module.exports = require("./dist/cjs/react-paypal-js.min.js");
+-} else {
+-  module.exports = require("./dist/cjs/react-paypal-js.js");
+-}
+diff --git a/packages/react-paypal-js/package.json b/packages/react-paypal-js/package.json
+index c6a88ce..68648b7 100644
+--- a/packages/react-paypal-js/package.json
++++ b/packages/react-paypal-js/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@paypal/react-paypal-js",
+-  "version": "10.6.2",
++  "version": "11.0.0",
+   "description": "React components for the PayPal JS SDK",
+   "keywords": [
+     "react",
+@@ -12,11 +12,11 @@
+     "paypal javascript sdk",
+     "paypal smart buttons"
+   ],
+-  "main": "index.js",
+-  "module": "dist/esm/react-paypal-js.js",
+-  "types": "dist/types/index.d.ts",
++  "main": "dist/v6/esm/react-paypal-js.js",
++  "module": "dist/v6/esm/react-paypal-js.js",
++  "types": "dist/types/v6/index.d.ts",
+   "sideEffects": [
+-    "./index.js",
++    "./sdk-v5/index.js",
+     "./dist/cjs/**",
+     "./dist/esm/**",
+     "./dist/v6/esm/server.js",
+@@ -27,17 +27,29 @@
+   },
+   "exports": {
+     ".": {
++      "types": "./dist/types/v6/index.d.ts",
++      "import": "./dist/v6/esm/react-paypal-js.js",
++      "default": "./dist/v6/esm/react-paypal-js.js"
++    },
++    "./server": {
++      "types": "./dist/types/v6/server.d.ts",
++      "import": "./dist/v6/esm/server.js",
++      "default": "./dist/v6/esm/server.js"
++    },
++    "./sdk-v5": {
+       "types": "./dist/types/index.d.ts",
+       "import": "./dist/esm/react-paypal-js.js",
+       "require": "./dist/cjs/react-paypal-js.js"
+     },
+     "./sdk-v6": {
+       "types": "./dist/types/v6/index.d.ts",
+-      "import": "./dist/v6/esm/react-paypal-js.js"
++      "import": "./dist/v6/esm/react-paypal-js.js",
++      "default": "./dist/v6/esm/react-paypal-js.js"
+     },
+     "./sdk-v6/server": {
+       "types": "./dist/types/v6/server.d.ts",
+-      "import": "./dist/v6/esm/server.js"
++      "import": "./dist/v6/esm/server.js",
++      "default": "./dist/v6/esm/server.js"
+     }
+   },
+   "scripts": {
+@@ -56,7 +68,8 @@
+     "validate": "npm run check-node-version && npm run typecheck && npm run build && npm run lint && npm test -- --coverage"
+   },
+   "files": [
+-    "dist"
++    "dist",
++    "sdk-v5"
+   ],
+   "license": "Apache-2.0",
+   "repository": {
+@@ -66,7 +79,7 @@
+   },
+   "homepage": "https://paypal.github.io/paypal-js/web-sdk-v6-react-storybook/",
+   "dependencies": {
+-    "@paypal/paypal-js": "^11.3.1",
++    "@paypal/paypal-js": "^12.0.0",
+     "@paypal/sdk-constants": "^1.0.122",
+     "server-only": "^0.0.1"
+   },
+@@ -125,7 +138,7 @@
+       "./jest.setup.ts"
+     ],
+     "moduleNameMapper": {
+-      "@paypal/paypal-js/sdk-v6": "<rootDir>/../../node_modules/@paypal/paypal-js/dist/v6/esm/paypal-js.js",
++      "^@paypal/paypal-js$": "<rootDir>/../../node_modules/@paypal/paypal-js/dist/v6/esm/paypal-js.js",
+       "^server-only$": "<rootDir>/jest.setup.ts"
+     }
+   },
+diff --git a/packages/react-paypal-js/sdk-v5/index.js b/packages/react-paypal-js/sdk-v5/index.js
+new file mode 100644
+index 0000000..672eea0
+--- /dev/null
++++ b/packages/react-paypal-js/sdk-v5/index.js
+@@ -0,0 +1,8 @@
++// Legacy entry for `@paypal/react-paypal-js/sdk-v5`, used only by tools that
++// ignore package.json `exports` (webpack 4, Jest 27 and earlier). Tools that
++// read `exports` resolve `./sdk-v5` from the root package.json instead.
++if (process.env.NODE_ENV === "production") {
++  module.exports = require("../dist/cjs/react-paypal-js.min.js");
++} else {
++  module.exports = require("../dist/cjs/react-paypal-js.js");
++}
+diff --git a/packages/react-paypal-js/sdk-v5/package.json b/packages/react-paypal-js/sdk-v5/package.json
+new file mode 100644
+index 0000000..83e3a6b
+--- /dev/null
++++ b/packages/react-paypal-js/sdk-v5/package.json
+@@ -0,0 +1,9 @@
++{
++  "private": true,
++  "main": "./index.js",
++  "module": "../dist/esm/react-paypal-js.js",
++  "types": "../dist/types/index.d.ts",
++  "sideEffects": [
++    "./index.js"
++  ]
++}
+diff --git a/packages/react-paypal-js/src/components/PayPalButtons.test.tsx b/packages/react-paypal-js/src/components/PayPalButtons.test.tsx
+index a061779..e31abb9 100644
+--- a/packages/react-paypal-js/src/components/PayPalButtons.test.tsx
++++ b/packages/react-paypal-js/src/components/PayPalButtons.test.tsx
+@@ -8,7 +8,7 @@ import {
+ } from "@testing-library/react";
+ import userEvent from "@testing-library/user-event";
+ import { mock } from "jest-mock-extended";
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ 
+ import { PayPalButtons } from "./PayPalButtons";
+ import { PayPalScriptProvider } from "./PayPalScriptProvider";
+@@ -18,9 +18,9 @@ import type {
+   PayPalButtonsComponent,
+   PayPalButtonsComponentOptions,
+   PayPalNamespace,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ 
+diff --git a/packages/react-paypal-js/src/components/PayPalButtons.tsx b/packages/react-paypal-js/src/components/PayPalButtons.tsx
+index 0ca9299..319e4aa 100644
+--- a/packages/react-paypal-js/src/components/PayPalButtons.tsx
++++ b/packages/react-paypal-js/src/components/PayPalButtons.tsx
+@@ -10,7 +10,10 @@ import { useProxyProps } from "../hooks/useProxyProps";
+ import { PayPalButtonsErrorBoundary } from "./PayPalButtonsErrorBoundary";
+ 
+ import type { FunctionComponent } from "react";
+-import type { PayPalButtonsComponent, OnInitActions } from "@paypal/paypal-js";
++import type {
++  PayPalButtonsComponent,
++  OnInitActions,
++} from "@paypal/paypal-js/sdk-v5";
+ import type { PayPalButtonsComponentProps } from "../types";
+ 
+ /**
+diff --git a/packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx b/packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx
+index 0a6f45b..3e3feab 100644
+--- a/packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx
++++ b/packages/react-paypal-js/src/components/PayPalButtonsErrorBoundary.tsx
+@@ -1,7 +1,7 @@
+ import { Component } from "react";
+ 
+ import type { ErrorInfo, ReactNode } from "react";
+-import type { PayPalButtonOnError } from "@paypal/paypal-js";
++import type { PayPalButtonOnError } from "@paypal/paypal-js/sdk-v5";
+ 
+ /**
+  * This component serves as an error boundary for the PayPalButtons component.
+diff --git a/packages/react-paypal-js/src/components/PayPalMarks.test.tsx b/packages/react-paypal-js/src/components/PayPalMarks.test.tsx
+index 72480f8..9c2d4ba 100644
+--- a/packages/react-paypal-js/src/components/PayPalMarks.test.tsx
++++ b/packages/react-paypal-js/src/components/PayPalMarks.test.tsx
+@@ -1,7 +1,7 @@
+ import React from "react";
+ import { render, waitFor } from "@testing-library/react";
+ import { mock } from "jest-mock-extended";
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ import { ErrorBoundary } from "react-error-boundary";
+ 
+ import { PayPalScriptProvider } from "../components/PayPalScriptProvider";
+@@ -9,9 +9,9 @@ import { PayPalMarks } from "./PayPalMarks";
+ import { FUNDING } from "../index";
+ 
+ import type { ReactNode } from "react";
+-import type { PayPalNamespace } from "@paypal/paypal-js";
++import type { PayPalNamespace } from "@paypal/paypal-js/sdk-v5";
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ 
+diff --git a/packages/react-paypal-js/src/components/PayPalMarks.tsx b/packages/react-paypal-js/src/components/PayPalMarks.tsx
+index 68c5255..197515c 100644
+--- a/packages/react-paypal-js/src/components/PayPalMarks.tsx
++++ b/packages/react-paypal-js/src/components/PayPalMarks.tsx
+@@ -11,7 +11,7 @@ import type { FC, ReactNode } from "react";
+ import type {
+   PayPalMarksComponentOptions,
+   PayPalMarksComponent,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ 
+ export interface PayPalMarksComponentProps extends PayPalMarksComponentOptions {
+   /**
+diff --git a/packages/react-paypal-js/src/components/PayPalMessages.test.tsx b/packages/react-paypal-js/src/components/PayPalMessages.test.tsx
+index 6ffd1a8..8518511 100644
+--- a/packages/react-paypal-js/src/components/PayPalMessages.test.tsx
++++ b/packages/react-paypal-js/src/components/PayPalMessages.test.tsx
+@@ -1,16 +1,16 @@
+ import React from "react";
+ import { render, waitFor } from "@testing-library/react";
+ import { mock } from "jest-mock-extended";
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ import { ErrorBoundary } from "react-error-boundary";
+ 
+ import { PayPalMessages } from "..";
+ import { PayPalScriptProvider } from "../components/PayPalScriptProvider";
+ 
+ import type { ReactNode } from "react";
+-import type { PayPalNamespace } from "@paypal/paypal-js";
++import type { PayPalNamespace } from "@paypal/paypal-js/sdk-v5";
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ const mockPayPalNamespace = mock<PayPalNamespace>();
+diff --git a/packages/react-paypal-js/src/components/PayPalMessages.tsx b/packages/react-paypal-js/src/components/PayPalMessages.tsx
+index b184b87..a0811be 100644
+--- a/packages/react-paypal-js/src/components/PayPalMessages.tsx
++++ b/packages/react-paypal-js/src/components/PayPalMessages.tsx
+@@ -11,7 +11,7 @@ import type { FC } from "react";
+ import type {
+   PayPalMessagesComponentOptions,
+   PayPalMessagesComponent,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ 
+ export interface PayPalMessagesComponentProps extends PayPalMessagesComponentOptions {
+   forceReRender?: unknown[];
+diff --git a/packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx b/packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx
+index 0780d2f..996820c 100644
+--- a/packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx
++++ b/packages/react-paypal-js/src/components/PayPalScriptProvider.test.tsx
+@@ -1,13 +1,13 @@
+ import React from "react";
+ import { render, waitFor, fireEvent, screen } from "@testing-library/react";
+-import { loadScript, PayPalScriptOptions } from "@paypal/paypal-js";
++import { loadScript, PayPalScriptOptions } from "@paypal/paypal-js/sdk-v5";
+ 
+ import { PayPalScriptProvider } from "./PayPalScriptProvider";
+ import { usePayPalScriptReducer } from "../hooks/scriptProviderHooks";
+ import { SCRIPT_ID, SDK_SETTINGS } from "../constants";
+ import { DISPATCH_ACTION } from "../types/enums";
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ 
+diff --git a/packages/react-paypal-js/src/components/PayPalScriptProvider.tsx b/packages/react-paypal-js/src/components/PayPalScriptProvider.tsx
+index 4f6c149..e440029 100644
+--- a/packages/react-paypal-js/src/components/PayPalScriptProvider.tsx
++++ b/packages/react-paypal-js/src/components/PayPalScriptProvider.tsx
+@@ -1,5 +1,5 @@
+ import React, { useEffect, useReducer } from "react";
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ 
+ import {
+   getScriptID,
+diff --git a/packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx b/packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx
+index f874f13..fb8ea81 100644
+--- a/packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx
++++ b/packages/react-paypal-js/src/components/braintree/BraintreePayPalButtons.test.tsx
+@@ -1,7 +1,7 @@
+ import React from "react";
+ import { mock } from "jest-mock-extended";
+ import { render, waitFor } from "@testing-library/react";
+-import { loadScript, loadCustomScript } from "@paypal/paypal-js";
++import { loadScript, loadCustomScript } from "@paypal/paypal-js/sdk-v5";
+ import { ErrorBoundary } from "react-error-boundary";
+ 
+ import { BraintreePayPalButtons } from "./BraintreePayPalButtons";
+@@ -17,9 +17,9 @@ import { FUNDING } from "../../index";
+ import type {
+   PayPalNamespace,
+   PayPalButtonsComponent,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+   loadCustomScript: jest.fn(),
+ }));
+diff --git a/packages/react-paypal-js/src/components/braintree/utils.test.ts b/packages/react-paypal-js/src/components/braintree/utils.test.ts
+index 38137e8..5e550ff 100644
+--- a/packages/react-paypal-js/src/components/braintree/utils.test.ts
++++ b/packages/react-paypal-js/src/components/braintree/utils.test.ts
+@@ -12,7 +12,7 @@ import type {
+   OnApproveBraintreeData,
+ } from "../../types/braintreePayPalButtonTypes";
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadCustomScript: jest.fn(),
+ }));
+ jest.mock("../../utils");
+diff --git a/packages/react-paypal-js/src/components/braintree/utils.ts b/packages/react-paypal-js/src/components/braintree/utils.ts
+index 03aeff5..5b5cff5 100644
+--- a/packages/react-paypal-js/src/components/braintree/utils.ts
++++ b/packages/react-paypal-js/src/components/braintree/utils.ts
+@@ -1,4 +1,4 @@
+-import { loadCustomScript } from "@paypal/paypal-js";
++import { loadCustomScript } from "@paypal/paypal-js/sdk-v5";
+ 
+ import { getBraintreeWindowNamespace } from "../../utils";
+ import {
+@@ -33,7 +33,7 @@ const isValidBraintreeNamespace = (braintreeSource?: BraintreeNamespace) => {
+  * through the createOrder, createBillingAgreement and onApprove callbacks
+  *
+  * @param braintreeButtonProps the component button options
+- * @returns a new copy of the component button options casted as {@link PayPalButtonsComponentProps}
++ * @returns a new copy of the component button options casted as PayPalButtonsComponentProps
+  */
+ export const decorateActions = (
+   buttonProps: BraintreePayPalButtonsComponentProps,
+diff --git a/packages/react-paypal-js/src/components/cardFields/PayPalCVVField.test.tsx b/packages/react-paypal-js/src/components/cardFields/PayPalCVVField.test.tsx
+index 0c0f48d..47fa361 100644
+--- a/packages/react-paypal-js/src/components/cardFields/PayPalCVVField.test.tsx
++++ b/packages/react-paypal-js/src/components/cardFields/PayPalCVVField.test.tsx
+@@ -4,7 +4,7 @@ import { ErrorBoundary } from "react-error-boundary";
+ import {
+   loadScript,
+   PayPalCardFieldsIndividualFieldOptions,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ import { mock } from "jest-mock-extended";
+ 
+ import { PayPalCVVField } from "./PayPalCVVField";
+@@ -33,7 +33,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
+   </ErrorBoundary>
+ );
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ const mockCreateOrder = mock<() => Promise<string>>();
+diff --git a/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsForm.test.tsx b/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsForm.test.tsx
+index 682da2b..de73c41 100644
+--- a/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsForm.test.tsx
++++ b/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsForm.test.tsx
+@@ -1,7 +1,7 @@
+ import React from "react";
+ import { render, waitFor } from "@testing-library/react";
+ import { ErrorBoundary } from "react-error-boundary";
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ import { mock } from "jest-mock-extended";
+ 
+ import { PayPalScriptProvider } from "../PayPalScriptProvider";
+@@ -45,7 +45,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
+   </ErrorBoundary>
+ );
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ const mockCreateOrder = mock<() => Promise<string>>();
+diff --git a/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.test.tsx b/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.test.tsx
+index 080f719..c646532 100644
+--- a/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.test.tsx
++++ b/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.test.tsx
+@@ -1,7 +1,7 @@
+ import React, { useState } from "react";
+ import { render, waitFor, screen, fireEvent } from "@testing-library/react";
+ import { ErrorBoundary } from "react-error-boundary";
+-import { PayPalNamespace, loadScript } from "@paypal/paypal-js";
++import { PayPalNamespace, loadScript } from "@paypal/paypal-js/sdk-v5";
+ import { mock } from "jest-mock-extended";
+ 
+ import { PayPalScriptProvider } from "../PayPalScriptProvider";
+@@ -14,12 +14,12 @@ import { PayPalExpiryField } from "./PayPalExpiryField";
+ import type {
+   PayPalCardFieldsComponent,
+   PayPalCardFieldsComponentOptions,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ import type { ReactNode } from "react";
+ 
+ const MOCK_ELEMENT_ID = "mock-element";
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ 
+diff --git a/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx b/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx
+index 013b0fb..35c21e9 100644
+--- a/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx
++++ b/packages/react-paypal-js/src/components/cardFields/PayPalCardFieldsProvider.tsx
+@@ -11,7 +11,7 @@ import { useProxyProps } from "../../hooks/useProxyProps";
+ import type {
+   PayPalCardFieldsComponentOptions,
+   PayPalCardFieldsComponent,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ import type { PayPalCardFieldsNamespace } from "../../types/payPalCardFieldsTypes";
+ 
+ type CardFieldsProviderProps = PayPalCardFieldsComponentOptions & {
+diff --git a/packages/react-paypal-js/src/components/cardFields/PayPalExpiryField.test.tsx b/packages/react-paypal-js/src/components/cardFields/PayPalExpiryField.test.tsx
+index b144554..cc982a0 100644
+--- a/packages/react-paypal-js/src/components/cardFields/PayPalExpiryField.test.tsx
++++ b/packages/react-paypal-js/src/components/cardFields/PayPalExpiryField.test.tsx
+@@ -4,7 +4,7 @@ import { ErrorBoundary } from "react-error-boundary";
+ import {
+   loadScript,
+   PayPalCardFieldsIndividualFieldOptions,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ import { mock } from "jest-mock-extended";
+ 
+ import { PayPalExpiryField } from "./PayPalExpiryField";
+@@ -33,7 +33,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
+   </ErrorBoundary>
+ );
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ const mockCreateOrder = mock<() => Promise<string>>();
+diff --git a/packages/react-paypal-js/src/components/cardFields/PayPalNameField.test.tsx b/packages/react-paypal-js/src/components/cardFields/PayPalNameField.test.tsx
+index 85ac64e..8eb3142 100644
+--- a/packages/react-paypal-js/src/components/cardFields/PayPalNameField.test.tsx
++++ b/packages/react-paypal-js/src/components/cardFields/PayPalNameField.test.tsx
+@@ -4,7 +4,7 @@ import { ErrorBoundary } from "react-error-boundary";
+ import {
+   loadScript,
+   PayPalCardFieldsIndividualFieldOptions,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ import { mock } from "jest-mock-extended";
+ 
+ import { PayPalNameField } from "./PayPalNameField";
+@@ -33,7 +33,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
+   </ErrorBoundary>
+ );
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ const mockCreateOrder = mock<() => Promise<string>>();
+diff --git a/packages/react-paypal-js/src/components/cardFields/PayPalNumberField.test.tsx b/packages/react-paypal-js/src/components/cardFields/PayPalNumberField.test.tsx
+index 63ceb28..a81c953 100644
+--- a/packages/react-paypal-js/src/components/cardFields/PayPalNumberField.test.tsx
++++ b/packages/react-paypal-js/src/components/cardFields/PayPalNumberField.test.tsx
+@@ -4,7 +4,7 @@ import { ErrorBoundary } from "react-error-boundary";
+ import {
+   loadScript,
+   PayPalCardFieldsIndividualFieldOptions,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ import { mock } from "jest-mock-extended";
+ 
+ import { PayPalNumberField } from "./PayPalNumberField";
+@@ -33,7 +33,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
+   </ErrorBoundary>
+ );
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ const mockCreateOrder = mock<() => Promise<string>>();
+diff --git a/packages/react-paypal-js/src/components/cardFields/context.ts b/packages/react-paypal-js/src/components/cardFields/context.ts
+index ec57eb0..c813f00 100644
+--- a/packages/react-paypal-js/src/components/cardFields/context.ts
++++ b/packages/react-paypal-js/src/components/cardFields/context.ts
+@@ -3,7 +3,7 @@ import { createContext } from "react";
+ import { ignore } from "./utils";
+ import { RegistryHookReturnType } from "./hooks";
+ 
+-import type { PayPalCardFieldsComponent } from "@paypal/paypal-js";
++import type { PayPalCardFieldsComponent } from "@paypal/paypal-js/sdk-v5";
+ 
+ export type PayPalCardFieldsContextType = {
+   cardFieldsForm: PayPalCardFieldsComponent | null;
+diff --git a/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.test.tsx b/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.test.tsx
+index b686a87..b1cf6c1 100644
+--- a/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.test.tsx
++++ b/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.test.tsx
+@@ -1,7 +1,7 @@
+ import React from "react";
+ import { render, waitFor } from "@testing-library/react";
+ import { ErrorBoundary } from "react-error-boundary";
+-import { loadScript } from "@paypal/paypal-js";
++import { loadScript } from "@paypal/paypal-js/sdk-v5";
+ import { mock } from "jest-mock-extended";
+ 
+ import { PayPalScriptProvider } from "../PayPalScriptProvider";
+@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
+ import type {
+   PayPalNamespace,
+   PayPalHostedFieldsComponent,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ 
+ const mockCreateOrder = mock<() => Promise<string>>();
+ const onError = jest.fn();
+@@ -24,7 +24,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
+   </ErrorBoundary>
+ );
+ 
+-jest.mock("@paypal/paypal-js", () => ({
++jest.mock("@paypal/paypal-js/sdk-v5", () => ({
+   loadScript: jest.fn(),
+ }));
+ 
+diff --git a/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx b/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx
+index 5bf09c0..5f547c3 100644
+--- a/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx
++++ b/packages/react-paypal-js/src/components/hostedFields/PayPalHostedFieldsProvider.tsx
+@@ -21,7 +21,7 @@ import type {
+ import type {
+   PayPalHostedFieldsComponent,
+   HostedFieldsHandler,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ 
+ /**
+ This `<PayPalHostedFieldsProvider />` provider component wraps the form field elements and accepts props like `createOrder()`.
+diff --git a/packages/react-paypal-js/src/context/scriptProviderContext.test.ts b/packages/react-paypal-js/src/context/scriptProviderContext.test.ts
+index 4b5d706..684abab 100644
+--- a/packages/react-paypal-js/src/context/scriptProviderContext.test.ts
++++ b/packages/react-paypal-js/src/context/scriptProviderContext.test.ts
+@@ -8,7 +8,7 @@ import {
+ import { SCRIPT_ID } from "../constants";
+ import { DISPATCH_ACTION, SCRIPT_LOADING_STATE } from "../types/enums";
+ 
+-import type { PayPalScriptOptions } from "@paypal/paypal-js";
++import type { PayPalScriptOptions } from "@paypal/paypal-js/sdk-v5";
+ import type { ScriptContextState } from "./../types/scriptProviderTypes";
+ import type { BraintreePayPalCheckout } from "./../types/braintree/paypalCheckout";
+ 
+diff --git a/packages/react-paypal-js/src/exports.test.ts b/packages/react-paypal-js/src/exports.test.ts
+new file mode 100644
+index 0000000..fa1b81c
+--- /dev/null
++++ b/packages/react-paypal-js/src/exports.test.ts
+@@ -0,0 +1,82 @@
++import { readFileSync } from "fs";
++import { resolve } from "path";
++
++// Read + parse instead of importing package.json so the assertions run
++// against the file as published, independent of TS JSON module settings.
++const readJson = (path: string) =>
++  JSON.parse(readFileSync(resolve(__dirname, "..", path), "utf8"));
++
++const pkg = readJson("package.json") as {
++  main: string;
++  module: string;
++  types: string;
++  sideEffects: string[];
++  files: string[];
++  exports: Record<string, Record<string, string>>;
++};
++const sdkV5Proxy = readJson("sdk-v5/package.json") as Record<string, unknown>;
++
++describe("package.json exports", () => {
++  // The v6 entries must declare a "default" condition as a terminal fallback
++  // so tracers/bundlers (e.g. @vercel/nft) don't mis-resolve them. See the
++  // equivalent paypal-js fix for issue #979.
++  test.each([".", "./server", "./sdk-v6", "./sdk-v6/server"])(
++    '"%s" declares a default condition',
++    (entry) => {
++      expect(pkg.exports[entry]).toHaveProperty("default");
++    },
++  );
++
++  test('"." resolves to the v6 build', () => {
++    expect(pkg.exports["."]).toEqual({
++      types: "./dist/types/v6/index.d.ts",
++      import: "./dist/v6/esm/react-paypal-js.js",
++      default: "./dist/v6/esm/react-paypal-js.js",
++    });
++  });
++
++  test('"./server" resolves to the v6 server build', () => {
++    expect(pkg.exports["./server"]).toEqual({
++      types: "./dist/types/v6/server.d.ts",
++      import: "./dist/v6/esm/server.js",
++      default: "./dist/v6/esm/server.js",
++    });
++  });
++
++  // The deprecated "/sdk-v6" paths must resolve to the exact same files as
++  // their replacements so mixed imports during migration share one module
++  // instance, and therefore one set of React contexts.
++  test('"./sdk-v6" is an alias of "."', () => {
++    expect(pkg.exports["./sdk-v6"]).toEqual(pkg.exports["."]);
++  });
++
++  test('"./sdk-v6/server" is an alias of "./server"', () => {
++    expect(pkg.exports["./sdk-v6/server"]).toEqual(pkg.exports["./server"]);
++  });
++
++  test("legacy main/module/types fields point at the v6 build", () => {
++    expect(pkg.main).toBe("dist/v6/esm/react-paypal-js.js");
++    expect(pkg.module).toBe("dist/v6/esm/react-paypal-js.js");
++    expect(pkg.types).toBe("dist/types/v6/index.d.ts");
++  });
++
++  test('"./sdk-v5" resolves to the v5 ESM and CJS builds', () => {
++    expect(pkg.exports["./sdk-v5"]).toEqual({
++      types: "./dist/types/index.d.ts",
++      import: "./dist/esm/react-paypal-js.js",
++      require: "./dist/cjs/react-paypal-js.js",
++    });
++  });
++
++  // The sdk-v5/ folder lets toolchains that ignore `exports` (TypeScript
++  // moduleResolution "node", webpack 4, Jest 27) resolve `/sdk-v5`.
++  test("sdk-v5 proxy folder points at the v5 builds and is published", () => {
++    expect(sdkV5Proxy).toMatchObject({
++      main: "./index.js",
++      module: "../dist/esm/react-paypal-js.js",
++      types: "../dist/types/index.d.ts",
++    });
++    expect(pkg.files).toContain("sdk-v5");
++    expect(pkg.sideEffects).toContain("./sdk-v5/index.js");
++  });
++});
+diff --git a/packages/react-paypal-js/src/hooks/useProxyProps.test.ts b/packages/react-paypal-js/src/hooks/useProxyProps.test.ts
+index 6e65594..3f22bc9 100644
+--- a/packages/react-paypal-js/src/hooks/useProxyProps.test.ts
++++ b/packages/react-paypal-js/src/hooks/useProxyProps.test.ts
+@@ -2,7 +2,7 @@ import {
+   CreateOrderActions,
+   CreateOrderData,
+   OnClickActions,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ import { renderHook } from "@testing-library/react-hooks";
+ 
+ import { useProxyProps } from "./useProxyProps";
+diff --git a/packages/react-paypal-js/src/index.ts b/packages/react-paypal-js/src/index.ts
+index 2f265ca..e43523e 100644
+--- a/packages/react-paypal-js/src/index.ts
++++ b/packages/react-paypal-js/src/index.ts
+@@ -20,7 +20,7 @@ export { usePayPalCardFields } from "./components/cardFields/hooks";
+ 
+ import * as constants from "@paypal/sdk-constants/dist/module";
+ 
+-import type { FUNDING_SOURCE } from "@paypal/paypal-js";
++import type { FUNDING_SOURCE } from "@paypal/paypal-js/sdk-v5";
+ 
+ // We do not re-export `FUNDING` from the `sdk-constants` module
+ // directly because it has no type definitions.
+diff --git a/packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts b/packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts
+index 8ae6cfb..eaf7671 100644
+--- a/packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts
++++ b/packages/react-paypal-js/src/types/braintreePayPalButtonTypes.ts
+@@ -1,5 +1,8 @@
+ import type { PayPalButtonsComponentProps } from "./paypalButtonTypes";
+-import type { CreateOrderActions, OnApproveActions } from "@paypal/paypal-js";
++import type {
++  CreateOrderActions,
++  OnApproveActions,
++} from "@paypal/paypal-js/sdk-v5";
+ import type { BraintreeClient } from "./braintree/clientTypes";
+ import type {
+   BraintreePayPalCheckout,
+diff --git a/packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts b/packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts
+index 8bca05b..525f600 100644
+--- a/packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts
++++ b/packages/react-paypal-js/src/types/payPalCardFieldsTypes.ts
+@@ -8,7 +8,7 @@ import {
+   PayPalCardFieldsStateObject,
+   PayPalCardFieldsComponent,
+   PayPalCardFieldsIndividualField,
+-} from "@paypal/paypal-js";
++} from "@paypal/paypal-js/sdk-v5";
+ 
+ export type {
+   PayPalCardFieldsInputEvents,
+diff --git a/packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts b/packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts
+index d87821f..905b812 100644
+--- a/packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts
++++ b/packages/react-paypal-js/src/types/payPalHostedFieldTypes.ts
+@@ -1,5 +1,8 @@
+ import type { CSSProperties, ReactNode } from "react";
+-import type { HostedFieldsHandler, Installments } from "@paypal/paypal-js";
++import type {
++  HostedFieldsHandler,
++  Installments,
++} from "@paypal/paypal-js/sdk-v5";
+ 
+ export type PayPalHostedFieldsNamespace = {
+   components: string | string[] | undefined;
+diff --git a/packages/react-paypal-js/src/types/paypalButtonTypes.ts b/packages/react-paypal-js/src/types/paypalButtonTypes.ts
+index 0422f54..f654bcf 100644
+--- a/packages/react-paypal-js/src/types/paypalButtonTypes.ts
++++ b/packages/react-paypal-js/src/types/paypalButtonTypes.ts
+@@ -1,5 +1,5 @@
+ import type { ReactNode } from "react";
+-import type { PayPalButtonsComponentOptions } from "@paypal/paypal-js";
++import type { PayPalButtonsComponentOptions } from "@paypal/paypal-js/sdk-v5";
+ 
+ export interface PayPalButtonsComponentProps extends PayPalButtonsComponentOptions {
+   /**
+diff --git a/packages/react-paypal-js/src/types/scriptProviderTypes.ts b/packages/react-paypal-js/src/types/scriptProviderTypes.ts
+index d5c1cb6..fd82928 100644
+--- a/packages/react-paypal-js/src/types/scriptProviderTypes.ts
++++ b/packages/react-paypal-js/src/types/scriptProviderTypes.ts
+@@ -2,7 +2,7 @@ import { BraintreePayPalCheckout } from "./braintree/paypalCheckout";
+ import { DISPATCH_ACTION, SCRIPT_LOADING_STATE } from "./enums";
+ 
+ import type { ReactNode, Dispatch } from "react";
+-import type { PayPalScriptOptions } from "@paypal/paypal-js";
++import type { PayPalScriptOptions } from "@paypal/paypal-js/sdk-v5";
+ 
+ export interface ReactPayPalScriptOptions extends PayPalScriptOptions {
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Allow any for dynamic SDK options
+diff --git a/packages/react-paypal-js/src/utils.test.ts b/packages/react-paypal-js/src/utils.test.ts
+index 54b996e..c0f5a35 100644
+--- a/packages/react-paypal-js/src/utils.test.ts
++++ b/packages/react-paypal-js/src/utils.test.ts
+@@ -8,7 +8,7 @@ import {
+   hashStr,
+ } from "./utils";
+ 
+-import type { PayPalNamespace } from "@paypal/paypal-js";
++import type { PayPalNamespace } from "@paypal/paypal-js/sdk-v5";
+ import type { BraintreeNamespace } from "./types";
+ 
+ describe("generateErrorMessage", () => {
+diff --git a/packages/react-paypal-js/src/utils.ts b/packages/react-paypal-js/src/utils.ts
+index 9870b02..e76d18e 100644
+--- a/packages/react-paypal-js/src/utils.ts
++++ b/packages/react-paypal-js/src/utils.ts
+@@ -3,7 +3,7 @@ import {
+   DEFAULT_BRAINTREE_NAMESPACE,
+ } from "./constants";
+ 
+-import type { PayPalNamespace } from "@paypal/paypal-js";
++import type { PayPalNamespace } from "@paypal/paypal-js/sdk-v5";
+ import type { BraintreeNamespace } from "./types";
+ 
+ type ErrorMessageParams = {
+diff --git a/packages/react-paypal-js/src/v6/components/PayPalProvider.pollution.test.tsx b/packages/react-paypal-js/src/v6/components/PayPalProvider.pollution.test.tsx
+index 524abf8..b9aa10b 100644
+--- a/packages/react-paypal-js/src/v6/components/PayPalProvider.pollution.test.tsx
++++ b/packages/react-paypal-js/src/v6/components/PayPalProvider.pollution.test.tsx
+@@ -12,7 +12,7 @@ const TEST_CLIENT_TOKEN = "test-client-token";
+ 
+ /**
+  * Unlike PayPalProvider.test.tsx, this file does NOT mock
+- * @paypal/paypal-js/sdk-v6 -- it exercises the real, built loadCoreSdkScript
++ * @paypal/paypal-js -- it exercises the real, built loadCoreSdkScript
+  * (see jest.config's moduleNameMapper) so we can verify the actual <script>
+  * tag injected into the page, matching how packages/paypal-js/src/v6/index.test.ts
+  * verifies the same thing on the paypal-js side.
+diff --git a/packages/react-paypal-js/src/v6/components/PayPalProvider.test.tsx b/packages/react-paypal-js/src/v6/components/PayPalProvider.test.tsx
+index b50df38..be9d40f 100644
+--- a/packages/react-paypal-js/src/v6/components/PayPalProvider.test.tsx
++++ b/packages/react-paypal-js/src/v6/components/PayPalProvider.test.tsx
+@@ -1,7 +1,7 @@
+ import "@testing-library/jest-dom";
+ import React from "react";
+ import { act, render, waitFor } from "@testing-library/react";
+-import { loadCoreSdkScript } from "@paypal/paypal-js/sdk-v6";
++import { loadCoreSdkScript } from "@paypal/paypal-js";
+ 
+ import { expectCurrentErrorValue } from "../hooks/useErrorTestUtil";
+ import { PayPalProvider } from "./PayPalProvider";
+@@ -36,7 +36,7 @@ export const TEST_ELIGIBILITY_HOOK_RESULT = {
+   },
+ };
+ 
+-jest.mock("@paypal/paypal-js/sdk-v6", () => ({
++jest.mock("@paypal/paypal-js", () => ({
+   loadCoreSdkScript: jest.fn(),
+ }));
+ 
+diff --git a/packages/react-paypal-js/src/v6/components/PayPalProvider.tsx b/packages/react-paypal-js/src/v6/components/PayPalProvider.tsx
+index 18ce359..9ab9a8a 100644
+--- a/packages/react-paypal-js/src/v6/components/PayPalProvider.tsx
++++ b/packages/react-paypal-js/src/v6/components/PayPalProvider.tsx
+@@ -1,5 +1,5 @@
+ import React, { useEffect, useMemo, useReducer, useRef, useState } from "react";
+-import { loadCoreSdkScript } from "@paypal/paypal-js/sdk-v6";
++import { loadCoreSdkScript } from "@paypal/paypal-js";
+ 
+ import {
+   PayPalContext,
+diff --git a/packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts b/packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts
+index 5e8aa91..3051126 100644
+--- a/packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts
++++ b/packages/react-paypal-js/src/v6/hooks/usePayPalGuestPaymentSession.ts
+@@ -11,7 +11,7 @@ import type {
+   PayPalGuestOneTimePaymentSessionOptions,
+   PayPalGuestOneTimePaymentSessionPromise,
+   PayPalGuestPresentationModeOptions,
+-} from "@paypal/paypal-js/sdk-v6";
++} from "@paypal/paypal-js";
+ import type { BasePaymentSessionReturn } from "../types";
+ 
+ interface PayPalGuestPaymentSessionReturn extends BasePaymentSessionReturn {
+diff --git a/packages/react-paypal-js/src/v6/lpmExports.ts b/packages/react-paypal-js/src/v6/lpmExports.ts
+index df01286..4cb0d2d 100644
+--- a/packages/react-paypal-js/src/v6/lpmExports.ts
++++ b/packages/react-paypal-js/src/v6/lpmExports.ts
+@@ -276,13 +276,13 @@ export const useFiuuOneTimePaymentSession = /*#__PURE__*/ createLPMHook("fiuu");
+ export const useLithuaniaBanksOneTimePaymentSession =
+   /*#__PURE__*/ createLPMHook("lithuaniaBanks");
+ 
+-// Provider + context utilities are re-exported through the single ./sdk-v6
++// Provider + context utilities are re-exported through the single root
+ // public entry so PayPal and LPM components share the same React context.
+ export { PayPalProvider } from "./components/PayPalProvider";
+ export { usePayPal } from "./hooks/usePayPal";
+ export { INSTANCE_LOADING_STATE } from "./types/ProviderEnums";
+ 
+-// Generic LPM exports are also exposed through the single ./sdk-v6 entry.
++// Generic LPM exports are also exposed through the single root entry.
+ export {
+   LPMOneTimePaymentButton,
+   type LPMOneTimePaymentButtonProps,
+diff --git a/packages/react-paypal-js/src/v6/server.ts b/packages/react-paypal-js/src/v6/server.ts
+index b4d42c6..b1aed3c 100644
+--- a/packages/react-paypal-js/src/v6/server.ts
++++ b/packages/react-paypal-js/src/v6/server.ts
+@@ -1,6 +1,6 @@
+ /**
+  * Server-only utilities for PayPal React SDK v6
+- * Import from '@paypal/react-paypal-js/sdk-v6/server'
++ * Import from '@paypal/react-paypal-js/server'
+  */
+ 
+ export * from "./server/fetchEligibleMethods";
+diff --git a/packages/react-paypal-js/src/v6/types/braintree.ts b/packages/react-paypal-js/src/v6/types/braintree.ts
+index c10dba5..9d7c897 100644
+--- a/packages/react-paypal-js/src/v6/types/braintree.ts
++++ b/packages/react-paypal-js/src/v6/types/braintree.ts
+@@ -1,4 +1,4 @@
+-import type { FindEligibleMethodsGetDetails } from "@paypal/paypal-js/sdk-v6";
++import type { FindEligibleMethodsGetDetails } from "@paypal/paypal-js";
+ 
+ // ---- Shared types ----
+ 
+diff --git a/packages/react-paypal-js/src/v6/types/googlePay.ts b/packages/react-paypal-js/src/v6/types/googlePay.ts
+index a5faad2..e55a146 100644
+--- a/packages/react-paypal-js/src/v6/types/googlePay.ts
++++ b/packages/react-paypal-js/src/v6/types/googlePay.ts
+@@ -3,7 +3,7 @@ import type {
+   GooglePayIsReadyToPayRequest,
+   GooglePayPaymentDataRequest,
+   GooglePayPaymentMethodData,
+-} from "@paypal/paypal-js/sdk-v6";
++} from "@paypal/paypal-js";
+ 
+ declare global {
+   interface Window {
+diff --git a/packages/react-paypal-js/src/v6/types/index.ts b/packages/react-paypal-js/src/v6/types/index.ts
+index 05ca665..0ccb13f 100644
+--- a/packages/react-paypal-js/src/v6/types/index.ts
++++ b/packages/react-paypal-js/src/v6/types/index.ts
+@@ -2,7 +2,7 @@ export * from "./ProviderEnums";
+ export * from "./braintree";
+ export * from "./googlePay";
+ 
+-export type * from "@paypal/paypal-js/sdk-v6";
++export type * from "@paypal/paypal-js";
+ export type * from "./sdkWebComponents";
+ 
+ export interface BasePaymentSessionReturn {

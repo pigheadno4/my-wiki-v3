@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-17] ingest | PayPal JS core `12.0.0` and React `11.0.0`
+
+Approved focused full additive ingest `github-9cdbc1428b0c14c7ba10` at `9ff5746`. Both roots move to v6, v5 uses `/sdk-v5`, React server utilities move to `/server`, and core narrows pending DOM script reuse. Venmo save-payment import migration only; all earlier history preserved. See [[source-github-paypal-js]] and [[changelog-github-paypal-js]].
+
 ## [2026-12-13] ingest | PayPal iOS `default-branch@ad5a8a8` (unreleased)
 
 Approved full additive ingest `github-69277523fe15b98c6e97` with focused reading and all seven exact-SHA supplements. Dedicated one-time Venmo guide and embedded demo refactor; no SDK API change or new tagged release. Preserved `3.2.0` and all earlier history. See [[source-github-paypal-ios]] and [[changelog-github-paypal-ios]].
