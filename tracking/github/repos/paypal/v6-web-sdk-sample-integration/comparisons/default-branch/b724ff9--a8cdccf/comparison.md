@@ -1,0 +1,271 @@
+# GitHub repository ref comparison
+
+- Repository: `paypal-examples/v6-web-sdk-sample-integration`
+- Ref: `default-branch/main`
+- From SHA: `b724ff9b6d50de95c60ef94f1178ea585298fa68`
+- To SHA: `a8cdccf27843fb7202479be63dc4f153f24c2cfb`
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `client/components/applepayPayments/basicOneTimePayment/html/src/app.js`
+- `client/components/bankAchPayments/oneTimePayment/html/src/recommended/app.js`
+- `client/components/localPaymentMethods/afterpayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/airtelKenyaPayments/html/src/app.js`
+- `client/components/localPaymentMethods/airtelTanzaniaPayments/html/src/app.js`
+- `client/components/localPaymentMethods/alfamartPayments/html/src/app.js`
+- `client/components/localPaymentMethods/alipayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/bancontactPayments/html/src/app.js`
+- `client/components/localPaymentMethods/bizumPayments/html/src/app.js`
+- `client/components/localPaymentMethods/blikPayLaterPayments/html/src/app.js`
+- `client/components/localPaymentMethods/blikPayments/html/src/app.js`
+- `client/components/localPaymentMethods/boletobancarioPayments/html/src/app.js`
+- `client/components/localPaymentMethods/breBPayments/html/src/app.js`
+- `client/components/localPaymentMethods/codiPayments/html/src/app.js`
+- `client/components/localPaymentMethods/dimoPayments/html/src/app.js`
+- `client/components/localPaymentMethods/dokuPayments/html/src/app.js`
+- `client/components/localPaymentMethods/dragonpayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/epsPayments/html/src/app.js`
+- `client/components/localPaymentMethods/estoniaBanksPayments/html/src/app.js`
+- `client/components/localPaymentMethods/fiuuPayments/html/src/app.js`
+- `client/components/localPaymentMethods/floaPayments/html/src/app.js`
+- `client/components/localPaymentMethods/fpxPayments/html/src/app.js`
+- `client/components/localPaymentMethods/gopayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/halopesaPayments/html/src/app.js`
+- `client/components/localPaymentMethods/idealPayments/html/src/app.js`
+- `client/components/localPaymentMethods/indomaretPayments/html/src/app.js`
+- `client/components/localPaymentMethods/indonesiaBanksPayments/html/src/app.js`
+- `client/components/localPaymentMethods/jeniuspayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/klarnaPayments/html/src/app.js`
+- `client/components/localPaymentMethods/kredivoPayments/html/src/app.js`
+- `client/components/localPaymentMethods/latviaBanksPayments/html/src/app.js`
+- `client/components/localPaymentMethods/linkajaPayments/html/src/app.js`
+- `client/components/localPaymentMethods/lithuaniaBanksPayments/html/src/app.js`
+- `client/components/localPaymentMethods/mbwayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/mercadoPagoPayments/html/src/app.js`
+- `client/components/localPaymentMethods/mixxByYasPayments/html/src/app.js`
+- `client/components/localPaymentMethods/multibancoPayments/html/src/app.js`
+- `client/components/localPaymentMethods/mybankPayments/html/src/app.js`
+- `client/components/localPaymentMethods/naverpayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/nequiPayments/html/src/app.js`
+- `client/components/localPaymentMethods/nigeriaBanksPayments/html/src/app.js`
+- `client/components/localPaymentMethods/nupayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/opayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/ovoPayments/html/src/app.js`
+- `client/components/localPaymentMethods/oxxopayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/p24Payments/html/src/app.js`
+- `client/components/localPaymentMethods/pagoefectivoPayments/html/src/app.js`
+- `client/components/localPaymentMethods/payattitudePayments/html/src/app.js`
+- `client/components/localPaymentMethods/paysafecardPayments/html/src/app.js`
+- `client/components/localPaymentMethods/payseraPayments/html/src/app.js`
+- `client/components/localPaymentMethods/payuPayments/html/src/app.js`
+- `client/components/localPaymentMethods/pesalinkPayments/html/src/app.js`
+- `client/components/localPaymentMethods/picpayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/pixInternationalPayments/html/src/app.js`
+- `client/components/localPaymentMethods/promptpayQrPayments/html/src/app.js`
+- `client/components/localPaymentMethods/psePayments/html/src/app.js`
+- `client/components/localPaymentMethods/qrphPayments/html/src/app.js`
+- `client/components/localPaymentMethods/scalapayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/sepaPayments/html/src/app.js`
+- `client/components/localPaymentMethods/shopeepayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/skrillPayments/html/src/app.js`
+- `client/components/localPaymentMethods/speiPayments/html/src/app.js`
+- `client/components/localPaymentMethods/swishPayments/html/src/app.js`
+- `client/components/localPaymentMethods/thailandBanksPayments/html/src/app.js`
+- `client/components/localPaymentMethods/truemoneyPayments/html/src/app.js`
+- `client/components/localPaymentMethods/trustlyPayments/html/src/app.js`
+- `client/components/localPaymentMethods/twintPayments/html/src/app.js`
+- `client/components/localPaymentMethods/verkkopankkiPayments/html/src/app.js`
+- `client/components/localPaymentMethods/vietqrPayments/html/src/app.js`
+- `client/components/localPaymentMethods/wechatpayPayments/html/src/app.js`
+- `client/components/localPaymentMethods/weroPayments/html/src/app.js`
+- `client/components/localPaymentMethods/zipPayments/html/src/app.js`
+- `client/components/paypalGuestPayments/html/src/onload/app.js`
+- `client/components/paypalGuestPayments/html/src/recommended/app.js`
+- `client/components/paypalGuestPayments/html/src/shipping/app.js`
+- `client/components/paypalPayments/oneTimePayment/html/README.md`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/directAppSwitch/app.js`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods/app.js`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/README.md`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/app.js`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/paymentHandler/app.js`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/redirect/app.js`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/package.json`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/paypal-iframe/integration.js`
+- `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/partner-iframe/integration.js`
+- `client/components/paypalPayments/oneTimePayment/html/src/recommended/app.js`
+- `client/components/paypalPayments/oneTimePayment/typescript/package.json`
+- `client/components/paypalPayments/oneTimePayment/typescript/src/app.ts`
+- `client/components/paypalPayments/oneTimePaymentWithVault/html/src/recommended/app.js`
+- `client/components/paypalPayments/savePayment/html/src/app.js`
+- `client/components/paypalPayments/savedPaymentMethods/html/src/app.js`
+- `client/components/paypalSubscriptions/html/src/recommended/app.js`
+- `client/components/venmoPayments/oneTimePayment/html/src/app.js`
+- `client/package.json`
+- `client/prebuiltPages/react/README.md`
+- `client/prebuiltPages/react/package.json`
+- `client/prebuiltPages/react/src/App.tsx`
+- `client/prebuiltPages/react/src/hooks/useCardFieldsValidation.ts`
+- `client/prebuiltPages/react/src/pages/CardFieldsSavePaymentSettings.tsx`
+- `client/prebuiltPages/react/src/pages/SavePaymentSettings.tsx`
+- `client/prebuiltPages/react/src/paymentFlowCheckoutPages/ApplePayOneTimePaymentCheckout.tsx`
+- `client/prebuiltPages/react/src/paymentFlowCheckoutPages/CardFieldsOneTimePaymentCheckout.tsx`
+- `client/prebuiltPages/react/src/paymentFlowCheckoutPages/DropdownOneTimePaymentCheckout.tsx`
+- `client/prebuiltPages/react/src/paymentFlowCheckoutPages/GooglePayOneTimePaymentCheckout.tsx`
+- `client/prebuiltPages/react/src/paymentFlowCheckoutPages/OneTimePaymentCheckout.tsx`
+- `client/prebuiltPages/react/src/paymentFlowCheckoutPages/SubscriptionCheckout.tsx`
+- `client/prebuiltPages/react/src/paymentFlowCheckoutPages/VaultWithPurchaseCheckout.tsx`
+- `client/prebuiltPages/react/src/payments/oneTimePayment/components/PayPalCardFieldsOneTimePayment.tsx`
+- `client/prebuiltPages/react/src/payments/savePayment/components/PayPalCardFieldsSavePayment.tsx`
+- `client/prebuiltPages/react/src/paypalMessages/PayPalMessages.tsx`
+- `docs/paypal-payments/01-load-the-sdk-script.md`
+- `docs/paypal-payments/02-create-the-sdk-instance.md`
+- `docs/paypal-payments/03-find-eligible-methods.md`
+- `docs/paypal-payments/04-render-eligible-buttons.md`
+- `docs/paypal-payments/05-create-the-payment-session.md`
+- `docs/paypal-payments/05a-one-time-payment-session.md`
+- `docs/paypal-payments/05b-save-payment-session.md`
+- `docs/paypal-payments/06-connect-sessions-to-buttons.md`
+- `docs/paypal-payments/07-put-it-all-together.md`
+- `docs/paypal-payments/07a-one-time-payment-complete-example.md`
+- `docs/paypal-payments/07b-save-payment-complete-example.md`
+- `docs/paypal-payments/README.md`
+- `server/node/package.json`
+- `server/node/src/customApiEndpoints/authorization.ts`
+- `server/node/src/customApiEndpoints/createSubscriptionProduct.ts`
+- `server/node/src/customApiEndpoints/findEligibleMethods.ts`
+- `server/node/src/productCatalog.ts`
+- `server/node/src/routes/authRouteHandler.ts`
+- `server/node/src/routes/ordersRouteHandler.ts`
+
+## Upstream changes
+
+- `modified`: `client/components/applepayPayments/basicOneTimePayment/html/src/app.js`
+- `modified`: `client/components/bankAchPayments/oneTimePayment/html/src/recommended/app.js`
+- `modified`: `client/components/localPaymentMethods/afterpayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/airtelKenyaPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/airtelTanzaniaPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/alfamartPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/alipayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/bancontactPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/bizumPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/blikPayLaterPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/blikPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/boletobancarioPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/breBPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/codiPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/dimoPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/dokuPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/dragonpayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/epsPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/estoniaBanksPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/fiuuPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/floaPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/fpxPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/gopayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/halopesaPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/idealPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/indomaretPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/indonesiaBanksPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/jeniuspayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/klarnaPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/kredivoPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/latviaBanksPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/linkajaPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/lithuaniaBanksPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/mbwayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/mercadoPagoPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/mixxByYasPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/multibancoPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/mybankPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/naverpayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/nequiPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/nigeriaBanksPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/nupayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/opayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/ovoPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/oxxopayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/p24Payments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/pagoefectivoPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/payattitudePayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/paysafecardPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/payseraPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/payuPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/pesalinkPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/picpayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/pixInternationalPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/promptpayQrPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/psePayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/qrphPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/scalapayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/sepaPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/shopeepayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/skrillPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/speiPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/swishPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/thailandBanksPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/truemoneyPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/trustlyPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/twintPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/verkkopankkiPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/vietqrPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/wechatpayPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/weroPayments/html/src/app.js`
+- `modified`: `client/components/localPaymentMethods/zipPayments/html/src/app.js`
+- `modified`: `client/components/paypalGuestPayments/html/src/onload/app.js`
+- `modified`: `client/components/paypalGuestPayments/html/src/recommended/app.js`
+- `modified`: `client/components/paypalGuestPayments/html/src/shipping/app.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/README.md`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/directAppSwitch/app.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods/app.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/README.md`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/app.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/paymentHandler/app.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/redirect/app.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/package.json`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/paypal-iframe/integration.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/partner-iframe/integration.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/html/src/recommended/app.js`
+- `modified`: `client/components/paypalPayments/oneTimePayment/typescript/package.json`
+- `modified`: `client/components/paypalPayments/oneTimePayment/typescript/src/app.ts`
+- `modified`: `client/components/paypalPayments/oneTimePaymentWithVault/html/src/recommended/app.js`
+- `modified`: `client/components/paypalPayments/savePayment/html/src/app.js`
+- `modified`: `client/components/paypalPayments/savedPaymentMethods/html/src/app.js`
+- `modified`: `client/components/paypalSubscriptions/html/src/recommended/app.js`
+- `modified`: `client/components/venmoPayments/oneTimePayment/html/src/app.js`
+- `modified`: `client/package.json`
+- `modified`: `client/prebuiltPages/react/README.md`
+- `modified`: `client/prebuiltPages/react/package.json`
+- `modified`: `client/prebuiltPages/react/src/App.tsx`
+- `modified`: `client/prebuiltPages/react/src/hooks/useCardFieldsValidation.ts`
+- `modified`: `client/prebuiltPages/react/src/pages/CardFieldsSavePaymentSettings.tsx`
+- `modified`: `client/prebuiltPages/react/src/pages/SavePaymentSettings.tsx`
+- `modified`: `client/prebuiltPages/react/src/paymentFlowCheckoutPages/ApplePayOneTimePaymentCheckout.tsx`
+- `modified`: `client/prebuiltPages/react/src/paymentFlowCheckoutPages/CardFieldsOneTimePaymentCheckout.tsx`
+- `modified`: `client/prebuiltPages/react/src/paymentFlowCheckoutPages/DropdownOneTimePaymentCheckout.tsx`
+- `modified`: `client/prebuiltPages/react/src/paymentFlowCheckoutPages/GooglePayOneTimePaymentCheckout.tsx`
+- `modified`: `client/prebuiltPages/react/src/paymentFlowCheckoutPages/OneTimePaymentCheckout.tsx`
+- `modified`: `client/prebuiltPages/react/src/paymentFlowCheckoutPages/SubscriptionCheckout.tsx`
+- `modified`: `client/prebuiltPages/react/src/paymentFlowCheckoutPages/VaultWithPurchaseCheckout.tsx`
+- `modified`: `client/prebuiltPages/react/src/payments/oneTimePayment/components/PayPalCardFieldsOneTimePayment.tsx`
+- `modified`: `client/prebuiltPages/react/src/payments/savePayment/components/PayPalCardFieldsSavePayment.tsx`
+- `modified`: `client/prebuiltPages/react/src/paypalMessages/PayPalMessages.tsx`
+- `added`: `docs/paypal-payments/01-load-the-sdk-script.md`
+- `added`: `docs/paypal-payments/02-create-the-sdk-instance.md`
+- `added`: `docs/paypal-payments/03-find-eligible-methods.md`
+- `added`: `docs/paypal-payments/04-render-eligible-buttons.md`
+- `added`: `docs/paypal-payments/05-create-the-payment-session.md`
+- `added`: `docs/paypal-payments/05a-one-time-payment-session.md`
+- `added`: `docs/paypal-payments/05b-save-payment-session.md`
+- `added`: `docs/paypal-payments/06-connect-sessions-to-buttons.md`
+- `added`: `docs/paypal-payments/07-put-it-all-together.md`
+- `added`: `docs/paypal-payments/07a-one-time-payment-complete-example.md`
+- `added`: `docs/paypal-payments/07b-save-payment-complete-example.md`
+- `added`: `docs/paypal-payments/README.md`
+- `modified`: `server/node/package.json`
+- `modified`: `server/node/src/customApiEndpoints/authorization.ts`
+- `modified`: `server/node/src/customApiEndpoints/createSubscriptionProduct.ts`
+- `modified`: `server/node/src/customApiEndpoints/findEligibleMethods.ts`
+- `modified`: `server/node/src/productCatalog.ts`
+- `modified`: `server/node/src/routes/authRouteHandler.ts`
+- `modified`: `server/node/src/routes/ordersRouteHandler.ts`

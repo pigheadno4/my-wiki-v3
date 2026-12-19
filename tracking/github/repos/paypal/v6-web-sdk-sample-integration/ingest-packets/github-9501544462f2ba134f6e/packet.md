@@ -1,0 +1,807 @@
+# GitHub ingest packet
+
+- Repository: `paypal-examples/v6-web-sdk-sample-integration`
+- Work item: `github-9501544462f2ba134f6e`
+- Snapshot: `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json`
+- Recommended mode: `full`
+- Review priority: `high`
+
+- Ref: `default-branch@a8cdccf` (`main`)
+- Transition: `b724ff9b6d50de95c60ef94f1178ea585298fa68` -> `a8cdccf27843fb7202479be63dc4f153f24c2cfb`
+- Author date: `2026-12-18T14:19:14-06:00`
+- Commit date: `2026-12-18T14:19:14-06:00`
+
+## Required reading
+
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/.env.sample`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/LICENSE`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/applepayPayments/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/applepayPayments/basicOneTimePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/applepayPayments/basicOneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/applepayPayments/oneTimePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/applepayPayments/oneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/applepayPayments/oneTimePaymentWithVault/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/applepayPayments/oneTimePaymentWithVault/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/bankAchPayments/oneTimePayment/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/bankAchPayments/oneTimePayment/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/bankAchPayments/walletPayment/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/bankAchPayments/walletPayment/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/bankAchPayments/walletPayment/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/cardFields/oneTimePayment/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/cardFields/oneTimePayment/html/src/advanced/threeDSecure/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/cardFields/oneTimePayment/html/src/advanced/threeDSecure/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/cardFields/oneTimePayment/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/cardFields/oneTimePayment/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/cardFields/savePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/cardFields/savePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/src/advanced/threeDSecure/fastlane.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/src/advanced/threeDSecure/fastlane.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/src/advanced/threeDSecure/fastlaneSdkComponent.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/src/advanced/threeDSecure/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/src/recommended/fastlane.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/src/recommended/fastlane.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/src/recommended/fastlaneSdkComponent.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/fastlane/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/googlepayPayments/oneTimePayment/html/src/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/googlepayPayments/oneTimePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/googlepayPayments/oneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/googlepayPayments/threeDSecure/html/src/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/googlepayPayments/threeDSecure/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/googlepayPayments/threeDSecure/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/afterpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/afterpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/airtelKenyaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/airtelKenyaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/airtelTanzaniaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/airtelTanzaniaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/alfamartPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/alfamartPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/alipayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/alipayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/bancontactPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/bancontactPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/bizumPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/bizumPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/blikPayLaterPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/blikPayLaterPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/blikPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/blikPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/boletobancarioPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/boletobancarioPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/breBPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/breBPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/codiPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/codiPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/dimoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/dimoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/dokuPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/dokuPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/dragonpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/dragonpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/epsPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/epsPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/estoniaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/estoniaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/fiuuPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/fiuuPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/floaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/floaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/fpxPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/fpxPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/gopayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/gopayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/halopesaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/halopesaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/idealPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/idealPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/indomaretPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/indomaretPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/indonesiaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/indonesiaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/jeniuspayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/jeniuspayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/klarnaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/klarnaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/kredivoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/kredivoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/latviaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/latviaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/linkajaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/linkajaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/lithuaniaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/lithuaniaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/mbwayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/mbwayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/mercadoPagoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/mercadoPagoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/mixxByYasPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/mixxByYasPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/multibancoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/multibancoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/mybankPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/mybankPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/naverpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/naverpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/nequiPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/nequiPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/nigeriaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/nigeriaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/nupayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/nupayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/opayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/opayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/ovoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/ovoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/oxxopayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/oxxopayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/p24Payments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/p24Payments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/pagoefectivoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/pagoefectivoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/payattitudePayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/payattitudePayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/paysafecardPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/paysafecardPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/payseraPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/payseraPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/payuPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/payuPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/pesalinkPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/pesalinkPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/picpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/picpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/pixInternationalPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/pixInternationalPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/promptpayQrPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/promptpayQrPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/psePayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/psePayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/qrphPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/qrphPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/scalapayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/scalapayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/sepaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/sepaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/shopeepayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/shopeepayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/skrillPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/skrillPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/speiPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/speiPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/swishPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/swishPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/thailandBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/thailandBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/truemoneyPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/truemoneyPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/trustlyPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/trustlyPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/twintPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/twintPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/verkkopankkiPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/verkkopankkiPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/vietqrPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/vietqrPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/wechatpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/wechatpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/weroPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/weroPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/zipPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/localPaymentMethods/zipPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalGuestPayments/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalGuestPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalGuestPayments/html/src/onload/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalGuestPayments/html/src/onload/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalGuestPayments/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalGuestPayments/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalGuestPayments/html/src/shipping/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalGuestPayments/html/src/shipping/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalMessages/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalMessages/html/src/advanced/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalMessages/html/src/advanced/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalMessages/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalMessages/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalMessages/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/directAppSwitch/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/directAppSwitch/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/paymentHandler/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/paymentHandler/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/redirect/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/redirect/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/.npmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/.nvmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/merchant-example/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/merchant-example/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/paypal-iframe/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/paypal-iframe/integration.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/vite-merchant-example.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/vite-paypal-iframe.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/.npmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/.nvmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/merchant-example/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/merchant-example/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/partner-iframe/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/partner-iframe/integration.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/vite-merchant-example.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/vite-partner-iframe.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/.npmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/eslint.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/src/alert.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/src/app.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/src/orders.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/tsconfig.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePayment/typescript/vite.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePaymentWithVault/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/oneTimePaymentWithVault/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/savePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/savePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/savedPaymentMethods/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalPayments/savedPaymentMethods/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalSubscriptions/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/paypalSubscriptions/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/venmoPayments/oneTimePayment/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/venmoPayments/oneTimePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/components/venmoPayments/oneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/App.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/components/ErrorBoundary.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/components/ErrorTest.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/components/PaymentMethodDropdown.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/components/PaymentModal.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/components/ProductDisplay.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/constants/products.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/hooks/useCardFieldsValidation.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/hooks/useCartTotals.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/hooks/useProducts.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/hooks/useQuantityChange.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/main.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/BaseCardFieldsCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/BaseCart.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/BaseCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/BaseProduct.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/BaseStaticButtons.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/CardFieldsSavePaymentSettings.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/ErrorBoundary.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/Home.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/pages/SavePaymentSettings.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/ApplePayOneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/CardFieldsOneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/DropdownOneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/GooglePayOneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/OneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/SubscriptionCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/VaultWithPurchaseCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/payments/oneTimePayment/components/PayPalCardFieldsOneTimePayment.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/payments/savePayment/components/PayPalCardFieldsSavePayment.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paypalMessages/PayPalMessages.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/paypalMessages/PayPalMessagesDemo.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/styles/Cart.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/styles/Checkout.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/styles/Modal.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/styles/Product.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/styles/StaticButtons.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/types/index.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/utils.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/src/vite-env.d.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/tsconfig.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/prebuiltPages/react/vite.config.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/shared/alert-component.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/client/shared/styles.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/checkNodeVersion.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/customApiEndpoints/authorization.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/customApiEndpoints/constants.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/customApiEndpoints/createSubscriptionProduct.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/customApiEndpoints/customApiError.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/customApiEndpoints/findEligibleMethods.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/middleware/crossOriginOpenerPolicyMiddleware.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/middleware/errorMiddleware.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/paypalServerSdkClient.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/productCatalog.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/routes/authRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/routes/findEligibleMethodsRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/routes/index.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/routes/ordersRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/routes/productsRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/routes/subscriptionsRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/routes/vaultRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/src/server.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/files/server/node/tsconfig.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/.env.sample`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/LICENSE`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/applepayPayments/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/applepayPayments/basicOneTimePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/applepayPayments/basicOneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/applepayPayments/oneTimePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/applepayPayments/oneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/applepayPayments/oneTimePaymentWithVault/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/applepayPayments/oneTimePaymentWithVault/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/bankAchPayments/oneTimePayment/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/bankAchPayments/oneTimePayment/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/bankAchPayments/walletPayment/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/bankAchPayments/walletPayment/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/bankAchPayments/walletPayment/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/cardFields/oneTimePayment/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/cardFields/oneTimePayment/html/src/advanced/threeDSecure/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/cardFields/oneTimePayment/html/src/advanced/threeDSecure/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/cardFields/oneTimePayment/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/cardFields/oneTimePayment/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/cardFields/savePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/cardFields/savePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/src/advanced/threeDSecure/fastlane.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/src/advanced/threeDSecure/fastlane.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/src/advanced/threeDSecure/fastlaneSdkComponent.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/src/advanced/threeDSecure/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/src/recommended/fastlane.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/src/recommended/fastlane.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/src/recommended/fastlaneSdkComponent.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/fastlane/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/googlepayPayments/oneTimePayment/html/src/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/googlepayPayments/oneTimePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/googlepayPayments/oneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/googlepayPayments/threeDSecure/html/src/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/googlepayPayments/threeDSecure/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/googlepayPayments/threeDSecure/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/afterpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/afterpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/airtelKenyaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/airtelKenyaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/airtelTanzaniaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/airtelTanzaniaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/alfamartPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/alfamartPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/alipayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/alipayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/bancontactPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/bancontactPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/bizumPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/bizumPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/blikPayLaterPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/blikPayLaterPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/blikPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/blikPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/boletobancarioPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/boletobancarioPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/breBPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/breBPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/codiPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/codiPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/dimoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/dimoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/dokuPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/dokuPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/dragonpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/dragonpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/epsPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/epsPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/estoniaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/estoniaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/fiuuPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/fiuuPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/floaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/floaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/fpxPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/fpxPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/gopayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/gopayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/halopesaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/halopesaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/idealPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/idealPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/indomaretPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/indomaretPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/indonesiaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/indonesiaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/jeniuspayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/jeniuspayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/klarnaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/klarnaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/kredivoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/kredivoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/latviaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/latviaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/linkajaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/linkajaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/lithuaniaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/lithuaniaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/mbwayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/mbwayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/mercadoPagoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/mercadoPagoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/mixxByYasPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/mixxByYasPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/multibancoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/multibancoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/mybankPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/mybankPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/naverpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/naverpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/nequiPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/nequiPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/nigeriaBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/nigeriaBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/nupayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/nupayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/opayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/opayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/ovoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/ovoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/oxxopayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/oxxopayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/p24Payments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/p24Payments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/pagoefectivoPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/pagoefectivoPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/payattitudePayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/payattitudePayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/paysafecardPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/paysafecardPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/payseraPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/payseraPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/payuPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/payuPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/pesalinkPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/pesalinkPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/picpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/picpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/pixInternationalPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/pixInternationalPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/promptpayQrPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/promptpayQrPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/psePayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/psePayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/qrphPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/qrphPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/scalapayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/scalapayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/sepaPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/sepaPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/shopeepayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/shopeepayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/skrillPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/skrillPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/speiPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/speiPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/swishPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/swishPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/thailandBanksPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/thailandBanksPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/truemoneyPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/truemoneyPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/trustlyPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/trustlyPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/twintPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/twintPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/verkkopankkiPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/verkkopankkiPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/vietqrPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/vietqrPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/wechatpayPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/wechatpayPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/weroPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/weroPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/zipPayments/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/localPaymentMethods/zipPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalGuestPayments/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalGuestPayments/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalGuestPayments/html/src/onload/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalGuestPayments/html/src/onload/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalGuestPayments/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalGuestPayments/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalGuestPayments/html/src/shipping/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalGuestPayments/html/src/shipping/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalMessages/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalMessages/html/src/advanced/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalMessages/html/src/advanced/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalMessages/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalMessages/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalMessages/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/directAppSwitch/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/directAppSwitch/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/paymentHandler/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/paymentHandler/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/redirect/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/redirect/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/.npmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/.nvmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/merchant-example/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/merchant-example/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/paypal-iframe/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/paypal-iframe/integration.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/vite-merchant-example.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/vite-paypal-iframe.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/.npmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/.nvmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/merchant-example/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/merchant-example/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/partner-iframe/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/partner-iframe/integration.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/vite-merchant-example.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/vite-partner-iframe.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/.npmrc`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/eslint.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/src/alert.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/src/app.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/src/orders.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/tsconfig.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePayment/typescript/vite.config.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePaymentWithVault/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/oneTimePaymentWithVault/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/savePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/savePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/savedPaymentMethods/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalPayments/savedPaymentMethods/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalSubscriptions/html/src/recommended/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/paypalSubscriptions/html/src/recommended/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/venmoPayments/oneTimePayment/html/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/venmoPayments/oneTimePayment/html/src/app.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/components/venmoPayments/oneTimePayment/html/src/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/index.html`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/App.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/components/ErrorBoundary.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/components/ErrorTest.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/components/PaymentMethodDropdown.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/components/PaymentModal.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/components/ProductDisplay.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/constants/products.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/hooks/useCardFieldsValidation.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/hooks/useCartTotals.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/hooks/useProducts.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/hooks/useQuantityChange.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/main.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/BaseCardFieldsCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/BaseCart.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/BaseCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/BaseProduct.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/BaseStaticButtons.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/CardFieldsSavePaymentSettings.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/ErrorBoundary.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/Home.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/pages/SavePaymentSettings.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/ApplePayOneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/CardFieldsOneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/DropdownOneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/GooglePayOneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/OneTimePaymentCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/SubscriptionCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paymentFlowCheckoutPages/VaultWithPurchaseCheckout.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/payments/oneTimePayment/components/PayPalCardFieldsOneTimePayment.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/payments/savePayment/components/PayPalCardFieldsSavePayment.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paypalMessages/PayPalMessages.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/paypalMessages/PayPalMessagesDemo.tsx`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/styles/Cart.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/styles/Checkout.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/styles/Modal.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/styles/Product.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/styles/StaticButtons.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/types/index.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/utils.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/src/vite-env.d.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/tsconfig.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/prebuiltPages/react/vite.config.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/shared/alert-component.js`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/client/shared/styles.css`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/01-load-the-sdk-script.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/02-create-the-sdk-instance.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/03-find-eligible-methods.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/04-render-eligible-buttons.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/05-create-the-payment-session.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/05a-one-time-payment-session.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/05b-save-payment-session.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/06-connect-sessions-to-buttons.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/07-put-it-all-together.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/07a-one-time-payment-complete-example.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/07b-save-payment-complete-example.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/README.md`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/package.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/checkNodeVersion.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/customApiEndpoints/authorization.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/customApiEndpoints/constants.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/customApiEndpoints/createSubscriptionProduct.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/customApiEndpoints/customApiError.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/customApiEndpoints/findEligibleMethods.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/middleware/crossOriginOpenerPolicyMiddleware.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/middleware/errorMiddleware.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/paypalServerSdkClient.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/productCatalog.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/routes/authRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/routes/findEligibleMethodsRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/routes/index.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/routes/ordersRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/routes/productsRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/routes/subscriptionsRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/routes/vaultRouteHandler.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/src/server.ts`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/server/node/tsconfig.json`
+- `raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json`
+- `tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/b724ff9--a8cdccf/comparison.json`
+- `tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/b724ff9--a8cdccf/comparison.md`
+- `tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/b724ff9--a8cdccf/diff.patch`
+- `wiki/companies/paypal.md`
+- `wiki/log.md`
+- `wiki/paypal-index.md`
+- `wiki/paypal-log.md`
+- `wiki/sources/paypal/github/changelog-github-v6-web-sdk-sample-integration.md`
+- `wiki/sources/paypal/github/source-github-v6-web-sdk-sample-integration.md`
+
+## Selected changes
+
+- `modified` `client/components/applepayPayments/basicOneTimePayment/html/src/app.js`
+- `modified` `client/components/bankAchPayments/oneTimePayment/html/src/recommended/app.js`
+- `modified` `client/components/localPaymentMethods/afterpayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/airtelKenyaPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/airtelTanzaniaPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/alfamartPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/alipayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/bancontactPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/bizumPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/blikPayLaterPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/blikPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/boletobancarioPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/breBPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/codiPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/dimoPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/dokuPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/dragonpayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/epsPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/estoniaBanksPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/fiuuPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/floaPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/fpxPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/gopayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/halopesaPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/idealPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/indomaretPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/indonesiaBanksPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/jeniuspayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/klarnaPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/kredivoPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/latviaBanksPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/linkajaPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/lithuaniaBanksPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/mbwayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/mercadoPagoPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/mixxByYasPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/multibancoPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/mybankPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/naverpayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/nequiPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/nigeriaBanksPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/nupayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/opayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/ovoPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/oxxopayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/p24Payments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/pagoefectivoPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/payattitudePayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/paysafecardPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/payseraPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/payuPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/pesalinkPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/picpayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/pixInternationalPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/promptpayQrPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/psePayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/qrphPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/scalapayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/sepaPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/shopeepayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/skrillPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/speiPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/swishPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/thailandBanksPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/truemoneyPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/trustlyPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/twintPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/verkkopankkiPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/vietqrPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/wechatpayPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/weroPayments/html/src/app.js`
+- `modified` `client/components/localPaymentMethods/zipPayments/html/src/app.js`
+- `modified` `client/components/paypalGuestPayments/html/src/onload/app.js`
+- `modified` `client/components/paypalGuestPayments/html/src/recommended/app.js`
+- `modified` `client/components/paypalGuestPayments/html/src/shipping/app.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/README.md`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/directAppSwitch/app.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods/app.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/README.md`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/merchantAsyncValidation/app.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/paymentHandler/app.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/redirect/app.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/package.json`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframe/src/paypal-iframe/integration.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/advanced/sandboxedIframeRedirect/src/partner-iframe/integration.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/html/src/recommended/app.js`
+- `modified` `client/components/paypalPayments/oneTimePayment/typescript/package.json`
+- `modified` `client/components/paypalPayments/oneTimePayment/typescript/src/app.ts`
+- `modified` `client/components/paypalPayments/oneTimePaymentWithVault/html/src/recommended/app.js`
+- `modified` `client/components/paypalPayments/savePayment/html/src/app.js`
+- `modified` `client/components/paypalPayments/savedPaymentMethods/html/src/app.js`
+- `modified` `client/components/paypalSubscriptions/html/src/recommended/app.js`
+- `modified` `client/components/venmoPayments/oneTimePayment/html/src/app.js`
+- `modified` `client/package.json`
+- `modified` `client/prebuiltPages/react/README.md`
+- `modified` `client/prebuiltPages/react/package.json`
+- `modified` `client/prebuiltPages/react/src/App.tsx`
+- `modified` `client/prebuiltPages/react/src/hooks/useCardFieldsValidation.ts`
+- `modified` `client/prebuiltPages/react/src/pages/CardFieldsSavePaymentSettings.tsx`
+- `modified` `client/prebuiltPages/react/src/pages/SavePaymentSettings.tsx`
+- `modified` `client/prebuiltPages/react/src/paymentFlowCheckoutPages/ApplePayOneTimePaymentCheckout.tsx`
+- `modified` `client/prebuiltPages/react/src/paymentFlowCheckoutPages/CardFieldsOneTimePaymentCheckout.tsx`
+- `modified` `client/prebuiltPages/react/src/paymentFlowCheckoutPages/DropdownOneTimePaymentCheckout.tsx`
+- `modified` `client/prebuiltPages/react/src/paymentFlowCheckoutPages/GooglePayOneTimePaymentCheckout.tsx`
+- `modified` `client/prebuiltPages/react/src/paymentFlowCheckoutPages/OneTimePaymentCheckout.tsx`
+- `modified` `client/prebuiltPages/react/src/paymentFlowCheckoutPages/SubscriptionCheckout.tsx`
+- `modified` `client/prebuiltPages/react/src/paymentFlowCheckoutPages/VaultWithPurchaseCheckout.tsx`
+- `modified` `client/prebuiltPages/react/src/payments/oneTimePayment/components/PayPalCardFieldsOneTimePayment.tsx`
+- `modified` `client/prebuiltPages/react/src/payments/savePayment/components/PayPalCardFieldsSavePayment.tsx`
+- `modified` `client/prebuiltPages/react/src/paypalMessages/PayPalMessages.tsx`
+- `added` `docs/paypal-payments/01-load-the-sdk-script.md`
+- `added` `docs/paypal-payments/02-create-the-sdk-instance.md`
+- `added` `docs/paypal-payments/03-find-eligible-methods.md`
+- `added` `docs/paypal-payments/04-render-eligible-buttons.md`
+- `added` `docs/paypal-payments/05-create-the-payment-session.md`
+- `added` `docs/paypal-payments/05a-one-time-payment-session.md`
+- `added` `docs/paypal-payments/05b-save-payment-session.md`
+- `added` `docs/paypal-payments/06-connect-sessions-to-buttons.md`
+- `added` `docs/paypal-payments/07-put-it-all-together.md`
+- `added` `docs/paypal-payments/07a-one-time-payment-complete-example.md`
+- `added` `docs/paypal-payments/07b-save-payment-complete-example.md`
+- `added` `docs/paypal-payments/README.md`
+- `modified` `server/node/package.json`
+- `modified` `server/node/src/customApiEndpoints/authorization.ts`
+- `modified` `server/node/src/customApiEndpoints/createSubscriptionProduct.ts`
+- `modified` `server/node/src/customApiEndpoints/findEligibleMethods.ts`
+- `modified` `server/node/src/productCatalog.ts`
+- `modified` `server/node/src/routes/authRouteHandler.ts`
+- `modified` `server/node/src/routes/ordersRouteHandler.ts`
+
+## Excluded changes
+
+- `modified` `client/components/paypalPayments/oneTimePayment/typescript/package-lock.json`: excluded-commit-path:lockfile
+- `modified` `server/node/src/routes/ordersRouteHandler.test.ts`: excluded-category:tests

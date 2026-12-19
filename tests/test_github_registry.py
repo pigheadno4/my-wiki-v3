@@ -2592,6 +2592,7 @@ class RegistryTests(unittest.TestCase):
                 "client/components",
                 "client/prebuiltPages/react/src",
                 "client/shared",
+                "docs/paypal-payments",
                 "server/node/src",
             ),
             capsule.default_required_roots,
@@ -2618,13 +2619,14 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(512000, capsule.max_file_bytes)
         self.assertEqual(350, capsule.max_capsule_files)
         self.assertEqual(2000000, capsule.max_capsule_utf8_bytes)
-        self.assertEqual(650, capsule.max_packet_files)
+        self.assertEqual(700, capsule.max_packet_files)
         self.assertEqual(4000000, capsule.max_packet_utf8_bytes)
         self.assertEqual(
             (
                 "195672af09f27b7b290beffd410d4cc74b5465bb3cba9458baec9f77a165ef4c",
                 "24146810ee2bfac4384859a127e11a7631160f0a8ca5079ea47fb2658d865416",
                 "5d1d8c40433102d0e4d04aa9a17a6691112eb8b0b6915ce26d9a23ae36dbb98c",
+                "80d322ead7442526bee0fcf0c21c97aca037ff1c171093065ba53007ff1c49aa",
                 "ea4ffec615ecc12d90fe71916a6ea512acbcc5e6536e831cf4c25ba68820d124",
             ),
             capsule.historical_policy_hashes,

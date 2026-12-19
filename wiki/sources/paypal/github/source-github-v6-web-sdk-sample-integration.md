@@ -2,9 +2,10 @@
 title: "GitHub: paypal-examples/v6-web-sdk-sample-integration"
 type: source
 date_ingested: 2026-04-17
-date_updated: 2026-12-13
+date_updated: 2026-12-19
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json"
@@ -30,7 +31,33 @@ The prior checkpoint `default-branch@c4333b4`, exact SHA `c4333b444368a67ad54fa4
 
 The previous checkpoint is `default-branch@8c60d0d`, committed November 11 and ingested November 30, 2026. It changes only the Nequi and PSE HTML examples' Address Line 2 validation.
 
-The latest locally ingested checkpoint is `default-branch@b724ff9`, a dependency-only update ingested December 13, 2026.
+The latest locally ingested checkpoint is `default-branch@a8cdccf`, collected and ingested December 19, 2026: adopts the new v6-default package majors, migrates sample sessions to callbacks, and adds twelve integration guide files. The previous checkpoint `default-branch@b724ff9` is the December 13 dependency-only baseline.
+
+## Change from `b724ff9` to `a8cdccf`
+
+Full additive ingest `github-9501544462f2ba134f6e` at exact SHA `a8cdccf27843fb7202479be63dc4f153f24c2cfb`; prior SHA `b724ff9b6d50de95c60ef94f1178ea585298fa68`. Four upstream commits change 135 paths. Retained snapshot: 328 files / 1,194,991 bytes; 117 modified and 12 added (all guides), 199 unchanged. Focused reading applies to the 655-path packet; both snapshot inventories (644 files), comparison and packet were verified mechanically. All previous commit-qualified knowledge remains. No install, typecheck, browser run or payment execution was performed; the hosted SDK implementation is not collected here.
+
+### Recommended seven-step guide series (twelve files)
+
+The new `docs/paypal-payments/` series contains an index, script loading, instance creation, eligibility, button rendering, session selection, one-time and save-payment variants, connecting buttons, a complete-example index and both complete examples. Begin with the [guide index](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/README.md). Load the environment-specific v6 core script synchronously or wait for async `onload`; custom `data-namespace` isolates the global name. Supply one of browser-safe `clientId` or server-issued `clientToken`, relevant components and optional page type. Check eligibility independently by funding source, purchase amount/currency and payment flow; hydration from a separately obtained result is an advanced alternative. Start buttons hidden, then expose eligible PayPal, Pay Later and Credit; Pay Later product/country and Credit country come from eligibility details. These guide statements are sample integration recommendations, not merchant eligibility assurance.
+
+### One-time checkout: callback-based order creation
+
+Shared options for PayPal, Pay Later and Credit now provide `createOrder` at session creation; call `start()` directly from the click, with default auto presentation. The SDK calls the merchant callback to POST to `/paypal-api/checkout/orders/create-order-for-one-time-payment`; return `{ orderId: id }`. On approval, call the server capture route `/paypal-api/checkout/orders/{orderId}/capture` and verify final payment status. The new [one-time guide](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/05a-one-time-payment-session.md) and [complete example](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/07a-one-time-payment-complete-example.md) show this pattern. `commit: true` defaults to Pay Now with capture on approval; `commit: false` uses Continue and calls for a merchant review of the final amount and buyer confirmation before capture. Shipping callbacks reject unsupported choices and update order totals through the server. Redirect presentation may require separate return processing rather than relying on onApprove.
+
+Three mutually exclusive provisioning paths remain: callback at session construction (recommended), a precreated `orderId` in options (creates even if the buyer never clicks), or an unresolved `paymentSessionPromise` as the second `start()` argument. The [button/session guide](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/06-connect-sessions-to-buttons.md) advises using the latter for presentation fallback, reusing one order promise across attempts; the direct-app-switch and payment-handler samples retain that pattern. Async merchant validation moves into `createOrder`, after the click while the session is starting. Never await network work before `start()` or transient browser activation may expire. Do not treat `start()` resolution as buyer approval or settlement.
+
+### Save without purchase and saved-method checkout
+
+Use a client token and eligibility with `paymentFlow: "VAULT_WITHOUT_PAYMENT"`. The new [save-payment guide](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/05b-save-payment-session.md) lists PayPal and Credit session factories. PayPal's concrete [complete example](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/07b-save-payment-complete-example.md) and sample set `createVaultSetupToken` to create a server setup token at `/paypal-api/vault/create-setup-token-for-paypal-save-payment`, returning `{ vaultSetupToken: id }`. After approval, exchange it at `/paypal-api/vault/payment-token/create` for a permanent token; no purchase is made in this save flow. An eager `vaultSetupToken` or a reused promise remains an alternative. The unchanged vault handler returns/logs payment and customer IDs for local development; its comments explicitly require long-lived payment tokens to remain server-side in production. Its demo persistence and random per-call request ID are not a production idempotency or storage guarantee.
+
+PayPal save-with-purchase and saved-method View/Edit samples also move order creation to session callbacks without introducing a new flow. The saved-method popup keeps `commit: false` and deliberately omits `payment_source.paypal.vault_id` for approval checkout; the sample's separate saved-token order route is distinct. HTML subscriptions migrate to `createSubscription` in session options. Venmo migrates only its existing one-time sample to `createOrder`; the new `paypal-payments` guides do not add a Venmo vault example or establish native SDK or merchant enablement.
+
+### Other sample and server changes
+
+Seventy local-method HTML examples move to callbacks; extra-field flows often validate synchronously before start and revalidate inside the callback. Apple Pay HTML, ACH and guest flows also change session wiring; React mainly moves imports to the root with core range `^12.0.0` in TypeScript and wrapper `^11.0.0` in React. React Apple Pay factors out capability checking and short-circuits on HTTPS first. Node retains PayPal Server SDK `^2.5.0`, updates Express/Zod and extracts reusable validation schemas; auth now validates optional `targetCustomerId` and `vaultId` query strings, preserving existing claim selection. Subscription product input gains Zod validation. These changes do not enforce buyer/order ownership, confirm RDA, or turn sample status labels into settlement checks. Excluded lockfiles and tests were not ingested as retained application code.
+
+[Snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json) | [Comparison manifest](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/b724ff9--a8cdccf/comparison.json) | [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/b724ff9--a8cdccf/diff.patch)
 
 ## Change from `8c60d0d` to `b724ff9`
 

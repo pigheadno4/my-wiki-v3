@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-19] ingest | Direct PayPal v6 sample `a8cdccf`
+
+Approved focused full additive ingest `github-9501544462f2ba134f6e`: twelve guides, callback-based order/setup-token creation, root imports, local-method samples and backend validation refactor. Preserved prior promise/eager-token patterns and all historical evidence. See [[source-github-v6-web-sdk-sample-integration]] and [[changelog-github-v6-web-sdk-sample-integration]].
+
 ## [2026-12-17] ingest | PayPal JS core `12.0.0` and React `11.0.0`
 
 Approved focused full additive ingest `github-9cdbc1428b0c14c7ba10` at `9ff5746`. Both roots move to v6, v5 uses `/sdk-v5`, React server utilities move to `/server`, and core narrows pending DOM script reuse. Venmo save-payment import migration only; all earlier history preserved. See [[source-github-paypal-js]] and [[changelog-github-paypal-js]].

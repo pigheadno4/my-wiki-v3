@@ -5037,6 +5037,33 @@
   Release: [manifest](../../raw/github/adyen/adyen-pos-mobile-ios-test/releases/adyenpos/3.22.0/2026-10-30/manifest.json)
   Comparison: Not applicable
 
+## `github-9501544462f2ba134f6e`
+
+- Repository: `paypal-examples/v6-web-sdk-sample-integration`
+- SHA: `a8cdccf27843fb7202479be63dc4f153f24c2cfb`
+- Collection date: `2026-12-19`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json)
+- Packet: [review packet](repos/paypal/v6-web-sdk-sample-integration/ingest-packets/github-9501544462f2ba134f6e/packet.md)
+- Review priority: `high`
+- Required reading: `655` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@a8cdccf` (recommended `full`)
+  Ref: `main`
+  From SHA: `b724ff9b6d50de95c60ef94f1178ea585298fa68`
+  To SHA: `a8cdccf27843fb7202479be63dc4f153f24c2cfb`
+  Comparison: [manifest](repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/b724ff9--a8cdccf/comparison.json)
+
 ## `github-95315bcbe1395348621a`
 
 - Repository: `braintree/graphql-api`

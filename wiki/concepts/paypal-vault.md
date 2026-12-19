@@ -50,6 +50,10 @@ This is orchestration evidence, not a production token store: `savePaymentTokenT
 > [!warning] Contradiction - React save-card success is not durable vaulting
 > Review at `default-branch@bb23e7c` narrows the earlier repository-wide description: the React save-card example creates and submits a setup token, then displays success without calling `/paypal-api/vault/payment-token/create`. The HTML card example does make that request, but the shared server still has no implemented database persistence. The React gap already exists at `de90a89`; the new name field does not fix or introduce it. Source: [[source-github-v6-web-sdk-sample-integration]].
 
+### Direct v6 save-payment callback at `a8cdccf`
+
+The December 19 sample guide recommends a `createVaultSetupToken` callback in `createPayPalSavePaymentSession` (or its Credit counterpart), using client-token authentication and `findEligibleMethods({currencyCode: "USD", paymentFlow: "VAULT_WITHOUT_PAYMENT"})`. Call `start()` directly on click, return `{ vaultSetupToken }` from the callback, and exchange the approved setup token on the server for a permanent payment token. An eager setup token or a single reused promise passed to `start` remains an alternative; use only one provisioning mechanism. The demo returns/logs payment and customer IDs for local testing, whereas production keeps the permanent payment token server-side. The guides address PayPal/Credit, not a new Venmo save-payment example. See [[source-github-v6-web-sdk-sample-integration]].
+
 ### Direct v6 returning-buyer sample at `a318bcf`
 
 The September 29, 2026 direct-PayPal sample adds `paypal-saved-payment-methods`, the `<paypal-saved-payment-methods>` element and `createPayPalEditSavedPaymentSession({ commit: false, ... })`. A browser-safe client token carries either `target_customer_id` or `claims[]=vault_id:<id>`; a `B-`-prefixed input selects `billing_agreement_id` instead. These are the sample's token-request rules, not interchangeable Braintree token-generation APIs.

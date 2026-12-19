@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-19] ingest | Direct PayPal v6 sample `a8cdccf`
+
+Full additive ingest for callback-based checkout and save-payment, twelve integration guides, and package import migration. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
+
 ## [2026-12-17] ingest | PayPal JS core `12.0.0` and React `11.0.0`
 
 Full additive shared-SHA ingest for v6 default imports, v5/server migration, and the pending script matching fix. See [[paypal-log]] and [[changelog-github-paypal-js]].

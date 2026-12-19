@@ -22,8 +22,8 @@ Operations history: [[paypal-log]]
 - [[source-stripe-paypal-custom-payment-method]] — PayPal as CPM: low-code adapter for Checkout, EU→standard PM vs global→CPM adapter decision rule (webpage, 2026-05-08)
 - [[source-stripe-subscriptions-paypal]] — PayPal subscription: Checkout + Direct API, off_session required, billing agreement ID, mandate.updated on revoke (webpage, 2026-05-13)
 - [[stripe-paypal]] — Stripe PayPal Integration: Checkout + SetupIntents, off_session critical, BAID, mandate.updated, detach cancels billing agreement
-- [[source-github-v6-web-sdk-sample-integration]] — cumulative v6 samples through `b724ff9`: loader, React wrapper and Zod dependency refresh; earlier integration history retained (updated 2026-12-13)
-- [[changelog-github-v6-web-sdk-sample-integration]] — commit history through `b724ff9`, with earlier sample and payment-state limits retained (updated 2026-12-13)
+- [[source-github-v6-web-sdk-sample-integration]] — cumulative v6 samples through `a8cdccf`: callback-based checkout/vaulting, 12 guides, new package imports and earlier integration history (updated 2026-12-19)
+- [[changelog-github-v6-web-sdk-sample-integration]] — commit history through `a8cdccf`, with earlier sample and payment-state limits retained (updated 2026-12-19)
 - [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — Braintree v6 sample through `06bc2de`: static saved-payment editing, preferred-token server context and nonce/token submission; React and earlier baseline preserved
 - [[changelog-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — commit-qualified `f1c7123` to `06bc2de` history and production-boundary ledger
 - [[source-github-paypal-sdk-server-side-integration]] — historical JS SDK 5.1.x client/server sample: Orders, partner headers, Hosted Fields, shipping patches, subscriptions, and retained defects (`5409a3b`)

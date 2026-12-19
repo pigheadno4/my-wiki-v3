@@ -165,6 +165,12 @@ This updates the September 27 direct-v6 frontend evidence gap at the sample-code
 
 The October 30, 2026 direct v6 sample commit, full additive ingested November 3, adds a Fastlane 3DS-before-order example and 24 local-payment-method HTML implementations. Fastlane uses eligibility-conditioned authentication and an enriched single-use token; ineligible cards continue without 3DS, and server-side verification remains a production responsibility. New local methods use eligibility, name/email validation, method-specific extra session data, automatic presentation and the auto-completion instruction, but their success labels do not check final payment status. Existing React, server and saved-payment implementations and package manifests are unchanged. This is sample-code evidence, not current enablement, hosted behavior or new `paypal-js`/React support. Details: [[paypal-fastlane]], [[paypal-apm]], [[source-github-v6-web-sdk-sample-integration]] and [[changelog-github-v6-web-sdk-sample-integration]].
 
+### Direct v6 sample callback migration at `a8cdccf`
+
+The December 19, 2026 sample adopts core `^12.0.0` and React `^11.0.0` root imports. For ordinary HTML/TypeScript checkout, put `createOrder` in session creation options and call `start()` immediately in the button click handler. The callback requests a server-created order and returns `{ orderId }`; buyer approval still requires server capture or verification. The save-without-purchase counterpart uses `createVaultSetupToken`, a client token, and `VAULT_WITHOUT_PAYMENT` eligibility. See [[paypal-vault]] and [[source-github-v6-web-sdk-sample-integration]].
+
+The new guides preserve precreated IDs and the explicit second-argument promise as alternatives, not cumulative inputs. For fallback between presentation modes, retain one promise across `start()` attempts; a callback may create another order each time. Do not await a network request before calling `start()`. With `commit: false`, the guide requires a merchant review and final confirmation before capture; redirect flows need separate return handling. This is exact sample guidance, not a new SDK capability or tested payment outcome.
+
 ### Direct v6 sample dependency update at `b724ff9`
 
 The direct sample declares core loader `^11.3.1` in its TypeScript one-time checkout and React wrapper `^10.6.2` in its prebuilt pages. This adopts the package versions documented in [[source-github-paypal-js]] without adding a new checkout, Credit save-payment, or returning-buyer example. See [[source-github-v6-web-sdk-sample-integration]].

@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal-examples/v6-web-sdk-sample-integration"
 type: source
 date_ingested: 2026-08-04
-date_updated: 2026-12-13
+date_updated: 2026-12-19
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json"
@@ -19,6 +20,12 @@ tags: [paypal, web-sdk-v6, samples, changelog, github-repository]
 ## Overview
 
 Commit-qualified history for `paypal-examples/v6-web-sdk-sample-integration`. Durable integration guidance belongs in [[source-github-v6-web-sdk-sample-integration]].
+
+## `default-branch@a8cdccf` - Callback Integration and Guide Series (2026-12-18 UTC)
+
+- **Transition:** `b724ff9b6d50de95c60ef94f1178ea585298fa68` to `a8cdccf27843fb7202479be63dc4f153f24c2cfb`; full additive focused ingest on December 19, work item `github-9501544462f2ba134f6e`. Includes twelve guide files and preserves all prior histories.
+- **Change:** TypeScript and React adopt the v6-default core `^12.0.0` and React `^11.0.0` imports. Recommended sessions now create orders or setup tokens via session options and start directly on click. Pre-created IDs and explicit promises remain valid alternatives; fallback attempts reuse a single promise. Save-payment requires token exchange server-side, not merely approval. Existing Venmo one-time sample follows the callback pattern; no new Venmo vault sample. Node schema refactors, 70 local-method examples and Apple Pay capability check are covered in [[source-github-v6-web-sdk-sample-integration]]. No test payment or new merchant eligibility is established.
+- **Evidence:** [Snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json) | [Comparison manifest](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/b724ff9--a8cdccf/comparison.json) | [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/b724ff9--a8cdccf/diff.patch) | [Guide index](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/README.md).
 
 ## `default-branch@b724ff9` - Dependency Refresh (2026-12-11 UTC)
 
