@@ -8775,6 +8775,33 @@
   Release: [manifest](../../raw/github/stripe/stripe-node/releases/stripe/22.5.0/2026-09-21/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-node/comparisons/stripe/22.4.0--22.5.0/comparison.json)
 
+## `github-fdcd441407a41906f0c2`
+
+- Repository: `paypal/paypal-checkout-components`
+- SHA: `4d94f894d08b45e66d3a6a7b2ac35c0857b6bf63`
+- Collection date: `2026-12-19`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-19-4d94f89/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-checkout-components/ingest-packets/github-fdcd441407a41906f0c2/packet.md)
+- Review priority: `normal`
+- Required reading: `18` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@4d94f89` (recommended `delta`)
+  Ref: `main`
+  From SHA: `0a3828bfd09969d3ab526fe855659f61f29b1027`
+  To SHA: `4d94f894d08b45e66d3a6a7b2ac35c0857b6bf63`
+  Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/default-branch/0a3828b--4d94f89/comparison.json)
+
 ## `github-fe56bfaf2fb87c100130`
 
 - Repository: `stripe/stripe-android`

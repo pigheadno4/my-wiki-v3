@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal/paypal-checkout-components"
 type: source
 date_ingested: 2026-09-01
-date_updated: 2026-12-12
+date_updated: 2026-12-19
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-checkout-components/snapshots/2026-12-19-4d94f89/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-12-12-0a3828b/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-12-12-1d854fc/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-11-19-19a756d/manifest.json"
@@ -32,6 +33,12 @@ tags: [paypal, checkout, javascript-sdk, changelog, github-repository, venmo]
 ## Overview
 
 Chronological release synthesis for `paypal/paypal-checkout-components`. Cumulative implementation knowledge belongs in [[source-github-paypal-checkout-components]] and the linked immutable snapshots.
+
+## Unreleased `default-branch@4d94f89` (2026-12-11 UTC)
+
+Approved focused delta `github-fdcd441407a41906f0c2`, from tagged `5.0.442` (`0a3828bfd09969d3ab526fe855659f61f29b1027`) to main `4d94f894d08b45e66d3a6a7b2ac35c0857b6bf63`, ingested December 19. One authored CSS addition sets saved-payment-methods child iframes to `height: 100%`, with existing resize/render behavior unchanged. Six paths absent from the new snapshot were verified unchanged upstream. This is not a new payment or vault API, callback migration, generated release or proven deployment. See [[source-github-paypal-checkout-components]].
+
+[Snapshot](../../../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-19-4d94f89/manifest.json) | [Comparison manifest](../../../../tracking/github/repos/paypal/paypal-checkout-components/comparisons/default-branch/0a3828b--4d94f89/comparison.json) | [Patch](../../../../tracking/github/repos/paypal/paypal-checkout-components/comparisons/default-branch/0a3828b--4d94f89/diff.patch).
 
 ## `@paypal/checkout-components@5.0.442` (2026-12-04)
 

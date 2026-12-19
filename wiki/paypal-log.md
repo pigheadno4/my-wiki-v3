@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-19] ingest | Checkout Components `4d94f89` (unreleased)
+
+Approved focused delta `github-fdcd441407a41906f0c2`: saved-payment-methods iframe height becomes 100%; unchanged release-specific files remain in earlier evidence. Tagged `5.0.442` and prior history preserved. No callback or vault API change. See [[source-github-paypal-checkout-components]] and [[changelog-github-paypal-checkout-components]].
+
 ## [2026-12-19] ingest | Direct PayPal v6 sample `a8cdccf`
 
 Approved focused full additive ingest `github-9501544462f2ba134f6e`: twelve guides, callback-based order/setup-token creation, root imports, local-method samples and backend validation refactor. Preserved prior promise/eager-token patterns and all historical evidence. See [[source-github-v6-web-sdk-sample-integration]] and [[changelog-github-v6-web-sdk-sample-integration]].

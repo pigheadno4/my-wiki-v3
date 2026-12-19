@@ -2,9 +2,10 @@
 title: "GitHub: paypal/paypal-checkout-components"
 type: source
 date_ingested: 2026-09-01
-date_updated: 2026-12-12
+date_updated: 2026-12-19
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-checkout-components/snapshots/2026-12-19-4d94f89/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-12-12-0a3828b/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-12-12-1d854fc/manifest.json"
   - "github/paypal/paypal-checkout-components/snapshots/2026-11-19-19a756d/manifest.json"
@@ -36,6 +37,16 @@ tags: [paypal, checkout, javascript-sdk, github-repository, venmo, pay-later]
 Repository: <https://github.com/paypal/paypal-checkout-components>
 
 Current ingested stable release: `@paypal/checkout-components@5.0.442` (2026-12-12 ingest). The earlier status paragraphs describe their own historical checkpoints, not the current release.
+
+The separately ingested unreleased `default-branch@4d94f89` (2026-12-19) adds a saved-payment-methods iframe height rule without advancing the tagged release baseline.
+
+## Unreleased `default-branch@4d94f89` (2026-12-11 UTC)
+
+Approved focused delta `github-fdcd441407a41906f0c2` from `@paypal/checkout-components@5.0.442` (`0a3828bfd09969d3ab526fe855659f61f29b1027`) to main (`4d94f894d08b45e66d3a6a7b2ac35c0857b6bf63`), ingested 2026-12-19. The exact upstream diff modifies only `src/zoid/saved-payment-methods/container.jsx`, adding `height: 100%` to the direct child iframe CSS. Both component and prerender frames share that selector. The parent remains relatively positioned and initialized from the component's dimensions (400px width, 30px height); the existing height-only auto-resize and container resize-event handler update the parent's dimensions. Render visibility and prerender cleanup are unchanged. The intended effect is that the frames track their container's height; no observed browser layout or payment outcome was tested.
+
+The new snapshot contains 212 files, 211 identical to the prior 218-file snapshot. Six previously retained release-specific paths (publish workflows, changelog, generated button bundle and release scripts) are absent under current selection, but their Git blob IDs at the ending SHA match the prior manifest exactly; none was removed upstream. Both snapshot inventories (430 files), comparison and packet were verified. This fixes presentation only: it does not change `createOrder`, `createVaultSetupToken`, saved-token exchange, edit-session approval, merchant eligibility, or the hosted v6 callback implementation. It does not establish deployment or change the SDK Release assembly pin. Earlier releases and raw evidence remain intact.
+
+[Snapshot](../../../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-19-4d94f89/manifest.json) | [Comparison manifest](../../../../tracking/github/repos/paypal/paypal-checkout-components/comparisons/default-branch/0a3828b--4d94f89/comparison.json) | [Patch](../../../../tracking/github/repos/paypal/paypal-checkout-components/comparisons/default-branch/0a3828b--4d94f89/diff.patch) | [Container](../../../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-19-4d94f89/files/src/zoid/saved-payment-methods/container.jsx) | [Component settings](../../../../raw/github/paypal/paypal-checkout-components/snapshots/2026-12-19-4d94f89/files/src/zoid/saved-payment-methods/component.jsx)
 
 ## `@paypal/checkout-components@5.0.442` (2026-12-04)
 

@@ -63,6 +63,10 @@ Editing starts with an order that omits the vault ID, records the approved order
 > [!warning] Contradiction - identifier instruction is not enforced
 > The HTML says to enter either vault ID or customer ID, not both. The client and token route forward both when supplied and also permit neither. The save-payment route now returns token/customer IDs for local development despite the unchanged production warning to keep them server-side. Database persistence remains empty, and the server does not bind supplied identifiers to an authenticated merchant customer. Treat this as a demo, not a production vault store or authorization design. See [[source-github-v6-web-sdk-sample-integration]].
 
+### Unreleased Checkout Components presentation fix at `4d94f89`
+
+The December 19 reviewed main-branch delta adds full-height CSS to saved-payment-methods component and prerender iframes; the parent resize handler and token/session behavior are unchanged. It does not establish a new v6 checkout or vaulting callback, a release beyond `5.0.442`, or hosted deployment. See [[source-github-paypal-checkout-components]] and [[changelog-github-paypal-checkout-components]].
+
 ### Version 10.0.1 package evidence
 
 `@paypal/paypal-js@10.0.1` adds optional `vaultSetupToken` to the legacy Buttons `OnApproveData` type. Its expanded `createVaultSetupToken` JSDoc covers PayPal and Venmo vault-without-purchase: return a server-created Vault API setup token, using `payment_source.venmo` for Venmo. In these flows, `onApprove` returns `data.vaultSetupToken` while `data.orderID` is empty.

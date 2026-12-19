@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-19] ingest | Checkout Components `4d94f89` (unreleased)
+
+Delta for saved-payment-methods iframe sizing; tagged `5.0.442` remains separate. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].
+
 ## [2026-12-19] ingest | Direct PayPal v6 sample `a8cdccf`
 
 Full additive ingest for callback-based checkout and save-payment, twelve integration guides, and package import migration. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
