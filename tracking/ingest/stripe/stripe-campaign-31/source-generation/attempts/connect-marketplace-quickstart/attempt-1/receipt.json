@@ -1,0 +1,51 @@
+{
+  "job_id": "connect-marketplace-quickstart",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"November 2026 Connect Marketplace quickstart\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/quickstart\"\nraw_files:\n  - \"stripe-connect-marketplace-quickstart-2026-11-07.md\"\ntags: [stripe, connect, marketplace, checkout]\n---\n\n## November 2026 Connect Marketplace quickstart\n\nThis [[stripe|Stripe]] Connect capture illustrates a hosted Checkout marketplace flow. The platform creates connected recipients, maintains the seller-linked catalog on its own account, and routes funds to the connected account from Checkout.\n\n### Recipient account and hosted onboarding\n\nThe v2 Account examples request Express Dashboard with application fee and loss collectors, a US company identity fixture, and Recipient `stripe_balance.stripe_transfers`. Creating the Account returns an ID in the examples. A request for the capability does not establish that it is active.\n\nThe v2 Account Link samples pass `use_case.account_onboarding.configurations=['recipient']`. Their effective request API versions are unspecified. The separate [[source-stripe-api-v2-core-account-links-create#September 2026 Endive Account Link configurations removal|September Endive changelog]] says Create requests with `configurations` in either use case fail on `2026-09-30.endive` or later, and that Stripe determines which configurations require onboarding. The older-shaped samples do not establish compatibility with that release.\n\nThe guide says the onboarding return shows that the account entered and exited the flow. Outstanding requirements and requested capability status need their own check. It describes refreshing for expired or previously visited links, loss of platform access to the account, or account rejection. The refresh handler creates a new onboarding link and redirects to it. The examples use placeholder URLs.\n\n### Platform catalog and Checkout variants\n\n- The main examples create Product and Price on the platform and typically put `stripeAccount` metadata on both. Active Price search uses that metadata and expands `data.product`. The Ruby creation snippet writes `stripe_account` on both, but its search uses `stripeAccount`. The Next.js snippet writes seller metadata on Product and omits it from Price creation, although its search filters Price metadata. These are differences between captured examples.\n- The introduction specifies one-time hosted payments. The main Node and Go examples determine `payment` or `subscription` from Price type. The snippets show destination under `payment_intent_data.transfer_data` for payment and `subscription_data.transfer_data` for subscription. The hard-coded application fee value of 123 belongs to those examples and corresponding language fixtures.\n- The separate Next.js excerpt passes an existing `mode` value, adds the destination and fee 123 under `payment_intent_data` when `accountId` exists, and otherwise submits with no such routing in that excerpt. It shows no parallel `subscription_data` branch. The main flow redirects to the hosted `session.url`. These request examples show no confirmed recurring checkout result.\n\n### Payment result and fulfillment\n\nThe sample done pages display a success message and use or read a Session ID from the URL. That display establishes no payment or fulfillment outcome. The guide instructs obtaining a webhook endpoint secret. Several snapshot-handler fixtures include an unsigned fallback and placeholder fulfillment handlers for `checkout.session.completed` and `checkout.session.async_payment_failed`. The separate Ruby thin example checks the literal `v2.account.created` and illustrates fetching the related object and event. Its example does not establish the supported event catalog or verified delivery.\n\nThe separate [[source-stripe-checkout-fulfillment#Key Takeaways|Checkout fulfillment guide]] illustrates verifying signatures against the raw payload with the endpoint secret, checking the retrieved Session's `payment_status` and fulfilling idempotently by Session ID. Delayed methods can succeed after session completion and have a separate `checkout.session.async_payment_succeeded` event. The quickstart's examples do not demonstrate that fulfillment pattern or verify a live payment.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Related routes]]\n- [[source-stripe-connect-charges#November 2026 Connect charge types]]\n- [[source-stripe-api-v2-core-account-links-create#September 2026 Endive Account Link configurations removal]]\n- [[source-stripe-checkout-fulfillment#Key Takeaways]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-quickstart-2026-11-07|Marketplace quickstart]]\n",
+  "quotes": [
+    {
+      "text": "Use this working code sample to integrate Stripe Hosted Checkout for one-time payments with Stripe Connect.",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:11"
+    },
+    {
+      "text": "configurations: ['recipient']",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:206"
+    },
+    {
+      "text": "const mode = priceType === 'recurring' ? 'subscription' : 'payment';",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:251"
+    },
+    {
+      "text": "It only means that they entered and exited the flow properly.",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:2263"
+    },
+    {
+      "text": "Create a `/webhook` endpoint and obtain your webhook secret key",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:2329"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-marketplace-quickstart-marketplace-route",
+        "target_path": "wiki/concepts/stripe-connect-transfers.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related routes",
+        "proposed_markdown": "- [[source-stripe-connect-marketplace-quickstart#November 2026 Connect Marketplace quickstart|Marketplace quickstart]] — Recipient onboarding, seller-linked platform catalog and hosted destination Checkout examples.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md",
+  "raw_sha256": "43017eba376aebfd6a084cbb525b45f5a0915439d0e5bd61293f902e11d18f1d",
+  "status": "candidate_ready"
+}

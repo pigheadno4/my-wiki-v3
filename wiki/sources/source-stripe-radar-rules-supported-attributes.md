@@ -60,6 +60,8 @@ Applies to cards, ACH and SEPA. See `authorized/blocked/declined_transactions_pe
 
 `crypto_fingerprint`, `crypto_payins_network`, `crypto_payins_token_currency`
 
+- [[raw/stripe-changelog-dahlia-2026-03-25-adds-crypto-fingerprint-support-to-radar-value-list-items-2026-11-07]] — 2026-03-25.dahlia reference. Dated Radar crypto wallet fingerprint list item enum.
+
 ## Connect and Treasury Rules
 
 - **Transaction rules** can review, block or allow connected-account transactions. May names destination charges and separate charges and transfers, and requires Radar for Platforms access for direct charges. November lists all three charge types under charge-type and Radar-tier conditions. The [[raw/stripe-radar-risk-settings-2026-11-07|November 7, 2026 Risk Settings capture]] separately describes merchant-of-record scope and the platform controls that determine whose Radar rules apply to connected-account direct charges. That configuration applies only to connected accounts controlled solely by the platform.

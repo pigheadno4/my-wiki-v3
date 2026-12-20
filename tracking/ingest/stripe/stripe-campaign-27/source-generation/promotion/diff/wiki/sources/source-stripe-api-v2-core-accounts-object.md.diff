@@ -1,0 +1,99 @@
+--- wiki/sources/source-stripe-api-v2-core-accounts-object.md
++++ wiki/sources/source-stripe-api-v2-core-accounts-object.md
+@@ -6,6 +6,9 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/v2/core/accounts/object"
+ raw_files:
++  - "stripe-changelog-clover-2026-02-25-cross-border-payouts-new-countries-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-03-25-cross-border-payouts-new-countries-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-04-22-cross-border-payouts-new-countries-2026-11-07.md"
+   - "stripe-changelog-clover-2025-10-29-v2-representative-declaration-2026-11-07.md"
+   - "stripe-changelog-clover-2025-11-17-account-v2-storer-config-eur-2026-11-07.md"
+   - "stripe-changelog-clover-2025-11-17-accounts-v2-future-requirements-2026-11-07.md"
+@@ -34,6 +37,10 @@
+ - [[raw/stripe-changelog-clover-2026-01-28-accounts-contact-phone-2026-11-07]] — 2026-01-28.clover reference. Dated Accounts v2 contact_phone field and exact token and account scopes.
+ 
+ - [[raw/stripe-changelog-clover-2026-01-28-accounts-v2-registration-date-2026-11-07]] — 2026-01-28.clover reference. Dated Account and Account Token registration date coverage.
++
++- [[source-stripe-api-v2-core-accounts-update#March 2026 preview Global Payouts identity field restrictions]] — 2026-03-25.preview reference. Dated Accounts v2 recipient identity field restriction and readback context.
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-accounts-v2-time-zone-support-2026-11-07]] — 2026-03-25.preview reference. Dated optional Accounts v2 defaults.timezone and IANA format.
+ 
+ ### June 2025 Accounts v2 proof of address preview
+ 
+@@ -92,6 +99,56 @@
+ 
+ Python, PHP, Node.js and Go list the enum additions. Ruby, Java and .NET are marked unaffected in the change tables. The direct REST upgrade uses `Stripe-Version: 2026-01-28.preview`. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]], the [[source-stripe-api-changelog#April 2025 Global Payouts preview launch|April launch]], and the separately dated [[source-stripe-api-changelog#December 2025 Money Management v2 cross-border payout preview|December recipient-market addition]]. (Lines 33–84.)
+ 
++### February 2026 preview Global Payouts recipient expansion
++
++The February 25, 2026 preview adds 12 recipient markets for Global Payouts using Accounts v2. Outbound Setup Intents set up the bank accounts, and [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults|Outbound Payments]] send the payouts. Those accounts can serve as recipient default destinations. REST adds the following types to the read-only `configuration.recipient.default_outbound_destination.type` field (changelog raw lines 9–34).
++
++| Recipient jurisdiction | Added destination type |
++| --- | --- |
++| Bhutan | `bt_bank_account` |
++| Costa Rica | `cr_bank_account` |
++| Dominican Republic | `do_bank_account` |
++| Guatemala | `gt_bank_account` |
++| Moldova | `md_bank_account` |
++| North Macedonia | `mk_bank_account` |
++| Macao | `mo_bank_account` |
++| Mozambique | `mz_bank_account` |
++| Peru | `pe_bank_account` |
++| Pakistan | `pk_bank_account` |
++| Taiwan | `tw_bank_account` |
++| Uzbekistan | `uz_bank_account` |
++
++The REST upgrade specifies `Stripe-Version: 2026-02-25.preview`. Python, PHP, Node.js and Go list these additions. The Ruby, Java and .NET change tables mark their SDKs unaffected. The release leaves sender markets, supported currencies and default assignment rules unspecified. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 outbound routes]] (changelog raw lines 36–81).
++
++### March 2026 preview Global Payouts recipient expansion
++
++The March 25, 2026 preview adds Global Payouts recipient bank accounts in three countries. These bank accounts can serve as the recipient's default outbound destination. The REST row adds the following values to the read-only Accounts v2 `configuration.recipient.default_outbound_destination.type` enum.
++
++| Recipient country | Added destination type |
++| --- | --- |
++| Argentina | `ar_bank_account` |
++| Colombia | `co_bank_account` |
++| Egypt | `eg_bank_account` |
++
++Stripe names Outbound Setup Intents for setting up the recipient bank accounts and [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults|Outbound Payments]] for sending payouts. The readback enum leaves default assignment inputs unspecified. The release also leaves sender coverage, currencies, bank eligibility, and settlement unspecified.
++
++Python, PHP, Node.js, and Go list the enum additions. The change tables mark Ruby, Java, and .NET unaffected. The direct REST upgrade uses `Stripe-Version: 2026-03-25.preview`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
++### April 2026 preview Global Payouts recipient expansion
++
++The April 22, 2026 preview adds Global Payouts recipient bank accounts in Japan and China. The REST table adds these entries to the read-only Accounts v2 `configuration.recipient.default_outbound_destination.type` enum.
++
++| Recipient country | Added destination type |
++| --- | --- |
++| Japan | `jp_bank_account` |
++| China | `cn_bank_account` |
++
++Stripe names Outbound Setup Intents for preparing the bank accounts and [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults|Outbound Payments]] for sending the payouts. These bank accounts can serve as default destinations. The release leaves default assignment inputs, sender markets, currency support, and settlement unspecified.
++
++The release also adds `futsu` and `toza` for Japanese bank accounts. Stripe calls this breaking for consumers expecting only `checking` or `savings` in `PayoutMethod.bank_account.bank_account_type`. The REST table names the Payout Method bank-account object branch, Outbound Setup Intent Create and Update `payout_method_data.bank_account`, and the Vault resource labeled `GbBankAccount` and its Create request. The resource name is the table’s literal label. The prose scopes the new account types to Japan and leaves broader geographical implications of that label unverified. Python, PHP, Java, Node.js, and Go list differing binding surfaces. Ruby and .NET are marked unaffected.
++
++The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See the [[source-stripe-api-changelog#April 2025 Global Payouts preview launch|Global Payouts preview launch context]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
+ ## Requirements and examples
+ 
+ The nullable `requirements` object describes active information requirements and deadlines. The separate nullable `future_requirements` object describes requirements that will come into effect. `created` is documented as an RFC 3339 UTC timestamp with millisecond precision. The example illustrates a company account with customer and merchant configuration, selected active capabilities, full Dashboard access and Stripe as the listed fee, loss, and requirements collector. These are example values. Consult operation references for which fields a response includes. (Raw lines 9–104, 138–139 and 159–172.)
+@@ -103,6 +160,8 @@
+ In `2025-04-30.preview`, Stripe made payouts a capability in both the `merchant` and `recipient` configurations. Stripe automatically requested the capability when it created a Stripe balance for the account. The release describes two ways to create that balance: applying Merchant configuration or requesting `stripe_balance.stripe_transfers` on Recipient configuration. The payouts capability indicates whether funds in the connected account’s Stripe balance can be paid out to its external account. (April raw line 9.)
+ 
+ That preview removed `requirements.entries.impact.restricts_payouts`. For a requirement that restricts payouts, look for the relevant Merchant or Recipient payouts capability in `requirements.entries.impact.restricts_capabilities.capability`. (April raw lines 13–19.) The upgrade section specifies `Stripe-Version: 2025-04-30.preview` for direct REST requests (line 181). See [[stripe-accounts-v2#Requirements and events]] for the account requirements and event routes.
++
++- [[source-stripe-api-capabilities-object#March 2026 Dahlia Capability risk requirements]] — 2026-03-25.dahlia reference. Dated Capabilities risk requirements and separately scoped Accounts v2 payouts.
+ 
+ ### November 2025 preview Accounts v2 Storer euro capability
+ 
+@@ -138,6 +197,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-clover-2026-02-25-cross-border-payouts-new-countries-2026-11-07|February 25, 2026 preview Global Payouts recipient expansion changelog]]
++- [[raw/stripe-changelog-dahlia-2026-03-25-cross-border-payouts-new-countries-2026-11-07|March 2026 preview Global Payouts recipient expansion changelog]]
++- [[raw/stripe-changelog-dahlia-2026-04-22-cross-border-payouts-new-countries-2026-11-07|April 2026 preview Global Payouts recipient expansion changelog]]
+ - [[raw/stripe-changelog-clover-2025-10-29-v2-representative-declaration-2026-11-07|October 29, 2025 preview Accounts v2 representative attestation changelog]]
+ - [[raw/stripe-changelog-clover-2025-11-17-account-v2-storer-config-eur-2026-11-07|November 17, 2025 preview Accounts v2 Storer euro capability changelog]]
+ - [[raw/stripe-changelog-clover-2025-11-17-accounts-v2-future-requirements-2026-11-07|November 17, 2025 preview Accounts v2 future requirements changelog]]

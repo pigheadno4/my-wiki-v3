@@ -1,0 +1,79 @@
+{
+  "job_id": "api-v2-core-accounts-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/accounts/update",
+  "raw_path": "raw/stripe-api-v2-core-accounts-update-2026-11-07.md",
+  "raw_sha256": "b44be23bbeaaf1ccaa6b6ebdc4ec7e36913c956c87ad08c3f7cbf7de07aa8d97",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 259
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Additional fields to include in the response.",
+      "location": "raw/stripe-api-v2-core-accounts-update-2026-11-07.md:123"
+    },
+    {
+      "text": "Cannot change `defaults.currency` post account activation.",
+      "location": "raw/stripe-api-v2-core-accounts-update-2026-11-07.md:201"
+    },
+    {
+      "text": "Identity param has been made immutable due to the state of the account.",
+      "location": "raw/stripe-api-v2-core-accounts-update-2026-11-07.md:213"
+    },
+    {
+      "text": "Cannot set identity fields when the Account is only configured as a customer.",
+      "location": "raw/stripe-api-v2-core-accounts-update-2026-11-07.md:249"
+    },
+    {
+      "text": "Account cannot exceed a configured concurrency rate limit on updates.",
+      "location": "raw/stripe-api-v2-core-accounts-update-2026-11-07.md:259"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Accounts v2/version lookup, including lines 800, 819–828",
+      "finding": "Links generic API v2, Accounts v2 customer modeling and a separate v1 update."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "lines 12–30",
+      "finding": "Explains API v2 JSON, version headers, include and idempotency."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "lines 12–26",
+      "finding": "Explains the customer persona, preview and specific v1 interoperability."
+    }
+  ],
+  "findings": [
+    "Account update has persona-, state- and role-sensitive restrictions, including immutable currency after activation and blocked identity writes on customer-only Accounts.",
+    "The endpoint documents response includes, account-token and ID-namespace limits, and a concurrency 429."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "General Accounts v2 and customer modeling leave mutation restrictions uncovered, and the v1 update route answers a different contract.",
+  "proposed_routing": "Add an Accounts v2 update source in Stripe’s API catalog, cross-linked from API v2 and Accounts v2 customer modeling.",
+  "uncertainties": [
+    "The linked nested parameter details, exact eligibility and live behavior outside the captured example remain unverified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/accounts/update documents `POST /v2/core/accounts/{id}` with JSON and bearer authentication at example version `2026-10-28.endive`. The example changes profile and identity and uses `include` for both. Optional parameter groups cover token, configuration, contact, dashboard, defaults, identity, response inclusion and metadata. The return is an Account object (raw lines 5-39 and raw lines 87-151). The table describes capability/configuration eligibility and required ToS before adding merchant configuration. It blocks changing default currency after activation, some identity changes depending on account state, and identity updates when configured only as a customer (raw lines 155-194, raw lines 199-214 and raw lines 246-249). It also documents token restrictions, wrong v1 IDs, 403/404, idempotency mismatch 409 and update concurrency 429 (raw lines 225-259). The snapshot does not prove which errors any individual account will encounter or give a numeric concurrency limit.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/v2/core/accounts/update. The Stripe index leads to API v2 Overview and the Accounts v2 customer modeling guide, which establish JSON, `include` and customer persona context. This update reference answers how persona, activation and identifier namespace limit mutations and why a valid account may reject a write (raw lines 169-194, raw lines 199-214 and raw lines 246-259). The parameter and error text is factual in this capture, while links to the Account object and nested query views provide navigation (raw lines 87-151). Keep the versioned request and scope the error table to the documented conditions, including rows worded as creation rather than attributing a general requirement to every update."
+  }
+}

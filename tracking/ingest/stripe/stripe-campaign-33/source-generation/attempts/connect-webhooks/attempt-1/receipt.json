@@ -1,0 +1,36 @@
+{
+  "job_id": "connect-webhooks",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Connect Webhooks\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/webhooks\"\nraw_files:\n  - \"stripe-connect-webhooks-2026-11-07.md\"\ntags: [stripe, connect, webhooks]\n---\n\n## November 2026 Connect webhooks\n\nThe November 7 [[stripe|Stripe]] Connect guide assigns webhook scope according to which resource produced the event and, for certain Account objects, the event generation. Select **Events from** in Workbench or set `connect=false` for **Your account** and `connect=true` for **Connected accounts** when creating a webhook endpoint. [Capture, lines 11–29](../../raw/stripe-connect-webhooks-2026-11-07.md#L11-L29)\n\n- **Your account** covers most resources in your account, including the listed v2 Account and Customer events, direct charges on your account, and indirect charges on your account for connected accounts.\n- **Connected accounts** includes resources in connected accounts and some resources in your own account. The listed examples include direct charges for customers of your connected accounts, `v2.core.account.*` for v2 Accounts representing customers and recipients of your connected accounts, and v1 `account.updated` for either v1 or v2 Accounts in that customer or recipient role.\n- The guide separately describes **v2 Account objects representing connected accounts themselves**. Their v2 Events use **Your account** and their v1 Events use **Connected accounts**, including when both events come from the same v2 Account object.\n\n### Environment and follow-up API requests\n\nDevelopment webhook URLs receive test events only. Production URLs can receive both live and test events, so the guide recommends checking `livemode`. Sandbox accounts need separate endpoints to receive their events. For an event belonging to a connected account, its top-level `account` identifies the connected account that owns the triggering object. Make follow-up API requests for that object as that connected account. [Capture, lines 31–48](../../raw/stripe-connect-webhooks-2026-11-07.md#L31-L48)\n\n### Event and testing examples\n\n| Event | Availability or action described in the guide |\n| --- | --- |\n| `account.application.deauthorized` | Available for connected accounts with Stripe Dashboard access, including Standard. Can trigger cleanup when an account disconnects. |\n| `account.external_account.updated`, `person.updated` | Available for connected accounts the platform controls, including Custom, Express, and Standard with platform controls enabled. |\n| `account.updated` | Available for all connected accounts and useful for monitoring requirements and status. |\n| `payment_intent.succeeded` | Available for all payments, including destination and direct charges. Separate Ruby examples pass connected-account context for the direct charge. |\n| `payout.failed` | A failure disables the external account involved. The guide says automatic and manual payouts cannot be processed until that external account is updated. |\n\nThe Ruby examples verify the webhook signature, return HTTP 400 for invalid JSON or signature, and dispatch placeholder handlers. The local simulation pairs `stripe listen --forward-connect-to` with `stripe trigger --stripe-account` for connected accounts, and `stripe listen --forward-to` with the unscoped trigger example for your account. These are documented examples of delivery and handler routing. [Event matrix and handlers](../../raw/stripe-connect-webhooks-2026-11-07.md#L50-L526) · [Local testing example](../../raw/stripe-connect-webhooks-2026-11-07.md#L528-L544)\n\n## Related Pages\n\n- [[source-stripe-api-webhook-endpoints-create#Configure delivery and event selection]]\n- [[source-stripe-api-v2-core-accounts-event-types#Account events and follow-up retrieval]]\n- [[source-stripe-cli-webhooks#Listen and forward]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-webhooks-2026-11-07|Connect webhooks guide]]\n",
+  "quotes": [
+    {
+      "text": "events for v2 `Accounts` representing customers and recipients of your connected accounts",
+      "location": "raw/stripe-connect-webhooks-2026-11-07.md:21"
+    },
+    {
+      "text": "v2 `Events` use the **Your account** scope, while v1 `Events` use the **Connected accounts** scope",
+      "location": "raw/stripe-connect-webhooks-2026-11-07.md:27"
+    },
+    {
+      "text": "your production webhook URLs receive both live and test webhooks",
+      "location": "raw/stripe-connect-webhooks-2026-11-07.md:31"
+    },
+    {
+      "text": "Each event for a connected account contains a top-level `account` property that identifies the connected account.",
+      "location": "raw/stripe-connect-webhooks-2026-11-07.md:35"
+    },
+    {
+      "text": "no automatic or manual payouts can be processed until the external account is updated.",
+      "location": "raw/stripe-connect-webhooks-2026-11-07.md:59"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-webhooks-2026-11-07.md",
+  "raw_sha256": "4ce653888ab53981d8832df5b410a98a276a7e178e92abcf51d7afe06725cd30",
+  "status": "candidate_ready"
+}

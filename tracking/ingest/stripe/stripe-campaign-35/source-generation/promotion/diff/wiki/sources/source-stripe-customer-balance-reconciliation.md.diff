@@ -1,0 +1,26 @@
+--- wiki/sources/source-stripe-customer-balance-reconciliation.md
++++ wiki/sources/source-stripe-customer-balance-reconciliation.md
+@@ -21,6 +21,8 @@
+ 
+ The default is `automatic` for all customers; the merchant can change the Bank Transfers reconciliation setting and override an individual customer's mode in the Dashboard or Customers API. Set `reconciliation_mode: manual` to override, or `merchant_default` to return to the merchant setting. Automatic reconciliation considers the entire available cash balance in the payment currency, including earlier unreconciled transfers. It considers incomplete PaymentIntents and `open` invoices that are current or became overdue within the last **365 days**. These eligibility and application rules are from the November 7, 2026 capture; the May 5, 2026 capture said **30 days**.
+ 
++- [[source-stripe-invoicing-bank-transfer#Automatic invoice matching]] — The dated invoice-only guide describes a direct transfer-memo reference match that bypasses the 365-day limit. That guide leaves reference support for JPY unresolved.
++
+ For bank transfers in the US, UK, EU, and MX, Stripe applies funds in this order:
+ 
+ 1. Match the transfer reference to one invoice number. Reference matching can apply no more than the amount of the triggering transfer.
+@@ -32,6 +34,14 @@
+ The later steps consider remaining available cash balance, including older funds. In JPY, Stripe does not use reference matching: it finds an exact-balance group with the same tie breaks, then fully funds invoices by oldest **finalization** time, then applies remaining funds to incomplete PaymentIntents by oldest **confirmation** time. The older capture described exact matching against the amount the customer sent, and described US/UK/EU/MX invoice fallback by oldest finalization time. Keep those as dated historical descriptions rather than current rules.
+ 
+ When funds arrive, automatic reconciliation can partially fund an incomplete PaymentIntent. It applies an incoming transfer as a **partial invoice payment** only when automatic partial reconciliation is enabled and the customer includes the invoice number in the transfer memo. At invoice finalization, existing cash balance is applied only if it can fully pay the invoice after the configured underpayment threshold; otherwise Stripe leaves it unapplied. These automatic invoice conditions do not prohibit manual partial invoice funding in the Dashboard.
++
++- [[raw/stripe-invoicing-automated-collections-2026-11-07]] — Dated navigation to invoice collection and reconciliation guides.
++
++- [[source-stripe-invoicing-automatic-collection#November 2026 one-off invoice recovery]] — Standalone invoice retry settings, communications and collection constraints.
++
++- [[source-stripe-legacy-apis#November 2026 deprecated Sources invoice reconciliation]] — Historical ACH Credit Transfer Sources invoice reconciliation and current guide handoff.
++
++- [[source-stripe-invoicing-no-code-guide#November 2026 no-code Stripe Invoicing]] — No-code invoice setup and separate collection, retries and reconciliation paths.
+ 
+ ## Manual reconciliation and identities
+ 

@@ -1,0 +1,47 @@
+--- wiki/sources/source-stripe-legacy-apis.md
++++ wiki/sources/source-stripe-legacy-apis.md
+@@ -6,6 +6,8 @@
+ canonical_url: "https://docs.stripe.com/payments/charges-api"
+ original_format: webpage
+ raw_files:
++  - "stripe-api-tokens-2026-11-07.md"
++  - "stripe-api-tokens-create-card-2026-11-07.md"
+   - "stripe-api-sources-attach-2026-11-07.md"
+   - "stripe-api-sources-create-2026-11-07.md"
+   - "stripe-api-sources-detach-2026-11-07.md"
+@@ -51,6 +53,26 @@
+ - **Sources for cards and legacy Cards.** Both Older APIs captures describe Sources card acceptance as deprecated with no then-current shutoff plan. The separate [November transition guide](https://docs.stripe.com/payments/payment-methods/transitioning) instead plans to stop Sources card acceptance and legacy Cards support, requires migration for Sources card payments and says Stripe will send email. The dedicated [November Sources guide](https://docs.stripe.com/sources) broadly requires existing Sources users to migrate and bars new integrations from using Sources. The [detailed November card migration](https://docs.stripe.com/payments/payment-methods/migrate-from-legacy-cards-sources) separately covers ending creation of Card or Source objects, including creation through Tokens, and their use for payments. These notices leave specific timing, email delivery and account enforcement unverified.
+ - **Legacy ACH.** Both Older APIs captures describe older ACH as usable by existing users pending upgrade. The dedicated [November ACH with Charges guide](https://docs.stripe.com/ach-deprecated) blocks new legacy onboarding, directs new integrations to current ACH Direct Debit and recommends Payment Intents migration for existing integrations. The separate November card Charges guide does not cover ACH.
+ 
++### November 2026 Tokens API overview
++
++The [November 7 Tokens reference](https://docs.stripe.com/api/tokens) describes tokenization of sensitive card or bank-account details and personally identifiable information. The resulting token represents the information and goes to the server for use. Stripe recommends client-side tokenization through its supported payment integrations so sensitive card data does not touch the integrator’s server. For direct API tokenization, the integrator is responsible for applicable PCI requirements and protecting the secret key. The overview discusses both key types, with operation-specific key restrictions in the individual references (Tokens raw lines 37–41).
++
++The reference says tokens cannot be stored or used more than once. It directs readers to Customer or External Account objects for later use of card or bank details. It lists six `POST /v1/tokens` variants for bank accounts, cards, CVC updates, persons, PII, and Connect accounts, and `GET /v1/tokens/{id}` to retrieve a token. See [[stripe-api-tokens]] for the dated operation routes. The separate legacy payment migration notices above describe the scope for legacy Card and Source creation (Tokens raw lines 7–41).
++
++- [[raw/stripe-api-tokens-object-2026-11-07]] — Token Object schema, including single-use status and nullable card, bank account, and client fields.
++
++- [[raw/stripe-api-tokens-retrieve-2026-11-07]] — Tokens Retrieve endpoint.
++
++- [[source-stripe-api-tokens-create-cvc-update]] — Create a single-use CVC Update Token through the documented manual-confirmation route.
++
++- [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.
++
++### November 2026 Create a Card Token API
++
++The [November 7 Card Token reference](https://docs.stripe.com/api/tokens/create_card) documents `POST /v1/tokens` for a single-use token representing a credit card’s details in the v1 API. The reference describes one use through Charge creation or Customer attachment. It requires access to raw card data APIs and points most integrations to Stripe's recommended payment integrations. The separate legacy payment migration notices above still apply within their stated scope (Card Token raw lines 5–9).
++
++If a Customer is supplied, `card` must be the ID of a Card belonging to that Customer. Without a Customer, `card` is a card-details dictionary. The reference returns the created token or raises an error. The `2026-10-28.endive` example illustrates an unused non-live token and unchecked CVC. It shows no charge or verification result (Card Token raw lines 13–60 and 62–69).
++
+ ## Card-payment flow in the dedicated Charges guide
+ 
+  | Step | Charges API (legacy) | Payment Intents API |
+@@ -294,6 +316,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-tokens-2026-11-07|Tokens API family, captured 2026-11-07]]
++- [[raw/stripe-api-tokens-create-card-2026-11-07|Create a Card Token API, captured 2026-11-07]]
+ - [[raw/stripe-api-sources-attach-2026-11-07|Attach a Source API, captured 2026-11-07]]
+ - [[raw/stripe-api-sources-create-2026-11-07|Create a Source API, captured 2026-11-07]]
+ - [[raw/stripe-api-sources-detach-2026-11-07|Detach a Source API, captured 2026-11-07]]

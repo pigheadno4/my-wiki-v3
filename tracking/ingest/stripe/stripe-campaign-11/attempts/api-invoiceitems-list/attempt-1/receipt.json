@@ -1,0 +1,67 @@
+{
+  "job_id": "api-invoiceitems-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoiceitems/list",
+  "raw_path": "raw/stripe-api-invoiceitems-list-2026-11-07.md",
+  "raw_sha256": "25baeede68c76f1464416b68d306211644eca641d099f70571d6f89d9d701fe2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 90
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with the most recently created invoice items appearing first.",
+      "location": "raw/stripe-api-invoiceitems-list-2026-11-07.md:7"
+    },
+    {
+      "text": "If specifying an invoice, no customer identifier is needed.",
+      "location": "raw/stripe-api-invoiceitems-list-2026-11-07.md:77"
+    },
+    {
+      "text": "If unspecified, no filter is applied.",
+      "location": "raw/stripe-api-invoiceitems-list-2026-11-07.md:83"
+    },
+    {
+      "text": "Each entry in the array is a separate invoice item object.",
+      "location": "raw/stripe-api-invoiceitems-list-2026-11-07.md:90"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 660, 1016-1019",
+      "finding": "Routes to subscription invoice and Invoice Line Item material without the exact Invoice Items list route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 61-68, 97-102, 115-119",
+      "finding": "Covers adding pending or attached invoice items and distinct per-invoice retrieval of `line_item` objects. It lacks account/customer selectors and the pending filter of this endpoint."
+    }
+  ],
+  "findings": [
+    "Raw lines 5-16 document latest-created-first `GET /v1/invoiceitems` and `2026-10-28.endive` fixture with a limit of three.",
+    "Raw lines 64-83 document creation interval, Customer and customer-representing Account selectors, invoice filtering without a required customer identifier, and `pending=true` unattached, false attached, or omitted unfiltered.",
+    "Raw lines 73-90 specify object-ID cursors and page sizes 1–100/default 10, up to limit Invoice Item objects in `data` and empty `data` when none remain. The non-live one-item fixture omits `pending` and illustrates `invoice=null` and `has_more=false` (raw lines 18-60)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The route’s pending-state and customer-selector behavior serves a distinct query from the existing per-invoice line-item collection, and is not described in the pending item creation guide.",
+  "proposed_routing": "Create `wiki/sources/source-stripe-api-invoiceitems-list.md` or a substantive Invoice Items family section linked from `wiki/stripe-index.md`. Cross-link the subscription draft/pending guidance and distinguish the separate per-invoice lines route.",
+  "uncertainties": [
+    "The individual no-filter descriptions do not give combined-filter precedence or Customer/Account combination rules, nested `created` options, error behavior, or runtime visibility. Preserve the distinction between `invoiceitem` and `line_item` records."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoiceitems/list provides `GET /v1/invoiceitems`, ordered newest created first; the request example uses `2026-10-28.endive` and `limit=3` (raw lines 5-16). It offers optional `created` interval, `customer` or customer-representing `customer_account` filters and an `invoice` filter that needs no customer identifier. `pending=true` limits to unattached invoice items, `false` to attached, and omission leaves pending unfiltered. The existing object-ID cursors page backward or forward; limit is 1–100/default 10. `data` contains up to the limit of separate Invoice Item objects and is empty when none remain (raw lines 62-90). The non-live fixture illustrates one item with `invoice=null` and `has_more=false` without a `pending` parameter (raw lines 18-60). No combined-filter precedence, error, or expanded date schema is established.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/invoiceitems/list. Existing subscription invoices cover creating pending items and `GET /v1/invoices/{id}/lines`, a separate collection of `line_item` objects. Raw lines 62-90 have factual filter and pagination rules that those routes lack. Add a searchable Invoice Items list source, retaining the no-customer-needed invoice filter, separate Customer and Account identifiers, three pending states, and latest-created ordering at raw lines 5-7. Keep the response sample scoped to raw lines 18-60 and preserve the unresolved combined-selector and error behavior. The date parameter variant link is supplemental navigation."
+  }
+}

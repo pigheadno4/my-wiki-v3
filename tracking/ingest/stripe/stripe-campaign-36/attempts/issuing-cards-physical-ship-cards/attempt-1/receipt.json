@@ -1,0 +1,79 @@
+{
+  "job_id": "issuing-cards-physical-ship-cards",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/cards/physical/ship-cards",
+  "raw_path": "raw/stripe-issuing-cards-physical-ship-cards-2026-11-07.md",
+  "raw_sha256": "a7dbe889f1e47ad07e1eb533df96c03ff4766145400cd1e33f94836d0dd7cd00",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 243
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Cards created are batched and sent to our printer for fulfillment at 6 am (UTC) the next day.",
+      "location": "raw/stripe-issuing-cards-physical-ship-cards-2026-11-07.md:18"
+    },
+    {
+      "text": "For bulk issuance, the EORI reference number is mandatory.",
+      "location": "raw/stripe-issuing-cards-physical-ship-cards-2026-11-07.md:102"
+    },
+    {
+      "text": "After the card is submitted to the third-party printer for fulfillment, you can no longer update your shipment.",
+      "location": "raw/stripe-issuing-cards-physical-ship-cards-2026-11-07.md:220"
+    },
+    {
+      "text": "If it’s submitted to the vendor before the cancellation occurs, it’s still billed and shipped.",
+      "location": "raw/stripe-issuing-cards-physical-ship-cards-2026-11-07.md:222"
+    },
+    {
+      "text": "The recipient of a bulk issuance must meet all applicable PCI certification requirements.",
+      "location": "raw/stripe-issuing-cards-physical-ship-cards-2026-11-07.md:228"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–11",
+      "finding": "Routes to Stripe catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing lines 1565–1575 and Acacia validation and Dahlia shipping business-name routes",
+      "finding": "Indexes Card operation and dated field changes. The selected guide supplies fulfillment and packaging conditions."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Physical cards and personalization",
+      "finding": "Existing concept routes personalization review and physical bundles but does not give daily packaging limits or shipment cutoff in that section."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-create.md",
+      "scope": "September 2024 Acacia Issuing shipping validation and July 2026 Dahlia Issuing shipping business name",
+      "finding": "Existing source covers dated submitted enum and optional shipping.business_name. The new guide's address-line advice and submission cutoff are a separate surface."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-update.md",
+      "scope": "Status and cancellation and Field locators",
+      "finding": "Existing source covers permanent card cancellation and links shipping parameters. It does not give the post-submission billing/shipping consequence."
+    }
+  ],
+  "findings": [
+    "The dated shipping guide distinguishes individual and bulk packaging, next-day printer batching, Dashboard tracking availability, and after-shipment balance deductions.",
+    "Service classes, tracking, prices, signatures and delivery ranges depend on the documented origin/service. Region and customs address fields, postal routing and recipient certification are separate constraints.",
+    "Shipment mutation closes at printer submission despite continued Card cancellation. Submitted canceled cards may still ship and be billed. Bulk groups by same day and destination with recipient-name qualification, max 2,000 per box, per-box cost and tracking."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Unique operational shipping and cancellation cutoff, bulk recipient/certification and tracking semantics, plus dated market and customs scope are not covered by the existing Card endpoints.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-cards-physical-ship-cards.md under wiki/stripe-index.md#api/issuing, with links from wiki/concepts/stripe-issuing.md#Physical cards and personalization, wiki/sources/source-stripe-api-issuing-cards-update.md#Field locators, and the Acacia submitted/shipping and Dahlia business-name sections where helpful.",
+  "uncertainties": [
+    "Shipping rates, carrier availability, non-restricted destinations and delivery ranges are dated and not a live eligibility or delivery guarantee.",
+    "Both the UK-merchants and EU-merchants headings lead to text describing shipments originating in the UK. Do not silently reinterpret the EU-merchants table as EU-origin.",
+    "The introductory grouping rule names both address and shipment recipient name. The later bulk section shortens this to destination; preserve the more precise scope."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/cards/physical/ship-cards distinguishes individual envelopes addressed to the cardholder from bulk cards sent without carriers or envelopes, grouping by same day, address and recipient name, with up to 2,000 cards per box (raw lines 9-12). Cards are batched to the printer next day at 06:00 UTC, tracking where indicated is available in Dashboard 24 hours after creation, and fees are deducted after shipment (raw lines 14-24). US-origin options distinguish standard, express and priority, tracking only optionally omitted within US or Canada, signature only on supported methods with no signature default, and phone handling for individual EU/UK destinations. UK-merchant and EU-merchant tables have separate currencies while both are described as UK-origin, with estimates and courier/customs scope (raw lines 26-86). The guide lists countries requiring shipping.address.state, USPS for APO/FPO/PO Boxes, local-phone guidance for Express/Priority, and mandatory EORI for UK/EU bulk (raw lines 88-106). The country exclusion list applies to fiat-funded Issuing; stablecoin-backed programs instead use approved markets (raw lines 108-216). Shipping service/address can be changed via Dashboard or Update until submitted to the printer. The Card can be canceled separately, but an already-submitted card is still billed and shipped (raw lines 218-222). Bulk requires PCI verification and recipient certification, with account-team exception scope, no stated overall quantity cap, per-box limits/pricing/tracking, shipping.type=bulk, and Card tracking readback via issuing_card.updated (raw lines 224-243).",
+    "Q2": "https://docs.stripe.com/issuing/cards/physical/ship-cards warrants source_required at wiki/sources/source-stripe-issuing-cards-physical-ship-cards.md. Link from the Issuing catalog, concept and Card Update. Preserve cancellation versus shipment cutoff, grouping by address, name and day, per-box limit, tracking and webhook, and the fiat-funded versus stablecoin market qualifiers (raw lines 9-12, raw lines 108-112, raw lines 218-243). Keep exact dated table and exclusion list as locators, with UK-origin wording, estimate and rate limits (raw lines 26-86, raw lines 112-216). Link the Card schemas, address validation and Dashboard as navigation unless read separately (raw lines 102-106, raw lines 218-243)."
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "job_id": "event-destinations-eventgrid",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/event-destinations/eventgrid",
+  "raw_path": "raw/stripe-event-destinations-eventgrid-2026-11-07.md",
+  "raw_sha256": "ae4c9a97ee713e14ccea6089e4467ba98570961d116a98234e42ee2866c93dc8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 165
+    },
+    {
+      "start": 166,
+      "end": 220
+    },
+    {
+      "start": 221,
+      "end": 233
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Existing partner topics and event delivery will continue to function even after the authorization expires.",
+      "location": "raw/stripe-event-destinations-eventgrid-2026-11-07.md:43"
+    },
+    {
+      "text": "Activate the partner topic within 7 days of the event destination’s creation.",
+      "location": "raw/stripe-event-destinations-eventgrid-2026-11-07.md:87"
+    },
+    {
+      "text": "events will be sent to Event Grid and persisted for 24 hours.",
+      "location": "raw/stripe-event-destinations-eventgrid-2026-11-07.md:100"
+    },
+    {
+      "text": "wrapped in the `data` property within the CloudEvents envelope.",
+      "location": "raw/stripe-event-destinations-eventgrid-2026-11-07.md:191"
+    },
+    {
+      "text": "You can’t subscribe to the `issuing_authorization.request` event type for Event Grid destinations.",
+      "location": "raw/stripe-event-destinations-eventgrid-2026-11-07.md:225"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1803-1810",
+      "finding": "Destination API family and operation routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-event-destinations.md",
+      "scope": "lines 8-20",
+      "finding": "Existing transports and delivery status surface."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-event-destinations-object.md",
+      "scope": "lines 36-46",
+      "finding": "Azure Event Grid versioned transport and disabled reason with recovery unspecified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-event-destinations-create.md",
+      "scope": "lines 14-16",
+      "finding": "Exact Create and event scope references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "line 36",
+      "finding": "Snapshot Checkout event route uses `checkout.session.completed`."
+    }
+  ],
+  "findings": [
+    "Azure resource provider and partner authorization precede the Stripe destination. Authorization expiry prevents new partner topics and does not stop existing delivery (raw lines 15-43).",
+    "Create destination with Azure and Stripe scope, activate the topic within seven days or it is deleted and destination disabled, then add Azure subscription and handler. Otherwise Azure retains events for 24 hours without handler delivery (raw lines 49-114).",
+    "CloudEvents wrapper and response-sensitive limits are distinct. The Checkout event name in this guide differs from the existing event catalog (raw lines 189-226)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Azure-specific topic lifecycle, subscription gate, envelope, and synchronous-response exclusions fill implementation gaps in the API reference and release notes.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-event-destinations-eventgrid.md with reciprocal links from wiki/concepts/stripe-event-destinations.md ## Destinations and delivery, the Azure headings in the Core Event Destination Object and the provider destination section.",
+  "uncertainties": [
+    "Azure region links to AWS in the capture and Checkout event naming differs from the snapshot catalog. No actual topic creation, activation, retry or delivery is observed (raw lines 71-87,118-149,223-226)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/event-destinations/eventgrid documents Stripe delivery to an Azure Event Grid partner topic. Register `Microsoft.EventGrid` for the Azure subscription and create a Stripe partner authorization in the selected resource group. Ninety days is guidance for creating new topics; expiration does not affect existing topics or delivery. Create the live or sandbox destination with subscription ID, resource group, region and event scope. The API example prose lists `@accounts`, `@organization_members` and `@organization_members/@accounts` (raw lines 15-83). Activate the partner topic within seven days of destination creation. Otherwise Azure deletes it, Stripe disables the destination, and a new destination is needed. Sandbox topic naming strips `test_`. Create an Azure event subscription and handler; without them Event Grid retains events for 24 hours without delivery to a handler (raw lines 85-114). CloudEvents v1.0 wraps the original Stripe event in `data`; hydrate thin events separately. Stripe-to-destination live retries use exponential backoff for up to three days, and sandbox retries three times over a few hours. Disabled or deleted at retry time suppresses that event’s later attempts. Re-enabled before the retry preserves future attempts. These rules apply upstream of Azure’s separate 24-hour persistence without a handler. The guide gives manual resend up to 15 days, with no event order guarantee (raw lines 98-100, 155-176). It describes both the account API version when an event occurs and the destination’s specified version when rendering without resolving general precedence. Neither a later account upgrade nor a newer-version v1 retrieval changes existing event objects (raw lines 178-180). Real-time `issuing_authorization.request` is unavailable for this transport. For Checkout completion, the guide says Event Grid receipt does not affect redirects and points to webhooks; it prints `checkout_sessions.completed`, which differs from the wiki’s snapshot catalog spelling. No delivery result is demonstrated (raw lines 191-226).",
+    "Q2": "Use source_required for https://docs.stripe.com/event-destinations/eventgrid. Create a dated Azure Event Grid integration source linked from `Destinations and delivery` in `wiki/concepts/stripe-event-destinations.md`, the existing April Azure destination section and the provider index. The operation and changelog routes cover transport and returned status, leaving a gap for seven-day activation, recreation after automatic disable, downstream handler gate, CloudEvents wrapping and response-sensitive limits (raw lines 85-114,182-226). Azure documentation and test trigger links are separate routes (raw lines 104-106,118-149). Preserve Stripe-versus-Azure lifecycle, live/sandbox retry and naming distinctions, the captured wrong-provider region hyperlink and the Checkout name discrepancy without assuming account-specific outcomes (raw lines 71-87,94-100,159-176,223-226)."
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-connect-cardholders-controls",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/issuing/connect/cardholders-controls",
+  "raw_path": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md",
+  "raw_sha256": "e533b7a538a781e81673884f40a616f2de6615d5b64bae54c3ae18475ed4d246",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 78
+    }
+  ],
+  "quotes": [
+    {
+      "text": "These validation requirements apply to any new cardholders you create and existing cardholders you update after October 31, 2024.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:15"
+    },
+    {
+      "text": "Don’t retry the API request until you receive this event.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:24"
+    },
+    {
+      "text": "Don’t resubmit the original request without including the requested information.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:33"
+    },
+    {
+      "text": "Your billing address must be a valid physical address and can’t be a PO box.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:55"
+    },
+    {
+      "text": "All the other values result in a deliverable status in sandboxes.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–8",
+      "finding": "Links Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Issuing concept route lines 5627–5633",
+      "finding": "Routes to the Issuing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards lines 14–24",
+      "finding": "Routes to create and object references and notes active status can still be blocked on identity verification."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cardholders-create.md",
+      "scope": "Billing and printed name line 14, status and verification lines 26–28",
+      "finding": "API reference has requirements and example but not the decision path for review/update errors or address deliverability."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cardholders-update.md",
+      "scope": "Status/requirements lines 20–22",
+      "finding": "Covers cardholder authorization state and example past-due readback."
+    },
+    {
+      "path": "raw/stripe-api-events-types-2026-11-07.md",
+      "scope": "Event-name cross-check excerpt, lines 650–653",
+      "finding": "The dated public event list prints issuing_cardholder.updated for an issuing.cardholder update. The primary guide prints cardholder.updated and links to Cardholder requirements.past_due."
+    }
+  ],
+  "findings": [
+    "Validation for new or updated cardholders after October 31, 2024 includes street addresses and expanded disallowed names. For a review without an immediate request for information, Stripe decides and updates disabled_reason. The guide says to wait for its named cardholder.updated event before retry. If additional information is required, inspect requirements.past_due and submit requested information via Cardholder Update. See raw lines 9-33.",
+    "Verify invalid names and escalate suspected mistakes to Stripe. Use the individual name subject to supported exceptions. Billing requires a valid physical street address while card shipping can use a PO box. Initially accepted addresses can later be invalidated and reported via cardholder.updated. Sandbox 123 Fake Street exercises undeliverability, while the guide says all other sandbox values are treated as deliverable. See raw lines 35-66.",
+    "Cardholder active is the platform enablement default and may still be blocked by screening. Cardholder inactive causes attached-card authorization declines with cardholder_inactive. Dashboard creation automatically uses the updated flow. See raw lines 68-78."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Review versus missing-information handling, naming and address correction, and the sandbox discriminator are actionable product distinctions beyond API create/status requirements.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-connect-cardholders-controls.md. Link from wiki/concepts/stripe-issuing.md#Cardholders and cards and the provider Issuing catalog, with related Cardholder Create, Object and Update links.",
+  "uncertainties": [
+    "The guide names potential business-name exceptions and directs platforms to Stripe for confirmation. It does not give a rule table or guarantee a specific exception.",
+    "The sandbox sentinel exercises a synthetic result and does not demonstrate live delivery or a live address screen. Cardholder active expresses platform enablement without processor or network approval.",
+    "The guide's cardholder.updated anchor points to requirements.past_due. The related v1 event list excerpt uses issuing_cardholder.updated as the published type."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/connect/cardholders-controls documents Issuing and Connect Cardholder validation. Its new/updated-cardholder rules after October 31, 2024 require street addresses and expand disallowed names. For a name/DOB review error without requested information, Stripe makes the decision and updates disabled_reason. Await the event that the guide spells cardholder.updated before retry. For an error indicating more information, read requirements.past_due and update with the requested details without replaying the unchanged request (raw lines 9-33). Verify invalid names with the customer, escalate suspected false positives to Stripe, and normally use the individual name, with candidate exceptions for sole proprietors and listed use cases. PO boxes can be used for card shipping and are excluded as billing addresses. An initially accepted address can be invalidated later through the event the guide spells cardholder.updated. In sandboxes billing[address][line1]=123 Fake Street gives undeliverable and the guide says other values are deliverable (raw lines 35-66). An active default can be blocked by screening. Cardholder inactive makes attached-card authorizations decline with cardholder_inactive, and Dashboard creation applies the new flow automatically (raw lines 68-78). The capture does not give a live screening result or a list of approved exceptions.",
+    "Q2": "https://docs.stripe.com/issuing/connect/cardholders-controls warrants source_required because the existing Cardholder API concept and object routes cover requirements and status, while the guide supplies the review-timing split, correction rules, later address webhook and sandbox condition (raw lines 17-66). Add wiki/sources/source-stripe-issuing-connect-cardholders-controls.md under Issuing and link it from wiki/concepts/stripe-issuing.md#Cardholders and cards. Keep the release-date scope, approval/enablement distinction, physical billing versus shipping separation and sandbox test limitation. Treat linked API fields, support and watchlist pages as navigation; they supply no independently captured behavior here (raw lines 11-15, raw lines 24-41, raw lines 55-78). For both the review decision and a later invalid address, the guide prints cardholder.updated and links to Cardholder requirements.past_due (raw line 24, raw line 60). Preserve that wording and note that the dated public v1 event list prints issuing_cardholder.updated for an issuing.cardholder update (raw/stripe-api-events-types-2026-11-07.md lines 650–653)."
+  }
+}

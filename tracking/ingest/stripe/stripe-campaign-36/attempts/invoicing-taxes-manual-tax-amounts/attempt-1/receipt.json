@@ -1,0 +1,78 @@
+{
+  "job_id": "invoicing-taxes-manual-tax-amounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/taxes/manual-tax-amounts",
+  "raw_path": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-11-07.md",
+  "raw_sha256": "065711c9e6d40fe398892d560b9b828b6f46469d96d824e706329a135e139624",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 186
+    }
+  ],
+  "quotes": [
+    {
+      "text": "No validations are run on these fields to make sure they’re consistent with the tax amounts specified.",
+      "location": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-11-07.md:82"
+    },
+    {
+      "text": "Tax amounts can’t change after the invoice is finalized.",
+      "location": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-11-07.md:86"
+    },
+    {
+      "text": "Both invoice line items have the same `tax_rate` ID under the `tax_amount`.",
+      "location": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-11-07.md:137"
+    },
+    {
+      "text": "The field is required when the corresponding invoice line item has manual tax amounts.",
+      "location": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-11-07.md:145"
+    },
+    {
+      "text": "Existing manual tax amounts persist on the invoice line item unless directly edited.",
+      "location": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-11-07.md:177"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Uses the provider index for Stripe-specific retrieval."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoice-line-item and March 2025 Basil manual invoice line tax field routes",
+      "finding": "Catalogs line operations and dated field availability."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Update a single draft invoice line item and March 2025 Basil manual invoice line tax fields",
+      "finding": "Existing API route covers line-only input, up to 20 amounts, non-mixing including automatic tax, and historical fields. The new guide adds resulting display object and credit-note/reuse scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-create.md",
+      "scope": "Overview and Request and response locators headings",
+      "finding": "Existing separate Create operation is a useful reciprocal location for the conditional imported-tax credit-line workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-taxes-collect.md",
+      "scope": "Dated source scope and Tax Rates manual route heading",
+      "finding": "Covers manual rates and automated tax alongside tax apps. A manually supplied tax amount is a separate workflow."
+    }
+  ],
+  "findings": [
+    "Use imported tax amounts only on lines and before finalization. The supplied amount controls invoice tax, while rate metadata and taxable amount are rendering inputs without consistency validation.",
+    "The guide lists exact deduplication fields and a narrow Credit Note exception for automatically created rates. Linked credit lines with imported taxes require tax amounts.",
+    "The document's reuse prose states a shared tax rate ID, yet the two response examples return different IDs. The second example also sends 50/500 while its response repeats 10/100."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The external calculation and credit-note guide contributes durable no-validation, stale-on-update, conditional credit-note amount and generated TaxRate lifecycle behavior beyond existing single-line parameter references.",
+  "proposed_routing": "Create wiki/sources/source-stripe-invoicing-taxes-manual-tax-amounts.md, catalog under wiki/stripe-index.md#api/invoice-line-item, and link from wiki/sources/source-stripe-subscriptions-invoices.md#Update a single draft invoice line item and wiki/sources/source-stripe-api-credit-notes-create.md#Request and response locators. Keep the separate billing-tax and TaxRate lifecycle routes visible.",
+  "uncertainties": [
+    "Dedupe prose and examples disagree on returned rate identity; the second example's request and response tax/base amounts disagree. Preserve the contradiction and do not claim an observed reuse or arithmetic result.",
+    "The companion single-line API reference adds an automatic-tax restriction and cap. Attribute those details to that separate reference. This guide gives no successful live mutation or external engine calculation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/taxes/manual-tax-amounts describes using an unsupported external tax engine's computed amounts in Stripe Billing. Create an invoice and add an Invoice Item, then set tax_amounts via the separate Invoice Line Item Update before finalization. The guide requires tax_rate_data and lists optional fields. Stripe uses the supplied amount for invoice tax, while taxable amount and rate metadata are for rendering and are not consistency-validated against it. Finalization locks tax amounts (raw lines 7-40, raw lines 58-91, raw lines 163-169). Stripe documents creating or reusing tax rates based on percentage, inclusive, display_name, jurisdiction, jurisdiction_level, country, state and tax_type. Despite this prose and its claim of equal ID across lines, the shown returned IDs differ, and the second request's 50/500 turns into 10/100 in the fixture. Neither runtime reuse nor calculation is established by those examples (raw lines 68-75, raw lines 93-137). Generated rates are not directly reusable on invoice/payment endpoints, directly updateable, or included in the tax-rate list, but can be retrieved by token. Credit Note Create is the stated exception, and a credit line against a line with manual taxes must provide its own tax_amounts (raw lines 137-156, raw lines 179-181). Manual amounts cannot coexist with any line tax rate or invoice default tax rates and persist unless directly edited, potentially going stale when amount, discounts or price changes (raw lines 171-177).",
+    "Q2": "https://docs.stripe.com/invoicing/taxes/manual-tax-amounts warrants source_required at wiki/sources/source-stripe-invoicing-taxes-manual-tax-amounts.md, cataloged at wiki/stripe-index.md#api/invoice-line-item. Add reciprocal locators from wiki/sources/source-stripe-subscriptions-invoices.md#Update a single draft invoice line item and wiki/sources/source-stripe-api-credit-notes-create.md#Request and response locators. The API route covers the update input and separate automatic-tax restriction, whereas this guide answers stale amount behavior, generated tax-rate reuse and lifecycle, and the conditional credit-note requirements (raw lines 82-97, raw lines 137-181). Keep tax amount versus rendering metadata, imported amount versus rate-based or calculated Stripe Tax, and exact conflicting example IDs and amounts distinct (raw lines 68-82, raw lines 99-137, raw lines 183-186)."
+  }
+}

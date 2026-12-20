@@ -1,0 +1,85 @@
+{
+  "job_id": "invoicing-bank-transfer",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/bank-transfer",
+  "raw_path": "raw/stripe-invoicing-bank-transfer-2026-11-07.md",
+  "raw_sha256": "45638e8a8b40d679b0869238c1e43693f6810e9917c552824cb51d46d829ab50",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 180
+    },
+    {
+      "start": 181,
+      "end": 265
+    },
+    {
+      "start": 266,
+      "end": 339
+    }
+  ],
+  "quotes": [
+    {
+      "text": "you can’t enable bank transfers as a default payment method.",
+      "location": "raw/stripe-invoicing-bank-transfer-2026-11-07.md:28"
+    },
+    {
+      "text": "A direct reference match bypasses the 365-day overdue limit.",
+      "location": "raw/stripe-invoicing-bank-transfer-2026-11-07.md:264"
+    },
+    {
+      "text": "a group of invoices (five or fewer)",
+      "location": "raw/stripe-invoicing-bank-transfer-2026-11-07.md:272"
+    },
+    {
+      "text": "if your customer provides an invoice number in the transfer memo.",
+      "location": "raw/stripe-invoicing-bank-transfer-2026-11-07.md:312"
+    },
+    {
+      "text": "It doesn’t cause Stripe to partially apply an existing cash balance",
+      "location": "raw/stripe-invoicing-bank-transfer-2026-11-07.md:314"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 314–320, 810 and api/invoices heading at 1377",
+      "finding": "Indexes general bank transfers and v1 Invoicing API routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-bank-transfers.md",
+      "scope": "Customer Balance Model; Product Support; Sources",
+      "finding": "Existing cash balance/VBAN and product setup retrieval route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "Automatic reconciliation; Manual reconciliation and identities; Unreconciled funds and credit balance",
+      "finding": "Existing broader invoice/PaymentIntent scope and country branches; dated invoice-specific primary differs in emphasis and eligibility phrasing."
+    }
+  ],
+  "findings": [
+    "Invoice default bank transfer method is available for USD and GBP, with other eligible currencies set per invoice. API examples use customer balance and send_invoice followed by separate finalization (raw lines 15-49, raw lines 51-222).",
+    "Invoice-centric algorithm gives direct reference 365-day bypass, then oldest exact invoice, exact group ≤5 and progressive oldest selection (raw lines 250-280).",
+    "Incoming transfer partial reconciliation requires enabled setting and invoice-number memo. Finalization applies existing balance only if it covers threshold-adjusted amount (raw lines 302-316)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dated invoice-specific setup and reconciliation precedence, due/age exception and distinct Dashboard controls add consequential behavior to the general cash-balance summary.",
+  "proposed_routing": "Add wiki/sources/source-stripe-invoicing-bank-transfer.md with heading November 2026 bank transfer payments for invoices, indexed in wiki/stripe-index.md#api/invoices and cross-linked from wiki/concepts/stripe-bank-transfers.md#Product Support and wiki/sources/source-stripe-customer-balance-reconciliation.md#Automatic reconciliation.",
+  "uncertainties": [
+    "Preserve the broader cash-balance summary’s region-specific cases and invoice/mixed-object differences; the primary’s direct-reference statement alone establishes no JPY reference support or mixed invoice/PaymentIntent precedence.",
+    "The introductory underpayment rule has later optional threshold and incoming partial reconciliation paths. The diagrams provide example signals without guaranteeing webhook order."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/invoicing/bank-transfer, the November 7 guide puts customer-specific virtual bank details on invoice PDFs and hosted pages. USD and GBP can have bank transfer as a Dashboard default; other eligible currencies use individual invoices. The API uses `customer_balance` with `send_invoice`, adding lines and finalizing before instructions appear. Use `customer_account` for a customer-configured Account instead of `customer`. The EUR example gives `bank_transfer`, `eu_bank_transfer` and `NL` as sample regional options (raw lines 9-49, raw lines 51-86, raw lines 88-222, raw lines 318-331). On inbound funds, the invoice-specific steps prioritize an invoice number in the memo, which bypasses 365 days overdue, then the oldest exact open invoice, exact combinations of at most five invoices with smallest group then oldest invoice as tie breaks, then paying oldest payable invoices. Amount/group matches require invoices less than 365 days overdue. Unmatched funds stay in cash balance with `cash_balance.funds_available`; manual mode disables automatic reconciliation (raw lines 250-288). The usual underpayment can partially fund an open PaymentIntent while the invoice stays open, and excess can remain in cash balance. Enabling automatic write-off sets the small underpayment threshold; existing cash balance applies at invoice finalization only when it covers the threshold-adjusted total. The separate automatic partial bank transfer setting applies to incoming funds with the invoice number in the memo, including open/past-due invoices, and does not partially apply existing balance at finalization (raw lines 224-248, raw lines 302-316). At 75 days Stripe attempts a return for the aged unreconciled portion. If still present at 90 days, that portion moves to the Stripe balance; later funds have their own timeline (raw lines 290-296). Completed payments can be refunded to the bank or customer balance, potentially triggering another automatic reconciliation on the latter route (raw lines 333-335). The capture supplies no observed payment or transfer return.",
+    "Q2": "For https://docs.stripe.com/invoicing/bank-transfer, recommend source_required. Add wiki/sources/source-stripe-invoicing-bank-transfer.md with heading November 2026 bank transfer payments for invoices, indexed under wiki/stripe-index.md#api/invoices and routed from wiki/concepts/stripe-bank-transfers.md#Product Support and wiki/sources/source-stripe-customer-balance-reconciliation.md#Automatic reconciliation. The existing routes explain general customer balance and mixed-object matching; this capture adds the USD/GBP default boundary, invoice-specific reference bypass, exact-group priorities and adjustment settings (raw lines 15-49, raw lines 250-280, raw lines 302-316). Ownership letter, manual apply and test links supply navigation (raw line 288, raw line 300, raw line 339). Preserve invoice-only stages and date/region boundaries; the broader route describes a country-specific JPY flow and different mixed-object grouping. Leave precedence differences scoped. Do not infer webhooks always arrive in the diagram sequence or that incoming-transfer partial reconciliation applies to finalization (raw lines 224-248, raw lines 250-276, raw lines 310-316)."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "job_id": "capital-api-integration",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/capital/api-integration",
+  "raw_path": "raw/stripe-capital-api-integration-2026-11-07.md",
+  "raw_sha256": "a33ce5ed0c855cd276e5c0ce961561c5c7d6974cd5b44e83ea30a11443f419a9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 334
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Continue to provide access to the financing reporting page after connected accounts fully repay their financing.",
+      "location": "raw/stripe-capital-api-integration-2026-11-07.md:19"
+    },
+    {
+      "text": "You must configure Capital webhook events from your account, not as Connect webhooks.",
+      "location": "raw/stripe-capital-api-integration-2026-11-07.md:88"
+    },
+    {
+      "text": "Don’t send an Account Link URL directly in an offer email",
+      "location": "raw/stripe-capital-api-integration-2026-11-07.md:102"
+    },
+    {
+      "text": "A financing offer with the `accepted` status is pending application review.",
+      "location": "raw/stripe-capital-api-integration-2026-11-07.md:187"
+    },
+    {
+      "text": "enable live mode access to the financing offers API.",
+      "location": "raw/stripe-capital-api-integration-2026-11-07.md:321"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 859–863",
+      "finding": "Capital offer object, delivery and financing summary routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-connect-financing-object.md",
+      "scope": "lines 12–22",
+      "finding": "Object, offered/accepted terms and states."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-financing-offers-mark-delivered.md",
+      "scope": "lines 12–18",
+      "finding": "Individual platform acknowledgment operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-financing-summary-object.md",
+      "scope": "lines 12–24",
+      "finding": "Connected-account summary and status data."
+    }
+  ],
+  "findings": [
+    "The guide joins platform-owned offer events, platform delivery and link security, post-submission review remediation, payout, repayment reporting and live activation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The individual Capital API pages do not cover the required role split, communications workflow and reporting through and beyond repayment.",
+  "proposed_routing": "Add a custom Capital program source in Stripe Capital beside the offer object, mark-delivered and summary references.",
+  "uncertainties": [
+    "The workflow is for eligible connected accounts and examples use sandbox. No specific merchant approval, funding, repayment or legal compliance is demonstrated.",
+    "The guide's mark-delivered cURL does not specify POST; the indexed exact operation reference does."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/capital/api-integration describes a custom Connect platform program covering marketing, in-progress reporting and continued reporting after repayment. Confirm platform branding and use the sandbox to create test offers; list all platform offers and retrieve by ID (raw lines 9-80). Subscribe to capital.financing_offer.created on the platform-account endpoint without connect, send email immediately with the required Stripe BCC, submit user-facing changes for review, and mark delivery afterward. Send a stable platform URL that authenticates the connected account and issues a fresh short-lived capital_financing_offer Account Link, with refresh and return URLs (raw lines 82-147). The principal lifecycle is undelivered, delivered, accepted, paid out, fully repaid. Delivery does not establish engagement, accepted means submitted and pending review, and paid out indicates disbursement. Expiry, cancellation, rejection and replacement are separate paths; canceled is excluded from the documented sandbox webhook simulation (raw lines 149-183, 290-314). Provide the tracker through embedded Capital Financing or capital_financing_reporting. Stripe can send additional requirements directly; loans or cash_advances-only requirements leave other capabilities unaffected, and account.updated is informational (raw lines 185-224). Handle paid-out and fully-repaid events, scope the financing summary to the connected account using Stripe-Account, and keep reporting accessible after repayment. The sandbox Make payment button may take up to 15 minutes to enable. Live automatic offers are daily once enabled; eligibility needs a saved email and live API access requires contacting Stripe (raw lines 226-288, 316-327). These examples establish no actual merchant eligibility, approval or funds movement.",
+    "Q2": "https://docs.stripe.com/capital/api-integration warrants source_required under the Stripe Capital section of wiki/stripe-index.md beside its offer object, mark-delivered and summary references. The capture adds factual platform-vs-Connect webhook configuration, approved materials and BCC, expiring application link handling, review tracker and capability isolation, and reporting after repayment (raw lines 82-147, 185-224, 226-280). Marketing, reconciliation, refill and replacement targets are navigation. Keep delivery, application submission and disbursement distinct, and separate sandbox event simulation from live enablement and funding eligibility (raw lines 149-173, 290-334). Preserve the Financing Offer's accepted state as application submitted and pending review (raw lines 155-157, 185-192). In the separate Financing Summary object, accepted means active financing already paid out (wiki/sources/source-stripe-api-capital-financing-summary-object.md lines 16-24). For marking delivery after sending, follow the exact POST contract in wiki/sources/source-stripe-api-capital-financing-offers-mark-delivered.md line 14. The guide’s cURL lacks a POST flag and request data, so the shown command should not be treated as runnable (raw lines 136-147)."
+  }
+}

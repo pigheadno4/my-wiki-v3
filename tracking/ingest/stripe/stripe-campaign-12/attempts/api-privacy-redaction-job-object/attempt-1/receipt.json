@@ -1,0 +1,67 @@
+{
+  "job_id": "api-privacy-redaction-job-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/privacy/redaction-job/object",
+  "raw_path": "raw/stripe-api-privacy-redaction-job-object-2026-11-07.md",
+  "raw_sha256": "d44be5a8cdfcfe82152bd0737318304df54b74abf813f7e975343994dd5f5991",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "\"object\": \"privacy.redaction_job\",",
+      "location": "raw/stripe-api-privacy-redaction-job-object-2026-11-07.md:12"
+    },
+    {
+      "text": "The job is ready to run or cancel.",
+      "location": "raw/stripe-api-privacy-redaction-job-object-2026-11-07.md:53"
+    },
+    {
+      "text": "The job is complete. The job’s objects are redacted.",
+      "location": "raw/stripe-api-privacy-redaction-job-object-2026-11-07.md:59"
+    },
+    {
+      "text": "Default is `error`.",
+      "location": "raw/stripe-api-privacy-redaction-job-object-2026-11-07.md:65"
+    },
+    {
+      "text": "The first 10 validation errors for the current validation attempt.",
+      "location": "raw/stripe-api-privacy-redaction-job-object-2026-11-07.md:74"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1-9 and 1012; Privacy and Redaction Job scoped search",
+      "finding": "Stripe provider index contains the separate Identity verification redaction route, with no Privacy Redaction Job title found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "lines 14-24",
+      "finding": "Documents the separate Identity VerificationSession redact operation and its own status and event model."
+    }
+  ],
+  "findings": [
+    "A privacy.redaction_job object reports validation, readiness, redaction, completion and cancellation state and can include its redaction targets via expand.",
+    "The default validation mode error requires resolving every validation error; fix attempts automatic repair where possible and can still require manual resolution.",
+    "The object exposes only the first ten validation errors for the current validation attempt and links users to the paginated error list."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Stripe index has Identity VerificationSession redaction, which addresses a different object. There is a gap for the Privacy Redaction Job lifecycle and validation semantics.",
+  "proposed_routing": "Add a Stripe Privacy Redaction Job source route for the object contract, linking its own operations as independently supported and distinguishing the separate Identity route.",
+  "uncertainties": [
+    "The object reference omits complete allowed transitions, eligible object types, fixable conditions, timing, permissions and when cancellation is accepted. The sample is still validating and establishes no completed redaction."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/privacy/redaction-job/object defines a privacy.redaction_job object with ID, creation time in Unix seconds and mode. The sample is live-mode and validating with validation_behavior=error (raw lines 9-32). objects is nullable and includable by expand, with omission by default (raw lines 34-35). created precedes validation; validating checks eligibility; failed means validation failed; ready permits running or cancellation; redacting is in progress; succeeded means the specified objects were redacted. canceling and canceled both say no objects will be redacted (raw lines 37-62). error is the default and all errors must be resolved to run. fix tries automatic remediation and can still leave errors needing resolution (raw lines 64-71). Embedded validation_errors covers the first ten errors for the current attempt, with the separate list route for more (raw lines 73-74). It leaves permissions, eligibility rules, timing and a complete transition matrix unspecified.",
+    "Q2": "https://docs.stripe.com/api/privacy/redaction-job/object should be source_required for a Stripe Privacy Redaction Job source route. The indexed Identity VerificationSession redact source covers its own endpoint and processing/redacted status, so it does not answer questions about this job object. The mode, expansion rule, job statuses, default validation and partial error view are substantive evidence (raw lines 25-74). Linked query targets and the validation error listing pointer are navigation to deeper contracts. Keep object eligibility, automatic remediation boundaries, transition permissions and timings open, and preserve that the validating fixture is still pending."
+  }
+}

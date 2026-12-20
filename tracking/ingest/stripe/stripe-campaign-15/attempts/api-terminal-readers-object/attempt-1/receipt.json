@@ -1,0 +1,73 @@
+{
+  "job_id": "api-terminal-readers-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/readers/object",
+  "raw_path": "raw/stripe-api-terminal-readers-object-2026-11-07.md",
+  "raw_sha256": "82d4aa78cf0d45128adb8841dd579b8f5fdedc5deb388d8c9ca7dc113e48a712",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 130
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The most recent action performed by the reader.",
+      "location": "raw/stripe-api-terminal-readers-object-2026-11-07.md:36"
+    },
+    {
+      "text": "Unlike most other Stripe timestamp fields which use seconds, this field uses milliseconds.",
+      "location": "raw/stripe-api-terminal-readers-object-2026-11-07.md:112"
+    },
+    {
+      "text": "The location identifier of the reader.",
+      "location": "raw/stripe-api-terminal-readers-object-2026-11-07.md:118"
+    },
+    {
+      "text": "This value is `null` for mobile readers. We do not recommend using this field in flows that may block taking payments.",
+      "location": "raw/stripe-api-terminal-readers-object-2026-11-07.md:127"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Monitor readers at line 206 and Terminal concept at line 1308; targeted object entry search",
+      "finding": "Existing monitor and Terminal routes do not include an exact Reader object reference."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal.md",
+      "scope": "Fleet Management, lines 136–143",
+      "finding": "Overview points to Dashboard monitoring and the hardware orders concept; no Reader API telemetry fields are described there."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-monitor-readers.md",
+      "scope": "Dashboard monitoring lines 11–31",
+      "finding": "Existing Dashboard guide describes connection state for smart readers and last active without stating API units or the warning against using API status to gate payments."
+    }
+  ],
+  "findings": [
+    "terminal.reader action is nullable and signifies the most recent reader action. Location is a nullable expandable location identifier.",
+    "last_seen_at is nullable and is the last backend report in Unix milliseconds, unlike most Stripe timestamp fields.",
+    "Reader status is nullable network status (online/offline), null for mobile readers. Stripe advises against using it in flows that may block taking payments.",
+    "The fixture is simulated and test-mode. Device type enum is an object schema, not an availability matrix."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The object reference adds API fields with consequential semantics missing from the existing Dashboard-oriented monitoring route. Millisecond decoding and the payment-gating warning are high-value retrieval facts.",
+  "proposed_routing": "Link a Reader object reference through wiki/stripe-index.md and Fleet Management in wiki/concepts/stripe-terminal.md alongside the Dashboard monitoring guide. Retain device enums and fixture details in the pinned raw.",
+  "uncertainties": [
+    "The schema gives no health freshness guarantees, device eligibility or payment outcome implications. Its example is a simulated device in test mode."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/readers/object defines terminal.reader. The nullable action is the most recent reader action (raw lines 29-36). The nullable last_seen_at is the time of the last Stripe backend report in Unix milliseconds, while location is a nullable expandable ID (raw lines 111-118). Nullable online/offline status describes networking, is null for mobile readers, and Stripe advises against using it in flows that may block taking payments (raw lines 126-130). There is no operation prerequisite or error contract in this object page, and the fixture is simulated and test-mode (raw lines 9-25).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/terminal/readers/object. The Stripe index leads to wiki/concepts/stripe-terminal.md and the Dashboard Monitor Readers source, while this object establishes exact last_seen_at units, network-status nullability for mobile readers and a payment-gating caution for API integrations (raw lines 111-118 and raw lines 126-130). Link under Terminal fleet monitoring. Preserve the advisory wording, the last-backend-report scope, and the distinction between schema/fixture and reader availability (raw lines 9-25 and raw lines 41-103)."
+  }
+}

@@ -34,6 +34,8 @@ Customers can cancel at any time via merchant or bank. Stripe only learns of can
 
 If a multi-use mandate is associated with a disputed payment, it may be deactivated — check and re-collect if needed.
 
+- [[source-stripe-api-mandates-object]] — November 2026 API object reference for Mandate use and statuses, with a SEPA example.
+
 ## Creditor ID
 
 Default: Stripe Creditor ID. Creditor Name priority:
@@ -99,6 +101,8 @@ Real-time ML fraud protection for SEPA, trained specifically for SEPA Direct Deb
 **Payment Element**. The May 3, 2026 acceptance guide uses the Payment Element to collect IBAN and present the mandate. Stripe.js `confirmPayment` submits the existing PaymentIntent. Wait for `payment_intent.succeeded` before fulfilling. See [[source-stripe-sepa-accept-payment]] for processing and decline webhooks, and [[source-stripe-sepa-debit]] for the separate May product guide’s standard T+6 settlement and six-business-day timing guidance.
 
 **Test IBANs**: 19 countries (AT, BE, HR, EE, FI, FR, DE, GI, IE, LI, LT, LU, NL, NO, PT, ES, SE, CH, GB), 8 tokens per country (`pm_success_{cc}`, `pm_successDelayed_{cc}`, `pm_failed_{cc}`, `pm_failedDelayed_{cc}`, `pm_disputed_{cc}`, `pm_exceedsWeeklyVolumeLimit_{cc}`, `pm_exceedsWeeklyTransactionLimit_{cc}`, `pm_insufficientFunds_{cc}`).
+
+- [[raw/stripe-js-react-stripe-js-elements-other-iban-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other iban element.
 
 ## SEPA Subscriptions
 

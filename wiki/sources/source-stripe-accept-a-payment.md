@@ -28,6 +28,8 @@ Dynamic payment methods control ordering and display. Payment method rules gover
 
 The April 20, 2026 Online payments guide stated the account signup and Dashboard prerequisite and linked to online sales, subscriptions, quotes and invoices, in-person acceptance, and tips and donations. Its Checkout Sessions Elements example uses a Session `client_secret`, Checkout initializer or React provider, and Checkout confirmation. The separate April implementation below retains that distinction from a PaymentIntent's client secret and `stripe.confirmPayment`. The November overview's omission of the old no-code links and signup instruction establishes no removal or waiver.
 
+- [[raw/stripe-dev-payments-2026-11-07]] — Dated /dev/payments page copy and external image reference.
+
 ### Checkout UI values and completion
 
 The separate **Accept a Payment** November index uses `ui=embedded-page` as a URL selector. In the captured create API, the full embedded page uses `ui_mode=embedded_page`. The November Checkout Form quickstart sends `ui_mode=form` for the separate embedded form. The Stripe `2026-03-25.dahlia` Checkout Session creation contract replaces `hosted`, `embedded`, and `custom` with `hosted_page`, `embedded_page`, and `elements` and adds `form` separately. Requests using any of the three old values fail on that API version. The April and November metadata examples in [[source-stripe-checkout-sessions]] literally use `ui_mode=custom`. Treat this value as dated sample evidence and use the API contract for the deployed version.

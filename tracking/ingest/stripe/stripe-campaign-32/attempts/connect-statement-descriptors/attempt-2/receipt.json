@@ -1,0 +1,76 @@
+{
+  "job_id": "connect-statement-descriptors",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/statement-descriptors",
+  "raw_path": "raw/stripe-connect-statement-descriptors-2026-11-07.md",
+  "raw_sha256": "4bbd780f17fefe64586f9cf98c312a37d2249fceb57fc553ff8a344f22c48fdb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 240
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-connect-statement-descriptors-2026-11-07.md:18",
+      "text": "must have a statement descriptor that’s at least 5 characters in length."
+    },
+    {
+      "location": "raw/stripe-connect-statement-descriptors-2026-11-07.md:76",
+      "text": "even if the previous prefix is manually set."
+    },
+    {
+      "location": "raw/stripe-connect-statement-descriptors-2026-11-07.md:93",
+      "text": "Using the static component from a connected account requires the account to have the `card_payments` capability."
+    },
+    {
+      "location": "raw/stripe-connect-statement-descriptors-2026-11-07.md:97",
+      "text": "only `statement_descriptor_suffix` is used."
+    },
+    {
+      "location": "raw/stripe-connect-statement-descriptors-2026-11-07.md:181",
+      "text": "first one in its [items.data]"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 2478, 2632 and 4354-4359, Connect guides",
+      "finding": "Routes to dated Charges and Account descriptor changes and the November Connect charge-type guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Settlement and payment methods, lines 95-101",
+      "finding": "Summarizes the usual connected account descriptor and settlement behavior on indirect charges with `on_behalf_of` but leaves fallbacks and overrides to dedicated evidence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "October 2023 Account statement descriptor defaults, lines 66-74",
+      "finding": "Versioned source documents priority and card prefix recomputation when descriptor is updated or defaulted."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "Descriptor and metadata boundaries, lines 90-94",
+      "finding": "Covers card suffix versus non-card override and the combined length."
+    }
+  ],
+  "findings": [
+    "Connect charge descriptors depend on charge type, connected-account card capability and account/platform fallbacks, and account edits can reset a manually set prefix.",
+    "The guide also adds versioned Charges API rules, subscription invoice/product precedence and Japanese descriptor fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing sources cover descriptor ownership and one-time PaymentIntent boundaries, while Connect fallback, reset and subscription precedence are specific durable facts that need a dated route.",
+  "proposed_routing": "Use wiki/sources/source-stripe-connect-charges.md under Settlement and payment methods and wiki/stripe-index.md under Connect guides. Cross-route the Account changes and PaymentIntent descriptor headings.",
+  "uncertainties": [
+    "No live request or issuing-bank display is observed. The guide uses `settings.payments.statement_descriptor_prefix` for the omitted-prefix prose at line 35 and `settings.card_payments.statement_descriptor_prefix` in the API examples, so preserve the examples' paths and avoid silently normalizing the prose."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/statement-descriptors — The November 7, 2026 Connect guide documents a full static descriptor or a prefix plus dynamic suffix. Platforms and connected accounts with `card_payments` must have a descriptor at least five characters long. Account create/update, hosted or embedded onboarding, and full/Express Dashboard are described setup routes, with Dashboard users able to update their settings. After onboarding, the described Account Update route for descriptor and prefix is for accounts without full Stripe Dashboard access. The platform must set the descriptor when it handles onboarding. The guide lists business profile name, doing-business-as wording, URL and legal name in onboarding generation and describes an initial 10-character prefix. Higher-precedence account details can reset an auto-derived descriptor in the order business name, URL, legal name, and any full descriptor change recalculates the prefix even if manually set (raw lines 11-41 and raw lines 74-76). Destination or separate charges without `on_behalf_of` use platform static information; direct charges and the corresponding indirect flows with it use the connected account's static component, which requires `card_payments`. For general support details, use the account's business-profile support field, then the platform support field, then the account's identity. With `on_behalf_of`, Stripe first looks at the designated connected account and falls back for missing business information to the platform's business profile, then the platform's identity. For a dynamic component a missing connected-account prefix falls back separately to the platform prefix (raw lines 101-108). The 2–10 character prefix plus `*`, space and suffix counts toward 22 characters sent to card networks (raw lines 78-110 and raw lines 141-147). The `/v1/charges` API from `2019-02-19` treats `statement_descriptor` as a dynamic component and an explicit suffix wins. Prior versions ignore those parameters and use platform static details (raw lines 95-99). PaymentIntents use a dynamic suffix only for cards and `statement_descriptor` as a one-time non-card override. Subscription and invoice PaymentIntents are automatically created, so use Invoice or Product settings. Invoice wins over the Product for the first qualifying item in Subscription `items.data`, then the charge-type default. Finalized subscription invoices normally cannot be edited. To add the custom descriptor, the guide instructs setting the subscription's `collection_method=send_invoice` and possibly the invoice's `auto_advance=false` (raw lines 145-182). Japanese kanji and kana static fields and dynamic card suffix options are shown (raw lines 184-240). These examples do not show what a bank actually displays.",
+    "Q2": "https://docs.stripe.com/connect/statement-descriptors — Use source_required under Settlement and payment methods in wiki/sources/source-stripe-connect-charges.md and Connect guides in wiki/stripe-index.md. The existing charge summary covers the usual `on_behalf_of` ownership, while this capture adds connected-account capability, platform fallback, data priority and prefix reset including manually set prefixes, and invoice/product ordering (raw lines 74-110 and raw lines 167-182). Cross-route October 2023 Account statement descriptor defaults in wiki/sources/source-stripe-api-accounts-update.md and Descriptor and metadata boundaries in wiki/sources/source-stripe-payment-intents.md. Preserve the `2019-02-19` `/v1/charges` boundary, the card/non-card PaymentIntent split and Japanese fields (raw lines 95-99, raw lines 145-165, and raw lines 184-240). The generated-prefix wording at raw line 35 uses `settings.payments.statement_descriptor_prefix`, whereas the setter examples use `settings.card_payments.statement_descriptor_prefix` (raw lines 112-139). Linked API, requirements and Japanese documentation are navigation from this capture. Keep card network transmission scoped separately from example values and actual statement display."
+  }
+}

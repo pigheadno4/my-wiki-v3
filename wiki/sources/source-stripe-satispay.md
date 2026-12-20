@@ -2,10 +2,11 @@
 title: "Stripe: Satispay Payments"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-03
 original_format: webpage
 canonical_url: https://docs.stripe.com/payments/satispay
 raw_files:
+  - "stripe-changelog-endive-2026-09-30-satispay-payments-capability-for-accounts-v2-api-2026-11-07.md"
   - "stripe-payments-satispay-2026-11-07.md"
   - "stripe-satispay-2025.md"
 tags: [stripe, wallets, satispay, italy, eur, disputes, refunds, connect]
@@ -22,9 +23,13 @@ Satispay is a stored-value wallet on [[stripe|Stripe]] for customers in Italy, w
 
 The May guide lists 13 named prohibited categories and a discretion catch-all (lines 107–124). The November guide distinguishes prohibited and restricted MCC categories and lists 33 codes, all marked prohibited in the captured table (lines 22–62). The change from labels to codes leaves the current eligibility of omitted May labels, such as Automobile Associations, unresolved.
 
+- [[raw/stripe-changelog-basil-2025-03-31-satispay-lpm-2026-11-07]] — 2025-03-31.basil reference. Historical Satispay single-use launch for businesses in Italy accepting EU buyers.
+
 ## Capture and product support
 
 Both guides list manual capture. November also lists partial capture and excludes multicapture, overcapture, extended and flexible extended authorizations, incremental and decremental authorizations, and reauthorizations (lines 86–97). The November table lists full-page and embedded Checkout, Payment Links, Payment Element and in-app payments. It excludes Express Checkout Element, Payment Method Messaging Element, Managed Payments and Terminal (lines 184–201). Enable Satispay in Stripe payment method settings for Stripe front ends. Use the [[source-stripe-satispay-accept-payment|acceptance guide]] for the separate integration routes.
+
+- [[raw/stripe-changelog-basil-2025-05-28-satispay-capture-method-option-2026-11-07]] — 2025-05-28.basil reference. Satispay-specific PaymentIntent capture_method option and listed REST branches.
 
 ## Recurring payments and mandates
 
@@ -33,6 +38,8 @@ The May method guide marked recurring payments unsupported and listed Subscripti
 The November 7 method guide lists reusable and recurring support, PaymentIntents with `setup_future_usage`, SetupIntents, off-session payments, Billing, Invoicing and Customer Portal (lines 11, 84 and 194–208). The November 7 wallet product matrix still marks Subscriptions, Invoicing and Customer Portal unsupported (header line 188 and Satispay row 203). Separately, the [[raw/stripe-changelog-dahlia-2026-06-24-satispay-recurring-payments-2026-11-07|2026-06-24.dahlia changelog]] documents on- and off-session saving with Intent APIs and Satispay under Subscription and Invoice `payment_settings.payment_method_types`. Specific Checkout variant modes, Customer Portal behavior and individual account eligibility remain unresolved.
 
 In the November method guide, the customer authorizes future payments in Satispay. Stripe records the authorization automatically in Checkout or Payment Element and stores a Mandate associated with the PaymentMethod. Satispay collects the authorization directly, and the guide says custom payment flows need no additional mandate language for this method. After a SetupIntent, use its `mandate` ID to retrieve mandate details. After saving through a PaymentIntent, use its `payment_method` ID for future payments. Customer revocation triggers `mandate.updated` and blocks future use of that method. A merchant can instead detach the PaymentMethod to stop future payments. A later charge has its own outcome. See November lines 164–182 and the separate [[raw/stripe-payments-satispay-set-up-future-payments-2026-11-07|future-payment setup routes]].
+
+- [[raw/stripe-billing-subscriptions-satispay-2026-11-07]] — November subscription implementation selector for Satispay.
 
 ## Disputes
 
@@ -50,6 +57,14 @@ The May guide requires `satispay_payments` active on the platform and the connec
 
 November ties the descriptor in the Satispay app to charge type and describes overriding the account default using `statement_descriptor` when creating a PaymentIntent or `payment_intent_data.statement_descriptor` for Payment Links and Checkout. The May capability and charge-type table remain dated guidance. See May lines 159–179 and November lines 231–237.
 
+### September 2026 Endive Satispay Accounts v2 capability
+
+The September 30, 2026 Endive changelog adds `configuration.merchant.capabilities.satispay_payments` to Accounts v2. Set `configuration.merchant.capabilities.satispay_payments.requested=true` on [[source-stripe-api-v2-core-accounts-create#Create a configured Account|Create]] or [[source-stripe-api-v2-core-accounts-update#Update a configured Account|Update]] to request the capability. The Account object exposes `status` and `status_details`. This changelog names `active`, `pending`, `restricted`, and `unsupported`. The request expresses intent to use the capability. Use the returned status to check where it stands (changelog raw lines 9–21).
+
+The REST enum row adds `satispay_payments` in `requirements.entries[].impact.restricts_capabilities[].capability` and `future_requirements.entries[].impact.restricts_capabilities[].capability`, and in `updated_capability` on `v2.core.account[configuration.merchant].capability_status_updated`. See [[source-stripe-api-v2-core-accounts-event-types#Account events and follow-up retrieval|Accounts v2 event navigation]]. The Go and .NET tables list object and Create-linked bindings without a distinct Update link. Direct REST uses `Stripe-Version: 2026-09-30.endive` for the upgrade (changelog raw lines 23–25 and 73–98).
+
+The release leaves account eligibility, status detail codes, event payload and delivery behavior, activation timing, and payment outcomes unspecified. The dated charge-type and descriptor guidance above has its own scope.
+
 ## Related Pages
 
 - [[stripe]] — provider overview
@@ -59,5 +74,6 @@ November ties the descriptor in the Satispay app to charge type and describes ov
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-endive-2026-09-30-satispay-payments-capability-for-accounts-v2-api-2026-11-07|September 30, 2026 Endive Satispay Accounts v2 capability changelog]]
 - [[raw/stripe-payments-satispay-2026-11-07]] — November 7, 2026 full Satispay method guide
 - [[raw/stripe-satispay-2025]] — May 8, 2026 full Satispay method guide and captured demonstration

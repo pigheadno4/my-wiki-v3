@@ -1,0 +1,82 @@
+{
+  "job_id": "api-fee-refunds-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/fee_refunds/create",
+  "raw_path": "raw/stripe-api-fee-refunds-create-2026-11-07.md",
+  "raw_sha256": "ab1973d3b0196de6eced852f0720f93e41c0bc06419a2bff787a695086141ad9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Funds will be refunded to the Stripe account from which the fee was originally collected.",
+      "location": "raw/stripe-api-fee-refunds-create-2026-11-07.md:7"
+    },
+    {
+      "text": "You can do so multiple times, until the entire fee has been refunded.",
+      "location": "raw/stripe-api-fee-refunds-create-2026-11-07.md:9"
+    },
+    {
+      "text": "Once entirely refunded, an application fee can’t be refunded again.",
+      "location": "raw/stripe-api-fee-refunds-create-2026-11-07.md:11"
+    },
+    {
+      "text": "Can refund only up to the remaining unrefunded amount of the fee.",
+      "location": "raw/stripe-api-fee-refunds-create-2026-11-07.md:42"
+    },
+    {
+      "text": "Returns the `Application Fee Refund` object if the refund succeeded.",
+      "location": "raw/stripe-api-fee-refunds-create-2026-11-07.md:49"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Matches at lines 559, 725 and 829",
+      "finding": "The provider routes to Stripe Refunds and Connect Application Fees overview."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-application-fees.md",
+      "scope": "Lines 12–35",
+      "finding": "Covers the platform fee, event and fee-refunds family route, with distinct Stripe processing fees."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "Lines 42–58",
+      "finding": "Connect section distinguishes charge refund debits and the application fee refund event. It does not document direct fee refund caps and failures."
+    },
+    {
+      "path": "wiki/sources/source-stripe-multicapture.md",
+      "scope": "Lines 51–63",
+      "finding": "Dated multicapture guidance routes some partial fee refunds to direct endpoints and scopes restrictions on corresponding refund flags."
+    },
+    {
+      "path": "raw/stripe-api-fee-refunds-2026-11-07.md",
+      "scope": "Fully read lines 1–32",
+      "finding": "Family overview names the POST and recipient but does not cover the remaining unrefunded cap and full-refund error."
+    }
+  ],
+  "findings": [
+    "A direct refund sends funds to the Stripe account from which the fee was originally collected.",
+    "Optional partial amounts are positive integers in minor units, repeatable up to the remaining amount. Once fully refunded, another refund errors; so do over-refunding and invalid identifiers as documented.",
+    "The API returns an Application Fee Refund, separate from a charge refund, with documented optional metadata."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Connect integration needs the direct route's recipient and remaining-amount guardrails, plus the fully-refunded failure. The existing direct-versus-charge route and family overview lack enough operational detail to answer those safely.",
+  "proposed_routing": "Add a Create Application Fee Refund source linked from Connect Application Fees and the Stripe Refunds concept's Connect section. Cross-link the multicapture partial-refund guidance within its separate scope.",
+  "uncertainties": [
+    "The request version is illustrative. This capture does not explicitly define omission of amount after earlier partials, exact error codes, funds-availability timing, or accompanying charge/transfer effects."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/fee_refunds/create documents a direct refund of a previously collected application fee to the original Stripe account from which it was collected (raw lines 5-7). Partial refunds can repeat until the fee is fully refunded. A supplied amount must be a positive minor-unit integer up to the remaining unrefunded balance; a fully refunded fee or excess request errors (raw lines 9-11, raw lines 36-42). POST to /v1/application_fees/{id}/refunds with the required fee ID; the sample uses 2026-10-28.endive. Optional metadata and a returned Application Fee Refund on success are documented; invalid fee IDs can error (raw lines 13-19, raw lines 36-49). The capture does not give exact error codes, the omission behavior after prior partials, or guarantee when funds are available.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/fee_refunds/create. The indexed Application Fees overview and Stripe Refunds Connect section distinguish direct and charge-based fee refunds, but do not document repeat partial limits or the full-refund error. The recipient, amount rule and failures are factual (raw lines 5-11, raw lines 38-49). Add a direct endpoint source linked from both existing routes. Preserve the illustrated version and response scope (raw lines 15-34), keep the error and metadata links as navigation (raw line 45, raw line 49), and leave charge/transfer effects and availability timing to separate evidence."
+  }
+}

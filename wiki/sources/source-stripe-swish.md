@@ -27,6 +27,8 @@ The May 6 and November 7, 2026 overviews describe Swish as a single-use real-tim
 
 The November overview gives customers three minutes to authorize. On expiration the PaymentIntent returns to `requires_payment_method`. A successful payment reaches `succeeded`. The May acceptance guide uses server-side payment events for fulfillment. `payment_intent.succeeded` reports completion. The browser return serves customer navigation. Separately, if the three-minute window expires while the PaymentIntent is in `requires_action`, Stripe detaches the PaymentMethod and returns the PaymentIntent to `requires_payment_method`. The allowance of up to 20 QR refreshes belongs to the May Elements desktop flow. See [[source-stripe-swish-accept-payment|May acceptance guide, raw lines 665–681, 914–926 and 984–988]].
 
+- [[source-stripe-swish-accept-payment#September 2026 Endive Swish QR expiry timestamp]] — 2026-09-30.endive reference. Dated Swish PaymentIntent QR display expiry and separate payment state.
+
 ## Merchant of record and identifiers
 
 Both captures say Stripe is the payment recipient shown in the Swish app and describe Stripe's name as the bank statement descriptor under the [Swish factoring terms](https://stripe.com/legal/swish). The November overview also documents the following distinct mappings (new raw lines 229–243).

@@ -1,0 +1,75 @@
+{
+  "job_id": "api-tax-ids-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax_ids/object",
+  "raw_path": "raw/stripe-api-tax-ids-object-2026-11-07.md",
+  "raw_sha256": "49bc1b57aaed8eebc4b88468e75833a15c549a3b7aaf3ce5833294492e944851",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 197
+    }
+  ],
+  "quotes": [
+    {
+      "text": "\"type\": \"self\",",
+      "location": "raw/stripe-api-tax-ids-object-2026-11-07.md:21"
+    },
+    {
+      "text": "ID of the Account representing the customer.",
+      "location": "raw/stripe-api-tax-ids-object-2026-11-07.md:45"
+    },
+    {
+      "text": "The account or customer the tax ID belongs to.",
+      "location": "raw/stripe-api-tax-ids-object-2026-11-07.md:51"
+    },
+    {
+      "text": "Note that some legacy tax IDs have type `unknown`",
+      "location": "raw/stripe-api-tax-ids-object-2026-11-07.md:54"
+    },
+    {
+      "text": "Tax ID verification information.",
+      "location": "raw/stripe-api-tax-ids-object-2026-11-07.md:197"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 72, 684 and 1305",
+      "finding": "Indexes tax-ID collection, Billing storage and validation routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-customer-tax-ids.md",
+      "scope": "lines 15, 20-24 and 32",
+      "finding": "Documents distinct v1 Customer and Accounts v2 ownership and verification event integration, without the self-owned fixture or legacy read-side unknown type."
+    }
+  ],
+  "findings": [
+    "Tax ID has independent nullable owner, Customer, customer Account and verification fields; only the Customer pointer is described as expandable.",
+    "Some legacy Tax IDs return type unknown. The test-mode EU VAT fixture is self-owned and shows null verification and Customer.",
+    "The type inventory describes object values and does not establish write acceptance or government verification."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current Billing guide already addresses customer identity and verification, while the object leaf adds consequential legacy unknown-type handling and nullable verification for a self-owned example.",
+  "proposed_routing": "Add a Tax ID object section to wiki/sources/source-stripe-billing-customer-tax-ids.md, preserving the existing create and event scope.",
+  "uncertainties": [
+    "Exact verification eligibility and behavior are outside the unexpanded attributes. The response enum does not establish Create acceptance or blanket tax eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax_ids/object defines a Tax ID with nullable country, expandable nullable customer, nullable customer_account, owner and verification, and separate type and value (raw lines 27-54 and 193-197). Its type catalog includes unknown for some legacy IDs (raw lines 53-55 and raw line 182). The test fixture is self-owned, German EU VAT, with no Customer and null verification (raw lines 9-24). This object reference does not define verification state mechanics, create/update behavior, or which types can be submitted for a given owner.",
+    "Q2": "https://docs.stripe.com/api/tax_ids/object should be source_required via wiki/sources/source-stripe-billing-customer-tax-ids.md. Existing guidance covers creating Customer and customer-configured Account tax IDs and their separate verification event routes. The read-side ownership and nullable verification, self-owned specimen, and legacy unknown type provide distinct evidence (raw lines 9-24, 41-54 and 193-197). Nested owner and verification links are navigation. Preserve that object enum values do not prove input acceptance and that a stored number or null verification is not confirmation of government validity."
+  }
+}

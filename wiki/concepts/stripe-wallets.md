@@ -49,6 +49,8 @@ In `@stripe/stripe-js@10.5.0`, `PaymentMethod.Card.wallet` changes from an open-
 
 **Stablecoins and crypto**: The November Wallets hub lists Subscriptions, SetupIntents and future-use access as invite only, Customer Portal supported and manual capture unsupported. In the same-date cross-method reference, the dedicated stablecoin product table marks Subscriptions and Customer Portal private preview and Invoicing supported with a `send_invoice` subscription footnote. Its dedicated API row marks SetupIntents and future use private preview and manual capture supported. The cross-method wallet rows use the same labels as the Wallets hub. The method guide marks manual capture unsupported and describes Billing for invoices and subscriptions. See all three scopes in [[source-stripe-wallets#Stablecoin capability references]].
 
+For an existing domain whose method-specific registration requirements were unsatisfied at creation, complete those requirements and validate the domain before that payment method can appear in Elements or Embedded Checkout. [[source-stripe-pmd-registration#Validate an existing payment method domain]]
+
 ## Subscription Caveats
 
 Many wallets have limited recurring support. Before committing to wallet-based subscriptions, verify:
@@ -250,6 +252,8 @@ MB WAY serves **customers in Portugal** with EUR presentment and can use interna
 
 **Integration (May 2026 guide)**: Checkout, web Elements using PaymentIntents, and Direct API. The May HTML/JS and React Payment Element examples use `mb_way_pm_beta_1`. The Direct API new-PaymentMethod example supplies its linked phone to `stripe.confirmMbWayPayment`. Stripe.js polls by default, and `handleActions: false` allows manual status retrieval. See [[source-stripe-mb-way-accept-payment]] for sandbox simulations and the separate November Stripe.js reference's existing and attached PaymentMethod paths.
 
+- [[source-stripe-mb-way#October 2025 Clover MB WAY Checkout and Payment Links|October 2025 Clover MB WAY Checkout and Payment Links]] — October 2025 Clover launch scope for MB WAY in Payment Links and Checkout Sessions and the historical enum mapping.
+
 ## GrabPay Details
 
 **Singapore and Malaysia only** (SG/MY merchants and customers). SGD and MYR. Digital wallet with stored balance. OTP redirect authentication.
@@ -298,6 +302,14 @@ MB WAY serves **customers in Portugal** with EUR presentment and can use interna
 
 **Integration (May 7, 2026)**: Hosted Checkout and Checkout Sessions Elements document payment mode only, with JPY and one currency per Session. The hosted sample uses `success_url`. Elements and Direct API describe `return_url` on their documented paths. iOS configures an app return, while the Android Kotlin sample omits an explicit return URL. The two web Elements paths document the sandbox approve/decline simulation. See [[source-stripe-paypay-accept-payment]] for the surface details and November variant navigation.
 
+- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding|August 2025 Basil PayPay Accounts v1 onboarding]] — August 2025 Basil changelog for Accounts v1 inputs and the automatic PayPay onboarding attempt on applicable connected accounts.
+- [[source-stripe-paypay#September 2025 PayPay single-use preview|September 2025 PayPay single-use preview]] — The September 30, 2025 preview announced single-use PayPay in Japan and maps the dated Account capability and payment-method schema fields.
+
+- [[source-stripe-paypay#November 2025 preview PayPay Connect capability|November 2025 preview PayPay Connect capability]] — The dated Accounts v1 preview documents two onboarding fields and a subsequent capability request for connected accounts.
+- [[source-stripe-paypay#January 2026 preview PayPay Accounts v1 onboarding parameters|January 2026 preview PayPay Accounts v1 onboarding parameters]] — The dated onboarding preview adds site and file fields, distinguishes a write-only password from its boolean readback, and records the conflicting URL history.
+
+- [[source-stripe-paypay#September 2026 Endive PayPay API support|September 2026 Endive PayPay API support]] — The September 2026 Endive release describes one-time online payments in Japan and the separate approved-platform condition for PayPay Connect.
+
 ## Alipay Details
 
 **Currencies and eligibility (2026-11-07)**: CNY is the Alipay default and also shown to customers. An account must have a bank account in a mapped currency. Presentment currencies are AUD, CAD, CHF, CNY, EUR, GBP, HKD, JPY, MYR, NZD, SGD and USD across 39 listed merchant countries; CHF maps to Switzerland and EUR/GBP/USD cover broader country lists than the May 2026 table (which listed CNY plus ten others and USD only for US). The new customer-location field says CN; the May page described Chinese consumers, overseas Chinese and travelers, so do not infer traveler eligibility solely from either field.
@@ -311,6 +323,8 @@ MB WAY serves **customers in Portugal** with EUR presentment and can use interna
 **Dual prohibited list**: Stripe's standard + Alipay's own list (stripe.com/legal/alipay).
 
 **Integration**: Checkout, iOS, Android, React Native, Direct API. All redirect to Alipay for auth. iOS/React Native: custom URL scheme + `safepay/` host required. Android: Alipay SDK (app-to-app) or WebView fallback; **Alipay Android SDK cannot test in sandbox — live mode only**. Direct API: `stripe.confirmAlipayPayment()`.
+
+- [[source-stripe-alipay#July 2026 Dahlia Alipay send_invoice support|July 2026 Dahlia Alipay send_invoice support]] — Dahlia Invoice and Subscription payment method configuration with the `send_invoice` collection requirement.
 
 ## Satispay Details
 
@@ -363,6 +377,8 @@ The May 2026 method guide lists 20 merchant locations. The November guide lists 
 **Connect**: **partial** — Destination + Separate charges GA; Direct + `on_behalf_of` private preview. Capability: `wechat_pay_payments` (private preview for non-Dashboard accounts).
 
 **Integration**. The May 8, 2026 Checkout guide uses one-time line items in a single currency and lists 35 business-location codes. Its hosted and full embedded examples configure separate return parameters. The May Direct API web example uses Stripe.js QR display and server-side payment status to decide fulfillment. The November acceptance capture links Checkout, Direct API, iOS and Android. See [[source-stripe-wechat-pay-accept-payment]] for dated request fields and [[source-stripe-wechat-pay]] for the distinct November product overview and its 22-location list.
+
+- [[source-stripe-wechat-pay-accept-payment#March 2025 Basil WeChat Pay client timing|March 2025 Basil WeChat Pay client timing]] — March Basil PaymentIntent optional request schema and the separate required-by-confirmation timing.
 
 ### Stripe.js 10.1.0 WeChat client typing
 
@@ -420,3 +436,5 @@ The May 2026 method guide lists 20 merchant locations. The November guide lists 
 - [[source-stripe-vipps-accept-payment]] — May 2026 full guide and November variant index for Vipps acceptance. See dated authorization, capture, preview and business-location qualifications.
 - [[source-stripe-wechat-pay]] — May and November WeChat Pay overviews with dated geography and eligibility, desktop and native authorization, independent previews, refunds and Connect reconciliation
 - [[source-stripe-wechat-pay-accept-payment]] — May 2026 Checkout and Direct API web guide with 35 listed Checkout business locations, QR and fulfillment terms. November indexes Checkout, Direct API, iOS and Android.
+
+- [[source-stripe-api-charges-object#December 2024 Acacia Amazon Pay and Revolut Pay funding details|December 2024 Acacia Amazon Pay and Revolut Pay funding details]] — 2024-12-18.acacia changelog for the two wallets’ card-funded Charge details and lookup paths.

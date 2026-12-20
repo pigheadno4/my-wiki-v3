@@ -1,0 +1,61 @@
+--- wiki/sources/source-stripe-subscriptions-invoices.md
++++ wiki/sources/source-stripe-subscriptions-invoices.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Subscriptions — Subscription Invoices"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/invoices/subscription"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-invoice-manual-tax-amount-fields-2026-11-07.md"
+   - "stripe-changelog-2019-12-03-customer-balances-returned-voided-invoices-2026-11-07.md"
+   - "stripe-api-invoiceitems-create-2026-11-07.md"
+   - "stripe-api-invoiceitems-update-2026-11-07.md"
+@@ -103,11 +104,15 @@
+ 
+ ### Bulk update draft invoice line items
+ 
++For the historical manual tax input additions, see [[#March 2025 Basil manual invoice line tax fields]].
++
+ The [November 7, 2026 Bulk update invoice line items reference](https://docs.stripe.com/api/invoice-line-item/invoices/update-lines/bulk) documents `POST /v1/invoices/{id}/update_lines` for editing existing lines on a draft invoice. The invoice ID and `lines` array are required. Success returns an updated Invoice. Otherwise the operation raises an error. The capture gives no batch atomicity or specific error code (Bulk Update raw lines 5–7, 20–26 and 196–209).
+ 
+ The optional `invoice_metadata` entry says the incoming metadata sets the value for `type=subscription` lines and merges with existing line metadata for `type=invoiceitem` lines. This wording appears under `invoice_metadata` and remains scoped to the bulk endpoint. The `2026-10-28.endive` example changes an existing line description and returns a non-live draft Invoice. It does not exercise either metadata case or demonstrate eligibility under the separate finalized-invoice preview (Bulk Update raw lines 20–26, 82–96, 153–184 and 204–205).
+ 
+ - [[raw/stripe-changelog-acacia-2024-09-30-invoicing-bulk-line-item-operations-2026-11-07]] — Acacia archived bulk Invoice Line Item operations.
++
++- [[source-stripe-subscriptions-invoices#March 2025 Basil manual invoice line tax fields]] — 2025-03-31.basil reference. Manual invoice line taxability_reason and jurisdiction_level on single and bulk requests.
+ 
+ ### Update a single draft invoice line item
+ 
+@@ -117,6 +122,12 @@
+ - **Metadata and quantity:** The optional `metadata` sets the value directly for `type=subscription` lines and merges with existing line metadata for `type=invoiceitem` lines. The capture describes future deprecation of integer `quantity` in favor of non-negative `quantity_decimal` with up to 12 decimal places (Single Line Update raw lines 89–90 and 101–105).
+ 
+ Success returns the updated line object. Other outcomes raise an error. The `2026-10-28.endive` versioned POST sends no update fields and shows a non-live line. It does not demonstrate a mutation (Single Line Update raw lines 20–67 and 113–115).
++
++#### March 2025 Basil manual invoice line tax fields
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil`. It makes `taxability_reason` and `tax_rate_data.jurisdiction_level` available for manual invoice tax amounts. The changelog says the fields had been reserved for amounts automatically calculated by Stripe Tax (changelog raw lines 9–13, 69–76).
++
++The REST table places `taxability_reason` directly in each `tax_amounts[]` entry and `jurisdiction_level` in that entry’s `tax_rate_data`. Single Invoice Line Item Update takes these under `tax_amounts[]`. Invoice Add Lines and Update Lines place the same entries under `lines[].tax_amounts[]`. The SDK binding tables are separate and mark Ruby and PHP unaffected (changelog raw lines 17–65). The release leaves enum values, validations, interactions with other tax settings and calculation outcomes unspecified. See [[#Bulk add invoice line items]], [[#Bulk update draft invoice line items]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
+ ## First invoice edit window
+ 
+@@ -176,6 +187,8 @@
+ 
+ - [[raw/stripe-changelog-acacia-2024-09-30-invoicing-bulk-line-item-operations-2026-11-07]] — Acacia archived bulk Invoice Line Item operations.
+ 
++- [[source-stripe-subscriptions-invoices#March 2025 Basil manual invoice line tax fields]] — 2025-03-31.basil reference. Manual invoice line taxability_reason and jurisdiction_level on single and bulk requests.
++
+ ## Retrieve the full subscription from an invoice (2026-11-07)
+ 
+ Retrieving an invoice returns the Subscription ID by default. To expand the full Subscription object, use `expand[]=parent.subscription_details.subscription` on **API version 2025-03-31.basil or later**; on earlier API versions, use `expand[]=subscription`. See new raw lines 125–143.
+@@ -266,6 +279,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-invoice-manual-tax-amount-fields-2026-11-07|March 31, 2025 Basil manual invoice line tax changelog]]
+ - [[raw/stripe-changelog-2019-12-03-customer-balances-returned-voided-invoices-2026-11-07|December 3, 2019 applied customer balance on invoice void, captured November 7, 2026]]
+ - [[raw/stripe-api-invoiceitems-create-2026-11-07|Create an Invoice Item, captured 2026-11-07]]
+ - [[raw/stripe-api-invoiceitems-update-2026-11-07|Update an Invoice Item, captured 2026-11-07]]

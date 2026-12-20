@@ -1,0 +1,45 @@
+---
+title: "Stripe — Account Sessions for Connect embedded components"
+type: source
+date_ingested: 2026-11-29
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/account_sessions"
+raw_files:
+  - "stripe-changelog-acacia-2025-01-27-issuing-treasury-embedded-components-2026-11-07.md"
+  - "stripe-api-account-sessions-2026-11-07.md"
+tags: [stripe, connect, connected-accounts, account-sessions, embedded-components, api-v1]
+---
+
+## Summary
+
+The November 7, 2026 Stripe API overview describes an AccountSession as the way a Connect platform grants access to a connected account in Connect embedded components. It lists `POST /v1/account_sessions` as the create endpoint (raw lines 9–13).
+
+- [[source-stripe-api-account-sessions-object#September 2024 Acacia tax embedded components]] — 2024-09-30.acacia reference. Acacia Account Session Tax Settings and Tax Registrations.
+
+## January 2025 Acacia Issuing and Treasury embedded components
+
+The `2025-01-27.acacia` changelog announces general availability for four Connect embedded components for connected accounts. The REST table adds `issuing_card`, `issuing_cards_list`, `financial_account` and `financial_account_transactions` to [Account Session Create `components`](https://docs.stripe.com/api/account_sessions/create?api-version=2025-01-27.acacia#create_account_session-components). Stripe directs platforms to enable them with the Account Session API. The change table lists Create inputs and gives no response-field addition or feature-permission schema (changelog raw lines 5–28, 71–78).
+
+The two financial-account guide labels share a URL. The request identifiers remain distinct. Python's change table lists `financial_account` and `issuing_card`, where the REST table lists all four. See [[stripe-issuing|Issuing]] and [[stripe-treasury-financial-accounts|Treasury Financial Accounts]] for the separate product routes (changelog raw lines 11–14, 26–67).
+
+## Session lifecycle
+
+Stripe recommends creating a new AccountSession each time an embedded component needs to be displayed to the user. AccountSessions expire relatively quickly and are single-use. The overview instructs platforms to avoid saving them in a database and gives no numeric expiry (raw line 15).
+
+## Related Pages
+
+- [[stripe]]
+- [[source-stripe-glossary#Key Payment API Terms|Client-secret terminology]]
+- [Create an Account Session](https://docs.stripe.com/api/account_sessions/create.md) — request and response reference
+- [Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components.md) — setup guide
+
+## Related raw API references
+
+- [[raw/stripe-api-account-sessions-create-2026-11-07|Create an Account Session]]
+- [[raw/stripe-api-account-sessions-object-2026-11-07|The Account Session object]]
+
+## Raw Sources
+
+- [[raw/stripe-changelog-acacia-2025-01-27-issuing-treasury-embedded-components-2026-11-07|Issuing and Treasury Connect embedded components, 2025-01-27.acacia]]
+- [[raw/stripe-api-account-sessions-2026-11-07|Account Sessions API overview, captured 2026-11-07]]

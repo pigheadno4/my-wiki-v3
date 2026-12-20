@@ -1,0 +1,36 @@
+{
+  "job_id": "connect-tax-reporting",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"November 2026 Connect tax form filing\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/file-tax-forms\"\nraw_files:\n  - \"stripe-connect-tax-reporting-2026-11-07.md\"\n  - \"stripe-connect-file-tax-forms-2026-11-07.md\"\ntags: [stripe, connect, tax-reporting]\n---\n\n## November 2026 Connect tax form filing\n\nThis [[stripe|Stripe]] Connect capture covers how a platform submits 1099 forms through Tax reporting in the Dashboard and checks separate authority and payee outcomes.\n\n### Readiness and overrides\n\n- Stripe uses `Won’t file`, `Needs attention` and `Ready`. A missing name, TIN or address can need attention. Federal and state threshold checks apply to the respective authority. Filing requirements set through CSV can explicitly include below-threshold or incomplete forms or omit a form. The Dashboard pulls in `Ready` and override `Ready!` forms.\n- Stripe can calculate filing eligibility from the aggregate of forms sharing a TIN, with at most 100 forms included. Manually verify groups above that cap. Each form is still filed separately. In the Dashboard, enter the form ID in **Forms grouped with** to find the other forms.\n- The guide also describes IRS readiness when a state in the Combined Federal and State Filing program has a lower threshold. Under the stated CFSF route, the IRS forwards the federal submission to the appropriate participating state. Form-specific state rules remain a separate lookup.\n\n#### November 2026 Connect 1099 issuer and consolidation workflow\n\nThe November guide says Stripe issues 1099-K when Stripe controls pricing or the connected account pays processing fees directly to Stripe. It identifies `controller.fees.payer=account`, or `application_unified_accounts_beta` when the connected account pays the processing fees. The guide excludes `application`, `application_express` and `application_custom` from Stripe issuance. For other transactions where a platform controls pricing, the guide assigns relevant 1099 filing to the platform. [Issuer and fee payer](../../raw/stripe-connect-tax-reporting-2026-11-07.md#L9-L25)\n\nFor the previous calendar year and a US-based account or US taxpayer, this capture lists at least USD 2,000 in payments for 1099-NEC and USD 2,000 or more in payments or USD 10 in royalties for 1099-MISC. Its 1099-K comparison requires both more than USD 20,000 in gross volume and more than 200 transactions. These are the dated guide's form criteria. Accounts with a shared tax identity are grouped for threshold calculation, but Stripe still creates individual forms. [Dated comparison and grouping](../../raw/stripe-connect-tax-reporting-2026-11-07.md#L27-L57)\n\nFor manual consolidation before filing, find the group with **Forms grouped with**, save the original CSV and pick a primary for each form type and year. If Delta adjustments exist, use Delta import to set each adjustment to zero and wait for processing. Update imports replace base totals and retain adjustments. Using the saved totals, prepare an Update CSV without `*_delta` columns, set combined amounts by box on the primary and zero the corresponding fields on other forms. For 1099-K do the same for `number_of_payment_transactions`. Verify the combined and zero totals and check **Will not file** for the other forms before filing the primary. Withholding, state requirements and filing overrides can still require filing after zeroing. See [[source-stripe-connect-calculation-methods#How Stripe calculates amounts|amount calculation]] for the separate methods. [Consolidation and filing checks](../../raw/stripe-connect-tax-reporting-2026-11-07.md#L55-L67)\n\n### Submit through Tax reporting\n\nConfirm payer information and form-type settings, start with **File**, and accept the IRS penalty-of-perjury statement before **File tax forms** queues submission. The guide permits successive batches of ready forms and says the Dashboard files IRS and applicable state forms together without a separate control for each. It directs platforms that filed incorrect payer information to mail a correction letter to the IRS. The success message follows queueing.\n\n### Follow the filing and delivery states\n\nStripe transmits submitted forms to the IRS and applicable state authorities and delivers them according to platform settings. The payee receives one copy of the form in this workflow when both federal and state submission are required. The guide describes immediate e-delivery email and up to ten business days for first-class postal mail.\n\nThe guide gives an IRS response time of typically five business days. In most cases states can take up to 14 days. The respective filing status moves from `Filed` to `Accepted` or `Rejected` independently. State rejection can occur at submission or afterward. Payee delivery separately changes to `Delivered` after email delivery or the postal partner's confirmation. `Failed` indicates a mailing issue, commonly an erroneous address. These are documented status transitions and timing estimates.\n\n## Related Pages\n\n- [[stripe-tax-reporting-forms#Related routes]]\n- [[source-stripe-connect-1099-nec#Filing routes, fees and IDs]]\n- [[source-stripe-connect-1099-k#Filing route and fees]]\n- [[source-stripe-connect-calculation-methods#Reconcile forms in bulk]]\n- [[source-stripe-connect-deliver-tax-forms#November 2026 Connect tax form delivery]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-file-tax-forms-2026-11-07|File your 1099 tax forms]]\n- [[raw/stripe-connect-tax-reporting-2026-11-07|Connect 1099 issuer and consolidation workflow, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "For all other transactions where the platform controls the pricing, the platform is responsible for filing any relevant 1099 forms.",
+      "location": "raw/stripe-connect-tax-reporting-2026-11-07.md:15"
+    },
+    {
+      "text": "More than 200 transactions",
+      "location": "raw/stripe-connect-tax-reporting-2026-11-07.md:53"
+    },
+    {
+      "text": "It doesn’t automatically consolidate their totals onto one form.",
+      "location": "raw/stripe-connect-tax-reporting-2026-11-07.md:57"
+    },
+    {
+      "text": "Update imports replace base totals but retain Delta adjustments.",
+      "location": "raw/stripe-connect-tax-reporting-2026-11-07.md:63"
+    },
+    {
+      "text": "Zero payment totals don’t remove every filing obligation.",
+      "location": "raw/stripe-connect-tax-reporting-2026-11-07.md:67"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-tax-reporting-2026-11-07.md",
+  "raw_sha256": "6ad26866149f703bae8e316cefce6b8bb9c5c8545ef3a3e915a4224db72b5323",
+  "status": "candidate_ready"
+}

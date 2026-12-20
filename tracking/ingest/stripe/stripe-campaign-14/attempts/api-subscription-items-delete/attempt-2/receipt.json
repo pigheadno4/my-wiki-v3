@@ -1,0 +1,78 @@
+{
+  "job_id": "api-subscription-items-delete",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/subscription_items/delete",
+  "raw_path": "raw/stripe-api-subscription-items-delete-2026-11-07.md",
+  "raw_sha256": "d5be93e27b68d7b08928866e8f530245b6c81bd84681e8fc816236186b1ba28c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 84
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Removing a subscription item from a subscription will not cancel the subscription.",
+      "location": "raw/stripe-api-subscription-items-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "Delete all usage for the given subscription item. Allowed only when the current plan’s `usage_type` is `metered`.",
+      "location": "raw/stripe-api-subscription-items-delete-2026-11-07.md:50"
+    },
+    {
+      "text": "Controls how Stripe handles payment when a subscription update requires payment and `collection_method=charge_automatically`.",
+      "location": "raw/stripe-api-subscription-items-delete-2026-11-07.md:53"
+    },
+    {
+      "text": "Always invoice immediately for prorations.",
+      "location": "raw/stripe-api-subscription-items-delete-2026-11-07.md:71"
+    },
+    {
+      "text": "such as if the subscription item has already been deleted.",
+      "location": "raw/stripe-api-subscription-items-delete-2026-11-07.md:84"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 639–643 and 703–707",
+      "finding": "Indexes modification, prorations and pending updates."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pending-updates.md",
+      "scope": "lines 20–32 and 71–73",
+      "finding": "Documents common pending-update operations and metered usage behavior, without listing this exact Delete REST contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "lines 42–47",
+      "finding": "Describes default creation versus immediate invoicing for generic prorations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-cancel.md",
+      "scope": "lines 33–37",
+      "finding": "Discusses outstanding usage and clear_usage in a different workflow where the entire subscription is canceled."
+    }
+  ],
+  "findings": [
+    "DELETE /v1/subscription_items/{id} deletes only the line item; the parent subscription does not cancel. clear_usage deletes all usage for the item and is allowed only on a current metered plan.",
+    "When the automatically collected update requires payment, allow_incomplete is the dated default and marks failure past_due with configured retries and customer-action handling. default_incomplete marks past_due without automatic attempt and needs explicit confirmation. error_if_incomplete gives 402/no update on payment failure and errors instead of creating a requires_action Intent. pending_if_incomplete is a conditional payment-gated update with availability limits.",
+    "Proration defaults to create_prorations. always_invoice invoices the prorations immediately, none suppresses them, and proration_date can align the calculation with the preview. A successful result has a deleted marker; an already-deleted item is an example error."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Deleting an item is destructive but leaves the Subscription intact. The exact metered-only usage deletion and proration/payment guards are important for callers and do not follow from the general guides.",
+  "proposed_routing": "Add a Delete Subscription Item section to the Stripe Subscription Items API route and cross-link the prorations and pending-update sources. Keep it distinct from immediate cancellation of the subscription.",
+  "uncertainties": [
+    "The endpoint does not document exact repeat-delete error codes, full coverage of pending-update attributes or methods, eligibility to delete an only item, or successful collection. The versioned test fixture omits optional controls.",
+    "The capture leaves clear_usage recovery behavior unspecified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscription_items/delete documents DELETE /v1/subscription_items/{id} and a required ID. It removes the item without canceling the Subscription. clear_usage deletes all item usage and is allowed only when the current plan is metered (raw line 7, raw lines 28-32, raw lines 44-50). If the automatic-collection update requires payment, allow_incomplete is the default since 2019-03-14 and can yield past_due, retries when configured and action-required webhook handling. default_incomplete transitions to past_due without an automatic payment attempt and requires explicit invoice PaymentIntent confirmation with auto_advance=false. error_if_incomplete gives 402 without updating and cannot produce a requires_action Intent for customer-action payments; it was the earlier default. pending_if_incomplete defers applicable updates until payment success and has method/attribute restrictions (raw lines 52-65). Proration defaults to create_prorations, which creates applicable proration items and invoices them immediately only under certain conditions. always_invoice immediately invoices prorations, and none disables prorations. A proration date can align calculation with a preview (raw lines 67-80). Success returns a deleted item marker, and already deleted is an example error without a specific status (raw lines 34-41, raw line 84).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/subscription_items/delete. Add the API endpoint to the Subscription Items route and link it from existing modification, proration and pending-update guidance. These guides do not establish the endpoint's no-cancellation scope, metered-only destruction, or exact payment and proration branches (raw line 7, raw lines 44-80). The versioned fixture creates a separate item and returns deleted true. Linked preview, error and pending-update pages are navigation beyond the provided conditions (raw lines 9-32, raw lines 34-41, raw lines 64-80, raw line 84). Preserve the automatic-collection and payment-required condition and lack of evidence for last-item eligibility, exact repeat-deletion status or successful collection."
+  }
+}

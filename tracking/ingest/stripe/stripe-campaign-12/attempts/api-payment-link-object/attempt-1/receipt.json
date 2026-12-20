@@ -1,0 +1,74 @@
+{
+  "job_id": "api-payment-link-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-link/object",
+  "raw_path": "raw/stripe-api-payment-link-object-2026-11-07.md",
+  "raw_sha256": "65b3457c9802d80715e627d2ab77b194803db961ae0c5849999e1f8df473e8d7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 268
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If `false`, customers visiting the URL will be shown a page saying that the link has been deactivated.",
+      "location": "raw/stripe-api-payment-link-object-2026-11-07.md:86"
+    },
+    {
+      "text": "not returned by default; request it with the `expand` request parameter",
+      "location": "raw/stripe-api-payment-link-object-2026-11-07.md:142"
+    },
+    {
+      "text": "The Checkout Session will only collect a PaymentMethod if there is an amount due.",
+      "location": "raw/stripe-api-payment-link-object-2026-11-07.md:173"
+    },
+    {
+      "text": "There must be at least one line item with a recurring price to use `subscription_data`.",
+      "location": "raw/stripe-api-payment-link-object-2026-11-07.md:259"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Stripe goes through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 24–39, 132–140, 1108–1117",
+      "finding": "The index routes the product overview and concept plus a separate Managed Payments source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-links.md",
+      "scope": "lines 58–80",
+      "finding": "The guides already establish shareable URL and link deactivation, completion-count limits, and checkout customization. The object expansion contract is absent here."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-links.md",
+      "scope": "lines 59–93",
+      "finding": "The concept has API guidance and outlines the no-payment-method subscription trial case, without the returned-field expansion behavior or full Customer creation conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-managed-payments-payment-links.md",
+      "scope": "lines 58–74",
+      "finding": "Managed Payments uses dynamic methods and has integration-specific restrictions that should not be removed just because both types of settings appear in the object schema."
+    }
+  ],
+  "findings": [
+    "A Payment Link has a shareable public URL and an active flag. Inactive visits display a deactivated-link page; inactive_message supplies a custom message.",
+    "The object documents includable line_items and nullable includable optional_items, each omitted by default and requested with expand. Nullable and includable are distinct qualifications.",
+    "Customer creation at Session confirmation and payment-method collection are distinct settings. if_required for Customer creation currently applies to subscription Sessions or payment Sessions with post-purchase invoices enabled; if_required for payment-method collection collects only when an amount is due.",
+    "A recurring line item is required for subscription_data. A null payment_method_types value uses relevant enabled methods dynamically; enum membership does not guarantee availability. Custom fields allow up to three and both custom_fields and custom_text are excluded when ui_mode is elements in the documented contract."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing guides cover checkout and deactivation. The reference adds high-retrieval-value response expansion behavior and independently configurable Customer and PaymentMethod collection defaults and conditions.",
+  "proposed_routing": "Index a Payment Link object API source and add its reciprocal route under API Key Details in wiki/concepts/stripe-payment-links.md. Route Managed Payments eligibility and exclusions to its existing source.",
+  "uncertainties": [
+    "The test-mode JSON is illustrative. Linked query tabs and guides are navigation; operation-level creation/mutation, exact failure responses, account-specific method availability and Managed Payments eligibility are outside the object capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-link/object documents the shareable public URL and active state. When active is false, a visitor sees a deactivated-link page, and inactive_message provides a custom message (raw line 86, raw lines 136-137, raw lines 267-268). Both line_items and optional_items are omitted by default and requested with expand. Only optional_items is explicitly nullable in their listings (raw lines 142-143, raw lines 160-161). On a Session confirmation attempt customer_creation=always creates a Customer; if_required currently does so for subscription Sessions or payment Sessions with post-purchase invoices enabled. Separately, payment_method_collection defaults to always and if_required collects only when an amount is due. Null payment_method_types delegates to relevant enabled methods dynamically (raw lines 127-134, raw lines 166-179). The object documents a recurring item prerequisite for subscription_data (raw lines 258-259), and notes the three-field maximum and elements restrictions for custom_fields and custom_text (raw lines 121-125). The test fixture is illustrative (raw lines 10-18, raw lines 48-73). The page supplies no create/update failure contract or account-specific method availability.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment-link/object. The existing Payment Links overview, concept and Managed Payments route already cover link sharing/deactivation and product configuration. A scoped object source fills a concrete API lookup gap by making line_items and optional_items expansion, Customer versus PaymentMethod conditions, and the recurring-price prerequisite discoverable (raw lines 127-143, raw lines 160-179, raw lines 258-259). Add the API index entry and reciprocal Payment Links concept route. The descriptions and conditions are factual evidence; query-tab links and referenced objects are navigation beyond their accompanying attribute definitions (raw lines 139-161). Preserve nullable versus includable semantics, current wording for customer creation, and the distinction between a documented enum and methods available to an account. The example is test-mode; the object cannot establish Managed Payments eligibility, operation errors or altered checkout behavior for any particular integration (raw lines 145-149, raw lines 178-180)."
+  }
+}

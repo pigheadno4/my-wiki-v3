@@ -14,6 +14,8 @@ Comprehensive connection guide covering all reader types × all SDKs: Simulated,
 
 ## Key Takeaways
 
+- [[raw/stripe-api-terminal-readers-2026-11-07]] — Terminal Reader endpoint and action-event map. Individual operations document their exact contracts.
+
 ### Simulated reader registration codes (server-driven, sandbox only)
 
 | Code | Creates |

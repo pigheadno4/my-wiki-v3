@@ -1,0 +1,72 @@
+{
+  "job_id": "billing-subscriptions-deferred-payment",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/deferred-payment",
+  "raw_path": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md",
+  "raw_sha256": "32269dc1cd4e4eb8c97a5f7dc6afcbe688fd9ffec274785093a298c0234abc66",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Authorize your customer’s card without charging it.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:19"
+    },
+    {
+      "text": "Stripe automatically creates SetupIntents for subscriptions that don’t require an initial payment.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:25"
+    },
+    {
+      "text": "if needed.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:27"
+    },
+    {
+      "text": "the `status` of the SetupIntent is set to `requires_action`.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:33"
+    },
+    {
+      "text": "which usually means that subsequent charges with that card fail.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:60"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 623 and lines 1246–1251",
+      "finding": "Indexes the no-initial-payment SetupIntent guide and the generic object/operation family."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-setup-intents.md",
+      "scope": "lines 11–48",
+      "finding": "Covers automatic creation, the two recovery states and manual cancellation, but uses blanket 'Must' for cancellation."
+    },
+    {
+      "path": "raw/stripe-subscriptions-setup-intents-2026.md",
+      "scope": "lines 1–82, SHA-256 b229363d1cad631f199bf54b7f675d10f586a4d36b63f165e57642a789576f00",
+      "finding": "May 12 capture identifies /billing/subscriptions/setup-intents and uses the same if-needed cleanup at line 26. The November URL is /billing/subscriptions/deferred-payment."
+    }
+  ],
+  "findings": [
+    "With no first payment, Stripe auto-creates SetupIntent for card authentication/authorization without charge. pending_setup_intent can be null if successful or unnecessary.",
+    "Authentication failure requires action and confirmCardSetup; authorization failure requires a new method and update to customer or subscription default.",
+    "SetupIntent does not cancel automatically as a subscription ends. Observe customer.subscription.deleted and manually cancel if needed, per this capture."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Update the indexed subscription SetupIntents topic using two distinct captured URLs. Both captures qualify manual cleanup, and the wiki wording currently makes it unconditional.",
+  "proposed_routing": "Update the existing wiki/sources/source-stripe-subscriptions-setup-intents.md source with the dated primary and its conditional cleanup wording.",
+  "uncertainties": [
+    "The guide does not define when cleanup is needed or guarantee later off-session success despite broad authorization wording. No example was executed."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/deferred-payment describes zero-initial-payment subscriptions such as trials, metered billing, coupon or credit invoices. Stripe creates a SetupIntent to collect/authenticate/authorize without charging, and pending_setup_intent is null when those steps succeed or are unnecessary (raw lines 7-25). For requires_action use client-side confirmCardSetup with the expanded secret; when subsequent authorization succeeds or is unnecessary, the field clears. For requires_payment_method collect a new method and update the customer or subscription default (raw lines 31-83). On subscription deletion, pending setup does not auto-cancel. Listen for customer.subscription.deleted and cancel manually if needed (raw line 27). The capture does not define every cleanup condition or verify a later charge.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/deferred-payment. Update the indexed existing source wiki/sources/source-stripe-subscriptions-setup-intents.md. The underlying process is already summarized, but the current source makes manual cancellation unconditional. The factual November boundary is cancel if needed after the deletion signal (raw line 27). Also retain separate auth versus authorization outcomes and the default-method update (raw lines 31-63). API links route to schema and operations, and successful setup is evidence of setup, with off-session payment still to be attempted. The two captured URLs are distinct. The May /billing/subscriptions/setup-intents capture has the same if-needed cleanup at line 26, and the November /billing/subscriptions/deferred-payment capture repeats it (raw line 27). This supports correcting the wiki summary. The captures do not establish a redirect or behavior change."
+  }
+}

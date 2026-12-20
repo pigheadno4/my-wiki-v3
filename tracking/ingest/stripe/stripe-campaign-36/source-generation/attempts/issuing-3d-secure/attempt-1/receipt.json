@@ -1,0 +1,64 @@
+{
+  "job_id": "issuing-3d-secure",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing cardholder authentication with 3D Secure\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/3d-secure\"\nraw_files:\n  - \"stripe-issuing-3d-secure-2026-11-07.md\"\ntags: [stripe, issuing, 3d-secure, authentication, sca]\n---\n\n## Overview\n\nThis November 2026 [[stripe|Stripe]] Issuing guide describes merchant-triggered 3D Secure (3DS) for online card-not-present transactions and the cardholder challenge on enrolled Issuing cards. It says fraud liability usually shifts to the issuer when a merchant triggers 3DS, including for cards without enrollment. That liability statement concerns the trigger rather than proof of a completed challenge. The guide separately says acquirer-claimed exemptions that Stripe honors leave loss liability with the acquirer (raw lines 9–27 and 85–95). See [[stripe-3d-secure#When 3DS Triggers|merchant-side 3DS]] and [[stripe-issuing#Cardholders and cards|Stripe Issuing]].\n\n## Enrollment and authentication\n\nUS enrollment is optional and requested through Stripe Support. It covers active cards and future cards for cardholders with phone or email on file. Removing the contact information that makes a cardholder reachable unenrolls the card, and updating contact details automatically re-enrolls it. UK/EU cards enroll by default and require a valid cardholder phone. UK/EU OTP uses SMS and the guide describes an additional transaction-recognition question. In the US, a phone number takes precedence over email when both are on file (raw lines 29–55).\n\nEnglish is the default. Set ordered `preferred_locales` using the supported list in the guide. Stripe also describes support-enabled native iOS and Android authentication in the US. Three consecutive incomplete attempts within an unspecified short period disable 3DS on the cardholder's cards for 60 minutes (raw lines 60–83). See [[source-stripe-api-issuing-cardholders-object#Contact, locale and cardholder type|Cardholder contact and locale schema]].\n\n## Exemptions, verification and testing\n\nThe dated Issuing guide allows Stripe to consider US-only transaction risk analysis or low-value payments below 30 GBP/EUR or converted equivalent. It says the low-value exemption stops after five uses since successful authentication or after the previous exempted total exceeds 100 GBP or EUR. The separate [[stripe-3d-secure#SCA Exemptions (EEA / Switzerland / UK)|merchant-side guidance]] lists UK limits of 25 GBP and 85 GBP alongside EUR 30 and 100. The UK difference remains unresolved across the two scopes. UK/EU virtual-only programs can ask Stripe about a possible Secure Corporate Payment exemption (raw lines 85–132).\n\nIn an Issuing Authorization, `verification_data.three_d_secure` is null when 3DS was not attempted. An applied exemption instead reports `authentication_exemption` with its claimant and also leaves `three_d_secure` null. The two fields cannot both hold a result. Stripe automatically denies authorizations after failed authentication. The guide distinguishes `attempt_acknowledged`, `authenticated` and `required` outcomes. Successful authentication is an input to the subsequent decision and does not establish authorization approval (raw lines 134–148).\n\nThe Issuing guide's Checkout Session test flow is live-mode only. It documents `request_three_d_secure=challenge` or `any` and explicitly says a challenge is not guaranteed. Keep this separate from merchant-side sandbox test guidance (raw lines 150–191).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-3d-secure-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "liability for fraud shifts from the business to the issuer in most cases.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:27"
+    },
+    {
+      "text": "3DS enrollment in the US is optional",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:35"
+    },
+    {
+      "text": "it disables 3DS on their cards for 60 minutes.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:83"
+    },
+    {
+      "text": "An authorization can’t contain both `three_d_secure` and `authentication_exemption`.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:138"
+    },
+    {
+      "text": "3DS testing is only available in livemode.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:156"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-3d-secure-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Cardholders and cards",
+        "proposed_markdown": "- [[source-stripe-issuing-3d-secure]] — November 2026 Issuing 3DS guide for region-specific enrollment, cardholder contact, exemptions and verification readback.",
+        "quote_indexes": [
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "issuing-3d-secure-route-2",
+        "target_path": "wiki/concepts/stripe-3d-secure.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "When 3DS Triggers",
+        "proposed_markdown": "- [[source-stripe-issuing-3d-secure]] — November 2026 issuer-side Issuing guide for region-specific card enrollment and the distinct live-mode test path.",
+        "quote_indexes": [
+          1,
+          4
+        ],
+        "warnings": [
+          "The dated Issuing and merchant-side guides list different GBP low-value exemption amounts under separate scopes."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-3d-secure-2026-11-07.md",
+  "raw_sha256": "f2e1ba2d472a97cab62339bbc80f5b048b465d6845c03fc1c0be7e2aa9fd6759",
+  "status": "candidate_ready"
+}

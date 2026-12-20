@@ -11,6 +11,10 @@ tags: [stripe, 3d-secure, 3ds2, sca, authentication, liability-shift, radar, pay
 
 **Platforms**: Web, iOS, Android, React Native. Also available standalone for use with other PSPs.
 
+- [[source-stripe-issuing-controls-issuer-app-authentications]] — November 2026 Issuing-side custom app challenge for eligible US users, with the issuer app responsible for authentication before ordinary Authorization.
+
+- [[source-stripe-issuing-controls-real-time-authentications]] — November 2026 Stripe guide — Issuing real-time authentications.
+
 ## SCA Readiness
 
 Stripe’s SCA readiness guide advises updating when all three criteria apply. First, the business is based in the EEA or creates payments on behalf of EEA-based connected accounts. In either case, it must also serve EEA customers and accept credit or debit cards. The guide identifies the legacy Charges API as unprepared for SCA. See [[source-stripe-sca-readiness]].
@@ -42,6 +46,8 @@ Stripe triggers 3DS automatically for:
 - **Manual API** — `payment_method_options[card][request_three_d_secure]`
 
 Not every transaction supports 3DS; this guide gives wallets and off-session payments as examples. Its test table also describes a card requiring 3DS2 for off-session payment unless set up for future use, so do not infer a blanket off-session exclusion. See [[source-stripe-3d-secure-authentication-flow]] (https://docs.stripe.com/payments/3d-secure/authentication-flow; old raw/stripe-3d-secure-authentication-flow-2025.md:57,484; new raw/stripe-payments-3d-secure-authentication-flow-2026-11-07.md:56,442).
+
+- [[source-stripe-issuing-3d-secure]] — November 2026 issuer-side Issuing guide for region-specific card enrollment and the distinct live-mode test path.
 
 ## PaymentIntent State Flow
 
@@ -79,6 +85,8 @@ Check `three_d_secure.authentication_flow` on Charge/SetupAttempt for actual flo
 
 **Iframe constraints**: no `sandbox`; issuer controls fonts/colors; supported sizes: 250×400, 390×400, 500×600, 600×400, fullscreen. Return page must `postMessage` to parent, then `retrievePaymentIntent` to check status.
 
+- [[raw/stripe-js-appendix-viewport-meta-requirements-2026-11-07]] — November 2026 raw reference — Viewport meta tag requirements.
+
 ## Mobile Integration
 
 **PaymentSheet / PaymentSheet.FlowController**: handles 3DS automatically — no additional work needed.
@@ -111,6 +119,8 @@ At `@stripe/stripe-react-native@0.85.1`, iOS forwards the supplied timeout in mi
 - Respond to inquiries on 3DS-authenticated charges: failure can cause a no-reply financial chargeback that could invalidate shift. An inquiry is a request for information, distinct from a financial chargeback.
 - Shift can sometimes apply if the network requires 3DS but the card or issuer lacks it; monitoring programs, network/industry exclusions, or post-authorization downgrade can instead prevent shift after authentication. The wire-transfer/money-order examples are specifically Visa exclusions; other dispute reasons follow the standard process. See [[source-stripe-3d-secure-authentication-flow]] (https://docs.stripe.com/payments/3d-secure/authentication-flow; old raw/stripe-3d-secure-authentication-flow-2025.md:539-557; new raw/stripe-payments-3d-secure-authentication-flow-2026-11-07.md:497-529).
 
+- [[source-stripe-api-charges-object#September 2026 Endive card Charge network response ECI|September 2026 Endive card Charge network response ECI]] — Route the liability-shift lookup to the dated Charge subsection that distinguishes request ECI from final network ECI and states that authenticated ECI alone does not determine liability shift.
+
 ## Import 3DS Results (External Auth)
 
 For travel aggregators (Expedia/Sabre) or third-party 3DS providers. Pass cryptogram directly to Payment Intents API.
@@ -123,11 +133,25 @@ For travel aggregators (Expedia/Sabre) or third-party 3DS providers. Pass crypto
 
 **Cartes Bancaires**: `network: 'cartes_bancaires'` + `cb_avalgo` (required) + optional CB-specific fields.
 
+- [[source-stripe-3ds-import#January 2026 Clover 3D Secure version support|January 2026 Clover 3D Secure version support]] — The dated release adds 2.3.0 and 2.3.1 for importing externally obtained results into PaymentIntents and SetupIntents.
+
 ## Standalone 3DS
 
 Decouples 3DS authentication from payment authorization: run authentication on Stripe, then submit the cryptogram in a separate payment authorization request through Stripe's import route or another PSP. Authentication success alone does not establish authorization, capture, settlement, issuer payment approval, or liability shift. The 2026-11-07 guide details request modes, issuer output, 3RI and non-payment cases, and the authentication sequence; see [[source-stripe-standalone-3ds]].
 
 **Availability**: The 2026-05-08 capture said available to businesses on Interchange Plus pricing, without claiming exclusivity. The 2026-11-07 capture omits pricing eligibility, so current account/tier requirements remain unresolved. Both captures list Visa, Mastercard, American Express, Discover, and Cartes Bancaires and exclude Malaysia and Thailand from the stated Stripe card-payment-country footprint. This standalone scope is separate from the result-import availability matrix above.
+
+- [[source-stripe-standalone-3ds#November 2026 Cancel Standalone 3DS Authentication API]] — exact cancelable states, error boundary, and the Authentication response.
+
+- [[source-stripe-standalone-3ds#November 2026 Create Standalone 3DS Authentication API]] — conditional request inputs and submission modes.
+
+Read an Authentication’s `status` and `outcome` separately. The Object description of `succeeded` and the Submit example pairing it with `attempt_acknowledged` leave the status label insufficient to infer actual authentication or a payment result. See [[source-stripe-standalone-3ds#November 2026 Standalone 3DS Authentication Object]].
+
+- [[source-stripe-standalone-3ds#November 2026 Submit Standalone 3DS Authentication API]] — submission gate, optional fingerprinting result, and the distinct response status and outcome.
+
+- [[raw/stripe-api-three-d-secure-authentication-list-2026-11-07]] — List Standalone 3DS Authentications with the documented selectors and example.
+
+- [[raw/stripe-api-three-d-secure-authentication-retrieve-2026-11-07]] — Retrieve a Standalone 3DS Authentication to inspect its status and outcome.
 
 ## SCA Exemptions (EEA / Switzerland / UK)
 

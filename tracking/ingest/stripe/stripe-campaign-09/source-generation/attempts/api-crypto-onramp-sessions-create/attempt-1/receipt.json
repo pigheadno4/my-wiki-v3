@@ -1,0 +1,64 @@
+{
+  "job_id": "api-crypto-onramp-sessions-create",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Create a Crypto Onramp Session\"\ntype: source\ndate_ingested: 2026-11-30\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/crypto/onramp_sessions/create\"\nraw_files:\n  - \"stripe-api-crypto-onramp-sessions-create-2026-11-07.md\"\ntags: [stripe, crypto, onramp, sessions, embedded, api]\n---\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] REST reference documents `POST /v1/crypto/onramp_sessions`. It directs the integration to display the onramp modal using the returned `client_secret`. The `2026-10-28.endive` example sends no parameters and illustrates `initialized` with `livemode: true`, null `redirect_url`, and no transaction ID. It does not establish account access, a successful payment, or crypto delivery (raw lines 5–65, 286–288).\n\n## Amounts, availability, and wallet selection\n\n- **Geography.** Supplying optional `customer_ip_address` can return HTTP 400 for an unsupported region. The API supports IPv4 and IPv6 and says geographic support is checked again later in the onramp flow (raw lines 69–74).\n- **Amounts.** A fixed `source_amount` and `destination_amount` are mutually exclusive. A fixed destination amount requires `destination_currency` and `destination_network`, and excess currency precision errors. A source amount with fractional minor units also errors. The customer can change the amount in the UI. Unset `source_currency` defaults by locale (raw lines 76–80, 258–278).\n- **Defaults versus enforced selections.** Singular destination currency/network values are defaults the customer may change within the allowed choices. Provided `destination_currencies` and `destination_networks` arrays must be nonempty and valid, and cannot be overridden in the UI. When both forms are set, the default must occur in its matching array. A one-element array locks the choice. See exact rules and enums at raw lines 82–236.\n- **Wallet and identity.** Providing `wallet_addresses` requires a destination network or network list and triggers address validation. The user can choose a different wallet unless blocked by `lock_wallet_address`, which also locks a destination tag when one is provided. Optional `kyc_details` pre-populates information already collected (raw lines 238–244, 280–284).\n\n## Settlement speed\n\n`instant` is the default and describes crypto delivery when payment is confirmed. `standard` describes delivery when payment settles. This setting is separate from the fixture's `initialized` status and does not indicate payment or delivery success (raw lines 21–65, 249–256).\n\n## Related\n\n- [[stripe-crypto-onramp#Embedded Integration (dated Node/React and November variants)]] — widget integration and credential context\n- [[source-stripe-crypto-onramp-embedded-setup]] — widget setup, lifecycle and credential handling\n- [[source-stripe-crypto-onramp-stripe-hosted]] — hosted redirect flow\n- [[source-stripe-crypto-onramp-embedded-components-integration]] — separate headless flow\n- [[source-stripe-api-crypto-onramp-quotes-retrieve]] — separate conversion estimate reference\n\n## Raw Sources\n\n- [[raw/stripe-api-crypto-onramp-sessions-create-2026-11-07|2026-11-07 Create a CryptoOnrampSession API reference]]\n",
+  "quotes": [
+    {
+      "text": "display the onramp session modal using the `client_secret`.",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:9"
+    },
+    {
+      "text": "we return an `HTTP 400` with an appropriate error code.",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:72"
+    },
+    {
+      "text": "Setting `source_amount` is mutually exclusive with setting `destination_amount`",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:80"
+    },
+    {
+      "text": "Users **cannot** override this parameter.",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:200"
+    },
+    {
+      "text": "`instant` (default): crypto is delivered when payment is confirmed `standard`: crypto is delivered when payment settles",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:250"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-crypto-onramp-sessions-create-session-create-route",
+        "target_path": "wiki/concepts/stripe-crypto-onramp.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Embedded Integration (dated Node/React and November variants)",
+        "proposed_markdown": "- [[source-stripe-api-crypto-onramp-sessions-create]] — 2026-11-07 Create REST reference for widget session setup, geographic rejection and editable versus locked inputs.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-crypto-onramp-sessions-create-delivery-speed-qualification",
+        "target_path": "wiki/concepts/stripe-crypto-onramp.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Payment Methods and Delivery",
+        "proposed_markdown": "The 2026-11-07 Create Session REST reference describes `instant` (default) as delivery when payment is confirmed and `standard` as delivery when payment settles. See [[source-stripe-api-crypto-onramp-sessions-create#Settlement speed]].",
+        "quote_indexes": [
+          4
+        ],
+        "warnings": [
+          "The existing instant-delivery eligibility bullet is dated guide context. The Create reference line 250 documents a speed choice, separate from any particular customer's eligibility or delivery outcome."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md",
+  "raw_sha256": "163c073aaa3907d75351ff7f5a9debc46de5410141197e63fbbcbaf9bdd27bf2",
+  "status": "candidate_ready"
+}

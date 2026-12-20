@@ -1,0 +1,76 @@
+{
+  "job_id": "get-started-account-sso-other",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/account/sso/other",
+  "raw_path": "raw/stripe-get-started-account-sso-other-2026-11-07.md",
+  "raw_sha256": "e9098ed4cf5803d1cd02f2be00bab3f0f932cbfca6e377dfe130f762e3ed3ab6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 225
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-get-started-account-sso-other-2026-11-07.md:31",
+      "text": "you might lose access to the Dashboard"
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-other-2026-11-07.md:45",
+      "text": "`RSA-SHA256`, and your digest algorithm to `SHA256`"
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-other-2026-11-07.md:51",
+      "text": "The URL must be relative"
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-other-2026-11-07.md:148",
+      "text": "including administrators."
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-other-2026-11-07.md:221",
+      "text": "You can’t revoke access for the owner of a Stripe account."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Accounts and organizations",
+      "finding": "Account SSO and named-provider setup routes exist without a provider-neutral field contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-sso.md",
+      "scope": "November 2026 Stripe account single sign-on; Provisioning and removal",
+      "finding": "General modes and access lifecycle."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-sso-entra-id.md",
+      "scope": "Map accounts and roles; Configure and test sign-in; Revoke access and rotate certificates",
+      "finding": "Named provider overlaps with mapping, lockout and access constraints."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-orgs-sso.md",
+      "scope": "SAML role claims",
+      "finding": "Separate account and organization claim templates."
+    }
+  ],
+  "findings": [
+    "Generic supported SAML 2.0 configuration, with signature/digest, ACS/audience, RelayState and NameID constraints.",
+    "Role switch and lockout, assertion-based revocation and owner exception."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing general and Entra-specific documents do not supply a provider-neutral exact role and secure integration contract with the same required fields and constraints.",
+  "proposed_routing": "Add provider-neutral dated route within wiki/stripe-index.md#Accounts and organizations, linked from the generic SSO source.",
+  "uncertainties": [
+    "The first two role examples omit the account suffix despite later account-scoped templates. The IdP-initiated subsection names a service-provider-initiated capability, and no universal IdP interoperability is tested."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/sso/other — The November 7, 2026 guide says Stripe consumes SAML 2.0 assertions for Dashboard users and reflects IdP-administered role changes upon another sign-in. Verify each email domain with its unique TXT value and keep it published; deletion can lead to lost Dashboard access. Verification can take 24 hours or more (raw lines 9-35). Configure RSA-SHA256 signature, SHA256 digest, Stripe’s ACS `https://dashboard.stripe.com/login/saml/consume` and entity ID `https://dashboard.stripe.com/saml/metadata`, relative RelayState only for IdP initiation and email NameID. Role values may use semicolon separation or multiple values. Map one account-specific attribute per account. Initial examples print just `Stripe-Role-`, while the later examples include an account token (raw lines 37-86, raw lines 117-132). Dashboard-managed roles retain existing assignments when switching. Switching back to IdP-managed roles with SSO Required can lock out a user or administrator without an accurate role claim. Configure issuer, sign-in URL and the X.509 certificate in Stripe, test successfully before saving, then choose Off, Optional or Required (raw lines 134-176). Stripe login and direct domain/account URLs are supported; the IdP-initiated section tells readers to check SP-initiated support, leaving exact interoperability unclear. Send account role `none` to actively revoke a member, except the owner. Passive revocation prevents IdP authentication in Required mode. The capture does not demonstrate revocation timing or any successful tenant setup (raw lines 178-225).",
+    "Q2": "https://docs.stripe.com/get-started/account/sso/other — Use `source_required` within `wiki/stripe-index.md#Accounts and organizations`. Link from `wiki/sources/source-stripe-get-started-account-sso.md#November 2026 Stripe account single sign-on`. Cross-link `wiki/sources/source-stripe-get-started-account-sso-entra-id.md#Configure and test sign-in` and `wiki/sources/source-stripe-get-started-account-orgs-sso.md#SAML role claims` for scoped provider and organization guides. Preserve the durable generic DNS, signing, audience, ACS, NameID, relative RelayState and attribute details (raw lines 21-31, raw lines 37-86, raw lines 117-132), as well as role-source transition risk and owner revocation scope (raw lines 134-176, raw lines 206-225). Keep the fixture and IdP-initiation wording qualifications explicit. Troubleshooting and user-role links navigate to separate operational details (raw line 148, raw line 190, raw lines 82-86)."
+  }
+}

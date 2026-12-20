@@ -1,0 +1,72 @@
+{
+  "job_id": "api-topups-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/topups/create",
+  "raw_path": "raw/stripe-api-topups-create-2026-11-07.md",
+  "raw_sha256": "cfa34a715a940719f254091a843acd5c7f486d3be89f652ef719c2c81bb745ca",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 76
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A positive integer representing how much to transfer.",
+      "location": "raw/stripe-api-topups-create-2026-11-07.md:46"
+    },
+    {
+      "text": "A PaymentMethod of type `us_bank_account` can be used.",
+      "location": "raw/stripe-api-topups-create-2026-11-07.md:58"
+    },
+    {
+      "text": "will use the bank account that was set up in the dashboard for the specified currency.",
+      "location": "raw/stripe-api-topups-create-2026-11-07.md:64"
+    },
+    {
+      "text": "Limited to 15 ASCII characters.",
+      "location": "raw/stripe-api-topups-create-2026-11-07.md:67"
+    },
+    {
+      "text": "Returns the top-up object.",
+      "location": "raw/stripe-api-topups-create-2026-11-07.md:76"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Balances API at line 792 and separately scoped Issuing test helper at line 1077",
+      "finding": "Routes balance reads and a distinct Issuing simulation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance.md",
+      "scope": "Summary and Balance events, lines 12–25",
+      "finding": "Existing source describes account balance reads and availability notifications, not funding initiation."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Definition at line 10",
+      "finding": "Covers payouts out of available Stripe balance, a separate movement."
+    }
+  ],
+  "findings": [
+    "Create Top-up requires a positive integer amount and supported lowercase currency. The capture gives optional funding source or a supported us_bank_account PaymentMethod.",
+    "The source note describes a dashboard configured bank account for the currency when source is unspecified for most users. Test bank tokens are a test option.",
+    "The statement descriptor limit is 15 ASCII characters. The Endive specimen is a pending, non-live top-up with no balance transaction."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Funding source selection and expected pending state differ from Balance reads and Issuing test helpers and affect a real integration choice.",
+  "proposed_routing": "Add the November 2026 Create Top-up API to a proposed Stripe balance Top-ups route from source-stripe-api-balance and the provider index, distinct from Payouts and Issuing simulation.",
+  "uncertainties": [
+    "The capture does not define source versus PaymentMethod precedence, a unit beyond the amount's positive-integer requirement, exact errors, funding speed, or actual arrival of funds."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/topups/create documents `POST /v1/topups` to fund an account balance. It requires positive integer `amount` and supported lowercase currency (raw lines 5-19, raw lines 43-49). Optional `payment_method` can identify a `us_bank_account` PaymentMethod. The optional `source` note says most callers should leave it unspecified to use their Dashboard-configured bank account for the currency, and a test bank token may be used for testing. The optional statement descriptor is limited to 15 ASCII characters (raw lines 57-69). The `2026-10-28.endive` test fixture returns a pending top-up with no balance Transaction and does not establish availability of funds, default precedence between funding fields, or errors (raw lines 11-41, raw lines 74-76).",
+    "Q2": "https://docs.stripe.com/api/topups/create should receive `source_required` through a proposed Top-ups route adjacent to the provider’s Balance source. The existing route describes balance reads, while the exact Create contract supplies a funding API, source selection and descriptor rules (raw lines 43-69). The testing guide is navigation beyond the test-token note. Preserve the fixture’s pending scope, no balance transaction, and the absence of observed funds availability or field precedence (raw lines 21-41, raw lines 57-64)."
+  }
+}

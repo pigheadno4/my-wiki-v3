@@ -1,0 +1,71 @@
+{
+  "job_id": "api-topups-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/topups/list",
+  "raw_path": "raw/stripe-api-topups-list-2026-11-07.md",
+  "raw_sha256": "31889fb247d7ea82f7637058de1c2121d040e8004f0050aba44002ddab6aa5da",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of top-ups.",
+      "location": "raw/stripe-api-topups-list-2026-11-07.md:7"
+    },
+    {
+      "text": "A filter on the list, based on the object `created` field.",
+      "location": "raw/stripe-api-topups-list-2026-11-07.md:53"
+    },
+    {
+      "text": "Only return top-ups that have the given status. One of `canceled`, `failed`, `pending` or `succeeded`.",
+      "location": "raw/stripe-api-topups-list-2026-11-07.md:65"
+    },
+    {
+      "text": "If no more top-ups are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-topups-list-2026-11-07.md:74"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Root routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Top-up, Balance Transaction and pagination lookup; lines 832, 1077 and 1100–1104",
+      "finding": "Stripe provider routes general pagination, accounting object and Issuing simulator."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination.md",
+      "scope": "lines 12–38",
+      "finding": "Documents API v1 list cursors, page-size and standard response."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-transactions-object.md",
+      "scope": "lines 12–36",
+      "finding": "Provides balance accounting context."
+    },
+    {
+      "path": "raw/stripe-api-topups-object-2026-11-07.md",
+      "scope": "fully read numbered lines 1–98, comparison at lines 88–95",
+      "finding": "The Top-up response object has reversed in its status enum."
+    }
+  ],
+  "findings": [
+    "List supports routine cursor pagination plus amount, created, and status filters. Its documented status filter omits `reversed`, which the paired response object's enum includes."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "Existing pagination covers the main operation. The endpoint-specific status-filter distinction warrants an explicit locator from a later Top-ups summary, and does not need a separate summary page.",
+  "proposed_routing": "Route through Stripe API v1 List pagination and link the endpoint’s status-filter locator from a later Top-ups object or API overview route.",
+  "uncertainties": [
+    "The snapshot does not establish what the live API does if `status=reversed` is supplied or fully expose the amount filter object keys."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/topups/list documents `GET /v1/topups`, with a secret-key example at version `2026-10-28.endive` (raw lines 5-16). Optional filters include amount described as positive, and creation time as a Unix timestamp or dictionary of query options. Pagination has object-ID cursors and a limit of 1–100, default 10 (raw lines 47-62). Its documented filter statuses are `canceled`, `failed`, `pending`, and `succeeded` (raw lines 64-70). A list response has top-up objects in `data`, empty when no more are available (raw lines 72-74). The non-live example shows one pending object (raw lines 18-45). It does not establish runtime handling of an unlisted status or the nested amount filter options.",
+    "Q2": "Recommend `raw_reference` for https://docs.stripe.com/api/topups/list. The Stripe index routes to the API v1 List pagination source, which already explains cursor behavior and limits. Preserve endpoint-specific filters with the direct raw locator (raw lines 47-74), linked from a later Top-ups object or API overview. This snapshot is factual for the documented list filter. Its four options omit `reversed` (raw lines 64-70), which the fully read related Top-up object snapshot lists as an object status (Top-up object reference, lines 88–95). Capture the distinction without asserting a live error for attempted filtering. Nested amount and created URLs serve as navigation (raw lines 49-53)."
+  }
+}

@@ -1,0 +1,57 @@
+--- wiki/sources/source-stripe-crypto-onramp-embedded-components.md
++++ wiki/sources/source-stripe-crypto-onramp-embedded-components.md
+@@ -2,9 +2,13 @@
+ title: "Stripe — Crypto Onramp: Embedded Components Hub and Historical Headless Quickstart"
+ type: source
+ date_ingested: 2026-11-09
++date_updated: 2026-11-30
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/crypto/onramp/embedded-components"
+ raw_files:
++  - "stripe-api-crypto-consumer-wallets-object-2026-11-07.md"
++  - "stripe-api-crypto-onramp-sessions-quote-2026-11-07.md"
++  - "stripe-api-crypto-payment-tokens-delete-2026-11-07.md"
+   - "stripe-crypto-onramp-embedded-components-2026.md"
+ tags: [stripe, crypto, onramp, embedded-components, headless, link-auth, oauth, mobile, react-native, private-preview]
+ ---
+@@ -28,10 +32,28 @@
+ 
+ The narrated client sequence is Link authentication, conditional KYC and identity verification, wallet registration, payment-method collection, then checkout. It calls `authenticate()` with a server-created auth intent and keeps the resulting `crypto_customer_id` on the backend. It rechecks customer status after `submitKycInfo()` or `verifyDocuments()`, registers a wallet with `registerWalletAddress()`, and uses `collectPaymentMethod()` if no stored payment token is available. The example calls `performCheckout(sessionId, fetchClientSecret)` and refreshes an expired quote. The React sample's final “Transaction complete” UI text is sample state, not independently verified payment or delivery.
+ 
++## Crypto Consumer Wallet API object
++
++The [2026-11-07 Consumer Wallet object reference](https://docs.stripe.com/api/crypto/consumer_wallets/object) describes a `crypto.consumer_wallet` with an ID, `livemode`, blockchain `network`, `wallet_address`, and a boolean `verified_ownership` indicating whether ownership has been verified. The test-mode Ethereum fixture omits `verified_ownership` and uses an address placeholder. It supplies no default for an omitted field or wallet verification procedure (API lines 9–17, 19–31, 72–76).
++
++The November REST object's network enum includes `celo` and has no `xrpl` entry (API lines 30–70). See the separate historical May Web `CryptoNetwork` type under [[stripe-crypto-onramp#Embedded Components (Headless) Mode]]. The object enum does not establish a Web SDK change, regional support, KYC completion, or eligibility for individual transactions.
++
++## Delete a Crypto Customer Payment Token API
++
++The separate [2026-11-07 Delete API reference](https://docs.stripe.com/api/crypto/payment_tokens/delete) documents `DELETE /v1/crypto/customers/:id/payment_tokens/:payment_token_id`. Both the Crypto Customer ID and its Payment Token ID are required. Success returns an empty object (`{}`). The request fixture uses a secret key and `2026-10-28.endive` (Delete API lines 5–15, 17–32).
++
++The [[raw/stripe-api-crypto-payment-tokens-2026-11-07|Payment Tokens family]] defines the token as a read-only representation of a PaymentMethod for onramp transactions (line 17). The deletion reference concerns that customer-scoped token. It does not establish underlying PaymentMethod deletion or Link OAuth revocation.
++
+ ## Detail locators
+ 
+ - [[raw/stripe-crypto-onramp-embedded-components-2026|May 11, 2026 full quickstart]]: overview and version header lines 6–28; server OAuth, setup, session, quote and checkout narration lines 30–64; client sequence lines 76–96; Node/React examples lines 103–526.
+ - The May [[source-stripe-crypto-onramp-embedded-components-integration|integration source]] and its May raw lines 14–24 provide the dated private-preview and US-excluding-New-York context. The November hub does not update those claims.
++
++## Executable quote refresh API
++
++The separate [2026-11-07 Refresh reference](https://docs.stripe.com/api/crypto/onramp_sessions/quote) documents `POST /v1/crypto/onramp_sessions/:id/quote` to refresh an executable quote on an existing session. The required input is the session ID and the return is a `CryptoOnrampSession`. The `2026-10-28.endive` fixture shows `livemode: false`, `status: quote_ready`, fees and no transaction ID. It does not show payment completion or the full state transition (Refresh API lines 5–15, 17–64, 66–73).
++
++The same-date [[raw/stripe-api-crypto-onramp-sessions-object-2026-11-07|Session object reference]] lists `initialized`, `rejected`, `requires_payment`, `fulfillment_processing`, and `fulfillment_complete` at lines 83–84, with no `quote_ready` entry. The two captures leave the broader state contract unresolved. For display estimates before opening the widget, see [[stripe-crypto-onramp#Quotes API]].
+ 
+ ## Related
+ 
+@@ -48,6 +70,11 @@
+ - [EU KYC integration guide](https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide.md) — a content route, not evidence of EU eligibility
+ - [Error handling guide](https://docs.stripe.com/crypto/onramp/embedded-components-error-handling-guide.md)
+ 
++- [[raw/stripe-api-crypto-consumer-wallets-list-2026-11-07|List Crypto Customer Consumer Wallets]] — separate endpoint reference
++
+ ## Raw Sources
+ 
++- [[raw/stripe-api-crypto-consumer-wallets-object-2026-11-07|2026-11-07 Crypto Consumer Wallet object API reference]]
++- [[raw/stripe-api-crypto-onramp-sessions-quote-2026-11-07|2026-11-07 Refresh an executable quote API reference]]
++- [[raw/stripe-api-crypto-payment-tokens-delete-2026-11-07|2026-11-07 Delete a Crypto Customer Payment Token API reference]]
+ - [[raw/stripe-crypto-onramp-embedded-components-2026|May 11, 2026 headless quickstart]]

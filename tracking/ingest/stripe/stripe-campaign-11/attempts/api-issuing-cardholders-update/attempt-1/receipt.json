@@ -1,0 +1,72 @@
+{
+  "job_id": "api-issuing-cardholders-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cardholders/update",
+  "raw_path": "raw/stripe-api-issuing-cardholders-update-2026-11-07.md",
+  "raw_sha256": "412543223b679b382e2494697671bc0de059235af90e0f86d07f73d5efcf37b2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    },
+    {
+      "start": 58,
+      "end": 119
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided will be left unchanged.",
+      "location": "raw/stripe-api-issuing-cardholders-update-2026-11-07.md:7"
+    },
+    {
+      "text": "This is required for all cardholders who will be creating EU cards.",
+      "location": "raw/stripe-api-issuing-cardholders-update-2026-11-07.md:94"
+    },
+    {
+      "text": "Rules that control spending across this cardholder’s cards.",
+      "location": "raw/stripe-api-issuing-cardholders-update-2026-11-07.md:106"
+    },
+    {
+      "text": "If Stripe’s review of the cardholder’s identity information isn’t complete, authorizations might be blocked, even if its `status` is `active`.",
+      "location": "raw/stripe-api-issuing-cardholders-update-2026-11-07.md:112"
+    },
+    {
+      "text": "Cards attached to this cardholder will decline all authorizations with a `cardholder_inactive` reason.",
+      "location": "raw/stripe-api-issuing-cardholders-update-2026-11-07.md:115"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Provider index route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Cardholder/Issuing search, including lines 230, 505 and 524",
+      "finding": "Generic cardholder and Radar Issuing routes do not provide issuer Cardholder update or gating semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–24",
+      "finding": "Scope is authorization fraud scoring, distinct from enabling or disabling a Cardholder for authorizations."
+    }
+  ],
+  "findings": [
+    "The Cardholder API applies provided parameters, leaving omitted ones unchanged. It offers cardholder-level spending controls and status.",
+    "An inactive Cardholder declines all attached-card authorizations with cardholder_inactive. Active reflects enablement but incomplete identity review may still block authorizations.",
+    "Phone number is labeled optional on this call but stated required for Cardholders who will create EU cards. preferred_locales affects 3D Secure and one-time-password messages."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Radar route cannot answer how to disable authorization on all cards of a Cardholder or whether reactivation suffices. The distinct state gating, partial update and EU creation/locale rules warrant a durable Issuing Cardholder route.",
+  "proposed_routing": "Add a dated Update an Issuing Cardholder source under Stripe API reference → Issuing Cardholders, with links to cardholder lifecycle, authorization handling and scoped Radar scoring.",
+  "uncertainties": [
+    "The metadata-only non-live fixture does not establish how nested optional fields merge, exact error behavior or live authorization success.",
+    "The 3D Secure, spending controls and nested field links are navigation. The phone rule is scoped to creating EU cards, not all updates."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/cardholders/update updates an Issuing Cardholder by setting supplied parameters and preserving omitted ones (raw lines 5-7). The authenticated Endive POST example edits metadata and shows a non-live active Cardholder with past-due requirements. The path ID is required and a valid ID returns the updated Cardholder (raw lines 16-23, raw lines 44-74 and raw lines 117-119). The phone field is optional here with a stated requirement for Cardholders who will create EU cards. Ordered preferred locales affect 3D Secure and one-time-password messages. Spending controls span the Cardholder's cards (raw lines 93-106). Active represents platform enablement and authorizations may still be blocked during identity review. Inactive declines all authorizations for attached cards with cardholder_inactive (raw lines 108-115). The capture gives no precise invalid-ID error, nested merge contract or live authorization result.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/cardholders/update. wiki/index.md → wiki/stripe-index.md currently routes Issuing primarily through authorization-risk material. Add a dated Cardholder update entry that answers how changes apply, when authorizations are blocked, and how EU creation and 3D Secure settings are scoped (raw line 7 and raw lines 93-119). The partial update and state effects are factual. Preserve the incomplete-review qualifier for active and the distinction between optional input and conditional EU phone requirement. Linked field, 3D Secure and spending-controls targets are navigation; the Endive metadata fixture supplies no live execution (raw lines 16-23 and raw lines 44-67)."
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "job_id": "extensions-how-extensions-work",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/extensions/how-extensions-work",
+  "raw_path": "raw/stripe-extensions-how-extensions-work-2026-11-07.md",
+  "raw_sha256": "291ba10039972097cf8b4aa0dab89fe8188af5cc50110d5a01cf7fd051a7a5b0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 155
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Which implementation types (scripts, remote functions, or both) you can use at that extension point",
+      "location": "raw/stripe-extensions-how-extensions-work-2026-11-07.md:21"
+    },
+    {
+      "text": "External API calls aren’t permitted.",
+      "location": "raw/stripe-extensions-how-extensions-work-2026-11-07.md:67"
+    },
+    {
+      "text": "signing each request with a [webhook signature]",
+      "location": "raw/stripe-extensions-how-extensions-work-2026-11-07.md:101"
+    },
+    {
+      "text": "Connected accounts must configure the extension independently in their installed app.",
+      "location": "raw/stripe-extensions-how-extensions-work-2026-11-07.md:128"
+    },
+    {
+      "text": "extensions already activated on that version continue to run.",
+      "location": "raw/stripe-extensions-how-extensions-work-2026-11-07.md:141"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 489–490, 898–906, 2015–2028, 4994 and 5079",
+      "finding": "Indexes Apps and Billing Scripts separately and provides an Additional Stripe documentation placement."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model and Evidence Boundaries",
+      "finding": "Existing Apps concept covers manifests, installation, app permissions and Dashboard UI but lacks the cross-product runtime and activation lifecycle."
+    },
+    {
+      "path": "wiki/concepts/stripe-billing-scripts.md",
+      "scope": "Script application and scope; Authoring and configuration",
+      "finding": "Provides type and activation context for the separate Billing-only route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-building-extensions.md",
+      "scope": "Deprecation and migration route",
+      "finding": "The deprecated Connect OAuth integration is a different subject from the modern App-packaged extension model."
+    }
+  ],
+  "findings": [
+    "An extension point defines inputs, outputs and allowed implementation types. Stripe Apps packages extensions and supports their installation/distribution (raw lines 9-38).",
+    "Stripe-managed TypeScript custom actions can call declared HTTP endpoints through endpointFetch and receive Secret Store injection. Billing scripts cannot make external API calls. Remote functions are self-hosted and independently authorize outgoing calls and verify signed incoming requests (raw lines 40-68, raw lines 84-116).",
+    "Installed permissions and explicit activation are separate, as are connected-account configuration and platform configuration. Deprecate, archive, deactivate and uninstall have different effects (raw lines 122-144)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current guide unifies runtime authority, network boundaries and version lifecycle across Billing, Workflows and Apps, beyond existing UI and Billing-specific sources.",
+  "proposed_routing": "Add dated source-stripe-extensions-how-extensions-work under wiki/stripe-index.md#Additional Stripe documentation. Route from wiki/concepts/stripe-apps.md#Application Model and wiki/concepts/stripe-billing-scripts.md#Script application and scope.",
+  "uncertainties": [
+    "The platform-side configured extensions do not propagate to connected accounts. The product guide does not catalogue every point or define exact compatible-version selection.",
+    "The 20-second timeout is a custom-action example; use the extension-point timeout for another point."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/extensions/how-extensions-work, the November 7 guide describes App-packaged custom code invoked at designated extension points. Each point defines inputs, outputs and permitted implementation types. Apps handle installation, permissions and distribution, can package multiple extension types and can also contain custom objects (raw lines 9-38). Stripe-managed scripts use TypeScript. Billing scripts have no external API calls; Workflows custom actions can use `endpointFetch()` to declared endpoints with Secret Store-backed auth injection. The managed runtime restricts dependencies, raw network APIs, timers, embedded secrets and console output; Workbench shows run inputs, outputs and errors (raw lines 40-68, raw lines 84-97). A remote function is your HTTP endpoint in any language, with incoming signature verification, self-managed outbound authentication and hosting, and the point-specific response timeout (20 seconds for the custom action example). UI extensions are Dashboard React components (raw lines 99-120). Declare permissions and obtain user grants on installation. Connected accounts configure their own extensions within their installed apps (raw lines 122-128). Build and CLI upload precede install and activation. Active versions run when the point is reached. Deprecation blocks new activation while existing activations continue, archival moves activations to a compatible version or prevents invocation if none is defined, deactivation keeps the extension installed without invocation, and uninstall removes the app and its extensions (raw lines 130-144). The guide provides no observed execution or universal point compatibility rule.",
+    "Q2": "For https://docs.stripe.com/extensions/how-extensions-work, recommend source_required. Add a dated source-stripe-extensions-how-extensions-work under wiki/stripe-index.md#Additional Stripe documentation and link from wiki/concepts/stripe-apps.md#Application Model and wiki/concepts/stripe-billing-scripts.md#Script application and scope. Their existing App and Billing routes do not combine the cross-product runtime, authority and lifecycle contract in this guide (raw lines 34-68, raw lines 84-144). Keep this separate from wiki/sources/source-stripe-building-extensions.md#Deprecation and migration route, which covers legacy Connect OAuth. Proration, Workflow action and extension point links provide navigation and examples for the high-level model (raw lines 9-13, raw lines 146-155). Preserve each point's allowed implementation type, Billing versus custom-action network scope, inbound versus outbound authentication, connected-account isolation and the separate effects of deprecation, archival, deactivation and uninstall (raw lines 17-21, raw lines 40-68, raw lines 99-116, raw lines 126-144)."
+  }
+}

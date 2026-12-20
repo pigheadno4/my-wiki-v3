@@ -1,0 +1,67 @@
+{
+  "job_id": "api-payment-record-report-payment-attempt-failed-report",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/payment-record/report-payment-attempt-failed/report",
+  "raw_path": "raw/stripe-api-payment-record-report-payment-attempt-failed-report-2026-11-07.md",
+  "raw_sha256": "e1d467adb0cb80f2e03a8a66604475eacce4e1ff804cc6732f445a6f66213cd9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Report that the most recent payment attempt on the specified Payment Record failed or errored.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-failed-report-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-failed-report-2026-11-07.md:14"
+    },
+    {
+      "text": "- `failed_at` (timestamp, optional)",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-failed-report-2026-11-07.md:75"
+    },
+    {
+      "text": "Measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-failed-report-2026-11-07.md:76"
+    },
+    {
+      "text": "if the latest Payment Attempt Record is already guaranteed",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-failed-report-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 20",
+      "finding": "Indexes Payment Records."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 21-42",
+      "finding": "Describes the attempt pointer and workflow table, including reporting failure time against the existing Payment Record ID, and distinguishes reporting from settlement."
+    }
+  ],
+  "findings": [
+    "Failure reporting applies to the most recent attempt on the Payment Record targeted by ID. The endpoint's failed_at timestamp is optional and expressed in Unix seconds.",
+    "The secret-key POST example uses 2026-10-28.endive, and the live-mode response illustrates an amount failed and a latest-attempt pointer.",
+    "Success returns the updated Payment Record. An already guaranteed latest Payment Attempt Record is a documented error example."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing workflow table does not establish that the API operates only on the latest attempt or that an already guaranteed latest attempt blocks this report.",
+  "proposed_routing": "Add the bounded failure-reports operation to the existing wiki/sources/source-stripe-payment-records.md Report payment activity section.",
+  "uncertainties": [
+    "No exact error code, default failure time if omitted, replay semantics, or concurrency behavior is documented. The response example cannot verify a real processor outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-record/report-payment-attempt-failed/report reports failure or an error for the most recent attempt on a specified Payment Record (raw lines 5-7). The example sends a secret-key POST to /v1/payment_records/{id}/report_payment_attempt_failed with Stripe-Version 2026-10-28.endive and failed_at (raw lines 9-16). The Payment Record ID is required. failed_at is optional and uses Unix seconds. Optional metadata supports empty-value unsets (raw lines 70-79). The return is the updated Payment Record with its most recent attempt failed or an error, such as when the latest Payment Attempt Record is already guaranteed (raw lines 81-83). The illustrated live-mode response shows amount_failed.value=1000 with currency=usd, amount_guaranteed.value=0, and a latest attempt pointer (raw lines 20-49). The capture leaves error codes, the omitted failure-time default and replay behavior unspecified.",
+    "Q2": "https://docs.stripe.com/api/payment-record/report-payment-attempt-failed/report should be source_required for the existing Report payment activity section in wiki/sources/source-stripe-payment-records.md. Its table already identifies reporting against the existing Payment Record. The endpoint gives factual evidence for the latest-only target, optional timestamp and guaranteed-attempt error condition (raw lines 5-16, 70-79 and 81-83). The metadata link is navigation to general metadata documentation. Preserve the distinction between reporting a failure and starting a separate attempt, and keep error-code, omitted-time and concurrent-update behavior open. Its fixture provides no independent processor or settlement proof."
+  }
+}

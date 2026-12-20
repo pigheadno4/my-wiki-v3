@@ -1,0 +1,68 @@
+{
+  "job_id": "api-treasury-received-credits-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/received_credits/object",
+  "raw_path": "raw/stripe-api-treasury-received-credits-object-2026-11-07.md",
+  "raw_sha256": "2b82f9bad813b096ef8abb68e774a9daecba7332378bf3da38759ae29677a874",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 130
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A ReceivedCredit might fail because the receiving FinancialAccount is closed or frozen.",
+      "location": "raw/stripe-api-treasury-received-credits-object-2026-11-07.md:79"
+    },
+    {
+      "text": "International transactions can’t be sent to FinancialAccount.",
+      "location": "raw/stripe-api-treasury-received-credits-object-2026-11-07.md:88"
+    },
+    {
+      "text": "Details describing when a ReceivedCredit may be reversed.",
+      "location": "raw/stripe-api-treasury-received-credits-object-2026-11-07.md:118"
+    },
+    {
+      "text": "ReceivedCredits are created either `succeeded` (approved) or `failed` (declined).",
+      "location": "raw/stripe-api-treasury-received-credits-object-2026-11-07.md:121"
+    },
+    {
+      "text": "The ReceivedCredit was declined, and no Transaction was created.",
+      "location": "raw/stripe-api-treasury-received-credits-object-2026-11-07.md:124"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 489 and 642, plus Treasury/ReceivedCredit search",
+      "finding": "Indexes a Financial Accounts disclosure concept and the GitHub Postman collection. No existing ReceivedCredit object entry was found."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "lines 25–33",
+      "finding": "Lists Treasury ReceivedCredits as a collection endpoint group without object lifecycle or correlation details."
+    }
+  ],
+  "findings": [
+    "ReceivedCredit records inbound funds for a possibly null receiving FinancialAccount with amount in cents and a network enum.",
+    "The object is created succeeded or failed. A failed credit has a failure reason and creates no Transaction. Reasons include closed or frozen FinancialAccount, international transaction, and other.",
+    "Nullable reversal_details describe when reversal may be possible, and transaction can be null or expanded. Regulatory receipt URL is conditional on regulated movement."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The currently indexed Postman route merely lists the family. Operationally important declines, no-Transaction behavior, and reversal discoverability warrant a distinct Treasury object entry.",
+  "proposed_routing": "Add a Treasury Received Credits object source under a Treasury group in wiki/stripe-index.md.",
+  "uncertainties": [
+    "The capture does not give reversal eligibility rules, a universal deadline, full network availability, or a transition contract beyond creation status.",
+    "A test-mode succeeded ACH object establishes only fixture values and no live eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/received_credits/object defines treasury.received_credit with amount in cents and a nullable receiving FinancialAccount (raw lines 63-73 and raw lines 93-94). A credit is created either succeeded or failed, and a failed credit has no Transaction and exposes its failure_code (raw lines 120-130). Failure reasons include account_closed, account_frozen, international_transaction and other (raw lines 78-91). The capture exposes linked flows, rails, nullable reversal_details and a nullable expandable Transaction (raw lines 102-130), plus a regulatory receipt URL when licensed regulation applies (raw lines 96-97). The test-mode ACH example is succeeded and illustrates a reversal deadline (raw lines 40-54). It gives no universal reversal deadline or eligibility rule.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/treasury/received_credits/object. Add a ReceivedCredit object route under Treasury in wiki/stripe-index.md. Its current Postman source merely enumerates the family at line 31. Preserve the materially distinct approved versus declined creation states, failure codes and no-Transaction case (raw lines 78-91 and raw lines 120-130). Detail-view links provide navigation. Keep reversal_details nullable and the illustrated deadline scoped to the test fixture (raw lines 47-54 and raw lines 117-118)."
+  }
+}

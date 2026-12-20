@@ -17,6 +17,8 @@ The May 2026 direct Stripe Crypto overview describes US businesses accepting sta
 | USDP | Ethereum, Solana |
 | USDG | Ethereum |
 
+- [[source-stripe-api-charges-object#October 2025 Clover Solana Charge network|October 2025 Clover Solana Charge network]] — Link to the October 2025 Clover Charge history for the addition of `solana` to the reported crypto network enum and the changelog’s Solana-wallet scope.
+
 ## Key Properties
 
 - **Transaction limit**: 10,000 USD per transaction
@@ -24,6 +26,8 @@ The May 2026 direct Stripe Crypto overview describes US businesses accepting sta
 - **Refunds**: always returned as stablecoins to original wallet (not USD)
 - **Capture and payout**. The direct product overview lists manual capture as unsupported and payout timing as network-dependent. The dedicated stablecoin API rows mark manual capture supported, and the Wallets API rows mark it unsupported.
 - **Billing**. The direct overview lists invoices and subscriptions. The dedicated and Wallets matrices apply separate private-preview, invite-only and product labels. See [[source-stripe-stablecoin-payments]] for the dated rows and their unresolved account and workflow scope.
+
+- [[source-stripe-api-refunds-object#October 2025 Clover stablecoin refund reference details|October 2025 Clover stablecoin refund reference details]] — October 2025 Clover Refund object tracing for stablecoin refunds, with the exact blockchain transaction hash field.
 
 ## Payment Flow
 
@@ -39,11 +43,15 @@ The direct Stripe Crypto overview covers Checkout, Elements, Invoicing, Payment 
 
 Stablecoins on Link is a separate funding path for eligible US businesses serving customers in supported countries. It covers one-time, on-session USD payments of 1–10,000 USD via Payment Links, Stripe Checkout or Elements, with USD settlement in the merchant’s Stripe balance on completion. The Link glossary names OUSD and USDC for balances and USDC.e for Tempo transfers. The Link guide supplies no comprehensive checkout token/network list. See [[source-stripe-stablecoins-on-link]].
 
+- [[source-stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets]] — November 2026 guide for funding stablecoin-backed Issuing authorizations from a non-custodial wallet.
+
 ## Connect
 
 Both direct overviews make each connected account’s enabled method a prerequisite. Accounts with full Stripe Dashboard access, including Standard accounts, can enable the method there. For accounts without full Dashboard access, request `crypto_payments` in the platform Dashboard or through the API.
 
 Check status: `account.capabilities.crypto_payments = 'active'`.
+
+- [[source-stripe-connect-stablecoin-payouts#November 2026 Connect stablecoin payouts]] — Connect stablecoin payout availability, prerequisites and destination scope.
 
 ## Sources
 

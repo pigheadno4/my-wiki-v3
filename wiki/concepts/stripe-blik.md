@@ -54,6 +54,8 @@ BLIK is Poland's dominant online payment method. In the one-time checkout flow, 
 
 `@stripe/stripe-js@10.0.0` declares `confirmBlikSetup(clientSecret, data, options?)` returning `Promise<SetupIntentResult>`. The data requires `payment_method_options.blik.code: string` (documented as six digits), allows an existing PaymentMethod ID or BLIK creation data, and optionally disables automatic handling with `handleActions: false`. Comments describe waiting for mandate authorization in the banking app. This is typed setup support, not proof that all merchants/banks can use recurring BLIK, that a setup is a charge, or that authorization succeeded. The private-preview label belongs to the May 3, 2026 BLIK capture; the November 7, 2026 overview describes supported recurring with a mandate and separate capability requirements. SDK typing remains version-specific and does not prove account or bank enablement, setup authorization, or a successful future charge. See [[source-github-stripe-js]] and [[source-stripe-blik]].
 
+- [[raw/stripe-js-setup-intents-confirm-blik-setup-2026-11-07]] — November 2026 raw reference — Confirm BLIK setup.
+
 ## Sources
 
 - [[source-github-stripe-js]] - version-qualified BLIK setup confirmer and required code contract
@@ -63,3 +65,5 @@ BLIK is Poland's dominant online payment method. In the one-time checkout flow, 
 - [[source-stripe-blik-accept-payment]] — May 3, 2026 Checkout, Direct API, iOS and Android guide with code/authorization timing, PaymentIntent outcome boundaries and sandbox failures; November 7 variant-index navigation is separate.
 - [[source-stripe-blik-save-during-payment]] — 2026-05-03 BLIK payment-plus-mandate guide for Checkout, Elements, and Direct API: present recurring terms before code entry, attach the saved method to a Customer, and use a separate off-session PaymentIntent (PLN; up to 2000 PLN per later payment). Recurring availability was labeled private preview, banks vary, and final payment/mandate outcomes require status events. The 2026-11-07 canonical capture is a variant index only.
 - [[source-stripe-blik-set-up-payment]] — May 2026 BLIK setup guide: Checkout setup Session, Elements and Direct API mandate authorization without an initial payment; later off-session PaymentIntent is separate. November 2026 capture lists three variant links only
+
+- [[source-stripe-api-charges-object#September 2024 Acacia BLIK buyer ID|September 2024 Acacia BLIK buyer ID]] — Dated BLIK buyer ID field on the Charge response.

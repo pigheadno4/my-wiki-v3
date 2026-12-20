@@ -1,0 +1,109 @@
+--- wiki/sources/source-stripe-payment-intents.md
++++ wiki/sources/source-stripe-payment-intents.md
+@@ -2,9 +2,12 @@
+ title: "Stripe PaymentIntents and SetupIntents Lifecycle"
+ type: source
+ date_ingested: 2026-04-19
+-date_updated: 2026-11-22
++date_updated: 2026-12-01
+ original_format: webpage
+ raw_files:
++  - "stripe-api-payment-intents-create-2026-11-07.md"
++  - "stripe-api-payment-intents-retrieve-2026-11-07.md"
++  - "stripe-api-payment-intents-update-2026-11-07.md"
+   - "stripe-payments-paymentintents-lifecycle-2026-11-07.md"
+   - "stripe-payments-setup-intents-2026-11-07.md"
+   - "stripe-payments-payment-intents-2026-11-07.md"
+@@ -25,11 +28,45 @@
+ 
+ The 2026-04-19 and 2026-11-07 captures of [The Payment Intents API](https://docs.stripe.com/payments/payment-intents) describe the same core integration. Create a PaymentIntent on your server once you know the amount and currency. Associate its ID with the cart or customer session so interrupted checkouts can reuse the Intent, and update the amount when appropriate. Use a cart- or session-based idempotency key when creating the Intent to prevent duplicate Intent creation for that purchase. Multiple attempts can create multiple associated Charge objects. The separate November Payment Intents API reference scopes the at-most-one-successful-Charge rule to a single PaymentIntent (`raw/stripe-api-payment-intents-2026-11-07.md`, lines 80–85).
+ 
++- [[raw/stripe-api-payment-intents-2026-11-07]] — Payment Intents v1 endpoint and event map.
++
++- [[raw/stripe-api-payment-intents-search-2026-11-07]] — Search PaymentIntents. Raw line 7 scopes strict-consistency and India caveats. Lines 87–100 cover query and cursor paging.
++
++### Create a PaymentIntent API
++
++The November 7, 2026 [Create API reference](https://docs.stripe.com/api/payment_intents/create) documents `POST /v1/payment_intents` and returns a PaymentIntent. Attach a payment method and confirm to continue, or use `confirm=true` to attempt confirmation in the creation call and include [[source-stripe-api-payment-intents-confirm|Confirm API parameters]]. `confirm` defaults to false. The capture labels `amount` and `currency` optional. The `2026-10-28.endive` example supplies both and enables automatic payment methods, so it does not demonstrate when they can be omitted (raw lines 5–22, 388–410, 412–413, 429–430 and 711–713).
++
++`allowed_payment_method_types` is an input list. Stripe returns the compatible subset in `payment_method_types`, using other Intent parameters. Enabling `automatic_payment_methods` uses the compatible subset of methods enabled in Dashboard. The exclusion list is a separate input. See the [[stripe-payment-intents#Server SDK 23.0.0 Endive Boundary|dated REST and SDK boundary]] for the legacy request field (raw lines 88–89, 397–398 and 452–621).
++
++Automatic confirmation is the documented default and permits a publishable key. Manual confirmation requires a secret key for payment attempts, with explicit server reconfirmation when required actions return the intent to `requires_confirmation`. Explicit request values override matching ConfirmationToken values. `error_on_requires_action`, `mandate`, `mandate_data`, `off_session` and `return_url` are available only with `confirm=true`. The Charges migration fallback uses `customer.default_source` when confirming without `payment_method`; the reference recommends supplying a method explicitly (raw lines 415–427, 449–450, 626–650 and 669–670). See [[source-stripe-inapp-migrate-confirmation-tokens]] and [[source-stripe-migrate-basic-card-integration]] for the separate integration paths.
++
++If a supplied PaymentMethod is attached to a Customer, supply that Customer's ID. The separate `customer_account` identifies an Account representing the customer and excludes methods attached to other Accounts. When `setup_future_usage` is set, methods other than `card_present` attach to the supplied Customer or Account after confirmation and completion of required actions. For non-digital-wallet `card_present`, Stripe instead creates and attaches a `generated_card`. The digital-wallet `card_present` case is unspecified (raw lines 432–444, 647–650 and 672–685).
++
++The capture prose sets `automatic_async` as the capture default. The Endive request omits `capture_method`, while its non-live, unconfirmed response fixture shows `automatic`. See [[#Asynchronous capture]] for the separate guide and version scope, and [[#Descriptor and metadata boundaries]] for the card descriptor error and suffix. For the Connect inputs and application fee cap, see raw lines 394–395, 641–642 and 702–706 (fixture raw lines 26–84, capture raw lines 400–410 and descriptor raw lines 690–700).
++
++### Update a PaymentIntent API
++
++The November 7, 2026 [Update API reference](https://docs.stripe.com/api/payment_intents/update) documents `POST /v1/payment_intents/{id}` with a required ID. It updates properties without confirming and returns a PaymentIntent. Changes can require reconfirmation, and changing `payment_method` always does. Use the [[source-stripe-api-payment-intents-confirm|Confirm API]] to combine confirmation with supported property updates. Pass an empty string to unset `payment_method`, or use `payment_method_data` to create a method. See [[source-stripe-checkout-dynamic-amounts|dynamic amount guidance]] for the separate client refresh and amount-update flow (raw lines 5–9, 91–94, 620–629 and 675–677).
++
++A publishable-key request requires the intent's `client_secret`. Once `setup_future_usage` is set, a publishable-key request can only change it from `on_session` to `off_session`. A method attached to another Customer or another Account cannot be used in the respective model. Where `setup_future_usage` applies, methods other than `card_present` attach to the supplied Customer or Account after confirmation and any required actions. For non-digital-wallet `card_present`, Stripe creates and attaches a `generated_card` instead. The digital-wallet `card_present` case is unspecified (raw lines 417–435 and 637–652).
++
++Stripe returns compatible methods from the input `allowed_payment_method_types` in the response `payment_method_types`. The separate exclusion list is an input. See the [[stripe-payment-intents#Server SDK 23.0.0 Endive Boundary|Endive field distinction]] for the versioned request and response types (raw lines 96–97 and 440–441).
++
++The `2026-10-28.endive` request changes metadata only. Its non-live `requires_payment_method` fixture shows `capture_method=automatic`, while the generic parameter prose names `automatic_async` as the default. The pending-intent example does not establish capture-mode changes when the field is omitted or a complete state and error matrix. For descriptor, fee and transfer constraints, see raw lines 402–403 and 657–673 (fixture raw lines 11–89, capture raw lines 405–415).
++
+ ### Client secret delivery and outcome
+ 
+ The server creates or retrieves the Intent and gives only the customer its Intent-scoped client secret, through a TLS-protected endpoint for a single-page app or a rendered checkout form. Keep the merchant secret API key and full PaymentIntent object server-side. The Intent secret can complete payment for the amount on the Intent. Keep it out of logs and merchant-built URLs. The separate [[source-stripe-payment-intents-quickstart|April Stripe.js quickstart]] describes a provider-appended return query for retrieving status and displaying a message. It gives no authority for fulfillment or permission to log the secret.
+ 
+ Confirming the Intent attempts payment. Monitor verified server webhook events for success or failure and use them for fulfillment. The April status guide shows signature verification, `last_payment_error.message` for failure, `latest_charge` for the latest attempt, and `next_action` when an advanced integration handles required action directly. It distinguishes `payment_intent.processing`, `payment_intent.succeeded`, `payment_intent.amount_capturable_updated`, and `payment_intent.payment_failed`. It recommends webhooks over polling and shows local forwarding with the Stripe CLI.
++
++- [[source-stripe-api-payment-intents-confirm]] — Explicit PaymentIntent confirmation, required actions and credential scope.
++
++#### Retrieve a PaymentIntent API
++
++The November 7, 2026 [Retrieve API reference](https://docs.stripe.com/api/payment_intents/retrieve) documents `GET /v1/payment_intents/{id}` for a previously created PaymentIntent. It says a valid ID returns a PaymentIntent. Client-side use with a publishable key requires the intent's `client_secret` in the API query and returns only a subset of fields. The endpoint directs readers to the [[source-stripe-api-payment-intents-object|PaymentIntent object reference]] for details. This is API query behavior. Follow the separate client-secret delivery and logging practices above in application code (raw lines 5–11 and 90–100).
++
++The `2026-10-28.endive` server example uses a secret-key placeholder after creating an intent. The non-live response has `requires_payment_method` and no latest Charge or attached method. It does not show the publishable-key projection or a payment outcome. The separate [[source-stripe-api-payment-intents-cancel|Cancel reference]] uses broad wording about failed operations after cancellation. Neither example shows a GET on an already canceled intent, so that behavior remains unresolved (Retrieve raw lines 13–88 and 98–100, Cancel raw line 9).
+ 
+ ### Checkout Sessions and Payment Intents
+ 
+@@ -44,6 +81,8 @@
+ Use non-sensitive reference values such as an order ID in metadata. The PaymentIntent copies its metadata to a Charge at Charge creation. Later edits on the Intent leave earlier Charges unchanged. Keep sensitive data, including personally identifiable information and card details, out of metadata and description. The guides separately discuss custom Radar metadata rules. April names **Radar for Fraud Teams**, and November names **Radar Plus**. The names are dated guide wording and leave plan equivalence and eligibility unresolved.
+ 
+ - [[source-stripe-api-metadata]] — General API metadata limits and visibility. PaymentIntent-to-Charge copying follows the dated guide.
++
++- [[raw/stripe-api-payment-intents-increment-authorization-2026-11-07]] — Endpoint-specific statement descriptor wording for Increment Authorization, raw lines 115–118.
+ 
+ ### Dated implementation changes
+ 
+@@ -65,9 +104,13 @@
+ 
+ Versions before 2019-02-11 use `requires_source` and `requires_source_action` for the corresponding statuses. Excessive PaymentIntent confirmations can cause automatic cancellation.
+ 
+-Both lifecycle captures describe **PaymentIntent cancellation** before `processing` or `succeeded`, with a limited and variable exception during `processing` for ACH, ACSS, AU BECS, BACS, NZ BECS, and SEPA. An attempt during that window can fail. Canceling a PaymentIntent irreversibly prevents future payment attempts on it and releases any held funds. The separate November PaymentIntent Cancel API reference lists eligible states and allows direct cancellation of a Checkout Session’s PaymentIntent only in `requires_capture`. Otherwise follow the Session expiration path where applicable. Its request example specifies `2026-10-28.endive` (`raw/stripe-api-payment-intents-cancel-2026-11-07.md`, lines 7–25).
++- [[source-stripe-api-payment-intents-verify-microdeposits]] — Verify PaymentIntent microdeposits as a separate required-action route.
++
++Both lifecycle captures describe **PaymentIntent cancellation** before `processing` or `succeeded`, with a limited and variable exception during `processing` for ACH, ACSS, AU BECS, BACS, NZ BECS, and SEPA. An attempt during that window can fail. Canceling a PaymentIntent irreversibly prevents future payment attempts on it and releases any held funds. The separate November PaymentIntent Cancel API reference lists eligible states and allows direct cancellation of a Checkout Session’s PaymentIntent only in `requires_capture`. Otherwise follow the Session expiration path where applicable. Its request example specifies `2026-10-28.endive` (`raw/stripe-api-payment-intents-cancel-2026-11-07.md`, lines 7–25). See [[source-stripe-api-payment-intents-cancel]] for the separate Cancel API status and failure contract.
+ 
+ Both lifecycle captures describe **SetupIntent cancellation** before `processing` or `succeeded`. It irreversibly prevents future setup attempts on that SetupIntent. The limited bank-debit processing exception and held-funds rule above apply to PaymentIntents.
++
++- [[source-stripe-api-payment-intents-object]] — PaymentIntent object reference, including lifecycle states and transient diagnostics.
+ 
+ ## Saving a payment method
+ 
+@@ -93,6 +136,8 @@
+ 
+ April's link text says `charge.updated` but links to `charge.created`. November corrects the destination to `charge.updated`. Both captures state a one-hour SLA for `charge.updated` after successful confirmation. The SLA covers that event only. The background capture, payment outcome, ledger field availability, settlement, and payout are separate. Manual capture and delayed payment-method processing have their own states.
+ 
++- [[source-stripe-api-payment-intents-capture]] — Explicit PaymentIntent capture and its separate request and result boundaries.
++
+ ## Detail Locators
+ 
+ - November implementation raw lines 22–107 and April lines 19–131 cover server creation, reuse, idempotency, scope of client-secret delivery, and server outcomes.
+@@ -111,8 +156,13 @@
+ - [[stripe-radar]] — Radar rules and metadata
+ - [[source-stripe-api-tour]] — Stripe API tour overview
+ 
++- [[source-stripe-api-payment-intents-list]] — List PaymentIntents using documented Customer, Account, date and cursor filters.
++
+ ## Raw Sources
+ 
++- [[raw/stripe-api-payment-intents-create-2026-11-07|Create a PaymentIntent API, 2026-11-07]]
++- [[raw/stripe-api-payment-intents-retrieve-2026-11-07|Retrieve a PaymentIntent API, 2026-11-07]]
++- [[raw/stripe-api-payment-intents-update-2026-11-07|Update a PaymentIntent API, 2026-11-07]]
+ - [[raw/stripe-payments-paymentintents-lifecycle-2026-11-07|2026-11-07 Payment Intents and Setup Intents lifecycle guide]]
+ - [[raw/stripe-payments-setup-intents-2026-11-07|2026-11-07 Setup Intents API guide]]
+ - [[raw/stripe-payments-payment-intents-2026-11-07|2026-11-07 Payment Intents implementation guide]]

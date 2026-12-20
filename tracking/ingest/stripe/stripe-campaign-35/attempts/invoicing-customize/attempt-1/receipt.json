@@ -1,0 +1,85 @@
+{
+  "job_id": "invoicing-customize",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/customize",
+  "raw_path": "raw/stripe-invoicing-customize-2026-11-07.md",
+  "raw_sha256": "9c63dfbaf9c2bd38fe083fa2e19e7d15fcc14e7d18b76f79f3dac1758e82a7f4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    },
+    {
+      "start": 67,
+      "end": 132
+    },
+    {
+      "start": 133,
+      "end": 195
+    },
+    {
+      "start": 196,
+      "end": 259
+    }
+  ],
+  "quotes": [
+    {
+      "text": "only future invoices use the new settings.",
+      "location": "raw/stripe-invoicing-customize-2026-11-07.md:56"
+    },
+    {
+      "text": "The merchant of record determines which invoice sequence is used, not the platform account.",
+      "location": "raw/stripe-invoicing-customize-2026-11-07.md:84"
+    },
+    {
+      "text": "you can’t update its footer field.",
+      "location": "raw/stripe-invoicing-customize-2026-11-07.md:112"
+    },
+    {
+      "text": "including finalized invoices",
+      "location": "raw/stripe-invoicing-customize-2026-11-07.md:149"
+    },
+    {
+      "text": "If you don’t set the invoice’s `shipping_details` property",
+      "location": "raw/stripe-invoicing-customize-2026-11-07.md:249"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoice-rendering-template and api/invoices, lines 1363–1387",
+      "finding": "Indexes template and invoice API resources without a unified customization guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "Finalization and customer snapshot, lines 109–119",
+      "finding": "Covers snapshot and finalization behavior with a historical sequence link."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-rendering-template-object.md",
+      "scope": "Overview and Related, lines 12–31",
+      "finding": "Covers template versions and lifecycle while cross-linking separate invoice rendering fields."
+    }
+  ],
+  "findings": [
+    "Invoice numbering has customer and account schemes, future-only changes, prefix uniqueness including retired customer prefixes and distinct Connect merchant sequences (raw lines 49-94).",
+    "Rendering combines account and template defaults, single-invoice inputs, draft-only footer and custom fields and a finalized-invoice PDF page-size exception (raw lines 96-179).",
+    "Customer localization and address inputs have different Customer v1 and customer-configured Account v2 paths, and the PDF has billing and shipping fallback rules (raw lines 189-249)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing object and template routes cover state, fields and versioning. They do not assemble numbering, draft and finalized rendering distinctions, and per-surface and per-customer precedence.",
+  "proposed_routing": "Add wiki/sources/source-stripe-invoicing-customize.md near wiki/stripe-index.md#api/invoices with links from wiki/sources/source-stripe-api-invoices-object.md#Finalization and customer snapshot and wiki/sources/source-stripe-api-invoice-rendering-template-object.md#Related.",
+  "uncertainties": [
+    "Region defaults and legal context are dated guidance. The capture supplies no individual compliance finding, rendered-output test or live numbering outcome.",
+    "Account-wide numbering is distinct from per-merchant Connect sequences. Preserve footer/custom-field freeze separately from PDF page-size updates."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/customize documents Dashboard, API and template customization, including a branding asset and surface matrix (raw lines 9-47). Invoice numbers are unique in their account sequence. EU and UK guidance is account-level, with other countries defaulting to per-customer sequencing; switching scheme or prefix applies to future invoices only. Prefixes use 1–12 uppercase letters or digits and cannot reuse prior customer prefixes. Account-wide prefix changes require default API version at least 2020-03-02. In Connect invoices with on_behalf_of, the merchant of record has its own sequence starting at 0001, so different connected accounts can reuse the same full number. Next numbers must exceed prior values and cannot exceed 1,000,000,000. Account v2 and Customer v1 use different customer-prefix and next-sequence fields (raw lines 49-94). Templates can replace the default memo, and invoice description can set the individual memo. Footer and up to four inherited custom header pairs can be changed in draft and are frozen on finalization. For inclusive tax, tax-exclusive line prices are PDF-only and customer settings outrank account defaults. Added tax IDs cannot be edited in place. PDF size can be changed even for finalized invoices through rendering.pdf.page_size, with auto using A4 for Japanese locale and Letter otherwise (raw lines 96-179). Grouping can display subtotal without details. Invoice and receipt emails/PDFs and credit note PDFs use ordered customer locales. The PDF billing address falls back to customer shipping if absent, and invoice shipping_details overrides the customer's shipping address (raw lines 181-195, raw lines 239-253). The guide supplies no observed rendering, numbering or jurisdiction-specific compliance outcome.",
+    "Q2": "https://docs.stripe.com/invoicing/customize merits source_required near wiki/stripe-index.md#api/invoices, with reciprocal discovery from wiki/sources/source-stripe-api-invoices-object.md#Finalization and customer snapshot and the invoice rendering template object. Existing routes explain finalization and template lifecycle. This guide adds customer/account numbering, merchant-of-record precedence, rendering surface distinctions, inherited defaults and finalized PDF page-size exception, and customer-model address/locale paths (raw lines 49-94, raw lines 96-159, raw lines 189-193, raw lines 239-253). Keep linked template, hosted invoice, Dashboard and email guides as navigation to other workflows (raw lines 9-15, raw lines 255-259). Preserve future-only sequence changes, draft-only footer and custom field limits separately from PDF page size, and jurisdiction and customer model scope."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "job_id": "changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method",
+  "attempt": 1,
+  "raw_sha256": "202d08aab0ac2586844cb0f9ebb4abff9e535d4341442eae949ed3bc6af65c9b",
+  "source_page": "---\ntitle: \"Stripe Terminal: Regional Considerations (All Countries)\"\ntype: source\ndate_ingested: 2026-04-24\ndate_updated: 2026-12-02\noriginal_format: webpage\nraw_files:\n  - \"stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07.md\"\n  - \"stripe-terminal-regional-2025.md\"\ntags: [stripe, terminal, in-person, regional, interac, eftpos, cartes-bancaires, girocard, sca, japan, germany, canada, australia, france]\n---\n\n## Stripe Terminal: Regional Considerations (All Countries)\n\nCountry-specific requirements for Terminal integration across 29 countries.\n\n## Key Takeaways\n\n### Universal rule\n\nStripe account AND Location must be in the same country; local currency only.\n\n### Country-specific reader availability notes\n\n- **DE (Germany)**: WisePOS E + S700 only — **no S710**\n- **JP (Japan)**: S700 only — no WisePOS E, no S710, no Tap to Pay Android (iPhone only)\n- **MY**: Tap to Pay on iPhone = public preview (not GA)\n- **GI**: Tap to Pay on Android only (no smart or mobile readers)\n\n### Canada (CA) — Interac\n\n- Include `interac_present` in `payment_method_types`\n- **Interac = automatic capture only** — no manual hold/capture\n- Use `manual_preferred` to support both Interac (auto) and other cards (manual)\n- `manual` capture → Interac always declined\n- **In-person refund mandatory** for Interac — cannot refund via API or Dashboard; reader must re-read original card\n- Interac Flash: 250 CAD max contactless; PIN required after 100 CAD or 4th consecutive contactless\n- French language compliance required (Quebec); reader auto-translates based on card preference after card read\n- As of API `2025-03-31.basil`: `capture_method` must be `automatic`, `automatic_async`, or `manual_preferred`\n\n#### March 2025 Basil Interac capture method migration\n\nThe breaking change in `2025-03-31.basil` removes top-level `capture_method=manual` for a PaymentIntent using `interac_present`, aligning the parameter with Interac’s single-message flow. Stripe directs callers to `automatic_async` or `automatic` and says either captures funds when the customer authorizes the payment. (Changelog raw lines 5–21 and 51–58.)\n\nFor mixed `card_present` and `interac_present` payments, the note specifies `payment_method_options.card_present.capture_method=manual` to keep manual capture only for `card_present`. The CAD example retains both `allowed_payment_method_types[]` entries and replaces the top-level `capture_method=manual` with the card-present-specific override. The After example omits a top-level capture method, while the prose separately names both supported automatic values for Interac. (Changelog raw lines 19–47.)\n\nThe regional guide above separately describes `manual_preferred`. The March note gives no separate rule for that value and does not specify a rejection code or an existing-Intent transition. See the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]]. (Changelog raw lines 7–47.)\n\n### Australia (AU) — eftpos\n\n- eftpos = least-cost routing (auto-routes to eftpos, Visa, or MC)\n- **Capture**: automatic, `manual_preferred`, or `automatic_delayed` only — no manual hold\n- **Minimum SDK versions**: iOS 2.20.0, Android 2.20.0, React Native 0.0.1-beta.12\n- Cash out transactions not supported on Terminal\n\n### France (FR) — Cartes Bancaires\n\n- Include `cartes_bancaires` in `payment_method_types` for co-branded CB cards\n\n### Germany (DE) — girocard\n\n- girocard: WisePad 3 + S700 only; reader prompts for account selection on co-branded cards\n\n### EEA countries (GB, IE, FR, DE, etc.) — SCA\n\n- Chip + PIN satisfies SCA (chip = possession, PIN = knowledge)\n- Contactless may trigger SCA: reader prompts card insertion + PIN\n- **Two-charge pattern**: first charge = soft decline (`offline_pin_required` or `online_or_offline_pin_required`) + contactless read; second = authorized/declined with contact EMV\n- Tap to Pay: same two-charge pattern; if PIN not supported contactless → hard decline before PIN screen\n\n### SCA thresholds (EEA)\n\n- Low-value exemption: under 50 EUR (or local equivalent) — may be exempt\n- Exemption limit: 5 consecutive uses OR cumulative sum > 150 EUR → authentication required\n\n## Relevant Wiki Pages\n\n- [[stripe]] — Stripe company overview\n- [[stripe-terminal]] — Stripe Terminal concept page\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07|March 2025 Basil Interac capture method migration changelog]]\n- [[stripe-terminal-regional-2025]] — verbatim regional considerations guide (2615 lines; 29 countries)\n",
+  "quotes": [
+    {
+      "text": "The `interac_present` payment method type no longer supports the `manual`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07.md:9"
+    },
+    {
+      "text": "to use `automatic_async` or `automatic`.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07.md:19"
+    },
+    {
+      "text": "[payment_method_options.card_present.capture_method]",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07.md:23"
+    },
+    {
+      "text": "payment_method_options[card_present][capture_method]=manual",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07.md:46"
+    },
+    {
+      "text": "Stripe-Version: 2025-03-31.basil",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07.md:55"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07.md",
+  "status": "candidate_ready"
+}

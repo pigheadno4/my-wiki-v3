@@ -33,6 +33,8 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 
 **Dated Connect evidence.** Both BNPL overview product matrices mark all eleven methods Supported. The May 2026 Kriya, Mondu, SeQura and Scalapay method captures say No, conflicting with the May overview. The November Kriya and Mondu method captures say Yes and match their November matrix cells. November separately describes a Kriya early-access request and Mondu eligibility screening with a conditional early-access waitlist. These are dated documentation labels. Individual account eligibility and activation timing remain undetermined. See [[source-stripe-bnpl-overview]], [[source-stripe-kriya]] and [[source-stripe-mondu]].
 
+- [[source-stripe-alma#October 2024 Acacia Alma API support|October 2024 Acacia Alma API support]] — 2024-10-28.acacia changelog for the France launch and covered REST surfaces, including Payment Links, Checkout and Accounts v1.
+
 ## Affirm Details
 
 **Domestic only** — customer country must equal merchant country. Buyer country determined by shipping address → geocoded IP.
@@ -97,6 +99,8 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 
 **Integration notes (May 2026 guide)**: Payment terms 7–120 days (not just 30). Hosted Checkout's example uses `success_url`; Checkout Sessions with Elements examples use `return_url`, and PaymentIntent redirect confirmation provides `return_url`. Optional PaymentIntent manual capture has a 7-day window. Early-access Unified `line_items` data is recommended to improve approval rates. See [[source-stripe-billie-accept-payment]] for path details and the November 2026 navigation-only index.
 
+- [[source-stripe-billie#September 2026 Endive Billie reference and company details|September 2026 Endive Billie reference and company details]] — The September 2026 Endive release adds optional Billie company details and scopes the caller-supplied reference to PaymentIntent and Invoice.
+
 ## Kriya Details
 
 **Business BNPL.** The May and November Kriya method captures list UK customers, GB Stripe accounts, and GBP presentment and settlement for GB. Both list Standard payout timing. The headline does not establish when a particular external payout arrives. The May Kriya Connect No conflicts with the May BNPL overview. November Kriya Connect Yes aligns with the November overview. The November email request is for early access. See [[source-stripe-kriya]].
@@ -133,6 +137,10 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 
 **Acceptance integration (May 2026)**: See [[source-stripe-sunbit-accept-payment]] for the May Checkout bounds and the route-specific return URL fields.
 
+- [[source-stripe-sunbit#June 2026 Dahlia Sunbit manual capture|June 2026 Dahlia Sunbit manual capture]] — Dahlia PaymentIntent manual capture and the changelog’s separate Checkout Create instructions, both subject to the authorization window.
+
+- [[source-stripe-sunbit#June 2026 Dahlia Checkout Sunbit method options]] — 2026-06-24.dahlia reference. Dated Sunbit Checkout manual capture and no-future-use overrides.
+
 ## SeQura Details
 
 **Location and access.** The November 2026 SeQura overview lists domestic Spain, EUR 29–3,000, B2B and B2C, and Connect with `sequra_payments` enabled for accepting connected accounts. Instant provisional access can be reviewed after activation. The Platform or marketplace account type is distinct from the prohibited MCC 5262 Marketplaces category. May lists EU buyers, Spanish Stripe accounts, three interest-free or up to twelve installments, an EUR 29 minimum and no Connect. Its Connect label conflicts with the May BNPL matrix. See [[source-stripe-sequra]].
@@ -152,6 +160,8 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 **Disputes and refunds.** The November guide allows a single full dispute within 210 calendar days and one evidence submission within seven calendar days of creation. May gave 12 calendar days for evidence. Full and partial refunds have a 90-day submission window and adjust the installment plan. See [[source-stripe-scalapay]].
 
 **May 2026 acceptance paths.** Hosted Checkout and Elements with Checkout Sessions list IT, FR, ES, DE, NL, BE, IE and FI, with EUR and payment mode only. Hosted Checkout shows `success_url`. Set `return_url` when creating the Checkout Session for Elements with Checkout Sessions, or in the confirmation request for a PaymentIntent. The May Direct API currency map includes non-EUR cases. Optional PaymentIntent manual capture has a seven-day authorization window. See [[source-stripe-scalapay-accept-payment]].
+
+- [[source-stripe-scalapay#May 2026 Dahlia Scalapay API support|May 2026 Dahlia Scalapay API support]] — May 2026 Dahlia documents single-use Scalapay on the named payment surfaces and the distinct Account capability and REST method rows.
 
 ## Payment on Invoice Details
 

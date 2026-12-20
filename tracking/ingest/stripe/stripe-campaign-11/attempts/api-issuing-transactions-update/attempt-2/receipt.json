@@ -1,0 +1,69 @@
+{
+  "job_id": "api-issuing-transactions-update",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/issuing/transactions/update",
+  "raw_path": "raw/stripe-api-issuing-transactions-update-2026-11-07.md",
+  "raw_sha256": "94231efdf806a7637f6559a007abb87ddd3151bdf51a174fa3d78c9614d9539d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided will be left unchanged.",
+      "location": "raw/stripe-api-issuing-transactions-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.",
+      "location": "raw/stripe-api-issuing-transactions-update-2026-11-07.md:62"
+    },
+    {
+      "text": "Returns an updated Issuing `Transaction` object if a valid identifier was provided.",
+      "location": "raw/stripe-api-issuing-transactions-update-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Provider routing starts at the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 516–525, 816–839 and 986–1008",
+      "finding": "The Issuing Radar entry covers authorization scoring. The API route includes Balance Transactions and Financial Connections Transactions, but these are different resources and do not cover updating an Issuing Transaction."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 11–24",
+      "finding": "The linked Issuing page covers pre-decision authorization evaluation and cannot answer Transaction update or metadata clearing questions."
+    },
+    {
+      "path": "raw/stripe-api-issuing-transactions-2026-11-07.md",
+      "scope": "complete, lines 1–46, SHA-256 85ea8fcfcb3f15bfe45087512856a41309616f469cab190695b343090bd75cdb",
+      "finding": "The family lists POST /v1/issuing/transactions/:id at line 11 and describes issuing_transaction.updated generally at lines 41–42. It gives no metadata-specific payload or delivery contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "lines 42–46, indexed at wiki/stripe-index.md:637",
+      "finding": "The indexed Coupon Update section documents the same single-key and all-key clearing convention. Its resource restrictions and errors stay scoped to coupons."
+    }
+  ],
+  "findings": [
+    "The specified Issuing Transaction is updated using supplied parameters, with omitted parameters left unchanged. The only documented inputs are required string id and optional metadata map.",
+    "The metadata contract distinguishes clearing one key with an empty value at that key from clearing all keys with an empty metadata value.",
+    "The versioned example posts metadata[order_id]=6735 and returns an issuing.transaction containing that value as a string. The amount, capture type and test-mode flag in the response are example fields."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The same-date Transactions family maps the update endpoint, and the indexed Coupon Update source shows the same metadata clearing convention. A direct Issuing-specific raw pointer makes the update contract findable without adding a separate operation summary.",
+  "proposed_routing": "Add a labelled “Update metadata by ID” pointer to this pinned endpoint capture in the Issuing Transactions family route under Stripe API reference. The family may present its general issuing_transaction.updated trigger with separate attribution to raw/stripe-api-issuing-transactions-2026-11-07.md:41–42.",
+  "uncertainties": [
+    "The primary endpoint gives no exact invalid-identifier error, restrictions, live-mode requirement, other field mutability or metadata-specific event payload and delivery. The family describes the general update trigger, without endpoint-specific delivery guarantees."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/transactions/update documents POST /v1/issuing/transactions/{{TRANSACTION_ID}} with a required string id and optional metadata map. The versioned 2026-10-28.endive request posts metadata[order_id]=6735 (raw lines 11-15, raw lines 56-62). It updates supplied parameters and leaves omitted parameters unchanged (raw line 7). Post an empty value for one key to clear just that key, or an empty metadata value to clear all keys (raw line 62). A valid identifier returns an updated Issuing Transaction (raw line 66). The returned order ID is a string and type capture and livemode false belong to the example (raw lines 34-37, raw lines 48-52). The primary gives no exact invalid-ID response, other field mutability, or metadata-update event payload and webhook delivery behavior.",
+    "Q2": "Use raw_reference for https://docs.stripe.com/api/issuing/transactions/update. The current Stripe API reference lacks an Issuing Transactions entry, but the same-date Transactions family maps POST /v1/issuing/transactions/:id and the indexed Coupon Update route already shows the same metadata clearing convention. Add an “Update metadata by ID” raw pointer in the Issuing Transactions family route. Omitted fields, required identifier, one-key versus all-key clearing and the successful return are factual endpoint evidence (raw line 7, raw lines 56-66). The metadata-guide link is navigation (raw line 62). The separate Transactions family capture at lines 41–42 documents issuing_transaction.updated whenever an Issuing Transaction is updated. The primary endpoint does not specify an exact metadata-update event payload or webhook delivery. Keep the request version and case-specific response scoped to the example, and leave the invalid-ID response and other field mutability unresolved (raw lines 11-15, raw lines 48-66)."
+  }
+}

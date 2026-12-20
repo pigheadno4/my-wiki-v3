@@ -1,0 +1,73 @@
+{
+  "job_id": "api-external-account-cards-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/external_account_cards/delete",
+  "raw_path": "raw/stripe-api-external-account-cards-delete-2026-11-07.md",
+  "raw_sha256": "e40f911f4484f75614b2a822ab3765dad60840ef91772fa158fae12951e1ebba",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    }
+  ],
+  "quotes": [
+    {
+      "text": "There are restrictions for deleting a card with `default_for_currency` set to true.",
+      "location": "raw/stripe-api-external-account-cards-delete-2026-11-07.md:9"
+    },
+    {
+      "text": "There is another external account (card or bank account) with the same currency as the card.",
+      "location": "raw/stripe-api-external-account-cards-delete-2026-11-07.md:12"
+    },
+    {
+      "text": "To delete a card, you must first replace the default external account by setting `default_for_currency` with another external account in the same currency.",
+      "location": "raw/stripe-api-external-account-cards-delete-2026-11-07.md:14"
+    },
+    {
+      "text": "Unique identifier for the external account to be deleted.",
+      "location": "raw/stripe-api-external-account-cards-delete-2026-11-07.md:38"
+    },
+    {
+      "text": "Returns the deleted card object.",
+      "location": "raw/stripe-api-external-account-cards-delete-2026-11-07.md:42"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 548–555, Payouts concept line 726 and 855–862",
+      "finding": "Routes Payouts and Card object descriptions, without the card deletion API scope or preconditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-cards-object.md",
+      "scope": "Lines 12–27",
+      "finding": "Account-owned versus Customer card distinction and scoped default_for_currency field."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 35–49",
+      "finding": "Routes payout destinations and describes the distinct Account update default replacement/delete behavior, without direct delete requirements."
+    }
+  ],
+  "findings": [
+    "The destructive operation targets an Account-owned external Card with Account and external card IDs. The connected account must have controller.requirement_collection=application, including Custom accounts.",
+    "For default_for_currency cards, the reference lists an account-default-currency match or another external account of the same currency as restrictions, and instructs setting another same-currency external account as default before deletion.",
+    "Success returns the deleted card object, with deleted=true in the Endive fixture."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Payout and Card routes describe extant destinations and replacement via Account update. The direct destructive operation's controller and per-currency default restrictions are necessary before removing a payout destination, and they are not supplied by the existing routes.",
+  "proposed_routing": "Add a dated Delete an external-account card subsection under External-account cards in source-stripe-api-cards-object, reciprocal to the Payouts destination route. Label the direct delete scope and same-currency default replacement prerequisite separately from the Account update flow.",
+  "uncertainties": [
+    "The page does not supply concrete error codes or runtime deletion/payout results. Preserve both restriction bullets and the replacement instruction without generalizing beyond the stated controller and default-for-currency context.",
+    "Account-property and Custom-account links are navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/external_account_cards/delete allows deleting cards from connected accounts where controller.requirement_collection=application, including Custom accounts (raw line 7). When the targeted card is default_for_currency, the page says it cannot be deleted if its currency matches the connected account's default_currency or another external card or bank account has the same currency. It instructs moving the default_for_currency designation to another external account in the same currency before deletion (raw lines 9-14). The authenticated DELETE /v1/accounts/{ACCOUNT_ID}/external_accounts/{CARD_ID} example pins 2026-10-28.endive; both IDs are required and success returns a deleted Card with deleted=true in the example (raw lines 16-42). No precise error codes, change to payout state, or runtime success is demonstrated.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/external_account_cards/delete. wiki/index.md → wiki/stripe-index.md reaches the existing Card object and Payouts routes. Those cover destination fields and Account update replacement, leaving a gap for the direct endpoint's factual controller eligibility, default card conditions and same-currency replacement instruction (raw lines 7-14). Add a dated operation alongside the Card object and cross-link the payout destination concept, keeping external Account ownership and both required IDs explicit (raw lines 18-38). Account-property and Custom-account destinations are navigation. Preserve the versioned success fixture (raw lines 18-32) without inferring an error code or a live payout outcome."
+  }
+}

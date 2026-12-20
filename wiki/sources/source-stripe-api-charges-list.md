@@ -19,6 +19,8 @@ The response contains a `data` array of Charge objects. When no more Charges are
 
 See [[source-stripe-legacy-apis#Charges API create and capture deprecation|Stripe Legacy APIs]] for the separate Create and Capture deprecation.
 
+- [[raw/stripe-changelog-2015-09-23-charges-support-offset-list-pagination-source-2026-11-07]] — September 2015 archived List Charges rule requiring a source-type filter when using the deprecated `offset` parameter.
+
 ## Raw Sources
 
 - [[raw/stripe-api-charges-list-2026-11-07|List Charges API, 2026-11-07]]

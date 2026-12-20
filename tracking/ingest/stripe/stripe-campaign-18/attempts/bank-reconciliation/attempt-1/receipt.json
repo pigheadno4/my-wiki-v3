@@ -1,0 +1,80 @@
+{
+  "job_id": "bank-reconciliation",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/bank-reconciliation",
+  "raw_path": "raw/stripe-bank-reconciliation-2026-11-07.md",
+  "raw_sha256": "7bbbb9f741d0a157d4832b6957d6d326b667eae18600f05c9c6d4fec010014fe",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 33
+    },
+    {
+      "start": 34,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 102
+    },
+    {
+      "start": 103,
+      "end": 138
+    }
+  ],
+  "quotes": [
+    {
+      "text": "direct US-based Stripe accounts using an automated payout schedule",
+      "location": "raw/stripe-bank-reconciliation-2026-11-07.md:19"
+    },
+    {
+      "text": "approve access for reconciliation.",
+      "location": "raw/stripe-bank-reconciliation-2026-11-07.md:29"
+    },
+    {
+      "text": "your Stripe account’s timezone and UTC.",
+      "location": "raw/stripe-bank-reconciliation-2026-11-07.md:31"
+    },
+    {
+      "text": "The common reference key between Stripe payouts and your bank statements",
+      "location": "raw/stripe-bank-reconciliation-2026-11-07.md:127"
+    },
+    {
+      "text": "You’re responsible for checking the accuracy and completeness of the data.",
+      "location": "raw/stripe-bank-reconciliation-2026-11-07.md:138"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 547–553 and 724–727",
+      "finding": "Routes Stripe Payouts and Payout reconciliation, without the distinct Bank reconciliation report."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "Lines 14–29 and 38–49",
+      "finding": "Explains internal payout-to-BalanceTransaction reconciliation, not external bank-deposit matching."
+    }
+  ],
+  "findings": [
+    "Dashboard Bank reconciliation matches automated Stripe payouts to bank records via approved bank access and Financial Connections. Dated eligibility is direct US Stripe accounts, with Connect, non-US, manual and instant exclusions.",
+    "Monthly summary aligns Stripe Balance change from activity with payout and bank status. Cash realized uses actual bank statement credit in the receipt month. Payout report includes matching_key, expected and actual dates, payout/received amounts, and payout versus reconciliation status.",
+    "Account timezone and UTC are mentioned without a field-by-field mapping. The service is as-is, data can lag and the user checks completeness and accuracy."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing payout reconciliation describes internal ledger composition. This report answers a distinct question about matching payouts to bank deposits and eligibility, bank-link consent and close-period timing.",
+  "proposed_routing": "Add a Stripe Bank reconciliation source under Stripe Payouts with cross-links to the separate payout-component and Financial Connections routes.",
+  "uncertainties": [
+    "Dated eligibility does not establish present or account-specific access. Matching cadence and timezone application per report field are unspecified.",
+    "Illustrative amounts and payout speed do not establish actual receipt. Stripe rendering can lag and the report does not provide professional advice."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/bank-reconciliation describes the Dashboard Bank reconciliation report for direct US-based Stripe accounts using automated payouts. Connect, non-US, manual and instant payouts are outside the guide's scope. Link the payout bank account and approve access. Stripe uses bank statement/deposit and Stripe data to match payouts, using Stripe account timezone and UTC for summaries. The monthly activity view distinguishes payable, pending, paid, same-month and later-month reconciled amounts, and unreconciled payouts. Cash realized reflects receipts in the calendar month found in the bank statement. Payouts have separate delivery and reconciliation statuses. The report shows `matching_key`, expected `payout_date`, received amount, actual `bank_receipt_date`, and `Reconciled` or `Unreconciled`. The guide notes Financial Connections data controls and possible rendering delays, with accuracy and completeness checks left to the user. It does not establish match latency, exact timezone mapping for each field or actual deposit receipt (raw lines 7-42, 44-104, 106-138).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/bank-reconciliation under Stripe Payouts. The indexed Payout reconciliation source explains which Stripe BalanceTransactions compose a payout. This capture fills the bank-statement matching gap: dated eligibility, approved bank linking, reconciliation versus payout state and cash-realized periods. Its report rules and field definitions are factual. Dashboard, account settings and report links provide navigation. Preserve the direct US/automated eligibility scope, actual-versus-expected dates, documentation-only example, potential delay, and the guide's accuracy and professional-advice limits (raw lines 12-42, 44-104, 106-138)."
+  }
+}

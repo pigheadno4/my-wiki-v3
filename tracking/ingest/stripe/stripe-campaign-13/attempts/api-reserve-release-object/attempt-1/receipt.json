@@ -1,0 +1,78 @@
+{
+  "job_id": "api-reserve-release-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/release/object",
+  "raw_path": "raw/stripe-api-reserve-release-object-2026-11-07.md",
+  "raw_sha256": "f55dd26a9a28313f1fc34186213abe55e03d1a7feb1be809cfbcd96e83336688",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 46
+    },
+    {
+      "start": 47,
+      "end": 89
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A positive integer representing how much is released",
+      "location": "raw/stripe-api-reserve-release-object-2026-11-07.md:35"
+    },
+    {
+      "text": "The balance destination to which the released funds are sent.",
+      "location": "raw/stripe-api-reserve-release-object-2026-11-07.md:53"
+    },
+    {
+      "text": "The ReserveHold expired automatically according to its schedule.",
+      "location": "raw/stripe-api-reserve-release-object-2026-11-07.md:68"
+    },
+    {
+      "text": "The ReserveHold was reversed due to a refund or dispute.",
+      "location": "raw/stripe-api-reserve-release-object-2026-11-07.md:74"
+    },
+    {
+      "text": "This field is only populated if a ReserveRelease is created by a ReservePlan disable operation, or from a scheduled ReservedHold expiry.",
+      "location": "raw/stripe-api-reserve-release-object-2026-11-07.md:86"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 537–541 and 821–829, and exact ReserveRelease search",
+      "finding": "Indexes Radar platform reserves and Connect accounts. Exact ReserveRelease object coverage was not found in the searched Stripe routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "Lines 46–51",
+      "finding": "Mentions setting reserves on connected accounts from Dashboard without documenting release objects or API scope."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Lines 113–119",
+      "finding": "Provides adjacent platform risk and reserve actions, distinct from the ReserveRelease object contract."
+    }
+  ],
+  "findings": [
+    "`reserve.release` records amount released as a positive smallest-unit integer, creation by stripe or application, release timing and an enum balance destination.",
+    "Reasons distinguish scheduled hold expiry, manual early release, a refund or dispute reversing a hold, and disabling a plan.",
+    "The nullable expandable plan link is populated only for a plan disable operation or scheduled hold expiry. Hold and triggering transaction are separate nullable fields.",
+    "The example is a test-mode manual early release by an application and omits the listed destination field."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A ReserveRelease object source would cover why funds are released, destination categories and when plan linkage is expected. Existing platform-reserve guidance does not provide this object semantics.",
+  "proposed_routing": "Add a dated ReserveRelease object API source under the Stripe Reserve route, with separate Hold and Plan references where supported.",
+  "uncertainties": [
+    "The capture does not define `other` destination, destination presence conditions, or triggering transaction schema beyond the linked field.",
+    "The sample represents a test-mode object rather than a verified live transfer, payout or schedule."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/release/object defines `reserve.release`, with a positive smallest-unit amount, lowercase supported currency, creation and release timestamps, `created_by` of `application` or `stripe`, and balance destination `payments` or `other` (raw lines 26-59, raw lines 79-80). Reasons distinguish scheduled hold expiry, manual early release, hold reversal due to refund or dispute, and plan disablement (raw lines 64-77). The nullable expandable hold and plan references are separate. `reserve_plan` is populated only for a plan disable operation or scheduled hold expiry. Nullable `source_transaction` represents the triggering transaction (raw lines 82-89). The test-mode example shows an early release by an application with a linked hold, a null plan and no `destination`. The capture does not specify destination presence, release request inputs or payout arrival (raw lines 9-24, raw lines 52-59, raw lines 82-89).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/reserve/release/object under the Stripe Reserve API. Radar for Platforms mentions setting reserves in Dashboard, leaving a retrieval gap for the Release record’s reason, destination and conditional plan linkage. Preserve that factual distinction, the test-mode fixture’s scope and the omitted destination without inferring response optionality or a payout (raw lines 9-24, raw lines 52-59, raw lines 64-89). The `source_transaction` detail link is navigation beyond its top-level meaning. The capture gives no eligibility or settlement contract (raw lines 26-59, raw lines 88-89)."
+  }
+}

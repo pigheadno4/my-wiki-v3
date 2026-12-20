@@ -1,0 +1,71 @@
+{
+  "job_id": "api-quotes-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/quotes/update",
+  "raw_path": "raw/stripe-api-quotes-update-2026-11-07.md",
+  "raw_sha256": "e551ded1b96bc5aedf125709dc1ee49265467d39b35c24a5a119ebc7201bceab",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 174
+    }
+  ],
+  "quotes": [
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-quotes-update-2026-11-07.md:25"
+    },
+    {
+      "text": "Once specified, it cannot be changed.",
+      "location": "raw/stripe-api-quotes-update-2026-11-07.md:125"
+    },
+    {
+      "text": "A customer or account is required before finalizing the quote.",
+      "location": "raw/stripe-api-quotes-update-2026-11-07.md:128"
+    },
+    {
+      "text": "A future timestamp on which the quote will be canceled if in `open` or `draft` status.",
+      "location": "raw/stripe-api-quotes-update-2026-11-07.md:142"
+    },
+    {
+      "text": "Returns the updated quote object.",
+      "location": "raw/stripe-api-quotes-update-2026-11-07.md:174"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 92-94, 611 and 900-901; scoped Billing Quote search",
+      "finding": "Lists the Billing API overview and distinct FX and Crypto Onramp quote products. No Billing Quote update route was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 36-46",
+      "finding": "Connects Products, Prices, Subscriptions and Invoices without a quote update entry."
+    }
+  ],
+  "findings": [
+    "The versioned update applies to a specified Quote ID and returns the updated quote. The sample updates metadata on a draft, test-mode Quote.",
+    "The Customer or Account identity must be supplied before finalization and cannot be changed once specified; expiry cancels a draft or open quote.",
+    "A recurring line item is required for a subsequent subscription or schedule. A future subscription effective date selects a schedule; optional Connect fee variants have distinct recurring-price constraints."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Billing catalog and downstream Invoice and Subscription routes lack a Quote update lookup explaining customer identity, expiration and recurring-line consequences.",
+  "proposed_routing": "Add a Billing Quotes update passage reachable from wiki/sources/source-stripe-billing-apis.md, grouped with separately supported lifecycle references.",
+  "uncertainties": [
+    "The sample's monthly setup and response's null recurring calculation are illustrative only. This leaf leaves state-by-field writeability, endpoint error codes, and Customer versus Account combinations and applicability unspecified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/quotes/update documents updating a Quote representing prices and services. Its example creates a Customer, recurring Price and Quote, then makes a secret-key POST /v1/quotes/{id} with Stripe-Version 2026-10-28.endive and a metadata field (raw lines 5-26). The ID is required and the updated Quote is returned (raw lines 104-107 and 172-174). In the parameter descriptions, Customer or Account is required before finalization and the specified identity cannot be changed (raw lines 124-128). A future expiry cancels an open or draft quote (raw lines 141-142). An application fee amount excludes recurring Prices, while the optional percent requires at least one recurring line. Subscription or schedule creation also requires a recurring line, with a future effective_date selecting a schedule (raw lines 109-113 and 166-167). The returned sample is a test-mode draft with no transition timestamps (raw lines 75-86). The page does not supply exact writeability by state or errors.",
+    "Q2": "https://docs.stripe.com/api/quotes/update is source_required for a Billing Quotes endpoint route from wiki/sources/source-stripe-billing-apis.md. Current Product, Price, Invoice and Subscription coverage leaves update decisions such as identity immutability and open/draft expiry unresolved; indexed FX and Crypto Onramp Quotes cover different products. The dated REST contract and business constraints are factual (raw lines 20-27, 104-128, 141-142 and 166-174). Nested parameter links are navigation for implementation detail. Preserve that draft is the fixture state, the specific immutability, expiry and recurring-price boundaries, and gaps for runtime acceptance and failure."
+  }
+}

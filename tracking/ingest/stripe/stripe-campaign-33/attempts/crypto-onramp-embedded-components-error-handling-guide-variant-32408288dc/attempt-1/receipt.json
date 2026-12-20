@@ -1,0 +1,81 @@
+{
+  "job_id": "crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/crypto/onramp/embedded-components-error-handling-guide?platform=ios",
+  "raw_path": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc-2026-11-07.md",
+  "raw_sha256": "af40f1e30cf284f4918f483fbc67679b35d4f6195c99af4377f0f5ebb14d4446",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 100
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Apple Pay collection can run before a session is established.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc-2026-11-07.md:28"
+    },
+    {
+      "text": "If the customer cancels, stop instead of retrying with the previous selection.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc-2026-11-07.md:49"
+    },
+    {
+      "text": "this revalidation doesn’t apply when a crypto customer ID already exists at collection time.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc-2026-11-07.md:51"
+    },
+    {
+      "text": "Stripe can’t provide additional details about why a specific transaction was blocked.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc-2026-11-07.md:79"
+    },
+    {
+      "text": "Otherwise-unmapped Stripe API errors become `UncategorizedError`.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc-2026-11-07.md:99"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 594-598",
+      "finding": "Existing headless setup and KYC sources."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "lines 238-244",
+      "finding": "Versioned native region mismatch and recollection evidence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-components.md",
+      "scope": "line 71",
+      "finding": "General error handling route currently points to the base URL."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md",
+      "scope": "lines 18-32",
+      "finding": "Earlier combined guide and separate operation route cover setup and API outcomes."
+    }
+  ],
+  "findings": [
+    "iOS guide distinguishes client setup, Link and registration failures, payment-source state, checkout and identity/KYC outcomes (raw lines 16-73).",
+    "Pre-auth Apple Pay region revalidation requires recollection; an iOS 26.14.0 selection made with a customer ID can instead fail with the separate invalid-parameter API error after a region change (raw lines 45-51).",
+    "Different wallet ownership typed errors have distinct remediation and unmapped API vs local/callback errors have different typing (raw lines 87-99)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact iOS variant adds durable retry and non-retry decisions, timing-dependent payment method errors and typed wallet challenge remedies beyond the existing concept and base link.",
+  "proposed_routing": "Add a dated iOS errors subsection to wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md, linking from wiki/concepts/stripe-crypto-onramp.md ## iOS `26.14.0` Apple Pay Region Revalidation and the Stripe index integration route.",
+  "uncertainties": [
+    "The guide lists error handling without observed outcomes, gives no private compliance block rationale, and scopes the post-auth Apple Pay branch to iOS 26.14.0 (raw lines 45-51, 75-99)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/crypto/onramp/embedded-components-error-handling-guide?platform=ios documents iOS Embedded Components onramp errors across coordinator creation, authentication, registration, payment and identity. An invalid publishable key can affect initialization. Reauthorize when Link session is absent or expired; Apple Pay can be collected pre-auth, but card/bank collection needs a verified session and token creation requires a crypto customer ID and collected source. Existing email directs to authorization, and phone input uses E.164 (raw lines 16-43). When Apple Pay was collected pre-auth without a crypto customer ID and merchant of record changes after KYC, token creation raises `PaymentMethodKYCRegionChangedError` with `payment_method_kyc_region_changed`. Keep the authenticated coordinator, recollect and retry only after success; stop if canceled. On iOS 26.14.0 revalidation does not apply when a customer ID existed at collection. A later KYC region change can instead surface `crypto_onramp_invalid_parameter` for `payment_method`; establish the region first, and do not interpret every invalid-parameter result as this cause (raw lines 45-51). Terminal payment failure differs from missing payment method or unexpected checkout state. `.updateAddress` is an actionable KYC result, and missing ephemeral key points to configuration (raw lines 53-73). For `crypto_onramp_transaction_blocked`, show a generic message and route disputed blocks to Stripe. For wallet ownership, register a missing wallet, avoid retry on unsupported networks, renew expired or invalid/used challenge with a fresh signature, and restart on invalid signature. Unmapped API errors become `UncategorizedError` while local and callback errors can retain type. It provides no observed outcomes (raw lines 75-99).",
+    "Q2": "Use source_required for https://docs.stripe.com/crypto/onramp/embedded-components-error-handling-guide?platform=ios. Add a dated iOS errors subsection within `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` and crosslink `iOS 26.14.0 Apple Pay Region Revalidation` in `wiki/concepts/stripe-crypto-onramp.md`. The existing base guide link is navigation and the SDK history describes the region revalidation path. The variant adds factual error typing, two collection-time region paths, cancellation behavior, and wallet ownership and blocked-transaction decisions (raw lines 24-51, 75-99). Preserve the native version, wallet network scope, pre/post-auth branch distinctions, and lack of transaction-specific block reason or observed production outcomes (raw lines 45-51, 75-99)."
+  }
+}

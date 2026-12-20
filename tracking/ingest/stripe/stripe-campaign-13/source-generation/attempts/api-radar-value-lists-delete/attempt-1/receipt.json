@@ -1,0 +1,49 @@
+{
+  "job_id": "api-radar-value-lists-delete",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Radar Lists\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/lists\"\nraw_files:\n  - \"stripe-api-radar-value-lists-delete-2026-11-07.md\"\n  - \"stripe-radar-lists-2026-11-07.md\"\n  - \"stripe-radar-lists-2026.md\"\ntags: [stripe, radar, lists, block-list, allow-list, fraud-teams, rules, fingerprint]\n---\n\n## Overview and plan scope\n\nRadar rules reference lists of matching values to apply a configured allow, block or review action. The May 10, 2026 guide refers to Radar for Fraud Teams for custom lists in rules, adding items in the Dashboard and longer-lived custom payment-method fingerprint lists. The November 7, 2026 guide conditions custom list use on a supporting plan. The separately dated [November plan comparison](../../raw/stripe-radar-how-radar-works-2026-11-07.md#L26-L38) lists default allowlists and blocklists on Standard, Plus and Pro, and custom rules, backtesting and custom allowlists and blocklists on Plus and Pro. Lite lacks both default and custom lists in that table. These are documented plan labels. Check the merchant’s plan for availability.\n\n## Default lists\n\nCards, ACH Direct Debit and SEPA Direct Debit have separate default list categories. Each includes the applicable card or bank-account fingerprint, charge description, client IP country and address, customer ID, email and email domain. Cards also include BIN and issuer country. The default email and domain resolve from the Charge first, then the Card for card payments or Bank Account for direct debits, then the Customer. Merchants can add or remove items. Stripe keeps the default lists themselves fixed.\n\n## Custom list creation and types\n\nBoth guides enumerate ten custom list entries: string, case-sensitive string, card fingerprint, card BIN, customer ID, email, IP address, country, SEPA Direct Debit fingerprint and ACH Direct Debit fingerprint.\n\nCreate a custom list in the [Radar lists Dashboard](https://dashboard.stripe.com/test/radar/lists) or with the Value List API at `/v1/radar/value_lists`. In the Dashboard, name the list, choose the item type and save it. Stripe generates an alias that can be overridden. Add an explicit rule reference to use the list. Merchants can edit or remove their custom lists.\n\nThe separate [November Create a Value List API schema](../../raw/stripe-api-radar-value-lists-create-2026-11-07.md#L55-L69) lists 12 `item_type` values, including `account`, `crypto_fingerprint` and `us_bank_account_fingerprint` for the US bank account fingerprint. The [April 22 Dahlia changelog](../../raw/stripe-changelog-dahlia-2026-04-22-radar-value-lists-account-item-type-2026-11-07.md#L5-L15) scopes the `account` support to Connect platforms. These API entries describe the dated API contract. The ten-entry list above is the guide’s inventory.\n\n### Delete a Radar value list API\n\nThe [2026-11-07 Delete Value List reference](https://docs.stripe.com/api/radar/value_lists/delete) documents `DELETE /v1/radar/value_lists/{id}`. The operation requires a list ID and a list that no rule references. Deleting the list also deletes every item in it. Success returns the deleted list’s ID and a deletion flag. Otherwise, the call raises an error (lines 5–7 and 34–41).\n\nThe `2026-10-28.endive` example creates a custom IP list and illustrates a response with `deleted: true` after Delete (lines 9–32). See [[source-stripe-radar-rules|Radar rules]] and the separate [Delete Value List Item API](https://docs.stripe.com/api/radar/value_list_items/delete).\n\n## Item management and expiry\n\nThe November Dashboard section describes viewing, adding and removing items, keeping the author and addition date, and filtering by value, author or date. The maximum is 50,000 items per list. A Dashboard string item can have a chosen expiry, after which rules stop evaluating it. Default fingerprint allowlist entries last at most 30 days. Longer or indefinite expiration applies to custom payment-method fingerprint lists used in custom rules.\n\n## Card fraud feedback\n\nRefunding and reporting a card payment as fraudulent adds the card fingerprint and relevant associated card fingerprints on the Customer to the default card fingerprint blocklist. It also adds associated emails from `receipt_email`, Customer email, customer or payment descriptions, and the card’s `name` field to the default email blocklist. The documented Charge update with `fraud_details.user_report: fraudulent` also adds associated cards and emails. Ordinary refunds carry no such reported-fraud state by themselves. The November guide links to [Transaction Risk Prevention feedback](../../raw/stripe-radar-transaction-risk-prevention-2026-11-07.md#L163-L174).\n\n## Related\n\n- [[stripe-radar]] — Radar concepts, plans and rule behavior\n- [[source-stripe-radar-how-it-works]] — plan and capability context\n- [[source-stripe-radar-rules]] — rule actions and list references\n- [[source-stripe-radar-risk-evaluation]] — historical risk evaluation feedback route from the May capture\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-api-radar-value-lists-delete-2026-11-07|November Delete a value list API, 2026-11-07]]\n- [[raw/stripe-radar-lists-2026-11-07|November 7, 2026 Radar lists]] — full capture with supporting-plan language and updated feedback route.\n- [[raw/stripe-radar-lists-2026|May 10, 2026 Radar lists]] — full capture with the Radar for Fraud Teams terminology.\n",
+  "quotes": [
+    {
+      "text": "also deleting any items contained within the value list.",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "To be deleted, a value list must not be referenced in any rules.",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:21"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:30"
+    },
+    {
+      "text": "Returns an object with the deleted `ValueList` object’s ID and a deleted parameter on success.",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:41"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-radar-value-lists-delete-delete-list-scope",
+        "target_path": "wiki/concepts/stripe-radar.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Block and allow lists",
+        "proposed_markdown": "- The [[source-stripe-radar-lists#Delete a Radar value list API|2026-11-07 Value List Delete reference]] requires a list that no rule references. Deleting it also deletes its items.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md",
+  "raw_sha256": "281816b1c81faa78fe3d2b0134d5061f386edcdabd61a10e8eefe9b9b6a38333",
+  "status": "candidate_ready"
+}

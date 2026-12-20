@@ -1,0 +1,44 @@
+--- wiki/sources/source-stripe-api-invoices-object.md
++++ wiki/sources/source-stripe-api-invoices-object.md
+@@ -118,6 +118,14 @@
+ 
+ - [[source-stripe-connect-invoices#November 2026 Connect invoicing]] — Dated Connect invoicing, account context and payment routes.
+ 
++- [[source-stripe-invoicing-customize#November 2026 Stripe invoice customization]] — Invoice branding, customization and rendering context.
++
++- [[source-stripe-invoicing-integration-workflow-transitions#After finalization]] — Dated workflow guidance on finalized customer fields and subsequent corrections.
++
++- [[source-stripe-invoicing-overview#November 2026 Stripe Invoicing lifecycle]] — Invoice lifecycle, open-state dependencies and collection scope.
++
++- [[source-stripe-api-invoices-create#November 2026 scheduled invoice finalization]] — Scheduled invoice finalization, send and charge controls and webhook exceptions.
++
+ ### December 2024 Acacia automatic tax disabled reason
+ 
+ The `2024-12-18.acacia` changelog adds `automatic_tax.disabled_reason` to the Invoice and [[source-stripe-api-subscriptions-object|Subscription]] objects. It also adds `default_settings.automatic_tax.disabled_reason` and `phases[].automatic_tax.disabled_reason` to the [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule Object|Subscription Schedule object]]. The Impact section describes diagnosing automatic tax disabled during invoice finalization because the customer's location was missing or incomplete. The table is scoped to object fields and supplies no enum values, write parameters or independent subscription or schedule transition rules (changelog raw lines 5–21, 63–70).
+@@ -147,6 +155,8 @@
+ 
+ Both `payments` and the nullable `confirmation_secret` are includable through `expand`. The latter is described as currently containing the client secret of the PaymentIntent created during invoice finalization. That field description does not resolve the PaymentIntent-creation scope documented at [[source-stripe-billing-apis#Billing object chain]]. The non-live draft fixture includes an empty `payments` collection, while the field schema says it is not returned by default. Use [[source-stripe-api-invoice-payment-list]] for the separate allocation collection and [[source-stripe-api-invoices-attach-payment]] for attaching a payment (raw lines 60–99, 196–197 and 305–309).
+ 
++- [[source-stripe-invoicing-integration#Collect payment with Stripe Elements]] — Dated manual Stripe Elements integration and its expanded confirmation-secret readback.
++
+ `lines` lists pending Invoice Items, including prorations, in reverse chronological order, then subscription items in reverse chronological order, then items added after invoice creation in chronological order. See [[source-stripe-subscriptions-invoices#Retrieve all invoice line items]] for the full line collection (raw lines 284–285).
+ 
+ - [[raw/stripe-changelog-2012-10-26-invoices-include-invoice-line-items-sublist-2026-11-07]] — 2012-10-26 historical Stripe API change. Invoices now include a sublist of invoice line items.
+@@ -181,6 +191,8 @@
+ 
+ - [[source-stripe-api-invoices-object#May 2026 Dahlia Invoice amount paid off Stripe]] — 2026-05-27.dahlia reference. Dated Invoice amount_paid_off_stripe readback and separate partial payment evidence.
+ 
++- [[source-stripe-invoicing-integration-workflow-transitions#After finalization]] — Dated workflow text for the older invoice-level payment path and its separately versioned Basil replacement.
++
+ ## May 2025 Basil attachment of invoice payments
+ 
+ The `2025-05-28.basil` changelog adds [[source-stripe-api-invoices-attach-payment#Overview|Attach Payment]] for attaching multiple PaymentIntents to one invoice. The example posts to `/v1/invoices/{INVOICE_ID}/attach_payment` with one `payment_intent` per illustrated call and `expand[]=payments`. This is the attachment operation that follows the March allocation and read changes above. (May raw lines 7–22 and 32–36.)
+@@ -196,6 +208,8 @@
+ The changelog’s detailed behavior conditions the change from `paid` to `open` on detachment creating an unpaid balance. In that case, Stripe generates a new default PaymentIntent for the remaining amount. The original detached PaymentIntent and the new default PaymentIntent have different roles.
+ 
+ The REST upgrade instruction pins `Stripe-Version: 2026-01-28.preview`. The REST change table names Invoice, InvoicePayment and the event. Language-specific tables identify the detach operation and, where listed, the corresponding SDK event symbol or string.
++
++- [[source-stripe-invoicing-apply-payments#November 2026 applying payments to a Stripe invoice]] — Applying and detaching invoice payments, allocation and state effects.
+ 
+ ## Raw Sources
+ 

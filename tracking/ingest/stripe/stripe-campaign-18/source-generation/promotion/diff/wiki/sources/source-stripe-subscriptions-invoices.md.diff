@@ -1,0 +1,20 @@
+--- wiki/sources/source-stripe-subscriptions-invoices.md
++++ wiki/sources/source-stripe-subscriptions-invoices.md
+@@ -133,6 +133,8 @@
+ 
+ - [[raw/stripe-api-invoiceitems-retrieve-2026-11-07]] — Invoice Item retrieval by ID. Use the separate invoice-scoped line collection to list lines.
+ 
++- [[source-stripe-billing-scripts-item-handling]] — Separate Billing Scripts preview for item handling and invoice routing.
++
+ ### Create an Invoice Item
+ 
+ The [November 7, 2026 Create Invoice Item reference](https://docs.stripe.com/api/invoiceitems/create) documents `POST /v1/invoiceitems`. To attach the new item immediately, provide the ID of an existing draft invoice. An invoice can have up to 250 invoice items. Without an invoice ID, subscription billing adds the pending item to the next applicable scheduled invoice. Setting `subscription` makes other subscriptions' scheduled invoices ignore it. For standalone invoices, the Invoice Item reference uses the singular `pending_invoice_item_behavior` in its `invoice` description (Create Invoice Item raw line 89). The separate November 7 [[source-stripe-api-invoices-create|Invoice Create reference]] documents the plural `pending_invoice_items_behavior` request parameter. It defaults to `exclude`. Use `include` to add pending items when creating the standalone invoice (`raw/stripe-api-invoices-create-2026-11-07.md`, lines 204–211). The Create Invoice Item call returns the new Invoice Item on success and otherwise raises an error (Create Invoice Item raw lines 5–7, 88–89, 109–110, and 128–130).
+@@ -150,6 +152,8 @@
+ An empty string clears previously defined `invoicing_rules`; this endpoint does not set those rules. An empty string also clears previously defined discounts or tax rates in their respective parameters. Item discounts apply before invoice discounts and prorations cannot be set to `discountable=true`. For field-level constraints, see raw lines 70–118 and [[source-stripe-api-invoiceitems-object#Eligibility and frozen fields]] (Update Invoice Item raw lines 77–87 and 114–115).
+ 
+ The `2026-10-28.endive` request example updates metadata and illustrates a non-live Invoice Item whose invoice is null. The sample does not test the closed-invoice restriction or the rule-clearing operation (Update Invoice Item raw lines 9–66).
++
++- [[source-stripe-billing-subscriptions-credit-proration-deferral]] — Separate preview guide for clearing credit deferral rules on pending, unattached items.
+ 
+ ### Bulk add invoice line items
+ 

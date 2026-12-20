@@ -1,0 +1,77 @@
+{
+  "job_id": "api-financial-connections-sessions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/financial_connections/sessions/object",
+  "raw_path": "raw/stripe-api-financial-connections-sessions-object-2026-11-07.md",
+  "raw_sha256": "c5f615c418439289005c3492b7c4702cc1c3805f15034c7d435ac9d93827e057",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 98
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The accounts that were collected as part of this Session.",
+      "location": "raw/stripe-api-financial-connections-sessions-object-2026-11-07.md:50"
+    },
+    {
+      "text": "A value that will be passed to the client to launch the authentication flow.",
+      "location": "raw/stripe-api-financial-connections-sessions-object-2026-11-07.md:56"
+    },
+    {
+      "text": "Permissions requested for accounts collected during this session.",
+      "location": "raw/stripe-api-financial-connections-sessions-object-2026-11-07.md:71"
+    },
+    {
+      "text": "Data features requested to be retrieved upon account creation.",
+      "location": "raw/stripe-api-financial-connections-sessions-object-2026-11-07.md:86"
+    },
+    {
+      "text": "For webview integrations only.",
+      "location": "raw/stripe-api-financial-connections-sessions-object-2026-11-07.md:98"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Root routes Stripe topics through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 241–245 and matches at 490–491, 746",
+      "finding": "Routes to ACH sources and the Stripe.js package history. Search did not surface a standalone Financial Connections Sessions route."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "lines 28–39",
+      "finding": "Covers instant verification and version-qualified beta pre-collected consent, which is a separate object and capability."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-accept-payment.md",
+      "scope": "lines 19–26 and Webview locator at 41",
+      "finding": "Has payment-specific Financial Connections permissions and manual-entry fallback, without standalone Session permissions/prefetch object semantics."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-js.md",
+      "scope": "lines 348–359",
+      "finding": "Contains declarations for consent-related client calls, not the Session object contract."
+    }
+  ],
+  "findings": [
+    "Financial Connections Session represents account collection for an account holder, with collected accounts, filters and a client secret for launching the authentication flow.",
+    "Optional manual-entry settings and nullable bank_account_token describe a manual-entry branch. Permissions include payment_method, while the documented prefetch enum includes only balances, ownership and transactions.",
+    "return_url is for Webview integrations completing native-browser OAuth. The sample is test-mode and returns no collected accounts."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The practical contract spans authentication client handoff, manual entry, requested-data versus prefetch distinctions and a Webview-only return URL. The ACH routes do not cover the standalone Session fields.",
+  "proposed_routing": "Route a Financial Connections Sessions object/API summary from the Stripe index and link it from Financial Connections data in source-stripe-ach-accept-payment.md. Keep ACH payment setup and pre-collected consent routes scoped separately.",
+  "uncertainties": [
+    "This is an object schema, not a create/retrieve contract. Nested query URLs give navigation only; required inputs, precise limits, validation, requested-data grant and endpoint failures are unverified."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/financial_connections/sessions/object describes financial_connections.session for collecting an account holder's accounts. It distinguishes collected accounts from manual-entry bank-account token information and shows the nullable client secret passed to the client to launch authentication (raw lines 38-62). Nullable filters, limits and manual_entry configure scope or behavior, with livemode identifying environment (raw lines 58-68). Permissions request balances, ownership, payment_method or transactions. payment_method concerns creation from a collected account. Prefetch separately requests balance, ownership or transaction data upon account creation (raw lines 70-95). The nullable return_url is Webview-only, returning to the app after OAuth login in the native browser (raw lines 97-98). The test fixture shows a Customer holder, no collected accounts, a US filter and requested balance/payment-method permissions (raw lines 9-35). The schema does not establish API version, request prerequisites, failures, granted permissions, or completed collection.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/financial_connections/sessions/object. The Stripe index routes to ACH verification and consent/SDK context, but those routes do not answer which fields a standalone Session uses to launch authentication, distinguish manual entry, request data versus prefetch it, or return a Webview user to the app. Add a reviewed Session object source and link from the current ACH Financial Connections data section. Retain factual field roles (raw lines 46-68, raw lines 70-95 and raw lines 97-98) and scope the permission values to requests. The nested field links at raw lines 46-68 are navigation. Preserve the test fixture's illustrative account and permission values (raw lines 9-35), no implied live access or grant, and separate this Session from PaymentIntent and SDK consent objects."
+  }
+}

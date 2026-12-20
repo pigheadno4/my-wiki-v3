@@ -1,0 +1,44 @@
+--- wiki/sources/source-stripe-legacy-apis.md
++++ wiki/sources/source-stripe-legacy-apis.md
+@@ -6,6 +6,8 @@
+ canonical_url: "https://docs.stripe.com/payments/charges-api"
+ original_format: webpage
+ raw_files:
++  - "stripe-api-customer-bank-accounts-list-2026-11-07.md"
++  - "stripe-api-customer-bank-accounts-update-2026-11-07.md"
+   - "stripe-api-cards-2026-11-07.md"
+   - "stripe-api-cards-create-2026-11-07.md"
+   - "stripe-api-cards-delete-2026-11-07.md"
+@@ -215,6 +217,23 @@
+ 
+ The [November 7, 2026 List Cards API](https://docs.stripe.com/api/cards/list) returns legacy Card objects stored on a Customer through `GET /v1/customers/{CUSTOMER_ID}/cards`. The reference says the Customer object shows its 10 most recent **sources** and points to the paginated Cards endpoint to find additional **cards**. See raw lines 5–15 and 56–69 for the preview boundary and pagination parameters. The secret-key cURL example uses API version `2026-10-28.endive` (raw lines 9–54). Use the Payment Methods API route above for listing PaymentMethods.
+ 
++- [[source-stripe-legacy-apis#List a Customer's legacy bank accounts]] — See the documented Customer sources visibility discrepancy.
++
++### List a Customer's legacy bank accounts
++
++The separate [2026-11-07 List Bank Accounts API reference](https://docs.stripe.com/api/customer_bank_accounts/list) documents `GET /v1/customers/{CUSTOMER_ID}/bank_accounts` for a Customer's stored bank accounts. Its `2026-10-28.endive` fixture uses `limit=3` and shows a list envelope with one bank account and `has_more: false`. `limit` accepts 1–100 and defaults to 10. `starting_after` navigates to the next page and `ending_before` to the previous one (List API lines 7–44, 46–59).
++
++> [!warning] Customer source visibility
++> The List Bank Accounts reference says the Customer shows its 10 most recent **sources** by default (List API line 7). The same-date [[raw/stripe-api-customers-object-2026-11-07|Customer object reference]] says its `sources` field is omitted by default and can be requested with `expand` (Customer object lines 130–131). The captures leave bare Customer-response inclusion unresolved. The explicit List route and its pagination are documented separately.
++
++Use the Payment Methods API route above for modern PaymentMethods and [[source-stripe-ach-deprecated#Customer Bank Accounts API overview]] for the separate Connected Account external-account context.
++
++### Update a Customer's legacy bank account
++
++The separate [2026-11-07 Update Bank Account API reference](https://docs.stripe.com/api/customer_bank_accounts/update) uses `POST /v1/customers/{CUSTOMER_ID}/sources/{BANK_ACCOUNT_ID}` with both IDs required. The bank account must belong to the Customer. Edit `account_holder_name`, `account_holder_type` (`individual` or `company`), or `metadata`. The reference says other bank-account details are immutable. It returns the Bank Account object (Update API lines 5–7, 16–23, 48–66).
++
++The `2026-10-28.endive` request illustrates changing `metadata[order_id]` and returning a bank account with `status: new`. The prerequisite fixture creates only the Customer. The request assumes an existing bank account ID and does not illustrate attachment or verification (Update API lines 9–46). See [[source-stripe-ach-deprecated#Customer Bank Accounts API overview]] for the endpoint family and separate Connected Account scope, and the migration routes above for PaymentMethods.
++
+ ## Companion evidence locators
+ 
+ - November Sources transition lines 5–17, 27–49 and 51–85 cover planned card-route changes, server verification, refunds, events and method mapping. November detailed card migration lines 15–21, 39–64 and 474–484 cover legacy object creation, transitional card IDs and the private-preview migration tool.
+@@ -223,6 +242,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-customer-bank-accounts-list-2026-11-07|2026-11-07 List a Customer’s bank accounts API reference]]
++- [[raw/stripe-api-customer-bank-accounts-update-2026-11-07|2026-11-07 Update a Customer’s bank account API reference]]
+ - [[raw/stripe-api-cards-2026-11-07|Legacy Cards API overview, 2026-11-07]]
+ - [[raw/stripe-api-cards-create-2026-11-07|Create a legacy Card API, 2026-11-07]]
+ - [[raw/stripe-api-cards-delete-2026-11-07|Delete a legacy Card API, 2026-11-07]]

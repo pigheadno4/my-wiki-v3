@@ -1,0 +1,83 @@
+{
+  "job_id": "changelog-basil-2025-03-31-invoice-tax-configurations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-03-31/invoice-tax-configurations",
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07.md",
+  "raw_sha256": "de69ae058eedef8745bdb68571df5c512e64930da8f5b59bbcbf4d19013e6554",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 204
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07.md:15",
+      "text": "`tax_rates` and `tax_amounts` are no longer available on the Invoice Line Item and Credit Note Line Item objects."
+    },
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07.md:22",
+      "text": "Replace `line_item.tax_rates[0]` with `line_item.taxes[0].tax_rate_details.tax_rate` (after verifying that `line_item.taxes[0].type` is `tax_rate_details`)"
+    },
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07.md:27",
+      "text": "Replace `invoice.total_tax_amounts[0].amount` with `invoice.total_taxes[0].amount`"
+    },
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07.md:36",
+      "text": "`amount_excluding_tax`, `unit_amount_excluding_tax` | Removed"
+    },
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07.md:116",
+      "text": "`Stripe-Version: 2025-03-31.basil`"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Invoice Object, Invoice Line Item and Credit Note Line Item routes",
+      "finding": "Indexes the affected response families and chagelog."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "March 2025 Basil invoicing parent migration (lines 79-90)",
+      "finding": "Already hosts other versioned parsing changes for the Invoice and related object family."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-line-item-object.md",
+      "scope": "Overview and object locator",
+      "finding": "Existing route for Line Item response shapes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-line-item.md",
+      "scope": "Amounts and tax (lines 16-22)",
+      "finding": "Existing precise Credit Note Line Item route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-object.md",
+      "scope": "Tax detail and archived Credit Note field additions",
+      "finding": "Provides the separate parent-object route."
+    }
+  ],
+  "findings": [
+    "2025-03-31.basil adds typed `taxes` entries to Invoice Line Item and Credit Note Line Item and `total_taxes` to Invoice and Credit Note responses (raw lines 9-11, 33-40 and 116).",
+    "The migration guidance shows `taxes[].tax_rate_details.tax_rate` guarded by `type=tax_rate_details`, `taxes[].amount`, and Invoice `total_taxes[].amount` with a similar type check (raw lines 18-27).",
+    "REST additionally removes `tax_amounts` from CreditNote and both line-item objects, `amount_excluding_tax` and `unit_amount_excluding_tax` from both lines, `tax_rates` from InvoiceLineItem, and `tax` and `total_tax_amounts` from Invoice. The prose also mentions removing CreditNoteLineItem `tax_rates`, which is not in that REST row (raw lines 13-16 and 33-40)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The breaking typed-response migration can silently affect tax reporting. The exact per-resource removals, safe discriminator checks and prose/REST discrepancy need dated retrieval beyond archive navigation.",
+  "proposed_routing": "Add a dated March 2025 Basil tax modeling subsection in wiki/sources/source-stripe-api-invoices-object.md with reciprocal links from the Invoice Line Item, Credit Note and Credit Note Line Item sources and wiki/sources/source-stripe-api-changelog.md.",
+  "uncertainties": [
+    "Prose and REST differ on the CreditNoteLineItem scope for `tax_rates`; keep their statements attributed. No total-tax or excluding-tax replacement beyond the shown paths is established.",
+    "The note gives no request-input removals, rate computation or geographic tax treatment, currency conversion behavior, or changed payment state."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-03-31/invoice-tax-configurations — In the breaking `2025-03-31.basil` response migration, `taxes` replaces top-level tax fields on Invoice and Credit Note line items, and `total_taxes` aggregates amounts on Invoice and Credit Note (raw lines 9-16 and 116). The examples use `taxes[].tax_rate_details.tax_rate` only after checking `type=tax_rate_details`, `taxes[].amount` for line tax amounts, and `total_taxes[].amount` after the aggregate type check (raw lines 18-27). REST lists removals of `tax_amounts` on CreditNote and both line items; `amount_excluding_tax` and `unit_amount_excluding_tax` on both line items; `tax_rates` on InvoiceLineItem; and `tax` and `total_tax_amounts` on Invoice (raw lines 33-40). Prose also names CreditNoteLineItem in the `tax_rates` removal (raw line 15), while the table lists InvoiceLineItem only. Other replacement paths and actual tax outcomes are unspecified.",
+    "Q2": "https://docs.stripe.com/changelog/basil/2025-03-31/invoice-tax-configurations — Use `source_required`. Add a dated response migration subsection to `wiki/sources/source-stripe-api-invoices-object.md`, linked from the Invoice Line Item, Credit Note object, Credit Note Line Item and API changelog sources. The new typed fields, parser checks and per-resource removal matrix are factual (raw lines 9-40 and 116). Linked object docs and sibling notes are navigation. Preserve the precise API version, response-only scope, distinction between per-line and aggregate fields, and prose/table discrepancy for Credit Note Line Item `tax_rates`. The note supplies neither a full mapping for every removed field nor a change to actual tax computation."
+  }
+}

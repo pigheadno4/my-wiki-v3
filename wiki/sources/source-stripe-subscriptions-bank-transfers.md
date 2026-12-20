@@ -57,6 +57,8 @@ Use Stripe Dashboard or CLI to simulate inbound fund transfer. Stripe then runs 
 - [[stripe-subscriptions]] — concept page
 - [[stripe]] — company page
 
+- [[raw/stripe-billing-subscriptions-bank-transfer-2026-11-07]] — November guide for subscription collection using bank transfer.
+
 ## Raw Sources
 
 - [[stripe-subscriptions-bank-transfers-2026]] — verbatim Stripe docs webpage

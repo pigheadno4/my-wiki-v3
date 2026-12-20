@@ -1,0 +1,82 @@
+{
+  "job_id": "api-invoice-line-item-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-line-item/object",
+  "raw_path": "raw/stripe-api-invoice-line-item-object-2026-11-07.md",
+  "raw_sha256": "f3253987a5866494a13ff46aa17bbc4581d69310eb603d1a91615fce7e794015",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 107
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If true, discounts will apply to this line item. Always false for prorations.",
+      "location": "raw/stripe-api-invoice-line-item-object-2026-11-07.md:71"
+    },
+    {
+      "text": "Line item discounts are applied before invoice discounts.",
+      "location": "raw/stripe-api-invoice-line-item-object-2026-11-07.md:74"
+    },
+    {
+      "text": "metadata` reflects the current metadata from the subscription associated with the line item, unless the invoice line was directly updated with different metadata after creation.",
+      "location": "raw/stripe-api-invoice-line-item-object-2026-11-07.md:83"
+    },
+    {
+      "text": "Quantity of units for the invoice line item in integer format, with any decimal precision truncated. For the line item’s full-precision decimal quantity, use `quantity_decimal`.",
+      "location": "raw/stripe-api-invoice-line-item-object-2026-11-07.md:98"
+    },
+    {
+      "text": "The subtotal of the line item, in the smallest currency unit, before any discounts or taxes.",
+      "location": "raw/stripe-api-invoice-line-item-object-2026-11-07.md:104"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 638–643, 657–662 and 695–699",
+      "finding": "Routes Invoice concepts and source plus the separate Subscription Prorations guide; no standalone line-item object route appeared."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 109–117",
+      "finding": "Documents current subscription metadata for subscription-parent lines and direct update effects; includes parent discriminator wording."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 90–103",
+      "finding": "Metadata route contrasts invoice snapshot metadata with the current subscription metadata on its lines."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "Lines 17–35",
+      "finding": "Identifies proration through parent details and covers the discountable=false and discount calculation qualifications."
+    }
+  ],
+  "findings": [
+    "Invoice line items use minor units for amount and pre-discount/pre-tax subtotal. Discounts apply at line level before invoice discounts, and proration lines are not discountable.",
+    "The line's integer quantity truncates decimals and is slated for future deprecation. The nullable full-precision quantity_decimal is a non-negative decimal string with at most 12 decimal places.",
+    "The period depends on line origin and can be used for Revenue Recognition if enabled. Subscription-line metadata can reflect current subscription data absent direct replacement."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing wiki sources cover proration and metadata but leave a retrieval gap for decimal quantity truncation and the forward API direction, as well as line-first discount application for reconciliation. This object reference supplies those durable response-level rules.",
+  "proposed_routing": "Index a dated Invoice Line Item object source and link it from Stripe Subscription Invoices near Metadata propagation and from the proration route for the already-covered distinction.",
+  "uncertainties": [
+    "No API revision or deprecation date is stated. The top-level metadata prose uses type=subscription while the example uses parent.type=invoice_item_details; the capture does not establish a version mapping.",
+    "The object does not define a net amount calculation, ordering beyond its discount rule, or nested subfield schemas."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/invoice-line-item/object documents an Invoice Line Item with minor-unit amount and pre-discount/pre-tax subtotal (raw lines 58-62, raw lines 103-107). Line item discounts apply before invoice discounts; prorations are not discountable (raw lines 67-74). Subscription-line metadata reflects the current subscription unless the line was directly updated after creation, and period meaning depends on line origin; Revenue Recognition uses it if enabled (raw lines 82-89). Integer quantity truncates decimal precision and is slated for future deprecation in favor of nullable, full-precision quantity_decimal, a non-negative decimal string with up to 12 decimal places (raw lines 97-101). The sample is a test-mode invoice-item-parent line (raw lines 9-48). The capture supplies no named API version, deprecation date, complete net calculation, or operation failure contract.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoice-line-item/object. The indexed Subscription Invoices and Subscription Prorations guides cover subscription metadata and proration discountability, but do not tell consumers how to retain decimal quantity or distinguish line-level versus invoice-level discount order. Those are factual reconciliation and forward-compatibility rules (raw lines 70-74, raw lines 97-104). Add an Invoice Line Item source linked from the existing invoices route. Preserve the literal metadata qualifier (raw lines 82-86), future rather than completed deprecation, and missing revision/migration timing; linked child schemas such as parent and pricing remain navigation (raw lines 85-95)."
+  }
+}

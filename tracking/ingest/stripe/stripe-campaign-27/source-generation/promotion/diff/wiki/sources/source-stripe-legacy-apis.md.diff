@@ -1,0 +1,57 @@
+--- wiki/sources/source-stripe-legacy-apis.md
++++ wiki/sources/source-stripe-legacy-apis.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Legacy APIs"
+ type: source
+ date_ingested: 2026-04-20
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ canonical_url: "https://docs.stripe.com/payments/charges-api"
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-dahlia-2026-03-25-remove-legacy-stripejs-methods-2026-11-07.md"
+   - "stripe-api-tokens-2026-11-07.md"
+   - "stripe-api-tokens-create-card-2026-11-07.md"
+   - "stripe-api-sources-attach-2026-11-07.md"
+@@ -244,7 +245,11 @@
+ 
+ - [[raw/stripe-api-sources-2026-11-07]] — Legacy Sources family, state events and receiver refund locators. See the separately dated migration guidance.
+ 
++- [[#March 2026 Dahlia Stripe.js legacy method removals]] — Dated removal of the Stripe.js `createSource` and `retrieveSource` helpers.
++
+ - [[raw/stripe-changelog-2018-07-27-subscriptions-no-longer-support-modifying-source-2026-11-07]] — 2018-07-27 archived Stripe API reference. Subscription payment source update restrictions.
++
++- [[source-stripe-legacy-apis#March 2026 Dahlia Stripe.js legacy method removals]] — 2026-03-25.dahlia Stripe.js release. Dated Stripe.js methods removed and client or API migration routes.
+ 
+ ### November 2026 Attach a Source API
+ 
+@@ -305,6 +310,21 @@
+ - **Charge later and list saved methods.** The migration guide asks for the Customer and selected saved Card, Source or PaymentMethod ID, with the legacy parameter qualification above and an off-session flag when applicable. The [November PaymentIntent create reference](https://docs.stripe.com/api/payment_intents/create#create_payment_intent-payment_method) documents a migration fallback specifically when `confirm=true` and `payment_method` is omitted: it attaches `customer.default_source`. Provide the chosen instrument explicitly. List via the Payment Methods API, since new PaymentMethods are not duplicated in `customer.sources`.
+ - **Sandbox fixtures.** The test cases cover authentication on setup or first use (`4000002500003155`), always required (`4000002760003184`), authentication followed by `insufficient_funds` (`4000008260003178`), and optional 3DS2 unless sandbox Radar requests it (`4000000000003055`). These are simulated outcomes.
+ 
++### March 2026 Dahlia Stripe.js legacy method removals
++
++The March 25, 2026 Dahlia hosted Stripe.js changelog removes seven browser methods and says calling one throws an error. It gives these migration routes.
++
++| Removed browser method | Replacement and example input |
++| --- | --- |
++| `handleCardPayment` | `confirmCardPayment`. Move the positional `cardElement` argument after `clientSecret` into `payment_method.card`. |
++| `confirmPaymentIntent` | `confirmCardPayment`. The example keeps the `payment_method.card` object shape. |
++| `handleFpxPayment` | `confirmFpxPayment`. The example keeps the `payment_method.fpx` object shape. |
++| `handleCardSetup` | `confirmCardSetup`. Move the positional `cardElement` after `clientSecret` into `payment_method.card`. |
++| `confirmSetupIntent` | `confirmCardSetup`. The example keeps the `payment_method.card` object shape. |
++| `createSource`, `retrieveSource` | Migrate to the Payment Methods API. See [[#Sources API Concepts\|Sources API Concepts]] and [[#Sources → Payment Methods Migration\|Sources transition routes]]. |
++
++The note leaves the exact thrown error and hosted build selection unspecified. Its evidence covers the named Stripe.js methods. See [[source-github-stripe-js#Client Surface and Migration|Stripe.js package client surface and migration]] for separately pinned package evidence, the Sources API section above for dated REST notices, and [[stripe-index#Stripe API changelog navigation|API changelog navigation]] for release lookup.
++
+ ### List a Customer's legacy cards
+ 
+ The [November 7, 2026 List Cards API](https://docs.stripe.com/api/cards/list) returns legacy Card objects stored on a Customer through `GET /v1/customers/{CUSTOMER_ID}/cards`. The reference says the Customer object shows its 10 most recent **sources** and points to the paginated Cards endpoint to find additional **cards**. See raw lines 5–15 and 56–69 for the preview boundary and pagination parameters. The secret-key cURL example uses API version `2026-10-28.endive` (raw lines 9–54). Use the Payment Methods API route above for listing PaymentMethods.
+@@ -334,6 +354,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-03-25-remove-legacy-stripejs-methods-2026-11-07|March 2026 Dahlia Stripe.js legacy method removals changelog]]
+ - [[raw/stripe-api-tokens-2026-11-07|Tokens API family, captured 2026-11-07]]
+ - [[raw/stripe-api-tokens-create-card-2026-11-07|Create a Card Token API, captured 2026-11-07]]
+ - [[raw/stripe-api-sources-attach-2026-11-07|Attach a Source API, captured 2026-11-07]]

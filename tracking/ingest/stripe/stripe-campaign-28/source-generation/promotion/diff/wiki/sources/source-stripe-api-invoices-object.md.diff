@@ -1,0 +1,51 @@
+--- wiki/sources/source-stripe-api-invoices-object.md
++++ wiki/sources/source-stripe-api-invoices-object.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/invoices/object"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-04-22-adds-expandable-tax-rate-property-to-tax-rate-details-2026-11-07.md"
+   - "stripe-changelog-clover-2026-01-28-detach-payment-from-invoice-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07.md"
+@@ -84,6 +85,12 @@
+ 
+ The direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. The changelog leaves complete per-endpoint array expansion syntax and default expansion unspecified. See [[source-stripe-api-expanding-objects#Paths and limits|v1 expansion paths and limits]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
++### May 2026 Dahlia Invoice amount paid off Stripe
++
++The May 27, 2026 Dahlia release adds the Invoice property `amount_paid_off_stripe`. It reports the integer total paid outside Stripe in the invoice’s currency, whether the off-Stripe payment was full or partial. Stripe computes the total dynamically from [[source-stripe-api-payment-record-object#Overview|Payment Records]] whose payment processor is other than Stripe.
++
++The Retrieve example requests `expand[]=amount_paid_off_stripe`. The field is unavailable in event payloads and Sigma. Stripe describes it as the reconciliation successor to the deprecated `paid_out_of_band` boolean. See [[#March 2025 Basil multiple partial payments on invoices|March 2025 Basil multiple partial payments]] for the separately dated migration and fallback heuristics. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`. The changelog gives no example returned amount or endpoint-by-endpoint inclusion matrix.
++
+ ## Finalization and customer snapshot
+ 
+ - `auto_advance=false` requires an explicit action for state advancement. The nullable `automatically_finalizes_at` is a future schedule for a draft. Use the `finalized_at` transition for the actual finalization time (raw lines 157–164 and 353–354).
+@@ -137,6 +144,8 @@
+ 
+ - [[source-stripe-blik#April 2026 preview BLIK recurring Billing payments]] — 2026-04-22.preview reference. Dated BLIK recurring support and exact Checkout, Subscription and Invoice settings.
+ 
++- [[source-stripe-alipay#July 2026 Dahlia Alipay send_invoice support]] — 2026-07-29.dahlia reference. Dated Alipay payment method settings for send_invoice collection.
++
+ ### March 2025 Basil multiple partial payments on invoices
+ 
+ The breaking `2025-03-31.basil` change supports multiple partial payments on invoices and introduces [[source-stripe-api-invoice-payment#Read routes|Invoice Payment]] to represent the payment-to-invoice relationship. Expand `payments` on the Invoice to inspect allocations and payment status. The separate Invoice Payment Retrieve and List operations read relationship records. The List example uses `GET /v1/invoice_payments` with `payment[type]=payment_intent` and `payment[payment_intent]={PAYMENT_INTENT_ID}` to find invoice links for a PaymentIntent. (Changelog raw lines 5–43 and 88–96.)
+@@ -150,6 +159,10 @@
+ - **Credit Notes.** The prose describes deprecating `refund` in favor of `refunds`. The REST table lists `refund` removed and `refunds` added on the [[source-stripe-api-credit-notes-object#Allocation and type|Credit Note object]], Create, Preview Lines and Preview. (Changelog raw lines 13–17 and 98–104.)
+ 
+ See the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]] for release navigation. The late `amount_paid_off_stripe` lookup is version-gated separately from the Basil removal and addition rows.
++
++- [[#May 2026 Dahlia Invoice amount paid off Stripe|Dahlia amount paid off Stripe]] — May 2026 calculation basis, retrieval expansion and event/Sigma scope.
++
++- [[source-stripe-api-invoices-object#May 2026 Dahlia Invoice amount paid off Stripe]] — 2026-05-27.dahlia reference. Dated Invoice amount_paid_off_stripe readback and separate partial payment evidence.
+ 
+ ## May 2025 Basil attachment of invoice payments
+ 
+@@ -169,6 +182,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07|May 2026 Invoice amount paid off Stripe changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-04-22-adds-expandable-tax-rate-property-to-tax-rate-details-2026-11-07|April 2026 Dahlia expandable invoicing Tax Rates changelog]]
+ - [[raw/stripe-changelog-clover-2026-01-28-detach-payment-from-invoice-2026-11-07|January 2026 preview detaching a payment from an invoice changelog]]
+ - [[raw/stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07|March 31, 2025 Basil invoicing tax response changelog]]

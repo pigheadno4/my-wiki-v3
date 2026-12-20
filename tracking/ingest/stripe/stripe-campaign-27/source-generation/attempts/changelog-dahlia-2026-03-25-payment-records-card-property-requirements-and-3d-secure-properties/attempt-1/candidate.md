@@ -1,0 +1,64 @@
+---
+title: "Stripe — Payment Record object"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/payment-record/object"
+raw_files:
+  - "stripe-changelog-dahlia-2026-03-25-payment-records-card-property-requirements-and-3d-secure-properties-2026-11-07.md"
+  - "stripe-changelog-clover-2025-12-15-card-payment-method-details-payment-record-2026-11-07.md"
+  - "stripe-api-payment-record-object-2026-11-07.md"
+tags: [stripe, api-v1, payment-records, orchestration, reconciliation]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference defines the Payment Record and its nullable `latest_payment_attempt_record`. This ID points to the latest attached attempt. Follow the [[source-stripe-api-payment-attempt-record-object|Payment Attempt Record reference]] for the individual attempt and [[source-stripe-payment-records#Three-level history|Payment Records guide]] for the record hierarchy (raw lines 63–69 and 113–117).
+
+- [[source-stripe-payment-records#August 2025 preview Payment Records field migration]] — 2025-08-27.preview reference. Dated Payment Record and Payment Attempt Record field migration.
+
+- [[source-stripe-ideal#November 2025 Clover iDEAL transaction ID]] — 2025-11-17.clover reference. Dated iDEAL transaction ID readback and operation matrix.
+
+- [[source-stripe-bank-debits#December 2025 Clover expected bank debit date fields]] — 2025-12-15.clover reference. Dated expected debit date readback for supported bank debits.
+
+## Amounts and reporting
+
+The schema distinguishes the intended `amount` from the initially requested `amount_requested`. It separately records portions authorized to be guaranteed, canceled or no longer intended for collection, failed, guaranteed by the provider, and refunded. These fields describe different payment outcomes; the guarantee field does not establish settlement (raw lines 71–90).
+
+`reported_by` distinguishes `self` and `stripe`. The object separately describes processor and payment method details, optional customer presence, and the nullable ID of the Connect application that created the record (raw lines 92–108 and 122–138).
+
+The JSON example labels itself live mode and uses a custom method and processor. It shows a positive authorized portion and zero guaranteed. It omits fields that the attribute list describes, including `amount` and `reported_by`. Use the definitions for field meanings without treating the fixture as an observed transaction or a complete response contract (raw lines 9–61, 71–90 and 128–135).
+
+### December 2025 Clover Payment Record card details
+
+The December 15, 2025 Clover note adds eight returned properties under `payment_method_details.card`. The prose describes Payment Record, and the REST row also lists [[source-stripe-api-payment-attempt-record-object#Overview|Payment Attempt Record]]. Stripe describes the details as previously available only on [[source-stripe-api-charges-object#Detail locators|Charge]]. (December changelog lines 9–30.)
+
+- `authorization_code` is the payment authorization code. `description` describes card types in the range. `iin` is the issuer identification number, `installments` contains installment details, and `issuer` names the issuing bank.
+- `network_advice_code` is the two-digit network advice for a declined payment. `network_decline_code` identifies the reason after a network decline as an alphanumeric code.
+- `stored_credential_usage` records the off-session merchant-initiated transaction type passed, `recurring` or `unscheduled`.
+
+REST and seven SDK tables list both returned object branches. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. The note gives no request input, nullability or population guarantee, backfill, retry policy, or actual authorization or settlement outcome. See [[source-stripe-payment-records#Three-level history|Payment Record history]] and [[source-stripe-api-changelog#Named release families and preview companions|API changelog]]. (Lines 26–83.)
+
+### March 2026 Dahlia Payment Record card nullability and 3D Secure
+
+The March 25, 2026 Dahlia changelog describes six returned `payment_method_details.card` fields as optional on Payment Record because records can render at different lifecycle points. The REST matrix makes those fields nullable on both Payment Record and [[source-stripe-api-payment-attempt-record-object#Overview|Payment Attempt Record]]. It lists `last4` as a nullable string, `exp_month` and `exp_year` as nullable long integers, `moto` as a nullable boolean, and `brand` and `funding` as nullable enums. Funding retains `credit`, `debit`, `prepaid`, and `unknown`.
+
+The REST table also adds three properties on both `payment_method_details.card.three_d_secure` branches. The prose describes these as optional and defines them as follows.
+
+- `electronic_commerce_indicator` records the protocol-level degree of authentication.
+- `exemption_indicator` records an exemption requested through 3D Secure and accepted by the issuer at authentication time.
+- `exemption_indicator_applied` indicates whether Stripe requested that exemption value in the transaction.
+
+The Java and Go tables list the 3D Secure additions only. The .NET table also lists nullability changes for the two expiration fields and `moto`. The direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. The release leaves exact population timing, omission versus explicit null, reporting request fields, and liability outcomes unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+
+## Related
+
+- [[stripe-orchestration]] — Orchestration processor and reporting context.
+- [[source-stripe-payment-records]] — Separate reporting, retrieval and preview entry workflows.
+
+## Raw Sources
+
+- [[raw/stripe-changelog-dahlia-2026-03-25-payment-records-card-property-requirements-and-3d-secure-properties-2026-11-07|March 2026 Dahlia Payment Record card nullability and 3D Secure changelog]]
+- [[raw/stripe-changelog-clover-2025-12-15-card-payment-method-details-payment-record-2026-11-07|December 15, 2025 Clover Payment Record card details changelog]]
+- [[raw/stripe-api-payment-record-object-2026-11-07|Payment Record object API, captured 2026-11-07]]

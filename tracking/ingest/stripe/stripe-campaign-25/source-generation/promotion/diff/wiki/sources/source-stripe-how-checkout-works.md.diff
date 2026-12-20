@@ -1,0 +1,45 @@
+--- wiki/sources/source-stripe-how-checkout-works.md
++++ wiki/sources/source-stripe-how-checkout-works.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: How Checkout Works"
+ type: source
+ date_ingested: 2026-04-20
+-date_updated: 2026-11-15
++date_updated: 2026-12-02
+ canonical_url: https://docs.stripe.com/payments/checkout/how-checkout-works
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-clover-2025-09-30-postal-code-in-card-form-for-non-us-countries-2026-11-07.md"
+   - "stripe-how-checkout-works-2025.md"
+   - "stripe-checkout-customization-2025.md"
+   - "stripe-checkout-collect-addresses-2025.md"
+@@ -91,6 +92,12 @@
+ - Shipping details saved to `shipping_details` property on the Checkout Session object, included in `checkout.session.completed` webhook payload
+ - Works for both **hosted** (`success_url`) and **embedded** (`ui_mode: 'embedded_page'` + `return_url`) modes — same params, same behavior
+ 
++### September 2025 Clover Stripe.js regional card postal codes
++
++The September 30, 2025 Clover release says Checkout and Payment Element no longer collect a postal code for every card payment in Canada, the United Kingdom, and Puerto Rico. Before the change, Checkout always collected it in those regions with `billing_address_collection=auto`, and Payment Element did so with `billingDetails.address=auto`.
++
++If an integration still needs a postal code in these regions and `automatic_tax` is disabled, Stripe gives two collection paths. For Checkout, set `billing_address_collection=required`, which collects the full billing address and also affects other payment methods and regions. For [[source-stripe-payment-element#All 8 Options|Payment Element]], add country and postal code fields to the integration and set `billingDetails.address=never`. The note does not define how it determines the region, when it still collects a postal code automatically, or any address verification or acceptance outcome.
++
+ ## Phone Number Collection
+ 
+ - `phone_number_collection: { enabled: true }` — adds a **required** phone number field
+@@ -109,6 +116,8 @@
+ - **Express checkout impact**: when business name is required, Apple Pay and one-click buttons move to bottom of form or are disabled
+ - **Retrieval**: `Customer.business_name` / `Customer.individual_name`; `CheckoutSession.collected_information.business_name` / `.individual_name`; also in `customer_details` hash
+ - `Customer.name` auto-set to `business_name` or `individual_name` (business takes priority)
++
++- [[raw/stripe-changelog-clover-2025-09-30-checkout-name-collection-2026-11-07]] — 2025-09-30.clover reference. Historical Checkout individual and business name collection.
+ 
+ ## Pay-What-You-Want / Tips / Donations
+ 
+@@ -157,6 +166,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-clover-2025-09-30-postal-code-in-card-form-for-non-us-countries-2026-11-07|September 30, 2025 Clover regional card postal codes changelog]]
+ - [[raw/stripe-how-checkout-works-2025|stripe-how-checkout-works-2025]] — Full How Checkout Works: 3 captured modes, 26-row Hosted feature table, mixed cart, session expiry, save payment details, guest customers, Checkout for agents (371 lines, 2 MP4 + 1 PNG)
+ - [[raw/stripe-checkout-customization-2025|stripe-checkout-customization-2025]] — Customize Checkout: 4 sub-pages (Appearance, Card brands, Custom domain, Product images); custom domain applies to Checkout + Payment Links + customer portal
+ - [[raw/stripe-checkout-collect-addresses-2025|stripe-checkout-collect-addresses-2025]] — Collect physical addresses: billing_address_collection, shipping_address_collection with allowed_countries, shipping_details in webhook

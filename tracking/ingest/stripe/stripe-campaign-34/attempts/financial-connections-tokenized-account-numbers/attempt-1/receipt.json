@@ -1,0 +1,83 @@
+{
+  "job_id": "financial-connections-tokenized-account-numbers",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/tokenized-account-numbers",
+  "raw_path": "raw/stripe-financial-connections-tokenized-account-numbers-2026-11-07.md",
+  "raw_sha256": "cfeb120c64bd1770b032d9653e5ca2ff86e6409af79ba497809de5a851dcaaa0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    },
+    {
+      "start": 41,
+      "end": 82
+    },
+    {
+      "start": 83,
+      "end": 126
+    },
+    {
+      "start": 127,
+      "end": 174
+    }
+  ],
+  "quotes": [
+    {
+      "text": "TANs) are temporary bank account credentials issued by financial institutions instead of real account numbers.",
+      "location": "raw/stripe-financial-connections-tokenized-account-numbers-2026-11-07.md:9"
+    },
+    {
+      "text": "A Financial Connections Account can have an active `status` when its TAN is deactivated or expired because the account can still support bank-data refreshes.",
+      "location": "raw/stripe-financial-connections-tokenized-account-numbers-2026-11-07.md:98"
+    },
+    {
+      "text": "You can confirm a payment with a pending TAN without waiting for it to become `transactable`.",
+      "location": "raw/stripe-financial-connections-tokenized-account-numbers-2026-11-07.md:111"
+    },
+    {
+      "text": "PNC temporarily applied time-based expiration to TANs issued after August 18, 2024, and before September 9, 2024.",
+      "location": "raw/stripe-financial-connections-tokenized-account-numbers-2026-11-07.md:165"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1180–1191",
+      "finding": "Financial Connections Account object and API overview appear in the API grouping."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-object.md",
+      "scope": "16–46, 58–69",
+      "finding": "Existing Account object separates account link state from Clover TAN lifecycle and Endive per-number enums. Endive section leaves transition timing, transfer failure shape and event delivery contract unstated."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "63–67",
+      "finding": "Blocked Accounts links to the Clover lifecycle description for ACH blocked reasons."
+    }
+  ],
+  "findings": [
+    "Bank-issued TANs replace real account and routing numbers for ACH payments and payouts while available. Display the Account's real `last4` to customers and distinguish `account_numbers[].identifier_type` from money-movement status (raw lines 9–18, 22–43, 49–57).",
+    "In 2026-09-30.endive or later, the per-number statuses are `pending`, `transactable`, `deactivated`, and `expired`. An Account can remain active for data refreshes while its TAN is unusable. Use the update event for status or expected expiry date changes and the upcoming expiry event for the 30-day notice (raw lines 87–105).",
+    "Pending supports setup and Stripe processes its activation delay automatically for on-Stripe ACH confirmation. Off-Stripe transfers wait for `transactable`, with a 90-minute pre-Endive US Bank or PNC fallback (raw lines 107–118).",
+    "ACH PaymentMethods and payout external accounts report deactivation through different events and fields. Stripe can return `bank_account_unusable` at confirmation before ACH submission. Off-Stripe failures can happen downstream. Relink or select a different account and create the corresponding replacement resource (raw lines 120–150).",
+    "Bank table supplies different effective dates, consent and activation behavior. PNC's 2025 expiration note and the table's 2024 issuance cohort are distinct dated statements (raw lines 100, 152–170)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide adds operative TAN integration behavior beyond existing changelog summaries, including on-Stripe and off-Stripe pending handling, expiry notice timing, version fallback and distinct recovery resources.",
+  "proposed_routing": "wiki/sources/source-stripe-api-financial-connections-accounts-object.md#September 2026 Endive account number pending and expired states, with cross-references from its November 2025 Clover tokenized account number lifecycle and wiki/concepts/stripe-ach-direct-debit.md#Blocked Accounts",
+  "uncertainties": [
+    "No bank-neutral activation or expiry guarantee, webhook delivery order or relink success contract. PNC prose describes some expirations in August–September 2025, while the bank table describes expiration applied to credentials issued in August–September 2024. Preserve their separate wording and the absence of a current policy guarantee.",
+    "The linked test simulation at raw line 174 is a navigation pointer. The example JSON is illustrative."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/tokenized-account-numbers documents temporary bank-issued account and routing credentials usable for ACH payments and payouts when available. Each authorization yields a new TAN pair, real `last4` identifies the account in UI, and `account_numbers[].identifier_type` distinguishes `tokenized_account_number` from `account_number` (raw lines 9–18, 22–43, 49–57). Starting in `2026-09-30.endive` the nested status is `pending`, `transactable`, `deactivated` or `expired`. The Account can remain active for data refreshes. `financial_connections.account.account_numbers_updated` signals changes in nested status or expected expiry date, and `financial_connections.account.upcoming_account_number_expiry` comes 30 days before a set expiry (raw lines 87–105). Pending allows saving the account, creating a PaymentMethod or setting up a mandate. Stripe handles the delay for on-Stripe ACH payment confirmation, and off-Stripe transfers wait for `transactable` using the event. Older versions show pending as transactable and expired as deactivated, with a documented 90-minute off-Stripe wait after US Bank or PNC TAN issuance (raw lines 107–118). A webhook endpoint listens for `payment_method.automatically_updated` and `payment_method.us_bank_account.status_details.blocked.reason=tokenized_account_number_deactivated` for ACH, or `account.external_account.updated` and matching External Bank Account `status` for payouts. Stripe can return `bank_account_unusable` before ACH submission. Off-Stripe processors might accept submission before downstream failure. Relink or select a different account and create a new PaymentMethod or External Bank Account (raw lines 120–150). Chase supports revocation and consent periods of six months, one year or always, with a phased August–November 2026 rollout and a pre-August 21 connection carve-out unless reconnected after August 21. PNC supports revocation and temporary time-based expiry, and US Bank documents neither revocation nor expiry. Both PNC and US Bank can take up to 45 minutes to activate per the bank table, with different effective cohorts. The capture gives separate 2025 PNC expiration and 2024 issuance-window statements with no reconciled timeline or present-policy guarantee (raw lines 100, 152–170).",
+    "Q2": "Use source_required for https://docs.stripe.com/financial-connections/tokenized-account-numbers. Route to the Financial Connections Account object’s `September 2026 Endive account number pending and expired states` section with links from the earlier Clover lifecycle and ACH Direct Debit `Blocked Accounts`. Existing coverage identifies the enum and separates account and credential scope but lacks the on/off-Stripe pending workflows, older-version wait, expiry notice timing, replacement-resource steps and bank matrix (raw lines 87–170, existing Account object page lines 36–46). Preserve API version, bank-specific cohorts and activation timing, the separately worded PNC dates and absence of guaranteed webhook ordering or relink success. The linked simulation is navigation only (raw line 174)."
+  }
+}

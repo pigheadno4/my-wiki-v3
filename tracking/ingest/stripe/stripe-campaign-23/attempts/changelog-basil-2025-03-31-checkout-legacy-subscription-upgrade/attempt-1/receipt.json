@@ -1,0 +1,78 @@
+{
+  "job_id": "changelog-basil-2025-03-31-checkout-legacy-subscription-upgrade",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-03-31/checkout-legacy-subscription-upgrade",
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-checkout-legacy-subscription-upgrade-2026-11-07.md",
+  "raw_sha256": "8c0702fe68c35207054435ce682cdc3206837c4302a483e88ca61aa08aa0ba84",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 169
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-checkout-legacy-subscription-upgrade-2026-11-07.md:9",
+      "text": "improved latency on all Checkout Session APIs for subscription-mode Sessions"
+    },
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-checkout-legacy-subscription-upgrade-2026-11-07.md:11",
+      "text": "They can now unblock themselves instead of refreshing."
+    },
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-checkout-legacy-subscription-upgrade-2026-11-07.md:15",
+      "text": "the `checkout.session.status` property must be `complete` before the invoice is created."
+    },
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-checkout-legacy-subscription-upgrade-2026-11-07.md:22",
+      "text": "Failed payment attempts no longer result in an incomplete subscription with a finalized invoice."
+    },
+    {
+      "location": "raw/stripe-changelog-basil-2025-03-31-checkout-legacy-subscription-upgrade-2026-11-07.md:57",
+      "text": "when 'checkout_session.completed'"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Checkout subscription, Checkout Session API and beta migration sources",
+      "finding": "Indexes the broader API object and subscription routes plus the specialized beta history."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-checkout-sessions-object.md",
+      "scope": "August 2022 creation timing and Session status and payment status (lines 21-27)",
+      "finding": "Gives a related historical note and distinguishes Session completion from financial status; it does not give this Basil failure and invoice timing migration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-elements-beta-changelog.md",
+      "scope": "Basil migration history (lines 30-39)",
+      "finding": "Documents similar post-payment subscription and invoice creation in a specialized beta migration, a narrower route than this general subscription-mode Checkout change."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-changelog.md",
+      "scope": "Basil release chronology",
+      "finding": "Provides a version archive route."
+    }
+  ],
+  "findings": [
+    "2025-03-31.basil improves latency in subscription-mode Checkout Session APIs and unblocks customer edits such as billing address after a first payment attempt (raw lines 9-11 and 80).",
+    "Subscription creation follows payment completion; a failed attempt no longer produces an incomplete subscription with a finalized invoice. Invoice creation requires a fully complete Session (raw lines 13-23).",
+    "The changelog directs integrations relying on invoice presence during PaymentIntent webhooks to the completion webhook. The Ruby example uses `checkout_session.completed` literally and describes an Invoice Payments lookup at that stage (raw lines 17 and 50-64)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The release changes failed-payment artifact creation and the timing for invoice-dependent consumers across subscription-mode Checkout. A precise dated general object route is needed in addition to the specialized beta history.",
+  "proposed_routing": "Add a March 2025 Basil subscription-mode Checkout completion subsection in wiki/sources/source-stripe-api-checkout-sessions-object.md near Session status and payment status, with links from wiki/sources/source-stripe-checkout-build-subscriptions.md and wiki/sources/source-stripe-api-changelog.md.",
+  "uncertainties": [
+    "The capture uses `checkout_session.completed` in narrative and code; existing Checkout guidance uses `checkout.session.completed`. Preserve literal spelling as a changelog qualification and verify the production event name from event authority before using it.",
+    "The note gives no benchmark, failed-payment status enumeration, settled-funds guarantee or rule for other Session modes. Ruby code is an illustrative migration sketch."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-03-31/checkout-legacy-subscription-upgrade — On `2025-03-31.basil`, Stripe documents lower latency for subscription-mode Checkout Session APIs, including confirmation, and allows customer changes such as fixing a billing address after a first payment attempt (raw lines 9-11 and 80). Checkout now creates the subscription after the customer completes payment, and creates the invoice only once the Session is `complete`. A failed attempt no longer produces an incomplete subscription with a finalized invoice (raw lines 13-23). An invoice-dependent integration is directed to the Checkout completion webhook rather than relying on an invoice in the PaymentIntent webhook. The Ruby example spells the event `checkout_session.completed` and describes a `/v1/invoice_payments` lookup (raw lines 50-64). No exact latency, failure-code or settlement guarantee is documented.",
+    "Q2": "https://docs.stripe.com/changelog/basil/2025-03-31/checkout-legacy-subscription-upgrade — Use `source_required` for a dated March 2025 Basil subscription-mode section at `wiki/sources/source-stripe-api-checkout-sessions-object.md#Session status and payment status`, linked from `wiki/sources/source-stripe-checkout-build-subscriptions.md` and `wiki/sources/source-stripe-api-changelog.md`. The broad subscription-mode timing, failed-attempt artifact change, and post-attempt edit change are factual (raw lines 9-23); the Ruby code is illustrative and sibling changelog URLs are navigation (raw lines 25-72 and 164-169). Keep this scope separate from the narrower Elements beta history and qualify the raw underscore event spelling against the `checkout.session.completed` route documented by the existing Checkout subscription source. Preserve the boundary between a complete Session and settled funds."
+  }
+}

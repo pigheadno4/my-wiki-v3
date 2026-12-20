@@ -1,0 +1,63 @@
+{
+  "job_id": "api-invoices-object",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Invoice object\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoices/object\"\nraw_files:\n  - \"stripe-api-invoices-object-2026-11-07.md\"\ntags: [stripe, billing, invoices, api, payment-collection, invoice-payments]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] invoice object has `status` values `draft`, `open`, `paid`, `uncollectible`, and `void`, with timestamps in `status_transitions`. The Create Preview endpoint's response uses an `upcoming_in` ID prefix. See [[source-stripe-api-invoices-create-preview]] for the separate preview contract (raw lines 113–119 and 341–354).\n\n## Amounts and retry tracking\n\n`amount_due` is the amount currently due. It can be zero because of a minimum charge or applicable customer credit, and it takes a positive starting balance into account. `amount_paid` is the amount actually paid and `amount_remaining` is the difference between due and paid. An overpayment is credited to the customer's credit balance. Request the includable `amount_paid_off_stripe` with `expand` to see the amount paid outside Stripe. Keep these separate from `total`, which is after discounts and taxes (raw lines 130–143 and 356–375).\n\n`attempt_count` tracks the retry schedule. Any payment attempt can count as the first attempt; subsequent manual attempts do not advance the schedule. After a non-retryable failure, automatic retries can remain scheduled and the counter can increase, while execution requires a new payment method. `attempted` separately says whether a payment attempt occurred, and `next_payment_attempt` is null for `send_invoice` (raw lines 151–155 and 293–294).\n\n## Finalization and customer snapshot\n\n- `auto_advance=false` requires an explicit action for state advancement. The nullable `automatically_finalizes_at` is a future schedule for a draft. Use the `finalized_at` transition for the actual finalization time (raw lines 157–164 and 353–354).\n- Customer address, email, name, phone, shipping and tax details mirror the Customer until the invoice is finalized, after which the object reference says they stop updating. `hosted_invoice_url` and `invoice_pdf` are null before finalization (raw lines 214–237 and 269–273). See [[source-stripe-invoicing-link#Hosted URL and Invoice Status]].\n- `last_finalization_error` describes the prior finalization attempt and clears on successful finalization (raw lines 278–279). See [[source-stripe-api-invoices#Collection and customer credit]] for the family timing scope and [[stripe-subscriptions-invoices#Working with the draft window]] for the subscription workflow.\n\n## Payments and line collections\n\nBoth `payments` and the nullable `confirmation_secret` are includable through `expand`. The latter is described as currently containing the client secret of the PaymentIntent created during invoice finalization. That field description does not resolve the PaymentIntent-creation scope documented at [[source-stripe-billing-apis#Billing object chain]]. The non-live draft fixture includes an empty `payments` collection, while the field schema says it is not returned by default. Use [[source-stripe-api-invoice-payment-list]] for the separate allocation collection and [[source-stripe-api-invoices-attach-payment]] for attaching a payment (raw lines 60–99, 196–197 and 305–309).\n\n`lines` lists pending Invoice Items, including prorations, in reverse chronological order, then subscription items in reverse chronological order, then items added after invoice creation in chronological order. See [[source-stripe-subscriptions-invoices#Retrieve all invoice line items]] for the full line collection (raw lines 284–285).\n\n## Raw Sources\n\n- [[raw/stripe-api-invoices-object-2026-11-07|Invoice object, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "retries will only be executed if a new payment method is obtained.",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:152"
+    },
+    {
+      "text": "If the invoice is not in the draft state, this field will always be `null`",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:164"
+    },
+    {
+      "text": "If the invoice has not been finalized yet, this will be null.",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:270"
+    },
+    {
+      "text": "This field is cleared when the invoice is successfully finalized.",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:279"
+    },
+    {
+      "text": "not returned by default; request it with the `expand` request parameter",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:308"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-invoices-object-reciprocal",
+        "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Working with the draft window",
+        "proposed_markdown": "- [[source-stripe-api-invoices-object#Finalization and customer snapshot]] — November 2026 Invoice reference for scheduled and actual finalization, customer details and hosted links.",
+        "quote_indexes": [
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-invoices-object-renewals",
+        "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Invoice lifecycle — renewals",
+        "proposed_markdown": "- [[source-stripe-api-invoices-object]] — November 2026 API object reference for Invoice states, retry counters and payment expansions.",
+        "quote_indexes": [
+          0,
+          1,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-invoices-object-2026-11-07.md",
+  "raw_sha256": "cfe292dc1c35c117c029fc4ce4163ae36a7675c56cbb1612bcf86b1b9f3f7eaa",
+  "status": "candidate_ready"
+}

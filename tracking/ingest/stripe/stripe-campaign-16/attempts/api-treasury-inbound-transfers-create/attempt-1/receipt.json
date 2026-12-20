@@ -1,0 +1,76 @@
+{
+  "job_id": "api-treasury-inbound-transfers-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/inbound_transfers/create",
+  "raw_path": "raw/stripe-api-treasury-inbound-transfers-create-2026-11-07.md",
+  "raw_sha256": "9bf87c1421e7591b30f77a105c275183afe2ad6bc0ecbcd62d6c9e7f9a705fb4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 59
+    },
+    {
+      "start": 60,
+      "end": 111
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-treasury-inbound-transfers-create-2026-11-07.md:21"
+    },
+    {
+      "text": "The FinancialAccount to send funds to.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-create-2026-11-07.md:93"
+    },
+    {
+      "text": "The origin payment method to be debited for the InboundTransfer.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-create-2026-11-07.md:96"
+    },
+    {
+      "text": "Maximum 10 characters. Can only include -#.$&*, spaces, and alphanumeric characters.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-create-2026-11-07.md:105"
+    },
+    {
+      "text": "The status of the created InboundTransfer object is initially marked as `processing`.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-create-2026-11-07.md:111"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Treasury-related Radar Rules and concept at lines 532 and 727; targeted InboundTransfer Create search",
+      "finding": "Adjacent preview risk route exists without a matching transfer creation API sideload."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Radar for Platforms, lines 111–115",
+      "finding": "Describes the separately scoped preview controls for inbound transfers and received credits."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-rules-reference.md",
+      "scope": "Treasury Transaction Actions lines 31–33",
+      "finding": "Describes connected-account review or block controls, without the base transfer creation parameters or status."
+    }
+  ],
+  "findings": [
+    "Create debits an origin payment method to fund the destination FinancialAccount. Requires amount in cents, supported lowercase currency, FinancialAccount ID and origin payment method ID. Description, metadata and statement descriptor are optional; descriptor has a 10-character limit and stated character set.",
+    "If creation has no issues, returns InboundTransfer whose initial status is processing.",
+    "The example creates a US bank account PaymentMethod, passes its ID and a destination FinancialAccount ID under 2026-10-28.endive. The test response is processing with failure/success timestamps null. Example prerequisite says individual while the fixture origin details say company."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Funding direction, concrete required inputs and the nonterminal creation state are durable integration facts outside existing adjacent Radar coverage.",
+  "proposed_routing": "Add an InboundTransfer Create entry under Treasury money movement in wiki/stripe-index.md. Link to related Radar controls only as separately scoped risk context.",
+  "uncertainties": [
+    "No destination provisioning, origin verification/eligibility, error taxonomy, settlement timing or final outcome is stated. Fixture holder type differs between request prerequisite and response and does not establish an origin requirement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/inbound_transfers/create creates a transfer to the required financial_account by debiting the required origin_payment_method, with amount in cents and lowercase supported currency. Optional description/metadata and a statement descriptor of at most ten characters are documented (raw lines 84-107). Successful creation initially returns processing (raw line 111). The sample creates a US bank account PaymentMethod and uses a FinancialAccount ID under Stripe-Version: 2026-10-28.endive (raw lines 9-27). Its test response shows processing and null failure/success timestamps (raw lines 40-48 and raw lines 73-82), not completion. It does not specify accepted origin eligibility or creation errors.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/treasury/inbound_transfers/create. The Stripe provider index's adjacent Radar rules route covers separately scoped preview controls, leaving the core destination/charged-origin contract and initial processing status uncovered (raw lines 84-111). Add a Treasury money-movement route. Preserve the distinction between request setup and universal eligibility, including the example's individual versus company holder-type mismatch (raw line 14 and raw lines 62-70), and treat the generic currency and metadata links as navigation beyond their labels (raw lines 89-105)."
+  }
+}

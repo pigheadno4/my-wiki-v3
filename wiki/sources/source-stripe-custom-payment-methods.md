@@ -21,6 +21,8 @@ Create the custom payment method type in the Dashboard and store its `cpmt_` ID 
 
 Create and retrieve custom PaymentMethod instances through the Payment Methods API. At creation pass `type: 'custom'` and the Dashboard type ID in `custom[type]`. The new guide illustrates an HTTP request and the earlier guide shows a Node SDK call with the same type distinction. See November lines 13–55 and May lines 12–66.
 
+- [[raw/stripe-changelog-clover-2025-10-29-custom-payment-methods-2026-11-07]] — 2025-10-29.clover reference. Dated custom payment method creation and response schema and separate reporting route.
+
 ## Product support by capture
 
 | Integration | May 8, 2026 | November 7, 2026 |

@@ -2,8 +2,10 @@
 title: "Stripe Terminal: Tap to Pay (iPhone + Android)"
 type: source
 date_ingested: 2026-04-24
+date_updated: 2026-12-01
 original_format: webpage
 raw_files:
+  - "stripe-api-terminal-onboarding-link-create-2026-11-07.md"
   - "stripe-terminal-tap-to-pay-2025.md"
 tags: [stripe, terminal, in-person, tap-to-pay, iphone, android, nfc, contactless, pin, mobile]
 ---
@@ -40,6 +42,20 @@ Key differences:
 - PIN entry: iOS 16.4+ required
 - "How to Tap" instructional overlay: **required by Apple** before app submission; implement via `ProximityReaderDiscovery` API (iOS 18+, provide fallback UI for earlier versions)
 
+- [[source-stripe-api-terminal-onboarding-link-object]] — Apple Tap to Pay onboarding-link type, nullable account, and the URL for redirecting the user.
+
+- [[raw/stripe-api-terminal-onboarding-link-2026-11-07]] — Apple Tap to Pay onboarding-link API family and operation map.
+
+#### November 2026 Create Terminal Onboarding Link API
+
+The [November 7 Create Onboarding Link reference](https://docs.stripe.com/api/terminal/onboarding-link/create) documents `POST /v1/terminal/onboarding_links` for Tap to Pay on iPhone. It requires `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. Optional `on_behalf_of` identifies the Stripe account for which to generate the link. On success the endpoint returns an `OnboardingLink` with a `redirect_url` (Onboarding Link raw lines 5–7 and 36–51).
+
+The `2026-10-28.endive` example supplies `allow_relinking=true` and a merchant display name, and illustrates a redirect to Apple’s merchant landing page. The fixture leaves nested field requiredness, terms acceptance and completed onboarding unverified (Onboarding Link raw lines 9–34).
+
+- [[raw/stripe-changelog-basil-2025-07-30-terminal-onboarding-links-2026-11-07]] — 2025-07-30.preview reference. Preview Create Terminal onboarding link API.
+
+- [[raw/stripe-changelog-clover-2025-11-17-terminal-onboarding-links-2026-11-07]] — 2025-11-17.clover reference. Dated Clover Terminal onboarding link API and separate July preview.
+
 ### Android setup requirements
 
 - Separate dependency: `com.stripe:stripeterminal-taptopay` (not the standard `stripeterminal` package)
@@ -70,6 +86,9 @@ Key differences:
 - [[stripe]] — Stripe company overview
 - [[stripe-terminal]] — Stripe Terminal concept page
 
+- [[source-stripe-dashboard-mobile#November 2026 Stripe Dashboard mobile app]] — Stripe Dashboard mobile workflows and platform availability.
+
 ## Raw Sources
 
+- [[raw/stripe-api-terminal-onboarding-link-create-2026-11-07|Create Terminal Onboarding Link API, captured 2026-11-07]]
 - [[stripe-terminal-tap-to-pay-2025]] — verbatim Tap to Pay iPhone + Android combined guide

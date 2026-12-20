@@ -1,0 +1,80 @@
+{
+  "job_id": "financial-connections-ach-direct-debit-payments",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/ach-direct-debit-payments",
+  "raw_path": "raw/stripe-financial-connections-ach-direct-debit-payments-2026-11-07.md",
+  "raw_sha256": "dc8b9067b6d874c6995a6d8cd22c3672223f71adfe25bfe5b97e20ced5f41b35",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 132
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Financial Connections with microdeposit fallback is the default.",
+      "location": "raw/stripe-financial-connections-ach-direct-debit-payments-2026-11-07.md:24"
+    },
+    {
+      "text": "won’t have access to additional bank account data",
+      "location": "raw/stripe-financial-connections-ach-direct-debit-payments-2026-11-07.md:26"
+    },
+    {
+      "text": "you must first submit your Financial Connections application",
+      "location": "raw/stripe-financial-connections-ach-direct-debit-payments-2026-11-07.md:58"
+    },
+    {
+      "text": "you must explicitly specify which Financial Connections data permissions you want in every API call.",
+      "location": "raw/stripe-financial-connections-ach-direct-debit-payments-2026-11-07.md:83"
+    },
+    {
+      "text": "this field is `null`.",
+      "location": "raw/stripe-financial-connections-ach-direct-debit-payments-2026-11-07.md:118"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route at line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "ACH guides 242–245, ACH concept line 797 and Financial Connections API family 1182–1191",
+      "finding": "Existing verification and standalone API references leave payment-specific access configuration unrepresented."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "Verification and adjacent Financial Connections references, lines 30–49",
+      "finding": "Good reciprocal home for payment-linked verification and data access."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-direct-debit.md",
+      "scope": "Timing and verification and Financial Connections payment-method filters (33–51)",
+      "finding": "Existing guidance covers bank verification and filter scope, not Dashboard versus explicit data permissions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-sessions-create.md",
+      "scope": "Permissions and client return; Example and related routes (25–29, 83–89)",
+      "finding": "Standalone Session permission scope is adjacent and distinct from payment_method_options."
+    }
+  ],
+  "findings": [
+    "Three verification_method alternatives separate Financial Connections and manual microdeposits; manual fallback provides no additional linked data.",
+    "Access to additional data requires application and approval; Dashboard controls apply specifically to non-Connect dynamic payment methods, with API override.",
+    "Explicit payment_method_types triggers per-call permissions per prose, yet its printed Checkout Session example omits the payment_method_types field.",
+    "PaymentIntent expansion yields the linked Financial Connections account ID or null on manual fallback."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The payment-linked additional data and per-integration permission rules supplement but are not covered by ACH verification and standalone Session references.",
+  "proposed_routing": "Create wiki/sources/source-stripe-financial-connections-ach-direct-debit-payments.md near ACH and Financial Connections in wiki/stripe-index.md. Link from wiki/concepts/stripe-ach-direct-debit.md#Verification and the ACH direct-debit timing and verification section, with a distinct Financial Connections Session route.",
+  "uncertainties": [
+    "Sandbox/sample credentials and request examples provide no evidence of a data grant, authorization or successful debit.",
+    "The Checkout Session example under explicit payment method types does not print a payment_method_types parameter; retain the prose rule without assuming the sample exercises it.",
+    "Risk Intelligence is a separate access-gated preview."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/ach-direct-debit-payments — The November 7 guide requires verifying the account before an ACH Direct Debit. Hosted ACH defaults to Financial Connections. `automatic` combines it with manual entry and microdeposit fallback, `instant` removes that fallback, and `microdeposits` uses manual entry only. A manually entered and microdeposit-verified account lacks additional balance, ownership or transaction data. Non-hosted integrations require extra steps such as collecting a Nacha mandate. An attached Customer with email and phone is recommended for listing linked accounts later and easing authentication (raw lines 9-54). Submit a Financial Connections application in Dashboard after activation and obtain approval for access to additional data. Non-Connect dynamic ACH payment methods can use Dashboard settings, overridable by the API, with account/routing required and optional data requested explicitly. If using explicit `payment_method_types`, the prose requires selecting Financial Connections data permissions in each API call. Its illustrative Checkout snippet lists permissions but does not print that types field (raw lines 56-100). For refresh/retrieval, expand the PaymentIntent’s payment_method and use `us_bank_account.financial_connections_account`; on manual entry fallback it is null. Related balance, ownership and transaction guides and the separate Risk Intelligence preview do not establish an actual data grant, verification result or settlement (raw lines 98-132).",
+    "Q2": "https://docs.stripe.com/financial-connections/ach-direct-debit-payments — Use source_required near ACH and Financial Connections in wiki/stripe-index.md and link from wiki/concepts/stripe-ach-direct-debit.md#Verification. Existing ACH guides cover bank verification and the Financial Connections API family covers dedicated account and Session operations. This capture adds payment-linked additional-data approval, Dynamic non-Connect versus explicit per-call settings, and the PaymentIntent expansion/null path. Preserve hosted versus direct and optional Customer scopes, the explicit-types fixture omission and post-approval data versus mere verification. Product and permission reference links provide navigation rather than actual data or payment results (raw lines 20-47 and raw lines 56-100 and raw lines 108-132)."
+  }
+}

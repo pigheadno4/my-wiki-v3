@@ -18,6 +18,8 @@ Remove `payment_method_types` from code:
 - **Advanced Payment Element, API on or after 2023-08-16** omits `payment_method_types`.
 - **Advanced Payment Element, API before 2023-08-16** replaces the explicit list with `automatic_payment_methods[enabled]=true`.
 
+- [[source-stripe-automatic-payment-methods#August 16, 2023 automatic payment methods changelog|August 16, 2023 automatic payment methods changelog]] — Dated Intent defaults, confirmation differences and redirect filtering.
+
 ## Excluding Payment Methods Per-Transaction
 
 Use `excluded_payment_method_types` on PaymentIntent/SetupIntent/Checkout/Payment Element:
@@ -45,6 +47,8 @@ The guides describe the following checks. Payment method configurations, amount 
 > Apple Pay and Google Pay use different eligibility criteria — see wallet-specific docs.
 
 > With Connect direct charges or `on_behalf_of`, the connected account's settings determine available PMs.
+
+- [[raw/stripe-connect-marketplace-tasks-enable-payment-methods-2026-11-07]] — Exact Marketplace payment method guidance and handoff.
 
 ## AI Models (Optimized Checkout Suite)
 

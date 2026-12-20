@@ -1,0 +1,38 @@
+--- wiki/sources/source-stripe-subscriptions-cancel.md
++++ wiki/sources/source-stripe-subscriptions-cancel.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Subscriptions — Cancel Subscriptions"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/cancel"
+ raw_files:
++  - "stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07.md"
+   - "stripe-api-subscriptions-cancel-2026-11-07.md"
+   - "stripe-billing-subscriptions-cancel-2026-11-07.md"
+   - "stripe-subscriptions-cancel-2026.md"
+@@ -37,6 +38,14 @@
+ > The May 2026 capture says a credit proration is “always generated” for a custom cancellation date and, in the same passage, gives a `proration_behavior=none` prevention path within the current period. The prior source repeated the absolute claim. The November 2026 wording resolves the overstatement with the within-period condition and the outside-current-period prohibition. Do not treat all custom dates as automatically credited or all within-period dates as automatically suppressed.
+ 
+ For `billing_mode` subscriptions, `min_period_end` and `max_period_end` helpers resolve the earliest or latest item period-end timestamp immediately. A date more than one period away leaves the current cycle unaffected until renewal into the period containing the date. For flexible billing subscriptions in `trialing` status, changing `cancel_at` does not alter `trial_end`. The post-June-2024 billing-cycle-anchor reset guarantee is limited to subscriptions created after June 2024; older ones can retain legacy behavior.
++
++### May 2025 preview flexible billing cancel date enums
++
++In `2025-05-28.preview`, Stripe added `min_period_end` and `max_period_end` to `cancel_at` for subscriptions with `billing_mode=flexible`. They use the earliest and latest `items.data.current_period_end`, respectively, across all current subscription items. Each helper resolves to a timestamp immediately and later changes to item period ends leave that timestamp unchanged. (May raw lines 9–18.)
++
++The release deprecated `cancel_at_period_end` in this preview and explicitly retained its behavior, including cancellation at the earliest end for mixed-interval subscriptions. It directed existing integrations to `cancel_at=min_period_end` and says the Subscription’s `cancel_at_period_end` field is incompatible with the new helpers. See [[source-stripe-subscriptions-mixed-interval#Key mechanics from the 2026-05-13 guide|Mixed interval subscriptions]] for later guide context. (May raw lines 20–30.)
++
++The REST row retained the DateTime input and added the two enum values to Subscription Create and Update `cancel_at` and Invoice Create Preview `subscription_details.cancel_at`. The upgrade header was `Stripe-Version: 2025-05-28.preview`. (May raw lines 34–38 and 80–89.)
+ 
+ ## Invoice items and existing invoices
+ 
+@@ -78,6 +87,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07|May 28, 2025 flexible billing cancellation preview changelog]]
+ - [[raw/stripe-api-subscriptions-cancel-2026-11-07|Cancel a Subscription API, captured 2026-11-07]]
+ - [[raw/stripe-billing-subscriptions-cancel-2026-11-07|Cancellation guide — captured 2026-11-07]]
+ - [[raw/stripe-subscriptions-cancel-2026|Cancellation guide — captured 2026-05-13]]

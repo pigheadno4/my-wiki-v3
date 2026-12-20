@@ -1,0 +1,80 @@
+{
+  "job_id": "connect-direct-charges-multiple-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/direct-charges-multiple-accounts",
+  "raw_path": "raw/stripe-connect-direct-charges-multiple-accounts-2026-11-07.md",
+  "raw_sha256": "9f15a38a4f43cc749f459d844135c2e24609772b041b74e411f145b6866230a7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 96
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the setup performed on your platform might not be sufficient.",
+      "location": "raw/stripe-connect-direct-charges-multiple-accounts-2026-11-07.md:37"
+    },
+    {
+      "text": "Cloning supports PaymentMethods that have `type` set to either `card` or `us_bank_account`.",
+      "location": "raw/stripe-connect-direct-charges-multiple-accounts-2026-11-07.md:57"
+    },
+    {
+      "text": "It isn’t linked to, or kept in sync with, the PaymentMethod on your platform.",
+      "location": "raw/stripe-connect-direct-charges-multiple-accounts-2026-11-07.md:67"
+    },
+    {
+      "text": "consuming the clone doesn’t affect the original PaymentMethod saved on your platform.",
+      "location": "raw/stripe-connect-direct-charges-multiple-accounts-2026-11-07.md:84"
+    },
+    {
+      "text": "has no association with the original object stored on your platform.",
+      "location": "raw/stripe-connect-direct-charges-multiple-accounts-2026-11-07.md:90"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider entry, line 7",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "#### Connect guides, lines 4313–4329",
+      "finding": "Existing Connect charge-type landing route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "### Direct and indirect charges and ### Settlement and payment methods",
+      "finding": "Current-context routes already describe ownership and method configuration. This capture contains the distinct cloning procedure."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-methods.md",
+      "scope": "## PaymentMethod and customer actions and ## Single-use and reusable methods",
+      "finding": "Adjacent operation/scope authority; cloning and recurring case synchronization form a separate upgrade to retrieval."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-methods-object.md",
+      "scope": "## Overview",
+      "finding": "Reference routes ownership and type fields. Those fields alone do not establish the clone allowlist and lifecycle."
+    }
+  ],
+  "findings": [
+    "Collect for future use once in platform context. The country's requirements can require a connected account with on_behalf_of at setup.",
+    "Clone only card or us_bank_account by sending platform Customer and PaymentMethod IDs in connected account request context.",
+    "Clones are independent IDs with inherited setup and no synchronization. An unattached direct charge consumes its clone without consuming the original.",
+    "For recurring direct charges attach a clone to a connected-account Customer before creating a Subscription. Update the objects in connected context when platform originals change."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture supplies an operational setup, explicit PaymentMethod allowlist, exact request ownership and divergent one-time vs recurring lifecycle missing from broad charge and PaymentMethod summaries.",
+  "proposed_routing": "Add a dated `November 2026 Connect direct-charge PaymentMethod cloning` peer heading to wiki/sources/source-stripe-connect-charges.md, linked from `### Direct and indirect charges` and wiki/sources/source-stripe-payment-methods.md#Single-use and reusable methods.",
+  "uncertainties": [
+    "Setup may not meet the connected account's country/SCA requirements; the guide qualifies use of on_behalf_of and does not guarantee regulatory suitability or successful confirmation.",
+    "The clone is neither linked nor kept in sync. Unattached one-off consumption is distinct from attaching a persistent method in a recurring setup.",
+    "The examples show requests without observed cloning, payment or subscription results. Type allowlist belongs to this flow."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/direct-charges-multiple-accounts — The November 7 guide sets up one future-use PaymentMethod in the platform account with a platform Customer and confirmed SetupIntent. If the platform account is in a different country, setup alone may not meet the connected account's requirements; the guide says `on_behalf_of` might be needed for a connected account in that country. As an alternative, a platform PaymentIntent with `setup_future_usage` charges the platform account and pays its balance; client-side SetupIntent confirmation can trigger authentication and successful confirmation attaches the method to the platform Customer (raw lines 13-47). For direct charges, clone a platform `card` or `us_bank_account` PaymentMethod by using the connected account in `Stripe-Account` while supplying the platform Customer and method IDs. The clone has a unique ID and inherits setup but is independent and unsynchronized. Confirming a direct-charge PaymentIntent with an unattached clone consumes that clone; the platform method remains available to clone again (raw lines 49-84). Recurring direct charges instead require a connected-account Customer with the clone attached and a Subscription. The connected Customer is independent. Update connected objects separately and replace each recurring clone from the modified platform method as needed. One-time integrations can update only the platform original and clone again for each direct charge (raw lines 86-96). No observed request response or country-specific authentication outcome is included.",
+    "Q2": "https://docs.stripe.com/connect/direct-charges-multiple-accounts — Use source_required for a dated PaymentMethod cloning subsection in wiki/sources/source-stripe-connect-charges.md, linked from `### Direct and indirect charges` and wiki/sources/source-stripe-payment-methods.md#Single-use and reusable methods. Those routes explain ownership and method lifecycle generally; this capture adds the exact two-type cloning allowlist and platform IDs with a connected-account header, the transient one-off and persistent recurring branches, and update fan-out (raw lines 49-96). The cited SetupIntent, SCA, Payment Methods, PaymentIntent and client UI documentation is navigation for legal, method and exact API details (raw lines 27-43, raw line 55 and raw line 71). Preserve the cross-country setup qualification, separate platform payment for the setup alternative, and absence of synchronization or an observed success."
+  }
+}

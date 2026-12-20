@@ -1,0 +1,87 @@
+{
+  "job_id": "api-invoices",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices",
+  "raw_path": "raw/stripe-api-invoices-2026-11-07.md",
+  "raw_sha256": "a2a2fd8230400604bf9c795c2a5ab8c6faa19d99989888e713a0170362e8ebef",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 63
+    },
+    {
+      "start": 64,
+      "end": 126
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This event is not sent for",
+      "location": "raw/stripe-api-invoices-2026-11-07.md:67"
+    },
+    {
+      "text": "or an invoice is marked as paid out-of-band.",
+      "location": "raw/stripe-api-invoices-2026-11-07.md:85"
+    },
+    {
+      "text": "The received `Invoice` object will not have an invoice ID.",
+      "location": "raw/stripe-api-invoices-2026-11-07.md:103"
+    },
+    {
+      "text": "Stripe waits until one hour after the last webhook was successfully sent",
+      "location": "raw/stripe-api-invoices-2026-11-07.md:118"
+    },
+    {
+      "text": "the invoice is automatically marked paid",
+      "location": "raw/stripe-api-invoices-2026-11-07.md:122"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 310, 611, 627, 660, 1023-1025",
+      "finding": "Routes to balance, Billing objects, subscription guides, and the distinct Invoice Payments API family. No exact Invoices family source is linked in the order."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 17-24, 28-38",
+      "finding": "Covers the recurring billing object chain and retains conflicting PaymentIntent-creation wording. It does not expose the Invoice family route and event map."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "lines 19-32",
+      "finding": "Contains subscription-scoped event handling and `invoice.created` response timing, including 72-hour and custom-schedule/synchronous exclusions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 63-68, 89-92",
+      "finding": "Describes draft review and particular subscription timing paths."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "lines 20-41",
+      "finding": "Separates cash balance from invoice balance and routes to Customer Balance Transactions."
+    }
+  ],
+  "findings": [
+    "Raw lines 7-59 list 13 operations, including preview, draft deletion, attaching a payment, and distinct finalization, collection, emailing, and voiding routes. The list gives no endpoint input or response contract.",
+    "Raw lines 63-112 distinguish finalization failure/error and draft-to-open success, paid status including out-of-band versus successful payment attempts, required customer action versus a payment method Stripe cannot process, and upcoming or Automation-driven events. `invoice.deleted` excludes previews and the upcoming payload lacks an invoice ID.",
+    "Raw lines 114-124 describe one-off and subscription invoices, items and possible proration, automatic finalization/attempt timing, email collection settings, and credit applied before amount due, with an under-minimum paid transition and credit-balance carry to the next invoice."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Invoices family is a stable search entry for route plus event semantics and collection/credit timing. The linked subscription, Billing and balance pages cover related scopes, while the exact endpoint map and consolidated event distinctions are missing.",
+  "proposed_routing": "Create `wiki/sources/source-stripe-api-invoices.md`, linked from `wiki/stripe-index.md` near the Invoice APIs, with related links to subscription webhooks/invoices, Billing APIs, Invoice Payments, and customer balance. Keep endpoint field details attributed to their endpoint references.",
+  "uncertainties": [
+    "Use the family’s one hour after the last successful webhook or last failed webhook timeout wording with its no-webhooks-after-creation case. Preserve the more scoped subscription guide’s `invoice.created` response and up-to-72-hour exceptions separately. Neither supplies runtime observations or universal timing.",
+    "The raw gives no currency thresholds, version header, webhook delivery guarantees, endpoint schemas, or subscription activation behavior. `paid` alone does not establish a successful Stripe payment attempt."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoices maps 13 routes from preview and draft deletion to attach, finalize, mark uncollectible, pay, send and void (raw lines 7-59), without per-endpoint fields or responses. `invoice.deleted` excludes previews, failure directs to `last_finalization_error`, finalization moves draft to open, and the overdue and will-be-due offsets depend on Automations. `invoice.paid` includes out-of-band marking, whereas `invoice.payment_succeeded` describes a successful attempt. The family distinguishes user action, a payment method Stripe cannot process, and decline or missing stored method. `invoice.upcoming` precedes scheduled automatically charged subscription invoicing by its setting and omits the invoice ID (raw lines 63-112). Invoices can be one-off or recurring, contain items and possible subscription proration, and use automatic charging or settings-scoped email. Automatic finalization waits one hour after the last successfully sent webhook or the last failed webhook times out, and one hour from creation with no webhooks configured. Credit is applied before amount due. A due amount below the currency minimum marks the invoice paid and carries that amount in the customer credit balance to the next invoice (raw lines 114-124). The capture lacks threshold values, a versioned request fixture, and runtime or delivery evidence.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/invoices. The existing Stripe index has Billing APIs, subscription invoice/webhook guides, Customer Balance, and the separate Invoice Payments API, but lacks this exact family route. Raw lines 7-59 are endpoint navigation; raw lines 63-112 and 114-124 provide distinct factual event, collection, and credit semantics. Add a dedicated source and cross-link the existing subscription guidance, keeping the family’s last-webhook timing tied to automatic finalization and the subscription guide’s `invoice.created` response, 72-hour delay and exceptions separately scoped. Preserve preview deletion exclusion, out-of-band paid versus payment success, upcoming no-ID payload, and currency minimum carry-forward. Do not infer endpoint parameters, amounts, subscription activation, or universal delivery behavior."
+  }
+}

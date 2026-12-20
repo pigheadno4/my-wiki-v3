@@ -1,0 +1,45 @@
+---
+title: "Stripe — v1 Event object"
+type: source
+date_ingested: 2026-11-30
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/events/object"
+raw_files:
+  - "stripe-api-events-object-2026-11-07.md"
+tags: [stripe, api-v1, events, snapshot-events, webhooks, connect]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference describes the v1 snapshot Event object. Its `data` stores information associated with the event. Stripe renders that data at creation and says its contents never change. The nullable `api_version` records the version used to render it, and is populated only for Events created on or after October 31, 2014 (raw lines 64–85). See [[source-stripe-api-versions#Request and event versions]] for how request and configured webhook endpoint versions are scoped.
+
+## Origin, fetch context and delivery
+
+The nullable `account` identifies the connected account that originated the Event. The separate nullable `context` gives authentication context needed to fetch the Event or its related object (raw lines 72–79). The field descriptions leave the fetch authorization procedure unspecified.
+
+`pending_webhooks` counts webhooks not yet successfully delivered to the specified endpoints. The nullable `request` describes the API request that triggered the Event, when present. `type` names the activity represented by the Event (raw lines 87–97). The delivery counter gives no proof that an application finished processing the event.
+
+- [[source-stripe-api-webhook-endpoints-object#Event version, subscriptions and signing secret]] — Separate v1 Webhook Endpoint configuration and its event delivery version.
+
+- [[raw/stripe-changelog-2015-01-26-events-previous-attributes-render-differences-2026-11-07]] — 2015-01-26 historical Stripe API note. Events with the previous_attributes field now only render the differences to objects across updates.
+
+- [[raw/stripe-changelog-2017-05-25-events-connect-specify-originating-account-2026-11-07]] — 2017-05-25 historical Stripe API note. Events for Connect now specify the originating connected account using the account field.
+
+- [[raw/stripe-changelog-2017-05-25-events-previous-attributes-render-complete-sub-array-2026-11-07]] — 2017-05-25 historical Stripe API note. Events with the previous_attributes field now render the complete affected sub-array.
+
+- [[raw/stripe-changelog-2017-05-25-events-specify-request-id-idempotency-key-2026-11-07]] — 2017-05-25 historical Stripe API note. The request field of the Events object now specifies both the request ID and idempotency key.
+
+## Example and related routes
+
+The non-live `setup_intent.created` fixture carries API version `2019-02-19`. Its nested SetupIntent is `requires_confirmation`, and the illustrative `request` object contains a null ID and idempotency key (raw lines 9–18 and 49–62).
+
+- [[source-stripe-api-events]] — v1 snapshot Events family.
+- [[source-stripe-api-events-list]] — creation-time payload versions and delivery filtering.
+- [[source-stripe-api-events-types]] — captured v1 snapshot event types.
+- [[stripe-cli#Checkout-Relevant Workflows]] — webhook tooling has separate snapshot and thin event routes.
+
+- [[source-stripe-api-v2-core-events-object]] — v2 Event object and its separate thin-notification retrieval context.
+
+## Raw Sources
+
+- [[raw/stripe-api-events-object-2026-11-07|Event object, captured 2026-11-07]]

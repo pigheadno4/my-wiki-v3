@@ -1,0 +1,59 @@
+--- wiki/sources/source-stripe-subscriptions-invoices.md
++++ wiki/sources/source-stripe-subscriptions-invoices.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/invoices/subscription"
+ raw_files:
++  - "stripe-changelog-2019-12-03-customer-balances-returned-voided-invoices-2026-11-07.md"
+   - "stripe-api-invoiceitems-create-2026-11-07.md"
+   - "stripe-api-invoiceitems-update-2026-11-07.md"
+   - "stripe-api-invoices-delete-2026-11-07.md"
+@@ -33,6 +34,8 @@
+ - **`billing_mode=flexible` with metered-only items**: no invoice at creation, and the subscription becomes active immediately, except when backdated accrued usage or pending invoice items exist.
+ - Ordinarily, a finalized invoice cannot receive invoice items or other changes affecting the amount due; new customer invoice items apply to the next invoice.
+ 
++- [[raw/stripe-changelog-2018-10-31-first-invoice-subscription-billing-reason-subscription-create-2026-11-07]] — 2018-10-31 archived Stripe API reference. First subscription invoice billing_reason.
++
+ ### Finalized-invoice editing preview (2026-11-07)
+ 
+ The November page labels the ability to edit finalized subscription invoices **preview** and offers a registration example. It does not establish account eligibility or which revisions an enrolled account can make. The ordinary post-finalization amount restriction above remains the stated general rule. See new raw lines 30–42.
+@@ -92,6 +95,10 @@
+ 
+ The `2026-10-28.endive` example applies metadata and returns a non-live draft. It does not demonstrate a finalization or a change to automatic advancement (Update Invoice raw lines 11–27 and 88–116).
+ 
++- [[source-stripe-api-invoices-object#November 2018 invoice automatic collection change]] — 2018-11-08 archived Stripe API reference. Invoice closed and auto_advance field migration.
++
++- [[raw/stripe-changelog-2018-11-08-renames-invoice-error-code-invoice-already-finalized-2026-11-07]] — 2018-11-08 archived Stripe API reference. Invoice finalization error code.
++
+ ### Bulk update draft invoice line items
+ 
+ The [November 7, 2026 Bulk update invoice line items reference](https://docs.stripe.com/api/invoice-line-item/invoices/update-lines/bulk) documents `POST /v1/invoices/{id}/update_lines` for editing existing lines on a draft invoice. The invoice ID and `lines` array are required. Success returns an updated Invoice. Otherwise the operation raises an error. The capture gives no batch atomicity or specific error code (Bulk Update raw lines 5–7, 20–26 and 196–209).
+@@ -207,6 +214,20 @@
+ 
+ See old raw lines 255–274 and new raw lines 284–303.
+ 
++### December 2019 applied customer balance on invoice void
++
++The [December 3, 2019 changelog note](https://docs.stripe.com/changelog/2019-12-03/customer-balances-returned-voided-invoices), captured November 7, 2026, says voiding an invoice debits or credits the previously applied customer balance back to the customer. Earlier versions consumed the applied balance by default (raw lines 9–17). The note describes a customer balance adjustment and leaves cash movement outside its scope.
++
++For earlier API versions, the note specifies these three ways to restore the applied balance (raw lines 11–13).
++
++| Earlier-version operation | Set to `false` |
++| --- | --- |
++| Void an invoice directly through `/v1/invoices/:id/void` | `consume_applied_balance` |
++| Create or update a Subscription for invoices voided by that Subscription | `invoice_customer_balance_settings[consume_applied_balance_on_void]` |
++| Create a Checkout Session for invoices voided by its Subscription | `subscription_data[invoice_customer_balance_settings][consume_applied_balance_on_void]` |
++
++The linked operation references use `2024-06-20`, while the historical REST upgrade header uses `Stripe-Version: 2019-12-03` (raw lines 11–13, 21–31 and 71–78). The table describes earlier-version flags. For the separate present-day reference routes, see [[#Void an invoice through the API|Void an invoice through the API]] and [[source-stripe-customer-balance#Invoice Balance Transaction API object|Invoice Balance Transaction object]]. See the [[source-stripe-api-changelog#Historical release references|Stripe API Changelog archive]] for release navigation.
++
+ ## Metadata propagation
+ 
+ | Location | Behavior |
+@@ -239,6 +260,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-2019-12-03-customer-balances-returned-voided-invoices-2026-11-07|December 3, 2019 applied customer balance on invoice void, captured November 7, 2026]]
+ - [[raw/stripe-api-invoiceitems-create-2026-11-07|Create an Invoice Item, captured 2026-11-07]]
+ - [[raw/stripe-api-invoiceitems-update-2026-11-07|Update an Invoice Item, captured 2026-11-07]]
+ - [[raw/stripe-api-invoices-delete-2026-11-07|Delete a draft invoice, captured 2026-11-07]]

@@ -28,11 +28,15 @@ The November matrix marks recurring, manual and partial capture, full and partia
 
 November lists hosted and embedded Checkout, Payment Links, Payment Element, Express Checkout Element, in-app payments, Billing, Invoicing, Customer Portal, Radar and Connect, plus Checkout Sessions, PaymentIntents, PaymentIntents with `setup_future_usage`, SetupIntents and off-session payments. Payment Method Messaging Element, Managed Payments and Terminal are marked unsupported (new raw lines 145-169). The May page had a shorter product list and already stated recurring, Connect and manual capture support (old raw lines 32-50, 78-85). These product flags do not prove identical setup on every UI, unrestricted Connect configuration, live merchant activation, or an off-session payment outcome.
 
+- [[raw/stripe-changelog-acacia-2024-10-28-amazon-pay-domain-registration-2026-11-07]] — October Acacia domain registration, subdomain scope and PaymentMethodDomain activation status.
+
 ## Refund and dispute boundaries
 
 - Full or partial refunds may be submitted within **90 days of the original payment**. Amazon Pay returns funds to the original form of payment; some non-card transactions may take **up to 14 calendar days to return a final status**. Track the Refund `status` and `refund.updated`/`refund.failed`; a failed refund returns money to the Stripe balance and requires another customer refund method (new raw lines 78-100). May phrased the 14-day interval as starting from purchase (old raw lines 107-111); November does not specify that origin, so do not carry it forward as a new clock.
 - Customers have up to **240 calendar days from purchase** to file an Amazon Pay dispute. For a chargeback, evidence is **typically due within 10 calendar days** of dispute creation. An A-to-z Guarantee claim has **90 calendar days from purchase** to be filed and a **six-calendar-day** evidence response period; it incurs no dispute fee. Use the actual Dashboard deadline or Dispute `evidence_details.due_by`, not the typical interval (new raw lines 102-143). The May page stated a generic ten-day evidence period and described fee-free A-to-z claims without the separate six-day/90-day limits (old raw lines 113-134).
 - Stripe withholds disputed amount and applicable fee; Amazon Pay decides within 90 calendar days after evidence submission. A merchant win returns amount and fee to the Stripe balance; a customer win makes the charge permanent. The November Dispute object has `payment_method_details.amazon_pay.dispute_type = claim` for an A-to-z claim (new raw lines 106-143). The old page used a less specific `dispute_type = claim` description (old raw line 132).
+
+- [[raw/stripe-changelog-acacia-2024-09-30-display-amazonpay-dispute-type-2026-11-07]] — Acacia Amazon Pay case type in Dispute responses.
 
 ## Hosted authorization and identifiers
 

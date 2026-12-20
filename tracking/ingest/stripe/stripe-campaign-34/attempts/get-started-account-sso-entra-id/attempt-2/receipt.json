@@ -1,0 +1,72 @@
+{
+  "job_id": "get-started-account-sso-entra-id",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/get-started/account/sso/entra-id",
+  "raw_path": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md",
+  "raw_sha256": "122aa34e3820501fe2abe8dbd104f8da9bde96c907abc0eca2796b95f057a2b6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 272
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Changes to a team member’s roles only appear in Stripe after they sign in to the Dashboard again using the updated SAML assertion.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:13"
+    },
+    {
+      "text": "After successful verification, don’t delete the `TXT` record from your DNS provider.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:25"
+    },
+    {
+      "text": "Existing role assignments carry over when you switch.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:108"
+    },
+    {
+      "text": "team members with missing or incorrect SAML role attributes can be locked out, including administrators.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:120"
+    },
+    {
+      "text": "You can’t revoke access for the owner of a Stripe account.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:217"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Activity Logs preview locator at line 4057; Dashboard routes at lines 4877–4883",
+      "finding": "Indexes Dashboard and role audit surfaces, without an Entra SAML installation/recovery route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-dashboard-basics.md",
+      "scope": "Organization and account scope, lines 16–18",
+      "finding": "Covers team and organization access at overview level."
+    },
+    {
+      "path": "wiki/sources/source-stripe-activity-logs.md",
+      "scope": "July 2026 preview Activity Logs SCIM and SSO role actions, lines 37–41",
+      "finding": "Separately records the origin of role-change actions."
+    }
+  ],
+  "findings": [
+    "The dated Entra guide specifies Stripe/Entra SAML and per-account role mapping, a lockout boundary when switching under Required mode and two access revocation paths.",
+    "Entra certificate rotation is a staged add/activate/test/promote sequence, with old-certificate deletion optional after success."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Fills a substantive integration gap absent from Dashboard role and reporting routes, especially DNS continued ownership, correct role claim mapping, lockout and certificate continuity.",
+  "proposed_routing": "Add a dated Entra ID SAML source in wiki/stripe-index.md, linked from wiki/sources/source-stripe-dashboard-basics.md#Organization and account scope, with Activity Logs as a separate audit route.",
+  "uncertainties": [
+    "No successful tenant configuration, claimed access, IdP compliance or time-to-revoke evidence. The login route wording about IdP initiation references service-provider initiation and supplies no clear unconditional compatibility claim.",
+    "The guide recommends organizations for many accounts and says more than 50 per-account claims might hit the Entra limit, rather than guaranteeing a hard Stripe account cap."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/sso/entra-id The November 7 Stripe–Entra ID guide sets up Dashboard SAML per business email domain. Add and retain Stripe’s DNS TXT verification record; verification can take 24 hours or more and removing the record risks access. IdP-managed role changes appear after the member next signs in with the new SAML assertion (raw lines 9-29). For Entra role mapping use one group per user per Stripe account and a separate combined-role group where needed. The Enterprise App uses Stripe’s SAML identifier/reply URL and one `Stripe-Role-{{STRIPE_ACCOUNT_ID}}` claim per account. Product availability governs some roles. For more than 50 accounts the guide suggests organization roles or individual apps with custom Account ID issuers to avoid possible claim limits. For that workaround, set the Account-ID-based Entra Entity ID and the matching Stripe advanced option `By Account ID`. Leave the default for the other setup (raw lines 31-104, raw lines 122-127, raw lines 153-165). Dashboard-managed roles are an alternative and preserve existing assignments on switch. SCIM group sync is another route. Returning to IdP-managed roles while SSO is Required can lock out anyone with missing/incorrect roles, including admins, without password fallback (raw lines 106-120). Entra signs assertions using SHA-256 and supplies a login URL, issuer and PEM certificate. Test the Stripe configuration before selecting Off, Optional or Required. The guide gives standard and domain/account sign-in routes; its IdP-initiated section points to a service-provider-initiated capability rather than guaranteeing IdP compatibility (raw lines 129-200). The active SAML revocation route uses a `none` role assertion for the account and cannot revoke its owner. Separately, under Required mode the guide describes passively revoking a team member by preventing IdP authentication. The passive section does not establish its effect on the account owner (raw lines 202-221). Rotate by adding the new certificate as secondary in Stripe, activating it in Entra, signing out of both and testing SSO, then promoting the new Stripe certificate before optional old-certificate removal (raw lines 202-272). This does not prove a working configuration, role readback or live certificate rotation.",
+    "Q2": "https://docs.stripe.com/get-started/account/sso/entra-id Use source_required. Add a dated Entra SSO route in the provider index, linked from wiki/sources/source-stripe-dashboard-basics.md#Organization and account scope. Activity Logs documents role-origin audit metadata rather than implementation. The primary factual value is the continued TXT requirement, roles and issuer per-account scopes, Required-mode lockout and revocation conditions, and staged signing-certificate lifecycle. External setup and troubleshooting links provide navigation. Preserve product-specific role availability, the distinction between IdP-managed and Dashboard-managed roles, owner exception on the active revocation path and the conditional multiple-account/IdP routing (raw lines 13-37, raw lines 91-127, raw lines 129-172, raw lines 184-272)."
+  }
+}

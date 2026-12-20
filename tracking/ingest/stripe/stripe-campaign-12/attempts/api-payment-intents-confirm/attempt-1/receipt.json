@@ -1,0 +1,129 @@
+{
+  "job_id": "api-payment-intents-confirm",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/confirm",
+  "raw_path": "raw/stripe-api-payment-intents-confirm-2026-11-07.md",
+  "raw_sha256": "30d8109c24ef561b477baddab62e54cedcf84086916b518c40da861d9f6a6089",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    },
+    {
+      "start": 58,
+      "end": 114
+    },
+    {
+      "start": 115,
+      "end": 171
+    },
+    {
+      "start": 172,
+      "end": 227
+    },
+    {
+      "start": 228,
+      "end": 282
+    },
+    {
+      "start": 283,
+      "end": 333
+    },
+    {
+      "start": 334,
+      "end": 390
+    },
+    {
+      "start": 391,
+      "end": 445
+    },
+    {
+      "start": 446,
+      "end": 497
+    },
+    {
+      "start": 498,
+      "end": 552
+    },
+    {
+      "start": 553,
+      "end": 607
+    },
+    {
+      "start": 608,
+      "end": 664
+    }
+  ],
+  "quotes": [
+    {
+      "text": "no additional confirmation is required to complete the payment.",
+      "location": "raw/stripe-api-payment-intents-confirm-2026-11-07.md:11"
+    },
+    {
+      "text": "Your server needs to then explicitly re-confirm the PaymentIntent to initiate the next payment attempt.",
+      "location": "raw/stripe-api-payment-intents-confirm-2026-11-07.md:15"
+    },
+    {
+      "text": "There is a variable upper limit on how many times a PaymentIntent can be confirmed.",
+      "location": "raw/stripe-api-payment-intents-confirm-2026-11-07.md:17"
+    },
+    {
+      "text": "the values in this request will take precedence.",
+      "location": "raw/stripe-api-payment-intents-confirm-2026-11-07.md:427"
+    },
+    {
+      "text": "you can only update the value from `on_session` to `off_session`.",
+      "location": "raw/stripe-api-payment-intents-confirm-2026-11-07.md:648"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 735–739 plus search for PaymentIntent confirmation routes",
+      "finding": "Indexes the PaymentIntents concept and dated guide context."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "Lines 43–50, 77–88, 123–135 and 143–163",
+      "finding": "Covers client/server choices, statuses, SDK version changes and context guides. Provides a direct target for this standalone endpoint contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-migrate-basic-card-integration.md",
+      "scope": "Lines 18–30",
+      "finding": "Existing confirmation raw link and basic-card manual flow. The one-hour example guidance belongs to that card integration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-secure-remote-commerce.md",
+      "scope": "Lines 23–30",
+      "finding": "Already flags a dated mismatch with legacy top-level amount and currency inputs, leaving actual acceptance unresolved."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-multiprocessor.md",
+      "scope": "Lines 43–47",
+      "finding": "Existing raw link distinguishes this endpoint's top-level radar_options listing from separate preview nested input details."
+    }
+  ],
+  "findings": [
+    "Confirmation attempts payment using the current or supplied method. Automatic and manual confirmation have different next-action and re-confirmation requirements.",
+    "Failure can return requires_payment_method or cancel at the variable confirmation limit. Manual capture can yield requires_capture on success.",
+    "Request values take precedence over duplicate ConfirmationToken properties. An attached method must match the Intent Customer, and a publishable-key request requires client_secret.",
+    "The capture documents action-failure opt-in, capture modes, optional amount_to_confirm defaulting to amount, and explicit off-session, future-use and return URL scope.",
+    "The dated automatic capture sample is non-live and succeeded. The capture prose lists automatic_async as default and recommends it for latency."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing raw links and method-specific examples do not provide a central exact-endpoint contract for manual or automatic re-confirmation, attempt-limit cancellation and parameter precedence and key restrictions.",
+  "proposed_routing": "Add a dated Confirm a PaymentIntent source, linked from the PaymentIntents concept’s confirmation and state sections, and retain adjacent basic-card, SRC and Radar routes with their evidence boundaries.",
+  "uncertainties": [
+    "The maximum confirmation count is variable and not quantified.",
+    "The reference does not resolve whether legacy top-level amount or currency is accepted, or establish combined allow/exclude behavior, enum eligibility for a specific account, or nested option semantics from linked pages."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/confirm documents `POST /v1/payment_intents/{id}/confirm` on an existing Intent, using the current or supplied payment method. Required customer steps produce `requires_action` and `next_action`. Failure can produce `requires_payment_method` or cancellation at a variable, unspecified confirmation limit. Success produces `succeeded`, or `requires_capture` for manual capture. Automatic confirmation can use client SDKs and the client secret with no further confirmation after the client handles next actions. Manual confirmation uses a secret key for all attempts and requires explicit server re-confirmation when completed actions return it to `requires_confirmation` (raw lines 7-17, raw lines 19-34, raw lines 98-101). `amount_to_confirm` defaults to `amount`. Capture can be automatic, asynchronous by default in the prose, or manual where supported. A publishable-key request requires `client_secret`, request fields override duplicate ConfirmationToken properties, and `error_on_requires_action=true` fails the attempt on that transition (raw lines 403-430). The allowlist returns compatible methods based on the Intent context, while the separate exclusion field filters payment methods (raw lines 103-105, raw lines 432-434). A Customer-attached method must match the Intent Customer. The capture distinguishes off-session inability to authenticate, redirect return scope, future-use attachment after required actions, the non-wallet `card_present` generated-card exception, and the publishable-key restriction on changing existing `setup_future_usage` from `on_session` to `off_session` only. `use_stripe_sdk=true` is for server confirmation with client-SDK action handling (raw lines 612-625, raw lines 636-664). The test-mode example succeeds with automatic capture and does not fix the default, live outcome or any retry limit (raw lines 55-64, raw lines 80-96, raw line 17, raw lines 409-419).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/payment_intents/confirm on the Stripe PaymentIntents concept route. The wiki has client/server flows and raw links under basic-card migration, SRC and Radar. A dedicated endpoint source makes automatic versus manual re-confirmation, cancellation at the variable cap, request-over-token precedence and publishable-key restrictions discoverable across methods (raw lines 7-17, raw lines 421-430, raw lines 639-660). Keep the factual confirm parameter names, including `amount_to_confirm` and the filtered response `payment_method_types`, distinct from legacy SRC examples with top-level amount and currency. The capture leaves legacy acceptance unresolved. Treat linked nested fields and method guides as navigation, and the enumerations and versioned test response as dated schema and example evidence without account eligibility, a fixed cap or a successful live payment (raw lines 26-34, raw lines 55-96, raw lines 103-105, raw lines 403-430, raw lines 603-660)."
+  }
+}

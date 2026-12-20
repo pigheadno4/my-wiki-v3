@@ -11,6 +11,14 @@ Stripe Billing Dashboard analytics tracks recurring-revenue, subscriber, trial, 
 
 ## Key metrics
 
+- [[source-stripe-billing-retention-performance]] — Billing retention performance.
+
+- [[raw/stripe-billing-subscriptions-analytics-benchmarking-2026-11-07]] — Separate cohort-based Billing Benchmarking guide.
+
+- [[source-stripe-subscriptions-trial-offers#November 2026 trial-offer comparison]] — Billing subscriptions trials compare.
+
+- [[source-stripe-billing-subscriptions-usage-based-analytics]] — Billing subscriptions usage based analytics.
+
 ### MRR (Monthly Recurring Revenue)
 
 Monthly-normalized value of all `active` + `past_due` subscriptions.
@@ -48,6 +56,8 @@ Customers with ≥1 `active`/`past_due` subscription with **positive MRR**. Mult
 
 `trials converted ÷ trials ended (last 30 days)` — can exceed 100% if conversions happen after trial end. Item-level trial offers count new trials and conversions per trialing subscription item; legacy `trial_end` counts at the subscription level. See [[source-stripe-billing-analytics]] (2026-11-07 lines 199–209; 2026-05-13 lines 163–172).
 
+- [[source-stripe-subscriptions-trial-offers#November 2026 trial-offer comparison]] — Trial counts and conversions are item-level for Trial Offers and Subscription-level for legacy free periods.
+
 ### Subscriber churn rate
 
 `churned subscribers ÷ (subscribers 30 days ago + new subscribers in period)`
@@ -66,6 +76,10 @@ Cohorts assigned by month of first positive MRR. Revenue retention can exceed 10
 - **Usage revenue**: price × usage events (excludes taxes and discounts)
 
 Note: Only SUM and COUNT aggregation types displayed; others not shown.
+
+- [[source-stripe-billing-retention-performance]] — November 2026 Retention report with portal-only voluntary churn, item-filtered rates, and rule performance.
+
+- [[source-stripe-billing-subscriptions-usage-based-analytics]] — Separate public-preview API for querying aggregated customer meter usage, including dimensions and multiple meters.
 
 ## Configurable settings (24–48h to appear in configuration)
 

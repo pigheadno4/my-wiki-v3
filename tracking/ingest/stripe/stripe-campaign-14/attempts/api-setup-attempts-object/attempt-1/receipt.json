@@ -1,0 +1,71 @@
+{
+  "job_id": "api-setup-attempts-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/setup_attempts/object",
+  "raw_path": "raw/stripe-api-setup-attempts-object-2026-11-07.md",
+  "raw_sha256": "31cf4099ec086ee2ad565e9c6ad9ce88d21244f830992cc3346b7a13afb7579e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 88
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Details about the payment method at the time of SetupIntent confirmation.",
+      "location": "raw/stripe-api-setup-attempts-object-2026-11-07.md:76"
+    },
+    {
+      "text": "The error encountered during this attempt to confirm the SetupIntent, if any.",
+      "location": "raw/stripe-api-setup-attempts-object-2026-11-07.md:79"
+    },
+    {
+      "text": "ID of the SetupIntent that this attempt belongs to.",
+      "location": "raw/stripe-api-setup-attempts-object-2026-11-07.md:82"
+    },
+    {
+      "text": "`requires_confirmation`, `requires_action`, `processing`, `succeeded`, `failed`, or `abandoned`.",
+      "location": "raw/stripe-api-setup-attempts-object-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 20-24 and 735-739",
+      "finding": "Indexes SetupIntent lifecycle and concepts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 115-124",
+      "finding": "Explains future payment setup and links attempt family, but lacks attempt-specific state/error semantics."
+    },
+    {
+      "path": "raw/stripe-api-setup-attempts-2026-11-07.md",
+      "scope": "full capture, lines 1-13",
+      "finding": "Defines one attempt per attempted confirmation and links the list route."
+    }
+  ],
+  "findings": [
+    "SetupAttempt represents the attempt, with its own status and nullable setup error, expandable PaymentMethod and parent SetupIntent. Method details and identity, application, on_behalf_of and usage reflect confirmation-time state.",
+    "Nullable attach_to_self describes the in-context account's own flow and is excluded for Customer setup; flow_directions covers inbound, outbound or both. The fixture is non-live, off_session, succeeded, and has no setup error."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing setup guide links the family and explains setup broadly. A dedicated subsection can answer how to inspect failure of a specific confirmation and distinguish its status from the parent setup and any subsequent payment.",
+  "proposed_routing": "Add an attempt object link and factual summary under Saving a payment method in the existing Intent lifecycle source. Cross-link SetupIntent and the attempt list API, preserving per-attempt snapshot scope.",
+  "uncertainties": [
+    "The object provides no transition graph, failure/retry timing, full setup_error schema or payment result. The fixture is a test example."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/setup_attempts/object documents the setup_attempt resource, including PaymentMethod used, confirmation-time details, nullable setup_error and parent SetupIntent. Attempt statuses include requires_confirmation, requires_action, processing, succeeded, failed and abandoned (raw lines 69-88). It records confirmation-time owner and application values and describes nullable self-attachment/direction fields for the account's own flows (raw lines 41-65). The fixture is a test-mode succeeded off-session card attempt with no setup error (raw lines 9-31). Transition rules, exact error schema and a later payment result are unspecified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/setup_attempts/object. The indexed Intent lifecycle source routes the family, but the object adds factual attempt status, error and confirmation-time method and owner context (raw lines 41-65 and 69-88). Add a short object route beside the attempt family and link expandable fields for schema navigation. Preserve the scope to one attempted confirmation and treat the illustrated success as test setup evidence only (raw lines 9-31)."
+  }
+}

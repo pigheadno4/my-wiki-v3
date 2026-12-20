@@ -15,6 +15,8 @@ Uses two Stripe primitives:
 - **Custom payment methods**: Stripe objects referencing non-Stripe PMs (card, bank account, etc.)
 - **Payment records**: Reports off-Stripe payment outcomes to Stripe
 
+- [[source-stripe-api-invoices-attach-payment#October 2025 Clover attaching Payment Records to invoices|October 2025 Clover attaching Payment Records to invoices]] — October 2025 Clover versioned Invoice attachment and Credit Note accounting for external Payment Records.
+
 ### Setup flow
 
 1. Create custom PM type in Dashboard (name + logo)

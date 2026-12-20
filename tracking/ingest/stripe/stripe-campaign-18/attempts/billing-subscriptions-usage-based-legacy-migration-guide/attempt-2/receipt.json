@@ -1,0 +1,92 @@
+{
+  "job_id": "billing-subscriptions-usage-based-legacy-migration-guide",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md",
+  "raw_sha256": "0f96af558d0ba9971712169994def50a50e5f37cad46a204d7572ffacf8288f4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 340
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`max` [aggregation formula](https://docs.stripe.com/api/billing/meter/object.md#billing_meter_object-default_aggregation)",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md:17"
+    },
+    {
+      "text": "Make sure that the new price is on the same product as your old price.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md:43"
+    },
+    {
+      "text": "Stripe doesn’t reflect this usage on customer invoices until they’re subscribed to the new price.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md:60"
+    },
+    {
+      "text": "If no schedule exists for a subscription, create a new one.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md:173"
+    },
+    {
+      "text": "metered prices must be backed by meters.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md:175"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 296, 298, 301, 686–687 and 847",
+      "finding": "Indexes Meter Event reporting and subscription schedule creation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "lines 20–29",
+      "finding": "Describes current Meter reporting and separates event identifier from idempotency keys."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-schedules.md",
+      "scope": "lines 21–35",
+      "finding": "Explains phase schedules, creation and release."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-configure-grace-period.md",
+      "scope": "lines 13–24",
+      "finding": "Distinguishes default finalization from invoice-type inclusion and mid-cycle price-change exceptions."
+    },
+    {
+      "path": "raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07.md",
+      "scope": "lines 1–76, SHA-256 01606c377ba94f9de39f0c67a1a1e146a744d4e6a5ac31c7f8e1d68b5b3df4c5",
+      "finding": "Lines 9–15 and 63–76 document configurable default, qualifying invoices, and mid-cycle price-change limitation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage.md",
+      "scope": "lines 13–26",
+      "finding": "Preserves dated Metronome recommendation for new implementations."
+    },
+    {
+      "path": "raw/stripe-billing-subscriptions-usage-based-recording-usage-2026-11-07.md",
+      "scope": "lines 1–35, SHA-256 89d9bb46e99f9d05bf37b8089df6c59ce6c31c1937f47feeff9bc139c5552817",
+      "finding": "Lines 9–17 recommend Metronome for most new integrations and describe current Stripe Meter users."
+    }
+  ],
+  "findings": [
+    "Legacy Usage Records is deprecated and removed starting 2025-03-31.basil. Use at most 2025-02-24.acacia for ongoing legacy submissions and migration schedule updates. In parallel report to Billing Meters; new usage does not enter invoices until subscribed to the new price.",
+    "Meters allow pre-subscription usage and cross-customer tracking but the guide excludes max aggregation. Create a meter-backed price under the same product, select old-price subscriptions, and switch at period end with a new or existing schedule phase.",
+    "For validation the guide shows meter summaries, test customer and subscription, simulation and a separate SDK-only migration path."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed reporting and scheduling sources cover ingredients separately. The dual-reporting cutover, pre-Basil ceiling and same-product replacement are substantive implementation constraints.",
+  "proposed_routing": "Add a Legacy Usage Records to Billing Meters source and cross-link existing usage-recording and Subscription Schedules routes. Cross-link the existing invoice-finalization grace and Record usage for billing sources.",
+  "uncertainties": [
+    "No executed migration or account eligibility proven. The sample calls identifier an IDEMPOTENCY_KEY placeholder but gives no Idempotency-Key header; do not equate them. The example cURL does not set the version header required in surrounding prose."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide describes deprecation of Usage Records, Billing Meters' pre-subscription reporting, the migration guide's one-hour grace statement, and no max aggregation (raw lines 9-27). The indexed finalization-grace source clarifies that one hour is a configurable invoice-finalization default. Only eligible cycle and schedule phase-transition invoices for metered items can include grace-period usage, with a mid-cycle price-change exception. Threshold invoices use usage before invoice creation. Create a meter then a metered replacement price on the same product. Keep sending old Usage Records until migration completes using at most 2025-02-24.acacia, because the old APIs are removed starting 2025-03-31.basil. Start Meter Event reporting, which does not affect invoices until the new price is in use (raw lines 29-72). Meter summaries can inspect a time window. List old-price subscriptions, update their existing schedule or create from the subscription, and switch at period end in a new phase. The schedule update also requires at most 2025-02-24.acacia (raw lines 74-175 and raw lines 177-282). Use test customers and simulations, with a separate SDK upgrade link (raw lines 284-340). The capture provides no successful execution or availability guarantee.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide. Add a legacy migration source linked from the Meter recording and Subscription Schedules entries. The same-product replacement, parallel reporting, API version ceiling, and phase-bound invoice cutover are factual (raw lines 41-72 and raw lines 86-175). The current implementations and SDK-upgrade pages are navigation. Preserve the prose requirements even where examples omit the API header, and do not treat the sample identifier placeholder as an actual idempotency header (raw lines 58-69 and raw lines 222-231). Scope this route to legacy Usage Records to Billing Meters. The migration guide calls Billing Meters its only solution (raw line 9), while the indexed November Record usage for billing guide recommends Metronome for most new integrations, including adding usage to a flat-rate subscription (companion lines 9–17). Include related routes to the existing finalization-grace and recording-usage sources. Neither dated guide verifies current account access or sets a universal migration requirement."
+  }
+}

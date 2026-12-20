@@ -1,0 +1,72 @@
+{
+  "job_id": "api-treasury-debit-reversals-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/debit_reversals/object",
+  "raw_path": "raw/stripe-api-treasury-debit-reversals-object-2026-11-07.md",
+  "raw_sha256": "d2a0d619808556b3f44786485b7f0e113e91a4ab2a7e8bbe971c569e41a95bf2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 88
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The FinancialAccount to reverse funds from.",
+      "location": "raw/stripe-api-treasury-debit-reversals-object-2026-11-07.md:49"
+    },
+    {
+      "text": "The ReceivedDebit being reversed.",
+      "location": "raw/stripe-api-treasury-debit-reversals-object-2026-11-07.md:70"
+    },
+    {
+      "text": "The network has resolved the DebitReversal against the user.",
+      "location": "raw/stripe-api-treasury-debit-reversals-object-2026-11-07.md:76"
+    },
+    {
+      "text": "The DebitReversal starting state.",
+      "location": "raw/stripe-api-treasury-debit-reversals-object-2026-11-07.md:79"
+    },
+    {
+      "text": "A crediting Transaction is created.",
+      "location": "raw/stripe-api-treasury-debit-reversals-object-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Postman at line 642 and Stripe Balance Debit Agreements at lines 1257 and 1385",
+      "finding": "Existing Treasury navigation is a family name, and a separate agreement route covers permission to debit Stripe balances."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Endpoint groups, lines 29–33",
+      "finding": "Names Treasury DebitReversals without Money movement or status implications."
+    },
+    {
+      "path": "wiki/concepts/stripe-balance-debit-agreements.md",
+      "scope": "Definition and revocation, lines 8–20",
+      "finding": "Documents a separate agreement and mandate lifecycle."
+    }
+  ],
+  "findings": [
+    "DebitReversal links the ReceivedDebit and can reference a FinancialAccount and an expandable Transaction.",
+    "ACH and card are listed. Starting processing can resolve against the user as failed or in their favor as succeeded, which creates a crediting Transaction.",
+    "The sample is a non-live processing reversal with a Transaction reference; that alone does not indicate success."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Network resolution and the resulting crediting Transaction on success are durable lifecycle evidence unavailable in the current Treasury catalog.",
+  "proposed_routing": "Add a dated DebitReversal object source to a proposed Treasury/Financial Accounts reversals route, cross-linked to ReceivedDebit and Treasury Transaction.",
+  "uncertainties": [
+    "The processing specimen already has a Transaction reference. The capture does not establish it is the success credit or specify expected timing, eligibility or failure recovery."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/debit_reversals/object defines `treasury.debit_reversal`, which references the ReceivedDebit being reversed, a nullable FinancialAccount to reverse funds from, and a nullable expandable Transaction. The documented rails are ACH and card (raw lines 31-55, raw lines 63-70, raw lines 84-88). `processing` is the starting state. `failed` is the network resolving against the user. `succeeded` is resolution in the user’s favor and creates a crediting Transaction (raw lines 72-82). The non-live ACH example is still processing but already contains a transaction reference; it shows no completed credit (raw lines 9-29).",
+    "Q2": "https://docs.stripe.com/api/treasury/debit_reversals/object should receive `source_required` under a proposed Treasury reversal route. The indexed Postman entry provides only Treasury family navigation, while the Stripe Balance Debit Agreement source concerns permission and mandates. The reference adds exact state meanings, ReceivedDebit identity and the crediting Transaction on success (raw lines 63-88). Links to nested flow and status schemas are navigation. Keep the processing example’s Transaction separate from the documented success credit (raw lines 18-29)."
+  }
+}

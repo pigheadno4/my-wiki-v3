@@ -1,0 +1,36 @@
+--- wiki/sources/source-stripe-subscriptions-invoices.md
++++ wiki/sources/source-stripe-subscriptions-invoices.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Subscriptions — Subscription Invoices"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/invoices/subscription"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-06-24-invoice-description-footer-and-custom-fields-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-invoice-manual-tax-amount-fields-2026-11-07.md"
+   - "stripe-changelog-2019-12-03-customer-balances-returned-voided-invoices-2026-11-07.md"
+@@ -196,6 +197,12 @@
+ 
+ - [[source-stripe-billing-subscriptions-credit-proration-deferral]] — Separate preview guide for clearing credit deferral rules on pending, unattached items.
+ 
++#### September 2026 Endive Invoice Item invoicing rules clearing
++
++The September 30, 2026 Endive changelog documents a clear-only Invoice Item Update input. Send `invoicing_rules=""` to remove all existing rules from a pending Invoice Item that is still unattached. Nonempty assignments are unsupported. Clearing makes the item immediately eligible for invoicing, and the returned `invoicing_rules` is `[]`. An attached item returns HTTP 400 on an attempt to clear its rules, including when the attached invoice would satisfy the general update rule above. The changelog gives no exact error code or body, invoice creation timing, or collection outcome (changelog raw lines 9–23).
++
++This can release credit proration items that use `defer_until_credited_items_resolved`. See [[source-stripe-billing-subscriptions-credit-proration-deferral#Inspect or release the credit|Credit proration deferral]] and [[source-stripe-api-invoiceitems-object#Eligibility and frozen fields|Invoice Item eligibility]]. The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 69–76).
++
+ ### Bulk add invoice line items
+ 
+ The [November 7, 2026 Bulk add invoice line items reference](https://docs.stripe.com/api/invoice-line-item/bulk) documents `POST /v1/invoices/{id}/add_lines` for adding multiple lines while the invoice is still a draft. It requires the invoice ID and a `lines` array and accepts optional `invoice_metadata`. Success returns the updated Invoice with newly added lines. Otherwise it raises an error. The capture does not state a maximum batch size or how partial failures are handled (Bulk Add raw lines 5–7 and 209–222).
+@@ -298,6 +305,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07|September 2026 Endive Invoice Item invoicing rules clearing]]
+ - [[raw/stripe-changelog-dahlia-2026-06-24-invoice-description-footer-and-custom-fields-2026-11-07|June 2026 Dahlia subscription invoice descriptions, footers and custom fields changelog]]
+ - [[raw/stripe-changelog-basil-2025-03-31-invoice-manual-tax-amount-fields-2026-11-07|March 31, 2025 Basil manual invoice line tax changelog]]
+ - [[raw/stripe-changelog-2019-12-03-customer-balances-returned-voided-invoices-2026-11-07|December 3, 2019 applied customer balance on invoice void, captured November 7, 2026]]

@@ -23,6 +23,8 @@ HTTP 402 → client pays → server returns content + receipt. Implemented via `
 | Crypto | `tempo.charge({ currency, recipient, testnet })` → deposit address | On-chain (Stripe auto-captures) |
 | SPT | `stripe.charge({ networkId, paymentMethodTypes, secretKey })` | Stripe payment rails |
 
+- [[source-stripe-issuing-agents-programmatic-checkout]] — November 2026 Stripe guide — Pay with a Shared Payment Token from an Issuing card.
+
 ## `mppx` Library Pattern
 
 ```js

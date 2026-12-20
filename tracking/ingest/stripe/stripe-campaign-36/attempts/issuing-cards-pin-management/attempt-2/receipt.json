@@ -1,0 +1,80 @@
+{
+  "job_id": "issuing-cards-pin-management",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/issuing/cards/pin-management",
+  "raw_path": "raw/stripe-issuing-cards-pin-management-2026-11-07.md",
+  "raw_sha256": "03b4724d63c24ea6680d8c5bd40a3c923b6da79619fb8244d5ff9315f6db88d1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 221
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Cards created as a [replacement for](https://docs.stripe.com/api/issuing/cards/create.md#create_issuing_card-replacement_for) other cards don’t inherit the old card’s PIN.",
+      "location": "raw/stripe-issuing-cards-pin-management-2026-11-07.md:11"
+    },
+    {
+      "text": "The PIN renders inside of a Stripe-hosted `iframe` and never touches your servers.",
+      "location": "raw/stripe-issuing-cards-pin-management-2026-11-07.md:38"
+    },
+    {
+      "text": "Changing a card’s PIN, even to the same value as before, unblocks the card’s offline PIN.",
+      "location": "raw/stripe-issuing-cards-pin-management-2026-11-07.md:88"
+    },
+    {
+      "text": "changing it using the Stripe API only takes effect immediately for online PIN verifications.",
+      "location": "raw/stripe-issuing-cards-pin-management-2026-11-07.md:160"
+    },
+    {
+      "text": "Every PIN verification attempt creates an Authorization object.",
+      "location": "raw/stripe-issuing-cards-pin-management-2026-11-07.md:207"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider routes",
+      "finding": "Directs Stripe navigation to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing Cards and Authorization entries",
+      "finding": "Existing entries route to Cards Create, Update and Authorization object."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards and Authorizations and transactions",
+      "finding": "Describes distinct Card and Cardholder states, but lacks online/offline PIN verification and unblock routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-create.md",
+      "scope": "Replacement and operation details",
+      "finding": "The existing source points to raw PIN inputs near replacement and lifecycle details."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-update.md",
+      "scope": "Field-specific update locators",
+      "finding": "The existing source links PIN update fields without regional synchronization and unblock rules."
+    }
+  ],
+  "findings": [
+    "Optional encrypted PIN at Create or Update does not return the PIN. Replacement cards do not inherit it and sandboxes retain the fixed PIN.",
+    "Issuing Elements viewing is a distinct Stripe-hosted browser display route.",
+    "Three consecutive incorrect PIN entries block the PIN per the guide. Online blocks inactivate the Card for all use. Offline block only affects PIN-verified use and can need a retry after unblock.",
+    "API updates immediately affect online checks. Offline chip updates require synchronization via previous PIN, or use a supported ATM to update both.",
+    "Incorrect PIN suppresses the synchronous request webhook, but separate Authorization objects are created at different times online and offline."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The lifecycle guide establishes consequential PIN failures, card status and transactions, regional synchronization, secure read/write boundaries and webhook behavior missing from the narrower Card API entries.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-cards-pin-management.md and index under wiki/stripe-index.md#api/issuing. Cross-link wiki/concepts/stripe-issuing.md#Cardholders and cards and the Card Create, Update and Authorization object references at PIN-related sections.",
+  "uncertainties": [
+    "The dated regional examples do not guarantee coverage for each ATM or account. Read the literal region table with care.",
+    "The described encryption and display workflows are documentation, without evidence of a live outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/cards/pin-management describes random initial PINs for physical and virtual cards, no PIN inheritance for replacements and a fixed sandbox PIN despite change requests. Create optionally accepts encrypted pin.encrypted_number and does not return the PIN. Stripe.js Issuing Elements displays the PIN in a Stripe-hosted iframe with the card and ephemeral-key inputs, keeping it off platform servers (raw lines 9-60). Update accepts the encrypted field and likewise returns no PIN. ATM change requires the current PIN and a supported ATM. The guide says three consecutive incorrect PIN entries block the PIN. An online block inactivates the Card for all use, with Cards API or Dashboard activation to unblock, while offline unblock is a PIN update (even same value) or supported ATM, with a possible one-time failure and retry after API unblock (raw lines 62-90). The guide describes client-side JWE with the Stripe RSA public key, fresh key fetch per PIN operation and avoidance of retaining encrypted PINs. Algorithm and library implementations are dated guidance (raw lines 92-150). API change immediately updates online checks. For offline checks, a successful transaction using the previous PIN synchronizes the chip. Supported ATM changes update both locations immediately. The dated table gives regional behavior and does not guarantee individual ATM support (raw lines 152-197). Wrong PIN declines without issuing_authorization.request. The online path creates an Authorization object for every attempt, blocks after three consecutive online failures, reports match/mismatch, and shows pin_blocked in request history on a blocked decline. The offline terminal verifies the PIN locally. Stripe creates an Authorization only after success or all three terminal-side PIN attempts fail. Offline block still allows non-PIN use and a terminal with a blocked offline PIN will not attempt authorization (raw lines 199-221).",
+    "Q2": "https://docs.stripe.com/issuing/cards/pin-management is source_required under wiki/stripe-index.md#api/issuing and wiki/concepts/stripe-issuing.md#Cardholders and cards. Existing Card Create and Update sources expose parameter navigation, while this guide adds no-return and display boundaries, online/offline transition differences and authorization evidence rules (raw lines 13-60, raw lines 64-105, raw lines 152-221). Route the webhook and verification explanation to the existing Authorization object; retain ATM regional qualifications, conditional offline retry, and documented scope of Stripe-hosted display (raw lines 32-42, raw lines 76-90, raw lines 166-221). The linked physical/virtual and Issuing Elements docs are navigation (raw lines 11-11, raw lines 32-42)."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "job_id": "api-product-catalog-trial-offer-create",
+  "attempt": 3,
+  "source_page": "---\ntitle: \"Stripe — Configure Trial Offers on Subscriptions\"\ntype: source\ndate_ingested: 2026-05-12\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-api-product-catalog-trial-offer-create-2026-11-07.md\"\n  - \"stripe-subscriptions-trial-offers-2026.md\"\ntags: [stripe, subscriptions, trial-offers, flexible-billing, preview, discounted-trial, item-level-trial]\n---\n\n## Summary\n\nThe May 12, 2026 guide supplies the following preview overview.\n\nTrial Offer API (public preview, `2026-03-25.preview`). A separate object that attaches a discounted/free price to a subscription item temporarily. Requires `billing_mode: flexible`. Four use cases: discounted, free, upgrade, and item-level trials.\n\n## Prerequisites\n\nThe May 12, 2026 guide lists these prerequisites and limits (raw lines 22–35). See [[#November 2026 Create Trial Offer API]] for the separate non-live Create example with `2026-10-28.endive`.\n\n- API version `2026-03-25.preview` in request header\n- Subscription must use `billing_mode: flexible`\n- Cannot use with Checkout (use legacy `trial_end` instead)\n- Cannot combine with `trial_end` parameter\n\n## Create a Trial Offer\n\n```js\nstripe.productCatalog.trialOffers.create({\n  price: priceId,                          // $0 for free, >$0 for paid\n  duration: { type: 'relative', relative: { iterations: 1 } },\n  // OR: { type: 'timestamp' }  (required for subscription schedules)\n  end_behavior: { transition: { price: regularPriceId } }\n})\n```\n\n### November 2026 Create Trial Offer API\n\nThe [2026-11-07 API reference](https://docs.stripe.com/api/product-catalog/trial-offer/create) documents `POST /v1/product_catalog/trial_offers`. The required inputs are the `duration` of one trial service period, its `end_behavior`, and the `price` configuration during the trial. Optional `active` controls use for new subscriptions and defaults to true. The customer-hidden `nickname` has a maximum length of 255 characters. Success returns a Trial Offer object (lines 5–7 and 51–72).\n\nThe `2026-10-28.endive` example first creates a monthly USD Price, then submits two relative iterations and a transition Price. The request uses the same Price placeholder in both fields, while the test-mode response has distinct trial and transition Price IDs. The illustration leaves the relationship between permissible trial and transition IDs unresolved (lines 9–49).\n\nThe preview prerequisite above reflects the earlier guide. The November version header belongs to the Create example. This capture leaves general availability and subscription attachment requirements unspecified.\n\n## Attach to Subscription\n\n```js\n// Create\nstripe.subscriptions.create({ customer, billing_mode: { type: 'flexible' },\n  items: [{ current_trial: { trial_offer: 'to_xxx' }, quantity: 1 }] })\n\n// Update existing\nstripe.subscriptions.update(id, { items: [{ id: itemId, current_trial: { trial_offer: 'to_xxx' } }] })\n```\n\n## Subscription Schedules\n\nOnly `timestamp` duration trials work with subscription schedules. Use `phases.items.trial_offer: 'to_xxx'`.\n\n## Status After Trial\n\n- Free ($0) → `trialing`\n- Paid (>$0) → `active`/`incomplete`/`past_due`\n\n## Billing Cycle Anchor After Trial\n\nDefault: `now` (fresh cycle, no proration). Set `trial_settings.end_behavior.billing_cycle_anchor: 'unchanged'` to prorate instead.\n\n## Cancel at Trial End (Opt-In Pattern)\n\nSet `cancel_at` = trial end timestamp so customers aren't auto-renewed.\n\n## Related Pages\n\n- [[stripe-subscriptions-trial-offers]] — concept page\n- [[stripe-subscriptions]] — subscriptions context\n\n## Raw Sources\n\n- [[raw/stripe-api-product-catalog-trial-offer-create-2026-11-07|November 7, 2026 Create a trial offer API reference, 2026-11-07]]\n- [[stripe-subscriptions-trial-offers-2026]] — verbatim trial offers guide (505 lines, 1 image)\n",
+  "quotes": [
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-product-catalog-trial-offer-create-2026-11-07.md:21"
+    },
+    {
+      "text": "Duration of one service period of the trial.",
+      "location": "raw/stripe-api-product-catalog-trial-offer-create-2026-11-07.md:54"
+    },
+    {
+      "text": "Price configuration during the trial period (amount, billing scheme, etc).",
+      "location": "raw/stripe-api-product-catalog-trial-offer-create-2026-11-07.md:60"
+    },
+    {
+      "text": "Whether the trial offer can be used for new subscriptions. Defaults to true.",
+      "location": "raw/stripe-api-product-catalog-trial-offer-create-2026-11-07.md:63"
+    },
+    {
+      "text": "Returns a trial offer object if the call succeeded.",
+      "location": "raw/stripe-api-product-catalog-trial-offer-create-2026-11-07.md:72"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-product-catalog-trial-offer-create-version-scope",
+        "target_path": "wiki/concepts/stripe-subscriptions-trial-offers.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Overview",
+        "proposed_markdown": "The May 2026 guide describes the Trial Offers public preview with `2026-03-25.preview` and flexible billing for subscription use. The [[source-stripe-subscriptions-trial-offers#November 2026 Create Trial Offer API|November Create API example]] uses `2026-10-28.endive` for offer creation. The example leaves general availability and subscription attachment requirements unspecified.",
+        "quote_indexes": [
+          0
+        ],
+        "warnings": [
+          "Replace the Overview’s opening version phrase and its unqualified Requires line with these dated scopes. Preserve the explanation of the separate Trial Offer object and the rest of the Overview. The existing source’s May guide supplies the older preview and flexible-billing wording."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-product-catalog-trial-offer-create-2026-11-07.md",
+  "raw_sha256": "6bc630be59b39013f1cc28dc91d09bcb6831d42c9ae6f61d4a2b0cb64ae5d039",
+  "status": "candidate_ready"
+}

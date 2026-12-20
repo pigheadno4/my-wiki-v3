@@ -1,0 +1,89 @@
+{
+  "job_id": "api-payment-intents-capture",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/capture",
+  "raw_path": "raw/stripe-api-payment-intents-capture-2026-11-07.md",
+  "raw_sha256": "0f2053f91a6093428ca6784834af8d9a4de35db428f58508b18c3b638d638f56",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 94
+    },
+    {
+      "start": 95,
+      "end": 120
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`.",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:7"
+    },
+    {
+      "text": "Uncaptured PaymentIntents are cancelled a set number of days (7 by default) after their creation.",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:9"
+    },
+    {
+      "text": "Defaults to the full `amount_capturable` if it’s not provided.",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:86"
+    },
+    {
+      "text": "You can only use this setting when",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:92"
+    },
+    {
+      "text": "Returns an error if the PaymentIntent isn’t capturable or if an invalid amount to capture is provided.",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:120"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 575–576, 719, 734–739",
+      "finding": "Routes to PaymentIntents, Multicapture and Overcapture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-auth-and-capture.md",
+      "scope": "Lines 47–56",
+      "finding": "Existing route for authorization, requires_capture, method-specific deadlines and capture. Identifies feature paths to keep separate from generic API wording."
+    },
+    {
+      "path": "wiki/concepts/stripe-multicapture.md",
+      "scope": "Lines 30–36",
+      "finding": "Flags a separately scoped non-final partial path and distinguishes final/expiry outcomes. Prompts a qualification of the generic Returns sentence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-overcapture.md",
+      "scope": "Lines 42–49",
+      "finding": "Existing eligible overcapture route highlights that the generic original-amount wording cannot stand in for feature-specific rules."
+    }
+  ],
+  "findings": [
+    "POST captures an existing PaymentIntent in requires_capture. The endpoint notes cancellation of wholly uncaptured intents after a set time, seven days by default from creation.",
+    "Ordinary amount_to_capture cannot exceed the original amount and defaults to the full capturable amount. Invalid amounts and noncapturable intents error.",
+    "final_capture defaults true. Only eligible multicapture can set it false to retain remaining uncaptured funds for later requests.",
+    "The capture gives application fee and statement-descriptor limits and a separate transfer_data option.",
+    "The test fixture has a different amount than its setup and shows automatic capture, so it does not demonstrate authorization into requires_capture. The generic Returns line says succeeded and does not enumerate non-final multicapture outcomes."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing authorization guide covers the workflow, while this reference supplies the exact endpoint, expiry origin/default, error contract, and optional funding and descriptor rules. The wiki feature routes make the general-versus-feature scope distinctions important.",
+  "proposed_routing": "Add a dated Capture a PaymentIntent source under PaymentIntents with reciprocal links to Authorization and capture, Multicapture and Overcapture. Retain distinctions between the capture endpoint and the separate Charge capture route.",
+  "uncertainties": [
+    "The stated seven-day default is not a payment-method or Charge authorization guarantee. The capture does not resolve method-specific expiry or eligibility.",
+    "The generic original-amount and succeeded wording does not specify feature exceptions or a non-final multicapture response state.",
+    "The sample setup does not get to requires_capture and its amount differs from the response fixture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/capture documents `POST /v1/payment_intents/{id}/capture` to capture an already uncaptured PaymentIntent in `requires_capture`. It says uncaptured intents cancel after a set interval from creation, seven days by default (raw lines 5-11, raw lines 20-26, raw lines 77-80). `amount_to_capture` defaults to full `amount_capturable` and the generic parameter text caps it at the original amount. `final_capture` defaults true. Only when multicapture is available may false retain remaining uncaptured funds for future requests (raw lines 85-92). The application fee is capped at total captured. For non-card charges `statement_descriptor` can override the default, with a 22-character bound. Supplying that field for a card errors, and the card uses `statement_descriptor_suffix`. `transfer_data` can create a transfer after capture (raw lines 88-89, raw lines 103-116). The generic Returns text says a capturable Intent returns `succeeded`, and noncapturable Intents or invalid amounts error. It does not describe a non-final multicapture status. The dated non-live response lists `capture_method: automatic` and amount 1000, while setup creates amount 2000 without showing authorization (raw lines 13-26, raw lines 28-55, raw lines 69-75, raw line 120).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/payment_intents/capture under the Stripe PaymentIntents concept and cross-link the existing Authorization and capture, Multicapture and Overcapture routes. The endpoint gives high-retrieval-value exact preconditions, amount and error rules, and finality distinctions (raw lines 5-11, raw lines 77-92, raw line 120). Preserve seven days as the documented default measured from creation and use the authorization guide for separately scoped deadlines. Keep the generic original-amount and succeeded text qualified against the feature-specific routes and do not infer a non-final status from this capture. Multicapture and connected-account hyperlinks route to separately sourced details. The non-live fixture does not establish the prerequisite state or amount continuity (raw lines 11-26, raw lines 28-55, raw lines 85-92, raw lines 115-120)."
+  }
+}

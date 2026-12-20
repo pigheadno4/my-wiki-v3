@@ -1,0 +1,91 @@
+{
+  "job_id": "api-external-account-cards-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/external_account_cards/list",
+  "raw_path": "raw/stripe-api-external-account-cards-list-2026-11-07.md",
+  "raw_sha256": "b8407ac8b527a49178b1a7c723231b03e6a7fb61413686be1b45e2aec14caabc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 77
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The 10 most recent external accounts are available on the account object.",
+      "location": "raw/stripe-api-external-account-cards-list-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -G https://api.stripe.com/v1/accounts/{{ACCOUNT_ID}}/external_accounts",
+      "location": "raw/stripe-api-external-account-cards-list-2026-11-07.md:12"
+    },
+    {
+      "text": "Filter external accounts according to a particular object type.",
+      "location": "raw/stripe-api-external-account-cards-list-2026-11-07.md:67"
+    },
+    {
+      "text": "Returns a list of the cards stored on the account.",
+      "location": "raw/stripe-api-external-account-cards-list-2026-11-07.md:77"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 549–556 and 722–727",
+      "finding": "Indexes Stripe Payouts and payout destination guides."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 37–58",
+      "finding": "Routes connected-account payout destinations to Account update and Card/BankAccount field references; lists eligible debit card context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-cards-object.md",
+      "scope": "Lines 12–27",
+      "finding": "Describes external card fields, controller qualifications and payout-state effects, distinct from inventory listing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-object.md",
+      "scope": "Lines 13–40",
+      "finding": "Accounts v1 object summary preserves controller-only inclusion of its embedded external_accounts."
+    },
+    {
+      "path": "raw/stripe-api-external-account-cards-2026-11-07.md",
+      "scope": "Lines 1–52 (complete)",
+      "finding": "Family overview gives this exact GET among the other resource operations and describes external cards for transfers as debit cards. The list fixture’s funding=credit is not eligibility proof."
+    },
+    {
+      "path": "raw/stripe-api-accounts-object-2026-11-07.md",
+      "scope": "Lines 1–250 (complete in 1–90, 91–177 and 178–250)",
+      "finding": "Lines 215–216 condition embedded external_accounts on controller.is_controller=true. Its lifecycle scopes do not specify the standalone list permission."
+    },
+    {
+      "path": "raw/stripe-api-external-account-bank-accounts-list-2026-11-07.md",
+      "scope": "Lines 1–66 (complete)",
+      "finding": "Identical GET and available object filter values, distinguishing the bank_account selector from card."
+    }
+  ],
+  "findings": [
+    "The card list reads a connected Account by required ID using GET /v1/accounts/{id}/external_accounts. The secret-key Endive example explicitly passes object=card. The optional object filter enum includes card and bank_account.",
+    "The page says the Account object exposes the 10 most recent external accounts. The related Account object conditions that embedded field on controller.is_controller=true; the list leaf does not establish general list authorization.",
+    "Use before/after ID cursors and a limit 1–100 with default 10. The sample returns an Account-linked Card inside data and shows has_more false. Although the example has funding credit, it does not establish an eligible payout card.",
+    "The endpoint does not document default response typing without an object filter, mutation or payout state transitions, eligibility, or endpoint-specific error behavior."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The external cards API family provides a direct list route, and the bank account variant expresses the same scoped collection and filter structure. The Payouts and Account object routes provide the existing destination and embedded-field context. A focused raw locator can answer the inventory query with explicit object=card and the controller qualification, without duplicating the collection contract.",
+  "proposed_routing": "Add the connected Account External Cards list locator under Supported Bank Account Types in wiki/concepts/stripe-payouts.md and External-account cards in wiki/sources/source-stripe-api-cards-object.md. Cross-link the Accounts v1 object and sibling bank_account selector so callers distinguish the limited embedded preview, full inventory, and payout eligibility.",
+  "uncertainties": [
+    "The primary gives no specific list authorization, errors, minimum API version, mode flag, or behavior when object is omitted.",
+    "The fixture’s funding=credit differs from the family introduction's debit card depiction. The sample and existing payout guides do not establish payout eligibility for a credit card.",
+    "The ten-record preview describes external accounts of either type and is qualified by Account object field visibility, not a guaranteed complete inventory."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/external_account_cards/list documents listing cards belonging to a connected Account. The page describes a ten-recent-external-account preview; the separately read Account object limits that embedded field to requests with controller.is_controller=true (raw line 7, related Account object lines 215–216). The required Account ID is in GET /v1/accounts/{id}/external_accounts. The secret-key example uses Stripe-Version 2026-10-28.endive and passes object=card (raw lines 9-16, raw lines 57-59). Optional object selects card or bank_account, optional ID cursors move pages, and limit is 1–100 with default 10 (raw lines 60-73). The Returns text names cards and the fixture shows an Account-associated card and has_more=false (raw lines 18-55, raw lines 75-77). Neither the sample funding value nor a returned record establishes payout eligibility. The raw leaves out endpoint-specific errors, required version, mutation and list authorization. Use Stripe Payouts and the Accounts/Card object sources for related visibility and destination scope.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/external_account_cards/list. Follow wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-payouts.md, Supported Bank Account Types, and its linked Card Object and Accounts v1 context. Add a direct inventory locator for connected-account cards, with the exact object selector and cursor bounds (raw lines 9-16, raw lines 57-77). The external-card family index supplies navigation to this route; the linked connected-account guide in the primary is contextual navigation (raw line 7). Preserve the distinction between mixed embedded external accounts and a filtered list, including the Account object controller visibility qualifier; the ten-item preview alone does not show complete inventory (raw line 7). Keep the Endive sample and credit funding fixture distinct from the external-card family's debit-payout definition and live permission or eligibility (raw lines 12-15, raw lines 43-51)."
+  }
+}

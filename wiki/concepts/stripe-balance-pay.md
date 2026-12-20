@@ -38,6 +38,8 @@ Pay with Stripe Balance lets Connect platforms collect subscription payments dir
 
 **Manual retry flow**: set payout to manual → wait for incoming funds → check balance → retry if sufficient → restore payout schedule.
 
+- [[source-stripe-balance-pay#November 2026 SaaS platform service fees with Balance Pay]] — SaaS service fees with Balance Pay, insufficient funds and the dated Customer Account preview example.
+
 ## Required Consent
 
 Must obtain connected account approval before debiting. Recommended language: authorize platform to debit Stripe account balance for recurring subscription charges.
@@ -46,7 +48,7 @@ Must obtain connected account approval before debiting. Recommended language: au
 
 **Platform**: Charge + BalanceTransaction (`type: payment`, `reporting_category: charge`).
 
-**Connected account**: BalanceTransaction only (negative, `type: stripe_balance_payment_debit` or `stripe_balance_payment_debit_reversal` for refunds).
+**Connected account**: The `2025-03-31.basil` changelog documents a negative `stripe_balance_payment_debit` BalanceTransaction for payment and a positive `stripe_balance_payment_debit_reversal` BalanceTransaction for a refund. See [[source-stripe-api-balance-transactions-object#March 2025 Basil Pay with Stripe Balance transaction types|March 2025 Basil Pay with Stripe Balance transaction types]].
 
 ## Sources
 

@@ -1,0 +1,45 @@
+--- wiki/sources/source-stripe-api-v2-overview.md
++++ wiki/sources/source-stripe-api-v2-overview.md
+@@ -2,9 +2,11 @@
+ title: "Stripe — API v2 overview"
+ type: source
+ date_ingested: 2026-11-29
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api-v2-overview"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-remove-page-event-destinations-2026-11-07.md"
+   - "stripe-api-v2-overview-2026-11-07.md"
+ tags: [stripe, api-v2, api-versioning, pagination, idempotency, thin-events]
+ ---
+@@ -18,6 +20,8 @@
+ ## Lists and response shaping
+ 
+ For v2 lists, use `page` tokens and follow `previous_page_url` or `next_page_url`, each null at its respective boundary. Keep the original filters for subsequent pages. The guide says SDKs handle auto-pagination. It describes v2 lists as eventually consistent by default, versus the immediately consistent top-level v1 lists and some eventually consistent v1 sublists (raw lines 28–31 and 91–110).
++
++- [[source-stripe-api-v2-overview#March 2025 Basil v2 Events and Event Destinations pagination]] — Historical March Basil exception for the two named v2 List endpoints.
+ 
+ For direct GET query arrays, specify explicit indexes even for one element. The examples show `applied_configurations[0]`, `include[0]`, and nested `usage_status[payments][0]`. The API v2 column points to the `include` parameter on supported endpoints. It says v2 lacks `expand`. For metadata removal, the overview documents `null` in v2 and an empty string in v1 (raw lines 32–35 and 114–148). See [[source-stripe-api-includable-response-values]] for the endpoint-specific rules.
+ 
+@@ -33,6 +37,15 @@
+ - [[source-stripe-api-v2-money-management-received-credits-list]] — Money Management v2 Received Credits List and its operation-specific continuation and filters.
+ 
+ - [[raw/stripe-changelog-2012-02-23-fields-null-values-included-api-responses-2026-11-07]] — 2012-02-23 historical Stripe API change. Fields with null values are now included in API responses.
++
++### March 2025 Basil v2 Events and Event Destinations pagination
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil` and removes the `page` token parameter from `v2_list_events` and `v2_list_event_destinations`. The migration uses SDK auto-pagination or manually fetches the prior response’s `next_page_url` or `previous_page_url`. The historical removal is specific to these two endpoints. Python, Java, Node.js and .NET list corresponding binding removals. Ruby, PHP and Go are marked unaffected (changelog raw lines 9–21, 23–57 and 61–68).
++
++> [!warning] Version-specific documentation
++> The November 7, 2026 [[source-stripe-api-v2-core-events-list#List and filter events|Events List]] and [[source-stripe-api-v2-core-event-destinations-list#List destinations and request webhook URLs|Event Destinations List]] references both list an optional `page` parameter and the two pagination URLs. Their `2026-10-28.endive` request examples omit `page` (Events raw lines 9–16, 76–77 and 89–93, Event Destinations raw lines 9–16, 69–70 and 79–83). The captures leave the exact version boundary and later runtime acceptance unresolved.
++
++See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
+ ## Idempotent replay
+ 
+@@ -62,4 +75,5 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-remove-page-event-destinations-2026-11-07|March 31, 2025 Basil v2 Events and Event Destinations pagination changelog]]
+ - [[raw/stripe-api-v2-overview-2026-11-07|Stripe API v2 overview, captured 2026-11-07]]

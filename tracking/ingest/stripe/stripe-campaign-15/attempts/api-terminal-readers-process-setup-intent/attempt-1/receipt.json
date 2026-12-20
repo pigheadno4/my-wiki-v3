@@ -1,0 +1,72 @@
+{
+  "job_id": "api-terminal-readers-process-setup-intent",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/readers/process_setup_intent",
+  "raw_path": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md",
+  "raw_sha256": "33cc17dc1ae0fd95a3ed44467393239dd3de6decd1fa1abd6beb407bf2fb3199",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Initiates a SetupIntent flow on a Reader.",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"in_progress\",",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:42"
+    },
+    {
+      "text": "`allow_redisplay` (enum, required)",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:60"
+    },
+    {
+      "text": "Configuration overrides for this setup, such as MOTO and customer cancellation settings.",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:79"
+    },
+    {
+      "text": "Returns an updated `Reader` resource.",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 174–177 and 1309–1311",
+      "finding": "Indexes Terminal save-directly and adjacent save-after-payment routes plus the shared concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-save-directly.md",
+      "scope": "lines 17–42",
+      "finding": "Explains actual consent, server-driven handling and separately observing SetupIntent success and generated_card."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal-save-payment-details.md",
+      "scope": "lines 36–51",
+      "finding": "Describes required allow_redisplay for card saving and distinguishes SDK paths from server-driven endpoint."
+    }
+  ],
+  "findings": [
+    "POST to a reader's process_setup_intent endpoint starts a SetupIntent flow. Required fields are reader ID, SetupIntent ID and allow_redisplay, with optional process_config overrides including MOTO and customer cancellation.",
+    "The allow_redisplay field lists always, limited and unspecified. The last value is the default on methods where unset, not permission to omit this request field or evidence of consent.",
+    "The versioned simulated Reader example returns action status in_progress. The method returns a Reader, which does not establish setup completion or generated-card availability."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing guide names the operation and consent modes but lacks its exact POST and Reader response, the ability to distinguish required enum from prior unset defaults and the initiation/completion boundary.",
+  "proposed_routing": "Add a server-driven REST subsection under SDK Compatibility in the indexed Save Directly source and reciprocal concept route.",
+  "uncertainties": [
+    "Exact failure codes, completion monitoring, full process_config properties and live reader eligibility are not defined by the endpoint capture. The automatic-method mock setup does not replace the guide's live card_present integration scope."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/readers/process_setup_intent documents POST /v1/terminal/readers/{id}/process_setup_intent to initiate setup on a Reader. Reader ID, SetupIntent ID and allow_redisplay are required (raw line 7, raw lines 22-28, raw lines 58-76). Values are always, limited and unspecified. The last value describes methods where the field wasn't set, while this parameter is required. Optional process_config supports setup-specific overrides such as MOTO and customer cancellation. The call returns an updated Reader (raw lines 60-83). The 2026-10-28.endive test fixture creates a simulated reader and returns action in_progress, not a completed SetupIntent (raw lines 9-28, raw lines 34-54). No exact failure or final outcome is defined.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/terminal/readers/process_setup_intent. Extend the indexed Save Directly guide and Terminal payment-detail concept. Existing sources describe consent and the server-driven flow; add the explicit REST input conditions, Reader response and example initiation state (raw lines 22-28, raw lines 34-54, raw lines 58-83). The linked integration guide and process_config query tab are navigation beyond shown definitions. Preserve the required field despite the unspecified value's description, separate operational consent from redisplay configuration, and scope the in_progress output and reader setup to the versioned simulator (raw lines 9-28, raw lines 34-54, raw lines 60-76)."
+  }
+}

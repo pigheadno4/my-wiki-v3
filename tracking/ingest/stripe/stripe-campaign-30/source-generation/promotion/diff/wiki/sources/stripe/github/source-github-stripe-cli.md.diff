@@ -1,0 +1,109 @@
+--- wiki/sources/stripe/github/source-github-stripe-cli.md
++++ wiki/sources/stripe/github/source-github-stripe-cli.md
+@@ -61,6 +61,8 @@
+ - The CLI is development and operations tooling. A successful local forward or synthetic trigger does not prove production fulfillment correctness.
+ - For `1.50.1` only, the user approved focused reading within additive full mode: all 32 added/modified retained files were read fully, with affected prior code, the complete comparison, and cumulative wiki history. Both snapshot inventories and hashes, 85 unchanged paths, and 28 policy-excluded prior tests were checked mechanically. Those test omissions are a collection-policy change, not upstream deletion.
+ 
++- [[source-stripe-cli-reference#November 2026 Stripe CLI command reference]] — Dated Stripe website command reference alongside versioned implementation history.
++
+ ## Grounding Excerpts
+ 
+ > "The Stripe CLI is a developer tool to help you build, test, and manage your integration with Stripe directly from the command line."
+@@ -89,6 +91,8 @@
+ 
+ The retained checkout-focused surface includes generic `get`, `post`, and `delete`, resource commands, `fixtures`, `trigger`, `listen`, login/logout, profile/context switching, and request-log WebSocket handling. Generic request commands can address API paths directly; generated resource commands remain a convenience layer rather than separate API behavior.
+ 
++- [[raw/stripe-cli-resources-2026-11-07]] — Exact website resource command guide and discoverability.
++
+ ## API Requests
+ 
+ V1 request data is form encoded while V2 data is JSON. The request layer supports expansion, pagination, API version selection, `Idempotency-Key`, `Stripe-Account`, and `Stripe-Context` headers. A dry-run path renders the resolved method, URL, parameters, and headers without executing the request.
+@@ -96,6 +100,8 @@
+ OAuth-backed requests that receive the repository's specific unauthorized response can refresh credentials and re-enter the request path. The earlier summary described this as one retry; the `1.51.0` evidence audit below corrects that unsupported bound. This authentication path is not a guarantee of safe payment or business-operation replay.
+ 
+ Direct POST commands support idempotency keys and expansion. Production scripts should set idempotency explicitly for mutating payment operations and should not infer business success solely from CLI process completion.
++
++- [[raw/stripe-cli-get-2026-11-07]] — Exact website HTTP GET reference and parameter examples.
+ 
+ ## Webhook Listening and Forwarding
+ 
+@@ -111,6 +117,10 @@
+ 
+ Forwarded requests include event context and expose endpoint responses in the terminal. Local HTTP failures are reported without automatically ending the listener, while connection state supports reconnecting. Integrations still need signature verification, duplicate-event handling, idempotent fulfillment, and reconciliation outside the CLI.
+ 
++- [[raw/stripe-cli-listen-2026-11-07]] — Exact website listener reference, with defaults dated to this capture.
++
++- [[source-stripe-cli-webhooks#November 2026 Stripe CLI webhook commands]] — Dated website coverage of webhook listening, forwarding and resend.
++
+ ## Triggers and Fixtures
+ 
+ `stripe trigger <event>` resolves embedded fixture JSON and executes the ordered API requests needed to produce the requested test event. The capsule includes checkout-session, PaymentIntent, SetupIntent, invoice, customer-subscription, and subscription-schedule examples.
+@@ -119,18 +129,30 @@
+ 
+ These fixtures are test recipes. For unsupported events, the implementation directs the user to perform the corresponding API or Dashboard action or write a custom fixture. The generated object shapes must not override canonical Stripe API documentation for fields, status transitions, or availability.
+ 
++- [[raw/stripe-cli-fixtures-2026-11-07]] — Exact duplicate body of the fixture section in the dated HTTP command reference.
++
++- [[source-stripe-cli-resources-http-commands#November 2026 Stripe CLI resource and HTTP commands]] — Dated Stripe website reference for HTTP, resources and fixtures.
++
++- [[raw/stripe-cli-trigger-2026-11-07]] — Exact website trigger command and fixture side-effect reference.
++
+ ## Authentication, Modes, and Contexts
+ 
+ The CLI accepts explicit API keys and environment configuration and supports browser, interactive, non-interactive, and OAuth device-code login paths. OAuth tokens and active contexts are stored through the configuration/keyring layer, with refresh and revocation support.
+ 
+ Account and sandbox contexts can be listed and switched. The listener enforces consistency between the active context's mode and the `--live` flag. Organization-sandbox listening is explicitly unsupported in this baseline. Connected-account requests use `Stripe-Account`; V2 context uses `Stripe-Context`.
+ 
++- [[source-stripe-cli-login#November 2026 Stripe CLI login]] — Dated browser login and non-interactive authentication flow.
++
+ ## Telemetry in `1.50.0`
+ 
+ The exact `1.50.0` release note contains one change: telemetry now captures the agent host and self-reported agent identifiers. Command telemetry also includes command context, selected flags, merchant/account context, machine UUID, user-agent data, and request identifiers in the retained implementation.
+ 
+ Telemetry and error reporting are bypassed when `STRIPE_CLI_TELEMETRY_OPTOUT` or `DO_NOT_TRACK` is interpreted as opted out. This is the only release-specific delta established by the `1.50.0` notes; the broader command behavior is an initial baseline, not functionality newly introduced in `1.50.0`.
+ 
++- [[raw/stripe-cli-further-information-2026-11-07]] — Exact website Docker, telemetry and license reference.
++
++- [[raw/stripe-cli-telemetry-2026-11-07]] — Exact website telemetry categories, exclusion and opt-out reference.
++
+ ## Version `1.50.1`: Authentication and Developer-Tool Changes
+ 
+ ### OAuth Destination Checks
+@@ -156,6 +178,8 @@
+ ### Announcements and Evidence Gaps
+ 
+ The release notes also announce a `stripe feedback` command, a `ResolveCredentials` CoreCLIHelper plugin RPC, and enforcement of categories for newly created errors. Command registration and retained helper/error-call-site changes corroborate parts of these announcements, but feedback payload/handling, the RPC contract/handler, the category implementation/analyzer, and exact agent-host mappings are outside the snapshot. Obtain an approved supplement at this SHA before answering their detailed behavior. No new merchant payment method or checkout lifecycle change is established by this tooling release.
++
++- [[raw/stripe-cli-feedback-2026-11-07]] — Exact website CLI issue and feedback channels.
+ 
+ ### Grounding Excerpts for `1.50.1`
+ 
+@@ -316,6 +340,8 @@
+ **Grounding:** `NextStep:   "stripe login --complete-reauth",` ([oauth_reauth.go:101](../../../../raw/github/stripe/stripe-cli/snapshots/2026-10-06-c78e4ab/files/pkg/login/oauth_reauth.go)); `ctx = context.WithoutCancel(ctx)` ([oauth_device.go:206](../../../../raw/github/stripe/stripe-cli/snapshots/2026-10-06-c78e4ab/files/pkg/login/oauth_device.go)); `const StripeVersionHeaderValue = "2026-08-26.dahlia"` ([stripe_version_header.go:6](../../../../raw/github/stripe/stripe-cli/snapshots/2026-10-06-c78e4ab/files/pkg/requests/stripe_version_header.go)); "Package managers only remove the `stripe` binary; they leave installed plugins behind." ([README.md:223](../../../../raw/github/stripe/stripe-cli/snapshots/2026-10-06-c78e4ab/files/README.md)).
+ 
+ [Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-10-06-c78e4ab/manifest.json), [release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.50.11/2026-10-06/manifest.json), [notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.50.11/2026-10-06/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.50.10--1.50.11/comparison.md), [comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.50.10--1.50.11/comparison.json).
++
++- [[raw/stripe-cli-uninstall-2026-11-07]] — Exact website uninstall guidance and package-manager boundary.
+ 
+ ## Version `1.51.0`: explicit webhook subscriptions and account switching
+ 
+@@ -497,6 +523,10 @@
+ 
+ Evidence: `raw/github/stripe/stripe-cli/snapshots/2026-10-30-9725e09/manifest.json`; `raw/github/stripe/stripe-cli/releases/stripe-cli/1.53.1/2026-10-30/manifest.json`; `raw/github/stripe/stripe-cli/releases/stripe-cli/1.53.1/2026-10-30/release-notes.md`; `tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.53.0--1.53.1/comparison.json`. Authored code under `raw/github/stripe/stripe-cli/snapshots/2026-10-30-9725e09/files/pkg/` includes `config/profile.go`, `config/config.go`, `cmd/login.go`, `cmd/whoami.go`, `login/oauth_credentials.go`, `login/oauth_refresh.go`, `login/oauth_reauth.go`, `login/oauth_accounts.go`, `login/switch_context.go`, `rpcservice/events_resend.go`, `stripe/client.go` and `cmd/root.go`.
+ 
++- [[raw/stripe-cli-logout-2026-11-07]] — Exact website logout reference and profile/session scope.
++
++- [[raw/stripe-cli-terminal-quickstart-2026-11-07]] — Exact website Verifone P400 quickstart and command flag reference.
++
+ ## Version `1.54.0`: Path Validation, Account Pagination and Context Helpers
+ 
+ Approved additive full with focused reading; SHA `7839c312a40ed89ecc48d16fc5fb8bca7dbfac49`, released 2026-10-16, ingested 2026-10-30. All ten added/modified retained files and authored comparison changes read, with affected prior code; 113 unchanged files/inventories checked mechanically. Earlier history is preserved. The effective full assignment has 132 paths.
+@@ -618,6 +648,8 @@
+ The retained module replaces the old Mergo path with `dario.cat/mergo` at `v1.0.2`, updates gRPC to `v1.85.0`, and refreshes other dependencies. The fixture merge call sites remain unchanged; parity across dependency versions was not tested. Installer scripts and signing verification are outside the capsule, so exact platform coverage, verification ordering, and failure handling remain unverified.
+ 
+ [Snapshot](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/manifest.json) · [Release record](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.8/2026-11-30/manifest.json) · [Release notes](../../../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.8/2026-11-30/release-notes.md) · [Comparison](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.7--1.55.8/comparison.md) · [Comparison record](../../../../tracking/github/repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.7--1.55.8/comparison.json) · [go.mod](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/files/go.mod) · [pkg/fixtures/fixtures.go](../../../../raw/github/stripe/stripe-cli/snapshots/2026-11-30-fe27604/files/pkg/fixtures/fixtures.go).
++
++- [[raw/stripe-cli-install-2026-11-07]] — Exact website CLI installation guidance and official installer reference.
+ 
+ ## Version `1.55.9`: Go and macOS Compatibility, Fixture Destinations
+ 

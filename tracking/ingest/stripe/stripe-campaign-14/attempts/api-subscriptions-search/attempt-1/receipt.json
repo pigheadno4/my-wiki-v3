@@ -1,0 +1,85 @@
+{
+  "job_id": "api-subscriptions-search",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscriptions/search",
+  "raw_path": "raw/stripe-api-subscriptions-search-2026-11-07.md",
+  "raw_sha256": "663ac38c431c7d989aaf4b61efd9fd8eafa0730e9266a00feea9e4f198b4b60c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    },
+    {
+      "start": 50,
+      "end": 98
+    },
+    {
+      "start": 99,
+      "end": 147
+    },
+    {
+      "start": 148,
+      "end": 194
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Don’t use search in read-after-write flows where strict consistency is necessary.",
+      "location": "raw/stripe-api-subscriptions-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Search functionality is not available to merchants in India.",
+      "location": "raw/stripe-api-subscriptions-search-2026-11-07.md:7"
+    },
+    {
+      "text": "`query` (string, required)",
+      "location": "raw/stripe-api-subscriptions-search-2026-11-07.md:183"
+    },
+    {
+      "text": "Use the next_page value returned in a previous response to request subsequent results.",
+      "location": "raw/stripe-api-subscriptions-search-2026-11-07.md:190"
+    },
+    {
+      "text": "If no objects match the query, the resulting array will be empty.",
+      "location": "raw/stripe-api-subscriptions-search-2026-11-07.md:194"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 928–931, 1101–1106 and 1258–1260",
+      "finding": "Indexes generic v1 Search pagination, Customers Search and Subscriptions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination-search.md",
+      "scope": "Lines 12–26",
+      "finding": "Covers common Search pagination and names subscriptions as supported examples. It does not supply the subscription-specific path and query example."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-search.md",
+      "scope": "Lines 12–26",
+      "finding": "Already documents the same consistency, outage and India scope for a separate resource, giving useful corroborative routing."
+    }
+  ],
+  "findings": [
+    "GET `/v1/subscriptions/search` requires a Search Query Language string. Stripe says not to use it where strict read-after-write consistency is necessary.",
+    "The capture says normal indexing takes less than one minute, can lag by up to an hour during outages, and is unavailable to merchants in India.",
+    "Omit `page` initially and then pass `next_page` as the next request’s `page`. Limit is 1–100, default 10. No matches yield empty data.",
+    "The Endive test example combines active status and order ID metadata and returns a matching non-live subscription."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The generic Search route already answers the pagination contract and the neighboring endpoint docs document the same consistency and region constraints. A named Subscription Search raw reference fills the resource-specific gap.",
+  "proposed_routing": "Add the dated raw to the v1 Search pagination source and cross-link it from Stripe Subscriptions with a strict-consistency and India scope label.",
+  "uncertainties": [
+    "The documented indexing periods are conditional and do not guarantee visibility after a deadline. Supported query fields and expansion rules are linked, not enumerated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscriptions/search documents `GET /v1/subscriptions/search` for previously created subscriptions. A Search Query Language `query` string is required. Stripe advises against strict read-after-write flows, says indexing normally takes less than a minute and can occasionally lag up to an hour during outages, and excludes merchants in India (raw lines 5-16, raw lines 181-184). `limit` is 1–100, default 10. Omit `page` initially, then use a returned `next_page` as the request cursor. No matches return empty `data` (raw lines 186-194). The `2026-10-28.endive` fixture combines active status and metadata and returns one non-live sample and `has_more: false` (raw lines 11-28, raw lines 126-130, raw lines 163-179). Full field support and expansion details are separately linked, and the capture gives no specific query-error contract (raw lines 181-194).",
+    "Q2": "Recommend `raw_reference` for https://docs.stripe.com/api/subscriptions/search under v1 Search pagination and the Stripe Subscriptions route. The existing common Search source covers cursor and envelope behavior, while this resource-specific record supplies the factual subscription path and scoped consistency, outage, and merchant-location wording. Preserve the qualified latency and merchant-in-India limitation with the Search reference, and treat the query field and expansion links as navigation. The Endive test fixture does not establish complete supported syntax, account access or payment state beyond the example (raw lines 5-16, raw lines 126-130, raw lines 163-179, raw lines 181-194)."
+  }
+}

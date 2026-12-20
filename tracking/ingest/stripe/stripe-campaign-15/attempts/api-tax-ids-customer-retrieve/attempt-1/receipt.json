@@ -1,0 +1,68 @@
+{
+  "job_id": "api-tax-ids-customer-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax_ids/customer_retrieve",
+  "raw_path": "raw/stripe-api-tax-ids-customer-retrieve-2026-11-07.md",
+  "raw_sha256": "f114d81f3a56f98df22299be7ae1a0f8db7cfd650b05ce8fbdbd9cad410456d4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 54
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the `tax_id` object with the given identifier.",
+      "location": "raw/stripe-api-tax-ids-customer-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/tax_ids/{{TAX_ID}}",
+      "location": "raw/stripe-api-tax-ids-customer-retrieve-2026-11-07.md:21"
+    },
+    {
+      "text": "\"status\": \"pending\",",
+      "location": "raw/stripe-api-tax-ids-customer-retrieve-2026-11-07.md:39"
+    },
+    {
+      "text": "- `customer_id` (string, required)",
+      "location": "raw/stripe-api-tax-ids-customer-retrieve-2026-11-07.md:48"
+    },
+    {
+      "text": "Returns a `tax_id` object if a valid identifier was provided.",
+      "location": "raw/stripe-api-tax-ids-customer-retrieve-2026-11-07.md:54"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 683–685",
+      "finding": "Indexes the Billing customer tax IDs source among Stripe Billing tax and subscription routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-customer-tax-ids.md",
+      "scope": "lines 15–24 and 29–32",
+      "finding": "Covers customer and customer-configured Account verification and owner-specific creation examples, without the exact nested Customer retrieve contract."
+    }
+  ],
+  "findings": [
+    "The nested Customers v1 retrieval call requires both customer_id and tax ID and returns the tax_id for a valid identifier.",
+    "The example uses a secret-key placeholder and API version 2026-10-28.endive. Its test-mode German EU VAT tax ID has verification pending with null verified address and name.",
+    "Snippet prerequisites show separate Customer creation and POST /v1/tax_ids without an owner field. The fixture alone does not establish how those prerequisites attach the tax ID to the Customer."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The Billing customer tax ID source already owns verification and Customers v1 versus Accounts v2 scope. Add a scoped pointer for the exact Customer retrieve contract and retain the prerequisite ambiguity.",
+  "proposed_routing": "Add a related raw API reference on wiki/sources/source-stripe-billing-customer-tax-ids.md under its existing wiki/stripe-index.md route.",
+  "uncertainties": [
+    "The capture leaves invalid-ID and mismatched-Customer error behavior unstated.",
+    "The illustrative createTaxId setup shows no owner field. The capture does not show that the setup alone establishes Customer ownership, how verification changes, or any live-mode outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax_ids/customer_retrieve documents GET /v1/customers/{customer_id}/tax_ids/{id} using a secret-key placeholder and Stripe-Version 2026-10-28.endive in the example (raw lines 20-24). Both identifiers are required strings and the method returns a tax_id for a valid identifier (raw lines 46-54). The snippet prerequisites depict creating a Customer and posting a tax ID at /v1/tax_ids without an owner argument (raw lines 9-16). The response shows a Customer-linked test-mode EU VAT ID with pending verification and null verified address and name (raw lines 29-42). How the setup attaches the ID, exact invalid-ID or mismatch errors, and verification transitions are unspecified.",
+    "Q2": "Use raw_reference for https://docs.stripe.com/api/tax_ids/customer_retrieve. Keep a scoped endpoint pointer on wiki/sources/source-stripe-billing-customer-tax-ids.md, indexed at wiki/stripe-index.md line 684. The source explains Customers v1 versus Accounts v2 ownership and verification. Preserve the factual nested Customer path and required IDs (raw line 21 and raw lines 46-54) and the gap between the owner-free fixture setup and the Customer-scoped response (raw lines 13-16 and raw lines 29-42). The example's pending status supplies no live outcome or error behavior."
+  }
+}

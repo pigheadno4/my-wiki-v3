@@ -1,0 +1,49 @@
+{
+  "job_id": "api-radar-customer-evaluation-report",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Multi-Account and Account Sharing Abuse Evaluation\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-api-radar-customer-evaluation-report-2026-11-07.md\"\n  - \"stripe-radar-customer-evaluation-2026.md\"\ntags: [stripe, radar, customer-evaluation, multi-accounting, account-sharing, fraud, registration, login, upfunnel]\n---\n\n## Summary\n\nCustomer Evaluation API provides upfunnel fraud signals at registration and login — before any payment is collected. Detects multi-accounting and account sharing abuse.\n\n## Two Abuse Signals\n\n| Signal | Event type | Detects |\n| --- | --- | --- |\n| `multi_accounting` | `registration` | Same actor registering multiple accounts |\n| `account_sharing` | `login` | Same account used from multiple locations simultaneously |\n\n## Score and Risk Level\n\nScore 0–100. Risk levels same as payment evaluation:\n\n| Risk level | Score | Action |\n| --- | --- | --- |\n| `highest` | 75–100 | Block or require additional verification |\n| `elevated` | 65–74 | Apply friction or review |\n| `normal` | 0–64 | No additional action |\n\n## API Flow\n\n1. Client: `stripe.createRadarSession()` → get Radar Session token\n2. Server: `POST /v1/radar/customer_evaluations` with `event_type`, `customer`, `radar_session`\n3. Stripe returns signal + score + risk_level\n4. Report outcome: `POST .../report` with `registration_success|failed` or `login_success|failed`\n5. At payment time: use **same Customer ID** (required to connect registration/login/payment history)\n\n**Preview API**: requires `Stripe-Version: 2026-03-04.preview` header.\n\n### November 2026 Report a Customer Evaluation event API\n\nThe [2026-11-07 Report reference](https://docs.stripe.com/api/radar/customer-evaluation/report) documents `POST /v1/radar/customer_evaluations/{id}/report` with a required evaluation ID. Optional `status` reports an outcome of `allowed`, `restricted`, or `blocked`. Optional `type` reports a `login_failed`, `login_success`, `registration_failed`, or `registration_success` event. The optional `customer` field attaches a Customer to an entity-less registration evaluation (lines 40–70).\n\nThe parameter list includes event-data objects for `login_failed`, `registration_failed`, and `registration_success`. It lists `login_success` as a `type` enum but shows no separate event-data parameter for it. The reference leaves combination requirements unstated (lines 48–70).\n\nThe `2026-10-28.endive` illustration submits `status=allowed` alone and shows a live-mode registration evaluation with `status: allowed`, `events: null`, and a separate risk signal. Successful reporting returns the evaluation object. The preceding May preview example instead sends `type=registration_success` with its `2026-03-04.preview` header (November lines 11–38 and 72–74, May lines 90–108).\n\n## Critical Constraint\n\nThe `customer` parameter at payment time must match the Customer ID used in `CustomerEvaluation`. This connects all signals across the customer lifecycle.\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with Customer Evaluation API)\n- [[source-stripe-radar-sessions]] — Radar Sessions (prerequisite for Customer Evaluation)\n\n## Raw Sources\n\n- [[raw/stripe-api-radar-customer-evaluation-report-2026-11-07|November Report a Customer Evaluation event API, 2026-11-07]]\n- [[stripe-radar-customer-evaluation-2026]] — verbatim Customer Evaluation API guide\n",
+  "quotes": [
+    {
+      "text": "status=allowed",
+      "location": "raw/stripe-api-radar-customer-evaluation-report-2026-11-07.md:15"
+    },
+    {
+      "text": "The ID of a Customer to attach to an entity-less registration evaluation.",
+      "location": "raw/stripe-api-radar-customer-evaluation-report-2026-11-07.md:46"
+    },
+    {
+      "text": "The outcome status of the evaluation: allowed, restricted, or blocked.",
+      "location": "raw/stripe-api-radar-customer-evaluation-report-2026-11-07.md:58"
+    },
+    {
+      "text": "The type of event to report on the customer evaluation.",
+      "location": "raw/stripe-api-radar-customer-evaluation-report-2026-11-07.md:65"
+    },
+    {
+      "text": "Returns the `CustomerEvaluation` object if reporting succeeds.",
+      "location": "raw/stripe-api-radar-customer-evaluation-report-2026-11-07.md:74"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-radar-customer-evaluation-report-reported-outcome",
+        "target_path": "wiki/concepts/stripe-radar.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Customer Evaluation API (Upfunnel Risk)",
+        "proposed_markdown": "- The [[source-stripe-radar-customer-evaluation#November 2026 Report a Customer Evaluation event API|November Report reference]] distinguishes optional evaluation outcome `status` (`allowed`, `restricted`, `blocked`) from optional event `type`.",
+        "quote_indexes": [
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-radar-customer-evaluation-report-2026-11-07.md",
+  "raw_sha256": "17e8f077bfecc78c3c88d3f8fa6240297cd36960eb38f00bcc509cfe0f9ac699",
+  "status": "candidate_ready"
+}

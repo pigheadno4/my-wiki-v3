@@ -1,0 +1,83 @@
+{
+  "job_id": "api-events-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/events/retrieve",
+  "raw_path": "raw/stripe-api-events-retrieve-2026-11-07.md",
+  "raw_sha256": "1192db382bd5b376592f7b7cb3620eeeb2883808659581fdd7f2a79d1d7ac9de",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 85
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the details of an event if it was created in the last 30 days.",
+      "location": "raw/stripe-api-events-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "Supply the unique identifier of the event, which you might have received in a webhook.",
+      "location": "raw/stripe-api-events-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "Returns an event object if a valid identifier was provided.",
+      "location": "raw/stripe-api-events-retrieve-2026-11-07.md:81"
+    },
+    {
+      "text": "In cases where the attributes of an object have changed, `data` will also contain a dictionary containing the changes.",
+      "location": "raw/stripe-api-events-retrieve-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Provider index route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 624–630 and 818–823",
+      "finding": "Routes API versions, v2 overview and Subscription Webhooks. No exact v1 Event retrieve contract found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-versions.md",
+      "scope": "Lines 18–26",
+      "finding": "Says retrieved events reflect creation-time version, separate from explicitly pinned delivery endpoints."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "Lines 25–31",
+      "finding": "Provides separately scoped thin-event context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "Lines 13–22",
+      "finding": "Routes webhook processing and version-sensitive event resource lookups; it does not provide a v1 Event retrieval-time window."
+    },
+    {
+      "path": "raw/stripe-api-events-object-2026-11-07.md",
+      "scope": "Full numbered reread, lines 1–97",
+      "finding": "Line 76 says data is immutable after creation. This qualifies the Retrieve prose's comparison of data.object to directly fetching the underlying resource."
+    }
+  ],
+  "findings": [
+    "Retrieve fetches an event by required ID only if it was created in the last 30 days. The ID may come from a webhook.",
+    "The response contains data.object and, where attributes changed, a dictionary of changes. The separate object authority identifies immutable creation-time data.",
+    "The request sample uses Endive while the illustrative test event retains an older rendering version and a SetupIntent still requiring confirmation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing versioning and webhook sources explain rendering and event processing, but do not establish whether a 31-day-old v1 event can be recovered by ID. A source route is needed for the operational window and immutable snapshot distinction from a fresh fetch of the underlying object.",
+  "proposed_routing": "Add a dated Retrieve an Event section in the Stripe Events API route, cross-linked from API versioning's Request and event versions and subscription webhook guidance. Keep object snapshots separate from fresh resource retrieval and thin v2 event guidance.",
+  "uncertainties": [
+    "The reference supplies no expired/invalid-ID status, retention or deletion policy beyond the lookup window, authentication-context rules or delivery guarantees.",
+    "The captured illustration uses old test data and does not prove a lookup beyond the 30-day rule. The direct-object comparison is about described payload, with the companion object note establishing immutable event data."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/events/retrieve documents GET /v1/events/{EVENT_ID} for an event created within the last 30 days, using a required ID that may come from a webhook (raw lines 5-15 and raw lines 74-81). An event includes data.object and may include changed attributes when applicable (raw lines 81-85). The separate Event object reference says event data remains immutable after creation, so the direct-fetch comparison does not establish current underlying object state. The secret-key request shows 2026-10-28.endive while the illustrative test event carries api_version 2019-02-19 and a SetupIntent still requiring confirmation (raw lines 11-28 and raw lines 59-72). No invalid/old-ID status, retention beyond the documented retrieval scope or processing outcome is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/events/retrieve. wiki/index.md → wiki/stripe-index.md already routes API versioning and subscription webhook guidance, which do not answer the v1 Event recovery time boundary. Add a dated Events API retrieval route for the factual 30-day window and required ID (raw line 7 and raw lines 74-81). Preserve data.object and changes with the companion Event object's immutable snapshot rule (raw lines 81-85), and the historical rendering version in the test response versus the example request pin (raw lines 11-24). There are no substantive outbound guide links in this capture; the example does not establish live retention, webhook processing or resource state."
+  }
+}

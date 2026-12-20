@@ -1,0 +1,104 @@
+{
+  "job_id": "api-credit-notes-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/credit_notes/list",
+  "raw_path": "raw/stripe-api-credit-notes-list-2026-11-07.md",
+  "raw_sha256": "12ca2415d71e8c7a713b8c39fee37d34fc4775bfc54478420df33c002bd4869f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    },
+    {
+      "start": 58,
+      "end": 110
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of credit notes.",
+      "location": "raw/stripe-api-credit-notes-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return credit notes for the account representing the customer specified by this account ID.",
+      "location": "raw/stripe-api-credit-notes-list-2026-11-07.md:94"
+    },
+    {
+      "text": "Only return credit notes for the invoice specified by this invoice ID.",
+      "location": "raw/stripe-api-credit-notes-list-2026-11-07.md:100"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-credit-notes-list-2026-11-07.md:103"
+    },
+    {
+      "text": "Each entry in the array is a separate credit note object. If no more credit notes are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-credit-notes-list-2026-11-07.md:110"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes provider-specific material to wiki/stripe-index.md."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 652–666, 692–699 and 790–804; targeted credit-note and pagination lookup",
+      "finding": "Subscription invoice and customer-configured Account routes are indexed, with no exact credit-note list summary found."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 8–30, 75–104 and 131–139",
+      "finding": "Provides an invoice lifecycle and void route without a credit note listing contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 13–30, 85–109 and 119–133",
+      "finding": "Provides finalized subscription invoice context and related links without credit note list inputs."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 1–35 (complete)",
+      "finding": "Explains customer-configured Account identity and preview enrollment in its own scope; does not establish this list endpoint's version/eligibility."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits-overview.md",
+      "scope": "Lines 40–56",
+      "finding": "The Credit Grant restoration section distinguishes a Credit Note from invoice voiding but does not cover listing."
+    },
+    {
+      "path": "raw/stripe-api-credit-notes-2026-11-07.md",
+      "scope": "Lines 1–54 (complete)",
+      "finding": "Lists the exact GET route at lines 29–31 and distinguishes it from individual retrieve and line listing at lines 17–27."
+    },
+    {
+      "path": "raw/stripe-api-pagination-2026-11-07.md",
+      "scope": "Lines 1–99 (complete in 1–55 and 56–99)",
+      "finding": "General v1 list semantics cover mutually exclusive existing-ID cursors, reverse-chronological ordering, the page limit and list envelope; v2 pagination differs."
+    },
+    {
+      "path": "raw/stripe-invoicing-integration-programmatic-credit-notes-2026-11-07.md",
+      "scope": "Lines 1–167 (complete in 1–81 and 82–167)",
+      "finding": "Family guide supplies the significant creation/allocation/void effects across Invoicing, distinct from this read-only collection endpoint."
+    }
+  ],
+  "findings": [
+    "The request example lists top-level credit notes via secret-key GET /v1/credit_notes with 2026-10-28.endive shown. All listed input fields are optional.",
+    "The collection can be filtered by created time, customer ID, customer-representing account ID, or invoice ID. The new reader-facing distinction is customer versus customer_account, scoped to this endpoint's optional filters.",
+    "Standard v1 cursor semantics use ending_before for the previous page and starting_after for the next. Limit spans 1 to 100 and defaults to 10. The endpoint returns credit note objects in data, an empty array when exhausted, and illustrates top-level and embedded-line pagination separately.",
+    "The illustrative record is a test-mode issued pre-payment note. The capture describes neither a mutation nor a specialized error or additional listing prerequisite."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The API family index gives the exact collection path and the general pagination reference supplies the reusable paging contract. The leaf supplies straightforward optional credit-note filters and an example rather than any unique mutation, state rule, or failure contract. The specific customer_account selector is useful as a labeled raw locator under a broader Credit Notes route and can be kept alongside customer and invoice without a separate entry.",
+  "proposed_routing": "Route from a future Stripe Invoicing/Credit Notes family summary (linked from the provider index and invoice context) to the API family listing and this raw's Parameters/Returns at lines 85–110. Label the locator List credit notes by invoice, customer or customer Account. Link the customer Account guide only for identity context and general v1 pagination for cursor semantics.",
+  "uncertainties": [
+    "The sample pin does not establish a minimum or required API version, permissions, eligibility, filter precedence or error behavior.",
+    "The linked created field details are navigation. Its exact date-boundary options are outside the primary capture text.",
+    "The test example cannot establish live data, universal response-field values or that listing triggers a refund, void or invoice state change."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/credit_notes/list documents listing credit notes with GET /v1/credit_notes. The illustrative request uses a secret key, version 2026-10-28.endive and limit=3; that version is an example pin (raw lines 5-16). Its optional filters cover creation interval (object or integer), customer ID, customer-representing account ID and invoice ID (raw lines 85-100). ending_before uses the first returned ID for a previous page and starting_after uses the last for the next page. limit is 1–100 with default 10 (raw lines 96-106). The data array holds up to the limit in individual credit note objects and is empty when none remain (raw lines 108-110). The sample has top-level has_more and an issued test-mode pre_payment note with a separate line-list URL (raw lines 18-39, raw lines 57-79). The response is a list read. The capture gives no special error response, coexistence or precedence rules for filters, state transition or live eligibility. Use Stripe's API family listing as operation selector and the indexed Accounts v2 source as identity context.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/credit_notes/list. Start at wiki/index.md → wiki/stripe-index.md and use the Stripe invoice and Accounts v2 sources for context; neither serves as a Credit Notes list route. The complete API family index already links this GET operation. Put that route and the pinned leaf under a Credit Notes family entry to fill the wiki navigation gap. The leaf's creation, customer/customer-account and invoice filters (raw lines 85-100) and standard cursor/limit/result details (raw lines 96-110) merit searchable raw locators. The linked created filter details are navigation (raw line 87). Preserve the distinction between customer and customer_account, list data and embedded lines, the example API version and test scope (raw lines 11-16, raw lines 57-79, raw lines 90-100). Keep filter composition, account access and endpoint errors unverified."
+  }
+}

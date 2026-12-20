@@ -1,0 +1,83 @@
+{
+  "job_id": "api-subscriptions-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscriptions/create",
+  "raw_path": "raw/stripe-api-subscriptions-create-2026-11-07.md",
+  "raw_sha256": "50daac05270e2d59da031ea28a08b1a138adf5a4e7ed8a6771f5fbffc11084ad",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 314
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Each customer can have up to 500 active or scheduled subscriptions.",
+      "location": "raw/stripe-api-subscriptions-create-2026-11-07.md:7"
+    },
+    {
+      "text": "the first invoice is finalized as part of the request.",
+      "location": "raw/stripe-api-subscriptions-create-2026-11-07.md:9"
+    },
+    {
+      "text": "A list of up to 20 subscription items, each with an attached price.",
+      "location": "raw/stripe-api-subscriptions-create-2026-11-07.md:253"
+    },
+    {
+      "text": "You must request explicit confirmation of the Invoice’s PaymentIntent to activate the subscription.",
+      "location": "raw/stripe-api-subscriptions-create-2026-11-07.md:271"
+    },
+    {
+      "text": "This behavior is exclusive to Subscription updates and cannot be used for creation.",
+      "location": "raw/stripe-api-subscriptions-create-2026-11-07.md:277"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 610–614, 658–662, 684–688, 698–701 and 1257–1260",
+      "finding": "Indexes subscription lifecycle, collection, schedules, prebilling and subscriptions concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 19–27 and 273–281",
+      "finding": "Covers initial collection behavior, delayed payment and attachment identities without the scoped request contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-overview.md",
+      "scope": "lines 17–21 and 43–48",
+      "finding": "Has version-separated defaults and preserves older schedule first-invoice-open wording."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-schedules.md",
+      "scope": "lines 17–21",
+      "finding": "Documents a different, draft-first outcome for the current captured schedule example."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prebilling.md",
+      "scope": "lines 15–29",
+      "finding": "Separately attributes flexible billing and the version minimum for prebilling."
+    }
+  ],
+  "findings": [
+    "POST /v1/subscriptions creates a subscription for an existing customer, with up to 500 active or scheduled subscriptions per customer and required items containing at most 20 priced items. Customer and customer-representing Account selectors are individually marked optional.",
+    "Automatic collection finalizes the first invoice in this request; use subscription schedules for a draft-first invoice. Send-invoice activates regardless of initial Invoice status per this reference. Initial invoices requiring payment have distinct allow_incomplete, default_incomplete and error_if_incomplete paths. pending_if_incomplete is update-only.",
+    "For default_incomplete, the first payment is not attempted automatically and explicit PaymentIntent confirmation is required when payment is due; auto_advance=false. Failed error_if_incomplete returns HTTP 402 without creating the subscription. This is more precise than the generic failure sentence in Returns.",
+    "Other consequential qualifiers include flexible billing and 2026-05-27.dahlia+ for prebilling; sub-level default method beats source and both belong to the customer; anchor and anchor configuration are mutually exclusive; always_invoice proration is unsupported for create."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing lifecycle and collections pages explain the common outcomes but omit the direct create cap, exact initial payment dispatch and 402/no-object behavior as a single endpoint contract. The evidence also clarifies the draft-first schedule route and generic Returns wording.",
+  "proposed_routing": "Index a Create Subscription API source and cross-link the collection, schedule, prebilling and subscription lifecycle routes. Date the May schedule-first-invoice wording separately from the November API and schedule evidence.",
+  "uncertainties": [
+    "The generic Returns sentence must stay conditioned by payment_behavior and collection mode. Identity combination or exact validation when both/neither identity fields are provided is unspecified. The test prerequisite Price amount differs from the response example; no actual payment or entitlement follows."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscriptions/create documents POST /v1/subscriptions for an existing customer, with a cap of 500 active or scheduled subscriptions, and requires up to 20 priced items. It lists customer and customer_account individually optional without documenting combination rules (raw lines 5-11, raw lines 28-34, raw lines 223-227, raw lines 252-253). Automatic collection finalizes the first invoice on creation; schedules are the draft-first route. For automatic collection with a payable first invoice, allow_incomplete is the default documented since 2019-03-14 and creates incomplete on failure. default_incomplete starts incomplete without automatically attempting payment, sets invoice auto_advance=false and requires explicit PaymentIntent confirmation. error_if_incomplete returns HTTP 402 on failure and creates no subscription, while pending_if_incomplete is update-only. send_invoice activates regardless of first Invoice status per this capture (raw lines 7-11, raw lines 264-277). Prebilling requires flexible mode and 2026-05-27.dahlia or later, and always_invoice proration is unsupported here (raw lines 193-194, raw lines 285-295). Success returns a Subscription; the generic incomplete-failure prose is qualified by the explicit behavior rules. The fixture pins 2026-10-28.endive, but its Price setup and response amounts differ and do not prove payment (raw lines 21-34, raw lines 124-128, raw lines 140-156, raw line 314).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/subscriptions/create. The indexed subscriptions overview, collection-method and schedule sources cover lifecycle and draft behavior separately. Add a direct Create endpoint summary for the cap, object creation conditions, explicit confirmation/auto_advance and HTTP 402/no-object path (raw lines 5-11, raw lines 252-253, raw lines 264-277). The child queries and schedule guide are navigation beyond the endpoint statements. Scope the documented default to the capture, preserve May overview versus current captured schedule-first-invoice descriptions separately, and qualify the generic Returns sentence by mode and behavior (raw lines 9-11, raw lines 264-277, raw line 314). The versioned fixture and underlying Price differ in amount, so leave payment, access and identity combinations unverified (raw lines 21-34, raw lines 124-128, raw lines 223-227)."
+  }
+}

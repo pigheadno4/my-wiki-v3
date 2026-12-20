@@ -1,0 +1,96 @@
+{
+  "job_id": "identity-verification-sessions",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/identity/verification-sessions",
+  "raw_path": "raw/stripe-identity-verification-sessions-2026-11-07.md",
+  "raw_sha256": "6c5afec5589985663be89e5337fa57c4d55b00899452a064154082479fb9eeee",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 170
+    },
+    {
+      "start": 171,
+      "end": 242
+    }
+  ],
+  "quotes": [
+    {
+      "text": "attempt to reuse the same VerificationSession",
+      "location": "raw/stripe-identity-verification-sessions-2026-11-07.md:28"
+    },
+    {
+      "text": "Don’t log it, embed it in URLs, or expose it to anyone",
+      "location": "raw/stripe-identity-verification-sessions-2026-11-07.md:78"
+    },
+    {
+      "text": "to get a fresh URL or client secret",
+      "location": "raw/stripe-identity-verification-sessions-2026-11-07.md:139"
+    },
+    {
+      "text": "you must wait until it finishes before redacting it.",
+      "location": "raw/stripe-identity-verification-sessions-2026-11-07.md:205"
+    },
+    {
+      "text": "Webhook endpoints which subscribe to all events won’t include this event type.",
+      "location": "raw/stripe-identity-verification-sessions-2026-11-07.md:234"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/identity lines 1339–1350",
+      "finding": "Indexes the individual Create, Retrieve, Cancel, Redact and Session Object references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-object.md",
+      "scope": "Client credentials; Status and results",
+      "finding": "Documents single-use secrets and REST enum, including the separate preexisting requires_action discrepancy."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-create.md",
+      "scope": "Overview; Check configuration and user association",
+      "finding": "Existing creation and type path."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-retrieve.md",
+      "scope": "Overview",
+      "finding": "Existing fresh credential path in requires_input."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-cancel.md",
+      "scope": "Overview",
+      "finding": "Separately scopes endpoint eligibility to requires_input."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "Eligibility and completion",
+      "finding": "Already identifies distinct redaction status, requires_action wording and explicit event subscription."
+    }
+  ],
+  "findings": [
+    "Reuse interrupted sessions and use idempotency on creation to avoid duplicate attempts. Obtain the secret server-side and expose it only to the intended user over TLS (raw lines 26-78).",
+    "Submission updates status and generates a report. Verification failure requires input and can be handled via exact error code/reason, followed by fresh URL or secret on a retry (raw lines 80-141).",
+    "Cancellation and redaction differ. Redaction may take up to four days, removes Session metadata, redacts associated reports, events and logs, and deletes File contents, and has explicit webhook subscription and scope discrepancy (raw lines 143-242)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Although some lifecycle rules are individually indexed, the full guide offers a cross-operation handling sequence, a secure credential boundary, and report/failure retry and redaction details in one place.",
+  "proposed_routing": "Add wiki/sources/source-stripe-identity-verification-sessions.md with heading November 2026 Identity VerificationSession lifecycle, link under wiki/stripe-index.md#api/identity and from wiki/sources/source-stripe-api-identity-verification-sessions-object.md#Status and results and wiki/sources/source-stripe-api-identity-verification-sessions-redact.md#Eligibility and completion.",
+  "uncertainties": [
+    "`requires_action` is stated for redaction-triggered cancellation and does not match the REST object statuses in the existing summary. The primary also labels the canceled event as sent for cancel or redact while displaying a redacted fixture with status verified. Preserve those different indications without assuming every redaction changes session status.",
+    "The redacted fixture includes country `US` and placeholder date values. Treat it as an illustration rather than a guarantee of exact placeholder field values."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/identity/verification-sessions, the November 7 guide describes server-side document or ID-number session creation, retrying interrupted verification with the same session and using an idempotency key to avoid duplicate creation. The frontend receives the unique client secret from the server for verification. Keep it out of logs and URLs and expose it only to the user over TLS (raw lines 13-78). Processing normally takes a few minutes, updates status, and creates a VerificationReport. Passing all checks yields `verified` and expandable `verified_outputs`. Failure yields `requires_input`, with `last_error.code` for logic and `last_error.reason` for user explanation. Retrieve a fresh URL or secret before another attempt (raw lines 80-141). Cancellation before processing or verification is irreversible and blocks further submission (raw lines 143-150). Redaction removes personal information and Session metadata, redacts the associated VerificationReports, Events and Request Logs, and prevents File downloads after the File contents are deleted. A redacted session remains retrievable with placeholders and cannot be updated. Wait if processing; the guide names `requires_action` for automatic cancellation without resolving the different existing Session status enum. `redaction.status` tracks a process of up to four days (raw lines 152-205, raw line 221). Session metadata is Dashboard/report data excluded from decisions and customer display. The lifecycle event table includes create, processing, verified, requires_input, canceled and redacted. The redacted event requires explicit subscription; all-events is insufficient (raw lines 207-238). The fixture shows verified with redaction status redacted, so it cannot establish that redaction always moves the Session to canceled (raw lines 171-181, raw lines 229-234).",
+    "Q2": "For https://docs.stripe.com/identity/verification-sessions, recommend source_required. Add wiki/sources/source-stripe-identity-verification-sessions.md with heading November 2026 Identity VerificationSession lifecycle, indexed under wiki/stripe-index.md#api/identity and routed from wiki/sources/source-stripe-api-identity-verification-sessions-object.md#Status and results and wiki/sources/source-stripe-api-identity-verification-sessions-redact.md#Eligibility and completion. The separate API references cover operations, while the guide supplies an integrated secure handoff, same-Session retry, report and failure handling, metadata and exact event-subscription scope (raw lines 26-78, raw lines 80-141, raw lines 207-238). The step-by-step document, sensitive results and webhook guides are navigation (raw line 11, raw line 141, raw line 238). Preserve different status fields, cancel versus redact descriptions, explicit subscription and the unresolved `requires_action` wording. The example keeps `status=verified` after redaction and cannot establish a universal cancellation transition or placeholder format (raw lines 161-205, raw lines 229-234)."
+  }
+}

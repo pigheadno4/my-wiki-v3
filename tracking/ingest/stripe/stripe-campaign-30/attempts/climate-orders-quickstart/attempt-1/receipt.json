@@ -1,0 +1,100 @@
+{
+  "job_id": "climate-orders-quickstart",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/climate/orders/quickstart",
+  "raw_path": "raw/stripe-climate-orders-quickstart-2026-11-07.md",
+  "raw_sha256": "8684e9b1f9e6053056f503c9222c0ba58094898e94e39de4bab0263e9cfd6925",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 120
+    },
+    {
+      "start": 121,
+      "end": 180
+    },
+    {
+      "start": 181,
+      "end": 240
+    },
+    {
+      "start": 241,
+      "end": 300
+    },
+    {
+      "start": 301,
+      "end": 360
+    },
+    {
+      "start": 361,
+      "end": 417
+    },
+    {
+      "start": 418,
+      "end": 473
+    }
+  ],
+  "quotes": [
+    {
+      "text": "fetch the latest price and calculate the total order amount.",
+      "location": "raw/stripe-climate-orders-quickstart-2026-11-07.md:165"
+    },
+    {
+      "text": "reserves the carbon removal and tracks it through delivery.",
+      "location": "raw/stripe-climate-orders-quickstart-2026-11-07.md:209"
+    },
+    {
+      "text": "move creating the Climate Order to an offline process and handle duplicate events.",
+      "location": "raw/stripe-climate-orders-quickstart-2026-11-07.md:211"
+    },
+    {
+      "text": "When the user pays their invoice, create the",
+      "location": "raw/stripe-climate-orders-quickstart-2026-11-07.md:215"
+    },
+    {
+      "text": "When the top-up is successful, create the",
+      "location": "raw/stripe-climate-orders-quickstart-2026-11-07.md:227"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "884-890",
+      "finding": "Climate Orders and products groups the API overview and operation routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-climate-order.md",
+      "scope": "12-24, 33-40",
+      "finding": "Explains order and delivery separately and leaves balance debit versus awaiting_funds unresolved. Related raw API references includes the webhook guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-climate-order-create.md",
+      "scope": "12-21",
+      "finding": "Explains order creation, supported amount or metric tons inputs and test-mode response. It does not cover collection workflows."
+    }
+  ],
+  "findings": [
+    "The quickstart covers direct ordering from Stripe balance, invoice and Checkout customer payment, and a linked-bank top-up, using Climate Products for price.",
+    "The examples pass climate_product metadata through the funding/collection object and create an order with metric_tons directly or amount and currency after the illustrated event. Creation draws from Stripe balance and tracks delivery separately.",
+    "Production guidance calls for offline order creation and duplicate-event handling. The Checkout sample checks metadata on checkout.session.completed without checking delayed payment completion."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The distinct funding paths and event-to-order relationship are integration material beyond the existing Climate Order object and create routes.",
+  "proposed_routing": "Add a dated source under wiki/stripe-index.md → #### Climate Orders and products, linked from wiki/sources/source-stripe-api-climate-order.md → ## Order events and Create’s ## Overview.",
+  "uncertainties": [
+    "The captured examples are fragmentary and do not supply an end-to-end event verification/deduplication implementation, delayed Checkout processing logic, settlement behavior for every funding route, or successful delivery proof."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/climate/orders/quickstart documents a November 7, 2026 quickstart for purchasing carbon removal with a Climate Order, which reserves a product, draws from the Stripe balance and tracks delivery. Fetch product pricing, carry the Climate Product ID in metadata for invoice, Checkout or top-up, and create the order after paid invoice, completed Checkout payment or successful bank top-up. The bank must allow Stripe debits and have funds. A direct example specifies `metric_tons` and `product`; event examples pass `amount`, `currency` and metadata-derived `product`. Stripe advises offline fulfillment and handling duplicate events (raw lines 159-229 and 332-469). Invoice sending finalizes the invoice and the redirect demonstrates UI messaging. Dashboard verification confirms order creation, while delivery is a separate outcome (raw lines 171-185, 247-249 and 287-300). The example uses `checkout.session.completed` without a payment-status check, and the capture gives no delayed-payment flow, complete deduplication implementation or delivery result (raw lines 437-473).",
+    "Q2": "Use source_required for https://docs.stripe.com/climate/orders/quickstart. The invoice, Checkout, linked-bank top-up and direct order paths are separately useful integration evidence beyond the object and creation references (raw lines 159-229 and 332-469). Add a dated source under `wiki/stripe-index.md` → `#### Climate Orders and products`, linked from `wiki/sources/source-stripe-api-climate-order.md` → `## Order events` and the Create page's `## Overview`. Preserve the event/metadata distinction from redirect messaging and underlying delivery, the production instruction to handle duplicates, and the Checkout example’s lack of delayed-payment handling. The asset kit, Dashboard, SDK and generic webhook links are navigation (raw lines 13-156, 211-229 and 255-289)."
+  }
+}

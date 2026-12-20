@@ -1,0 +1,52 @@
+{
+  "job_id": "api-subscription-items-update",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe Subscriptions — Modify Subscriptions\"\ntype: source\ndate_ingested: 2026-05-13\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-api-subscription-items-update-2026-11-07.md\"\n  - \"stripe-subscriptions-modify-2026.md\"\ntags: [stripe, billing, subscriptions, prorations, pending-updates, modify]\n---\n\n## Summary\n\nHub page covering how to change existing subscriptions without canceling and recreating them. Key contribution: the billing-related vs non-billing updates distinction, and how discount changes interact with prorations in the same API call.\n\n## Billing impacts\n\nTwo categories of subscription changes:\n\n- **Billing-related updates** — create prorations and can generate invoices: changing prices, quantities, billing periods, adding or removing subscription items.\n- **Non-billing updates** — apply immediately with no prorations: metadata, payment methods, tax settings, discount-only changes.\n\n### Configuration updates\n\nMetadata and payment method updates don't generate invoices even with `proration_behavior=always_invoice` because they don't change the amount owed for the current billing period.\n\n### Discount-only changes\n\nUpdating coupons or promotion codes alone doesn't create proration invoice items — the new discount applies to the next invoice only.\n\n**Mixed call behavior**: if you combine a discount change with a proration-triggering update (e.g. quantity change) in the same API call, Stripe calculates the proration using the **updated discount state**.\n\n## November 2026 Subscription Item Update API\n\nThe [November 7 Update reference](https://docs.stripe.com/api/subscription_items/update) documents `POST /v1/subscription_items/{id}` for an existing item and returns a [[source-stripe-api-subscription-items-object|Subscription Item]]. When changing the item's price, supply only one of `price` (an existing Price ID) and `price_data` (an inline Price). Omit both to keep the current price. A price change resets quantity to `1` unless `quantity` is supplied (raw lines 5–7, 26–33, 79–82, 114–118 and 141–143). See [[source-stripe-subscriptions-change-price#Update the subscription item directly]] for the existing direct-item price-change workflow.\n\n`off_session` indicates whether the customer is off session during an invoice payment attempt and defaults to `false`. For an update requiring payment with `collection_method=charge_automatically` (raw lines 96–112):\n\n- `allow_incomplete` is the default since API version `2019-03-14`. Failed payment moves the Subscription to `past_due`, with automatic retries when configured. Stripe sends `invoice.payment_action_required` if the customer needs to take action.\n- `default_incomplete` moves the Subscription to `past_due` without attempting payment. Explicitly confirm the invoice's PaymentIntent. The invoice has `auto_advance=false`.\n- `error_if_incomplete` returns HTTP `402` on payment failure without updating the Subscription. It also errors for payments requiring customer action. It was the default before API version `2019-03-14`.\n- `pending_if_incomplete` stages a pending update on payment failure and applies it only if payment later succeeds. See [[source-stripe-subscriptions-pending-updates#Supported attributes]] for its separate attribute and method scope.\n\n`create_prorations` is the default and creates applicable proration items, with immediate invoicing under specific conditions. `always_invoice` invoices prorations immediately. `none` disables them for the request. `proration_date` can reproduce the proration timing used in a preview (raw lines 120–133). See [[source-stripe-subscriptions-prorations]] for that guide.\n\nThe `2026-10-28.endive` secret-key fixture updates metadata only. The prerequisite Price illustration lists `unit_amount=2000`. The returned Subscription Item has `quantity=2`, and its embedded test-mode Price has `unit_amount=1000`. The fixture does not establish a price change or invoice payment (raw lines 19–32 and 37–77).\n\n## Pending updates\n\nFor changes that automatically trigger a new invoice, use [pending updates](https://docs.stripe.com/billing/subscriptions/pending-updates.md) so that changes only apply if the new invoice is successfully paid.\n\n## Use cases covered by sub-guides\n\n| Topic | What it covers |\n|---|---|\n| Change billing period | Adjust billing date |\n| Change prices | Upgrade / downgrade |\n| Cancel | Manually cancel subscriptions |\n| Pause payment | Temporarily stop collecting payments |\n| Apply discounts | Coupons and promotion codes |\n| Trial periods | Delay payments |\n| Quantities | Multiple quantities of a product |\n| Taxes | Stripe Billing + Stripe Tax |\n| Payment methods | Allow/restrict payment methods per subscription |\n| Prorations | Handle prorations for modified subscriptions |\n\n## Related pages\n\n- [[stripe-subscriptions]] — concept page\n- [[stripe-subscriptions-coupons]] — discount / coupon behavior\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-api-subscription-items-update-2026-11-07|Update a Subscription Item API, captured 2026-11-07]]\n- [[stripe-subscriptions-modify-2026]] — verbatim Stripe docs webpage\n",
+  "quotes": [
+    {
+      "text": "Controls how Stripe handles payment when a subscription update requires payment and `collection_method=charge_automatically`.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:100"
+    },
+    {
+      "text": "You must request explicit confirmation of the Invoice’s PaymentIntent.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:106"
+    },
+    {
+      "text": "If payment fails, return an HTTP `402` status code and don’t update the subscription.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:109"
+    },
+    {
+      "text": "You can use either `price` or `price_data`, but not both, to set or change this item’s price.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:115"
+    },
+    {
+      "text": "When changing a subscription item’s price, `quantity` is set to 1 unless a `quantity` parameter is provided.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:115"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-subscription-items-update-update",
+        "target_path": "wiki/concepts/stripe-subscriptions.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-subscriptions-modify#November 2026 Subscription Item Update API]] — Direct item price, quantity and invoice behavior.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-subscription-items-update-2026-11-07.md",
+  "raw_sha256": "96f237fee014ec7bbaaa800506b60a2ec504a0f4a4a68f5f8d5677f21211ac37",
+  "status": "candidate_ready"
+}

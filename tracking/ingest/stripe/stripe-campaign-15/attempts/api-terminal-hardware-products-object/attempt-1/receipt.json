@@ -1,0 +1,67 @@
+{
+  "job_id": "api-terminal-hardware-products-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/hardware_products/object",
+  "raw_path": "raw/stripe-api-terminal-hardware-products-object-2026-11-07.md",
+  "raw_sha256": "40e824d7730c960dabf5fdf70182652eadbdabb45d44d12ba234251ad735bad4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    }
+  ],
+  "quotes": [
+    {
+      "text": "\"object\": \"terminal.hardware_product\"",
+      "location": "raw/stripe-api-terminal-hardware-products-object-2026-11-07.md:12"
+    },
+    {
+      "text": "Available for new orders.",
+      "location": "raw/stripe-api-terminal-hardware-products-object-2026-11-07.md:31"
+    },
+    {
+      "text": "Can no longer be used for order creation.",
+      "location": "raw/stripe-api-terminal-hardware-products-object-2026-11-07.md:34"
+    },
+    {
+      "text": "If all the SKUs for this product have an unavailable_after then this is the max unavailable_after in UNIX timestamp. Otherwise, null.",
+      "location": "raw/stripe-api-terminal-hardware-products-object-2026-11-07.md:40"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Hardware Orders source and concept at lines 194 and 1316; product search",
+      "finding": "Routes to ordering, with no matched hardware product object entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal-hardware-orders.md",
+      "scope": "Hardware Orders API (Preview), lines 57–68",
+      "finding": "Covers country-based SKU and shipping availability without product aggregation rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-order-and-return-readers.md",
+      "scope": "Hardware Orders API Preview, lines 39–46",
+      "finding": "Covers dynamic SKU availability and dated access/version, without product status semantics."
+    }
+  ],
+  "findings": [
+    "terminal.hardware_product status available permits new orders; unavailable prevents use for order creation.",
+    "Product unavailable_after is the maximum Unix timestamp among all associated SKUs only if all have unavailable_after, otherwise null. The sample WisePOS E product is available with the field null."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The factual product availability and all-SKU aggregation rule help prevent incorrect orderability or sunset determinations and fill a gap in the existing Hardware Orders route.",
+  "proposed_routing": "Add a concise Hardware Product object entry under wiki/stripe-index.md → wiki/concepts/stripe-terminal-hardware-orders.md (Hardware Orders API), alongside SKU and shipping context.",
+  "uncertainties": [
+    "No exact date units beyond the phrase UNIX timestamp are given for unavailable_after. The page does not establish SKU-level rules, ordering failures, timing guarantees, existing-order effects or live WisePOS E availability."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/hardware_products/object defines terminal.hardware_product and its ordering status. available means available for new orders and unavailable means no longer usable for order creation (raw lines 24-34). The product unavailable_after is the maximum SKU Unix timestamp if every SKU has that field, otherwise null (raw lines 39-40). The WisePOS E product shown as available with null is an example (raw lines 9-17). No error contract, ordering access prerequisites or effects on existing orders are documented.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/terminal/hardware_products/object. The Stripe index routes to the Hardware Orders concept and order-and-return source, which explain dynamic SKU selection by country. The object adds the product-level rule and explicit new-order effect, narrowing a real retrieval gap (raw lines 27-40). Link it in Hardware Orders API and preserve null when any SKU lacks a date, without treating null or the fixture as indefinite or universal availability (raw lines 9-17 and raw lines 39-40)."
+  }
+}

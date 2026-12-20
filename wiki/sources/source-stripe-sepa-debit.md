@@ -2,10 +2,11 @@
 title: "Stripe: SEPA Direct Debit Payments"
 type: source
 date_ingested: 2026-05-03
-date_updated: 2026-11-22
+date_updated: 2026-12-03
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/sepa-debit"
 raw_files:
+  - "stripe-changelog-endive-2026-09-30-sepa-debit-settings-accounts-2026-11-07.md"
   - "stripe-payments-sepa-debit-2026-11-07.md"
   - "stripe-sepa-debit-2025.md"
 tags: [stripe, sepa, sepa-debit, eu, eur, iban, bank-debit, mandates, disputes, radar]
@@ -33,11 +34,21 @@ Both method overviews list standard success and Stripe balance availability at *
 
 Notify the customer for each debit. Stripe sends an email by default, and always sends it automatically when its Creditor ID is used. When custom notices are allowed, manage Stripe email in Dashboard settings or use `mandate.notification_method` with the Sources API. Use `payment_intent.processing` to trigger a custom debit-initiation email. Include the debtor account's last four digits, mandate reference `sepa_debit[reference]`, amount, SEPA Creditor ID and merchant contact information. Standard notice is at least 14 calendar days before payment creation. State any shorter timing in the mandate. The Stripe mandate described in both captures permits notice up to two calendar days ahead of future payments, including at payment creation. One notice can list several upcoming debits of the same amount with their dates (both captures lines 164–180).
 
+- [[raw/stripe-changelog-acacia-2024-09-30-error-code-invalid-mandate-reference-prefix-2026-11-07]] — Acacia archived mandate-prefix diagnostic for Bacs and SEPA.
+
 ## Creditor ID and Connect
 
 - The default is Stripe's Creditor ID. Creditor Name checks business or legal entity name, then custom statement descriptor, then Stripe default name. For Connect, the first two prefer the connected account's respective field when available, then the platform's. Stripe recommends a recognizable descriptor and suggests an own Creditor ID for EU businesses. After collecting live SEPA debits, the Dashboard blocks changing the Creditor ID. Contact Stripe support for migration guidance (May lines 186–202, November lines 192–208).
 - Enable SEPA Direct Debit on the platform and request `sepa_debit_payments` for the connected accounts. The charge-type table assigns Creditor ID to the connected account for direct charges and for destination or separate charges and transfers with `on_behalf_of`. Without that flag the two latter paths use the platform (May lines 182–214, November lines 182–220).
 - November requires a mandate for each connected account for destination charges processed `on_behalf_of`, where the connected account is merchant of record. It prohibits cloning the SEPA PaymentMethod and mandate to connected accounts for destination charges. Collect a new mandate authorization from the customer through a new PaymentIntent or SetupIntent with `on_behalf_of` set to that connected account (November lines 186–190).
+
+### September 2026 Endive SEPA Debit Accounts settings
+
+In the September 30, 2026 Endive changelog, the Account response returns Stripe’s country-specific shared SEPA Creditor Identifier in `sepa_debit_payments.creditor_id` when the account has no custom ID. Previously the response omitted the property in that case. Update readers that used null, undefined, or omission to infer use of the shared ID. The changelog gives no replacement classifier or list of country-specific values (raw lines 9–19).
+
+For custom IDs, the REST table adds `sepa_debit_payments` under `settings` on [[source-stripe-api-accounts-create|Accounts v1 Create]], and under `configuration.merchant` on [[source-stripe-api-v2-core-accounts-create#Create a configured Account|Accounts v2 Create]] and [[source-stripe-api-v2-core-accounts-update#Update a configured Account|Update]]. The documented input paths are `settings.sepa_debit_payments.creditor_id` and `configuration.merchant.sepa_debit_payments.creditor_id`, respectively. The table gives no v1 Update addition. Go and .NET list the two Create-linked parameter bindings without a separate v2 Update binding. Direct REST uses `Stripe-Version: 2026-09-30.endive` (raw lines 9–11, 23–27 and 59–80).
+
+See [[source-stripe-api-accounts-object#Summary|Accounts v1 readback]] and [[source-stripe-api-v2-core-accounts-object#Identity, configurations, and access|Accounts v2 configuration navigation]]. The release leaves custom-ID validation, individual account eligibility, and post-live change rules unspecified. The dated Dashboard and Connect guidance above has separate scope.
 
 ## Disputes and refunds
 
@@ -60,5 +71,6 @@ The November method overview adds SEPA-specific prohibited or restricted busines
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-endive-2026-09-30-sepa-debit-settings-accounts-2026-11-07|September 30, 2026 Endive SEPA Debit Accounts settings changelog]]
 - [[raw/stripe-payments-sepa-debit-2026-11-07|SEPA Direct Debit overview, captured 2026-11-07]] — full method eligibility, Connect, refund and retry guidance.
 - [[raw/stripe-sepa-debit-2025|SEPA Direct Debit overview, captured 2026-05-03]] — full dated overview reusing three generic flow SVGs from `raw/assets/stripe-acss-debit-*.svg`.

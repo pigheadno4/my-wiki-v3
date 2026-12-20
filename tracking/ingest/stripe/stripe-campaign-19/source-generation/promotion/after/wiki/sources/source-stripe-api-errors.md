@@ -1,0 +1,52 @@
+---
+title: "Stripe — REST API Errors"
+type: source
+date_ingested: 2026-11-30
+date_updated: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/errors"
+raw_files:
+  - "stripe-api-request-ids-2026-11-07.md"
+  - "stripe-api-errors-2026-11-07.md"
+tags: [stripe, api-v1, errors, http, declines, idempotency]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] REST reference describes HTTP status codes and API error fields. In general, `2xx` indicates request success, `4xx` indicates failure given the supplied information, and `5xx` indicates a Stripe server error. A `4xx` can be a failed payment or a request problem (raw lines 7–26).
+
+## HTTP status and error type
+
+- `401` means no valid API key was supplied, and `403` means the key lacks permission. `402` means the parameters were valid but the request failed. `409` indicates a request conflict, possibly involving an idempotency key. `424` points to a failed external dependency. For `429` rate limiting, Stripe recommends exponential backoff (raw lines 17–26).
+- The error `type` is one of `api_error`, `card_error`, `idempotency_error` or `invalid_request_error`. Stripe describes an idempotency error when an `Idempotency-Key` is reused with a request whose endpoint or parameters do not match the first request (raw lines 28–33 and 82–88).
+
+- [[raw/stripe-changelog-2011-06-21-exceptions-unrecognized-api-parameters-2026-11-07]] — 2011-06-21 historical Stripe API change. Errors now produce exceptions for unrecognized API parameters.
+
+## Declines and diagnostic fields
+
+Use `code` for the short programmatic error identifier when present. For a card issuer decline, `decline_code` gives the reason and `advice_code` gives next-step guidance when provided. The nullable network fields have separate meanings. This REST error reference describes `network_advice_code` as two digits and `network_decline_code` as alphanumeric. The separate November [Card declines guide](https://docs.stripe.com/declines/card) describes two-to-four-digit network response codes in its declined-charge discussion. Keep the descriptions scoped to their respective sources when interpreting codes (Errors raw lines 37–59, Card declines capture lines 27–33). See [[stripe-declines]] for payment outcome and retry context.
+
+The payload can point to a Dashboard request log via `request_log_url` or attach a nullable payment-related object when the request involves it. `payment_method_type` is only populated for invoice-related errors and applies when the error is specific to the method type (raw lines 61–80).
+
+### Request IDs
+
+The [2026-11-07 Request IDs reference](https://docs.stripe.com/api/request_ids) says each API request has a request identifier. Find it in the `Request-Id` response header or in the URL of its individual Dashboard request log. Stripe asks for the identifier when contacting Support about a specific request (lines 14–16).
+
+The curl illustration prints the response headers (lines 7–12). `Request-Id` identifies the request for troubleshooting. The separate `Idempotency-Key` request header is the input discussed under HTTP status and error type above.
+
+## Detail locators
+
+- HTTP status summary, raw lines 15–26.
+- Error type descriptions and enum, raw lines 28–33 and 82–88.
+- Field schema for advice, decline, messages, logs and related resources, raw lines 35–80.
+
+## Related
+
+- [[source-stripe-api-authentication]] — API credential and permissions context.
+- [[source-stripe-api-versions]] — request and response versioning.
+- [[source-stripe-card-declines]] — network-code interpretation and payment retry guidance.
+
+## Raw Sources
+
+- [[raw/stripe-api-request-ids-2026-11-07|November Request IDs reference, 2026-11-07]]
+- [[raw/stripe-api-errors-2026-11-07|Errors, captured 2026-11-07]]

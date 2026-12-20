@@ -1,0 +1,54 @@
+{
+  "job_id": "issuing-issuing-watchlist",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Issuing watchlist\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/issuing-watchlist\"\nraw_files:\n  - \"stripe-issuing-issuing-watchlist-2026-11-07.md\"\ntags: [stripe, issuing, cardholders, verification, sandbox]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes automatic screening of relevant Issuing user data against US and international sanctions lists. Screening can occur at onboarding, when lists change or when a Cardholder is created or updated. A flag opens a manual review. During that review, all cards for the flagged Cardholder decline authorizations with `cardholder_verification_required`. Stripe says it updates information about flagged Cardholders within 24 hours. That timing refers to the information update. See [[stripe-issuing#Cardholders and cards]] and the [[source-stripe-api-issuing-cardholders-object#Status, verification and decline reasons|Cardholder object status reference]] (raw lines 9–15).\n\n## Review states and notifications\n\nListen for `issuing_cardholder.updated`. The guide describes these outcomes for `requirements.disabled_reason` (raw lines 17–67).\n\n| Reason | Guide behavior |\n| --- | --- |\n| `under_review` | Screening starts when a user creates or updates a Cardholder. The fixture has an empty `past_due` list. |\n| `null` | The automated review typically clears the Cardholder within a few seconds. The example shows no past-due requirements. |\n| `listed` | Stripe identifies a possible match. `requirements.past_due` identifies further information to provide before authorizations can proceed. The fixture requests the individual’s date-of-birth components. The guide describes a Dashboard Cardholder banner and an email requesting more information. |\n| `rejected.listed` | If Stripe rejects a listed Cardholder, the guide shows this reason with `status=blocked`. |\n\n## Date of birth, physical shipment, and sandbox testing\n\nThe guide recommends supplying a date of birth at Cardholder creation, since analysts must otherwise contact the platform or Cardholder for it in the reviews described. Stripe ships an optional physical card only after completing onboarding screening and determining that it does not hit the watchlist (raw lines 69–72).\n\nIn a sandbox, create a Cardholder with date of birth `1900-01-01` to simulate an OFAC watchlist hit. The guide uses this simulation for testing the Cardholder update webhook, UI changes for the different disabled reasons and communications during review (raw lines 74–84).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-issuing-watchlist-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "all cards decline authorizations with the `cardholder_verification_required` reason.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:15"
+    },
+    {
+      "text": "to `under_review`. This notifies the user that a screening is underway.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:21"
+    },
+    {
+      "text": "The `past_due` field contains information you need to provide before the cardholder can approve authorizations.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:39"
+    },
+    {
+      "text": "will be `blocked`.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:58"
+    },
+    {
+      "text": "with a date of birth (DOB) of `1900-01-01`.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:78"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-issuing-watchlist-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Cardholders and cards",
+        "proposed_markdown": "- [[source-stripe-issuing-issuing-watchlist]] — November 2026 watchlist screening, Cardholder review and rejection states, physical shipment boundary, and sandbox simulation.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The 24-hour statement concerns updating information, and the few-second statement describes typical automated clearance."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md",
+  "raw_sha256": "a103773da3f6eba897e726e3f97b6f7ab8e2ca20836f52527c7cde0c327807c3",
+  "status": "candidate_ready"
+}

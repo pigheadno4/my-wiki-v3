@@ -36,6 +36,16 @@ The November Checkout Session and PaymentIntent create examples send `allowed_pa
 
 See the captured [Dahlia Intent allowlist changelog](https://docs.stripe.com/changelog/dahlia/2026-07-29/allowed-payment-method-types-parameter), [Endive Checkout Session changelog](https://docs.stripe.com/changelog/endive/2026-09-30/remove-payment-method-types-checkout-sessions) and [Endive Intent changelog](https://docs.stripe.com/changelog/endive/2026-09-30/removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents).
 
+- [[raw/stripe-changelog-dahlia-2026-07-29-allowed-payment-method-types-parameter-2026-11-07]] — 2026-07-29.dahlia reference. Dated allowed payment method types request parameters.
+
+- [[raw/stripe-changelog-dahlia-2026-08-26-removes-payment-method-types-parameter-from-payment-intents-setup-intents-2026-11-07]] — 2026-08-26.preview reference. Dated August preview writable Intent payment method types removal.
+
+- [[raw/stripe-changelog-endive-2026-09-30-remove-payment-method-types-checkout-sessions-2026-11-07]] — 2026-09-30.endive reference. Dated Checkout Session payment method types migration.
+
+- [[raw/stripe-changelog-endive-2026-09-30-removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent and SetupIntent payment method types migration.
+
+- [[source-stripe-checkout-form-quickstart#November 2026 Checkout Form quickstart]] — The unversioned November Form guide suggests the older request field. The Endive request-field rule above gives the dated API behavior.
+
 ## Web integration options
 
 | Path | API | Effort | Hosting and customization |

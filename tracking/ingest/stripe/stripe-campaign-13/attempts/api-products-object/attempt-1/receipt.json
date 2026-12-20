@@ -1,0 +1,78 @@
+{
+  "job_id": "api-products-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/products/object",
+  "raw_path": "raw/stripe-api-products-object-2026-11-07.md",
+  "raw_sha256": "3c355b0fca73e07e0f064a0abd735157a34e1f235bc3d5b6481069165e3ecd8e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 89
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Whether the product is currently available for purchase.",
+      "location": "raw/stripe-api-products-object-2026-11-07.md:41"
+    },
+    {
+      "text": "A list of up to 8 URLs of images for this product",
+      "location": "raw/stripe-api-products-object-2026-11-07.md:53"
+    },
+    {
+      "text": "A list of up to 15 marketing features for this product.",
+      "location": "raw/stripe-api-products-object-2026-11-07.md:59"
+    },
+    {
+      "text": "the first statement descriptor will be used. Only used for subscription payments.",
+      "location": "raw/stripe-api-products-object-2026-11-07.md:74"
+    },
+    {
+      "text": "this will be included in customers’ receipts, invoices, Checkout, and the customer portal.",
+      "location": "raw/stripe-api-products-object-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 18–21 and 618–624 plus canonical object search",
+      "finding": "Routes to Products and Prices and the adjacent Pricing Tables source. The canonical Product object route was not surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "Lines 17–34",
+      "finding": "Describes catalog identity, default Price and lifecycle, including the Dashboard-specific save requirement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-pricing-table.md",
+      "scope": "Lines 16–24",
+      "finding": "Describes the pricing table surface and Product marketing text, but not the Product object-level ceiling or unrelated descriptor rules."
+    }
+  ],
+  "findings": [
+    "Product active indicates availability for purchase. Its default Price and tax code references are nullable and expandable.",
+    "Up to eight image URLs and 15 marketing features are documented. The latter display in pricing tables.",
+    "The subscription-only statement_descriptor uses the first descriptor if multiple products are billed at once. The unit label appears on receipts, invoices, Checkout and the customer portal when set.",
+    "The object describes nullable tax_details with tax code and optional performance location. The non-live example omits tax_details and shows no default Price."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This object capture has cross-surface field effects and limits that the catalog overview does not collect, especially statement descriptors, unit labels, marketing features and tax details.",
+  "proposed_routing": "Add a dated Product object source under Stripe Products and Prices, with Pricing Tables and tax documentation linked for separate implementation detail.",
+  "uncertainties": [
+    "The fixture does not establish conditions for serializing tax_details or the write rules for any response attribute.",
+    "The capture does not specify how product ordering selects the first descriptor or whether a displayed field guarantees checkout or actual statement presentation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/products/object defines the `product` object. `active` indicates purchase availability and `default_price` is a nullable expandable Price reference. Customer-facing fields include description, name, up to eight image URLs and up to 15 marketing features that display in pricing tables (raw lines 32-65). `statement_descriptor` is subscription-only. If multiple products are billed together, the first statement descriptor is used. A `unit_label`, when set, appears on receipts, invoices, Checkout and the customer portal (raw lines 73-83). The object describes nullable dimensions, shippability, tax code and tax details. The tax details include a tax code and optional performance location (raw lines 67-80). The example is test mode, explicitly shows `default_price: null` and omits `tax_details`. The object capture does not establish write semantics or when that listed field appears in responses (raw lines 9-30, raw lines 76-89).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/products/object on the Stripe Products and Prices route. The wiki already covers catalog identity and lifecycle and links Pricing Tables. This capture adds exact factual default Price and tax-field scope plus the image and marketing ceilings and cross-surface description fields (raw lines 40-65, raw lines 67-89). Preserve the subscription-only descriptor rule, the first-descriptor wording without inferring product order, and the test fixture’s null Price and omitted tax details. Price, tax and nested field links are navigation beyond the captured schema (raw lines 9-30, raw lines 46-47, raw lines 58-59, raw lines 73-89)."
+  }
+}

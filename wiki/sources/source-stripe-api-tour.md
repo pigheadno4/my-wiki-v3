@@ -37,7 +37,7 @@ In the example, a customer clicking checkout for a 100 USD cart expresses intent
 | PaymentMethod | Carries card or other payment credentials. |
 | Charge | In most cases, represents a particular attempt after PaymentIntent confirmation; may succeed or fail. |
 | SetupIntent | Can save a payment method for future PaymentIntents. |
-| Event | Represents activity; integrations may respond through webhooks or prewritten Stripe handling. |
+| Event | Represents activity; integrations may respond through webhooks or prewritten Stripe handling. See [[source-stripe-api-events]] for the public v1 snapshot Events API. |
 | Customer / customer-configured Account | Customer references require account-model qualification; the older capture identifies Accounts v2 substitution for customer-configured Account integrations. |
 | Subscription | Tracks recurring customer charges. |
 | Product | Represents a catalog product, including one created in Dashboard. |
@@ -50,6 +50,12 @@ In the example, a customer clicking checkout for a 100 USD cart expresses intent
 - [[disputes]] — generic disputes concept
 - [PaymentIntent lifecycle guide](https://docs.stripe.com/payments/paymentintents/lifecycle) — linked detailed state reference; content not assessed for this update
 - [Accounts v2 customer modeling guide](https://docs.stripe.com/connect/use-accounts-as-customers) — linked in the older capture; content not assessed for this update
+
+- [[raw/stripe-apis-2026-11-07]] — Stripe APIs navigation across v1, v2, SDKs and dedicated topic references.
+
+- [[source-stripe-get-started-api-request#November 2026 Stripe first API request and key scope]] — Getting started with a first Stripe API request, sandbox keys and resource separation.
+
+- [[raw/stripe-get-started-use-cases-2026-11-07]] — Dated Stripe use-case navigation.
 
 ## Raw Sources
 

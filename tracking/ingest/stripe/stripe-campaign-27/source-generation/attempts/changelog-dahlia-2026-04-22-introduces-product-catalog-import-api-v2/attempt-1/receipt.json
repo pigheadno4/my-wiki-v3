@@ -1,0 +1,36 @@
+{
+  "job_id": "changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2",
+  "attempt": 1,
+  "raw_sha256": "854ec4cb4698abee5e1127ef055ff50e331f8f7ca3dc4e30466050b25eea5d0c",
+  "source_page": "---\ntitle: \"Stripe — Use Stripe to manage agentic retail checkout\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/checkout\"\nraw_files:\n  - \"stripe-changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2-2026-11-07.md\"\n  - \"stripe-agentic-commerce-sellers-use-cases-retail-checkout-2026-11-07.md\"\ntags: [stripe, agentic-commerce, retail, checkout, product-catalog, fulfillment]\n---\n\n## Summary\n\nThe November 7, 2026 Stripe-managed retail checkout guide says Agentic Commerce Suite is available in the US, Canada, and select European countries, with the country list at raw lines 9–46. Stripe manages checkout and payments by default. Sellers upload a CSV catalog and fulfill orders from a verified webhook or the Dashboard. The guide separately places handling every checkout event through seller-hosted hooks in US private preview (raw lines 54–64).\n\n## Account, catalog, and agent setup\n\nUse an active Stripe account with a Stripe profile and a way to fulfill orders. The guide covers payout and security setup, customer-facing profile policies, and tax configuration. It describes Stripe Tax with `stripe_product_tax_code` or Anrok with `third_party_tax_code` and warns that incomplete tax configuration can cause checkout failures.\n\nUpload through the Dashboard or Product Catalog Imports API. An `upsert` leaves omitted products alone and removes rows explicitly marked `delete=true`. A full product-feed `replace` permanently removes products omitted from that upload. Uploads run independently and may finish out of order. Incremental price and inventory feeds support only `upsert` (raw lines 122–143 and 269–301). The pricing guidance calls for uploads as prices change and says a product price and availability hook can override feed `price` or `sale_price`. See [[stripe-agentic-commerce-product-feed]] for field definitions.\n\nIn the Dashboard, request connection to an agent after reviewing its terms. The agent must accept the request before its status shows Enabled. Sellers can disable the connection on the same page.\n\n## API import and error handling\n\nA restricted API key needs Product Catalog Imports write permission. The create example uses `POST /v2/commerce/product_catalog/imports` and `Stripe-Version: 2026-10-28.preview`. While the import is `awaiting_upload`, PUT the CSV to the presigned URL with a 4 GB maximum. The URL expires after five minutes. Create a new import for a fresh upload URL if needed. Stripe then processes the upload asynchronously (raw lines 139–196).\n\nTerminal outcomes are `succeeded`, `succeeded_with_errors` for a structurally valid feed with row errors, and `failed`. The webhook introduction says it includes the import object. The thin-event example and the retrieval instructions show `related_object.url` and direct you to retrieve the full object separately (raw lines 202–239). For row errors, retrieve `status_details.succeeded_with_errors.error_file.download_url.url`. The CSV contains failed rows with `stripe_error_message`. The download URL expires after five minutes. Retrieve the existing import again to refresh it (raw lines 241–267).\n\n### April 2026 Dahlia Product Catalog Import v2\n\nThe April 22, 2026 Dahlia changelog introduces `V2.Commerce.ProductCatalogImport`. REST lists Create, Retrieve, and List. Stripe describes a single-step upload for various feed types, with CSV files up to 4 GB, and says large catalogs need not be split across separate uploads. This describes the catalog-upload workflow. The announcement leaves the number and sequence of HTTP requests unspecified. The separately dated November guide above shows its own REST request and upload sequence.\n\n| Webhook event | Trigger described in the changelog |\n| --- | --- |\n| `v2.commerce.product_catalog.imports.processing` | Stripe received the file and began processing it. |\n| `v2.commerce.product_catalog.imports.succeeded` | The import completed without validation errors. |\n| `v2.commerce.product_catalog.imports.succeeded_with_errors` | The import completed with validation errors. |\n| `v2.commerce.product_catalog.imports.failed` | The import could not complete processing. |\n\nThe SDK tables list Create and Retrieve equivalents and four event classes. The REST table also lists List. Stripe presents inventory synchronization and catalog validation as possible downstream actions after completion. The release leaves delivery, ordering, and retry behavior unspecified. The direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Fulfillment\n\nVerify `checkout.session.completed` webhook signatures. The guide shows retrieving an expanded Checkout Session with `Stripe-Version: 2025-12-15.preview` for order details such as SKU, tax and shipping address. GTIN, MPN and agent details are marked private preview. The Dashboard's Transactions page can filter by originating agent. The batch example filters Checkout Sessions by creation time and `status=complete` and uses `starting_after` as its pagination cursor. In a sandbox, the Dashboard's product feed offers a Test action (raw lines 319–325 and 381–441).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-agentic-commerce]]\n- [[stripe-agentic-commerce-product-feed]]\n- [[source-stripe-agentic-commerce-for-sellers]] — May 2026 seller guide\n\n## Raw Sources\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2-2026-11-07|April 2026 Dahlia Product Catalog Import v2 changelog]]\n- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-2026-11-07|Stripe-managed retail checkout guide, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "CSV files up to 4GB in size",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2-2026-11-07.md:11"
+    },
+    {
+      "text": "Sent when the file is received and has started processing",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2-2026-11-07.md:13"
+    },
+    {
+      "text": "Sent when the import completes but has validation errors",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2-2026-11-07.md:15"
+    },
+    {
+      "text": "`create`, `retrieve`, `list`",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2-2026-11-07.md:36"
+    },
+    {
+      "text": "Stripe-Version: 2026-04-22.dahlia",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2-2026-11-07.md:146"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-dahlia-2026-04-22-introduces-product-catalog-import-api-v2-2026-11-07.md",
+  "status": "candidate_ready"
+}

@@ -9,6 +9,8 @@ tags: [stripe, elements, express-checkout, apple-pay, google-pay, paypal, link, 
 
 The Express Checkout Element is a Stripe UI component that renders multiple one-click payment buttons in a single integration. It replaces the older Payment Request Button Element and has six built-in methods: **Link**, **Apple Pay**, **Google Pay**, **PayPal**, **Klarna**, and **Amazon Pay**. The `@stripe/stripe-js@9.14.0` declarations also add a beta embedded Custom Payment Method button surface.
 
+- [[raw/stripe-js-element-express-checkout-element-2026-11-07]] — November 2026 raw reference — The Express Checkout Element.
+
 ## How It Works
 
 The element mounts to a single DOM node. Which buttons can appear depends on the method and current environment:
@@ -117,6 +119,15 @@ if (loadActionsResult.type === 'success') {
 
 React: `CheckoutElementsProvider` + `useCheckout()` hook + `<ExpressCheckoutElement onConfirm={...} />` from `@stripe/react-stripe-js/checkout`.
 
+- [[source-stripe-express-checkout-element#November 2026 Checkout Sessions Express Checkout factory|November 2026 Checkout Sessions factory]] documents button sizing, layout constraints, method ordering, and wallet display settings for the Checkout Elements SDK.
+- [[source-stripe-collect-addresses#November 2026 Checkout shipping address action|Checkout shipping address action]] documents that Express Checkout obtains shipping from the wallet instead of the address supplied by the Checkout action.
+
+- [[source-stripe-js-custom-checkout-confirm]] — November 2026 Stripe guide — Confirm the Checkout Session.
+
+- [[raw/stripe-js-custom-checkout-get-express-checkout-element-2026-11-07]] — November 2026 raw reference — Get the Express Checkout Element.
+
+- [[raw/stripe-js-custom-checkout-update-phone-number-2026-11-07]] — November 2026 raw reference — Update the Customer's phone number.
+
 ### Payment Intents Path
 
 Client:
@@ -141,6 +152,8 @@ ece.on('confirm', async (event) => {
 
 React: `<Elements>` provider + `<ExpressCheckoutElement onConfirm={...} />` from `@stripe/react-stripe-js`.
 
+- [[raw/stripe-js-elements-object-get-express-checkout-element-2026-11-07]] — November 2026 raw reference — Get an Express Checkout Element.
+
 ## Customer Detail Collection (Payment Intents Path)
 
 Options passed when creating the ECE:
@@ -160,10 +173,30 @@ Options passed when creating the ECE:
 | --- | --- | --- |
 | `confirm` | Customer confirms payment | Call `confirmPayment` or `actions.confirm()` |
 | `availablepaymentmethodschange` (November overview) | `paymentMethods` reports methods available to display | Show/hide fallback UI; April overview used `ready`/`availablePaymentMethods` for this check |
-| `shippingaddresschange` | Customer selects shipping address | `resolve({lineItems})` or `reject()` |
-| `shippingratechange` | Customer selects shipping rate | `resolve({lineItems})` + `elements.update({amount})` |
+| `shippingaddresschange` | Customer selects a shipping address in ordinary Elements on the Payment Intents path. Unavailable for Elements with Checkout Sessions. | `resolve({lineItems})` for a valid address or `reject()` for an invalid address. See the [[source-stripe-express-checkout-element-accept-payment#November 2026 standard Elements shipping address event\|November 2026 event reference]]. |
+| `shippingratechange` | Customer selects a shipping rate in ordinary Elements on the Payment Intents path. Unavailable for Elements with Checkout Sessions. | `resolve({lineItems})` for a valid rate or `reject()` for an invalid rate. The April 2026 Payment Intents example also uses `elements.update({amount})`. See the [[source-stripe-express-checkout-element-accept-payment#November 2026 standard Elements shipping rate event\|November 2026 event reference]]. |
 | `cancel` | Customer dismisses UI | Reset amount: `elements.update({amount: original})` |
 | `click` | Customer clicks a button | Request Apple Pay merchant tokens for MIT |
+
+- [[raw/stripe-js-custom-checkout-element-events-on-cancel-2026-11-07]] — November 2026 raw reference — Cancel event.
+
+- [[raw/stripe-js-custom-checkout-element-events-on-confirm-2026-11-07]] — November 2026 raw reference — Confirm event.
+
+- [[raw/stripe-js-custom-checkout-element-events-on-ready-2026-11-07]] — November 2026 raw reference — Ready event.
+
+- The [[source-stripe-express-checkout-element#November 2026 ordinary Express Checkout Element update|ordinary Express Checkout Element update reference]] locates instance-level shipping, contact, and button layout options.
+
+- [[raw/stripe-js-element-events-on-ready-2026-11-07]] — November 2026 raw reference — Ready event.
+
+- [[raw/stripe-js-elements-object-express-checkout-element-availablepaymentmethodschange-event-2026-11-07]] — November 2026 raw reference — Available payment methods change event.
+
+- [[raw/stripe-js-elements-object-express-checkout-element-cancel-event-2026-11-07]] — November 2026 ordinary Elements cancel event. May follow confirmation. This archived callback guide describes refunding an already-created payment when cancel is used to cancel the order.
+
+- [[raw/stripe-js-elements-object-express-checkout-element-click-event-2026-11-07]] — November 2026 standard Express Checkout click handler. Resolve or reject within one second when handling the event.
+
+- [[raw/stripe-js-elements-object-express-checkout-element-confirm-event-2026-11-07]] — November 2026 raw reference — Confirm event.
+
+- [[raw/stripe-js-react-stripe-js-elements-express-checkout-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — express checkout element.
 
 ### Checkout Sessions availability typing in Stripe.js 10.4.0
 
@@ -224,6 +257,18 @@ Payment Request Button → ECE migration: [[source-stripe-express-checkout-eleme
 
 The September 30, 2026 Endive changelog documents a Web Elements runtime cutoff: `elements.create('paymentRequestButton')` throws starting with Endive, including integrations using React `PaymentRequestButtonElement`. The November Link guide says earlier Stripe.js versions retain the Element only while those versions are supported. See [[source-stripe-payment-request-button-link]] for the runtime and legacy Link conditions.
 
+- [[raw/stripe-changelog-endive-2026-09-30-deprecate-payment-request-button-2026-11-07]] — 2026-09-30.endive Stripe.js release. Dated hosted Payment Request Button deprecation and migration.
+
+- [[source-stripe-js-appendix-payment-response|Stripe.js PaymentResponse appendix]] documents the lower-level PaymentRequest event payload, browser completion callback and conditional payer and shipping data.
+
+- [[source-stripe-js-appendix-update-details|Stripe.js UpdateDetails appendix]] covers the lower-level PaymentRequest shipping update callback and its browser status values.
+
+- [[source-stripe-js#November 2026 PaymentRequest readiness and custom buttons|November 2026 PaymentRequest readiness reference]] — lower-level wallet readiness and custom-button branding conditions.
+
+- [[source-stripe-js#November 2026 PaymentRequest creation options|November 2026 PaymentRequest creation reference]] — lower-level object options for networks, payer details, shipping and wallet configuration.
+
+- [[raw/stripe-js-payment-request-2026-11-07]] — November 2026 lower-level PaymentRequest chapter, including the conditional refund when a cancel event is used to cancel the corresponding order after a payment was created (lines 324–332).
+
 ### React wrapper boundary at 7.0.0
 
 `@stripe/react-stripe-js@7.0.0` removes the root `PaymentRequestButtonElement` export, its React props/component types, the React `getElement` overload, and the class/hooks demo and Storybook pairs. `ExpressCheckoutElement` remains exported. Existing v6 code importing the removed wrapper must migrate before adopting v7; this is not a drop-in name change because initialization, availability, event and confirmation contracts differ as described above. It does not prove removal of all lower-level Payment Request APIs or a new wallet rollout. The v7 wrapper requires `@stripe/stripe-js >=10.0.0 <11.0.0`; underlying declaration/runtime behavior has its own evidence boundary. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
@@ -240,6 +285,10 @@ The separately collected `@stripe/stripe-js@10.0.0` Endive baseline removes `Str
 - Supersedes the Payment Request Button Element — see migration table above
 - Must serve over HTTPS in both development and production
 - Elements options (captureMethod, setupFutureUsage, paymentMethodOptions) must match PaymentIntent params on confirmation — mismatches cause errors
+
+- [[raw/stripe-js-appendix-payment-item-object-2026-11-07]] — November 2026 raw reference — The PaymentItem object.
+
+- [[raw/stripe-js-appendix-shipping-option-2026-11-07]] — November 2026 raw reference — The ShippingOption object.
 
 ## Key Players
 

@@ -1,0 +1,73 @@
+{
+  "job_id": "changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-05-27/invoice-object-amount-paid-off-stripe-property",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07.md",
+  "raw_sha256": "429e9bcd64accf4224421dd20fe8302654ce58edd54aa160ae7476b2c353b6d7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 172
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The property supports both full and partial out-of-band payments",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07.md:9"
+    },
+    {
+      "text": "where the payment processor isn’t Stripe.",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07.md:9"
+    },
+    {
+      "text": "The property isn’t available in event payloads or Sigma.",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07.md:11"
+    },
+    {
+      "text": "expand[]=amount_paid_off_stripe",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07.md:16"
+    },
+    {
+      "text": "include `Stripe-Version: 2026-05-27.dahlia`",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07.md:81"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1064, 2863 and 3025",
+      "finding": "Indexes the Invoice object, multiple payments and Payment Record attachment routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "lines 49-53 and 140-152",
+      "finding": "Already documents expandable field, full-versus-partial tests, and the earlier boolean migration. It omits dynamic processor-based calculation and event/Sigma exclusions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-attach-payment.md",
+      "scope": "heading October 2025 Clover attaching Payment Records to invoices",
+      "finding": "Existing separate payment attachment route, distinct from reading the computed total."
+    }
+  ],
+  "findings": [
+    "The May 27 release adds Invoice.amount_paid_off_stripe as an integer total in invoice currency for full or partial off-Stripe payments, dynamically computed from Payment Records with non-Stripe processors (raw lines 5-9).",
+    "A Retrieve example includes the field via expand[]=amount_paid_off_stripe, and the release explicitly excludes event payloads and Sigma (raw lines 11-17).",
+    "Stripe presents it as a reconciliation replacement for the deprecated paid_out_of_band boolean. Direct REST upgrade uses 2026-05-27.dahlia (raw lines 19-31 and 75-86)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing wiki text identifies the expandable amount, but the calculation basis and explicit absence in event/Sigma surfaces are material to anyone implementing reconciliation without an Invoice API fetch.",
+  "proposed_routing": "Use wiki/sources/source-stripe-api-invoices-object.md → Amounts and retry tracking, with a reciprocal locator from its March 2025 Basil multiple partial payments on invoices subsection.",
+  "uncertainties": [
+    "No sample result, event emulation or inclusion on every endpoint is shown. The release gives no missing/zero-record shape, currency unit finer than invoice currency, or completeness guarantee.",
+    "Linked API and related releases are navigation here."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-05-27/invoice-object-amount-paid-off-stripe-property In `2026-05-27.dahlia`, Invoice `amount_paid_off_stripe` is the integer total, in invoice currency, for full or partial payments recorded outside Stripe. It is dynamically computed from Payment Records whose processor is other than Stripe. The Retrieve example requests `expand[]=amount_paid_off_stripe`. The field is unavailable in event payloads and Sigma (raw lines 5-17). Stripe describes it as the reconciliation successor to the deprecated `paid_out_of_band` boolean and supplies the May Dahlia upgrade header (raw lines 19-31 and 75-86). The capture gives no sample amount, zero/null rules or complete endpoint population matrix.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-05-27/invoice-object-amount-paid-off-stripe-property Use `source_required` in `wiki/sources/source-stripe-api-invoices-object.md` under `Amounts and retry tracking`, with its Basil multiple-payment subsection as an existing migration route. Current text already covers the expandable field and earlier fallback heuristics. This capture directly establishes the non-Stripe Payment Record basis and event/Sigma exclusion, which determine whether a reconciliation integration can obtain the value from its chosen surface (raw lines 9-23 and 75-86). API and related-release links are navigation. Preserve the May version, full and partial scope, expansion example, and unresolved endpoint/reporting and amount-population details."
+  }
+}

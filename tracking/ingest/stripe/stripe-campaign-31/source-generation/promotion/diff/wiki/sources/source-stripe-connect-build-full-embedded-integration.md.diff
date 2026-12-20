@@ -1,0 +1,87 @@
+--- wiki/sources/source-stripe-connect-build-full-embedded-integration.md
++++ wiki/sources/source-stripe-connect-build-full-embedded-integration.md
+@@ -2,9 +2,12 @@
+ title: "November 2026 fully embedded Connect integration"
+ type: source
+ date_ingested: 2026-12-03
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/connect/build-full-embedded-integration"
+ raw_files:
++  - "stripe-connect-embedded-appearance-support-dark-mode-2026-11-07.md"
++  - "stripe-connect-embedded-comms-2026-11-07.md"
+   - "stripe-connect-build-full-embedded-integration-2026-11-07.md"
+ tags: [stripe, connect, embedded-components, account-sessions, direct-charges]
+ ---
+@@ -19,6 +22,32 @@
+ 
+ An `AccountSession` enables specific components and features. Prefill known account information before onboarding. In the illustrated Stripe-loss model, when onboarding completes the connected account must update sensitive payout or legal-entity fields itself. Present onboarding to the primary owner. Use `details_submitted` from `account.updated` or Account Retrieve to decide whether to show onboarding again. Use `onExit` for navigation and `charges_enabled` for payment readiness. The components separately support risk alerts, account management, payments, and payouts (lines 102–177, 179–325).
+ 
++- [[source-stripe-connect-embedded-payments-quickstart#November 2026 Connect embedded Payments quickstart]] — Dated Connect embedded Payments setup with server-created Account Sessions.
++
++- [[raw/stripe-connect-customize-connect-embedded-components-2026-11-07]] — Exact November Connect embedded component customization archive.
++
++- [[source-stripe-connect-dashboard-onboarding-insights#November 2026 Connect Dashboard Onboarding Insights]] — Dated Dashboard onboarding insights measures and eligibility.
++
++- [[source-stripe-connect-embedded-appearance-options#November 2026 Connect embedded component appearance]] — Dated Connect web embedded component styling, variables and component scope.
++
++- [[source-stripe-connect-build-full-embedded-integration#November 2026 Connect web embedded appearance and dark mode]] — Dated Connect web appearance initialization and application-managed dark mode.
++
++- [[source-stripe-connect-embedded-risk#November 2026 Connect embedded Managed Risk]] — Dated risk communications, component routes and Managed Risk scope.
++
++- [[source-stripe-connect-marketplace-tasks-onboard#November 2026 Connect Marketplace onboarding]] — Dated Marketplace onboarding, account readiness and embedded or hosted paths.
++
++- [[source-stripe-connect-migrate-from-api-onboarding#November 2026 migration from Connect API onboarding]] — Dated migration routes from fully owned API onboarding.
++
++- [[source-stripe-connect-networked-onboarding#November 2026 Connect networked onboarding]] — Dated Connect reuse of verified business information in onboarding.
++
++#### November 2026 Connect web embedded appearance and dark mode
++
++The [November 7, 2026 Connect dark mode guide](https://docs.stripe.com/connect/embedded-appearance-support-dark-mode) uses the web application's current theme to keep Connect embedded components in sync. Use app-specific appearance variables. Stripe's dark preset and the example light and dark values are starting points (appearance guide lines 9–56).
++
++Initialize `@stripe/connect-js` with `loadConnectAndInitialize`, the publishable key and `fetchClientSecret`, choosing `appearance.variables` for the application's current mode. After a theme toggle, call the initialized instance's `update` with the new mode's `appearance.variables`. The application manages the mode. The guide demonstrates no automatic system-theme detection or tested rendering outcome (appearance guide lines 58–86). See [Supported appearance options](https://docs.stripe.com/connect/embedded-appearance-options.md) for the separate property reference.
++
++- [[source-stripe-connect-embedded-appearance-options#Shared variables and overlays]] — See the detailed November Connect appearance source for supported variables and popup scope.
++
+ ### Direct charges and payment status
+ 
+ For businesses transacting directly with shoppers, the guide uses direct charges. Its hosted Checkout request uses the connected account's `Stripe-Account` context and optional `payment_intent_data[application_fee_amount]`. Its Payment Element path instead creates a PaymentIntent under that same connected context with a server-controlled amount. The two PaymentIntent cURL examples put `application_fee_amount` at the top level (lines 428 and 446), while the accompanying prose names `payment_intent_data[application_fee_amount]` (line 454). That wording conflict remains unresolved by the examples. See [[stripe-connect-transfers#Transfers]] for separate charge and transfer routing (lines 327–456).
+@@ -27,9 +56,25 @@
+ 
+ The Payment Element uses the Intent client secret with the publishable-key client scoped to the same connected account. The guide says to avoid logging, manually embedding in URLs, or exposing the secret beyond the customer. Separately, its return-page example describes Stripe appending `payment_intent` and `payment_intent_client_secret` to the `return_url`. Retrieve the Intent to choose a customer display state (lines 458–555, 639–645, 736–852).
+ 
++- [[raw/stripe-connect-direct-charges-2026-11-07]] — Exact November Connect direct-charge integration guide.
++
+ ### Live Site links and email routing
+ 
+ Set the Site links URLs for payments and account workflows before creating an `AccountSession` or `AccountLink` in live mode. Testing uses the same URLs. The guide separately describes configuring the sending domain as part of email setup (lines 923–935, 950–952). Provide routes for Notification banner, Account management, Payments, Payouts and Balances, plus Documents when Stripe directly collects fees. Use Stripe's emailed `stripe_account_id` query value to identify the connected account and verify its user is authenticated before displaying the correct component. The captured demo and test descriptions establish no live eligibility or payment result (lines 912–965).
++
++- [[source-stripe-connect-dashboard-remediation-links#November 2026 Connect Dashboard remediation links]] — Dated Connect Dashboard remediation-link lifecycle and messaging.
++
++- [[source-stripe-connect-build-full-embedded-integration#November 2026 Connect embedded communications]] — Dated Connect embedded communications and email routing.
++
++- [[source-stripe-connect-embedded-risk#November 2026 Connect embedded Managed Risk]] — Dated risk communications, component routes and Managed Risk scope.
++
++#### November 2026 Connect embedded communications
++
++The [November 7, 2026 embedded communications guide](https://docs.stripe.com/connect/embedded-comms) specifies which emails Stripe sends directly to connected accounts: account-information verification, compliance and risk messages, and tax-invoice or 1099 availability only when Stripe collects its fees directly from the connected account. The platform sends other payment-related messages. The dispute example listens for connected-account `charge.dispute.created` and uses the Disputes API for details (communications guide lines 9–24).
++
++The communications guide requires Site links before a live Account Session. Its sandbox uses the same URLs. For an action handled by an embedded component, choose **Yes** and provide its host URL. Otherwise choose **No** and provide the URL where the action can be completed. Use **Validate** to check the links. Set Notification banner, Account management, Payments, Payouts and Balances URLs, plus Documents when Stripe collects fees directly. Stripe appends `stripe_account_id` to the email redirect for identification. The platform verifies authentication separately before showing the component. The full integration above also covers AccountLink setup in its own scope (communications guide lines 26–45).
++
++In Connect email settings, customize branding and the sending domain. Stripe determines the actual sending address. Preview the content and links or send a test. **Emails to this account** appears on account details only after Stripe has sent an email to the account. Select an entry to see the content, recipient and available status such as delivered or opened. The guide supplies no observed live routing or delivery result (communications guide lines 47–65). See [[source-stripe-connect-account-emails-config#November 2026 Connect account emails]] for the separate configuration guide.
+ 
+ ## Related Pages
+ 
+@@ -38,6 +83,12 @@
+ - [[source-stripe-connect-account-emails-config]] and [[source-stripe-api-authentication#Connected-account request context]] — linked email and request-context topics.
+ - [[source-stripe-checkout-fulfillment#Key Takeaways]] — Checkout payment-status and fulfillment guidance.
+ 
++- [[source-stripe-connect-embedded-support#November 2026 Connect embedded support]] — Dated Connect embedded support surfaces and configured scope.
++
++- [[raw/stripe-connect-get-started-connect-embedded-components-2026-11-07]] — Exact Connect embedded component platform-variant index.
++
+ ## Raw Sources
+ 
++- [[raw/stripe-connect-embedded-appearance-support-dark-mode-2026-11-07|Connect embedded appearance and dark mode, captured 2026-11-07]]
++- [[raw/stripe-connect-embedded-comms-2026-11-07|Email communications in embedded Connect integrations, captured 2026-11-07]]
+ - [[raw/stripe-connect-build-full-embedded-integration-2026-11-07|Fully embedded Connect platform integration, 2026-11-07]]

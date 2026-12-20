@@ -2,10 +2,11 @@
 title: "Stripe: Klarna Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-15
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/klarna"
 raw_files:
+  - "stripe-changelog-basil-2025-03-31-klarna-send-invoice-2026-11-07.md"
   - "stripe-payments-klarna-2026-11-07.md"
   - "stripe-klarna-2025.md"
 tags: [stripe, bnpl, klarna, buy-now-pay-later, installments, subscriptions, connect, cross-border]
@@ -23,6 +24,8 @@ Stripe's Klarna payment-method overview covers customer payment options, geograp
 - Recurring use cases are documented, with country and plan restrictions. Setting `setup_future_usage` classifies a Klarna payment as recurring and limits visible options; otherwise eligible plans might not display on hosted, embedded or Elements payment pages (new raw lines 135-143). The May footnote described the parameter as making the payment no longer one-time and named Payment Method Messaging Element and Payment Element (old raw line 260). It does **not** make all recurring Klarna payments unavailable.
 - The get-started section directs merchants to Klarna rules and gives B2B as an unsupported example. It points to Checkout hosted or embedded pages and Elements with PaymentIntents for integrations. Klarna on Stripe Terminal is identified only as a **private preview** with an access-request route (new raw lines 107-133); this does not establish preview access.
 
+- [[source-stripe-terminal-additional-payment-methods#April 2026 Dahlia Terminal Klarna QR support]] — 2026-04-22.dahlia reference. Dated Klarna QR payment support on Terminal readers and exact API routes.
+
 ## Availability conflicts and limits
 
 > [!warning] Contradiction in the 2026-11-07 capture
@@ -37,6 +40,12 @@ The November limitations also restrict US territories to Puerto Rico; exclude sp
 - Connect platforms can use all charge types. Connected accounts with full Dashboard access, including Standard, may enable Klarna there; `klarna_payments` being `active` identifies enabled capability. Accounts without full Dashboard access, including Express and Custom, require a capability request (new raw lines 805-815; old raw lines 299-309).
 - For dynamic payment methods in Payment Element or Checkout Session, the method displays only if the customer country is supported. Stripe determines that country first from the two-letter shipping-address country, then geocoded client IP (new raw lines 817-824; old raw lines 311-318).
 
+## March 2025 Basil Klarna on the Hosted Invoice Page
+
+The March 31 release pins `Stripe-Version: 2025-03-31.basil` and adds Klarna on the Hosted Invoice Page. For dynamic payment methods, Stripe directs users to enable Klarna in Dashboard payment method settings. For explicit selection, include `klarna` in `payment_settings.payment_method_types` for Invoices or Subscriptions with `collection_method=send_invoice` (changelog raw lines 9–13, 63–70).
+
+The REST enum table names Invoice and Subscription Create and Update input, plus both response objects. SDK binding coverage differs and is documented separately (changelog raw lines 17–59). The release note concerns payment on the hosted page, with no automatic collection or country and plan eligibility contract. See [[source-stripe-payment-method-support#Product and Checkout mode|Payment method product support]] for the separate product matrix and [[source-stripe-api-invoices-send|Send Invoice API]] for the separate operation. The dated note is indexed in [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+
 ## Detail locators
 
 - November customer/business locations, currencies, product and payment properties: new raw lines 15-101.
@@ -46,5 +55,6 @@ The November limitations also restrict US territories to Puerto Rico; exclude sp
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-03-31-klarna-send-invoice-2026-11-07|March 31, 2025 Basil Klarna hosted invoice changelog]]
 - [[raw/stripe-payments-klarna-2026-11-07|Klarna payments — 2026-11-07 capture]]
 - [[raw/stripe-klarna-2025|Klarna payments — 2026-05-06 capture (historical filename)]]

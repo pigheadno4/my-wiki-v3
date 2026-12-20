@@ -1,0 +1,74 @@
+{
+  "job_id": "api-discounts-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/discounts/object",
+  "raw_path": "raw/stripe-api-discounts-object-2026-11-07.md",
+  "raw_sha256": "291e6987129e5530eb98b12aeba7baebe2d0a846cf89081fcd3cbe69fb231290",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 67
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Discounts can’t be fetched by ID. Use `expand[]=discounts` in API calls to expand discount IDs in an array.",
+      "location": "raw/stripe-api-discounts-object-2026-11-07.md:31"
+    },
+    {
+      "text": "Not present for subscription mode.",
+      "location": "raw/stripe-api-discounts-object-2026-11-07.md:37"
+    },
+    {
+      "text": "The ID of the account representing the customer associated with this discount.",
+      "location": "raw/stripe-api-discounts-object-2026-11-07.md:43"
+    },
+    {
+      "text": "If the coupon has a duration of `once` or `forever`, this attribute will be null.",
+      "location": "raw/stripe-api-discounts-object-2026-11-07.md:46"
+    },
+    {
+      "text": "The promotion code applied to create this discount.",
+      "location": "raw/stripe-api-discounts-object-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Routes Stripe lookup through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "discount-related matches, including lines 46, 85, 89 and 635–641",
+      "finding": "Routes Checkout and subscription discounts to existing guides; no Discount object API source surfaced."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-coupons.md",
+      "scope": "lines 8–53 and 59–61",
+      "finding": "Explains durations, stacking and Checkout application, without a route for inspecting a Discount ID from a discounts array."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "lines 13–28, 42–58 and 66–70",
+      "finding": "Identifies the redeemed Discount object and where customers/subscriptions can reuse it. Does not document the no-fetch-by-ID rule or expansion request."
+    }
+  ],
+  "findings": [
+    "Discount IDs cannot be fetched directly. The documented inspection path is expand[]=discounts on relevant API calls that return an array of Discount IDs.",
+    "The checkout_session field applies when the coupon is applied to a payment-mode Checkout Session and is absent for subscription mode. Other nullable links distinguish Customer, customer-configured Account, subscription or subscription item, and directly discounted invoices or items.",
+    "start records application. end is a date for repeating coupon duration and null for once or forever.",
+    "The source is documented as an object and the one JSON example shows coupon type. The capture supplies no nested source enum schema or explicit API-version header."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A reviewed Discount object source should prevent readers from treating di_ IDs like independently retrievable Coupon or Promotion Code IDs. The existing guide explains redemption and stacking but does not give the usable expansion alternative.",
+  "proposed_routing": "Link the later Discount object source through the Stripe index and from Stripe Subscription Coupons and Promotion Codes near Stackable Discounts. Preserve payment-mode Checkout field scope and the difference between identity and an applied discount.",
+  "uncertainties": [
+    "The capture does not identify all calls supporting expansion, show response behavior on an attempted standalone fetch, or prove live functionality for a given version or account.",
+    "Nested source details are linked. The coupon sample does not enumerate all possible source shapes."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/discounts/object documents the discount object (raw lines 5-26 and raw lines 28-34). It says Discount IDs cannot be fetched by ID and directs API calls to expand IDs in discounts arrays with expand[]=discounts (raw lines 30-31). checkout_session identifies an applicable payment-mode Checkout Session and is absent for subscription mode (raw lines 36-37). Nullable associations distinguish Customer and customer Account (raw lines 39-43), directly discounted invoices and invoice or subscription-type line items (raw lines 48-52), an expandable promotion code (raw lines 54-55), and subscriptions or their items (raw lines 63-67). start gives the coupon application date and end gives the repeating duration's end, with null for once or forever (raw lines 45-46 and raw lines 60-61). The sample shows source.type=coupon (raw lines 9-25); the nested source detail is linked (raw lines 57-58). The capture gives no request execution, list of expansion-capable calls, error code for direct retrieval, or explicit API version.",
+    "Q2": "Classify https://docs.stripe.com/api/discounts/object as source_required. The Stripe index's subscription-coupon concept and source explain redeemed Discounts and where they may be reapplied. They do not answer “how do I inspect this returned di_ ID?” A reviewed Discount object source should preserve the actual no-fetch-by-ID rule and discounts array expansion alternative (raw lines 30-31) alongside the Checkout payment-vs-subscription mode qualifier (raw lines 36-37). Surface the different Customer and Account fields (raw lines 39-43) without implying a particular account has access or extending the expansion rule to arbitrary endpoints. Treat the source query link (raw lines 57-58) as navigation for unread nested details, and keep the sample's coupon layout illustrative (raw lines 9-25)."
+  }
+}

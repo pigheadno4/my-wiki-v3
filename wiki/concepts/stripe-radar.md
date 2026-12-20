@@ -45,6 +45,8 @@ The April 2026 [[source-stripe-payment-intents#Descriptor and metadata boundarie
 
 **Rule reference details.** Comparisons with missing attributes return false, including under `NOT`. Absent Boolean attributes evaluate to false. Use `is_missing()` to check explicitly. Velocity uses buckets, with an hourly upper bound of 3,900 seconds in five-minute buckets. `amount_in_xyz` auto-converts currency. Metadata is case-sensitive when used as a string and can use customer, destination or account scopes. Radar evaluates rules using post-authorization attributes such as AVS/CVC after rules without those attributes. A customer can see a temporary authorization even if Radar ultimately blocks the charge. See [[source-stripe-radar-rules-reference]].
 
+- [[source-stripe-api-metadata]] — November 2026 general API reference for metadata field limits and visibility, alongside the separate custom Radar rule scope.
+
 ## Block and allow lists
 
 Radar rules can reference reusable lists for allow, block or review. Default lists cover Cards, ACH and SEPA. Merchants can change their items while Stripe keeps the default lists fixed. May named Radar for Fraud Teams for custom lists. The November plan matrix lists default lists on Standard, Plus and Pro and custom lists on Plus and Pro.
@@ -52,6 +54,8 @@ Radar rules can reference reusable lists for allow, block or review. Default lis
 **Custom list types**. Both lists guides describe ten entries. Each list can hold up to 50,000 items. Default fingerprint allowlist entries last at most 30 days. Custom payment-method fingerprint lists can have longer or indefinite expiration when used in custom rules. See [[source-stripe-radar-lists]] for the dated API enum and expiration scope.
 
 **Fraud report auto-populates block lists**: card fingerprint(s) + email from `receipt_email`/Customer.email/description fields. See [[source-stripe-radar-lists]].
+
+- The [[source-stripe-radar-lists#Delete a Radar value list API|2026-11-07 Value List Delete reference]] requires a list that no rule references. Deleting it also deletes its items.
 
 ## Risk Insights
 
@@ -68,6 +72,8 @@ Manual review queue for elevated-risk payments. Most PMs supported except ACH/SE
 **Auth-and-capture flow**. Review approval and payment capture are separate. Cancel releases the uncaptured authorization without creating a Refund. The November 7, 2026 Workflows template runs after review closure and separately captures only when the review was approved and the payment still awaits capture. The Dashboard and API routes remain available in both dated guides. See [[source-stripe-radar-reviews-auth-capture]].
 
 **Actions**: Approve, Refund, or Refund+report fraud (adds email + card fingerprint to block lists). Disputed payment → review auto-closed. Webhooks: `review.opened`, `review.closed`. See [[source-stripe-radar-reviews]].
+
+- [[source-stripe-radar-reviews#September 2025 Clover Radar Review closure reason enum|September 2025 Clover Radar Review closure reason enum]] — The September 30, 2025 Clover release adds `acknowledged` and `payment_never_settled` to the Review object’s closure-reason enum.
 
 ## Core Features
 
@@ -120,6 +126,8 @@ The [[source-stripe-radar-for-platforms|2026-05-10 Radar for Platforms guide]] s
 
 **Account Signals API.** The May 2026 overview links a dated preview and describes fraudulent merchant, merchant delinquency risk and on-demand fraudulent website evaluations. The November overview adds payment delinquency exposure, a conditional estimate of dispute and refund dollars at risk. It describes a 90-day lookup period after creation for signals and evaluations, omits older signals from lists, and illustrates notification, retrieval and a platform action decision.
 
+- [[source-stripe-radar-account-risk-signals#August 2026 preview Account Signals, Evaluations and Activity|August 2026 preview Account Signals, Evaluations and Activity]] — Dated public-preview user account sharing and multi-accounting evaluations, Account Activity, and evaluation completion.
+
 The separate November merchant guide uses `2026-10-28.preview`, documents Radar Standard or higher and limits certain detail fields to Plus and Pro. It shows a thin readiness event followed by an API fetch. The website guide also documents thin events and retrieval. It allows sandbox testing on any Radar plan and specifies Plus or Pro and a 4,000-request monthly limit for live evaluation. See [[source-stripe-radar-account-risk-signals]] for each signal contract and [[source-stripe-radar-for-platforms]] for review and account actions.
 
 The May 10, 2026 [[source-stripe-radar-for-platforms|Dashboard guide]] uses `fraud_card_casher` and `fraud_card_tester`. The November 7, 2026 [[source-stripe-api-account-reject|Connect reject API reference]] instead lists `fraud_payment_method_casher` and `fraud_payment_method_tester` for its optional `reason`. The API is limited to accounts whose negative balances the platform is liable for. Its parameter and response documentation give conflicting payout signals.
@@ -128,6 +136,12 @@ The November 7, 2026 [[source-stripe-api-account-unreject|Connect Unreject API r
 
 > [!warning] Contradiction in payout documentation
 > The November Connect Reject API reference describes a payout action parameter, gives an example with payouts enabled, and describes both enablement flags as false in Returns. See [[source-stripe-api-account-reject]] for their separate qualifications.
+
+- [[source-stripe-api-reserves]] — Separate Reserves API overview for covered platform operations.
+
+- [[source-stripe-api-account-reject#September 2026 Endive Account Reject reason migration|September 2026 Endive Account Reject reason migration]] — September 2026 Endive dated Accounts v1 Reject input migration and HTTP 400 for the old reason
+
+- [[source-stripe-radar-risk-settings#November 2026 Radar with Connect]] — Radar with Connect platform or connected-account rule context.
 
 ## Fraud Insights
 
@@ -140,6 +154,8 @@ The November guide adds analysis of payments that triggered a fraud alert. An al
 ## Fraud Alerts
 
 Stripe auto-detects unusual patterns (e.g. risk score distribution shift) → email + Dashboard bell → alert investigation page with risk trend charts, elevated-risk payment list, and volume impact. Fraud Teams users also get Smart Refunds recommendations and targeted rule suggestions. Best practice: act quickly, look for common patterns (IP/billing address/card BIN). See [[source-stripe-radar-fraud-alerts]].
+
+- [[source-stripe-api-radar-early-fraud-warnings-list]] — Early Fraud Warning API list. Keep it separate from the Radar fraud alert feature.
 
 ## Analytics Center
 
@@ -188,7 +204,11 @@ Risk signals at registration and login — **before any payment** is collected. 
 - `multi_accounting`: same actor registering multiple accounts (on `registration` events)
 - `account_sharing`: same account used from multiple locations simultaneously (on `login` events)
 
-Score 0–100, same `risk_level` bands as payment (`highest`/`elevated`/`normal`). Requires Radar Session as prerequisite. Report outcomes (`registration_success|failed`, `login_success|failed`) to improve model. **Must reuse same Customer ID at payment time** to connect lifecycle signals. Preview API (`Stripe-Version: 2026-03-04.preview`). See [[source-stripe-radar-customer-evaluation]].
+The May 2026 guide illustrates `2026-03-04.preview`. The [[source-stripe-radar-customer-evaluation#November 2026 Create Customer Evaluation API|November Create reference]] uses `2026-10-28.endive` in its registration and login examples and documents a required `evaluation_context` array. The November examples do not establish account eligibility or general availability. The May guide describes qualitative score bands. Both November fixtures give a numerical score alongside `risk_level: null`, leaving the conditions for a populated level unspecified.
+
+The May guide presents a 0–100 score and the `highest`, `elevated`, and `normal` bands. Its workflow creates a Radar Session before evaluation, reports registration or login success or failure, and reuses the same Customer ID at payment time to connect the signals (May raw lines 21–39 and 80–112). See [[source-stripe-radar-customer-evaluation]].
+
+- The [[source-stripe-radar-customer-evaluation#November 2026 Report a Customer Evaluation event API|November Report reference]] distinguishes optional evaluation outcome `status` (`allowed`, `restricted`, `blocked`) from optional event `type`.
 
 ## Radar for Issuing
 
@@ -198,6 +218,8 @@ IssuingAuthorizationEvaluation API: real-time fraud risk scoring for Stripe Issu
 
 The May 2026 guide describes non-Stripe processing with a tokenized card, Radar Session and customer email. The November guide documents evaluations for any processor, approval-gated input alternatives for non-Stripe processing and a preview example for same-payment evaluation reuse when processing on Stripe. Both describe `fraudulent_payment` as the default and give blocking language for `fraudulent_dispute`. The response provides a recommendation and separate scores. The business server separately transacts with a third-party processor. See [[source-stripe-radar-multiprocessor]] for the dated signal, PCI and billing conditions.
 
+- [[source-stripe-radar-multiprocessor#September 2026 Endive nullable Payment Evaluation scores|September 2026 Endive nullable Payment Evaluation scores]] — The September 2026 Endive release uses null for unavailable scores and requires `2026-09-30.endive` or later for Radar Standard Payment Evaluation requests.
+
 ## Bot Abuse Prevention
 
 The [[source-stripe-radar-bot-abuse|May 10, 2026 Bot Abuse guide]] describes a 0–99 score for Stripe Checkout, with Dashboard payment Risk scores, custom rules and Sigma access via `radar_abuse_prevention_attributes.bot_score`. The [[raw/stripe-radar-bot-abuse-2026-11-07|November 7, 2026 Bot Abuse capture]] documents the 0–99 Radar Pro bot score and the bot risk control for Stripe Checkout, Custom Checkout, Radar Sessions and Web Elements. November [[source-stripe-radar-rules-supported-attributes|Supported Attributes]] scopes the `:bot_score:` rule predicate to cards. A high score indicates likely bot activity and does not establish fraud or malice. Stripe advises using the score for anti-scripting or anti-bot policies rather than as a standalone fraud signal. The November guide describes viewing the score in the Dashboard, writing custom rules and using the bot risk control.
@@ -205,6 +227,8 @@ The [[source-stripe-radar-bot-abuse|May 10, 2026 Bot Abuse guide]] describes a 0
 ## Pay-As-You-Go Abuse Evaluation
 
 For post-paid and usage-based billing, the merchant server estimates non-payment abuse risk outside checkout. The May 2026 guide uses Payment Evaluation. The November guide uses Billing Evaluation in preview and describes evaluation as usage accrues and before invoice finalization. Both use `signals.non_payment_abuse.risk_level` and describe a fail-open request. See [[source-stripe-radar-payg-abuse]] for the dated contracts, and [[source-stripe-radar-free-trial-abuse]] for the card-save stage before there is accrued usage.
+
+- [[source-stripe-billing-subscriptions-manage-fraud#Recovery policy and earlier intervention]] — Postpaid risk evaluation before the cycle ends and merchant-controlled responses.
 
 ## Free Trial Abuse Prevention
 

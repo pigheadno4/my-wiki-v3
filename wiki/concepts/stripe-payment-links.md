@@ -41,6 +41,8 @@ Stripe's no-code shareable payment URL product. Customers pay on a Stripe-hosted
 
 **Checkout Studio route (2026-11-07 overview):** The [[source-stripe-payment-links]] overview links a Payment Links management route labeled **Private preview** for configuration, performance monitoring, and experiments across Checkout integrations. The overview link does not establish account access, eligibility, or experiment results.
 
+- [[source-stripe-get-started-account-profile#November 2026 Stripe account business profile]] — adding an active customer-choice Payment Link to a Stripe business profile.
+
 ## Payment Links vs Invoicing
 
 | | Payment Links | Invoicing |
@@ -56,6 +58,8 @@ Stripe's no-code shareable payment URL product. Customers pay on a Stripe-hosted
 | Reconciliation | URL parameters | Auto-reconciliation |
 | Stripe Tax | ✓ | ✓ |
 
+- [[raw/stripe-invoicing-2026-11-07]] — Dated Stripe Invoicing documentation hub.
+
 ## API Key Details
 
 - **Create**: `stripe.paymentLinks.create({ line_items: [{ price, quantity }] })`
@@ -65,6 +69,14 @@ Stripe's no-code shareable payment URL product. Customers pay on a Stripe-hosted
 - **Customer-defined price**: set `custom_unit_amount: { enabled: true }` on Price object
 - **Override payment methods**: ordinary Payment Links can specify `payment_method_types`. Managed Payments links use Stripe’s dynamic selection. [[source-stripe-managed-payments-payment-links]]
 - **Pricing models (November 7, 2026 create guide)**: Flat rate or tiered for recurring products, and flat rate or package for one-off products. The April and November catalog overviews mark tiered, usage-based, and decimal amounts Disallowed for Payment Links. The flat-rate API examples do not resolve the tiered mismatch or establish compatibility for all price subtypes. See [[source-stripe-products-prices]].
+
+- [[source-stripe-api-payment-link-create]] — November 2026 Create API reference for line-item limits, application fees and resulting Checkout Session settings.
+- [[source-stripe-api-payment-link-object]] — November 2026 object reference for URL and active state, response expansion and Checkout settings.
+- [[source-stripe-payment-links#Retrieve the full list of line items]] — November 2026 API reference for full, paginated line-item retrieval.
+
+- [[source-stripe-api-payment-link-create#September 2024 Acacia Payment Link payment methods|September 2024 Acacia Payment Link payment methods]] — Dated Multibanco, Twint and Zip enum additions on Payment Link requests and responses.
+
+- [[source-stripe-payment-links#December 2024 Acacia Payment Link trial period update|December 2024 Acacia Payment Link trial period update]] — 2024-12-18.acacia changelog for updating the free-trial length on future subscriptions through an ordinary link.
 
 ## PHP 21.3.0 Update Surface
 
@@ -93,6 +105,11 @@ Payment Link create/update still accept `payment_method_types` in this version; 
 | Custom domain | Dashboard setting | Use your subdomain instead of `buy.stripe.com` |
 
 **URL parameters**: `prefilled_email`, `locked_prefilled_email` (takes precedence over prefilled_email), `prefilled_promo_code`, `locale`; `prefilled_amount` sets an editable starting amount only for pay-what-you-want links, with a positive smallest-unit value within configured minimum/maximum. Invalid values fall back to the stored preset or empty state; fixed-price links ignore it and multi-currency behavior is restricted. See [[source-stripe-payment-links]] (2026-11-07 customize capture).
+
+- [[source-stripe-payment-links#January 2025 Acacia Payment Link phone collection update|January 2025 Acacia Payment Link phone collection update]] — 2025-01-27.acacia changelog for toggling phone-number collection on an existing ordinary Payment Link.
+- [[source-stripe-payment-links#March 2025 Basil Payment Link custom field defaults|March 2025 Basil Payment Link custom field defaults]] — Basil documents text, numeric and dropdown custom-field `default_value` on Payment Link Create, Update and Object, with payment-page prefill.
+
+- [[source-stripe-payment-links#May 2026 Dahlia Payment Link card brand restrictions|May 2026 Dahlia Payment Link card brand restrictions]] — The May 2026 Dahlia Payment Link Create and Update release documents `brands_blocked` and the restriction on blocking every supported brand.
 
 ## Automatic surcharge preview (2026-11-07 customize guide)
 
@@ -124,6 +141,10 @@ The [[source-stripe-payment-links]] customize capture describes an API-only US p
 - **Buy button**: embed on website via Dashboard → copy/paste code
 - **Deactivate**: set `active: false` (API) or Dashboard overflow menu → Deactivate; **cannot delete**, only deactivate/reactivate
 
+- [[source-stripe-payment-links#Update an existing Payment Link]] — November 2026 Update API reference for link state, metadata and the effect of `submit_type` on the returned URL hostname.
+
+- [[source-stripe-payment-links#July 2026 Dahlia Payment Link Update parameters|July 2026 Dahlia Payment Link Update parameters]] — Dated API Update inputs for shipping options, consent collection and intended future usage.
+
 ## Promotions, Upsells, and Optional Items
 
 - **Promotion codes**: `allow_promotion_codes: true`; create coupon → promo code in Dashboard; use `prefilled_promo_code` URL param to prefill; **caveat**: one-time Payment Links create guest customers by default, so promotion codes restricted to first-time orders won’t work as expected. See [[source-stripe-payment-links]].
@@ -131,12 +152,16 @@ The [[source-stripe-payment-links]] customize capture describes an API-only US p
 - **Optional items**: up to 10; `optional_items: [{ price, quantity, adjustable_quantity? }]`; supports min/max quantity
 - **Cross-sells**: product-level config in Dashboard; auto-adds optional item across all eligible payment links for that product; **cross-sells won't appear if `optional_items` is set on the payment link directly**
 
+- The November 2026 Create API supports up to 20 combined line items and optional items, with at most 10 optional items. [[source-stripe-api-payment-link-create]]
+
 ## Shipping Rates
 
 - **API**: `stripe.shippingRates.create({ display_name, type: 'fixed_amount', fixed_amount: { amount, currency }, delivery_estimate: { minimum/maximum: { unit: 'business_day', value } } })`
 - **Add to link**: `shipping_options: [{ shipping_rate: id }]`
 - **Constraint**: shipping rates work with **one-time prices only** — not recurring/subscription prices
 - Requires collecting billing + shipping address first
+
+- [[source-stripe-payment-links#July 2026 Dahlia Payment Link Update parameters|July 2026 Dahlia Payment Link Update parameters]] — Dated Update route for up to five existing rates and empty-array clearing.
 
 ## Key Constraints
 
@@ -146,6 +171,8 @@ The [[source-stripe-payment-links]] customize capture describes an API-only US p
 - Async payment methods (bank debits, vouchers): 2–14 days to confirm; use webhooks for fulfillment
 - Mobile (iOS Dashboard app): product/subscription links only — customer-chooses not supported
 - PCI compliance handled by Stripe
+
+- [[source-stripe-connect-payment-links#November 2026 Connect Payment Links]] — Connect Payment Links charge-type scope, Dashboard transfer steps and webhook evidence.
 
 ## Related Concepts
 

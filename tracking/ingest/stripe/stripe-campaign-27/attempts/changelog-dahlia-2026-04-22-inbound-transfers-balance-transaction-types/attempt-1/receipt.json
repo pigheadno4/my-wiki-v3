@@ -1,0 +1,69 @@
+{
+  "job_id": "changelog-dahlia-2026-04-22-inbound-transfers-balance-transaction-types",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-04-22/inbound-transfers-balance-transaction-types",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-04-22-inbound-transfers-balance-transaction-types-2026-11-07.md",
+  "raw_sha256": "a9dc55883af035fbff7fd0c79af5f997e6e92b147a84e96ec5e34289517b27b7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 152
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Adds the `inbound_transfer` and `inbound_transfer_reversal` values",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-inbound-transfers-balance-transaction-types-2026-11-07.md:9"
+    },
+    {
+      "text": "`inbound_transfer`: Identifies an inbound transfer transaction",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-inbound-transfers-balance-transaction-types-2026-11-07.md:15"
+    },
+    {
+      "text": "`inbound_transfer_reversal`: Identifies a reversal of an inbound transfer",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-inbound-transfers-balance-transaction-types-2026-11-07.md:16"
+    },
+    {
+      "text": "include `Stripe-Version: 2026-04-22.dahlia`",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-inbound-transfers-balance-transaction-types-2026-11-07.md:70"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 832, 1618, 2863 and 3481",
+      "finding": "Indexes the Balance Transaction object, v2 Inbound Transfer object, and related dated Balance Transaction type changes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-transactions-object.md",
+      "scope": "lines 31-57",
+      "finding": "Accounting and source objects differentiates type and reporting_category. Its dated type changes do not expose the v2 inbound/reversal pair."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-money-management-inbound-transfers-object.md",
+      "scope": "lines 12-22",
+      "finding": "The v2 object describes its own transfer_history state classifier. The new ledger entries belong to a different field and object."
+    }
+  ],
+  "findings": [
+    "2026-04-22.dahlia adds `inbound_transfer` and `inbound_transfer_reversal` to BalanceTransaction.type for transactions associated with v2 Inbound Transfers and their reversals (raw lines 5-26).",
+    "The capture says this lets integrations distinguish inbound funding and reversal and monitor reversed-transfer activity for Financial Account v2 (raw lines 9-18).",
+    "The Balance Transaction and upgrade references use Dahlia. Linked v2 transfer and Financial Account docs use the same-date preview (raw lines 9-18 and 64-75)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture supplies the new ledger classification for recognizing v2 funding versus reversal. Existing sources describe generic Balance Transaction enums and the separate transfer object's state without this practical reconciliation route.",
+  "proposed_routing": "Use wiki/sources/source-stripe-api-balance-transactions-object.md → Accounting and source objects for a dated type mapping, cross-routed from wiki/sources/source-stripe-api-v2-money-management-inbound-transfers-object.md → Determine current status from history as separately scoped reconciliation context.",
+  "uncertainties": [
+    "The release lacks reporting_category mapping, amount signs, ledger record counts, timing and a per-failure-state mapping. It does not imply every unsuccessful or canceled inbound transfer generates a reversal.",
+    "Linked Inbound Transfer v2 and Financial Account v2 details are navigational for this receipt."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-04-22/inbound-transfers-balance-transaction-types `2026-04-22.dahlia` adds `inbound_transfer` and `inbound_transfer_reversal` to `BalanceTransaction.type`. For v2 Inbound Transfer activity, the first identifies an inbound transfer transaction and the second identifies a reversal. Stripe presents the types as a way to track funding and monitor reversed activity in the Financial Account v2 context (raw lines 5-26). Direct REST uses the Dahlia header, while the linked v2 schema pages use the same-date preview (raw lines 9-18 and 64-75). The release provides no amounts, signs, mapping to `reporting_category`, event timing or guarantee of a reversal for every failure.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-04-22/inbound-transfers-balance-transaction-types Use `source_required` under `Accounting and source objects` in `wiki/sources/source-stripe-api-balance-transactions-object.md`, with a cross-route from `Determine current status from history` in the v2 Inbound Transfer object source. The indexed pages cover generic transaction types and transfer-history states, leaving the exact versioned funding/reversal identification gap. This release gives both discriminator values and their matching scopes (raw lines 9-26 and 64-75). Linked v2 API pages are navigation (raw lines 9-18). Keep the Balance Transaction `type` separate from its `reporting_category` and v2 transfer-history state, and preserve the missing signs, timing and failure-to-reversal mapping."
+  }
+}

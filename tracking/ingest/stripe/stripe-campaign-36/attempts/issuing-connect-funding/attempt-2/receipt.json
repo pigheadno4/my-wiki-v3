@@ -1,0 +1,89 @@
+{
+  "job_id": "issuing-connect-funding",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/issuing/connect/funding",
+  "raw_path": "raw/stripe-issuing-connect-funding-2026-11-07.md",
+  "raw_sha256": "f88e8da2a8123b6451ea94801d12968e01f909475356117d3d88a6a754dffe8f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 474
+    }
+  ],
+  "quotes": [
+    {
+      "text": "**Pull funding** is the default funding option in the US and isn’t available in the EU or the UK.",
+      "location": "raw/stripe-issuing-connect-funding-2026-11-07.md:15"
+    },
+    {
+      "text": "Create both the bank account token and `source` on the connected account you want to fund.",
+      "location": "raw/stripe-issuing-connect-funding-2026-11-07.md:44"
+    },
+    {
+      "text": "Each call to the test endpoint simulates a new bank transfer.",
+      "location": "raw/stripe-issuing-connect-funding-2026-11-07.md:168"
+    },
+    {
+      "text": "Funds won’t be available in the Issuing balance while the transfer is pending.",
+      "location": "raw/stripe-issuing-connect-funding-2026-11-07.md:427"
+    },
+    {
+      "text": "specifying the `source_balance` of the payout as `issuing.`",
+      "location": "raw/stripe-issuing-connect-funding-2026-11-07.md:465"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Stripe provider index leads to platform-specific sources."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing funding references",
+      "finding": "Catalogs Funding Instructions Create and simulation."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Funding",
+      "finding": "Current concept has the generic Issuing Funding Instructions route, without the Connect funding decision and withdrawal path."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-funding-instructions-create.md",
+      "scope": "Overview and Inputs and returned instructions",
+      "finding": "Documents reused instructions and a dated EU example without establishing regional availability."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-funding-instructions-fund.md",
+      "scope": "Overview and Request and response",
+      "finding": "Confirms test-only helper and the example response type, without request units or bounds stated in that API capture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-top-ups.md",
+      "scope": "November 2026 Connect balance top-ups",
+      "finding": "Covers the distinct platform Payments balance funding flow, not connected-account Issuing balance funding."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payouts-create.md",
+      "scope": "Source balance and destination",
+      "finding": "Covers the generic source_type enum rather than this guide's Issuing-specific source_balance example."
+    }
+  ],
+  "findings": [
+    "US pull funding uses verified connected-account bank Sources and mandate evidence. The guide documents a connected-account top-up into Issuing, separately from funding a platform Payments balance. The guide says the integration must retain access to its locally stored Source tokens, describing no programmatic token retrieve/list route after creation in this flow.",
+    "Push funding separates US preview, EU and UK instructions and sandbox examples. The EU SEPA row has an anomalous GBP maximum despite EUR currency.",
+    "Connected account Payments-to-Issuing transfer is a private beta with market-dependent timings and an available-balance bound. The guide separates pending from available balance and illustrates Issuing-source payouts."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide gives the distinct connected-account funding workflow and addresses market differences, sandbox inputs and a payout field beyond individual API references.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-connect-funding.md. Add a reciprocal link from wiki/concepts/stripe-issuing.md#Funding and dated guide discovery in wiki/stripe-index.md. Cross-link wiki/sources/source-stripe-api-issuing-funding-instructions-create.md#Inputs and returned instructions, wiki/sources/source-stripe-api-issuing-funding-instructions-fund.md#Request and response, and wiki/sources/source-stripe-api-payouts-create.md#Source balance and destination.",
+  "uncertainties": [
+    "The regional table repeats an EU SEPA maximum denominated in GBP while listing EUR support. Preserve the literal discrepancy and avoid inferring a corrected threshold.",
+    "The guide calls US push a beta, labels the US branch private preview and separately says activated Euro/UK accounts for its EU and UK API branches. The capture does not establish present availability or account entitlement.",
+    "The payout example uses source_balance=issuing, distinct from the generic API reference's source_type values. Do not generalize the specialized parameter across payout endpoints or versions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/connect/funding describes allocating funds to the connected Issuing balance, separate from earnings and payouts, before card use. US pull is documented as the default, requires a verified bank account, and excludes EU/UK. The guide gives online mandate evidence or retained offline evidence, creates bank token and ACH debit Source on the connected account, verifies two microdeposits and passes that Source to a top-up with destination_balance=issuing (raw lines 9-46, raw lines 78-105). This flow's guide tells the platform to keep the Source tokens retrievable in its own system because it describes no programmatic retrieve or list route for those tokens after creation (raw line 46). Push uses reusable regional instructions for the currency, with US preview and EU/UK activation conditions. US uses ABA for ACH or domestic wire, EU an IBAN for SEPA and UK sort code details for FPS/BACS in the shown fixtures. The table gives estimated arrival and contains the unresolved GBP-labeled maximum on its EUR/SEPA row (raw lines 108-160, raw lines 209-265, raw lines 310-363). Sandbox helper requests use a positive minor-unit integer and currency, each simulating a transfer. Confirm test balances separately, and keep the unsupported-client-library note scoped to the US preview subsection (raw lines 164-205, raw lines 267-307, raw lines 366-406). The separate private-beta Balance Transfer uses connected-account Payments as source and Issuing as destination. It describes US instant 24x7 versus one business day for UK/euro-area transfers, bounded by available funds, with pending amounts unavailable to Issuing (raw lines 409-433). Pass the account header to retrieve issuing.available and to make an Issuing-source payout to the external bank account (raw lines 435-474). These guide facts and non-live fixtures do not prove access or actual money movement.",
+    "Q2": "https://docs.stripe.com/issuing/connect/funding warrants source_required at wiki/sources/source-stripe-issuing-connect-funding.md with reciprocal navigation from wiki/concepts/stripe-issuing.md#Funding and the Stripe provider index. The generic Funding Instructions and test helper sources do not unify the connected-account Source/mandate flow, regional branches and preview states, separate private-beta Payments transfer, and issuing-source payout (raw lines 11-105, raw lines 108-177, raw lines 209-235, raw lines 310-336, raw lines 409-474). Preserve the EU maximum's currency mismatch and the specialized payout source_balance spelling separately from the general source_type reference and account eligibility. Preserve the guide's instruction to retain the Source tokens for later lookup in the integration's own system, scoped to its token terminology and not general Source object retrieval (raw line 46). Bank account token, mandate, Balance and Payout endpoints linked by the guide are adjacent authority and navigation (raw lines 24-46, raw lines 429-474)."
+  }
+}

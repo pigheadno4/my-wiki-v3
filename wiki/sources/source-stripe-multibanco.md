@@ -36,6 +36,8 @@ The May 7 and November 7, 2026 overviews describe Multibanco (`multibanco`) as a
 - May describes direct charges, destination charges, and separate charges and transfers. Connected accounts using the standard Stripe Dashboard can enable the method in Payment methods. For connected accounts with Express Dashboard or no Stripe-hosted Dashboard, November directs platforms to request `multibanco_payments` and verify that it is `active` before accepting the method.
 - In November, a payment-level `statement_descriptor` can be set. Otherwise Stripe uses the account-level descriptor. For Connect, direct charges and charges using `on_behalf_of` use the connected account's descriptor. Destination and separate charges and transfers without `on_behalf_of` use the platform's descriptor. The display varies by bank.
 
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-mutlibanco-support-2026-11-07]] — Acacia Billing Multibanco support.
+
 ## Related
 
 - [[stripe]]

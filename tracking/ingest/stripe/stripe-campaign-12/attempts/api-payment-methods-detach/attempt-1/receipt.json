@@ -1,0 +1,86 @@
+{
+  "job_id": "api-payment-methods-detach",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_methods/detach",
+  "raw_path": "raw/stripe-api-payment-methods-detach-2026-11-07.md",
+  "raw_sha256": "85d5b7b0799eafa0f1934ea6c2e432cdd6871d497922155d6ceba7395c6d174c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "once detached, a PaymentMethod can no longer be used for payments or re-attached to a Customer.",
+      "location": "raw/stripe-api-payment-methods-detach-2026-11-07.md:7"
+    },
+    {
+      "text": "/v1/payment_methods/{{PAYMENT_METHOD_ID}}/detach",
+      "location": "raw/stripe-api-payment-methods-detach-2026-11-07.md:19"
+    },
+    {
+      "text": "\"customer\": null",
+      "location": "raw/stripe-api-payment-methods-detach-2026-11-07.md:69"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-payment-methods-detach-2026-11-07.md:78"
+    },
+    {
+      "text": "Returns a PaymentMethod object.",
+      "location": "raw/stripe-api-payment-methods-detach-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root routes Stripe through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 19-23, 94-98 and 737-740",
+      "finding": "Routes the general Payment Methods surface and saved Payment Element guide separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-methods.md",
+      "scope": "lines 39-47",
+      "finding": "Reviews reuse and attachment constraints but lacks this irreversible REST operation."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-methods.md",
+      "scope": "lines 94-104",
+      "finding": "Routes the Payment Methods API guide and relevant method-specific pages."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-element-saved-pms.md",
+      "scope": "lines 43-56",
+      "finding": "Covers Payment Element removal and active subscription implications specific to that UI."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-save-during-payment.md",
+      "scope": "saved method removal at line 25",
+      "finding": "Describes a separate Checkout UI constraint for active subscriptions without a backup."
+    }
+  ],
+  "findings": [
+    "POST /v1/payment_methods/:id/detach requires a PaymentMethod ID and returns a PaymentMethod. Detachment is permanent: this object cannot be used for payments or reattached to a Customer afterward.",
+    "The example prerequisite only creates a US bank PaymentMethod and shows no attachment step, but the response sample is a test-mode card with customer=null. The version header is 2026-10-28.endive.",
+    "Product surface saved-method removal, redisplay controls and payment method detachment warrant separate routing. This API leaf does not state downstream subscription or invoice behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This irreversible operation and loss of capability must be directly discoverable from the general Payment Methods route. The saved-method UI sources handle conditional removal and do not establish this object-level contract.",
+  "proposed_routing": "Add a cited Detach API subsection to the Payment Methods source with a reciprocal link from the concept and cross-links to separately scoped subscription and UI removal guidance.",
+  "uncertainties": [
+    "Error responses, repeated or already-unattached behavior, ownership variants, and subscription/default behavior are unspecified. The setup and return fixture mismatch prevents it from establishing a complete execution example."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_methods/detach documents POST /v1/payment_methods/:id/detach. Detachment is permanent and irreversible, and the detached object can no longer be used for payments or reattached to a Customer (raw lines 5-7 and 16-22). It requires the PaymentMethod ID and returns a PaymentMethod (raw lines 76-83). The Endive example's setup only creates a US bank method, while its response depicts a test-mode card with a null customer (raw lines 9-22 and 26-74). The capture gives no error or repeated-call behavior, or impact on defaulting, active subscriptions and pending payments.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment_methods/detach. The existing Payment Methods source covers reuse, and separate Payment Element/Checkout guides describe saved-method removal in their specific scopes. Directly expose the factual object-level irreversibility and loss of payment and reattachment capability (raw line 7 and raw lines 76-83). Link the UI guides for navigation without moving their subscription conditions into the REST contract. Preserve the Endive and test scope and the mismatch between bank setup and card response (raw lines 9-22 and 26-74)."
+  }
+}

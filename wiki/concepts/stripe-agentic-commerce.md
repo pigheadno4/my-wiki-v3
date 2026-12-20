@@ -24,6 +24,8 @@ The November 7, 2026 retail guide describes four independently usable stages: ca
 
 A seller running its own UCP checkout can advertise the Stripe Payments handler and accept a card SPT on checkout completion. The seller confirms a Stripe PaymentIntent with that token. See the November 7, 2026 [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp|seller-run UCP checkout guide]] for prerequisites and the seller-side contract.
 
+- [[source-stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents#November 2026 agentic selling for Connect SaaS platforms]] — Agentic selling access, product feed and optional order hooks for Connect SaaS platforms.
+
 ## Catalog Feed API (v2)
 
 ```js
@@ -51,6 +53,8 @@ Listen to `checkout.session.completed`. Expand with `Stripe-Version: 2025-12-15.
 **Checkout customization hook**: dynamic tax rates + shipping options returned to Stripe before checkout; same idempotency requirement.
 
 The November 7, 2026 retail guide marks order approval, checkout customization, and the product price and availability hook as Frontier. Handling every checkout event through seller-hosted endpoints is a separate US-only private preview. See [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks]] for the request and response contracts and their payment boundaries.
+
+- [[source-stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents#Checkout hooks, tax and fees]] — Connect SaaS checkout hooks, separate timeout behavior and exact response scopes.
 
 ## Manual Capture
 
@@ -95,6 +99,8 @@ ACS also enables AI interfaces (agents) to embed commerce. Two modes:
 **MPF warning**: agents with end-to-end checkout may have marketplace facilitator tax obligations
 
 - [[source-stripe-agentic-commerce-agents-webmcp]] — November 2026 experimental browser WebMCP guide for Stripe payment UIs, runtime discovery and user confirmation.
+
+- [[source-stripe-agentic-commerce-for-agents#April 2026 preview Orchestrated Commerce Agreements API|April 2026 preview Orchestrated Commerce Agreements API]] — The April 22, 2026 preview documents automatic agreement confirmation on behalf of the agent at first SPT issuance to the seller, and on behalf of the seller when the SPT payment is processed.
 
 ## MCP App Monetization
 

@@ -45,6 +45,8 @@ The April capture included a standalone Dashboard Terms-of-Service acceptance st
 - April one-time table (lines 191-217) included `payment_intent_data.setup_future_usage` and `payment_method_options.{payment_method}.setup_future_usage` among the fields to remove. The November guide and scoped September changelog above document the later status of these two fields.
 - April uses Node.js examples and November uses cURL, both with the same minimum API version. The updated sample language, step numbering and clearer test headings are presentation changes.
 
+- [[source-stripe-managed-payments-changelog#April 2026 Dahlia Managed Payments API surface]] — 2026-04-22.dahlia reference. Dated Managed Payments Checkout and Payment Link activation and object surfaces.
+
 ## Testing and Price Tax Behavior
 
 The guides describe varying billing addresses to test tax calculations and reviewing transaction details in the Dashboard. Sandbox purchases have no automatic receipt email. The Dashboard can send a receipt manually for preview. Sandbox purchases do not appear in the Link app. The guide uses a repeat Checkout Session to test Link account checkout and a live-mode Session for testing the app’s order-management tools. See April lines 219-271 and November lines 150-200.

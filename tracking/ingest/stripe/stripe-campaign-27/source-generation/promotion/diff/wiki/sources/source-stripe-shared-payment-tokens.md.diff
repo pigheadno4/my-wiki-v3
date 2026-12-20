@@ -1,0 +1,61 @@
+--- wiki/sources/source-stripe-shared-payment-tokens.md
++++ wiki/sources/source-stripe-shared-payment-tokens.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Shared Payment Tokens"
+ type: source
+ date_ingested: 2026-11-09
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-04-22-shared-payment-issued-token-2026-11-07.md"
+   - "stripe-api-shared-payment-issued-token-create-2026-11-07.md"
+   - "stripe-shared-payment-tokens-2026.md"
+ tags: [stripe, spt, shared-payment-token, agentic-commerce, payment-method, agent, seller, machine-payments]
+@@ -14,6 +15,8 @@
+ ## Overview
+ 
+ The full 2026-05-12 Stripe guide describes Shared Payment Tokens (SPTs) from both roles: an agent issues a scoped grant of a customer's payment method to a seller, and the seller receives a granted token for payment processing. That capture says SPTs are available to agents, customers, and sellers in the US; it does not establish present-day geography or account eligibility. The 2026-11-07 capture at the same base URL is a short variant index for Sellers, Agents, and Connect platforms. Its omission of detailed flows does not show that SPT functionality was removed, and the Connect variant body was not captured in this job.
++
++- [[source-stripe-agentic-commerce-for-agents#April 2026 preview Orchestrated Commerce Agreements API]] — 2026-04-22.preview reference. Dated OCA role-specific automatic creation and manual operations.
+ 
+ ## Seller perspective — May 2026 guide
+ 
+@@ -32,6 +35,8 @@
+ 
+ - [[source-stripe-api-shared-payment-granted-token-object]] — November Granted Token object and its deactivation-reason values. The May webhook guidance has its own scope.
+ 
++- [[raw/stripe-changelog-dahlia-2026-04-22-shared-payment-granted-token-2026-11-07]] — 2026-04-22.preview reference. Dated preview Shared Payment Granted Token API.
++
+ ## Agent perspective — May 2026 guide
+ 
+ - **Collect and issue:** Collect the seller's Stripe profile during onboarding. The Payment Element example uses `paymentMethodCreation: 'manual'` and `sellerDetails.networkBusinessProfile` to present buyer methods compatible with that seller, then `stripe.preparePaymentMethod({ elements })` and the server-side public-preview `stripe.sharedPayment.issuedTokens.create(...)` example. The issued token carries the seller profile and limits for currency, maximum amount, and expiration; the agent shares its ID with the seller for a transaction. The guide requires HTTPS before accepting live payments.
+@@ -46,6 +51,20 @@
+ - [[raw/stripe-api-shared-payment-issued-token-revoke-2026-11-07]] — Revoke an Issued Token through the issuer-side API. Test grant revocation uses a separate endpoint.
+ 
+ - [[source-stripe-api-shared-payment-issued-token-object]] — November Issued Token status, next-action and lifecycle fields alongside the separately dated agent workflow.
++
++### April 2026 preview Shared Payment Issued Token
++
++The April 22, 2026 preview introduces issuer-side `SharedPayment.IssuedToken`. The title and Impact text describe agents giving trusted sellers scoped access so sellers can make payments without directly handling sensitive customer payment information. The opening paragraph refers more generally to trusted agents making payments on behalf of customers. See [[stripe-shared-payment-tokens#Agent Flow|the agent flow]] and the separate [[source-stripe-api-shared-payment-granted-token-object|seller-side Granted Token view]].
++
++| Issuer operation | REST path |
++| --- | --- |
++| Create | `POST /v1/shared_payment/issued_tokens` |
++| Retrieve | `GET /v1/shared_payment/issued_tokens/{shared_payment_issued_token}` |
++| Revoke | `POST /v1/shared_payment/issued_tokens/{shared_payment_issued_token}/revoke` |
++
++The object includes `network_business_profile` for business context. Its reference fragment places it under `seller_details`. See the later [[source-stripe-api-shared-payment-issued-token-object#Example and seller fields|Issued Token seller fields]] for the separate naming and fixture evidence. Stripe says validation checks Orchestrated Commerce Agreements. The release leaves specific predicates, error behavior, entitlement, profile requiredness, and payment outcomes unspecified.
++
++The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
+ ### November 2026 Shared Payment Issued Token Create API
+ 
+@@ -74,5 +93,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-04-22-shared-payment-issued-token-2026-11-07|April 2026 preview Shared Payment Issued Token changelog]]
+ - [[raw/stripe-api-shared-payment-issued-token-create-2026-11-07|Create SharedPaymentIssuedToken API, captured 2026-11-07]]
+ - [[raw/stripe-shared-payment-tokens-2026|May 12, 2026 full seller and agent guide]]

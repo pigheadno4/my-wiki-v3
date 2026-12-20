@@ -1,0 +1,73 @@
+{
+  "job_id": "billing-subscriptions-pause-schedules",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/pause/schedules",
+  "raw_path": "raw/stripe-billing-subscriptions-pause-schedules-2026-11-07.md",
+  "raw_sha256": "9f3d618afdf61bae897d94d8b0b1d55512ca69b416082791b492e16fe8058b26",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 404
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode.md) and `charge_automatically` collection for the subscription and every schedule phase.",
+      "location": "raw/stripe-billing-subscriptions-pause-schedules-2026-11-07.md:17"
+    },
+    {
+      "text": "Each subscription schedule can have only one pause schedule at a time.",
+      "location": "raw/stripe-billing-subscriptions-pause-schedules-2026-11-07.md:45"
+    },
+    {
+      "text": "For a pause schedule, `payment_behavior` defaults to `resume_on_payment_success`.",
+      "location": "raw/stripe-billing-subscriptions-pause-schedules-2026-11-07.md:164"
+    },
+    {
+      "text": "With no `key` or an unknown `key`, Stripe creates a new pause schedule and discards the existing one, including its settings and status.",
+      "location": "raw/stripe-billing-subscriptions-pause-schedules-2026-11-07.md:194"
+    },
+    {
+      "text": "the subscription remains paused.",
+      "location": "raw/stripe-billing-subscriptions-pause-schedules-2026-11-07.md:350"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 659, 680 and 686–687",
+      "finding": "Indexes direct pause, payment collection pause and subscription schedules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pause.md",
+      "scope": "lines 18–38",
+      "finding": "Separates direct true pause, payment collection and trial-end behavior and points to the schedule guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-schedules.md",
+      "scope": "lines 21–35",
+      "finding": "Describes generic phase, end and release behavior without the full pause action contract."
+    }
+  ],
+  "findings": [
+    "Flexible billing and automatic collection are required for the subscription and every phase. Pause schedules attach to Subscription Schedules; one entry per schedule; date/trial and end_behavior limits apply.",
+    "Existing key preserves omitted settings; missing/unknown key replaces. Pending / requires_action blocks changes. Scheduled resume defaults to resume_at and resume_on_payment_success; direct resume defaults differ.",
+    "Resume states are separate from subscription status and payment success. Manual uncollectible can resolve the pending update; automatic uncollectible leaves paused. Void/expiry produces error. Failed pause can strand planned resume unless both dates updated.",
+    "Renewal runs after pause; simultaneous pause precedes phase, phase precedes resume. Phase settings still apply while paused, but charges/prorations and scheduled invoice items are suppressed within documented scope."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Direct pause and general schedule sources do not cover destructive replacement, resume-payment lifecycle, or concurrent phase and billing boundaries.",
+  "proposed_routing": "Add a dedicated subscription pause schedules source under Billing and reciprocal links from the existing true pause and schedules sources.",
+  "uncertainties": [
+    "The dated 2026-09-30.endive samples establish a documented workflow, without proving current rollout, timing or observed service/payment outcomes."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/pause/schedules documents true pause via an attached Subscription Schedule, flexible billing and charge_automatically throughout, with subscription_write and preview invoice_read for restricted keys. A single pause schedule can contain optional resume. Date rules include a 20-year cap, resume after pause, no trial, and strict-before end for cancel versus boundary allowed for release (raw lines 9-69). The Endive examples use Stripe-Version 2026-09-30.endive. Scheduled resume defaults to resume_at and resume_on_payment_success, versus now and resume_on_payment_attempt for direct resume. A future schedule leaves the subscription unchanged until execution; paused/resumed webhooks signal completion, not scheduling or attempt (raw lines 154-173). Keep existing key to retain omitted values. Missing/unknown key discards previous settings and status, and a preview returns one next invoice without saving. Pending or requires_action blocks edit/removal/replacement (raw lines 194-237). Resume can succeed to active or past_due. With pending_update, paid or manual uncollectible resolves, automatic uncollectible can stay paused, and void/expiry leaves paused/error. Rescheduling a failed pause and its skipped resume needs both times updated (raw lines 315-359). Pause runs before renewal/phase, phase before resume; phases can change items while paused without ordinary recurring or proration billing (raw lines 361-404). Test cases are not observed outcomes.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/pause/schedules. Add a source alongside direct true-pause and generic schedule documentation. The key/replacement and next-invoice-only preview behavior, resume statuses and payment outcomes, plus phase and renewal ordering are factual and affect service restoration (raw lines 194-237 and raw lines 315-394). The operation and test links route to further guidance. Preserve manual versus automatic uncollectible, pending mutation restrictions, attempt versus success, and the example API version 2026-09-30.endive."
+  }
+}

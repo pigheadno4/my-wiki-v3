@@ -1,0 +1,139 @@
+--- wiki/sources/source-stripe-subscriptions-invoices.md
++++ wiki/sources/source-stripe-subscriptions-invoices.md
+@@ -2,10 +2,15 @@
+ title: "Stripe Subscriptions — Subscription Invoices"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-11-30
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/invoices/subscription"
+ raw_files:
++  - "stripe-api-invoiceitems-create-2026-11-07.md"
++  - "stripe-api-invoiceitems-update-2026-11-07.md"
++  - "stripe-api-invoices-delete-2026-11-07.md"
++  - "stripe-api-invoices-update-2026-11-07.md"
++  - "stripe-api-invoices-void-2026-11-07.md"
+   - "stripe-api-invoice-line-item-bulk-2026-11-07.md"
+   - "stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07.md"
+   - "stripe-api-invoice-line-item-retrieve-2026-11-07.md"
+@@ -39,6 +44,10 @@
+ 3. Stripe attempts finalization and payment with the saved default payment method.
+ 4. If payment succeeds, invoice status becomes `paid`.
+ 
++- [[source-stripe-api-invoices-object]] — Invoice status, retry accounting, and frozen customer details.
++
++- [[source-stripe-api-invoices-pay]] — Invoice payment attempt and explicitly out-of-band payment input.
++
+ ## Saved-default payment method fallback (2026-11-07)
+ 
+ When collecting an invoice payment, Stripe uses the first available saved method in this order:
+@@ -62,10 +71,26 @@
+ 
+ During the approximately one-hour draft period after `invoice.created`:
+ - Add items with an invoice item create request specifying `invoice` for that draft invoice.
+-- Omitting the `invoice` parameter makes the item pending for a future invoice instead.
++- Omitting the `invoice` parameter makes the item pending for a future invoice instead. See [[source-stripe-subscriptions-invoices#Create an Invoice Item]] for the next scheduled subscription invoice scope and the separate standalone Invoice Create option.
+ - Up to 250 invoice items can be added to an invoice.
+ 
+ **Pause for review**: within one hour of `invoice.created`, set `auto_advance=false` to prevent automatic payment attempts and emailing while reviewing; resume automatic collection with `auto_advance=true` when ready. The cited passage does not separately establish whether finalization is prevented (old lines 234–242; new lines 263–271).
++
++- [[source-stripe-api-invoices-create]] — Standalone Invoice creation including draft fields and pending-item behavior.
++
++- [[source-stripe-api-invoices-finalize]] — Manual draft Invoice finalization and its documented preconditions.
++
++- [[source-stripe-api-invoices-object]] — Invoice object fields for draft scheduling and automatic state advancement.
++
++### Update an Invoice
++
++The [November 7, 2026 Update Invoice reference](https://docs.stripe.com/api/invoices/update) documents `POST /v1/invoices/{id}` with a required Invoice ID and an Invoice result. It describes drafts as fully editable. After finalization, monetary values and `collection_method` cannot be changed through the ordinary flow, and for most invoices this also applies to `description`. `days_until_due` and `due_date` are editable only for `send_invoice` drafts. See the separate [[#Finalized-invoice editing preview (2026-11-07)|finalized-invoice editing preview]] for its own scope (Update Invoice raw lines 5–9, 130–134, 148–158, 175–176 and 218–220).
++
++The Update reference states that `auto_advance=false` stops automatic finalization, payment reattempts, reminders, and automatic reconciliation. `automatically_finalizes_at` can schedule finalization up to five years ahead if the invoice remains a draft. Passing `auto_advance=false` disables automatic finalization (Update Invoice raw lines 9 and 139–146). See [[source-stripe-api-invoices]] for the family-level timing and [[source-stripe-billing-apis#Billing object chain]] for separately scoped PaymentIntent creation guidance.
++
++The reference requires an OAuth key or `Stripe-Account` header for an application fee. A specified default payment method or source must belong to the invoice customer, and a source must be chargeable. `effective_at` overrides the displayed issue date. Updating an invoice number leaves the caller responsible for any required numbering consistency across their invoicing systems. See raw lines 136–137, 160–164, 178–199 and 215–216 for the field-level conditions, including connected-account presentation and destination transfers.
++
++The `2026-10-28.endive` example applies metadata and returns a non-live draft. It does not demonstrate a finalization or a change to automatic advancement (Update Invoice raw lines 11–27 and 88–116).
+ 
+ ### Bulk update draft invoice line items
+ 
+@@ -93,7 +118,7 @@
+ 
+ ## Adding items to invoices
+ 
+-- **Future invoice**: create an invoice item for a customer; the item goes to the next invoice. The optional `subscription` parameter targets a specific subscription.
++- **Future invoice**: create an invoice item for a customer; the item goes to the next invoice. The optional `subscription` parameter targets a specific subscription. See [[source-stripe-subscriptions-invoices#Create an Invoice Item]] for the next scheduled subscription invoice scope and the separate standalone Invoice Create option.
+ - **First invoice one-time charge**: use `add_invoice_items` on subscription creation.
+ - **Draft invoice**: create an invoice item with the `invoice` parameter to attach it to that invoice.
+ - **Recurring pending items**: `pending_invoice_item_interval` creates recurring one-off invoices for pending items.
+@@ -102,6 +127,30 @@
+ 
+ The 2026-05-13 capture renders the invoice-item, invoice-create, and subscription-create examples in Node SDK form (old lines 88–115, 152–167, 181–204). The 2026-11-07 capture renders corresponding examples as curl (new lines 145–162, 199–208, 222–235). The format change does not establish SDK deprecation.
+ 
++- [[source-stripe-api-invoiceitems-object]] — Invoice Item object and its relationship to invoice lines.
++
++- [[source-stripe-api-invoiceitems-list]] — List Invoice Items and pending-item filters.
++
++- [[raw/stripe-api-invoiceitems-retrieve-2026-11-07]] — Invoice Item retrieval by ID. Use the separate invoice-scoped line collection to list lines.
++
++### Create an Invoice Item
++
++The [November 7, 2026 Create Invoice Item reference](https://docs.stripe.com/api/invoiceitems/create) documents `POST /v1/invoiceitems`. To attach the new item immediately, provide the ID of an existing draft invoice. An invoice can have up to 250 invoice items. Without an invoice ID, subscription billing adds the pending item to the next applicable scheduled invoice. Setting `subscription` makes other subscriptions' scheduled invoices ignore it. For standalone invoices, the Invoice Item reference uses the singular `pending_invoice_item_behavior` in its `invoice` description (Create Invoice Item raw line 89). The separate November 7 [[source-stripe-api-invoices-create|Invoice Create reference]] documents the plural `pending_invoice_items_behavior` request parameter. It defaults to `exclude`. Use `include` to add pending items when creating the standalone invoice (`raw/stripe-api-invoices-create-2026-11-07.md`, lines 204–211). The Create Invoice Item call returns the new Invoice Item on success and otherwise raises an error (Create Invoice Item raw lines 5–7, 88–89, 109–110, and 128–130).
++
++Negative `amount` or `unit_amount_decimal` reduces the invoice’s `amount_due`. Integer `quantity` is marked for future deprecation in favor of the non-negative decimal-string `quantity_decimal`, which supports up to 12 decimal places. `unit_amount_decimal` also supports up to 12 decimal places. When calculating taxes, `tax_behavior` is required if Stripe Tax has no configured default. Once it is set to inclusive or exclusive, it cannot be changed. Explicit item `tax_rates` override invoice defaults for that item. See [[source-stripe-billing-taxes-collect]] for Billing tax collection and [[source-stripe-api-invoice-line-item-object]] for the separate invoice line object. For edits to an existing draft line, see [[#Update a single draft invoice line item|single invoice line item update]] (Create Invoice Item raw lines 67–68 and 103–126).
++
++The versioned request example uses `2026-10-28.endive` and supplies a Customer and an existing Price through `pricing[price]`. Its setup illustrates a recurring 1,000-unit Price, while the separate non-live response shows a pending item with amount 1,099. See raw lines 9–63 for those examples and lines 65–126 for Customer versus Account, pricing, period, and other parameters.
++
++### Update an Invoice Item
++
++The [November 7, 2026 Update Invoice Item reference](https://docs.stripe.com/api/invoiceitems/update) documents `POST /v1/invoiceitems/{id}` for an item on an upcoming invoice. Stripe says the item can only be updated before its attached invoice is closed. The call takes a required Invoice Item ID and returns the updated item on success, otherwise raising an error. See [[#Update a single draft invoice line item|Update a single draft invoice line item]] for the separate invoice line endpoint and its own pre-finalization restriction (Update Invoice Item raw lines 5–7, 20–27, 68–70 and 120–122).
++
++The reference documents a negative `amount` as a way to apply a credit to the customer’s account. Separately, it says `unit_amount_decimal` is multiplied by quantity and a negative value reduces the invoice’s `amount_due`. These parameter descriptions do not establish accounting equivalence or show an observed balance change (Update Invoice Item raw lines 71–72 and 117–118).
++
++An empty string clears previously defined `invoicing_rules`; this endpoint does not set those rules. An empty string also clears previously defined discounts or tax rates in their respective parameters. Item discounts apply before invoice discounts and prorations cannot be set to `discountable=true`. For field-level constraints, see raw lines 70–118 and [[source-stripe-api-invoiceitems-object#Eligibility and frozen fields]] (Update Invoice Item raw lines 77–87 and 114–115).
++
++The `2026-10-28.endive` request example updates metadata and illustrates a non-live Invoice Item whose invoice is null. The sample does not test the closed-invoice restriction or the rule-clearing operation (Update Invoice Item raw lines 9–66).
++
+ ### Bulk add invoice line items
+ 
+ The [November 7, 2026 Bulk add invoice line items reference](https://docs.stripe.com/api/invoice-line-item/bulk) documents `POST /v1/invoices/{id}/add_lines` for adding multiple lines while the invoice is still a draft. It requires the invoice ID and a `lines` array and accepts optional `invoice_metadata`. Success returns the updated Invoice with newly added lines. Otherwise it raises an error. The capture does not state a maximum batch size or how partial failures are handled (Bulk Add raw lines 5–7 and 209–222).
+@@ -120,7 +169,19 @@
+ 
+ - [[raw/stripe-api-invoice-line-item-2026-11-07]] — November 2026 raw navigation reference for the related invoice-line endpoints.
+ 
++## Delete a draft invoice
++
++The [November 7, 2026 Delete Invoice reference](https://docs.stripe.com/api/invoices/delete) documents `DELETE /v1/invoices/{id}` with a required Invoice ID. It permanently deletes a one-off draft and cannot be undone. Attempts to delete a non-draft fail. For finalized invoices and subscription invoices, the reference directs callers to [[#Voiding invoices|void the invoice]], subject to that operation's separate eligibility (Delete Invoice raw lines 5–7 and 18–39).
++
++The `2026-10-28.endive` request example creates a Customer and an Invoice, then illustrates a success response with `deleted=true`. A failed call raises an error, including when the invoice was already deleted (Delete Invoice raw lines 9–34 and 41–43).
++
+ ## Voiding invoices
++
++### Void an invoice through the API
++
++The [November 7, 2026 Void Invoice reference](https://docs.stripe.com/api/invoices/void) documents `POST /v1/invoices/{id}/void` with a required Invoice ID. The operation irreversibly marks a finalized invoice void and returns the voided Invoice. It retains the Invoice for a paper trail. Stripe advises assessing the local rules for amendments or cancellation and points to [[source-stripe-api-invoices-create|issuing another invoice]] and [[source-stripe-api-credit-notes-create|credit notes]] as possible alternatives (Void Invoice raw lines 5–9, 20–26 and 127–134).
++
++The `2026-10-28.endive` example lists Customer and Invoice creation in its setup, without a separate finalization step. Its non-live response shows `status=void` and null `finalized_at` and `voided_at`. This does not demonstrate an exception to the finalized-invoice prerequisite or establish timestamp behavior (Void Invoice raw lines 11–26, 87 and 108–114). The subscription status guidance below concerns the separate effect on the subscription.
+ 
+ ### Void first invoice
+ 
+@@ -154,6 +215,8 @@
+ 
+ For direct updates, the guide's statement above concerns inherited subscription metadata. The dated [[#Update a single draft invoice line item|single line update reference]] documents separate set and merge behavior for the `metadata` parameter depending on the line type (Single Line Update raw lines 89–90).
+ 
++- [[source-stripe-api-metadata]] — General API metadata limits and visibility. Subscription invoice copying rules are specific to the objects above.
++
+ ## Historical Accounts v2 note (2026-05-13)
+ 
+ The May capture instructs integrations using customer-configured Accounts to replace `Customer` and event references in its code examples with equivalent Accounts v2 API references (old line 8). The November capture omits that broader instruction but explicitly includes a customer-configured Account default-payment-method field in fallback position 3 (new line 68). Omission alone does not establish withdrawal of the May guidance; verify current Accounts v2 mappings with dedicated authority before applying them.
+@@ -168,6 +231,11 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-invoiceitems-create-2026-11-07|Create an Invoice Item, captured 2026-11-07]]
++- [[raw/stripe-api-invoiceitems-update-2026-11-07|Update an Invoice Item, captured 2026-11-07]]
++- [[raw/stripe-api-invoices-delete-2026-11-07|Delete a draft invoice, captured 2026-11-07]]
++- [[raw/stripe-api-invoices-update-2026-11-07|Update an Invoice, captured 2026-11-07]]
++- [[raw/stripe-api-invoices-void-2026-11-07|Void an Invoice, captured 2026-11-07]]
+ - [[raw/stripe-api-invoice-line-item-bulk-2026-11-07|Bulk add invoice line items, captured 2026-11-07]]
+ - [[raw/stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07|Bulk update invoice line items, captured 2026-11-07]]
+ - [[raw/stripe-api-invoice-line-item-retrieve-2026-11-07|Retrieve an invoice's line items, captured 2026-11-07]]

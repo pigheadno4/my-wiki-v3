@@ -44,6 +44,8 @@ Unsupported in the overview's product rows: Payment Links, Express Checkout Elem
 
 The November 7 overview lists Checkout Sessions and PaymentIntents as supported APIs; its PaymentIntent payment-method enum is `customer_balance`. SetupIntents, manual capture, and `setup_future_usage` are unsupported. Checkout excludes subscription and setup mode; Invoices and Subscriptions require `send_invoice` collection. The May 5, 2026 acceptance guide separately documents a hosted Checkout Session flow backed by a PaymentIntent. Its November variant index links an Elements Checkout Sessions route, whose detailed prerequisites and behavior were not captured. See [[source-stripe-bank-transfers-accept-payment]].
 
+- [[source-stripe-invoicing-bank-transfer#November 2026 bank transfer payments for invoices]] — Dated invoice configuration, USD and GBP default scope, and invoice-specific reconciliation controls.
+
 ## International and Domestic Wires
 
 The November 7 overview's US wire section says US bank-transfer users can accept domestic and international SWIFT wires; international wires can take 3–5 business days to settle into the cash balance, Stripe does not refund them, and US accounts accept SWIFT in USD only. The same capture also labels cross-border payments unsupported and says International transfers are unsupported. Treat exact account, currency, and rail eligibility as unresolved by this overview.
@@ -84,6 +86,8 @@ International (SWIFT) refunds and automated refund emails are **not supported**;
 
 All charge types supported. `on_behalf_of` not supported. Direct charges require the connected account to have activated the bank transfers capability.
 
+- [[source-stripe-api-capabilities#June 2024 bank transfer capability migration|June 2024 bank transfer capability migration]] — Dated bank transfer capability deprecation and buyer-location replacements.
+
 ## Virtual Bank Account Numbers (VBANs)
 
 VBANs are **permanent** — once allocated to a customer they belong to them forever; any future funds go to their cash balance. Stripe reuses an existing VBAN if one matches the customer and country.
@@ -122,6 +126,9 @@ Or use `automatic_payment_methods: { enabled: true }`. If customer balance cover
 
 **Testing**: `POST /v1/test_helpers/customers/{id}/fund_cash_balance` or `stripe test_helpers customers fund_cash_balance`.
 
+- [[source-stripe-customer-balance-funding-instructions#November 2024 Acacia bank transfer beneficiary details|November 2024 Acacia bank transfer beneficiary details]] — 2024-11-20.acacia changelog for ABA and SWIFT beneficiary details in funding instructions and PaymentIntent next actions.
+- [[source-stripe-bank-transfers-accept-payment#December 2024 Acacia bank transfer beneficiary addresses|December 2024 Acacia bank transfer beneficiary addresses]] — 2024-12-18.acacia changelog for beneficiary address fields on IBAN, sort code, SPEI and zengin instructions.
+
 ## Checkout Constraints
 
 Payment mode only (no subscription/setup mode). Single currency. One-time line items only. Customer must be specified in session. Delayed notification method.
@@ -133,6 +140,8 @@ Requires `collection_method='send_invoice'` and `payment_method_types=['customer
 Invoice sent when due → auto-paid if cash balance sufficient → otherwise includes bank transfer instructions + Hosted Invoice Page link. Reconciliation (auto or manual) runs when funds arrive.
 
 Accounts v2: manage cash balance via `v1/customers/acct_xxxxx/cash_balances`.
+
+- [[raw/stripe-billing-subscriptions-bank-transfer-2026-11-07]] — November guide for subscription collection using bank transfer.
 
 ## Sources
 

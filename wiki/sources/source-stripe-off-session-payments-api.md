@@ -74,6 +74,8 @@ Both captures assign compliance with applicable laws, regulations and network ru
 - [[stripe-orchestration]] — Separate processor routing path
 - [[stripe]] — Stripe company page
 
+- [[source-stripe-billing-revenue-recovery-smart-retries]] — Billing revenue recovery smart retries.
+
 ## Raw Sources
 
 - [[raw/stripe-payments-off-session-payments-2026-11-07]] — 2026-11-07 full webpage capture (73 lines)

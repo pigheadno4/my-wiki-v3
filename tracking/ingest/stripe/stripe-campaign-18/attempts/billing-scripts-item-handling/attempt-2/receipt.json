@@ -1,0 +1,93 @@
+{
+  "job_id": "billing-scripts-item-handling",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/scripts/item-handling",
+  "raw_path": "raw/stripe-billing-scripts-item-handling-2026-11-07.md",
+  "raw_sha256": "2caf0958657302cc2e757aca43b7b92d8b4eb75b54417b5156bb0f21fd0d4337",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 140
+    },
+    {
+      "start": 141,
+      "end": 280
+    },
+    {
+      "start": 281,
+      "end": 420
+    },
+    {
+      "start": 421,
+      "end": 560
+    },
+    {
+      "start": 561,
+      "end": 700
+    },
+    {
+      "start": 701,
+      "end": 852
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe defaults to standard functionality for the operation that caused the failure.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:21"
+    },
+    {
+      "text": "The `filterItems` and `groupItems` methods don’t run because Checkout can’t defer items or split them across invoices.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:62"
+    },
+    {
+      "text": "The methods execute in order: `beforeItemCreation`, then `filterItems`, then `groupItems`.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:235"
+    },
+    {
+      "text": "If no group is set to `true`, an empty invoice is created and used as the latest invoice.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:775"
+    },
+    {
+      "text": "Updates performed with `payment_behavior: pending_if_incomplete` are applied as soon as the invoice created from the `setsLatestInvoice` group is paid.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:843"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Prorations, subscription invoices and pending updates lines 641, 660 and 704; targeted item handling search",
+      "finding": "Existing routes cover stock invoice and proration behavior without the scripting contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-prorations.md",
+      "scope": "Overview and unpaid invoices lines 8–17 and 67–75",
+      "finding": "Covers stock proration creation and handling, distinct from script-driven item decisions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pending-updates.md",
+      "scope": "Summary and invoice triggers lines 13–26",
+      "finding": "Describes baseline pending update gating and separately scoped exceptions; does not cover routed invoice groups."
+    }
+  ],
+  "findings": [
+    "Account-level item-handling script methods run in order: beforeItemCreation creates/skips keyed items, filterItems includes a subset and defers omitted items, and groupItems splits remaining items into invoices. Invalid output, exception or timeout defaults to standard behavior for the affected operation.",
+    "No per-customer/subscription scripts. filterItems excludes one-off include behavior; groupItems excludes previews. Eligible Checkout creating v1 subscriptions runs only beforeItemCreation; cadence and v2 subscription action Checkout sessions run none.",
+    "beforeItemCreation and groupItems must cover every input key, and at most four supplementary invoices are allowed. Output docs allow at most one latest group and create an empty latest invoice when none is chosen, while the worked example says exactly one. Type/example doNotCreate and other differ from validation do_not_create or invoice.",
+    "For pending_if_incomplete, latest-group payment applies the update. If all invoices affect subscription state, applied update leaves past_due until all newly created invoices are paid; most-recent-invoice policy ignores the other invoices after application."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The full guide provides unique account-level extension hooks, scope exclusions and consequential billing state and fallbacks absent from stock invoice/proration sources.",
+  "proposed_routing": "Add a Billing Scripts item-handling source in wiki/stripe-index.md, linked from the subscription invoices, prorations and pending update routes. Preserve the example/validation tensions in the source.",
+  "uncertainties": [
+    "Exact accepted creation-strategy enum spelling and other behavior are unresolved across code/types and validation prose. The worked example's exactly-one latest group language differs from the general at-most-one and empty fallback. Captured code is illustrative and not executed."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/scripts/item-handling defines account-level Billing script hooks in order: beforeItemCreation creates/skips, filterItems defers omitted items as pending, then groupItems creates one invoice per group (raw lines 17-33 and raw lines 229-239). Errors, timeouts or invalid results fall back to standard behavior for the affected operation (raw lines 19-23). Grouping does not run for previews; filterItems does not run for one-off invoices with pending_invoice_items_behavior=include. An eligible Checkout Session that creates a v1 Subscription runs beforeItemCreation alone. Checkout Sessions with an attached billing cadence or any v2 subscription action run none (raw lines 29-31 and raw lines 58-65). Key coverage and four supplementary invoices are documented. The general grouped output accepts at most one latest group or creates an empty latest invoice, while its example says exactly one; type/example strategy spelling and values differ from validation (raw lines 224-225, raw lines 386-408, raw lines 770-775 and raw lines 811-817). Payment of the invoice from the setsLatestInvoice group applies an update made with pending_if_incomplete. Under the most-recent-invoice policy, other invoices do not affect subscription status after application. Under the all-invoices policy, the applied update leaves the subscription past_due until all invoices from the update are paid (raw lines 833-847).",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/scripts/item-handling. Existing Stripe proration, invoices and pending updates routes document stock behavior, leaving item handling hooks, fallback and status resolution as distinct factual coverage (raw lines 17-33 and raw lines 833-847). Add a Billing Scripts source from those routes. Preserve account/Checkout/preview limitations, the general latest-invoice contract versus the worked instruction and the creation-strategy discrepancy (raw lines 29-31, raw lines 58-65, raw lines 224-225, raw lines 386-408 and raw lines 770-817). Treat prerequisite/authoring links as navigation (raw lines 41-58)."
+  }
+}

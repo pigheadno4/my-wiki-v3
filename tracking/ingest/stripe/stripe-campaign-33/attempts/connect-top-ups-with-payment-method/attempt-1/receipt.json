@@ -1,0 +1,71 @@
+{
+  "job_id": "connect-top-ups-with-payment-method",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/top-ups-with-payment-method",
+  "raw_path": "raw/stripe-connect-top-ups-with-payment-method-2026-11-07.md",
+  "raw_sha256": "7567e9859f413a549d5f2fb55e7c0b7db1fb1f7ec39c91ea2c9e5200ce9b6f4f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 120
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Top-ups require `inbound` included in this array.",
+      "location": "raw/stripe-connect-top-ups-with-payment-method-2026-11-07.md:25"
+    },
+    {
+      "text": "You need the user’s permission for debiting an external US bank account with top-ups.",
+      "location": "raw/stripe-connect-top-ups-with-payment-method-2026-11-07.md:37"
+    },
+    {
+      "text": "Further action is needed to complete the bank account verification.",
+      "location": "raw/stripe-connect-top-ups-with-payment-method-2026-11-07.md:82"
+    },
+    {
+      "text": "After successfully confirming the SetupIntent, an email confirmation of the mandate and collected bank account details must be sent to your customer.",
+      "location": "raw/stripe-connect-top-ups-with-payment-method-2026-11-07.md:84"
+    },
+    {
+      "text": "You can only use them with test secret keys.",
+      "location": "raw/stripe-connect-top-ups-with-payment-method-2026-11-07.md:110"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Balance Top-ups API (v1), lines 1493–1503; top-up changelog links, lines 3929–3933 and 3949–3954; concept, lines 4750–4754",
+      "finding": "Routes to the REST family and dated changelog references."
+    },
+    {
+      "path": "wiki/concepts/stripe-topups.md",
+      "scope": "Top-up operations, lines 12–20; Status and reconciliation, lines 22–27",
+      "finding": "Documents balance funding and REST operations/status routes; lacks the end-to-end US bank account setup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-topups-create.md",
+      "scope": "lines 14–22 and Related Pages, lines 24–29",
+      "finding": "REST Create identifies optional US bank account PaymentMethod and Dashboard default when omitting source, but gives no SetupIntent or mandate workflow."
+    }
+  ],
+  "findings": [
+    "The pinned Connect flow adds setup and consent prerequisites, SetupIntent verification branching and a mandate-confirmation requirement before reuse for balance top-ups.",
+    "Sandbox fixtures and typed failure reasons illustrate test behavior but do not demonstrate live debit, timing, settlement or account eligibility."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Endpoint coverage does not replace this end-to-end funding setup guide, including the in-context account attachment, inbound direction, mandate, verification and test behavior.",
+  "proposed_routing": "wiki/stripe-index.md#Balance Top-ups API (v1) → dated Connect US bank account PaymentMethod top-up guide, with a reciprocal link at wiki/concepts/stripe-topups.md#Top-up operations and related wiki/sources/source-stripe-api-topups-create.md#Related Pages.",
+  "uncertainties": [
+    "No assertion about production eligibility, funds availability, `source` versus `payment_method` precedence, or how any given live debit settles. The guide uses a setup example and test-only fixtures."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/top-ups-with-payment-method The November 7 Connect guide describes pulling money from a US external bank account to fund the merchant/platform Stripe balance, with reuse of a PaymentMethod after successful setup. Enable the US bank account payment method in the Dashboard. Create a SetupIntent with `flow_directions` including `inbound`, set `attach_to_self=true` for the in-context account, and supply an existing PaymentMethod or new inline bank details. The guide calls for an offline mandate and user permission for debiting, including opt-in terms for authorization, frequency and amount. Its examples use new bank details with microdeposits or the default bank account ID (raw lines 5-58, raw lines 61-74). `succeeded` means verified or verification unnecessary; `requires_action` needs `next_action`. After successful confirmation, send the email containing mandate and collected-bank-detail confirmation, which Stripe sends by default unless you send custom notifications (raw lines 77-84). The Create Top-up request passes `amount`, `currency` and `payment_method` in the example, with customizable statement descriptor (default `top-up`) and description. The sandbox path tests success and invalid/unsupported or non-inbound methods. Test bank numbers are limited to test secret keys and document fixtures for closed/no account, insufficient funds, unauthorized debit, revoked authorization and invalid currency (raw lines 86-120). The guide does not establish settlement, funds availability or a working live account.",
+    "Q2": "https://docs.stripe.com/connect/top-ups-with-payment-method Use source_required. Link the Connect guide from wiki/stripe-index.md#Balance Top-ups API (v1) and wiki/concepts/stripe-topups.md#Top-up operations, alongside wiki/sources/source-stripe-api-topups-create.md. The existing Create source covers endpoint inputs; this body supplies account-attached inbound setup, the US debit authorization and email obligations, verification states and test-only negative cases. The setup and mandate links are locators for deeper guidance. Preserve the US-bank-account, debit/consent, in-context account and sandbox scopes without treating test success as actual settlement (raw lines 13-41, raw lines 77-84, raw lines 86-120)."
+  }
+}

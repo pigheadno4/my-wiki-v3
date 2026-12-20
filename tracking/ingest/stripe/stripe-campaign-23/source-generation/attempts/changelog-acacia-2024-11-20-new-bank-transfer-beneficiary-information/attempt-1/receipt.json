@@ -1,0 +1,49 @@
+{
+  "job_id": "changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information",
+  "attempt": 1,
+  "raw_sha256": "a4df532d5437334fea06f954e9d785347195a96d8da05d158b67000ced6fa861",
+  "source_page": "---\ntitle: \"Stripe: Customer Balance Funding Instructions\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: https://docs.stripe.com/payments/customer-balance/funding-instructions\nraw_files:\n  - \"stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07.md\"\n  - \"stripe-payments-customer-balance-funding-instructions-2026-11-07.md\"\n  - \"stripe-customer-balance-funding-instructions-2025.md\"\ntags: [stripe, customer-balance, bank-transfers, funding-instructions, virtual-bank-account]\n---\n\n## Summary\n\nThis guide shows how to give a customer bank-transfer funding details before their first payment **without creating a PaymentIntent**. In Dashboard, a business adds a bank-transfer account to the customer's cash balance and views its funding instructions. Through the Customers funding-instructions API, a server requests region and currency and receives `financial_addresses` with `supported_networks` for the customer to use. Creating or displaying instructions is not an incoming transfer, reconciliation, available funds, or payment success. [November raw lines 5-33; May raw lines 4-32]\n\n## Key details\n\n**Dashboard and API identity.** The Dashboard flow selects a Customer, country and currency, creates the relevant cash balance, then opens its bank-transfer funding instructions. The server-side API examples use `/v1/customers/{CUSTOMER_ID}/funding_instructions` with `funding_type=bank_transfer`, a regional `bank_transfer[type]`, and matching currency. May shows the same route in Node.js `stripe.customers.createFundingInstructions`; November shows curl. That example-language switch does not imply SDK deprecation or a changed funding lifecycle. [November raw lines 15-90; May raw lines 14-136]\n\n**Accounts v2 qualification (November).** For a **customer-configured Account**, the November guide says to call the v1 Customers funding-instructions endpoint with its `Account` ID in the path, such as `/v1/customers/acct_xxxxx/funding_instructions`. It says Accounts v2 is generally available for Connect users and in public preview for other Stripe users; participants in that preview need a preview version. This is a route for a specific Account configuration, not a claim that an Account ID and a Customer object are interchangeable in all contexts or that an account has access. [November raw lines 92-97]\n\n**Regional request and response shapes.** The captured examples use US `us_bank_transfer`/USD with ABA and SWIFT address hashes, UK `gb_bank_transfer`/GBP with a sort-code hash, EU `eu_bank_transfer`/EUR with an IBAN/BIC and requested country, JP `jp_bank_transfer`/JPY with a zengin hash, and MX `mx_bank_transfer`/MXN with a SPEI/CLABE hash. `supported_networks` belongs to each returned financial address; these examples do not guarantee a particular customer's response. [November raw lines 35-90, 98-301; May raw lines 34-136, 138-346]\n\n| Captured address | May 5, 2026 networks | November 7, 2026 networks |\n| --- | --- | --- |\n| US ABA | ACH, domestic US wire | ACH, domestic US wire |\n| US SWIFT | SWIFT | SWIFT |\n| UK sort code | Bacs, FPS | Bacs, **CHAPS**, FPS |\n| EU IBAN | SEPA | SEPA |\n| JP zengin | zengin | zengin |\n| MX SPEI | SPEI | SPEI |\n\nThe UK CHAPS entry is a documented addition to the November sort-code response table, not proof that every returned address supports CHAPS or that a transfer completed. [May raw lines 152-158, 178-183, 214-222, 250-255, 286-291, 324-329; November raw lines 112-118, 137-142, 172-181, 208-214, 243-248, 280-285]\n\n**EU VBAN conditions.** The SEPA bank-transfer pricing description includes up to 1,000 virtual bank account numbers and says to contact Stripe for more; neither capture states a “per account” denominator. The restriction for Spain is specifically on **creating new localized VBANs**, so use another listed EU VBAN country for that purpose. The captured sentence for the allowed country list is incomplete; the NL request is an example, not a complete country list. [May raw lines 72-98; November raw lines 55-70]\n\n**Live versus sandbox details.** In live mode Stripe says it supplies each customer a **unique set of bank-transfer details**, which may contain multiple financial-address types; it does not promise exactly one unique VBAN per customer. In sandboxes/test environments, the bank details are invalid and **might not always be unique**. The example account numbers in the tables are illustrative, not live details to send funds to. [May raw lines 28-32, 138-201; November raw lines 29-33, 98-159]\n\n**Ownership letter provenance.** The May guide described a Dashboard PDF letter that confirms the merchant owns the virtual account when bank details appear Stripe-owned. The November parent page instead links to a separate bank-account-ownership-letter page. That child page was not captured here, so the May Dashboard/PDF steps remain historical rather than a verified current workflow. [May raw lines 348-363; November raw lines 303-305]\n\n- [[source-stripe-api-issuing-funding-instructions-create]] — Separate Issuing balance funding instructions under the Issuing API.\n\n### November 2024 Acacia bank transfer beneficiary details\n\nThe `2024-11-20.acacia` changelog says some customers' banks ask for additional receiver information when a customer transfers funds to a merchant's Stripe-provided bank account. The REST table adds `account_holder_address`, `account_holder_name`, `account_type` and `bank_address` to both `aba` and `swift` beneath `FundingInstructions.bank_transfer.financial_addresses[]` and beneath `PaymentIntent.next_action.display_bank_transfer_instructions.financial_addresses[]`. See [[source-stripe-api-payment-intents-object#State and diagnostics|PaymentIntent diagnostics]] for the separate next-action route (changelog raw lines 5–21, 63–70).\n\nThe FundingInstructions ABA hyperlink in the REST row points to the Issuing Funding Instructions object. The prose describes customer-to-merchant bank transfers. Use the link as navigation to the separately scoped [[source-stripe-api-issuing-funding-instructions|Issuing API]]. The changelog establishes neither a new input to the Customers funding-instructions endpoint nor universal field population (changelog raw lines 9–21).\n\n## Related\n\n- [[stripe]] — Stripe company context.\n- [[stripe-customer-balance]] — Customer cash-balance and funding concept.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07|ABA and SWIFT beneficiary details, 2024-11-20.acacia]]\n- [[raw/stripe-payments-customer-balance-funding-instructions-2026-11-07|November 7, 2026 funding-instructions guide]] — full capture with curl examples, Accounts v2 note and UK CHAPS address-table entry.\n- [[raw/stripe-customer-balance-funding-instructions-2025|May 5, 2026 funding-instructions guide]] — historical full capture with Node.js examples and Dashboard ownership-letter steps; filename follows its earlier convention.\n",
+  "quotes": [
+    {
+      "text": "Adds additional beneficiary information for bank transfer payments",
+      "location": "raw/stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07.md:5"
+    },
+    {
+      "text": "for customers making bank transfer payments.",
+      "location": "raw/stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07.md:9"
+    },
+    {
+      "text": "`account_holder_address`, `account_holder_name`, `account_type`, `bank_address` | Added",
+      "location": "raw/stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07.md:21"
+    },
+    {
+      "text": "/api/issuing/funding_instructions/object",
+      "location": "raw/stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07.md:21"
+    },
+    {
+      "text": "[PaymentIntent.next_action.display_bank_transfer_instructions.financial_addresses[].swift]",
+      "location": "raw/stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07.md:21"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-reciprocal",
+        "target_path": "wiki/concepts/stripe-bank-transfers.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Integration — PaymentIntents",
+        "proposed_markdown": "- [[source-stripe-customer-balance-funding-instructions#November 2024 Acacia bank transfer beneficiary details|November 2024 Acacia bank transfer beneficiary details]] — 2024-11-20.acacia changelog for ABA and SWIFT beneficiary details in funding instructions and PaymentIntent next actions.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07.md",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,73 @@
+{
+  "job_id": "connect-instant-payouts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/instant-payouts",
+  "raw_path": "raw/stripe-connect-instant-payouts-2026-11-07.md",
+  "raw_sha256": "eb2c23098a02c95fb2296e9fd2f1097e2070f5c31a847afb003836a45fdcc210",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 294
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Instant Payouts requires your platform to have an active Instant Payouts daily volume limit",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:22"
+    },
+    {
+      "text": "The property `instant_available.net_available` is the connected account’s instant balance net of platform fees for each instantly available destination.",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:150"
+    },
+    {
+      "text": "Instant payouts to ineligible external accounts will fail",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:218"
+    },
+    {
+      "text": "Daily limits reset at midnight US Central Time (CT).",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:240"
+    },
+    {
+      "text": "Irrespective of your monetization decisions, Stripe charges marketplaces and platforms a 1% fee for all Instant Payouts.",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:268"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 552–558,3174–3176",
+      "finding": "Routes the Dashboard guide and July 2025 Account Session components."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-instant.md",
+      "scope": "lines 16–36,74–86",
+      "finding": "Dashboard guidance links the Connect guide externally in Related Pages."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "lines 78–87",
+      "finding": "The Instant Payouts section covers Dashboard rules and has component anchors only for Connect."
+    }
+  ],
+  "findings": [
+    "Connect platform daily volume and specific destination eligibility control payout availability.",
+    "Application Fees use expanded destination-specific net availability. Account debits are a distinct later collection step.",
+    "The capture documents multiple initiation surfaces and limits private-preview Dashboard risk tooling."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Connect platform and connected-account policy, API and monetization workflow is absent from the existing Dashboard source, and the Account Session anchors cover only a component.",
+  "proposed_routing": "Proposed dedicated wiki/sources/source-stripe-connect-instant-payouts.md, indexed alongside wiki/sources/source-stripe-payouts-instant.md at wiki/stripe-index.md:558 and linked from wiki/concepts/stripe-payouts.md#Instant Payouts and wiki/sources/source-stripe-payouts-instant.md#Related Pages.",
+  "uncertainties": [
+    "No live account/destination eligibility, payout outcome, daily-limit amount, fee validation or settlement observation.",
+    "The availability list, destination table and transaction-amount table have distinct scopes."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/instant-payouts The November 7, 2026 Connect guide says eligible completed card charges can fund Instant Payouts immediately, while bank debits such as ACH must settle. Requests are available around the clock, with typical delivery within 30 minutes and potential bank delays (raw lines 7–18,260–264). The platform needs an active platform-wide daily-volume limit, shared across connected accounts and resetting at midnight US Central Time. Connected accounts must use full terms of service and local currency. Both platform and connected-account location must be supported, even when they differ. An eligible external debit card or bank account depends on geography. When the platform bears negative-balance responsibility, the guide instructs enabling hosted interfaces to collect debit cards. List external accounts and check each destination’s `available_payout_methods` for `instant`; an ineligible payout destination fails (raw lines 20–104,218–218,238–240). With Application Fees, Stripe collects the platform fee and initiates payout synchronously. Retrieve the connected balance with `instant_available.net_available` expanded. For the payout, use `method=instant`, the desired destination and its net amount under Application Fees, or the gross `instant_available.amount` for the other monetization path. Using gross with Application Fees can fail. Only eligible connected-account destinations appear in the expansion. A separate Charge API account-debit path collects fees after payout and has same-region, consent, additional cost, currency and reserve constraints, and possible delayed collection or reconciliation work (raw lines 106–132,146–225). Operators can manually initiate from the connected account’s Dashboard or enable self-service via API or listed embedded components with the `instant_payouts` Account Session feature. The demo and live authentication behavior differ (raw lines 134–144,227–236). Loss-liable platforms bear uncovered negative balances, and Stripe labels Dashboard eligibility tools private preview. Stripe requires platform-fee disclosure and documents a separate 1% charge to platforms and currency-dependent transaction limits, which are distinct from the platform daily-volume limit (raw lines 238–290). The capture provides no live account checks, payout event, delivery observation, or account-specific limit.",
+    "Q2": "https://docs.stripe.com/connect/instant-payouts Recommend a dedicated dated Connect Instant Payouts source at wiki/sources/source-stripe-connect-instant-payouts.md. Index it alongside the Dashboard source (wiki/stripe-index.md:558) and link it from wiki/concepts/stripe-payouts.md#Instant Payouts (lines 78–87) and wiki/sources/source-stripe-payouts-instant.md#Related Pages (lines 74–78). The Dashboard source’s general account limits and payout API cover a different audience, its Connect link is navigation, and the Account Session index anchors at wiki/stripe-index.md:3174–3176 address component permissions and promotion only. The primary is factual for Connect-specific platform limits and reset, destination eligibility checks, fee-dependent net versus gross balance, liability and initiation surfaces (raw lines 20–218,227–290). Its links to Dashboard guides, institution and component docs, and support are navigation. Preserve the November 7 scope for fees, currency and eligibility tables, the distinction between supported account countries and destination or amount rows, typical rather than guaranteed delivery, preview/demo qualifications, and the absence of a live payout or eligibility result (raw lines 20–104,138–142,238–294)."
+  }
+}

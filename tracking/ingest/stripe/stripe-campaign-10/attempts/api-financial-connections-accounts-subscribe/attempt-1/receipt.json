@@ -1,0 +1,67 @@
+{
+  "job_id": "api-financial-connections-accounts-subscribe",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/financial_connections/accounts/subscribe",
+  "raw_path": "raw/stripe-api-financial-connections-accounts-subscribe-2026-11-07.md",
+  "raw_sha256": "c592f24e7452ad95bd822eb577a75fe85fe56224e5c314ef70f952ec18db6d62",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When the account status is active, data is typically refreshed once a day.",
+      "location": "raw/stripe-api-financial-connections-accounts-subscribe-2026-11-07.md:7"
+    },
+    {
+      "text": "The list of account features to which you would like to subscribe.",
+      "location": "raw/stripe-api-financial-connections-accounts-subscribe-2026-11-07.md:58"
+    },
+    {
+      "text": "Transactions data from the account",
+      "location": "raw/stripe-api-financial-connections-accounts-subscribe-2026-11-07.md:61"
+    },
+    {
+      "text": "Returns an `Account` object if a valid identifier was provided and if you have sufficient permissions to that account.",
+      "location": "raw/stripe-api-financial-connections-accounts-subscribe-2026-11-07.md:68"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 239–247 and 824–838",
+      "finding": "ACH guides route to bank verification and payments. Connect Accounts v1 is distinct. The inspected API catalog offers no Financial Connections refresh-subscription route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-direct-debit.md",
+      "scope": "Lines 24–36",
+      "finding": "Financial Connections appears as a linking/verification path for ACH. The guide does not describe subscribing to financial data refreshes."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "Lines 28–39",
+      "finding": "Verification and Stripe.js pre-collected consent describe access and verification context, not the Financial Connections Account refresh lifecycle."
+    }
+  ],
+  "findings": [
+    "Subscribes an existing Financial Connections Account to periodic refreshes, typically daily while active. Transactions is the documented subscription feature.",
+    "A successful Account response requires a valid identifier and sufficient permissions. The sample active response has a transactions subscription and a pending transaction refresh."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A durable integration decision depends on how ongoing transaction refresh is enabled, what cadence Stripe describes, and what a pending state means for the successful subscribe response. The ACH routes explain account linking and verification but do not answer those questions.",
+  "proposed_routing": "Index a Financial Connections Accounts data-refresh subscription endpoint source under the Stripe API reference. Use the ACH verification route for contextual cross-navigation, and keep Financial Connections Accounts distinct from Connect Accounts and debit mandates.",
+  "uncertainties": [
+    "The endpoint does not specify exact authorization scopes or errors, when the first refresh completes, or a guaranteed schedule. The sample API version and pending state are illustrative."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/financial_connections/accounts/subscribe documents subscribing a Financial Connections Account to periodic data refresh. When the account is active, data typically refreshes once daily (raw line 7). The sample posts to the existing Account ID's subscribe path with features[]=transactions and uses Stripe-Version 2026-10-28.endive (raw lines 9-16). Account ID and feature array are required; transactions is the listed feature (raw lines 55-64). A valid ID and sufficient permissions yield an Account, otherwise Stripe documents an error (raw lines 66-68). The test-mode example shows an active Account subscribed to transactions and a pending transaction refresh, not evidence that refreshed data has arrived (raw lines 35-50). The capture does not give exact authorization scopes, failure codes or guaranteed refresh timing.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/financial_connections/accounts/subscribe. The Stripe index routes to ACH Direct Debit linking and verification guides, not to a retrieved Financial Connections Account's recurring transactions refresh. The active-account cadence, feature, Account return and permission gate are factual (raw line 7, raw lines 55-68), while the error link at raw line 68 is navigation. Add a Financial Connections data-refresh subscription API route. Preserve typical rather than guaranteed cadence, the version as request-example scope and pending refresh as a test response example (raw lines 11-16, raw lines 35-50), plus gaps in auth/error detail and refresh completion."
+  }
+}

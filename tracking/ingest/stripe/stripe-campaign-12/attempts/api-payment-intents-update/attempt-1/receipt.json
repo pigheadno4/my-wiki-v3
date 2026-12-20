@@ -1,0 +1,105 @@
+{
+  "job_id": "api-payment-intents-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/update",
+  "raw_path": "raw/stripe-api-payment-intents-update-2026-11-07.md",
+  "raw_sha256": "38d41b2b6f9554d204c68e0914c3421183d0afbe136a6041394287ef0ae4b861",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 285
+    },
+    {
+      "start": 286,
+      "end": 380
+    },
+    {
+      "start": 381,
+      "end": 455
+    },
+    {
+      "start": 456,
+      "end": 530
+    },
+    {
+      "start": 531,
+      "end": 603
+    },
+    {
+      "start": 604,
+      "end": 677
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates properties on a PaymentIntent object without confirming.",
+      "location": "raw/stripe-api-payment-intents-update-2026-11-07.md:7"
+    },
+    {
+      "text": "updating the `payment_method` always requires you to confirm the PaymentIntent again.",
+      "location": "raw/stripe-api-payment-intents-update-2026-11-07.md:9"
+    },
+    {
+      "text": "Payment methods attached to other Accounts cannot be used with this PaymentIntent.",
+      "location": "raw/stripe-api-payment-intents-update-2026-11-07.md:433"
+    },
+    {
+      "text": "To unset this field to null, pass in an empty string.",
+      "location": "raw/stripe-api-payment-intents-update-2026-11-07.md:621"
+    },
+    {
+      "text": "you can only update the value from `on_session` to `off_session`.",
+      "location": "raw/stripe-api-payment-intents-update-2026-11-07.md:646"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "PaymentIntent entries at lines 23, 86 and 737",
+      "finding": "Routes PaymentIntent lifecycle, dynamic amount updates and the main concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 53–63 and 80–86",
+      "finding": "Separates confirmation states and async capture; the create default does not prove update omission resets an intent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-dynamic-amounts.md",
+      "scope": "lines 54–74",
+      "finding": "Documents a server-only amount example with separate client refresh and confirmation, not this endpoint's method-change contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 123–135",
+      "finding": "Keeps update allowlist and response field distinctions scoped to exact SDK and separate Create API changelog."
+    }
+  ],
+  "findings": [
+    "REST Update changes PaymentIntent without confirming; updating payment_method always requires reconfirmation. Empty string unsets that field, while payment_method_data creates a PaymentMethod.",
+    "Customer and customer Account ownership are separate. Saving is after confirmation and required actions, with a generated_card exception for non-wallet card_present. Publishable-key requests require client_secret and can change existing setup_future_usage only on_session to off_session.",
+    "Allowed types are filtered for compatibility and response payment_method_types is not a writable field shown here. Capture methods, fee cap, descriptor field errors, receipt behavior, and Connect transfer conditions have distinct locators."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing wiki covers separate confirmation concerns and dynamic amount updates, but the direct REST mutation contract is needed when replacing a method, changing future-usage intent, or using a publishable key.",
+  "proposed_routing": "Add a reviewed Update a PaymentIntent subsection in source-stripe-payment-intents.md, cross-linking lifecycle, dynamic amounts, and the Endive field distinction.",
+  "uncertainties": [
+    "The listed capture method default and fixture automatic do not establish update omission behavior, allowed/excluded enum precedence or compatibility for any method; no executed confirmation, fees, transfers, or payment was verified."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/payment_intents/update documents POST /v1/payment_intents/{id} without confirmation. Changing payment_method always requires reconfirmation; the reference recommends Confirm when combining update and confirmation (raw lines 5-9). The secret-key metadata fixture uses 2026-10-28.endive and shows a non-live requires_payment_method Intent; ID is required and the response is a PaymentIntent (raw lines 18-24, raw lines 55-57, raw lines 83-94 and raw lines 675-677). A publishable-key request requires client_secret; once set, setup_future_usage can only change on_session to off_session using a publishable key (raw lines 417-418 and raw lines 637-652). Methods attached to another Customer/Account cannot be used in the respective model. Future-use attachment follows confirmation and required actions, with a generated_card exception for non-wallet card_present (raw lines 423-435). payment_method can be unset with empty string; payment_method_data creates a method (raw lines 620-629). Allowed method inputs are compatibility-filtered into response payment_method_types (raw lines 96-97); exclusions are separately documented (raw lines 440-441). Options include amount in smallest unit and up to eight digits, fee capped at capture, and capture modes (raw lines 396-415). Live receipt email overrides email settings; a card charge using statement_descriptor errors and needs the suffix field; transfer_data conditions creation on payment success and transfer_group can only be supplied if unset (raw lines 634-635 and raw lines 657-673). No exhaustive state/error matrix, enum precedence, or actual payment is tested.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment_intents/update. The Stripe index routes lifecycle and amount updates but does not give an endpoint-level answer for changing credentials without confirmation. Add to the existing Payment Intents source, preserving reconfirmation (raw line 9), unset/create distinctions (raw lines 620-629), publishable-key and saved-method qualifications (raw lines 417-435 and raw lines 637-646), and allowed request versus compatible response fields (raw lines 96-97). Keep dated method lists and query links as locators rather than universal availability, and maintain the example version, test state and automatic capture fixture distinct from the documented automatic_async default (raw line 23, raw line 46, raw line 85 and raw lines 405-415). The Confirm, descriptor and connected-account links are navigation for their separate contracts. No current eligibility or actual capture can be inferred."
+  }
+}

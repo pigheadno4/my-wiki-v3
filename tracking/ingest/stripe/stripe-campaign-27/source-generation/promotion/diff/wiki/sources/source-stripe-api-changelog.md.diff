@@ -1,0 +1,350 @@
+--- wiki/sources/source-stripe-api-changelog.md
++++ wiki/sources/source-stripe-api-changelog.md
+@@ -6,6 +6,14 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/changelog"
+ raw_files:
++  - "stripe-changelog-clover-2026-02-25-payout-method-bank-account-identification-2026-11-07.md"
++  - "stripe-changelog-clover-2026-02-25-transaction-flow-nullable-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-03-25-adds-description-and-counterparty-to-transactions-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-03-25-elements-update-returns-promise-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-03-25-multicurrency-v2-payout-methods-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-03-25-payout-method-restricted-property-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-04-22-adds-workflows-api-with-programmatic-invocation-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-04-22-transaction-categories-flow-specific-reversal-types-2026-11-07.md"
+   - "stripe-changelog-clover-2025-10-29-crypto-wallet-errors-2026-11-07.md"
+   - "stripe-changelog-clover-2025-10-29-list-bank-accounts-2026-11-07.md"
+   - "stripe-changelog-clover-2025-10-29-microdeposits-us-bank-accounts-2026-11-07.md"
+@@ -446,6 +454,8 @@
+ - [[source-stripe-api-v2-core-accounts-object#January 2026 preview cross-border payout country expansion]] — January 2026 preview expansion for 15 recipient countries and its Accounts v2 recipient scope.
+ 
+ - [[source-stripe-api-v2-core-events-event-types#July 2025 preview Global Payouts payout method update event]] — 2025-07-30.preview reference. Dated payout-method thin event and trigger scope.
++
++- [[source-stripe-api-v2-core-accounts-object#April 2026 preview Global Payouts recipient expansion]] — 2026-04-22.preview reference. Dated recipient expansion and Japan bank-account enum compatibility.
+ 
+ ### June 2025 Money Management v2 preview migration
+ 
+@@ -515,6 +525,12 @@
+ 
+ The REST change row lists `controlled_by_alternate_resource` with a blank Codes cell. Ruby, Python, Node.js and Go name `ControlledByAlternateResourceError`. PHP, Java and .NET name `ControlledByAlternateResourceException`. The direct REST upgrade uses `Stripe-Version: 2025-12-15.preview`. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]] for Payout Method and setup context and [[stripe-index#Stripe API changelog navigation|Stripe API changelog navigation]]. The cross-border and event notes are separate release routes. (Lines 27–84 and 165–168.)
+ 
++### March 2026 preview Payout Method restricted property
++
++The March 25, 2026 preview changelog adds the Boolean `restricted` property to `V2.MoneyManagement.PayoutMethod`. A value of `true` means restrictions prevent using that payout method for payouts, even if it is correctly set up. Stripe gives denylisting as an example. The REST and SDK tables list the field on the object.
++
++The direct REST upgrade uses `Stripe-Version: 2026-03-25.preview`. The release leaves eligibility when `restricted` is `false`, reason categories, update or remediation steps, transition events, and attempted-payout errors unspecified. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
+ ### January 2026 Money Management v2 external credential references preview
+ 
+ The January 28, 2026 preview adds the read-only `alternative_reference` property on `V2.Core.Vault.GbBankAccount`, `V2.Core.Vault.UsBankAccount` and `V2.MoneyManagement.PayoutMethod`. Stripe says it populates automatically for credentials originating from External Accounts. Its example `{type: "external_account", id: "ba_123"}` identifies the originating External Account. Use the reference to trace credentials from a Payout Method. The prose mentions updating credentials as needed and provides no write operation for this field, credential-update or synchronization contract, or rule for other origins. `GbBankAccount` is the resource name given by the note. (January changelog lines 9–19 and 23–27.)
+@@ -526,6 +542,12 @@
+ The January 28, 2026 preview adds `card.fingerprint` to the Money Management v2 Payout Method. Stripe says [Payout Method Retrieve](https://docs.stripe.com/api/v2/money-management/payout-methods/retrieve.md?api-version=2026-01-28.preview#v2_retrieve_payout_methods-response-card-fingerprint) can expose this merchant-scoped identifier. The fingerprint stays consistent across multiple payout methods that use the same physical card. Stripe describes tracking, deduplication and fraud prevention as possible uses. The note gives no cross-merchant match guarantee, continuity for a reissued or tokenized card, List or event projection, write input or observed deduplication outcome. (January changelog lines 9–21.)
+ 
+ The REST row and seven SDK tables place the addition on `PayoutMethod.card`. The direct REST upgrade uses `Stripe-Version: 2026-01-28.preview`. For navigation see [[stripe-money-management-v2#Overview|Money Management v2 overview]] and [[source-stripe-api-v2-core-events-event-types#December 2025 preview Payout Method created event|the separately dated Payout Method created event]]. The January scope is a card payout credential, with no comparison with payment-side fingerprints or legacy Card resources. (Lines 17–74.)
++
++### February 2026 preview Payout Method bank account identification
++
++The February 25, 2026 preview adds `bank_account.swift_code` and `bank_account.branch_number` to Money Management v2 Payout Method retrieval. `swift_code` contains the bank’s SWIFT or BIC code, and `branch_number` contains the branch identifier. Each returns null when its value is unavailable or inapplicable to the bank account (changelog raw lines 9–13).
++
++The REST table places the fields on `V2.MoneyManagement.PayoutMethod.bank_account`. The direct upgrade uses `Stripe-Version: 2026-02-25.preview`. The note establishes retrieval and leaves write inputs and coverage by bank and country open. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 outbound routes]] (changelog raw lines 17–21 and 67–74).
+ 
+ ### January 2026 preview Outbound Setup Intent errors
+ 
+@@ -543,6 +565,34 @@
+ 
+ The REST table groups the blocked and unsupported codes under `blocked_by_stripe` and the limit code under `quota_exceeded`. Ruby, PHP, Java and .NET are marked unaffected at the SDK binding level. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 outbound routes]] and [[source-stripe-api-errors#Declines and diagnostic fields|API error diagnostics]].
+ 
++### February 2026 preview Money Management Transaction flow nullability
++
++The February 25, 2026 preview makes Money Management v2 `Transaction.flow` nullable. When no other API object represents the money movement, `flow` returns `null`. Earlier versions returned `flow.type=other` in that case. Represented movements such as Outbound Payments continue to populate `flow`. Integrations that assume an object must handle null (changelog raw lines 9–19).
++
++The REST table changes `Transaction.flow` and `TransactionEntry.transaction_details.flow` from required to optional. The prose explicitly describes the null behavior for Transaction and leaves the exact Entry response form open. Ruby, Python, PHP and Node.js list binding changes. Java, Go and .NET are marked unaffected. The direct REST upgrade uses `Stripe-Version: 2026-02-25.preview`. See [[stripe-money-management-v2#Overview|Money Management v2]] for the separate v2 resource context (changelog raw lines 23–74).
++
++### March 2026 preview Transaction context
++
++The March 25, 2026 preview adds two optional readback fields to the [[stripe-money-management-v2#Outbound Payments|Money Management v2]] [Transaction object](https://docs.stripe.com/api/v2/money-management/transactions/object.md?api-version=2026-03-25.preview). The `description` string typically comes from the referenced flow’s description. The `counterparty` object contains `name` for the other party, with the recipient of an Outbound Payment as the example. Stripe says existing integrations need no code changes unless they want to use the fields (changelog raw lines 9–16).
++
++The REST row lists the fields on `V2.MoneyManagement.Transaction`. The direct upgrade specifies `Stripe-Version: 2026-03-25.preview`. The release leaves exact null and omission behavior unspecified. The recipient-name example gives display context without establishing a unique identity or payout outcome (changelog raw lines 20–24 and 70–77).
++
++### March 2026 preview Money Management v2 multicurrency credentials
++
++The March 25, 2026 preview lets v2 Payout Method credentials support foreign-currency payouts, including as an alternative to External Bank Accounts or External Account Cards for connected-account payouts. Creating a credential requires an explicit `currency`. The request fails if it omits that input. Set it at the top level for US or GB Vault Bank Account Create, or under `payout_method_data.bank_account` or `payout_method_data.card` for Outbound Setup Intent Create. The REST table also lists these branches on Outbound Setup Intent Update, while the stated requirement applies to credential creation.
++
++For GB Bank Account Create, GBP uses both `sort_code` and `account_number`. For a non-GBP currency supply `iban` alone for these credentials. The one-element `supported_currencies` array reflects the chosen currency. Create a separate payout credential object for each currency. The prose describes top-level Vault account readback and nested bank or card hashes for Payout Methods and Outbound Setup Intents. The REST row lists the two Vault account objects and the Payout Method card branch. It lists `currencies` for the bank account spec at `countries.value.fields[]`, while the prose describes the broader `countries` hash. The separate `invalid_payment_method` enum row adds `currency` and leaves the omitted-currency error payload unspecified.
++
++The named Outbound Payments, Outbound Transfers, and Inbound Transfers flows only accept Payout Methods set up in local currency. The release leaves the full currency and corridor matrix unspecified. The direct REST upgrade uses `Stripe-Version: 2026-03-25.preview`. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
++### April 2026 preview Money Management transaction categories
++
++The April 22, 2026 Dahlia preview lists the same enum changes on Money Management v2 `Transaction.category` and `TransactionEntry.transaction_details.category`. It replaces `return` with five flow-specific values: `outbound_payment_reversal`, `outbound_transfer_reversal`, `inbound_transfer_reversal`, `received_credit_reversal`, and `received_debit_reversal`. It separately adds `stripe_fee_tax` for taxes charged on Stripe fees. The impact section says `return` stops appearing on new transactions after upgrade. It gives no historical reclassification rule or List request filter contract.
++
++The REST upgrade uses `Stripe-Version: 2026-04-22.preview`. Python, PHP, Node.js, and Go list the enum changes, while Ruby, Java, and .NET are marked unaffected at the SDK level. The breaking-change paragraph links `category` to the v1 Balance Transaction reference. The REST table and its resource fragments identify the two v2 fields and establish the scope of this change.
++
++See [[stripe-money-management-v2#Overview|Money Management v2 overview]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
+ ### 2025-04-30.basil change notes
+ 
+ - [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.
+@@ -1121,6 +1171,8 @@
+ 
+ - [[source-stripe-subscriptions-coupons#January 2026 Clover amount-off forever coupon restoration]] — 2026-01-28.clover reference. Dated restoration and distinct preexisting coupon and Checkout scopes.
+ 
++- [[source-stripe-api-treasury-received-debits-object#January 2026 Clover ReceivedDebit top-up linkage]] — 2026-01-28.clover reference. Dated Treasury ReceivedDebit union and top-up linkage.
++
+ #### 2026-01-28.clover OpenAPI artifact announcements
+ 
+ - [[source-stripe-api-v2-overview#January 2026 Clover unified OpenAPI artifacts]] — 2026-01-28 Clover OpenAPI artifact announcement. Dated unified v1 and v2 OpenAPI in GA and preview directories.
+@@ -1146,6 +1198,238 @@
+ - [[source-stripe-api-changelog#January 2026 preview Outbound Setup Intent errors]] — 2026-01-28.preview reference. Dated preview Outbound Setup Intent error codes and separate operation scope.
+ 
+ - [[source-stripe-api-payment-methods-object#January 2026 preview Stripe Balance PaymentMethod source type]] — 2026-01-28.preview reference. Stripe Balance PaymentMethod Create no longer accepts source_type, and the response field is nullable.
++
++### March 2026 Dahlia Stripe.js Elements update completion
++
++The March 25, 2026 Dahlia hosted Stripe.js changelog changes the group method `elements.update()` from `void` to `Promise<void>`. Callers can await completion across all rendered Elements before continuing. Stripe illustrates `await elements.update({locale: 'fr'})`. The `update-end` event remains available, and TypeScript code that explicitly types the return as `void` must change it to `Promise<void>` even if it keeps the listener.
++
++This note concerns updates to the `Elements` object. It leaves rejection behavior and overlapping update order unspecified. See the [[source-github-stripe-js#Elements Changes|Stripe.js package evidence]] and [[stripe-elements#Stripe.js Loader Boundary|Stripe.js loader boundary]] for the distinct package and hosted-script scopes, and [[stripe-index#Stripe API changelog navigation|API changelog navigation]] for release lookup.
++
++### April 2026 preview Workflows API invocation
++
++The April 22, 2026 preview adds v2 Extend APIs to list, retrieve, and programmatically invoke Workflows created through the Dashboard. Stripe says previously only Stripe events could trigger them. The announcement gives application actions, batch processing, and outcomes of other workflows as invocation examples. The prose links Invoke under `/api/v2/extend/workflow-runs/invoke-workflow`, while the REST table groups `invoke` with `V2.Extend.Workflow`.
++
++`V2.Extend.WorkflowRun` has separate List and Retrieve operations. Stripe describes lifecycle notifications for started, succeeded, and failed runs. The REST change row names `V2ExtendWorkflowRunStartedEvent`, `V2ExtendWorkflowRunSucceededEvent`, and `V2ExtendWorkflowRunFailedEvent`, without giving their wire event keys.
++
++The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The announcement leaves Workflow creation via API, invocation payload, access, idempotency, and delivery guarantees unspecified. See [[source-stripe-api-v2-overview#Events, testing, and logs|API v2 events and testing]], the separate [[source-stripe-radar-reviews-auth-capture#November 7, 2026 Workflows Template|Radar workflow template]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
++### 2026-02-25.clover change notes
++
++- [[raw/stripe-changelog-clover-2026-02-25-billing-api-pay-by-bank-2026-11-07]] — 2026-02-25.clover reference. Dated Billing Pay by Bank payment settings and named quote preview scope.
++
++- [[source-stripe-api-mandates-object#February 2026 Clover Bacs mandate display name and service user number]] — 2026-02-25.clover reference. Dated Bacs mandate display details and their object scope.
++
++- [[source-stripe-api-payment-record-object#February 2026 Clover Boleto tax ID readback nullability]] — 2026-02-25.clover reference. Dated nullable Boleto tax ID on Payment Record and Payment Attempt Record.
++
++- [[source-stripe-api-events-types#February 2026 Clover reserve hold release and plan events]] — 2026-02-25.clover reference. Dated snapshot events for reserve hold, release and plan resources.
++
++- [[source-stripe-api-application-fees#February 2026 Clover Application Fee settlement type]] — 2026-02-25.clover reference. Dated Application Fee settlement type readback.
++
++- [[raw/stripe-changelog-clover-2026-02-25-sri-lanka-tax-id-2026-11-07]] — 2026-02-25.clover reference. Dated Sri Lanka Tax ID types.
++
++- [[source-stripe-api-terminal-readers-object#February 2026 Clover Terminal S710 reader type]] — 2026-02-25.clover reference. Dated S710 reader type and separate fleet operations.
++
++- [[source-stripe-api-subscription-items-delete#February 2026 Clover Subscription Item Delete payment behavior]] — 2026-02-25.clover reference. Dated payment behavior input and distinct proration scope on Subscription Item Delete.
++
++- [[source-stripe-api-tax-registrations-create#February 2026 Clover Sri Lanka Tax Registration]] — 2026-02-25.clover reference. Dated Sri Lanka digital-services registration input and readback.
++
++- [[raw/stripe-changelog-clover-2026-02-25-terminal-cellular-configuration-2026-11-07]] — 2026-02-25.clover reference. Dated Terminal cellular configuration read and write scope.
++
++- [[source-stripe-api-charges-object#February 2026 Clover Terminal reader and location details]] — 2026-02-25.clover reference. Dated Terminal Charge reader and location fields and method scope.
++
++- [[raw/stripe-changelog-clover-2026-02-25-terminal-wifi-certificates-and-private-keys-2026-11-07]] — 2026-02-25.clover reference. Dated Terminal EAP-TLS File purposes and related configuration.
++
++- [[source-stripe-ach-direct-debit#February 2026 Clover ACH transaction purpose]] — 2026-02-25.clover reference. Dated PaymentIntent US bank account transaction purpose and bounded operation coverage.
++
++### 2026-02-25.preview change notes
++
++- [[source-stripe-api-v2-core-accounts-object#February 2026 preview Global Payouts recipient expansion]] — 2026-02-25.preview reference. Dated February recipient-country expansion and readback scope.
++
++- [[source-stripe-managed-payments-changelog#February 25, 2026 — Managed Payments API preview]] — 2026-02-25.preview reference. Dated Managed Payments API preview and separate GA release.
++
++- [[source-stripe-api-v2-money-management-outbound-payments-create#February 2026 preview Outbound Payment purpose]] — 2026-02-25.preview reference. Dated optional Outbound Payment purpose and distinct readback scope.
++
++- [[source-stripe-api-changelog#February 2026 preview Payout Method bank account identification]] — 2026-02-25.preview reference. Dated Payout Method bank account identification response.
++
++- [[source-stripe-api-changelog#February 2026 preview Money Management Transaction flow nullability]] — 2026-02-25.preview reference. Dated nullable Money Management Transaction flow readback.
++
++### 2026-03-25.dahlia change notes
++
++- [[source-stripe-adaptive-pricing#March 2026 Dahlia Adaptive Pricing Subscription currency]] — 2026-03-25.dahlia reference. Dated Subscription currency and presentment reporting.
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-adds-crypto-fingerprint-support-to-radar-value-list-items-2026-11-07]] — 2026-03-25.dahlia reference. Dated Radar crypto wallet fingerprint list item enum.
++
++- [[source-stripe-api-checkout-sessions-create#March 2026 Dahlia Checkout integration identifier]] — 2026-03-25.dahlia reference. Dated Checkout Session integration identifier request and readback.
++
++- [[source-stripe-api-credit-notes-line-item#March 2026 Dahlia Credit Note line item metadata]] — 2026-03-25.dahlia reference. Dated Credit Note line item metadata and exact limits.
++
++- [[source-stripe-api-subscriptions-object#March 2026 Dahlia test subscription retention cancellation reason]] — 2026-03-25.dahlia reference. Dated test-mode subscription retention cancellation reason.
++
++- [[source-stripe-api-checkout-sessions-create#March 2026 Dahlia Checkout pending invoice item interval]] — 2026-03-25.dahlia reference. Dated subscription-mode Checkout pending invoice item interval.
++
++- [[source-stripe-upi#March 2026 Dahlia UPI payment method API support]] — 2026-03-25.dahlia reference. Dated UPI schema and next-action routes for one-time and recurring payments.
++
++- [[source-stripe-api-charges-object#March 2026 Dahlia Tempo crypto network]] — 2026-03-25.dahlia reference. Dated Tempo enum on Charge and external payment record readback.
++
++- [[source-stripe-api-capabilities-object#March 2026 Dahlia Capability risk requirements]] — 2026-03-25.dahlia reference. Dated Capabilities risk requirements and separately scoped Accounts v2 payouts.
++
++- [[source-stripe-api-checkout-sessions-create#March 2026 Dahlia Checkout crypto future usage override]] — 2026-03-25.dahlia reference. Dated Checkout crypto future-usage override and separate product scope.
++
++- [[source-stripe-api-invoiceitems-object#March 2026 Dahlia Invoice Item decimal quantity]] — 2026-03-25.dahlia reference. Dated Invoice Item decimal-quantity inputs and readback compatibility.
++
++- [[source-stripe-api-issuing-cards-object#March 2026 Dahlia Issuing Card lifecycle controls]] — 2026-03-25.dahlia reference. Dated Issuing lifecycle trigger and card creation limits.
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-marine-carbon-removal-pathway-2026-11-07]] — 2026-03-25.dahlia reference. Dated Marine Carbon Removal enum on Climate Product suppliers.
++
++- [[source-stripe-api-payment-record-object#March 2026 Dahlia Payment Record card nullability and 3D Secure]] — 2026-03-25.dahlia reference. Dated Payment Record and attempt card fields and 3D Secure readback.
++
++- [[source-stripe-api-account-sessions-object#March 2026 Dahlia embedded account onboarding external-account collection]] — 2026-03-25.dahlia reference. Dated embedded onboarding authentication condition and external-account collection.
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-updates-available-checkout-session-ui-modes-2026-11-07]] — 2026-03-25.dahlia reference. Dated Checkout UI mode names and separate migration scope.
++
++- [[source-stripe-api-v2-core-event-destinations-object#March 2026 Dahlia event-source migration]] — 2026-03-25.dahlia reference. Dated event-source migration and separate Event Destination schema routes.
++
++- [[source-stripe-api-issuing-tokens-object#March 2026 Dahlia Issuing Token Visa card reference ID]] — 2026-03-25.dahlia reference. Dated Visa Token card reference ID nullability and separate Mastercard scope.
++
++#### 2026-03-25.dahlia Stripe.js change notes
++
++- [[source-stripe-collect-addresses#March 2026 Dahlia Stripe.js address value formats]] — 2026-03-25.dahlia Stripe.js release. Dated Latin defaults and explicit browser-localized retrieval.
++
++- [[source-stripe-payment-element#March 2026 Dahlia Stripe.js Payment Element radio values]] — 2026-03-25.dahlia Stripe.js release. Dated Payment Element layout radio enum and integration error.
++
++- [[source-stripe-api-changelog#March 2026 Dahlia Stripe.js Elements update completion]] — 2026-03-25.dahlia Stripe.js release. Dated hosted Elements update Promise, event compatibility and TypeScript annotations.
++
++- [[source-stripe-legacy-apis#March 2026 Dahlia Stripe.js legacy method removals]] — 2026-03-25.dahlia Stripe.js release. Dated Stripe.js methods removed and client or API migration routes.
++
++- [[source-github-stripe-js#March 2026 Dahlia Stripe.js Checkout initialization migration]] — 2026-03-25.dahlia Stripe.js release. Dated hosted Elements and Form initialization and React providers.
++
++- [[source-stripe-checkout-quickstart#March 2026 Dahlia Stripe.js Embedded Checkout initialization]] — 2026-03-25.dahlia Stripe.js release. Dated hosted Embedded Checkout rename, compatibility and integration error.
++
++### 2026-03-25.preview change notes
++
++- [[source-stripe-api-v2-core-accounts-update#March 2026 preview Global Payouts identity field restrictions]] — 2026-03-25.preview reference. Dated Accounts v2 recipient identity field restriction and readback context.
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-accounts-v2-time-zone-support-2026-11-07]] — 2026-03-25.preview reference. Dated optional Accounts v2 defaults.timezone and IANA format.
++
++- [[source-stripe-api-changelog#March 2026 preview Transaction context]] — 2026-03-25.preview reference. Dated Money Management Transaction descriptive and counterparty response context.
++
++- [[source-stripe-api-checkout-sessions-update#March 2026 preview Checkout pending invoice item interval update]] — 2026-03-25.preview reference. Dated preview pending invoice item interval on Checkout Session Update.
++
++- [[source-stripe-api-balance-balance-object#March 2026 preview risk-reserved balances]] — 2026-03-25.preview reference. Dated Balance risk reserves response and separate Reserves API.
++
++- [[source-stripe-api-v2-core-event-destinations-object#March 2026 preview Azure Event Grid destinations]] — 2026-03-25.preview reference. Dated Azure Event Grid destination configuration, readback and disabled reason.
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-adds-support-for-managed-payments-on-payment-links-2026-11-07]] — 2026-03-25.preview reference. Dated preview Managed Payments activation on Payment Links.
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-batch-jobs-v2-api-2026-11-07]] — 2026-03-25.preview reference. Dated preview v2 Batch Jobs input, lifecycle and correlation.
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-card-not-present-payments-surcharge-configuration-options-2026-11-07]] — 2026-03-25.preview reference. Dated preview card-not-present surcharge configuration.
++
++- [[source-stripe-api-v2-core-accounts-object#March 2026 preview Global Payouts recipient expansion]] — 2026-03-25.preview reference. Dated March recipient-country expansion and readback scope.
++
++- [[source-stripe-api-financial-connections-sessions-create#March 2026 preview Financial Connections hosted relink]] — 2026-03-25.preview reference. Dated hosted Financial Connections relink inputs and returned fields.
++
++- [[source-stripe-api-changelog#March 2026 preview Money Management v2 multicurrency credentials]] — 2026-03-25.preview reference. Dated multicurrency Money Management v2 payout credentials.
++
++- [[source-stripe-api-changelog#March 2026 preview Payout Method restricted property]] — 2026-03-25.preview reference. Dated Payout Method restricted response property.
++
++- [[source-stripe-api-payment-methods-object#March 2026 preview Stripe Balance PaymentMethod source type]] — 2026-03-25.preview reference. Dated Stripe Balance PaymentMethod source-type semantics and separate January precedent.
++
++- [[source-stripe-api-tax-calculations-create#March 2026 preview Tax Calculation event location]] — 2026-03-25.preview reference. Dated Tax Calculation event location for ticket sales.
++
++- [[source-stripe-subscriptions-trial-offers#March 2026 preview subscription item trial offers]] — 2026-03-25.preview reference. Dated trial offer fields across named subscription, invoice and schedule operations.
++
++### 2026-04-22.dahlia change notes
++
++- [[source-stripe-api-invoices-object#April 2026 Dahlia expandable invoicing Tax Rates]] — 2026-04-22.dahlia reference. Dated expandable tax rate on invoicing and Credit Note tax details.
++
++- [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.
++
++- [[source-stripe-api-v2-core-event-destinations-object#April 2026 Dahlia Azure Event Grid destinations]] — 2026-04-22.dahlia reference. Dated Dahlia Azure event destination and disabled reason.
++
++- [[source-stripe-api-account-sessions-object#April 2026 Dahlia embedded reconciliation reports]] — 2026-04-22.dahlia reference. Dated embedded balance and payout reconciliation component API surface.
++
++- [[source-stripe-api-issuing-cards-object#April 2026 Dahlia Issuing Card fulfillment failure]] — 2026-04-22.dahlia reference. Dated Issuing Card fulfillment cancellation and replacement references.
++
++- [[source-stripe-api-balance-transactions-object#April 2026 Dahlia inbound Transfer balance transaction types]] — 2026-04-22.dahlia reference. Dated inbound-transfer type mapping and separate lifecycle scope.
++
++- [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout#April 2026 Dahlia Product Catalog Import v2]] — 2026-04-22.dahlia reference. Dated product catalog import v2 inputs and errors.
++
++- [[source-stripe-api-issuing-cards-object#April 2026 Dahlia Issuing card presence spending controls]] — 2026-04-22.dahlia reference. Dated Card and Cardholder controls and Authorization readback.
++
++- [[source-stripe-terminal-additional-payment-methods#April 2026 Dahlia Terminal Klarna QR support]] — 2026-04-22.dahlia reference. Dated Klarna QR payment support on Terminal readers and exact API routes.
++
++- [[source-stripe-managed-payments-changelog#April 2026 Dahlia Managed Payments API surface]] — 2026-04-22.dahlia reference. Dated Managed Payments Checkout and Payment Link activation and object surfaces.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-new-tax-id-types-support-2026-11-07]] — 2026-04-22.dahlia reference. Dated additional Tax ID type values.
++
++- [[source-stripe-pix-automatico#April 2026 Dahlia Pix recurring payments]] — 2026-04-22.dahlia reference. Dated Pix recurring request and response support and distinct earlier Checkout restrictions.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-radar-value-lists-account-item-type-2026-11-07]] — 2026-04-22.dahlia reference. Dated Radar list item type for Stripe Account IDs.
++
++- [[source-stripe-api-setup-attempts-object#April 2026 Dahlia Setup Attempt card MOTO readback]] — 2026-04-22.dahlia reference. Dated card MOTO field on the Setup Attempt response.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-stablecoin-payments-phantom-cash-and-usdt-2026-11-07]] — 2026-04-22.dahlia reference. Dated Phantom Cash and USDT Charge and external payment record readback.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-sunbit-buy-now-pay-later-support-2026-11-07]] — 2026-04-22.dahlia reference. Dated Sunbit rollout and versioned schema coverage.
++
++### 2026-04-22.preview change notes
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-accounts-v2-expanded-availability-2026-11-07]] — 2026-04-22.preview reference. Dated Accounts v2 public preview expansion and dated eligibility scope.
++
++- [[source-stripe-api-changelog#April 2026 preview Workflows API invocation]] — 2026-04-22.preview reference. Dated programmatic workflow invocation and exact preview scope.
++
++- [[source-stripe-api-payment-intents-confirm#April 2026 preview PaymentIntent confirmation amount]] — 2026-04-22.preview reference. Dated PaymentIntent Confirm amount input and separate surcharge lifecycle.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-batch-api-delete-method-2026-11-07]] — 2026-04-22.preview reference. Dated Batch API support for DELETE request rows.
++
++- [[source-stripe-usage-based-billing-recording-usage-api#April 2026 preview Billing Meter event value precision]] — 2026-04-22.preview reference. Dated meter event precision and validation error scopes.
++
++- [[source-stripe-api-checkout-sessions-create#April 2026 preview Checkout automatic surcharge]] — 2026-04-22.preview reference. Dated automatic surcharge on Checkout request and response surfaces.
++
++- [[source-stripe-accounts-v2-use-accounts-as-customers#April 2026 preview Accounts v2 payment credential reuse]] — 2026-04-22.preview reference. Dated preview PayoutMethod reuse for the same recipient Account.
++
++- [[source-stripe-api-v2-core-accounts-object#April 2026 preview Global Payouts recipient expansion]] — 2026-04-22.preview reference. Dated recipient expansion and Japan bank-account enum compatibility.
++
++- [[source-stripe-agentic-commerce-for-agents#April 2026 preview Orchestrated Commerce Agreements API]] — 2026-04-22.preview reference. Dated OCA role-specific automatic creation and manual operations.
++
++- [[source-stripe-radar-multiprocessor#April 2026 preview optional Radar Session for payment evaluations]] — 2026-04-22.preview reference. Dated optional Radar Session and exact payment evaluation scope.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-programmatic-access-to-activity-logs-2026-11-07]] — 2026-04-22.preview reference. Dated Activity Logs API preview and separate operational routes.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-redaction-job-validation-errors-property-2026-11-07]] — 2026-04-22.preview reference. Dated preview Privacy Redaction Job validation errors and list wrapper.
++
++- [[source-stripe-api-v2-reporting-query-runs#April 2026 preview Reporting Query Runs API v2]] — 2026-04-22.preview reference. Dated SQL Query Run creation, retrieval and result URL scope.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-shared-payment-granted-token-2026-11-07]] — 2026-04-22.preview reference. Dated preview Shared Payment Granted Token API.
++
++- [[source-stripe-shared-payment-tokens#April 2026 preview Shared Payment Issued Token]] — 2026-04-22.preview reference. Dated Shared Payment Issued Token operations and actor scopes.
++
++- [[source-stripe-blik#April 2026 preview BLIK recurring Billing payments]] — 2026-04-22.preview reference. Dated BLIK recurring support and exact Checkout, Subscription and Invoice settings.
++
++- [[raw/stripe-changelog-dahlia-2026-04-22-stripe-fee-tax-transaction-category-2026-11-07]] — 2026-04-22.preview reference. Dated Stripe fee tax category and separate broader reversal release.
++
++- [[source-stripe-agentic-commerce-for-agents#April 2026 Stripe Network Business Profiles API preview]] — 2026-04-22.preview reference. Dated Stripe Network Business Profiles requests and verification scope.
++
++- [[source-stripe-api-tax-registrations-create#April 2026 preview ticket sales Tax Registration types]] — 2026-04-22.preview reference. Dated ticket-specific Tax Registration inputs and related Product readback.
++
++- [[source-stripe-api-changelog#April 2026 preview Money Management transaction categories]] — 2026-04-22.preview reference. Dated Money Management transaction categories and reversal flows.
++
++### 2026-05-27.dahlia change notes
++
++- [[source-stripe-payment-links#May 2026 Dahlia Payment Link card brand restrictions]] — 2026-05-27.dahlia reference. Dated Payment Link card brand restriction inputs and readback.
++
++- [[source-stripe-payouts#May 2026 Dahlia automatic transfer rules]] — 2026-05-27.dahlia reference. Dated automatic transfer rules in Balance Settings and separate payout timing.
++
++- [[source-stripe-bizum#May 2026 Dahlia Bizum API support]] — 2026-05-27.dahlia reference. Dated Bizum API and separately documented integration scope.
++
++#### 2026-05-27.dahlia Checkout and Elements announcements
++
++- [[raw/stripe-changelog-dahlia-2026-05-27-add-contact-details-element-to-checkout-2026-11-07]] — May 2026 Dahlia Checkout and Elements announcement. Dated Checkout Sessions Contact Details email collection and Link sign-in.
++
++### 2026-05-27.preview change notes
++
++- [[raw/stripe-changelog-dahlia-2026-05-27-activity-logs-api-retrieve-endpoint-2026-11-07]] — 2026-05-27.preview reference. Dated Activity Logs Retrieve introduction preview.
+ 
+ ## Historical release references
+ 
+@@ -1812,6 +2096,14 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-clover-2026-02-25-payout-method-bank-account-identification-2026-11-07|February 25, 2026 preview Payout Method bank account identification changelog]]
++- [[raw/stripe-changelog-clover-2026-02-25-transaction-flow-nullable-2026-11-07|February 25, 2026 preview Money Management Transaction flow nullability changelog]]
++- [[raw/stripe-changelog-dahlia-2026-03-25-adds-description-and-counterparty-to-transactions-2026-11-07|March 25, 2026 preview Money Management Transaction description and counterparty changelog]]
++- [[raw/stripe-changelog-dahlia-2026-03-25-elements-update-returns-promise-2026-11-07|March 2026 Dahlia Stripe.js Elements update changelog]]
++- [[raw/stripe-changelog-dahlia-2026-03-25-multicurrency-v2-payout-methods-2026-11-07|March 2026 preview multicurrency v2 Payout Methods changelog]]
++- [[raw/stripe-changelog-dahlia-2026-03-25-payout-method-restricted-property-2026-11-07|March 2026 preview Payout Method restricted property changelog]]
++- [[raw/stripe-changelog-dahlia-2026-04-22-adds-workflows-api-with-programmatic-invocation-2026-11-07|April 2026 preview Workflows API invocation changelog]]
++- [[raw/stripe-changelog-dahlia-2026-04-22-transaction-categories-flow-specific-reversal-types-2026-11-07|April 2026 Money Management transaction categories changelog]]
+ - [[raw/stripe-changelog-clover-2025-10-29-crypto-wallet-errors-2026-11-07|October 29, 2025 preview Outbound Setup Intent crypto wallet errors changelog]]
+ - [[raw/stripe-changelog-clover-2025-10-29-list-bank-accounts-2026-11-07|October 29, 2025 preview Core Vault bank account listing changelog]]
+ - [[raw/stripe-changelog-clover-2025-10-29-microdeposits-us-bank-accounts-2026-11-07|October 29, 2025 preview Core Vault US Bank Account microdeposits changelog]]

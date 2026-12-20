@@ -1,0 +1,12 @@
+from pathlib import Path
+import sys,json,hashlib
+sys.path.insert(0,str(Path.cwd()))
+from scripts import fetch_stripe as s
+run=Path('tracking/collections/stripe/recollection-2026-11-07-en').resolve();inv=json.loads((run/'inventory.json').read_text());records=inv['records'];extra=[next(r for r in records if r['selected']and r['canonical_url'].endswith('/api/payment_intents/create')),next(r for r in records if r['selected']and '?'in r['canonical_url'])];probes=[]
+for r in extra:
+ response,body=s.fetch(r['fetch_url'],run/'smoke-extra'/s.sha(r['canonical_url'].encode())[:24]);error=s.validate_body(body,r['fetch_url'],response['final_url'],response['safe_headers'].get('content-type',''));probes.append({'canonical_url':r['canonical_url'],'http_status':response['http_status'],'body_error':error,'body_sha256':s.sha(body),'body_path':response['body_path']});assert response['http_status']==200 and error is None,probes[-1]
+results=json.loads((run/'sample-results.json').read_text());assert len(results)==5 and not any(r['status']=='failed'for r in results);before=set((s.ROOT/'raw').glob('stripe-*.md'));unchanged=0
+for r in results:
+ response=json.loads((s.ROOT/r['response_path']).read_text())['attempts'][-1];body=(s.ROOT/response['body_path']).read_bytes();raw=s.ROOT/r['raw_path'];assert s.sha(raw.read_bytes())==r['raw_sha256'];assert s.validate_body(body,r['fetch_url'],response['final_url'],response['safe_headers'].get('content-type',''))is None;status,target=s.accept_raw(s.ROOT/'raw',r['canonical_url'],body,'2026-11-07',raw);assert status=='unchanged'and target==raw;unchanged+=1
+assert before==set((s.ROOT/'raw').glob('stripe-*.md'));base=json.loads((run/'baseline-raw-hashes.json').read_text());assert all(s.sha((s.ROOT/k).read_bytes())==v for k,v in base.items())
+v={'status':'PASS','sample_sources':5,'sample_membership_groups':sorted(set('+'.join(r['memberships'])for r in results)),'additional_API_and_query_variant_probes':probes,'unchanged_replay_no_new_files':unchanged,'legacy_raw_hashes_unchanged':len(base),'invalid_sample_run':'tracking/collections/stripe/recollection-2026-11-07','invalid_sample_quarantined':True,'failure_reporting_checked':'Retained initial HTTP404 and non-English failure evidence; focused rejection/immutability tests pass','request_accept_language':'en-US,en;q=0.9','full_collection_authorization':'Current user explicitly requested Stripe raw recollection under local policy; ingestion and publication remain unauthorized'};s.write_json(run/'sample-validation.json',v);print(json.dumps(v,indent=2))

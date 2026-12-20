@@ -1,0 +1,71 @@
+{
+  "job_id": "api-subscription-schedules-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscription_schedules/list",
+  "raw_path": "raw/stripe-api-subscription-schedules-list-2026-11-07.md",
+  "raw_sha256": "d51f214ccf1bb0ab997affc6f49204d17f94aab215bae384fd9a95085a009737",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 133
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the list of your subscription schedules.",
+      "location": "raw/stripe-api-subscription-schedules-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return subscription schedules that were created canceled the given date interval.",
+      "location": "raw/stripe-api-subscription-schedules-list-2026-11-07.md:102"
+    },
+    {
+      "text": "The response will not include subscription schedules for customers with a test clock attached if this parameter is not set.",
+      "location": "raw/stripe-api-subscription-schedules-list-2026-11-07.md:111"
+    },
+    {
+      "text": "Only return subscription schedules for the given account.",
+      "location": "raw/stripe-api-subscription-schedules-list-2026-11-07.md:114"
+    },
+    {
+      "text": "Only return subscription schedules that have not started yet.",
+      "location": "raw/stripe-api-subscription-schedules-list-2026-11-07.md:126"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 684–688",
+      "finding": "Indexes the Schedules guide and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-schedules.md",
+      "scope": "lines 13–21",
+      "finding": "Covers schedule lifecycle with sequential phases and distinct release and cancellation; does not cover list filters or test-clock omissions."
+    },
+    {
+      "path": "raw/stripe-api-subscription-schedules-2026-11-07.md",
+      "scope": "complete, lines 1–58; SHA-256 2093d7b380ce40c4ade9f59e997198cbca9829062c0e2a9b94f0a893a819e2a4",
+      "finding": "Maps exact list GET and publishes lifecycle events, but contains no query-filter or test-clock behavior."
+    }
+  ],
+  "findings": [
+    "GET /v1/subscription_schedules optionally scopes by customer or customer_account. If customer is not set, the capture explicitly excludes schedules for customers with test clocks from the response.",
+    "Created, completed, released, and a canceled_at parameter are offered; description of canceled_at contains the literal ambiguous text created canceled. scheduled identifies not-yet-started schedules. Standard pagination returns separate schedules and an empty data array when exhausted."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The test-clock exclusion can create silent false negatives when auditing schedules. The exact identity scoping and malformed date-filter description belong on the existing Schedules route.",
+  "proposed_routing": "Add a List API subsection to the indexed Subscription Schedules source and link it from the concept's lifecycle/API routes. Preserve the test-clock qualification beside the customer selector.",
+  "uncertainties": [
+    "The capture does not give the combined selectors' behavior or whether customer_account alters the test-clock exclusion. It does not resolve the malformed canceled_at description or state exact failures or date bounds."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscription_schedules/list documents GET /v1/subscription_schedules and returns paginated Subscription Schedule objects. It accepts optional customer and customer_account selectors. If customer is absent, schedules for customers attached to a test clock are omitted (raw lines 11-16, raw lines 110-120, raw lines 128-133). Optional created, completed_at and released_at filter their respective date intervals; canceled_at's prose reads “created canceled” and leaves its exact date interpretation unclear from this capture. scheduled is documented for not-yet-started schedules (raw lines 99-108, raw lines 122-126). The 2026-10-28.endive fixture shows a test-mode not_started schedule with no current subscription or test clock. Exact errors and combined identity/filter behavior are unspecified (raw lines 11-16, raw lines 54-56, raw lines 88-93).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/subscription_schedules/list. Extend the indexed Subscription Schedules source and cross-link the concept. The existing guide gives phases and actions and the family maps the GET, but neither explains the factual test-clock exclusion or distinct Customer and Account selectors (raw lines 110-114). The date query links are navigation beyond their descriptions, and the rendered example is illustrative (raw lines 99-108, raw lines 122-126, raw lines 88-93). Preserve the scope specifically to omission of customer, lack of evidence that customer_account changes it, and ambiguity of canceled_at prose (raw lines 101-102, raw lines 110-114)."
+  }
+}

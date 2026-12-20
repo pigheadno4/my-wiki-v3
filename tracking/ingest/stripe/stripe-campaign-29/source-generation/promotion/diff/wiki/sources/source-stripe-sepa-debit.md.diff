@@ -1,0 +1,37 @@
+--- wiki/sources/source-stripe-sepa-debit.md
++++ wiki/sources/source-stripe-sepa-debit.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: SEPA Direct Debit Payments"
+ type: source
+ date_ingested: 2026-05-03
+-date_updated: 2026-11-22
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/sepa-debit"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-sepa-debit-settings-accounts-2026-11-07.md"
+   - "stripe-payments-sepa-debit-2026-11-07.md"
+   - "stripe-sepa-debit-2025.md"
+ tags: [stripe, sepa, sepa-debit, eu, eur, iban, bank-debit, mandates, disputes, radar]
+@@ -41,6 +42,14 @@
+ - Enable SEPA Direct Debit on the platform and request `sepa_debit_payments` for the connected accounts. The charge-type table assigns Creditor ID to the connected account for direct charges and for destination or separate charges and transfers with `on_behalf_of`. Without that flag the two latter paths use the platform (May lines 182–214, November lines 182–220).
+ - November requires a mandate for each connected account for destination charges processed `on_behalf_of`, where the connected account is merchant of record. It prohibits cloning the SEPA PaymentMethod and mandate to connected accounts for destination charges. Collect a new mandate authorization from the customer through a new PaymentIntent or SetupIntent with `on_behalf_of` set to that connected account (November lines 186–190).
+ 
++### September 2026 Endive SEPA Debit Accounts settings
++
++In the September 30, 2026 Endive changelog, the Account response returns Stripe’s country-specific shared SEPA Creditor Identifier in `sepa_debit_payments.creditor_id` when the account has no custom ID. Previously the response omitted the property in that case. Update readers that used null, undefined, or omission to infer use of the shared ID. The changelog gives no replacement classifier or list of country-specific values (raw lines 9–19).
++
++For custom IDs, the REST table adds `sepa_debit_payments` under `settings` on [[source-stripe-api-accounts-create|Accounts v1 Create]], and under `configuration.merchant` on [[source-stripe-api-v2-core-accounts-create#Create a configured Account|Accounts v2 Create]] and [[source-stripe-api-v2-core-accounts-update#Update a configured Account|Update]]. The documented input paths are `settings.sepa_debit_payments.creditor_id` and `configuration.merchant.sepa_debit_payments.creditor_id`, respectively. The table gives no v1 Update addition. Go and .NET list the two Create-linked parameter bindings without a separate v2 Update binding. Direct REST uses `Stripe-Version: 2026-09-30.endive` (raw lines 9–11, 23–27 and 59–80).
++
++See [[source-stripe-api-accounts-object#Summary|Accounts v1 readback]] and [[source-stripe-api-v2-core-accounts-object#Identity, configurations, and access|Accounts v2 configuration navigation]]. The release leaves custom-ID validation, individual account eligibility, and post-live change rules unspecified. The dated Dashboard and Connect guidance above has separate scope.
++
+ ## Disputes and refunds
+ 
+ - A buyer can dispute through their bank without giving a reason for up to eight weeks after the debit. Disputes in that period are automatically honored. After that and up to 13 months, only unauthorized debits qualify. Stripe can supply the accepted mandate to the bank on request, and the bank can still refund the buyer. The disputes are final without appeal. After a successful dispute, merchants must contact the customer directly to resolve it and any agreed return of funds requires a new payment. Stripe emits `charge.dispute.created` and deducts the amount and a fee that varies with default settlement currency. Check for multi-use mandate deactivation (May lines 274–284 and 288, November lines 280–290 and 294–296).
+@@ -62,5 +71,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-sepa-debit-settings-accounts-2026-11-07|September 30, 2026 Endive SEPA Debit Accounts settings changelog]]
+ - [[raw/stripe-payments-sepa-debit-2026-11-07|SEPA Direct Debit overview, captured 2026-11-07]] — full method eligibility, Connect, refund and retry guidance.
+ - [[raw/stripe-sepa-debit-2025|SEPA Direct Debit overview, captured 2026-05-03]] — full dated overview reusing three generic flow SVGs from `raw/assets/stripe-acss-debit-*.svg`.

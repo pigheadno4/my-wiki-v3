@@ -1,0 +1,77 @@
+--- wiki/sources/source-stripe-connect-charges.md
++++ wiki/sources/source-stripe-connect-charges.md
+@@ -2,10 +2,11 @@
+ title: "November 2026 Connect charge types"
+ type: source
+ date_ingested: 2026-12-03
+-date_updated: 2026-12-03
++date_updated: 2026-12-05
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/connect/charges"
+ raw_files:
++  - "stripe-connect-statement-descriptors-2026-11-07.md"
+   - "stripe-connect-configuration-migration-guide-2026-11-07.md"
+   - "stripe-connect-connect-cross-border-payouts-2026-11-07.md"
+   - "stripe-connect-direct-charges-multiple-accounts-2026-11-07.md"
+@@ -70,11 +71,27 @@
+ 
+ - [[source-stripe-connect-marketplace-tasks-app-fees#November 2026 Marketplace application fees]] — Dated Marketplace application fee and platform balance treatment.
+ 
++- [[source-stripe-connect-payment-links#November 2026 Connect Payment Links]] — Connect Payment Links charge-type scope, Dashboard transfer steps and webhook evidence.
++
++- [[source-stripe-connect-risk-management-managed-risk#November 2026 Connect Managed Risk]] — Connect Managed Risk options, eligibility, implementation and losses.
++
++- [[source-stripe-connect-saas-tasks-accept-payment#November 2026 acceptance of direct charges in Connect SaaS]] — Connect SaaS hosted Checkout direct charges and fulfillment scope.
++
++- [[raw/stripe-connect-separate-charges-and-transfers-2026-11-07]] — Seven Connect separate charges and transfers integration selectors.
++
++- [[source-stripe-connect-subscriptions#November 2026 subscriptions with Connect]] — Connect direct and destination subscriptions, fee behavior and billing connected businesses.
++
+ ### November 2026 supported Connect configuration migration
+ 
+ The [November 7, 2026 migration guide](https://docs.stripe.com/connect/configuration-migration-guide) says that for destination charges and separate charges and transfers the platform covers negative balances and pays Stripe fees, and connected accounts cannot manage refunds or disputes. Stripe recommends assigning both responsibilities to the platform for these charge types, with or without `on_behalf_of`. Direct charges in the same integration still follow connected-account settings (raw lines 9–21).
+ 
+ - [[source-stripe-connect-charges#November 2026 Express Dashboard payment visibility]] — The separate November Express Dashboard guide describes feature-gated refund and dispute actions on destination charges using on_behalf_of.
++
++- [[source-stripe-api-account-sessions-object#November 2026 Connect embedded disputes list]] — The separate November embedded Disputes List guide describes feature-gated destination on_behalf_of actions. Scope overlap remains unresolved.
++
++- [[source-stripe-api-account-sessions-object#November 2026 embedded disputes for an individual payment]] — The separate per-payment component documents an on_behalf_of destination route with its own permissions.
++
++- [[source-stripe-connect-supported-embedded-components-payment-details#November 2026 Connect embedded payment details]] — Separate Payment Details overlay guidance for connected-account Charge context and feature-gated on_behalf_of actions.
+ 
+ - **Switch to direct charges.** This option preserves the described configuration where Stripe bears negative balance liability and connected accounts pay processing fees. It shifts charge events, stored customer and payment data, revenue recording, and refund and dispute handling to connected-account context. The connected account must be merchant of record. The guide separately says that for indirect charges the platform is merchant of record by default, with `on_behalf_of` able to designate the connected account. Clone relevant saved PaymentMethods from the platform explicitly. The API changes section announces PaymentIntent examples without including request examples in the capture (raw lines 23–72).
+ - **Keep indirect charges and change who is responsible.** Move users from the full Stripe Dashboard to an Express Dashboard or embedded experience. Create new connected accounts with the desired configuration and re-onboard because Stripe does not support directly changing an existing account's type. Plan for terms changes, communications, support, and feature parity. A new Account's `metadata.migrated_from_account_id` can record the old ID. Copying customers and payment methods is a separate step. The documented options include networked onboarding or prefill, with confirmation and renewed acceptance of Connect terms when completing the described hosted or embedded onboarding. Stripe recommends starting with a small group and onboarding new users on the new configuration while moving existing accounts in phases (raw lines 74–108).
+@@ -104,6 +121,19 @@
+ 
+ - [[source-stripe-connect-merchant-of-record#November 2026 Connect merchant of record]] — Dated Connect merchant of record, charge structures and disclosures.
+ 
++#### November 2026 Connect statement descriptor resolution
++
++The November 7, 2026 Connect descriptor guide distinguishes a full static descriptor from a static prefix plus dynamic suffix. The platform and connected accounts with `card_payments` must have a descriptor of at least five characters. Create or update it by API, set it in hosted or embedded onboarding, or use the full or Express Dashboard. The platform must set it if it handles onboarding. After onboarding, the documented Account Update route for descriptor and prefix applies to accounts without the full Stripe Dashboard. [Descriptor raw lines 11–41.](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L11-L41)
++
++For hosted and embedded onboarding, the guide describes assembling an unset full descriptor from the business profile name, doing-business-as wording, URL and legal name. It describes taking the first ten characters of that descriptor for a generated prefix. The generation prose names `settings.payments.statement_descriptor_prefix`, while the setter examples use `settings.card_payments.statement_descriptor_prefix`. A higher-priority value can reset an auto-derived descriptor, with business profile name before URL before legal name. Changing the full descriptor recalculates the prefix even if the previous prefix was manually set. See [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults|the separate Account descriptor-default change]]. [Descriptor raw lines 28–41](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L28-L41), [74–76](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L74-L76) and [112–143.](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L112-L143)
++
++Destination charges and separate charges and transfers without `on_behalf_of` use the platform’s static component. Direct charges and those two indirect types with `on_behalf_of` use the connected account’s static component, which requires `card_payments`. For general support information, the guide looks at the account’s business-profile support fields, then the platform’s corresponding fields, then the account’s identity. With `on_behalf_of`, it first looks at the designated connected account, then falls back for missing business information to the platform’s business profile and then the platform’s identity. A missing connected-account prefix for a dynamic descriptor falls back separately to the platform prefix. The card prefix is 2–10 characters. The first 22 characters sent to card networks include the separator `*` and space. The guide supplies no observed bank statement. [Descriptor raw lines 78–110](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L78-L110) and [141–147.](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L141-L147)
++
++- **Charges API.** From `2019-02-19`, `/v1/charges` treats `statement_descriptor` as the dynamic component and uses `statement_descriptor_suffix` if both are sent. Before that API version, the guide says those inputs are ignored and the platform’s static descriptor is used. [Descriptor raw lines 95–99.](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L95-L99)
++- **One-time PaymentIntents.** Use `statement_descriptor_suffix` for cards and `statement_descriptor` for a non-card override. See [[source-stripe-payment-intents#Descriptor and metadata boundaries|PaymentIntent descriptor fields]]. [Descriptor raw lines 145–165.](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L145-L165)
++- **Subscriptions and invoices.** Stripe creates the associated PaymentIntent. For a subscription payment the guide uses the Invoice descriptor first, then the Product descriptor for the first qualifying item in the Subscription’s `items.data`, then the charge-type default. Finalized subscription invoices normally cannot be edited. To add a custom descriptor, the guide instructs setting Subscription `collection_method=send_invoice` and possibly Invoice `auto_advance=false`. [Descriptor raw lines 167–182.](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L167-L182)
++- **Japanese accounts.** The v1 fixtures set Kanji and Kana static descriptors and prefixes under `settings.payments` and `settings.card_payments`, respectively. Dynamic Kanji and Kana card suffixes are under `payment_method_options[card]`. [Descriptor raw lines 184–240.](../../raw/stripe-connect-statement-descriptors-2026-11-07.md#L184-L240)
++
+ ### November 2026 Connect cross-border payouts
+ 
+ The [November 7, 2026 Connect cross-border payouts guide](https://docs.stripe.com/connect/connect-cross-border-payouts) describes transfers in the connected account's local currency across supported regions. It lists the US, UK, EEA, Canada and Switzerland for both platform and connected-account location, regardless of the payment settlement currency. Stripe says self-serve cross-border payouts outside those regions are unsupported and points to sales or Global Payouts. Fees depend on the recipient's location. The capture links to pricing, verification, currencies and bank account formats for the details (raw lines 7–26 and 36–40).
+@@ -125,6 +155,8 @@
+ - [[source-stripe-connect-marketplace-tasks-refunds-disputes#Keep insufficient-balance cases scoped]] — The Marketplace guide compares insufficient platform and connected balances and distinguishes the guides’ successful wording from the Refund object status succeeded.
+ 
+ - [[source-stripe-connect-merchant-of-record#November 2026 Connect merchant of record]] — Dated Connect merchant of record, charge structures and disclosures.
++
++- [[source-stripe-connect-disputes#November 2026 direct charge refunds and disputes for Connect SaaS]] — Connect SaaS direct-charge refunds, disputes and fee liability.
+ 
+ #### November 2026 Express Dashboard payment visibility
+ 
+@@ -158,3 +190,4 @@
+ - [[raw/stripe-connect-direct-charges-multiple-accounts-2026-11-07|Share PaymentMethods across accounts for direct charges, captured 2026-11-07]]
+ - [[raw/stripe-connect-express-dashboard-payments-2026-11-07|View payments in the Express Dashboard]]
+ - [[raw/stripe-connect-charges-2026-11-07|Connect charge types, 2026-11-07]]
++- [[raw/stripe-connect-statement-descriptors-2026-11-07|November 7, 2026 Connect statement descriptor guide]]

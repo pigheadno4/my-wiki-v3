@@ -20,6 +20,8 @@ The one-time guide lists Europe and the UK for business locations and CHF for su
 
 The separate May setup guide illustrates Checkout's `setup` mode, and the May 13 billing guide illustrates hosted `subscription` mode with card and TWINT. The November cross-method matrix gives a three-mode Checkout default and lists TWINT without a mode exception. Its broader product coverage and the separate November billing selector, which links Stripe-hosted Checkout, Setup Intents API and Subscriptions API, leave the May one-time example's scope intact. See [[source-stripe-twint-set-up-future-payments]], [[source-stripe-subscriptions-twint]] and [[source-stripe-payment-method-support]].
 
+- [[source-stripe-twint-save-during-payment#October 2025 Clover TWINT Checkout reuse override]] — 2025-10-29.clover reference. Dated TWINT Checkout reuse option and separately scoped one-time flow.
+
 ## May legacy Direct API
 
 May labels this route legacy and no longer recommends it for new integration. Create a PaymentIntent on the server with amount, CHF and TWINT. Provide its client secret only to the customer, such as through a server endpoint or a server-rendered checkout form. The legacy Stripe.js example calls `stripe.confirmTwintPayment()` with the client secret and required `return_url`. Billing details such as name and email are optional. Stripe.js handles the redirect and the example checks `result.error`. See May lines 121–162 and 195–278.
@@ -46,3 +48,6 @@ Keep the client secret out of logs and merchant-built URLs. Stripe appends `paym
 ## Related raw API references
 
 - [[raw/stripe-payments-twint-accept-a-payment-2026-11-07|November 7, 2026 TWINT acceptance variant index]] — Checkout, Direct API, iOS and Android navigation
+
+- [[raw/stripe-js-payment-intents-confirm-twint-payment-2026-11-07]] — November 2026 raw reference — Confirm a TWINT payment.
+

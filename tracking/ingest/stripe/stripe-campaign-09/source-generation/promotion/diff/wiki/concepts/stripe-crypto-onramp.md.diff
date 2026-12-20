@@ -1,0 +1,47 @@
+--- wiki/concepts/stripe-crypto-onramp.md
++++ wiki/concepts/stripe-crypto-onramp.md
+@@ -57,13 +57,20 @@
+ > [!warning] Contradiction
+ > Both dated quickstarts call the onramp API limited beta and say official libraries lack built-in endpoint support, while the November page also shows Java `client.v1().crypto().onrampSessions().create(params)` and a .NET `OnrampSessionService`. The May Node custom extension is a historical example; this page does not verify which SDK versions implement those other snippets or merchant access.
+ 
++- [[source-stripe-api-crypto-onramp-sessions-create]] — 2026-11-07 Create REST reference for widget session setup, geographic rejection and editable versus locked inputs.
++
+ ## Session Lifecycle States
+ 
+ The embedded-widget guide lists `initialized`, `rejected`, `requires_payment`, `fulfillment_processing` and `fulfillment_complete`. `fulfillment_processing` means payment completed **but crypto has not yet been delivered**; `fulfillment_complete` means delivery is confirmed. See [[source-stripe-crypto-onramp-embedded-setup]] for the dated state descriptions.
+ 
+ ## Quotes API
+ 
+-`GET /v1/crypto/onramp/quotes` — `source_amount` OR `destination_amount`, filter by `destination_currencies[]`/`destination_networks[]`. Response: per currency-network pair with `network_fee_monetary` + `transaction_fee_monetary`.
++The 2026-05-11 and 2026-11-07 [embedded guide captures](https://docs.stripe.com/crypto/onramp/embedded) print `GET /v1/crypto/onramp/quotes`. The 2026-11-07 [Quotes REST family](https://docs.stripe.com/api/crypto/onramp_quotes) lists `GET /v1/crypto/onramp_quotes`. Keep the guide and REST paths source-scoped. See [[source-stripe-crypto-onramp-embedded-setup#Quotes, events and errors]] for provenance and [[source-stripe-api-crypto-onramp-quotes-retrieve]] for the Retrieve reference.
++
++The embedded guides describe estimated conversions using either `source_amount` or `destination_amount`, with currency and network filters and separate network and transaction fees.
++
++- [[source-stripe-api-crypto-onramp-quotes-object]] — 2026-11-07 quote object reference for per-network amounts, settlement speed and the network prose/example mismatch.
++- [[source-stripe-api-crypto-onramp-quotes-retrieve]] — 2026-11-07 REST Retrieve reference for the underscore endpoint, quote inputs, fee-inclusive totals, settlement speeds, and currency documentation qualifications.
+ 
+ ## Sandbox Test Values
+ 
+@@ -76,6 +83,8 @@
+ - Returning users: faster checkout via [[stripe-link]] consumer account
+ 
+ Every session status change generates a webhook.
++
++The 2026-11-07 Create Session REST reference describes `instant` (default) as delivery when payment is confirmed and `standard` as delivery when payment settles. See [[source-stripe-api-crypto-onramp-sessions-create#Settlement speed]].
+ 
+ ## Embedded Components (Headless) Mode
+ 
+@@ -108,6 +117,13 @@
+ `@stripe/stripe-react-native@0.73.0` adds `tempo` to its `CryptoNetwork` enum, providing package-level evidence that the React Native wrapper exposes the network. This does not by itself prove account, country, currency, or production eligibility.
+ 
+ **`performCheckout` last_error codes**: `action_required` (3DS — retry), `missing_kyc`, `missing_document_verification`, `charged_with_expired_quote`, `missing_consumer_wallet` (all retriable); `transaction_limit_reached`, `location_not_supported`, `transaction_failed` (terminal — do not retry).
++
++- [[source-stripe-crypto-onramp-embedded-components#Crypto Consumer Wallet API object]] — 2026-11-07 wallet object reference for address, network, and ownership verification status.
++- [[source-stripe-crypto-onramp-embedded-components-integration#Headless session Checkout API]] — 2026-11-07 Checkout REST reference with headless session, mandate field and fulfillment fixture scope.
++- [[source-stripe-crypto-onramp-embedded-components#Executable quote refresh API]] — 2026-11-07 REST reference for executable session quote refresh and the scope of its `quote_ready` fixture.
++- [[source-stripe-api-crypto-onramp-transaction-limits-object]] — 2026-11-07 limit object reference for currency coverage by prior transaction region and remaining amounts by payment method and speed.
++- [[source-stripe-api-crypto-onramp-transaction-limits-retrieve]] — 2026-11-07 Retrieve REST reference for remaining limits, optional query inputs and the versioned request example.
++- [[source-stripe-crypto-onramp-embedded-components#Delete a Crypto Customer Payment Token API]] — 2026-11-07 REST deletion reference for customer-scoped onramp Payment Tokens.
+ 
+ ## React Native 0.85.0 Additional KYC and Terms
+ 

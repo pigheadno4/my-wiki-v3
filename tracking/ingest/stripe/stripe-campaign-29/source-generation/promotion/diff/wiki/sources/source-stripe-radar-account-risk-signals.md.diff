@@ -1,0 +1,58 @@
+--- wiki/sources/source-stripe-radar-account-risk-signals.md
++++ wiki/sources/source-stripe-radar-account-risk-signals.md
+@@ -5,6 +5,7 @@
+ date_updated: 2026-12-03
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-fraudulent-merchant-and-fraudulent-website-account-signals-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-08-26-adds-account-signals-account-evaluations-and-account-activity-apis-in-public-preview-2026-11-07.md"
+   - "stripe-radar-account-risk-signals-2026-11-07.md"
+   - "stripe-radar-fraudulent-website-2026-11-07.md"
+@@ -44,11 +45,21 @@
+ 
+ The changelog gives no exact feedback call, payload schema, scoring scale, plan eligibility, deletion effects or event delivery guarantees. Its completion trigger does not establish a common payload or delivery timing across the separately documented signal families below. Direct REST uses `Stripe-Version: 2026-08-26.preview`. See [[stripe-radar#Radar for Platforms|Radar for Platforms]]. (Changelog raw lines 9–35 and 149–160.)
+ 
++- [[source-stripe-radar-account-risk-signals#September 2026 preview merchant and website Account Signals]] — 2026-09-30.preview reference. Dated Account Signal notification and retrieval scope.
++
+ ## Notification and platform response
+ 
+ May links to the [Core event-types route for `2026-03-25.preview`](https://docs.stripe.com/api/v2/core/events/event-types.md?api-version=2026-03-25.preview). November links to the [Account Signals API with `api-version=preview`](https://docs.stripe.com/api/v2/signals/account-signals.md?api-version=preview). Its diagram shows connected-account payments or disputes feeding Stripe's models, a signal-ready webhook to the platform backend, retrieval by `GET /v2/signals/account_signals/{id}`, and the platform receiving signal level and indicators before deciding whether to review, pause or reject. The notification signals readiness. The November fraudulent merchant and fraudulent website detail guides specify thin events. The separate merchant delinquency risk and payment delinquency exposure guides describe when readiness notifications are sent and leave those event bodies unspecified.
+ 
+ May's Radar for Platforms action table lists raising a review, pausing payouts, pausing payments, rejecting a confirmed fraudulent account, setting reserves and requesting identity verification. November replaces the table with a route to account fraud prevention. That guide retains the six options, qualifies request identity verification on use of Stripe Identity, directs platforms to Stripe Support to reverse rejection, and names Connect Risk Analyst, Administrator or Super Administrator for risk reviews. These are platform decisions. A signal is an input to that decision and leaves confirmed fraud and action execution unverified. [[source-stripe-radar-for-platforms|Radar for Platforms]] · [[raw/stripe-radar-account-fraud-prevention-2026-11-07|November account fraud prevention, lines 102–126, 140–154 and 162–166]]
++
++### September 2026 preview merchant and website Account Signals
++
++The September 30, 2026 preview documents two Signals API account assessments for eligible Radar plans. `fraudulent_merchant` gives a merchant fraud risk level, probability and indicators such as disputes, bank activity, location and owner email patterns. `fraudulent_website` gives a website fraud risk level and a details summary. `v2.signals.account_signal.fraudulent_merchant_ready` and `v2.signals.account_signal.fraudulent_website_ready` fire when their respective signals are computed. The breaking-change prose specifically says the merchant ready event becomes thin and no longer includes detailed signal data (changelog raw lines 9–24).
++
++The REST table adds `identity` to `account_details.data` on AccountActivity and AccountEvaluation Create and objects. It lists `fraudulent_website` on the Evaluation’s `pending_signals`, `requested_signals` and `evaluated_signals`, plus the Create `requested_signals` input. Both signal types appear on the AccountSignal object and its `type` enum and List `type` filter. The table also lists both event types. Its separate payout-method code rows give no associated endpoint or stated relationship to Signals (raw lines 28–50).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.preview` (raw lines 184–191). The note leaves exact plan eligibility, thresholds, complete event bodies and delivery timing unspecified. See [[#August 2026 preview Account Signals, Evaluations and Activity|August API preview]] and the separately dated [[#Fraudulent Merchant Signal Detail|merchant]] and [[#Fraudulent Website Signal Detail|website]] guides for their own request and event details.
+ 
+ ## Separately captured November signal details
+ 
+@@ -70,6 +81,8 @@
+ ## Fraudulent Merchant Signal Detail
+ 
+ The May 10 and November 7, 2026 captures of the [fraudulent merchant signal guide](https://docs.stripe.com/radar/fraudulent-merchant) describe the dated contract below.
++
++- [[source-stripe-radar-account-risk-signals#September 2026 preview merchant and website Account Signals]] — 2026-09-30.preview reference. Dated Account Signal notification and retrieval scope.
+ 
+ ### November 7, 2026 guide
+ 
+@@ -120,6 +133,8 @@
+ 
+ The May 10 and November 7, 2026 guides at [the fraudulent website signal URL](https://docs.stripe.com/radar/fraudulent-website) describe an on-demand asynchronous evaluation for an existing connected account or a prospective business. An invalid or unreachable website yields `unknown` and an explanation. Risk values are `low`, `normal`, `elevated`, `highest` and `unknown`. The results include an LLM-generated `details` description.
+ 
++- [[source-stripe-radar-account-risk-signals#September 2026 preview merchant and website Account Signals]] — 2026-09-30.preview reference. Dated Account Signal notification and retrieval scope.
++
+ ### November 7, 2026 website guide
+ 
+ - **Access.** Sandbox testing is available with any Radar plan. Live use requires Radar Plus or Pro and is limited to 4,000 requests per month. These are website-specific conditions, distinct from the preview API version used in the samples.
+@@ -136,6 +151,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-fraudulent-merchant-and-fraudulent-website-account-signals-2026-11-07|September 2026 preview merchant and website Account Signals]]
+ - [[raw/stripe-changelog-dahlia-2026-08-26-adds-account-signals-account-evaluations-and-account-activity-apis-in-public-preview-2026-11-07|August 26, 2026 public-preview Account Signals, Evaluations and Activity changelog]]
+ - [[raw/stripe-radar-account-risk-signals-2026-11-07|Account risk signals overview, captured 2026-11-07]] — full 36-line overview with the retrieval boundary and platform decision diagram.
+ - [[raw/stripe-radar-fraudulent-merchant-2026-11-07|November 7, 2026 fraudulent merchant guide]] — plan-specific details, thin event, fetch/list and sandbox.

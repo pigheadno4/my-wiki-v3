@@ -80,6 +80,8 @@ await initPaymentSheet({ paymentIntentClientSecret: secret, merchantDisplayName:
 const { error } = await presentPaymentSheet();
 ```
 
+- [[source-stripe-build-subscriptions#November 2026 React Native Mobile Payment Element]] — First-invoice PaymentSheet confirmation for recurring subscriptions, with Customer credentials and iOS custom-scheme return.
+
 ## Apple Pay / Google Pay
 
 Use `usePlatformPay()` — the legacy `useApplePay` / `useGooglePay` hooks were removed in v0.29.0.

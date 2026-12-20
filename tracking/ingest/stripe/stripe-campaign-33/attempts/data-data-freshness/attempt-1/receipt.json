@@ -1,0 +1,65 @@
+{
+  "job_id": "data-data-freshness",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/data-freshness",
+  "raw_path": "raw/stripe-data-data-freshness-2026-11-07.md",
+  "raw_sha256": "d410a131b6a48f0df656fe822f50d036b206d6b93720d02204fa51f6e596efb0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 255
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-data-data-freshness-2026-11-07.md:15",
+      "text": "All API activity is available to query approximately three hours after it occurs."
+    },
+    {
+      "location": "raw/stripe-data-data-freshness-2026-11-07.md:19",
+      "text": "Sigma might reflect activity that is more recent than `data_load_time`."
+    },
+    {
+      "location": "raw/stripe-data-data-freshness-2026-11-07.md:34",
+      "text": "created >= data_load_time - interval '1' month"
+    },
+    {
+      "location": "raw/stripe-data-data-freshness-2026-11-07.md:69",
+      "text": "Query results are available on 2026-11-06 by 2am UTC"
+    },
+    {
+      "location": "raw/stripe-data-data-freshness-2026-11-07.md:245",
+      "text": "| other | icplus_fees | 72 |"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/sigma, lines 1383-1386; Concepts, line 4734",
+      "finding": "Indexes Sigma scheduled query operations and run concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-sigma-scheduled-query-runs.md",
+      "scope": "Overview; Runs and results; Related routes, lines 8-24",
+      "finding": "Existing route identifies the data snapshot and job outcome but lacks data freshness and scheduling caveats."
+    }
+  ],
+  "findings": [
+    "The November Sigma guide documents base and derived table freshness differences, a queryable processing watermark and dated scheduled-window examples."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The freshness schedule is a high-value data interpretation and reconciliation constraint missing from the existing Scheduled Query Run source.",
+  "proposed_routing": "Cross-link from Overview and Related routes in wiki/concepts/stripe-sigma-scheduled-query-runs.md and api/sigma in wiki/stripe-index.md.",
+  "uncertainties": [
+    "Examples label dates differently and show different refresh lags; they do not constitute an observed watermark or guaranteed schedule. The Data Pipeline freshness guide is a separate linked route."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/data-freshness — The November 7, 2026 Sigma guide says most transaction data and API activity are queryable in approximately three hours (raw lines 9-15). Dashboard displays its last payments data and `data_load_time` is the account's latest processed data reference for date-windowing; some tables can show later changes, such as a post-midnight capture. The examples use a one-month window before the watermark for balance transactions and for an `icplus_fees` join. The balance example uses November 3 for data through November 2 and lists results by November 3 at 2 p.m. UTC. The fee example lists the same cutoff with results on November 6 by 2 a.m. UTC (raw lines 17-69). The listed API-backed tables are three hours. Derived freshness varies by table. Examples include six hours for Payment Records, 72 for `icplus_fees`, 100 for authentication attempts, and 120 for network costs, Radar card testing, itemized fees and selected Terminal tables. The selected subscription change-event v2 beta row is three hours (raw lines 71-249). The schema link leads to table and column information (raw lines 251-255). The capture does not demonstrate an actual query result or account-specific load time.",
+    "Q2": "https://docs.stripe.com/data/data-freshness — Use source_required through Overview and Related routes in wiki/concepts/stripe-sigma-scheduled-query-runs.md and api/sigma in wiki/stripe-index.md. The existing concept covers job completion and snapshot identity, while this guide adds processed-time interpretation and dataset-specific freshness for scheduling and reconciliation (raw lines 13-69 and raw lines 71-249). Preserve the approximately three-hour baseline, later-than-watermark activity caveat, and separate balance versus fee examples; the November 6 example’s earlier November 3 data watermark is dated example evidence. Keep per-table matrix locators and the preview label where named. Data Pipeline freshness and the complete schema are navigation distinct from the printed Sigma matrix (raw line 9 and raw lines 251-255). No observed schedule or SLA is established."
+  }
+}

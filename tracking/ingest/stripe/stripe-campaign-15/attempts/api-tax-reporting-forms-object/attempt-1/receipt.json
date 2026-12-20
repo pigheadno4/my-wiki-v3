@@ -1,0 +1,81 @@
+{
+  "job_id": "api-tax-reporting-forms-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax_reporting/forms/object",
+  "raw_path": "raw/stripe-api-tax-reporting-forms-object-2026-11-07.md",
+  "raw_sha256": "6b439b338d36d951c3fe07bb53ff2c8f21bdc399783892d8711366537d5de102",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 43
+    },
+    {
+      "start": 44,
+      "end": 84
+    },
+    {
+      "start": 85,
+      "end": 128
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The form that corrects this form, if any.",
+      "location": "raw/stripe-api-tax-reporting-forms-object-2026-11-07.md:62"
+    },
+    {
+      "text": "a filing status will only be included if the form has been filed directly with the jurisdiction’s tax authority.",
+      "location": "raw/stripe-api-tax-reporting-forms-object-2026-11-07.md:71"
+    },
+    {
+      "text": "The form is an unfinalized draft and its values can change.",
+      "location": "raw/stripe-api-tax-reporting-forms-object-2026-11-07.md:89"
+    },
+    {
+      "text": "An additional hash is included on the tax form with a name matching this value.",
+      "location": "raw/stripe-api-tax-reporting-forms-object-2026-11-07.md:95"
+    },
+    {
+      "text": "1099-NEC forms are typically used to report nonemployee compensation.",
+      "location": "raw/stripe-api-tax-reporting-forms-object-2026-11-07.md:119"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 797–800 and 1320–1322 plus Tax Forms search",
+      "finding": "Indexes accounting integration and Stripe Tax. The exact tax reporting form object route was absent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounting-integrations.md",
+      "scope": "Lines 22–24",
+      "finding": "Mentions historical 1099-related QuickBooks export. It does not define Tax Reporting API status."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "Lines 154–158",
+      "finding": "Covers sales-tax Dashboard exports separately from this seller-reporting form schema."
+    }
+  ],
+  "findings": [
+    "A Tax Form has a payee, form kind with matching detail hash, draft/finalized status and a nullable expandable `corrected_by`.",
+    "Per-jurisdiction filing statuses appear only when the form was filed directly with that jurisdictional authority. They are separate from form finalization.",
+    "The dated schema lists eight form types across AU, CA, EU, GB, NZ and US. The test 1099-K fixture shows U.S. accepted and California rejected, and omits the form-level status field listed in Attributes."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Draft mutability, direct-filing visibility and the correction link give practically important reporting distinctions missing from neighboring tax and accounting routes.",
+  "proposed_routing": "Add a dated Tax Reporting Form object source under a Stripe Tax Reporting API section. Link adjacent accounting and Connect resources with their separate scopes.",
+  "uncertainties": [
+    "The capture does not define filing or correction procedures, exhaustive filing status values, filing thresholds or conditions for serializing the status field.",
+    "Non-live result values do not establish actual tax filing, acceptance or reporting obligations."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax_reporting/forms/object defines `tax.form` with a payee, type and matching form-type details, a nullable expandable `corrected_by`, and a draft or finalized status. Draft values can change (raw lines 47-69, raw lines 82-95). A filing status is included only when the form was filed directly with that jurisdiction’s tax authority. These statuses are separate from form finalization (raw lines 70-71, raw lines 85-92). The type enum includes AU-SERR, CA-MRDP, EU-DAC7, GB-MRDP, NZ-MRDP and US 1099-K, MISC and NEC (raw lines 94-128). The non-live 2022 1099-K fixture shows different federal-level and California filing outcomes and omits the listed form-level status, leaving serialization and filing behavior unspecified (raw lines 9-45, raw lines 85-92).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/tax_reporting/forms/object under Stripe Tax Reporting Forms. Existing Stripe Tax export and QuickBooks routes cover distinct workflows. This capture gives factual draft/finalized semantics, jurisdiction-specific filing visibility and how a correcting form is referenced (raw lines 61-71, raw lines 82-95). Preserve the example scope and type inventory. Nested links provide further schema navigation. The capture does not establish filing obligations, production coverage or an actual government acceptance (raw lines 9-45, raw lines 94-128)."
+  }
+}

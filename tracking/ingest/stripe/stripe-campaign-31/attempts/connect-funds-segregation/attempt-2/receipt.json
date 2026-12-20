@@ -1,0 +1,79 @@
+{
+  "job_id": "connect-funds-segregation",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/funds-segregation",
+  "raw_path": "raw/stripe-connect-funds-segregation-2026-11-07.md",
+  "raw_sha256": "b05877d5c4bbaaa411047085841e209b4f34a32caf162c7f9bd86ea38fd9161a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    },
+    {
+      "start": 50,
+      "end": 98
+    },
+    {
+      "start": 99,
+      "end": 145
+    },
+    {
+      "start": 146,
+      "end": 193
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Your platform must be responsible for negative balances on connected accounts.",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:39"
+    },
+    {
+      "text": "You must include the preview header `allocated_funds_preview=v1`",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:40"
+    },
+    {
+      "text": "At payment capture, Stripe allocates the funds.",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:55"
+    },
+    {
+      "text": "Refunds and disputes for payments with allocated funds draw from those allocated funds before using funds from your platform account balance.",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:151"
+    },
+    {
+      "text": "Transfer reversals always move funds into an allocated state if the payment was originally allocated.",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:169"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1446, 4392",
+      "finding": "Index roots for existing Create Transfer and Connect Transfers."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "12-32",
+      "finding": "Existing concept covers ordinary source_transaction and Transfer Reversal semantics, with no dedicated allocated-funds workflow."
+    }
+  ],
+  "findings": [
+    "Funds segregation segregates a payment's proceeds from platform payments balance under private preview. Platform negative-balance liability, header and eligible methods apply and feature enablement changes timing for all transaction fees.",
+    "Capture with allocated_funds enabled and track expanded Charge balance. Transfers require associated Charge source_transaction and connected destination, with multiple transfers allowed up to payment amount. Transfer fee may move allocated funds directly to platform balance.",
+    "Only associated refunds/disputes draw available allocation first; dispute fees always debit platform. Reversals replenish allocation, including optional application fee recovery. Balance Transfer can move allocated funds to payments balance on same settled currency."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The preview capability has distinct availability constraints, request inputs and consequential funds/lifecycle semantics missing from ordinary transfer and reversal routes.",
+  "proposed_routing": "Link a dated integration source under wiki/concepts/stripe-connect-transfers.md → ## Transfers and ## Transfer Reversals, with a provider index route.",
+  "uncertainties": [
+    "General guidance requires the preview header for relevant operations, but the reversal cURL omits it. Opening text says allocated funds can only be transferred to connected accounts, while a later dedicated Balance Transfer provides a platform balance route. No universal access or demonstrated execution."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/funds-segregation documents private-preview funds segregation for separate charges and transfers, requiring platform negative-balance responsibility, `allocated_funds_preview=v1` for relevant requests and an `alpha`/`a` private-preview SDK if using one. Allocated funds are separately held and protected from unrelated debits. Dashboard may combine balances. The feature makes transaction fees standalone across all transactions without changing their rates/amounts. Supported methods are Visa, Mastercard, Discover, American Express and Swish. Exclusions include automatic payment methods, `on_behalf_of`, overcapture, multicapture, incremental authorization and cross-border payouts under a recipient agreement (raw lines 9-51). Allocate on capture with `allocated_funds[enabled]=true`; availability still depends on settlement. Track allocation by expanding `latest_charge.allocated_funds.balance`. The transfer uses the charge ID as `source_transaction`, connected `destination`, and optional `application_fee_amount` to credit the platform. Multiple transfers may not exceed the original payment amount. Example direct header uses `2026-10-28.preview; allocated_funds_preview=v1` (raw lines 53-147). Refunds/disputes use associated allocation before platform balance; dispute fees always debit platform. Reversals return funds to allocation, including the application fee if requested. Reversed disputed funds remain allocated regardless of the outcome. After a win the platform can transfer them back to the connected account. After a loss the platform may contact Stripe to request unallocation into the platform account balance (raw lines 169-175). The guide also documents a same-settlement-currency Balance Transfer to platform payments balance. Reversal cURL omits the header despite the general requirement (raw lines 149-193).",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/funds-segregation. Link a dated source from `wiki/concepts/stripe-connect-transfers.md` → `## Transfers` and `## Transfer Reversals`. The discrete capture, size/settlement conditions, fee timing, allocation and reversal rules are factual (raw lines 33-65, 74-121 and 149-193). Preserve preview region and method limits, scoped fees, stage and balance distinctions and the examples' inconsistent header. Read the general connected-only statement alongside the dedicated Balance Transfer exception; avoid presenting allocated balance as a generic payments balance. API, Global Payouts and feature references are navigation (raw lines 9, 41-51 and 177-179)."
+  }
+}

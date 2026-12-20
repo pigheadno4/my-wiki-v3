@@ -1,0 +1,87 @@
+{
+  "job_id": "changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-03-31/add-support-for-multiple-partial-payments-on-invoices",
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices-2026-11-07.md",
+  "raw_sha256": "d74d44f4707ecdf85ab014aed02fec6f927a24419196bf18a4a2b6ad0bd9032a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 342
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Removed the `payment_intent`, `charge`, `paid`, and `paid_out_of_band` fields from the `Invoice` object.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices-2026-11-07.md:13"
+    },
+    {
+      "text": "-d \"payment[payment_intent]={PAYMENT_INTENT_ID}\"",
+      "location": "raw/stripe-changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices-2026-11-07.md:43"
+    },
+    {
+      "text": "-d \"expand[]=confirmation_secret\"",
+      "location": "raw/stripe-changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices-2026-11-07.md:53"
+    },
+    {
+      "text": "-d \"expand[]=payments.data.payment.payment_intent\"",
+      "location": "raw/stripe-changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices-2026-11-07.md:63"
+    },
+    {
+      "text": "If `amount_paid_off_stripe` is greater than 0, the invoice was at least partially paid out of band.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 905-910, 1035-1039, 1062",
+      "finding": "Routes to the Credit Note, Invoice Payments family and Invoice Object authorities."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "lines 41-43, 65-69",
+      "finding": "The current Invoice source describes includable amount_paid_off_stripe, payments and confirmation_secret."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-payment.md",
+      "scope": "lines 12-24",
+      "finding": "Explains the allocation relationship, retrieve/list and individual allocation event."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-object.md",
+      "scope": "lines 16-21",
+      "finding": "Separates refunds, customer balance amounts, and external credits."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-payment-list.md",
+      "scope": "lines 12-18",
+      "finding": "Separates full paginated collection from the embedded initial subset."
+    },
+    {
+      "path": "raw/stripe-api-invoice-payment-list-2026-11-07.md",
+      "scope": "lines 1-93, complete numbered read; SHA-256 e39c93b8ce4fd6b546ebfb4ac174ce55ce7fa00c8169cf118c633bf6e6608e68",
+      "finding": "The later list reference specifically documents the initial subset and paginated full collection (line 7), illustrates the Endive request (lines 20-25), and describes page and status parameters (lines 59-93)."
+    }
+  ],
+  "findings": [
+    "The 2025-03-31 Basil release transitions from singular invoice payment pointers to InvoicePayment allocations and an expandable Invoice payments collection, with concrete lookup and Payment Element migration paths.",
+    "The existing current references cover the resource model. The dated note supplies lost fields, fee and transfer-data relocation, out-of-band detection branches and the Credit Note refunds array migration.",
+    "The changelog describes the embedded array as all payments, whereas the separate November reference says it is an initial subset and the list endpoint paginates the full collection."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The release establishes a breaking multi-object migration, with version-conditioned out-of-band checks and special integration inputs absent from any one existing page.",
+  "proposed_routing": "Add a dated March 2025 Basil migration section in wiki/sources/source-stripe-api-invoices-object.md#Payments and line collections, with reciprocal routes from wiki/sources/source-stripe-api-invoice-payment.md and wiki/sources/source-stripe-api-credit-notes-object.md and the Basil changelog index.",
+  "uncertainties": [
+    "The dated note gives no error payload or exhaustive allocation/payment settlement guarantee. Preserve the discrepancy about embedded completeness when applying any aggregate check to the later paginated schema."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-03-31/add-support-for-multiple-partial-payments-on-invoices documents 2025-03-31.basil moving invoices and credit notes to multiple or partial payments. Invoice loses payment_intent, charge, paid, paid_out_of_band, application_fee_amount and transfer_data. PaymentIntent and Charge lose invoice, Credit Note moves from refund to refunds, and Invoice amount_paid includes off-Stripe payments (raw lines 9-21). Expand Invoice payments for allocation/status or list /v1/invoice_payments with payment[type]=payment_intent and the PaymentIntent ID. Payment Element callers can expand confirmation_secret for its client_secret. For payments on Stripe of type payment_intent, expand payments.data.payment.payment_intent for application fee and transfer data (raw lines 23-66). When available, expanded amount_paid_off_stripe above zero shows at least some off-Stripe payment, and equality with amount_paid identifies the full paid amount as off-Stripe. For versions lacking that field, the dated check requires positive amount_due and compares the PaymentIntent payment sum against zero on a paid Invoice for full off-Stripe payment or against amount_paid for partial off-Stripe payment (raw lines 68-84). REST adds InvoicePayment retrieval/list, new Invoice fields and invoice.overpaid (raw lines 88-108). The remaining SDK and upgrade sections qualify the release pin (raw lines 110-342). No specific error response is documented.",
+    "Q2": "https://docs.stripe.com/changelog/basil/2025-03-31/add-support-for-multiple-partial-payments-on-invoices merits source_required in wiki/sources/source-stripe-api-invoices-object.md#Payments and line collections, with reciprocal routes to the InvoicePayment family and Credit Note Object. Although the current Invoice routes already describe the resource and field access, the dated note supplies concrete removed-field migration, type-limited fee and transfer reads, and two version-dependent out-of-band checks (raw lines 9-84, raw lines 88-108). Endpoint and related-change links are navigation (raw lines 338-342). Preserve the March 2025 version boundary and the distinct reference for amount_paid_off_stripe when available. The March narrative calls invoice.payments all payments (raw line 33), while the later fully read InvoicePayment List capture defines embedded data as an initial subset and the standalone route as the full paginated collection. Retain that discrepancy when documenting aggregation, and leave settlement and error behavior outside the claim."
+  }
+}

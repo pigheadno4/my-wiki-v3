@@ -1,0 +1,39 @@
+--- wiki/sources/source-stripe-api-invoices-create-preview.md
++++ wiki/sources/source-stripe-api-invoices-create-preview.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Create a preview invoice"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-12
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/invoices/create_preview"
+ raw_files:
++  - "stripe-invoicing-preview-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md"
+   - "stripe-api-invoices-create-preview-2026-11-07.md"
+ tags: [stripe, billing, invoices, api, preview, prorations]
+@@ -59,6 +60,16 @@
+ 
+ - [[source-stripe-subscriptions-pause#November 2026 Subscription Resume API]] — Subscription Resume documents matching `proration_date` to the preview calculation time.
+ 
++## November 2026 invoice preview guide
++
++The November 7, 2026 Invoicing guide describes `POST /v1/invoices/create_preview` as a way to calculate totals, lines, taxes and discounts before creating an Invoice. It says the preview ID can be retrieved through `GET /v1/invoices/{id}` for the following 72 hours, and shows the paginated `/v1/invoices/{id}/lines` collection for invoices with more than 10 lines. The window applies to retrieving the preview representation. A preview remains non-persistent and cannot be paid. The ordinary Invoice retrieval route is covered in [[source-stripe-api-invoices-retrieve#Overview]]. [Guide raw lines 5–11](../../raw/stripe-invoicing-preview-2026-11-07.md#L5-L11) [Guide raw lines 265–270](../../raw/stripe-invoicing-preview-2026-11-07.md#L265-L270) [Guide raw lines 333–340](../../raw/stripe-invoicing-preview-2026-11-07.md#L333-L340)
++
++The one-time example sends two Price IDs and `promo_WINTERSALE`. While the guide says the promotion is applied, its non-live response shows line amounts of 9900 and 29900, a total of 39800, and empty discount arrays at both line and invoice level. The fixture leaves the promotion's application unresolved. [Guide raw lines 18–39](../../raw/stripe-invoicing-preview-2026-11-07.md#L18-L39) [Guide raw lines 73–102](../../raw/stripe-invoicing-preview-2026-11-07.md#L73-L102) [Guide raw lines 145–156](../../raw/stripe-invoicing-preview-2026-11-07.md#L145-L156) [Guide raw lines 199–208](../../raw/stripe-invoicing-preview-2026-11-07.md#L199-L208) [Guide raw lines 250–259](../../raw/stripe-invoicing-preview-2026-11-07.md#L250-L259)
++
++To estimate Stripe Tax, set `automatic_tax.enabled` to true and pass the address in `customer_details.address`. When the address is unavailable, the guide allows `customer_details.tax.ip_address` for an initial estimate and cautions that IP geolocation can be imprecise. [Guide raw lines 272–292](../../raw/stripe-invoicing-preview-2026-11-07.md#L272-L292)
++
++Use `subscription_details.items` to preview a first invoice with a recurring Price. The guide points to a subscription or schedule ID for changes to an existing subscription. Its `preview_mode=recurring` example includes recurring and one-time inputs and a one-time promotion. The guide describes the result as the USD 49 monthly support plan alone. For this mode the guide also mentions `subscription` or `subscription_schedule`, while the API reference above documents `subscription` or `subscription_details.items` for `recurring`. The guide gives no recurring-mode schedule request to resolve the difference. [Guide raw lines 294–331](../../raw/stripe-invoicing-preview-2026-11-07.md#L294-L331)
++
+ ## Related
+ 
+ - [[stripe-subscriptions-invoices#Preview upcoming invoice]] — subscription preview context.
+@@ -67,5 +78,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-invoicing-preview-2026-11-07|Preview an invoice guide, captured 2026-11-07]]
+ - [[raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07|March 31, 2025 Basil Upcoming Invoice migration changelog]]
+ - [[raw/stripe-api-invoices-create-preview-2026-11-07|Create a preview invoice, captured 2026-11-07]]

@@ -87,3 +87,8 @@ Release notes announce Pix PaymentIntent and SetupIntent support in PaymentSheet
 
 > [!warning] Contradiction
 > Earlier concept wording treated both mandate options as universal requirements, CPF/CNPJ as universally government-required, and a QR scan as sufficient for direct API activation. The May guide itself says direct API mandate options are optional, limits the stated tax-ID rule to cross-border transactions, and activates after successful payment. The November index does not resolve current variant rules; see [[source-stripe-subscriptions-pix]].
+
+- [[source-stripe-pix-accept-payment#July 2025 Basil Pix Checkout future-use restriction|July 2025 Basil Pix Checkout future-use restriction]] — July 2025 Basil changelog for limiting a Checkout Pix payment method to the current transaction.
+- [[source-stripe-pix#August 2025 Basil Pix IOF tax fields|August 2025 Basil Pix IOF tax fields]] — The August 27, 2025 Basil changelog records the Pix IOF amount option, its `always` and `never` values, and the Checkout Session and PaymentIntent operation and SDK scope.
+
+- [[source-stripe-pix#June 2026 Dahlia Pix fingerprint readback|June 2026 Dahlia Pix fingerprint readback]] — Pix account fingerprint comparison and the four dated readback paths.

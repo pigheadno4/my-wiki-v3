@@ -1,0 +1,69 @@
+{
+  "job_id": "issuing-consumer-issuing-onboarding",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/consumer-issuing/onboarding",
+  "raw_path": "raw/stripe-issuing-consumer-issuing-onboarding-2026-11-07.md",
+  "raw_sha256": "a3c70ac4a747670649f54f842b5995f92feb71134319742dd89527840f51324b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 140
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Specify up to four reasons:",
+      "location": "raw/stripe-issuing-consumer-issuing-onboarding-2026-11-07.md:56"
+    },
+    {
+      "text": "Stripe performs its own KYC verification",
+      "location": "raw/stripe-issuing-consumer-issuing-onboarding-2026-11-07.md:76"
+    },
+    {
+      "text": "Specific reason codes for underwriting rejections are subject to change.",
+      "location": "raw/stripe-issuing-consumer-issuing-onboarding-2026-11-07.md:89"
+    },
+    {
+      "text": "Stripe performs the hard credit pull only after the consumer accepts the offer.",
+      "location": "raw/stripe-issuing-consumer-issuing-onboarding-2026-11-07.md:130"
+    },
+    {
+      "text": "A consumer who successfully completes onboarding using the Accounts API must pass watchlist screening",
+      "location": "raw/stripe-issuing-consumer-issuing-onboarding-2026-11-07.md:140"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Stripe provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Issuing pointer at line 5630",
+      "finding": "Provider concept lookup."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Overview and Cardholders and cards, lines 8–20",
+      "finding": "Existing concept points to program-dependent cardholder verification and status API. It does not distinguish consumer credit application and activation exception phases."
+    }
+  ],
+  "findings": [
+    "The guide separates application submission, review, and account activation. Platform-managed fraud rejection requires record/audit and notification to Stripe. The illustrated rejection record has at least name and email, omits underwriting information and reports up to four reasons, with connected-account context. See raw lines 9-65.",
+    "Hosted versus BYO underwriting assign the submission timeout trigger, tracking and communications differently. Stripe runs its own KYC after any platform verification and may return document requirements. See raw lines 67-78.",
+    "Stripe sends review notices and reports underwriting rejection with a named webhook and reason; frozen files may lead to reapplication after unfreeze. Fraud-alert review distinguishes phone versus no phone, nonresponse versus confirmed fraud, and potentially reapplication when identity verification times out. See raw lines 80-115.",
+    "Platform shows approval UI and Stripe sends score disclosure. Hard pull follows accepted offer. The guide describes a separate then-reset 30-day offer window, possible fraud-alert recheck and separate Cardholder watchlist screening despite Accounts API onboarding success. See raw lines 117-140."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide supplies separate actor, phase, notification and timeout conditions for consumer credit exceptions absent from ordinary Issuing Cardholder routes.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-consumer-issuing-onboarding.md under the provider Issuing catalog, cross-link wiki/concepts/stripe-issuing.md#Cardholders and cards and keep related consumer underwriting, Connect verification and watchlist references separately scoped.",
+  "uncertainties": [
+    "The named rejection codes are explicitly subject to change. The primary describes the dated product workflow and does not independently establish a legal obligation or eligible program outcome.",
+    "The excerpt calls out disabled and rejected at watchlist screening. Preserve these as guide wording rather than remapping them to an ordinary Cardholder status enum without evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/consumer-issuing/onboarding documents three Consumer Issuing revolving-credit onboarding phases and exception ownership. For platform origination fraud the guide describes an auditable notice and Stripe notification, a minimum name/email rejection record without underwriting inputs and Decision reporting with up to four reasons (raw lines 9-65). It separately describes submission timeout treatment and timers for Hosted versus BYO underwriting, and a government-ID requirement that Stripe may request despite platform verification (raw lines 67-78). For review-stage rejection the guide gives notices, issuing.credit_underwriting_record.updated with application_rejected and possible reapply guidance, plus distinct phone, document, nonresponse and confirmed-fraud paths, with reason codes subject to change (raw lines 80-115). At activation the platform shows approval status and Stripe sends the score disclosure. The hard pull follows acceptance, the response window resets, and Cardholder creation independently runs watchlist screening even after successful Accounts API onboarding (raw lines 117-140).",
+    "Q2": "https://docs.stripe.com/issuing/consumer-issuing/onboarding warrants source_required because its phase-specific actors, timer and notice ownership and post-approval watchlist recheck are absent from the general Cardholder route (raw lines 24-78, raw lines 80-115, raw lines 117-140). Add wiki/sources/source-stripe-issuing-consumer-issuing-onboarding.md and a reciprocal link from wiki/concepts/stripe-issuing.md#Cardholders and cards. Preserve Hosted/BYO, soft/hard-pull, submission/offer-window and consumer-product scope, and attribute duties and reason-code examples to the dated Stripe guide. Related Connect verification, watchlist and Reg B links are separate navigation (raw lines 67-98, raw lines 124-140)."
+  }
+}

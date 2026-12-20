@@ -1,0 +1,52 @@
+{
+  "job_id": "api-terminal-readers-process-setup-intent",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Terminal: Save Directly Without Charging\"\ntype: source\ndate_ingested: 2026-05-01\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/terminal/features/saving-payment-details/save-directly\"\nraw_files:\n  - \"stripe-api-terminal-readers-process-setup-intent-2026-11-07.md\"\n  - \"stripe-terminal-save-directly-2025.md\"\ntags: [stripe, stripe-terminal, saved-payment-methods, generated-card, setup-intents, allow-redisplay, compliance]\n---\n\n## Summary\n\nThe 2026-05-01 [[stripe]] Terminal guide describes saving details from a present card or mobile wallet for online reuse without charging, using a SetupIntent. The 2026-11-07 capture retains that purpose and indexes the Server-driven, JavaScript, iOS, Android, and React Native variants. The variant bodies are outside that capture. The integration details below come from the 2026-05-01 guide.\n\n## Key Takeaways\n\n- **CNP reuse**. Charges using a reusable `generated_card` are card-not-present (CNP). Card-present liability shift and pricing do not apply.\n- **Card networks**. The guide lists Visa, Mastercard, Amex, Discover, and co-branded Interac, eftpos, and girocard. Co-branded Interac must be inserted into a reader and is unsupported by Tap to Pay. The guide excludes single-branded Interac, eftpos, and girocard.\n- **Setup flow**. Create or retrieve the customer. Server-driven and JavaScript integrations create the SetupIntent on the server with `card_present` in `payment_method_types`. JavaScript passes its client secret to the client. iOS, Android, and React Native can create through the SDK or create on the server and retrieve through the SDK using the client secret. Obtain the customer’s explicit consent before collecting encrypted payment details through the reader and confirming the SetupIntent.\n- **Consent and `allow_redisplay`**. The historical deadlines for replacing `customer_consent_collected` were March 31, 2025 for non-React Native integrations and September 30, 2025 for React Native. Use the consent-appropriate value, `always` for display in any checkout flow or `limited` for restricted display. The guide calls for opt-in terms, written agreement records, and use only for the agreed purpose. See the Compliance section of the 2026-05-01 guide for off-session terms.\n- **`usage=on_session`**. The guide specifies this setting for checkout-only reuse.\n- **Accounts v2**. At the 2026-05-01 capture, Stripe recommended customer-configured Account objects for most use cases. Accounts v2 was generally available for Connect users and in public preview for other Stripe users, with a preview version required for preview users.\n\n## SDK Compatibility\n\n| Integration | Reader models named for this variant | Collection and confirmation in the 2026-05-01 guide |\n| --- | --- | --- |\n| Server-driven | BBPOS WisePOS E, Stripe Reader S700/S710 | The `process_setup_intent` endpoint handles both steps |\n| JavaScript | Unspecified | Separate `collectSetupIntentPaymentMethod` and `confirmSetupIntent` calls |\n| iOS | Unspecified | SDK 5.0.0 combines both steps in `processSetupIntent` |\n| Android | Unspecified | SDK 5.0.0 combines both steps in `processSetupIntent` |\n| React Native | Unspecified | SDK 0.0.1-beta.29 offers combined `processSetupIntent`. The guide also documents separate collection and confirmation |\n\nThe platform sections of the 2026-05-01 guide contain their respective cancellation examples. For separately documented iOS and Android SDK 6.0.0 consent and model migrations, see [[stripe-terminal-save-payment-details]].\n\n### November 2026 Terminal Process SetupIntent API\n\nThe [November 7 Reader reference](https://docs.stripe.com/api/terminal/readers/process_setup_intent) documents `POST /v1/terminal/readers/{id}/process_setup_intent` to initiate a SetupIntent on a Reader. The Reader ID, SetupIntent ID, and `allow_redisplay` are required. `allow_redisplay` controls saved-method display in a checkout. `always` allows display across checkout flows and `limited` restricts it. The reference describes `unspecified` as the value for payment methods whose redisplay setting was never set, while the request still requires the field. Follow the consent workflow described above (Process SetupIntent raw lines 5–7 and 58–76).\n\nOptional `process_config` supplies setup-specific overrides such as MOTO and customer cancellation. The `2026-10-28.endive` sample uses `allow_redisplay=always` and illustrates an updated, non-live simulated Reader with `action.type=process_setup_intent` and `action.status=in_progress`. The returned Reader does not demonstrate a completed setup (Process SetupIntent raw lines 9–56 and 78–83).\n\n## Retrieving the generated_card\n\nAfter successful setup, the SetupIntent status is `succeeded`. Check `SetupAttempt.payment_method_details.card_present.generated_card` for the reusable `card` PaymentMethod. The value can be empty for unsupported methods. The `card_present` PaymentMethod in `SetupIntent.payment_method` represents the physically presented instrument and cannot be charged online.\n\nAttach an available `generated_card` to the Customer before reuse. It attaches automatically after successful setup when the Customer was supplied at SetupIntent creation. Otherwise, attach it in a separate call. Expand `latest_attempt` on the SetupIntent or list the Customer’s attached PaymentMethods with `type: 'card'`.\n\n## Mobile Wallets\n\n- Saved mobile wallets are off-session only and their `generated_card` has `allow_redisplay=limited`.\n- Pass `off_session=true` at PaymentIntent confirmation for a saved mobile wallet charge.\n- If the customer is present in the checkout flow, use Apple Pay or Google Pay to prompt for payment method presentment.\n\n## See Also\n\n- [[stripe-terminal-save-payment-details]] — concept page\n- [[source-stripe-terminal-save-payment-details]] — overview source\n\n## Raw Sources\n\n- [[raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07|Terminal Process SetupIntent API, captured 2026-11-07]]\n- [[raw/stripe-terminal-save-directly-2025|Stripe Terminal integration guide captured 2026-05-01]] — five platform bodies\n\n## Related raw API references\n\n- [[raw/stripe-terminal-features-saving-payment-details-save-directly-2026-11-07|Stripe Terminal save-directly platform variant index captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Initiates a SetupIntent flow on a Reader.",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"in_progress\"",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:42"
+    },
+    {
+      "text": "`allow_redisplay` (enum, required)",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:60"
+    },
+    {
+      "text": "This is the default value for payment methods where `allow_redisplay` wasn’t set.",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:70"
+    },
+    {
+      "text": "Configuration overrides for this setup, such as MOTO and customer cancellation settings.",
+      "location": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md:79"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-terminal-readers-process-setup-intent-reader-setup-intent",
+        "target_path": "wiki/concepts/stripe-terminal-save-payment-details.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "### Save Directly: SetupIntent Flow",
+        "proposed_markdown": "- [[source-stripe-terminal-save-directly#November 2026 Terminal Process SetupIntent API]] — required Reader, SetupIntent and redisplay inputs, and the Reader response.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07.md",
+  "raw_sha256": "33cc17dc1ae0fd95a3ed44467393239dd3de6decd1fa1abd6beb407bf2fb3199",
+  "status": "candidate_ready"
+}

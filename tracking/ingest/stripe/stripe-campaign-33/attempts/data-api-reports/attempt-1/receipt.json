@@ -1,0 +1,70 @@
+{
+  "job_id": "data-api-reports",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/api/reports",
+  "raw_path": "raw/stripe-data-api-reports-2026-11-07.md",
+  "raw_sha256": "5d090a077b5d1d86f0b5d8ae9b411489599fb93c4b02a666b0005794ff4a01e9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 306
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-data-api-reports-2026-11-07.md:15",
+      "text": "**Read** (`data_reports_read`)"
+    },
+    {
+      "location": "raw/stripe-data-api-reports-2026-11-07.md:64",
+      "text": "the retrieve endpoint returns a report’s parameter definitions by default."
+    },
+    {
+      "location": "raw/stripe-data-api-reports-2026-11-07.md:163",
+      "text": "The download URL expires after 5 minutes."
+    },
+    {
+      "location": "raw/stripe-data-api-reports-2026-11-07.md:175",
+      "text": "for 90 days after the run completes."
+    },
+    {
+      "location": "raw/stripe-data-api-reports-2026-11-07.md:194",
+      "text": "Reusing a run doesn’t emit another `v2.data.report_run.created` event."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/reporting, lines 1335-1341; financial reporting concept at line 4730",
+      "finding": "Routes to historic v1 Report Runs and Report Type sources, not a v2 report template/run guide at this heading."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Report Runs; Result files and events, lines 27-36",
+      "finding": "Covers v1 Report Type ID, pending states and v1 events."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-reporting-report-run.md",
+      "scope": "Routes and events, lines 16-20",
+      "finding": "Names `/v1/reporting/report_runs` and its event family, clearly separate from this preview v2 API."
+    }
+  ],
+  "findings": [
+    "The capture documents Reports v2 templates and asynchronous execution, with include-dependent definition and result fields, cached runs, org scoping, expiry and resource limits."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing v1 reporting path cannot answer v2 permissions, requests, status/cache lifecycles, organizational selectors, or retrieval behavior.",
+  "proposed_routing": "Add dated Reports v2 navigation under api/reporting in wiki/stripe-index.md and cross-link from Report Runs and Result files and events in wiki/concepts/stripe-financial-reporting.md.",
+  "uncertainties": [
+    "No live run, result delivery or permissions test is shown. Cache reuse, the short URL lifetime and 90-day retention are separate, and the examples do not establish other versions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/api/reports — The November 7, 2026 guide shows `2026-10-28.preview` Reports v2, generating Stripe-defined reports/templates rather than accepting custom SQL. `data_reports_read` on a restricted key covers list, create and retrieve. `/v2/data/reports` lists report IDs, names/descriptions and optional include fields; `default_sql` and `parameters` are null unless included. Exact names are case-sensitive and list limit is 10 by default and 1–1,000. Retrieve returns parameter definitions by default and representative SQL on explicit include, which can be explanatory text and can differ from exact run SQL (raw lines 5-96). Create `/v2/data/report_runs` by ID or name and accepted parameters. A new run starts running, but a matching create can return a running or already-succeeded run with the same ID and created time. Cache compares report/parameters/generated SQL, authorized account set and account or org, environment, format/compression and data refresh. Eligible runs are still running or succeeded less than seven days ago. Reuse sends no new creation event (raw lines 98-118 and raw lines 177-194). On success or failure, retrieve after the `v2.data.report_run.succeeded` or `.failed` event, or poll for succeeded, failed or canceled while treating status values as extensible. On failure inspect status details and the 5 GB size error. Retrieve again for a new five-minute download URL, or include `result.inline` for pages (default 100, max 1,000, same limit throughout a sequence) and `sql` for exact SQL if exposable. Results expire after 90 days from completion and retrieve then returns 404 (raw lines 120-175). ZIP compression is optional. With an org key, use `Stripe-Context` for a direct account or the owning platform of a supported connected-account report. Multi-account reports omit context, all support concatenation and some aggregation. Limits per account or org are 5 creates/s and 50 running live, 1/s and 10 running sandbox. A 429 can also occur within those limits because of global caps (raw lines 196-300). No actual execution is evidenced.",
+    "Q2": "https://docs.stripe.com/data/api/reports — Use source_required under api/reporting in wiki/stripe-index.md and Report Runs and Result files and events in wiki/concepts/stripe-financial-reporting.md. The existing Routes and events in wiki/sources/source-stripe-api-reporting-report-run.md document v1. This dated preview capture adds v2 template inclusion, run startup and cache reuse with no further creation event, exact SQL retrieval, inline pagination and result expiry (raw lines 17-38, raw lines 60-72, raw lines 98-100 and raw lines 120-194). Keep the one/direct/connected/multi-account scope and conditional aggregation, live/sandbox and global throttling separate (raw lines 219-300). The Query Runs, v2 overview and schema links are navigation for their own behavior (raw line 11 and raw lines 289-306). Preserve the difference between the representative template SQL, exact run SQL where accessible, short download URL and 90-day retention without inferring execution or webhook delivery from examples."
+  }
+}

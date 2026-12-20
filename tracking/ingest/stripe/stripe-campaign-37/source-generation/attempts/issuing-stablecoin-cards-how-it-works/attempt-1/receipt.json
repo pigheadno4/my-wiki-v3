@@ -1,0 +1,52 @@
+{
+  "job_id": "issuing-stablecoin-cards-how-it-works",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing stablecoin-backed cards with Bridge\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/bridge-stablecoin-cards\"\nraw_files:\n  - \"stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md\"\n  - \"stripe-issuing-bridge-stablecoin-cards-2026-11-07.md\"\ntags: [stripe, issuing, stablecoins, bridge, connect]\n---\n\n## Overview\n\nIn this [[stripe|Stripe]] Issuing program, Bridge verifies the customer and pulls funds from a linked wallet at authorization. The wallet may be a Bridge wallet, a Privy wallet or another non-custodial wallet. Program setup requires a signed addendum, Bridge developer credentials, a Stripe account and a funding strategy. Commercial use also requires a Connect platform. Stripe's onboarding app connects the Bridge and Stripe accounts and activates the program. The guide routes pre-live testing to linked Stripe and Bridge sandboxes (raw lines 7–28).\n\n## Consumer and commercial onboarding\n\nBridge approves a customer's `cards` endorsement after hosted KYC or API submission. The Bridge customer and its webhook events report endorsement status, with `issues` giving incomplete-endorsement details (raw lines 30–46).\n\n- **Consumer.** On approval Bridge creates a read-only Stripe Cardholder, returns `stripe_cardholder_id`, and Stripe emits `issuing_cardholder.created`. Create the first card within 24 hours of approval. Missing that window revokes the endorsement and inactivates the Cardholder. Request endorsement again for the customer to confirm their information (raw lines 48–78).\n- **Commercial.** After approving the `cards` endorsement, Bridge creates the business's connected account on the platform and returns `stripe_account_id`. It has Issuing capability without payments capability, so the Dashboard may show it as restricted. The platform creates each authorized user's Cardholder and Card in the connected-account context using `Stripe-Account`. Present the applicable sponsor bank terms and record each cardholder's acceptance date and IP. The Lead terms field is specific to the example (raw lines 80–106 and 131–159).\n\nSee [[stripe-issuing#Cardholders and cards|Issuing Cardholders and Cards]] and [[source-stripe-api-issuing-cardholders-create#Cardholder type and program requirements|Cardholder creation requirements]].\n\n## Card and wallet funding\n\nCreate a USD Card and link the funding wallet using `crypto_wallet`. The stablecoin denomination is separate from the Card's USD currency. `bridge_wallet` links a custodial Bridge wallet; `standard` links a non-custodial wallet with onchain approval for the Stripe card contract. For a non-custodial Solana wallet, send the owner address so Bridge can derive the token account. Physical cards also need shipping. Wallet funding is separate from the Apple Pay and Google Pay eligibility described in the general [[source-stripe-api-issuing-cards-create#Card activation and wallet eligibility|Card Create reference]] (raw lines 108–129 and 162–193).\n\nFund a custodial Bridge wallet using the [Bridge Wallets API](https://apidocs.bridge.xyz/platform/wallets/overview). The card can draw from that wallet once the card is active. For non-custodial funding, configure onchain approval for the Stripe card contract. Stripe declines when that approval is inactive, the approved amount is lower than the purchase amount, or the wallet has insufficient funds. Linked sandboxes use real onchain submissions on test networks, allowing reconciliation without establishing any live payment or settlement outcome. See [[stripe-issuing#Funding|Issuing funding]], the linked [funding strategies](https://docs.stripe.com/issuing/stablecoin-cards/funding-strategies.md) and [stablecoin authorization guide](https://docs.stripe.com/issuing/stablecoin-cards/authorizations.md) for their own scopes (raw lines 195–211).\n\n## November 2026 stablecoin card roles and purchase lifecycle\n\nThe companion November 7, 2026 guide says Stripe provides the issuing and processing platform. A partner sponsor bank or a Stripe entity issues cards on Visa or Mastercard depending on the cardholder’s location. Bridge verifies people and businesses, grants the `cards` endorsement, moves funds onchain and generates monthly card statements. Privy optionally provides a non-custodial wallet and prebuilt consumer onboarding and card management components. Other supported non-custodial wallets can also link to cards. The separate [[source-stripe-issuing-stablecoin-cards-for-financial-accounts|financial-account funding path]] uses Stripe APIs and Dashboard. [Roles and funding paths, lines 9–43](../../raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md#L9-L43)\n\nFor this integration, the Stripe API uses form-encoded requests and Bridge uses JSON. Use Bridge for onboarding, custodial wallet funding and statements. Use the Stripe APIs and Dashboard for commercial Cardholders, Cards, authorization and transaction monitoring, and disputes. In consumer programs Bridge creates and manages a read-only Cardholder and returns `stripe_cardholder_id`. In commercial programs Bridge creates the business’s connected account and returns `stripe_account_id`. The Connect platform creates Cardholders for the business’s authorized users using `Stripe-Account`. Card `crypto_wallet` identifies the funding wallet. Authorization and Transaction `crypto_transactions` list Bridge’s onchain pulls and returns for the relevant object. [APIs, mapping and program ownership, lines 45–79](../../raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md#L45-L79)\n\nBoth program types can use Bridge or non-custodial wallets. Real-time authorizations are off by default and Stripe enablement depends on wallet type. For non-custodial wallets, the chain must confirm fast enough to qualify. In the purchase sequence, Stripe checks spending controls and sufficient wallet funds, plus active approval for a non-custodial wallet, before Bridge submits an onchain pull. Stripe sends `issuing_authorization.created` on approval. At capture Stripe creates a Transaction and Bridge pulls or returns the difference if capture and authorization amounts differ. Some merchant categories can have a reserve added at authorization. The purchase guide describes settlement in USD or OUSD, which is separate from the USD Card Create example above. See [[source-stripe-issuing-stablecoin-cards-authorizations|wallet movements and webhook timing]] and [[source-stripe-issuing-bridge-stablecoin-cards-hold-details|authorization reserves and fees]]. [Real-time and purchase lifecycle, lines 70–104](../../raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md#L70-L104)\n\n## Raw Sources\n\n- [[raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07|November 7, 2026 stablecoin card roles and purchase lifecycle guide]]\n- [[raw/stripe-issuing-bridge-stablecoin-cards-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Pulls funds onchain from the linked wallet at authorization and returns funds for refunds, reversals, and expired authorizations.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:33"
+    },
+    {
+      "text": "The Stripe API uses form-encoded requests, and the Bridge API uses JSON.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:47"
+    },
+    {
+      "text": "Each onchain pull or return that Bridge submits for the authorization or transaction.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:68"
+    },
+    {
+      "text": "They’re off by default, and Stripe can turn them on for your program.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:81"
+    },
+    {
+      "text": "If the captured amount differs from the authorized amount, Bridge pulls or returns the difference onchain.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:102"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-stablecoin-cards-how-it-works-navigation",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Funding",
+        "proposed_markdown": "- [[source-stripe-issuing-bridge-stablecoin-cards#November 2026 stablecoin card roles and purchase lifecycle]] — November 2026 roles, object mapping, wallet enablement and authorization-to-capture funding.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md",
+  "raw_sha256": "261bbc1710a3f6a09b299c4dc9dbba39c16136393b0084cfa5c88871b7c85198",
+  "status": "candidate_ready"
+}

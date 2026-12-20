@@ -1,0 +1,39 @@
+--- wiki/sources/source-stripe-customer-balance.md
++++ wiki/sources/source-stripe-customer-balance.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: Customer Balance"
+ type: source
+ date_ingested: 2026-05-05
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/customer-balance"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-new-customer-transaction-types-2026-11-07.md"
+   - "stripe-billing-customer-balance-2026-11-07.md"
+   - "stripe-api-customer-balance-transactions-2026-11-07.md"
+   - "stripe-api-customer-balance-transactions-create-2026-11-07.md"
+@@ -112,6 +113,15 @@
+ 
+ - [[source-stripe-subscriptions-invoices#December 2019 applied customer balance on invoice void]] — December 2019 archived restoration of previously applied customer balance, including the documented debit and credit cases.
+ 
++### March 2025 Basil Checkout subscription balance transactions
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil` and adds `checkout_session` and two type values to the invoice-ledger `CustomerBalanceTransaction` object (changelog raw lines 9–28, 88–95).
++
++- When a transaction is made to the customer balance on Checkout completion, the note marks it `checkout_session_subscription_payment` and populates `checkout_session` with the corresponding Session ID.
++- If the Session expires, the note says it reverses that transaction. The reversal has type `checkout_session_subscription_payment_canceled` and carries the corresponding Session ID.
++
++The two entries describe application and reversal on the invoice balance ledger. The change note does not specify that every Session creates a balance entry or establish cash refunds, webhook order or settlement (changelog raw lines 13–16). The SDK tables separately describe binding scope (changelog raw lines 30–84). See [[source-stripe-api-checkout-sessions-object#Session status and payment status|Checkout Session status]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
++
+ ## November 2026 manual credit on an open invoice
+ 
+ The [Billing Customer invoice balance guide](../../raw/stripe-billing-customer-balance-2026-11-07.md#L29-L46) says the invoice ledger ordinarily applies to the next finalized invoice. The separately scoped public preview lets merchants manually apply existing invoice credit to a specific open invoice using `2026-11-18.preview`. Set that version on the apply and retrieve requests and use a supporting public-preview SDK if using an SDK. The captured guide says no enrollment is required and preserves the generally available API and Dashboard restrictions (raw lines 29–46 and 108–124).
+@@ -134,6 +144,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-new-customer-transaction-types-2026-11-07|March 31, 2025 Basil Checkout customer balance transaction types changelog]]
+ - [[raw/stripe-billing-customer-balance-2026-11-07|Billing Customer invoice balance guide, captured 2026-11-07]]
+ - [[raw/stripe-api-customer-balance-transactions-2026-11-07|2026-11-07 Customer Balance Transactions API family]]
+ - [[raw/stripe-api-customer-balance-transactions-create-2026-11-07|2026-11-07 Create a customer balance transaction API reference]]

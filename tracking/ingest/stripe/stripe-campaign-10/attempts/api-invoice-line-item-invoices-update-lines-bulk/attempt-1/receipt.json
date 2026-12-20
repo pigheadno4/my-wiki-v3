@@ -1,0 +1,81 @@
+{
+  "job_id": "api-invoice-line-item-invoices-update-lines-bulk",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-line-item/invoices/update-lines/bulk",
+  "raw_path": "raw/stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07.md",
+  "raw_sha256": "3f93359016d2b1bf1bf6f1ab699320181aca31cc3312ec350f74d1c39489e94e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 72
+    },
+    {
+      "start": 73,
+      "end": 143
+    },
+    {
+      "start": 144,
+      "end": 209
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates multiple line items on an invoice. This is only possible when an invoice is still a draft.",
+      "location": "raw/stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07.md:7"
+    },
+    {
+      "text": "The line items to update.",
+      "location": "raw/stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07.md:202"
+    },
+    {
+      "text": "the incoming metadata specified on the request is directly used to set this value",
+      "location": "raw/stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07.md:205"
+    },
+    {
+      "text": "any existing metadata on the invoice line is merged with the incoming data.",
+      "location": "raw/stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07.md:205"
+    },
+    {
+      "text": "The updated invoice is returned upon success.",
+      "location": "raw/stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07.md:209"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 655–665 and Invoice concept entry line 697",
+      "finding": "Routes to the Stripe Subscription Invoices guide and concept, with no entry for the bulk update."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 17–32, 56–88 and 98–125",
+      "finding": "Describes ordinary draft editing, separate finalized-edit preview and the inherited metadata rule. Its general replacement statement does not distinguish the bulk endpoint's subscription and invoiceitem wording."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 8–29 and 44–100",
+      "finding": "Routes draft editing and metadata propagation. The draft section illustrates creation of new/pending invoice items without an operation on existing lines."
+    }
+  ],
+  "findings": [
+    "POST /v1/invoices/{id}/update_lines targets existing invoice lines in a draft invoice. The path ID and lines array are required and a successful call returns the updated invoice.",
+    "The metadata prose under optional invoice_metadata distinguishes subscription lines, where incoming data is directly set, from invoiceitem lines, where existing metadata is merged.",
+    "The Endive example edits one description and returns an illustrative test-mode draft invoice. The prerequisite setup snippet creates a customer and invoice but does not show creation of the referenced line."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed invoice guides cover draft editing and distinct inherited metadata. They do not answer how to update existing draft lines in bulk or alert readers to the type-specific set-versus-merge wording. The draft-only restriction and metadata distinction are material to implementation and data preservation.",
+  "proposed_routing": "Add a dated bulk draft invoice line update subsection at source-stripe-subscriptions-invoices, linked from the concept's Working with the draft window and metadata sections. Preserve the exact metadata labeling and distinguish this endpoint from new invoice item creation and finalized editing preview.",
+  "uncertainties": [
+    "The metadata prose is nested under top-level invoice_metadata and refers to invoice-line metadata; the example changes only a description. No inferred line-level parameter shape, error code, atomicity or partial-failure behavior follows from this capture.",
+    "The lines query and error anchors are navigation. No related raw was used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoice-line-item/invoices/update-lines/bulk documents bulk updates to existing line items on a draft invoice (raw line 7). The authenticated sample POST /v1/invoices/{INVOICE_ID}/update_lines pins 2026-10-28.endive and sends one line ID and description (raw lines 18-26). It illustrates the updated test-mode invoice still in draft (raw lines 82-96 and raw lines 153-184). Invoice ID and lines array are required. The optional invoice_metadata description says the incoming value directly sets metadata for type=subscription, while existing invoice-line metadata merges with incoming data for type=invoiceitem (raw lines 196-205). Success returns the updated invoice and failure raises an error (raw lines 207-209). The sample does not test metadata or show creation of its existing line in the preceding setup (raw lines 9-25); concrete errors, atomicity and finalized behavior are outside this operation's demonstrated scope.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoice-line-item/invoices/update-lines/bulk through wiki/index.md → wiki/stripe-index.md → stripe-subscriptions-invoices and source-stripe-subscriptions-invoices. Existing sections cover draft windows, adding items and inherited metadata. Add a dated route for updating identified existing draft lines and the condition-specific metadata set-versus-merge prose (raw line 7 and raw lines 196-209). Preserve the wording under invoice_metadata and the lack of a metadata example; do not generalize the behavior to all line updates or apply the finalized-invoice preview to this draft-only endpoint. The nested lines query and error links are navigation (raw line 201 and raw line 209). The Endive description-only request is an illustration (raw lines 20-25)."
+  }
+}

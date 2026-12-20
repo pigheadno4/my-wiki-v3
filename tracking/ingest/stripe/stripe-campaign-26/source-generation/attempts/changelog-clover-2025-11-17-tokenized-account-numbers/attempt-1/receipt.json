@@ -1,0 +1,52 @@
+{
+  "job_id": "changelog-clover-2025-11-17-tokenized-account-numbers",
+  "attempt": 1,
+  "raw_sha256": "31bfb085ccef42c195d11266e77153c438c7956ed3d1aba006564812f65a91ed",
+  "source_page": "---\ntitle: \"Stripe — Financial Connections Account object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/financial_connections/accounts/object\"\nraw_files:\n  - \"stripe-changelog-clover-2025-11-17-tokenized-account-numbers-2026-11-07.md\"\n  - \"stripe-api-financial-connections-accounts-object-2026-11-07.md\"\ntags: [stripe, api-v1, financial-connections, bank-accounts, permissions]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes the `financial_connections.account` object. The nullable `account_holder` identifies the holder. The object also has nullable account numbers and balance data, and a nullable, expandable `ownership` ID (raw lines 38–56 and 88–92).\n\n## Link status and permissions\n\n| Status | Meaning in the reference |\n| --- | --- |\n| `active` | Stripe can retrieve data from the account. |\n| `inactive` | Stripe cannot retrieve data from the account. |\n| `disconnected` | The connection ended through the disconnect API or an end-user request. |\n\nThe non-live [[source-stripe-api-financial-connections-accounts-refresh|Refresh]] response accompanying the `2026-10-28.endive` request shows both `balance_refresh.status: pending` and top-level `status: pending`. The object enum above does not include top-level `pending`. Treat that value as a fixture discrepancy, with no inferred Account status or transition (object raw lines 109–119, Refresh capture lines 14, 29–32, 38 and 42).\n\nThe nullable `permissions` field records grants separately for balances, ownership, payment method creation and transactions. The example shows an active non-live account with empty permissions, null data fields and `us_bank_account` among supported types. An active link or supported payment method type does not by itself establish a grant or payment outcome (raw lines 9–36 and 94–119).\n\n### November 2025 Clover tokenized account number lifecycle\n\nThe November 17, 2025 Clover changelog describes tokenized account numbers (TANs) as temporary credentials issued by financial institutions for ACH payments and payouts while active. It says subsequent transfers using the bank account fail after expiration or revocation deactivates the TAN. `FinancialConnections.Account.account_numbers` reports expiration information and whether a number is tokenized. `financial_connections.account.account_numbers_updated` flags account-number information changes, and `financial_connections.account.upcoming_account_number_expiry` flags approaching expiry. Stripe suggests prompting the customer to reconnect in advance. The note supplies no lead time, delivery order, reactivation rule or outcome for reconnection. (November changelog lines 9–18 and 32–38.)\n\nFor payments and top-ups, `tokenized_account_number_deactivated` is a [[source-stripe-api-payment-methods-object#Overview|PaymentMethod]] `us_bank_account.status_details.blocked.reason`. The note points to `payment_method.automatically_updated` for notice of blocking. For payouts, the same literal value is an external [[raw/stripe-api-external-account-bank-accounts-object-2026-11-07|Bank Account]] `status`, with `account.external_account.updated` as the event route. These are different fields on different resources. The REST enum table includes ConfirmationToken payment-method preview and PaymentMethod blocked-reason labels, both linking to ConfirmationToken object anchors. The two Financial Connections event names are listed for the Event and webhook endpoint Create/Update labels, with both operation labels linking to the Update `enabled_events` anchor. SDK bindings vary, and the direct REST upgrade uses `Stripe-Version: 2025-11-17.clover`. See [[source-stripe-api-events-types#Trigger distinctions|the v1 event catalog]] for event navigation. (Lines 20–30 and 42–104.)\n\n## Data refresh\n\n`balance_refresh`, `ownership_refresh` and `transaction_refresh` are nullable and describe the latest respective attempts. The nullable `subscriptions` records requested recurring refresh subscriptions and lists `transactions` as a supported subscription. `supported_payment_method_types` separately lists `link` and `us_bank_account` as types that can be created from an account (raw lines 52–56, 88–92 and 158–174).\n\n## Related\n\n- [[source-stripe-api-financial-connections-accounts]] — Account lifecycle and events.\n- [[source-stripe-api-financial-connections-accounts-disconnect]], [[source-stripe-api-financial-connections-accounts-refresh]] and [[source-stripe-api-financial-connections-accounts-subscribe]] — separate operations.\n- [[stripe-ach-direct-debit#Verification]] and [[source-stripe-ach-accept-payment]] — distinct ACH linking and permission context.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-clover-2025-11-17-tokenized-account-numbers-2026-11-07|November 17, 2025 Clover tokenized account number lifecycle changelog]]\n- [[raw/stripe-api-financial-connections-accounts-object-2026-11-07|Financial Connections Account object, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "When a TAN is deactivated, through expiration or revocation, subsequent transfers using the bank account fail.",
+      "location": "raw/stripe-changelog-clover-2025-11-17-tokenized-account-numbers-2026-11-07.md:9"
+    },
+    {
+      "text": "expiration dates and whether an account uses a tokenized account number (TAN).",
+      "location": "raw/stripe-changelog-clover-2025-11-17-tokenized-account-numbers-2026-11-07.md:13"
+    },
+    {
+      "text": "when the account number information changes for a Financial Connections account.",
+      "location": "raw/stripe-changelog-clover-2025-11-17-tokenized-account-numbers-2026-11-07.md:17"
+    },
+    {
+      "text": "Adds a new value `tokenized_account_number_deactivated`",
+      "location": "raw/stripe-changelog-clover-2025-11-17-tokenized-account-numbers-2026-11-07.md:28"
+    },
+    {
+      "text": "Stripe-Version: 2025-11-17.clover",
+      "location": "raw/stripe-changelog-clover-2025-11-17-tokenized-account-numbers-2026-11-07.md:101"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-clover-2025-11-17-tokenized-account-numbers-reciprocal",
+        "target_path": "wiki/concepts/stripe-ach-direct-debit.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Blocked Accounts",
+        "proposed_markdown": "- [[source-stripe-api-financial-connections-accounts-object#November 2025 Clover tokenized account number lifecycle|November 2025 Clover tokenized account number lifecycle]] — The dated Clover note maps TAN deactivation to a PaymentMethod blocked reason and separates it from external Bank Account payout status and the Financial Connections expiry events.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-clover-2025-11-17-tokenized-account-numbers-2026-11-07.md",
+  "status": "candidate_ready"
+}

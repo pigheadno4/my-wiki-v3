@@ -1,0 +1,72 @@
+{
+  "job_id": "financial-connections-relink-api-payments-or-payouts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts",
+  "raw_path": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md",
+  "raw_sha256": "4dcfa01841c5b17e6657539f02074c5141e1615baacb01e0cbdcc7714967d1bc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 273
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:22",
+      "text": "The session succeeds with a linked account only if your customer relinks that exact account."
+    },
+    {
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:105",
+      "text": "Set `filters.require_payment_method_support` to `all` so your customer can only select payment-eligible accounts, and set `limits.accounts` to `1` so they can select only one account."
+    },
+    {
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:107",
+      "text": "Existing payment methods are not updated automatically when a new account is selected in the relink authentication flow."
+    },
+    {
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:142",
+      "text": "const isNew = existingAccountIds.includes(linkedAccount.id);"
+    },
+    {
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:242",
+      "text": "relinking one account might reactivate other accounts on the same authorization."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/financial_connections",
+      "finding": "Indexes Financial Connections session and account resources and has dated changelog links, but lacks a dedicated payments/payouts relink workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-sessions-create.md",
+      "scope": "January 2026 preview Financial Connections relinking; March 2026 preview Financial Connections hosted relink",
+      "finding": "Existing API and hosted relink overview provides separate versioned field and authorization context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-object.md",
+      "scope": "November 2025 Clover tokenized account number lifecycle; September 2026 Endive account number pending and expired states",
+      "finding": "Separates account status from tokenized number usability, and distinguishes PaymentMethod and external-account blocked states."
+    }
+  ],
+  "findings": [
+    "Single-account Stripe.js relink for payments or payouts, with exact-account and same-institution modes.",
+    "Existing resource updates versus new-account PaymentMethod and payout token recreation, and authorization-wide reactivation side effects."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing versioned API schema routes do not provide the complete client/session flow, new-resource handling split and authorization-wide side effects for payment or payout reuse.",
+  "proposed_routing": "Add a dated payments/payouts relink workflow route adjacent to api/financial_connections in the Stripe index and cross-link its Session Create and Account references.",
+  "uncertainties": [
+    "The JavaScript isNew example computes membership in existing IDs, opposing its variable name and stated goal. Do not use it as a correct classifier as printed.",
+    "The guide establishes expected flows and test institutions, with no production execution evidence, arbitrary API-version support or account-wide availability. Authorization REST retrieval example alone pins the preview header."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts — The November 7, 2026 capture documents a one-account relink workflow. For exact-account selection, post the existing authorization and account IDs as `relink_options.authorization` and `relink_options.account`, reuse the account holder or set it to null for described deferred/two-step flows, and include `payment_method` plus needed data permissions with consent. Stripe.js uses the session client secret only for the end user over TLS. Inspect `relink_result.account` or `failure_reason` (`no_account`, `no_authorization`, `other`). A bank login can succeed while matching the required account fails (raw lines 20-99). For one eligible account at the same institution, omit the account option and use `filters.require_payment_method_support=all` and `limits.accounts=1`. Existing accounts update status, permissions and account numbers and linked resources use the refreshed details. Selection of a new account leaves existing payment methods unchanged. The example's `isNew = existingAccountIds.includes(...)` evaluates an existing account as true, contrary to its name and the stated detection goal (raw lines 101-155). For a new account, enable US bank accounts and use a SetupIntent after matching or omitting the customer as applicable. Payments start at `requires_confirmation` and require ACH mandate and client confirmation. The payout sample uses an outbound confirmed SetupIntent and then creates a bank-account token with its payment method and the same customer when supplied (raw lines 153-238). Relinking one selected account can also reactivate others sharing the authorization and affect `financial_connections.account.reactivated` handlers. The Authorization GET example pins `2026-10-28.preview`. The test instructions provide named institutions, with no executed outcomes in this capture (raw lines 240-273).",
+    "Q2": "https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts — Use `source_required` for a dated workflow source adjacent to `wiki/stripe-index.md#api/financial_connections`. Cross-link `wiki/sources/source-stripe-api-financial-connections-sessions-create.md#January 2026 preview Financial Connections relinking` for resource and field history, and `wiki/sources/source-stripe-api-financial-connections-accounts-object.md#November 2025 Clover tokenized account number lifecycle` for separate TAN usability and resource status. The capture adds exact-match outcomes, same-institution eligibility and resource reuse, new payment/payout setup and authorization-wide reactivation (raw lines 20-99, raw lines 101-155, raw lines 153-245). Preserve the inverted `isNew` sample, the difference between one selected account and the number reactivated, and the narrow Authorization GET preview header (raw lines 129-146, raw lines 240-253). The linked inactive-accounts, ACH, Connect payout and testing guides route to separate evidence (raw line 18, raw line 210, raw line 238, raw line 273)."
+  }
+}

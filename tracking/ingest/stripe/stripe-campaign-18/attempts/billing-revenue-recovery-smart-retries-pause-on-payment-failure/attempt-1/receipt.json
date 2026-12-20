@@ -1,0 +1,86 @@
+{
+  "job_id": "billing-revenue-recovery-smart-retries-pause-on-payment-failure",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/revenue-recovery/smart-retries/pause-on-payment-failure",
+  "raw_path": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07.md",
+  "raw_sha256": "245883c18886a9d027c6b7afbcb560e0ea44d6b5c135e652f3aa0329f00472fc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 28
+    },
+    {
+      "start": 29,
+      "end": 56
+    },
+    {
+      "start": 57,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 93
+    }
+  ],
+  "quotes": [
+    {
+      "text": "doesn’t apply to the initial invoice created for a subscription.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07.md:11"
+    },
+    {
+      "text": "If Stripe can’t pause it after the final failed payment attempt, Stripe cancels the subscription instead.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07.md:19"
+    },
+    {
+      "text": "The existing subscription remains `active`.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07.md:30"
+    },
+    {
+      "text": "After a final-payment-failure pause, Stripe doesn’t create an unused-time credit.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07.md:48"
+    },
+    {
+      "text": "The invoice that caused the pause must be paid or manually marked `uncollectible`.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07.md:72"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 657–661, 678–682 and 700–703",
+      "finding": "Indexes manual true pause, pause collection and the common concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pause.md",
+      "scope": "Lines 16–46",
+      "finding": "Describes true pause and direct API/portal limitations, which must retain their own scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pause-payment.md",
+      "scope": "Lines 14–24",
+      "finding": "States pause_collection leaves invoicing and access running, in contrast with true pause."
+    }
+  ],
+  "findings": [
+    "Account-level retry settings act only on eligible flexible subscriptions. First renewal failure excludes initial invoices and does not apply without retries. Final failure is after the configured retries. Pending-update invoices are exempt and leave the subscription active.",
+    "If pause cannot be applied, first failure leaves past_due and final failure cancels. Configuring first-failure pause requires the final action to be cancel or pause.",
+    "Paused status stops new invoices and captures outstanding usage as pending. Only first-failure pause credits unused licensed time. The triggering invoice remains open, and further failures do not restore past_due. An attached schedule's existing pause_schedules are replaced by an open-ended pause, with a resume entry if automatically resumed.",
+    "Automatic resumption starts after the triggering invoice is paid or manually marked uncollectible. A conditional resumption invoice must then be paid or manually marked uncollectible. The capture documents exclusions, test-clock behavior and type fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Manual true pause and pause_collection routes do not cover this automation's triggers, fallback states, schedule replacement and two-invoice resumption rules.",
+  "proposed_routing": "Add a Revenue Recovery pause-on-failure source, cross-linked from the Stripe Subscription Pause and revenue recovery routes.",
+  "uncertainties": [
+    "The linked limitations guide is navigation for a full eligibility list, and the primary does not specify the exact condition for possible debit/resumption invoice creation.",
+    "The guide distinguishes automatic from manual uncollectibility, other and revised invoices, and voiding. No runtime transition or account-specific eligibility was tested."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/revenue-recovery/smart-retries/pause-on-payment-failure describes account-level automatic pause for eligible flexible subscriptions after a first renewal failure or final failed retry. First failure excludes the initial invoice and does not apply when retries are disabled. For first-failure pause the final action must be cancel or pause. If pause is unavailable, first failure leaves `past_due` and final failure cancels. Pending-update invoice failure leaves the existing subscription active. A paused subscription stops generating new invoices, keeps the triggering invoice open and queues incurred usage. Only first-failure pause queues unused licensed-time credit. It replaces attached schedule `pause_schedules` with an open-ended pause and can add an immediate resume on automatic resumption. With auto-resume, payment or manual uncollectibility of the original invoice starts an attempt. Resolve a resumption invoice if created, and choose whether to reset the billing anchor. Automatic uncollectibility as final action, another or revised invoice being paid, and voiding the trigger do not resume it. With test clocks, advance again after resolving the original, but not after resolving a resumption invoice. Manual mode stays paused until resumed. The pause reason distinguishes `first_payment_failure` and `final_payment_failure`. The full eligibility and conditional debit rules are outside the capture (raw lines 7-39, 41-54, 58-93).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/billing/revenue-recovery/smart-retries/pause-on-payment-failure under Stripe Revenue Recovery and cross-link the Subscription Pause concept. Existing sources cover direct true pause or collection pause, while this capture adds factual account-level controls, flexible and pending-update scope, unavailable-pause fallback, schedule replacement and two-invoice resumption. Linked timing, limits and manual-resume guides are navigation. Preserve separate first and final triggers, first-only unused-time credit, manual versus automatic uncollectibility, and the conditional resumption invoice and clock sequence. The guide does not establish eligibility for an individual account or an executed recovery (raw lines 7-39, 41-54, 58-93)."
+  }
+}

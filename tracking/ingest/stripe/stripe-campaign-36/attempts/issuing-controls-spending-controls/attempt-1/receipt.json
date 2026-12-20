@@ -1,0 +1,80 @@
+{
+  "job_id": "issuing-controls-spending-controls",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/spending-controls",
+  "raw_path": "raw/stripe-issuing-controls-spending-controls-2026-11-07.md",
+  "raw_sha256": "9829b71b7a26f661c840b9beef4880bc0ebef63b2e5b08bcd9d4f6e02efa5e63",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 105
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Merchant ID spending controls is in private preview.",
+      "location": "raw/stripe-issuing-controls-spending-controls-2026-11-07.md:11"
+    },
+    {
+      "text": "If you don’t set `spending_limits`, a default spending limit of 500 USD per day applies to the newly created card.",
+      "location": "raw/stripe-issuing-controls-spending-controls-2026-11-07.md:41"
+    },
+    {
+      "text": "Spending aggregation is done on a best-effort basis.",
+      "location": "raw/stripe-issuing-controls-spending-controls-2026-11-07.md:46"
+    },
+    {
+      "text": "A cardholder’s spending limits apply across all of their cards.",
+      "location": "raw/stripe-issuing-controls-spending-controls-2026-11-07.md:48"
+    },
+    {
+      "text": "the most restrictive spending control applies.",
+      "location": "raw/stripe-issuing-controls-spending-controls-2026-11-07.md:52"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider routes",
+      "finding": "Directs Stripe documentation lookup to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing and dated Dahlia card-presence route",
+      "finding": "Catalogs Issuing Card, Cardholder and Authorization resources and the card-presence change."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards and Authorizations and transactions",
+      "finding": "Routes Card and Cardholder control references, but lacks the aggregate and webhook precedence rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-object.md",
+      "scope": "April 2026 Dahlia Issuing card presence spending controls",
+      "finding": "Provides dated allowed/blocked presence inputs, readback and separate Authorization card_presence context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cardholders-object.md",
+      "scope": "Overview",
+      "finding": "Documents that Cardholder controls apply across attached Cards and links to nested fields."
+    }
+  ],
+  "findings": [
+    "Card or Cardholder controls may decline before synchronous decision webhook, with a separately emitted declined creation event.",
+    "Amounts use Card currency and minor units, externally presented currencies are converted, and date-based windows begin at midnight UTC.",
+    "Defaults carry commercial versus consumer stablecoin program scope. The guide distinguishes ordinary configurability from the contact-support route.",
+    "Replacement chain aggregation, all-cards Cardholder aggregation, restrictive overlap, 30-second lag, and later postings limit assumptions about strict enforcement."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide supplies control order, default and preview boundaries, aggregation semantics and residual timing needed to interpret the object schemas.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-controls-spending-controls.md under wiki/stripe-index.md#api/issuing. Cross-link wiki/concepts/stripe-issuing.md#Cardholders and cards and #Authorizations and transactions, the Card Dahlia presence heading and Cardholder object Overview.",
+  "uncertainties": [
+    "The guide calls the per-authorization limit unconfigurable while introducing defaults with a support contact route. It does not establish support approval or a configuration override.",
+    "Merchant ID control is private preview and the main parameter table does not identify its field names.",
+    "No runtime outcome or program-level limits are verified by the dated examples."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/spending-controls describes creation and update controls on Cards and Cardholders for merchant categories, countries and card presence. The merchant ID control is private preview. Allow lists block other values and block lists permit other values for the given dimension. Controls may decline before issuing_authorization.request and produce a declined issuing_authorization.created (raw lines 9-25). Limit amounts use the Card’s minor-unit currency, convert other currencies, and observe midnight UTC for date-based intervals. Omitting categories applies the amount rule to all categories, but spending limits do not by themselves block categories (raw lines 27-37, raw lines 48-52). The guide gives a USD 500 daily default for a newly created Card with no spending_limits, a USD 10,000 default per authorization described as unconfigurable and a support route for defaults. For stablecoin-backed Cards, the USD 10,000 default applies only to commercial programs; consumer limits are program-risk-based (raw lines 39-44). Aggregation is best effort with possible 30-second delay. Card limits span the replacement chain and Cardholder limits all their Cards. The more restrictive overlapping limit applies, and later tips/fees can cause an excess (raw lines 46-54). The API examples distinguish scope, categories and interval and the Dashboard guide shows editing. The snippets do not verify live enforcement or program-level entitlement (raw lines 56-105).",
+    "Q2": "https://docs.stripe.com/issuing/controls/spending-controls is source_required under wiki/stripe-index.md#api/issuing and wiki/concepts/stripe-issuing.md. The separate Card Dahlia change, Authorization Object and Cardholder references cover field availability and scope. This guide adds control ordering before real-time decision, currency/window handling, default and stablecoin qualifiers, replacement aggregation, restrictive overlap and best-effort/posting limits (raw lines 9-54). Preserve the distinction between disabling an automatic default via a documented support request and an ordinary configurable field; do not infer actual support approval. Linked merchant category and related transaction sources remain navigation (raw lines 9-11, raw lines 35-44, raw line 54)."
+  }
+}

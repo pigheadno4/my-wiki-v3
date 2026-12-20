@@ -1,0 +1,35 @@
+---
+title: "Stripe — PaymentIntent object"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/payment_intents/object"
+raw_files:
+  - "stripe-api-payment-intents-object-2026-11-07.md"
+tags: [stripe, api-v1, payment-intents, charges, payment-records]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference defines the [[stripe-payment-intents|PaymentIntent]] fields. It separates the intended amount in smallest currency units, the amount that can be captured and the amount received. Stripe returns compatible methods from nullable `allowed_payment_method_types` in `payment_method_types`, based on factors such as currency, amount and Customer. The nullable exclusion list and automatic-method settings are separate fields (raw lines 69–78, 377–396, 464–465 and 671–675). See the [[stripe-payment-intents#Server SDK 23.0.0 Endive Boundary|exact-version request and response route]] for SDK and REST request differences.
+
+## State and diagnostics
+
+`last_payment_error` describes the previous confirmation error. Any later update clears it. Expand nullable `latest_charge` to read the linked Charge. It is null until a confirmation attempt. A linked Charge by itself does not establish success. The expandable, nullable `payment_record` points separately to a [[source-stripe-api-payment-record-object|Payment Record]]. Check `status`, and consult `next_action` and `processing` when present. In particular, `requires_capture` indicates a confirmed intent awaiting capture (raw lines 638–654, 674–681 and 715–737).
+
+## Confirmation, capture and ownership
+
+The response reference calls `automatic_async` the default capture method. Its non-live fixture instead shows `automatic`. Manual capture places a hold for later capture where supported. Automatic confirmation permits a publishable key, without a further confirmation after required actions. Manual confirmation requires a secret key and explicit server reconfirmation after actions return the intent to `requires_confirmation`. Use the client secret only with the intended customer on TLS pages and keep it out of storage and logs (raw lines 9–67 and 413–439).
+
+`customer` and `customer_account` separately identify the Customer or customer-representing Account. Methods attached to other Customers or Accounts cannot be used in the respective branch. With `setup_future_usage`, methods other than `card_present` attach to the applicable Customer or Account after confirmation and required actions. For non-digital-wallet `card_present`, Stripe creates and attaches a `generated_card` instead. The documented branches leave the digital-wallet `card_present` attachment outcome unspecified (raw lines 447–459 and 689–702).
+
+`statement_descriptor` is for non-card charges. Setting it for a card charge returns an error. Use `statement_descriptor_suffix` for card charges, where it joins the account prefix (raw lines 707–713).
+
+## Related
+
+- [[source-stripe-payment-intents]] — Implementation, status monitoring and capture.
+- [[source-stripe-fr-meal-vouchers-accept-payment]] — Separate branch SIRET lookup using an expanded latest Charge.
+
+## Raw Sources
+
+- [[raw/stripe-api-payment-intents-object-2026-11-07|PaymentIntent object API, captured 2026-11-07]]

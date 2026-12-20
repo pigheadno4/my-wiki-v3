@@ -107,6 +107,8 @@ See [[source-stripe-disputes-visual-evidence]] for seven categories of illustrat
 
 See [[source-stripe-disputes-best-practices]] for full guidance including auto-populated API evidence fields and Visa CE 3.0 details.
 
+- [[raw/stripe-changelog-endive-2026-09-30-page-limit-validation-for-dispute-evidence-2026-11-07]] — 2026-09-30.preview reference. Dated preview dispute evidence page-limit validation.
+
 ### Stripe Disputes API
 
 | Operation | Method |
@@ -119,6 +121,18 @@ See [[source-stripe-disputes-best-practices]] for full guidance including auto-p
 Evidence fields: text-based (strings) or file-based (`file_upload` object ID from File Upload API with `purpose: "dispute_evidence"`). Text limit: 150,000 combined characters. The May/November API guides also name `uncategorized_text` and `uncategorized_file` for catch-all evidence; use specific fields where possible. Deadline in `evidence_details.due_by`. See [[source-stripe-disputes-api]].
 
 The November 7, 2026 guide adds `charge.dispute.created`. A Dispute exposes a Charge reference and nullable PaymentIntent reference, with no direct invoice or subscription reference. For an associated subscription, follow its linked subscription webhook procedure and that procedure's version/null-ID conditions; a payment filter alone is not a subscription lookup. Evidence updates, event delivery and these references do not establish acceptance, cancellation, a won case or settlement.
+
+- [[source-stripe-disputes-api#Disputes REST event map]] — 2026-11-07 Stripe REST family for dispute endpoint routing, closure status and separate funds movement events.
+
+- [[source-stripe-api-disputes-close]] — 2026-11-07 Close REST reference for irreversible acceptance and the unresolved inquiry fixture.
+
+- [[source-stripe-disputes-api#Dispute object API reference]] — 2026-11-07 Dispute object reference for response states, evidence scope and funds movement fields.
+
+The 2026-11-07 REST Update reference distinguishes `submit=false`, which stages evidence, from `submit=true`, which submits it to the bank and is the default. See [[source-stripe-disputes-api#Stage or submit dispute evidence]].
+
+- [[source-stripe-api-files-create]] — November 2026 multipart File upload reference, including the `dispute_evidence` purpose.
+
+- [[source-stripe-disputes-responding#November 2026 Mastercard compliance disputes API|Separate Mastercard compliance API guide]] — November 2026 Mastercard identification, evidence acknowledgement, network fee timing and sandbox fixtures.
 
 ### Visa CE 3.0 API Details
 
@@ -175,6 +189,13 @@ RDR and Ethoca Alerts need no separate product integration, but resolution onboa
 **RDR limitation**: only resolves full-amount disputes on non-refunded transactions.
 
 **CE 3.0 pre-dispute block (Visa OI, 10.4 card-absent fraud)**: if at least two prior non-fraud transactions with the cardholder have complete product descriptions and matching IP addresses plus a matching email address or customer delivery address, the issuer **must block filing** (no dispute fees or rate impact). Stripe advises providing IP address, customer email, and product descriptions broadly at transaction time, plus shipping or customer address where possible, to improve the chance that qualifying prior data is available; this is guidance, not a universal lookup prerequisite. See [[source-stripe-disputes-prevention-how-it-works]].
+
+- [[source-stripe-disputes-api#August 2025 Basil Dispute Preventions|August 2025 Basil Dispute Preventions]] — August 2025 Basil changelog for pre-chargeback prevention and Dispute card case types.
+- [[source-stripe-smart-disputes-setup#September 2025 preview Smart Disputes recommended evidence restructuring|September 2025 preview Smart Disputes recommended evidence restructuring]] — The September 30, 2025 preview groups evidence fields in a nested `smart_disputes.recommended_evidence` response array.
+
+- [[source-stripe-smart-disputes-auto-respond#November 2026 Stripe Smart Disputes auto-respond]] — November 2026 eligibility, charge-routing and account override settings, plus the scoped preview REST example.
+
+- [[raw/stripe-disputes-prevention-preview-2026-11-07]] — November dispute prevention preview navigation.
 
 ## PayPal Implementation
 
@@ -282,14 +303,21 @@ PayPal also offers [[paypal-fraud-risk]] products (Chargeback Protection, Fraud 
 
 **Inquiries**: Preliminary issuer requests, most often for AmEx and Discover (the guide says Mastercard/Visa no longer use them); Mexico Domestic disputed charges across brands also use them. Satisfactory evidence or a full refund can resolve an inquiry without a dispute fee. An unanswered inquiry can escalate to a likely unwinnable chargeback. API statuses include `warning_needs_response` and `warning_under_review`; `warning_closed` applies after 120 days open without chargeback escalation and is not an issuer win message. See [[source-stripe-disputes-how-disputes-work]].
 
+- [[source-stripe-api-radar-early-fraud-warnings-list|2026-11-07 Radar Early Fraud Warning List API]] — lookup by Charge or by Charges created by the selected PaymentIntent.
+- The [[source-stripe-disputes-how-disputes-work#Early Fraud Warning object API|2026-11-07 Early Fraud Warning object reference]] defines `actionable` by the absence of a dispute and a full refund. It presents proactive refunding as optional.
+
 ### Dispute Lifecycle
 
 1. Card network debits Stripe; Stripe debits merchant (disputed amount + fee)
-2. Refunds blocked while dispute is open
+2. The dated withdrawal guide describes refund blocking for its financial-chargeback workflow.
 3. Merchant submits evidence within 7–21 days (varies by network)
 4. Issuer reviews: 60–75 days. Full lifecycle: 2–3 months
 
 **Dispute status**: `won` (funds returned) or `lost` (no movement — funds already with issuer). `late win` is rare but possible.
+
+The 2026-11-07 Dispute object says `is_charge_refundable: true` means that disputed payment can still be refunded. The separate withdrawal guide describes refund blocking in its financial-chargeback workflow until a favorable issuer decision. See [[source-stripe-disputes-api#Dispute object API reference]].
+
+- [[source-stripe-disputes-arbitration#November 2026 Stripe dispute arbitration]] — November 2026 guide to network appeal deadlines, Connect roles, evidence submission and close.
 
 ### Dispute Fees (Stripe)
 

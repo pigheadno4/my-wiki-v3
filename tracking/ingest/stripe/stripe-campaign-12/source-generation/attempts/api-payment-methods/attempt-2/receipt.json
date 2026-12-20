@@ -1,0 +1,52 @@
+{
+  "job_id": "api-payment-methods",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe Payment Methods API\"\ntype: source\ndate_ingested: 2026-04-19\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: https://docs.stripe.com/payments/payment-methods\nraw_files:\n  - \"stripe-api-payment-methods-2026-11-07.md\"\n  - \"stripe-payments-payment-methods-2026-11-07.md\"\n  - \"stripe-payment-methods-api-2025.md\"\ntags: [stripe, payment-methods, webhooks, ach, sepa, bank-debit, customer-actions]\n---\n\n## Summary\n\nThe April 19 and November 7, 2026 [[stripe]] Payment Methods API guides describe instrument details, customer actions, immediate and delayed outcomes, reusable and single-use methods, and server-side status tracking. Use a PaymentMethod with a PaymentIntent to take payment, or with a SetupIntent and Customer to save payment details for later.\n\n## PaymentMethod and customer actions\n\nA PaymentMethod contains instrument and billing details, including the `type` and matching type-specific hash. The payment amount and currency belong to the payment. Stripe recommends creating PaymentMethods with Stripe.js to handle sensitive payment data and customer actions. The Dashboard enables methods available to the account. Both captures say activation is generally immediate without additional contracts and point to a separate guide for geographic availability.\n\nWhen the PaymentIntent requires a customer action, its `next_action` specifies the action. Card payments without 3D Secure illustrate a flow without extra authentication beyond collecting card details.\n\n| Action | Example |\n| --- | --- |\n| Redirect to bank | Customer approves and authenticates in the bank's online service |\n| One-time code | Customer supplies a code to verify account ownership, and the merchant sends it to the Stripe API |\n| Push funds | Customer sends a transfer through the bank's online service |\n\n### PaymentMethod REST routes and events\n\nThe November 7, 2026 [Payment Methods API family](https://docs.stripe.com/api/payment_methods) describes collecting payments with a PaymentMethod and PaymentIntent or saving instrument details on a Customer for later use. Its endpoint map lists create and update under `/v1/payment_methods`, and separates direct reads from Customer-scoped reads (raw lines 7–39 and 55–57).\n\n| Read scope | Retrieve | List |\n| --- | --- | --- |\n| PaymentMethods | [`GET /v1/payment_methods/{payment_method_id}`](https://docs.stripe.com/api/payment_methods/retrieve.md) | [`GET /v1/payment_methods`](https://docs.stripe.com/api/payment_methods/list.md) |\n| A Customer's PaymentMethods | [`GET /v1/customers/{customer_id}/payment_methods/{payment_method_id}`](https://docs.stripe.com/api/payment_methods/customer.md) | [`GET /v1/customers/{customer_id}/payment_methods`](https://docs.stripe.com/api/payment_methods/customer_list.md) |\n\nThe map also links the separate [`POST /v1/payment_methods/{id}/attach`](https://docs.stripe.com/api/payment_methods/attach.md) and [`POST /v1/payment_methods/{id}/detach`](https://docs.stripe.com/api/payment_methods/detach.md) endpoints (raw lines 33–39). Their operation references govern setup, ownership and removal.\n\nThe family lists `payment_method.attached` and `payment_method.detached` for attachment and detachment, `payment_method.automatically_updated` for network updates, and `payment_method.updated` for updates through the API (raw lines 41–53). See the [[source-stripe-api-events-types|event catalog]] for separate event trigger scope and the [[#Webhook events|status-tracking section]] for PaymentIntent outcomes.\n\n## Immediate and delayed notification\n\n| Notification | Example | PaymentIntent outcome |\n| --- | --- | --- |\n| Immediate | Card payment without additional authentication | `succeeded` on success or `requires_payment_method` after a failed attempt |\n| Delayed | ACH Direct Debit | `processing` until a result, then `succeeded` on success or `requires_payment_method` after a failed attempt that can be retried |\n\nWhile the PaymentIntent is `processing`, November recommends keeping the merchant order pending and waiting for verified success before fulfillment.\n\nThe April capture described `succeeded` as guaranteeing receipt of funds. November defines it as successful completion under the method's processing flow and says funds remain subject to refund, dispute, return, or reversal. The separate November [lifecycle guide](../../raw/stripe-payments-paymentintents-lifecycle-2026-11-07.md#L33-L34) uses funds-in-account and fulfillment language. The November [verifying-status guide](../../raw/stripe-payments-payment-intents-verifying-status-2026-11-07.md#L30-L34) places later refunds, disputes, and outcomes on the Charge even when the PaymentIntent remains `succeeded`. Verified success supports fulfillment. Balance detail and payout timing are separate, and some Charge balance data can be deferred under asynchronous capture.\n\n## Single-use and reusable methods\n\nSet up a reusable method, such as a card or bank debit, during a payment or in a separate setup without charging. This reduces later payment friction, including authentication and declines. Some bank transfers are single-use, are consumed after an attempt, and cannot be attached to a Customer.\n\n## PaymentMethod object structure\n\nThis abbreviated SEPA example illustrates the type and matching hash.\n\n```json\n{\n  \"id\": \"pm_123\",\n  \"type\": \"sepa_debit\",\n  \"billing_details\": { \"email\": \"...\", \"name\": \"...\" },\n  \"sepa_debit\": { \"bank_code\": \"...\", \"last4\": \"3000\", \"country\": \"FR\" }\n}\n```\n\n## Webhook events\n\nFor methods that require customer action or report the outcome later, configure an event destination. The November Payment Methods API guide explicitly directs merchants to verify webhook signatures to authenticate Stripe as the sender. The companion Intent lifecycle documentation already covers verified webhooks.\n\n| Event | Meaning | Merchant action |\n| --- | --- | --- |\n| `payment_intent.processing` | Submitted for a method with delayed notification | Keep the order pending and wait for the outcome |\n| `payment_intent.succeeded` | Payment completed successfully | Fulfill on verified success |\n| `payment_intent.payment_failed` | Payment attempt failed | Ask the customer for another payment method |\n\nOther tracking options include the Dashboard for low-volume delayed payments, rate-limited API polling with lower reliability at scale, and a partner application.\n\n## Related Pages\n\n- [[stripe]] — Stripe company page\n- [[source-stripe-payment-intents]] — PaymentIntents and SetupIntents lifecycle, verified webhooks, and asynchronous capture\n- [[stripe-payment-methods]] — payment-method selection, regional availability, and integration routes\n- [[stripe-payment-intents]] — PaymentIntent states and verification\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-methods-2026-11-07|Payment Methods API family, 2026-11-07]]\n- [[raw/stripe-payments-payment-methods-2026-11-07|November 7, 2026 Payment Methods API overview]]\n- [[raw/stripe-payment-methods-api-2025|April 19, 2026 Payment Methods API overview]] — instrument roles, customer actions, notification timing, reuse, and webhooks\n",
+  "quotes": [
+    {
+      "text": "GET /v1/customers/:id/payment_methods/:id",
+      "location": "raw/stripe-api-payment-methods-2026-11-07.md:23"
+    },
+    {
+      "text": "GET /v1/customers/:id/payment_methods",
+      "location": "raw/stripe-api-payment-methods-2026-11-07.md:31"
+    },
+    {
+      "text": "details are automatically updated by the network.",
+      "location": "raw/stripe-api-payment-methods-2026-11-07.md:47"
+    },
+    {
+      "text": "updated via the",
+      "location": "raw/stripe-api-payment-methods-2026-11-07.md:53"
+    },
+    {
+      "text": "PaymentMethod objects represent your customer’s payment instruments.",
+      "location": "raw/stripe-api-payment-methods-2026-11-07.md:55"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-payment-methods-rest-family-route",
+        "target_path": "wiki/concepts/stripe-payment-methods.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-payment-methods#PaymentMethod REST routes and events]] — November 2026 family map for direct and Customer-scoped operations and PaymentMethod events.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-payment-methods-2026-11-07.md",
+  "raw_sha256": "bfbc2d45e612e1063e79f14214d5b2d0664c3b9aa05d1988aa568f5519163efa",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,78 @@
+{
+  "job_id": "api-issuing-cards-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cards/retrieve",
+  "raw_path": "raw/stripe-api-issuing-cards-retrieve-2026-11-07.md",
+  "raw_sha256": "e1613851f303a0ed9530808bb7a3aa97b8356cdcff75cab956b2c64952c54322",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 54
+    },
+    {
+      "start": 55,
+      "end": 104
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves an Issuing `Card` object.",
+      "location": "raw/stripe-api-issuing-cards-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "- `id` (string, required)",
+      "location": "raw/stripe-api-issuing-cards-retrieve-2026-11-07.md:99"
+    },
+    {
+      "text": "Returns an Issuing `Card` object if a valid identifier was provided.",
+      "location": "raw/stripe-api-issuing-cards-retrieve-2026-11-07.md:104"
+    },
+    {
+      "text": "a subset of the card’s information will be returned, including a `deleted` property, which will be true.",
+      "location": "raw/stripe-api-issuing-cards-retrieve-2026-11-07.md:104"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 519–528 and 956–961, retrieve searches",
+      "finding": "Provides Issuing risk and expansion sources, with no exact retrieval and deleted result source found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-expanding-objects.md",
+      "scope": "Lines 13–24",
+      "finding": "Uses Issuing `number`/`cvc` as expansion examples but supplies no card retrieval tombstone or access authorization rule."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–20",
+      "finding": "Discusses Issuing scoring, not card retrieval."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cards-2026-11-07.md",
+      "scope": "Full numbered read, lines 1–53",
+      "finding": "Maps the retrieve operation at lines 17–19; no delete operation or deleted-card read behavior is described in this family map."
+    }
+  ],
+  "findings": [
+    "The authenticated endpoint retrieves an Issuing Card by required Card ID.",
+    "A deleted card ID can return a subset of Card data including deleted=true. The main JSON is a non-deleted test virtual card and does not define the exact subset.",
+    "The reference documents a read result, without supplying a card deletion method or a live-use conclusion."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Cards family already maps the ordinary lookup. This leaf adds the special deleted-object response, which changes how callers distinguish a valid, usable Card from a partial deleted Card response in inventory or reconciliation.",
+  "proposed_routing": "Add a dated Retrieve an Issuing Card subsection to the Issuing Cards API route. Surface the deleted=true limited response and pair it with the family map and separately qualified expansion route.",
+  "uncertainties": [
+    "No exact deleted-card subset, invalid-ID error, deletion method, retention interval or live card usability is supplied.",
+    "The fixture is Endive/test, with no expansion request. Existing expand guidance is a related wiki route, not evidence of universal access."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/cards/retrieve describes authenticated GET /v1/issuing/cards/{CARD_ID}. The example pins 2026-10-28.endive and illustrates a test virtual Card (raw lines 5-15 and raw lines 64-95). The Card ID is required. A valid identifier returns an Issuing Card. For the ID of a deleted card it returns a subset of information with deleted=true (raw lines 97-104). The page supplies no exact subset, invalid-ID error, delete operation, retention guarantee or actual live card usability.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/cards/retrieve. wiki/index.md → wiki/stripe-index.md currently routes to general Issuing and response-expansion material, and the Cards family supplies operation navigation. The factual retrieval gap is how to handle a deleted Card ID, since a partial result may still return and includes a deleted flag (raw lines 97-104). Surface this under a dated grouped Issuing Cards reference, keep the regular GET and its version example distinct (raw lines 9-15), and do not infer deleted-data contents or card-access rules from the non-live normal response (raw lines 64-95). There are no linked guides in the primary capture."
+  }
+}

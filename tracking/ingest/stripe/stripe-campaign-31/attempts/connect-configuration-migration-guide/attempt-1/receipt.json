@@ -1,0 +1,79 @@
+{
+  "job_id": "connect-configuration-migration-guide",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/configuration-migration-guide",
+  "raw_path": "raw/stripe-connect-configuration-migration-guide-2026-11-07.md",
+  "raw_sha256": "c8dc53dc2072dc161e97fe7646311a58077aec1f71ac0c905fc7e83b7076aed2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 108
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This recommendation applies regardless of whether you use the [on_behalf_of]",
+      "location": "raw/stripe-connect-configuration-migration-guide-2026-11-07.md:16"
+    },
+    {
+      "text": "Stripe saves all customer, transaction, and payment method information at the connected account level.",
+      "location": "raw/stripe-connect-configuration-migration-guide-2026-11-07.md:48"
+    },
+    {
+      "text": "Stripe doesn’t support directly changing the type of an existing connected account.",
+      "location": "raw/stripe-connect-configuration-migration-guide-2026-11-07.md:84"
+    },
+    {
+      "text": "That records the association between the `Account` objects, but doesn’t automatically copy any data.",
+      "location": "raw/stripe-connect-configuration-migration-guide-2026-11-07.md:100"
+    },
+    {
+      "text": "Platforms can have Standard, Express, and Custom connected accounts at the same time.",
+      "location": "raw/stripe-connect-configuration-migration-guide-2026-11-07.md:108"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider entry, line 7",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Connect charge types entry, line 4329",
+      "finding": "Current discovery route for source-stripe-connect-charges."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "### Direct and indirect charges; ### Settlement and payment methods; ### Refunds and disputes",
+      "finding": "Existing operational scope for charge types, fee payer and `on_behalf_of`; distinguish migration choices and their concrete effects."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts-create.md",
+      "scope": "## Create a configured Account",
+      "finding": "Operation reference already covers configuration creation and `metadata` field, not the migration sequence or no-copy qualification."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-accounts-v2-migrate-integration.md",
+      "scope": "## November 2026 Connect integration migration to Accounts v2",
+      "finding": "Separate integration/API transition. Its in-place interoperability route differs in scope from replacing an account to change its responsibility configuration."
+    }
+  ],
+  "findings": [
+    "Indirect destination and separate charges always place the stated negative-balance, refund/dispute management and fee-collection responsibilities on the platform. Direct charges retain connected-account settings.",
+    "Moving to direct charges preserves the example account responsibility settings but changes account-level event and data scope, reporting and refund/dispute handling. PaymentMethod cloning is an explicit separate step.",
+    "Keeping indirect charges may require new accounts and re-onboarding to get the recommended liability/fee configuration and use embedded or Express access.",
+    "Storing an older account ID in new Account metadata records an association only. Neither cloning nor copying customer/payment data is automatic. Optional onboarding data reuse, confirmation and terms reacceptance remain separate steps."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture supplies a durable two-path migration decision and important phase, re-onboarding and data-copy constraints beyond the general Connect charge types map or Accounts v2 API migration.",
+  "proposed_routing": "Update wiki/sources/source-stripe-connect-charges.md with a `November 2026 supported Connect configuration migration` peer heading. Link from its `### Direct and indirect charges` and from wiki/sources/source-stripe-api-v2-core-accounts-create.md#Create a configured Account for the new-account path.",
+  "uncertainties": [
+    "The `### API changes` prose says examples are provided but this snapshot includes no request examples there. Exact endpoints, migration of past transactions, and cloning limitations beyond references remain separately scoped.",
+    "on_behalf_of can affect merchant of record without changing the guide's recommendation on indirect charges. Changing a charge flow, changing responsibility by creating a new account, and using Accounts v2 API are distinct."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/configuration-migration-guide — The November 7 migration guide says the platform bears negative balances and Stripe fees on destination charges and on separate charges and transfers, and connected accounts cannot manage those refunds or disputes. It recommends assigning both responsibilities to the platform regardless of on_behalf_of. Where direct charges also exist, their behavior follows connected-account settings (raw lines 9-21). A platform that wants Stripe to keep the negative-balance liability and connected accounts to keep paying processing fees can switch to direct charges. This moves charge events and stored customer, transaction and payment method information to the connected account, changes reporting, and lets the connected account handle its refunds and chargebacks. Relevant PaymentMethods may be cloned from platform to connected accounts. Direct charges require the connected account to be merchant of record; indirect charges default to the platform with on_behalf_of able to designate the connected account (raw lines 23-72). To keep indirect charges under the recommended responsibilities, use new configured accounts and re-onboard, since an existing account's type cannot be changed directly. Plan Embedded or Express Dashboard access, terms/communications and feature parity. Adding the old ID to the new Account's metadata does not copy data. Optional networked/prefilled onboarding still requires confirmation and renewed acceptance of Connect terms. Start with a small batch and migrate existing users in parallel with new onboarding (raw lines 74-108). The API changes subsection announces examples but supplies no request examples in this capture (raw lines 34-38).",
+    "Q2": "https://docs.stripe.com/connect/configuration-migration-guide — Use source_required with a dated subsection in wiki/sources/source-stripe-connect-charges.md#November 2026 Connect charge types, linked from its `### Direct and indirect charges` and wiki/sources/source-stripe-api-v2-core-accounts-create.md#Create a configured Account. The existing charge map covers fee payer and refunds/disputes; this capture gives the migration choice, data and event consequences, and the separate new-account/metadata/re-onboarding sequence (raw lines 16-21, raw lines 38-72 and raw lines 74-108). Keep this distinct from the Accounts v2 integration migration captured in wiki/sources/source-stripe-connect-accounts-v2-migrate-integration.md#November 2026 Connect integration migration to Accounts v2. The associated operation, controller-property and onboarding links are navigation for constraints and exact request details (raw line 36, raw line 52, raw line 88 and raw lines 98-102). Preserve the absence of the advertised example, charge-type scope for merchant-of-record and liability rules, and the boundary between metadata association and data copy."
+  }
+}

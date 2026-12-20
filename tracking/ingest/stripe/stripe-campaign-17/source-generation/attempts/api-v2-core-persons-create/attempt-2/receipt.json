@@ -1,0 +1,51 @@
+{
+  "job_id": "api-v2-core-persons-create",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"November 2026 Create a Person on an Accounts v2 Account\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/core/persons/create\"\nraw_files:\n  - \"stripe-api-v2-core-persons-create-2026-11-07.md\"\ntags: [stripe, connect, accounts, api-v2]\n---\n\n## Add an individual to the Account identity\n\n`POST /v2/core/accounts/{account_id}/persons` adds an individual to an Account's identity and returns a Person object. The request table lists identity and contact details, typed identification numbers, a relationship, a `person_token` and other inputs as optional at the top level. Conditional validation can still require particular values (raw lines 5–14, 79–152, 158–208).\n\n## Country and eligibility checks\n\nPlatforms in mandated countries such as France require a Person Token. The error table distinguishes wrong-account, wrong-type, v1, expired and invalid tokens and a token reused with a different idempotency key. A separate error covers fields that cannot accompany `person_token`. The endpoint also distinguishes unavailable v2 access, incompatible accounts, v1 Account or Customer IDs, a generic 404 and a 429 account-update concurrency limit (raw lines 158–159, 181–189, 191–208).\n\nThe account permits at most one representative, at most one legal guardian, and at most one authorizer. Adding an additional Person for an individual business type receives `individual_additional_person_not_allowed` (raw line 184). A legal guardian requires an existing representative and cannot be the representative. An authorizer cannot be a representative. Additional terms of service are restricted to the legal guardian. An owner cannot have 0% ownership, and aggregate Person ownership cannot exceed 100%. Certain roles depend on identity type, structure and country. Separate country checks cover identity country, address country and typed ID numbers (raw lines 160–182, 185–188, 192, 200).\n\n## Endive example\n\nThe `2026-10-28.endive` fixture submits identity and relationship details and returns a `v2.core.account_person`. It shows only the type in the returned ID number entry. This is evidence of the displayed response only (raw lines 11–39, 43–77).\n\n> [!warning] Contradiction\n> The Create fixture's Person ID starts with `person_test_…` while its response displays `livemode=true`. The sample leaves runtime-mode interpretation, verification status and general ID-value disclosure behavior unverified (raw lines 43–77).\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-accounts-v2#Account Persons]]\n- [[source-stripe-api-v2-core-accounts]]\n- [[source-stripe-api-v2-core-persons-object]]\n- [[source-stripe-api-v2-core-person-tokens-create]]\n- [[source-stripe-api-persons]] and [[source-stripe-api-persons-create]] for the v1 Persons API.\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-core-persons-create-2026-11-07|Create a person API reference]]\n",
+  "quotes": [
+    {
+      "text": "Create a Person. Adds an individual to an Account’s identity. You can set relationship attributes and identity information at creation.",
+      "location": "raw/stripe-api-v2-core-persons-create-2026-11-07.md:7"
+    },
+    {
+      "text": "A person token is created with one account but used on a different account.",
+      "location": "raw/stripe-api-v2-core-persons-create-2026-11-07.md:181"
+    },
+    {
+      "text": "A legal guardian may not be added to the account without an existing representative.",
+      "location": "raw/stripe-api-v2-core-persons-create-2026-11-07.md:188"
+    },
+    {
+      "text": "Person token required for platforms in mandated countries (e.g., France).",
+      "location": "raw/stripe-api-v2-core-persons-create-2026-11-07.md:193"
+    },
+    {
+      "text": "The token is re-used with a different idempotency key.",
+      "location": "raw/stripe-api-v2-core-persons-create-2026-11-07.md:198"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-v2-core-persons-create-create-account-person",
+        "target_path": "wiki/concepts/stripe-accounts-v2.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Account Persons",
+        "proposed_markdown": "Accounts v2 Person Create sets identity and relationship details under an Account. Platforms in mandated countries such as France require a Person Token; the endpoint documents wrong-account and changed-idempotency-key reuse checks. See [[source-stripe-api-v2-core-persons-create#Country and eligibility checks]].",
+        "quote_indexes": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-v2-core-persons-create-2026-11-07.md",
+  "raw_sha256": "e2f11768bde3d0f04c71f830b2cbb3886385bd5ae9743ecfd0f2408444f3d1d6",
+  "status": "candidate_ready"
+}

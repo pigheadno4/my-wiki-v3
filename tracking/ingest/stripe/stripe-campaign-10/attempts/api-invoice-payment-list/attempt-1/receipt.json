@@ -1,0 +1,77 @@
+{
+  "job_id": "api-invoice-payment-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-payment/list",
+  "raw_path": "raw/stripe-api-invoice-payment-list-2026-11-07.md",
+  "raw_sha256": "e39c93b8ce4fd6b546ebfb4ac174ce55ce7fa00c8169cf118c633bf6e6608e68",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 93
+    }
+  ],
+  "quotes": [
+    {
+      "text": "there is an includable payments property containing the first handful of those items.",
+      "location": "raw/stripe-api-invoice-payment-list-2026-11-07.md:7"
+    },
+    {
+      "text": "The identifier of the invoice whose payments to return.",
+      "location": "raw/stripe-api-invoice-payment-list-2026-11-07.md:68"
+    },
+    {
+      "text": "The payment is incomplete and isn’t credited to the invoice.",
+      "location": "raw/stripe-api-invoice-payment-list-2026-11-07.md:86"
+    },
+    {
+      "text": "The payment is complete and has been credited to the invoice.",
+      "location": "raw/stripe-api-invoice-payment-list-2026-11-07.md:89"
+    },
+    {
+      "text": "If no more invoice payments are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-invoice-payment-list-2026-11-07.md:93"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 609–613, 658–663 and 695–699",
+      "finding": "Routes to the Billing API overview and Subscription Invoices guide/concept. Does not give the dedicated Invoice Payment list route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "Lines 15–25",
+      "finding": "Describes the invoice payments list and a qualified Invoice-to-PaymentIntent relationship, without pagination guidance."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 12–31",
+      "finding": "Covers invoice state and lifecycle, distinct from Invoice Payment state and enumeration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-mx-installments-accept-payment.md",
+      "scope": "Lines 44–53",
+      "finding": "Dated Basil guidance says invoices can have multiple payments via invoice.payments, but does not establish the complete-list endpoint or the statuses used for filtering."
+    }
+  ],
+  "findings": [
+    "Invoice retrieval can include an initial subset of Invoice Payments; a dedicated paginated list is available via GET /v1/invoice_payments.",
+    "The invoice filter is optional in the API table even though the example sets it. The API can also filter by created interval, payment details and Invoice Payment status.",
+    "Canceled or open records are uncredited, whereas paid indicates the payment has been credited to the invoice. An empty terminal data array is documented."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Billing consumers need to know whether the included invoice payments are exhaustive and how to reconcile complete history. An indexed endpoint route with pagination and Invoice Payment state removes ambiguity left by existing invoice and version-migration guidance.",
+  "proposed_routing": "Index an Invoice Payments list source in Stripe's Invoices API area and cross-link the Billing API overview and Subscription Invoices concept for complete payment reconciliation.",
+  "uncertainties": [
+    "The capture gives no initial included count, error contract, exact parameter subfields or proof of cash settlement. The API version and paid PaymentIntent result are illustrative."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/invoice-payment/list explains that an invoice's includable payments property contains an initial subset. A separate paginated GET /v1/invoice_payments provides the full list (raw line 7, raw lines 18-25). The example scopes to an invoice and uses 2026-10-28.endive; invoice, created, payment and status are listed as optional filters. Cursor directions and a limit of 1 to 100, default 10, are documented (raw lines 59-80). Canceled and open Invoice Payments have not been credited, whereas paid means credited to the invoice (raw lines 81-89). data returns up to limit objects and can be empty when no more are available (raw lines 91-93). The Customer and Invoice fixtures are snippet setup (raw lines 9-16). The capture does not state the included subset size, detailed error behavior, or prove actual payment collection or settlement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoice-payment/list. The Stripe Billing API overview and Subscription Invoices route explain the invoice relationship and state, while the versioned installments source explains multiple payments; none gives the dedicated complete-list route. The partial versus complete distinction, optional filtering and credited-state semantics are factual (raw line 7, raw lines 59-93). Link a list reference from the Billing API object chain and invoices concept. Keep the version and paid test result scoped to the example (raw lines 20-57), retain the missing error and exact child-filter contracts, and use the linked child filters and item object as navigation (raw line 61, raw line 73, raw line 93)."
+  }
+}

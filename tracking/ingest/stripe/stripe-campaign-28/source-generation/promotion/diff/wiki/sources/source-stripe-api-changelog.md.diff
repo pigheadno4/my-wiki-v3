@@ -1,0 +1,289 @@
+--- wiki/sources/source-stripe-api-changelog.md
++++ wiki/sources/source-stripe-api-changelog.md
+@@ -2,10 +2,13 @@
+ title: "Stripe API Changelog"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/changelog"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-07-29-change-us-bank-account-to-optional-on-received-debit-bank-transfer-to-enable-additional-bank-transfer-types-2026-11-07.md"
+   - "stripe-changelog-clover-2026-02-25-payout-method-bank-account-identification-2026-11-07.md"
+   - "stripe-changelog-clover-2026-02-25-transaction-flow-nullable-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-03-25-adds-description-and-counterparty-to-transactions-2026-11-07.md"
+@@ -477,6 +480,8 @@
+ 
+ The REST `Error.code` rows separately add `storer_capability_missing` and `storer_capability_not_active`, with no per-operation mapping there. See [[stripe-money-management-v2#Overview|Money Management v2]] for the product and API family routes.
+ 
++- [[source-stripe-api-payouts-create#June 2026 preview Financial Account capability error codes]] — 2026-06-24.preview reference. Dated Financial Account capability errors on named payment operations.
++
+ ### July 2025 Money Management v2 financial address requirement preview
+ 
+ In `2025-07-30.preview`, Money Management v2 Outbound Payments and Outbound Transfers return HTTP 400 `financial_address_creation_required` when an active FinancialAddress is required and missing. Stripe says this replaces silent failure in that case and ties the active-address requirement to wire-transfer funds traceability in some markets. Its remediation is to create a new FinancialAddress. The capture supplies no list of affected markets, activation timing, or guarantee of a successful retry. The direct REST upgrade used `Stripe-Version: 2025-07-30.preview`. (July raw lines 7–23.)
+@@ -593,6 +598,26 @@
+ 
+ See [[stripe-money-management-v2#Overview|Money Management v2 overview]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
++### June 2026 preview Received Debit inactive capability
++
++The June 24, 2026 preview adds `capability_inactive` to Money Management v2 `ReceivedDebit.status_details.failed.reason`. Stripe says a debit that fails because its associated capability is inactive now returns this value where it previously reported a generic failure reason. Integrations that branch on this returned enum need to handle the separate value. The REST table lists the object field and direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 9–25 and 65–72).
++
++Python, PHP, Node.js and Go list the enum addition. Ruby, Java and .NET are marked unaffected at the SDK level. The notice gives no capability identifier, HTTP error, recovery, retry or event contract. See [[stripe-money-management-v2#Events and states|Money Management v2 states]] and [[source-stripe-api-treasury-received-debits-object#Approved and declined ReceivedDebits|the separate Treasury v1 ReceivedDebit reference]] (changelog raw lines 27–61).
++
++### June 2026 preview outbound internal review
++
++The June 24, 2026 preview documents internal review for Money Management v2 OutboundPayment and OutboundTransfer. While a payment or transfer is on hold, the object remains in `processing`; its `status_details.processing` gives `under_review` as a reason. The changelog's event links name `v2.money_management.outbound_payment.under_review` and `v2.money_management.outbound_transfer.under_review`. The hold for internal review is the stated trigger for the event on each resource (changelog raw lines 9–21).
++
++After review, a failed payment or transfer can report `fx_rate_drift_exceeded_after_review` or `review_rejected` in `status_details.failed.reason`. The REST table adds the processing branch, both failure enum values and the event classes for both resources. All seven SDK tables list processing and the event classes. Python, PHP, Node.js and Go also list both failure enum values. Direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 25–131 and 135–142).
++
++The note leaves hold length, event payload and delivery guarantees, review release, retries and funds outcomes unspecified. See [[stripe-money-management-v2#Events and states|Money Management v2 event and state routes]] and [[source-stripe-api-v2-money-management-outbound-payments-object#Arrival, verification and status fields|Outbound Payment object status fields]].
++
++### July 2026 preview Received Debit bank transfer credential compatibility
++
++The July 29, 2026 preview changes `bank_transfer.us_bank_account` from required to optional on the Money Management v2 ReceivedDebit response to allow other bank transfer types. Stripe says readers could encounter null for another payment method type and should check for the property before accessing it. The REST table states the optionality change. The exact omitted-versus-null representation and any newly supported transfer types remain unspecified (changelog raw lines 9–25).
++
++Ruby, Python, PHP and Node.js list the binding change. Java, Go and .NET are marked unaffected. The direct REST upgrade uses `Stripe-Version: 2026-07-29.preview`. The note gives no request-side change, eligibility, rail coverage or transaction result. See [[stripe-money-management-v2#Received Debits|Money Management v2 Received Debits]] and [[source-stripe-api-treasury-received-debits-object#Approved and declined ReceivedDebits|the separate Treasury v1 ReceivedDebit reference]] (changelog raw lines 27–72).
++
+ ### 2025-04-30.basil change notes
+ 
+ - [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.
+@@ -1423,13 +1448,225 @@
+ 
+ - [[source-stripe-bizum#May 2026 Dahlia Bizum API support]] — 2026-05-27.dahlia reference. Dated Bizum API and separately documented integration scope.
+ 
++- [[source-stripe-payouts-start-of-day#May 2026 Dahlia API custom start of day]] — 2026-05-27.dahlia reference. Dated Balance Settings setup and payout grouping.
++
++- [[source-stripe-api-v2-core-accounts-create#May 2026 Dahlia Accounts v2 digital attestation]] — 2026-05-27.dahlia reference. Dated Account Create digital attestation and related evidence routes.
++
++- [[raw/stripe-changelog-dahlia-2026-05-27-invoice-item-proration-credited-items-2026-11-07]] — 2026-05-27.dahlia reference. Dated read-only credit proration attribution for Invoice Item readback.
++
++- [[source-stripe-subscriptions-schedules#May 2026 Dahlia add-on invoice item discount eligibility]] — 2026-05-27.dahlia reference. Dated add-on invoice item discounts across named request and readback surfaces.
++
++- [[source-stripe-api-invoices-object#May 2026 Dahlia Invoice amount paid off Stripe]] — 2026-05-27.dahlia reference. Dated Invoice amount_paid_off_stripe readback and separate partial payment evidence.
++
++- [[raw/stripe-changelog-dahlia-2026-05-27-payment-method-configurations-active-status-filtering-2026-11-07]] — 2026-05-27.dahlia reference. Dated Payment Method Configurations active-status list filter.
++
++- [[source-stripe-subscriptions-pending-updates#May 2026 Dahlia pending subscription update metadata]] — 2026-05-27.dahlia reference. Dated pending update metadata and separate application boundary.
++
++- [[source-stripe-subscriptions-pending-updates#May 2026 Dahlia pending subscription update discounts]] — 2026-05-27.dahlia reference. Dated pending discount fields and readback scope.
++
++- [[source-stripe-twint#May 2026 Dahlia recurring TWINT API support]] — 2026-05-27.dahlia reference. Dated TWINT mandate and recurring API scope.
++
++- [[source-stripe-scalapay#May 2026 Dahlia Scalapay API support]] — 2026-05-27.dahlia reference. Dated Scalapay API surfaces and capture boundaries.
++
++- [[raw/stripe-changelog-dahlia-2026-05-27-subscriptions-billing-schedules-2026-11-07]] — 2026-05-27.dahlia reference. Dated subscription billing schedules and prebilling reference.
++
++- [[source-stripe-api-terminal-readers-object#May 2026 Dahlia Terminal Reader failure error details]] — 2026-05-27.dahlia reference. Dated Terminal Reader action failure details and separate handling.
++
++- [[raw/stripe-changelog-dahlia-2026-05-27-terminal-reader-print-action-2026-11-07]] — 2026-05-27.dahlia reference. Dated Terminal Reader print content action reference.
++
++- [[raw/stripe-changelog-dahlia-2026-05-27-test-clock-creation-customer-parameter-2026-11-07]] — 2026-05-27.dahlia reference. Dated Test Clock Create customer field.
++
++- [[source-stripe-payment-intents#May 2026 Dahlia destination payment description and metadata]] — 2026-05-27.dahlia reference. Dated destination payment description and metadata across named surfaces.
++
++- [[source-stripe-api-terminal-readers-object#May 2026 Dahlia Terminal Verifone third-party reader types]] — 2026-05-27.dahlia reference. Dated Verifone reader, configuration and device app scopes.
++
+ #### 2026-05-27.dahlia Checkout and Elements announcements
+ 
+ - [[raw/stripe-changelog-dahlia-2026-05-27-add-contact-details-element-to-checkout-2026-11-07]] — May 2026 Dahlia Checkout and Elements announcement. Dated Checkout Sessions Contact Details email collection and Link sign-in.
+ 
++- [[raw/stripe-changelog-dahlia-2026-05-27-link-authentication-element-rename-2026-11-07]] — May 2026 Dahlia Checkout and Elements announcement. Dated standard Link Authentication and Contact Details Element creation aliases.
++
+ ### 2026-05-27.preview change notes
+ 
+ - [[raw/stripe-changelog-dahlia-2026-05-27-activity-logs-api-retrieve-endpoint-2026-11-07]] — 2026-05-27.preview reference. Dated Activity Logs Retrieve introduction preview.
++
++- [[source-stripe-api-v2-money-management-received-credits-object#May 2026 preview CHAPS financial addresses and received credits]] — 2026-05-27.preview reference. Dated CHAPS Received Credit and Financial Address sandbox test scope.
++
++- [[source-stripe-api-v2-core-accounts-object#May 2026 preview Global Payouts recipient expansion]] — 2026-05-27.preview reference. Dated recipient market and bank account type additions.
++
++- [[source-stripe-api-issuing-settlements-object#May 2026 preview Issuing Settlement Mastercard network]] — 2026-05-27.preview reference. Dated external Issuer Processor Settlement network and parser compatibility.
++
++- [[raw/stripe-changelog-dahlia-2026-05-27-pause-subscriptions-2026-11-07]] — 2026-05-27.preview reference. Dated subscription Pause and Resume preview.
++
++- [[source-stripe-api-subscription-items-object#May 2026 preview Subscription Item billed_until expansion]] — 2026-05-27.preview reference. Dated opt-in billed_until response and later type qualification.
++
++- [[source-stripe-subscriptions-trial-offers#May 2026 preview Trial Offer phase Prices]] — 2026-05-27.preview reference. Dated Trial Offer phase Price expansion and readback.
++
++### 2026-06-24.dahlia change notes
++
++- [[source-stripe-bizum#June 2026 Dahlia Bizum buyer ID]] — 2026-06-24.dahlia reference. Dated Bizum buyer ID collection and readback.
++
++- [[source-stripe-api-payment-methods-object#June 2026 Dahlia BLIK buyer ID]] — 2026-06-24.dahlia reference. Dated BLIK merchant-scoped identifier and separately named response surfaces.
++
++- [[source-stripe-api-charges-object#June 2026 Dahlia Mastercard and Maestro Charge transaction link ID]] — 2026-06-24.dahlia reference. Dated Charge transaction link ID and separate network transaction ID.
++
++- [[raw/stripe-changelog-dahlia-2026-06-24-checkout-session-response-wechat-pay-payment-method-options-2026-11-07]] — 2026-06-24.dahlia reference. Dated WeChat Pay options on Checkout Session readback.
++
++- [[raw/stripe-changelog-dahlia-2026-06-24-checkout-sessions-billing-cycle-anchor-config-2026-11-07]] — 2026-06-24.dahlia reference. Dated Checkout billing cycle anchor configuration.
++
++- [[source-stripe-sunbit#June 2026 Dahlia Sunbit manual capture]] — 2026-06-24.dahlia reference. Dated Sunbit PaymentIntent manual capture and separate Checkout guidance.
++
++- [[source-stripe-api-financial-connections-accounts-object#June 2026 Dahlia upcoming Financial Connections deactivations]] — 2026-06-24.dahlia reference. Dated upcoming deactivation readback and lifecycle boundary.
++
++- [[source-stripe-subscriptions-invoices#June 2026 Dahlia subscription invoice descriptions, footers and custom fields]] — 2026-06-24.dahlia reference. Dated Subscription settings for invoice presentation.
++
++- [[source-stripe-disputes-responding#June 2026 Dahlia Mastercard compliance dispute API]] — 2026-06-24.dahlia reference. Dated Mastercard compliance classification, options and fee scope.
++
++- [[source-stripe-pix#June 2026 Dahlia Pix fingerprint readback]] — 2026-06-24.dahlia reference. Dated Pix fingerprint on payment-method details within named response resources.
++
++- [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout#June 2026 Dahlia Product Catalog Import v2 improvements]] — 2026-06-24.dahlia reference. Dated Product Catalog Import changes and separate promotion support.
++
++- [[source-stripe-api-privacy-redaction-job-object#June 2026 Dahlia validated redaction status discrepancy]] — 2026-06-24.dahlia reference. Dated mismatch between the release prose and REST resource.
++
++- [[raw/stripe-changelog-dahlia-2026-06-24-reserve-hold-reserve-release-details-2026-11-07]] — 2026-06-24.dahlia reference. Dated Reserve Hold release details.
++
++- [[raw/stripe-changelog-dahlia-2026-06-24-satispay-recurring-payments-2026-11-07]] — 2026-06-24.dahlia reference. Dated Satispay recurring payments and mandate reference.
++
++- [[raw/stripe-changelog-dahlia-2026-06-24-sui-network-and-usdsui-token-support-2026-11-07]] — 2026-06-24.dahlia reference. Dated Sui network and USDsui token schema reference for Charge and Records.
++
++- [[source-stripe-sunbit#June 2026 Dahlia Checkout Sunbit method options]] — 2026-06-24.dahlia reference. Dated Sunbit Checkout manual capture and no-future-use overrides.
++
++- [[raw/stripe-changelog-dahlia-2026-06-24-top-ups-payment-method-support-for-us-bank-accounts-2026-11-07]] — 2026-06-24.dahlia reference. Dated US bank account PaymentMethod funding on Top-up Create.
++
++### 2026-06-24.preview change notes
++
++- [[source-stripe-api-payouts-create#June 2026 preview Financial Account capability error codes]] — 2026-06-24.preview reference. Dated Financial Account capability errors on named payment operations.
++
++- [[raw/stripe-changelog-dahlia-2026-06-24-batch-job-creation-optional-metadata-2026-11-07]] — 2026-06-24.preview reference. Dated Batch Job Create job-level metadata omission.
++
++- [[source-stripe-batch-api-create#June 2026 preview Batch Job rate limit parameter removal]] — 2026-06-24.preview reference. Dated Batch Job rate-limit removal and request migration.
++
++- [[source-stripe-api-customers-object#June 2026 preview Customer redaction details]] — 2026-06-24.preview reference. Dated Customer readback and distinct Privacy Redaction Job.
++
++- [[source-stripe-api-accounts-create#June 2026 preview Express Accounts v1 pricing and loss responsibility]] — 2026-06-24.preview reference. Dated Express Accounts v1 configuration pairs.
++
++- [[source-stripe-api-v2-core-accounts-create#June 2026 preview Express Accounts v2 pricing and loss responsibility]] — 2026-06-24.preview reference. Dated Express Accounts v2 configuration pairs and separate closure scope.
++
++- [[source-stripe-api-v2-money-management-financial-addresses#June 2026 preview Financial Address SWIFT to BIC migration]] — 2026-06-24.preview reference. Dated Financial Address readback rename and separate request warning.
++
++- [[raw/stripe-changelog-dahlia-2026-06-24-preview-invoices-before-pausing-subscription-2026-11-07]] — 2026-06-24.preview reference. Dated preview invoice input for planned subscription Pause.
++
++- [[source-stripe-api-v2-money-management-received-credits-object#June 2026 preview Received Credit bank account holder name]] — 2026-06-24.preview reference. Dated Received Credit originating bank account holder name readback.
++
++- [[source-stripe-api-changelog#June 2026 preview Received Debit inactive capability]] — 2026-06-24.preview reference. Dated Money Management v2 Received Debit failure reason and separate Treasury v1 scope.
++
++- [[source-stripe-api-privacy-redaction-job#June 2026 preview resource redaction details]] — 2026-06-24.preview reference. Dated listed resource redaction details and distinct Job lifecycle.
++
++- [[source-stripe-sunbit#June 2026 preview Sunbit Accounts v2 capability]] — 2026-06-24.preview reference. Dated Sunbit Accounts v2 Merchant capability request.
++
++- [[source-stripe-api-changelog#June 2026 preview outbound internal review]] — 2026-06-24.preview reference. Dated Outbound Payment and Outbound Transfer internal review holds and failure reasons.
++
++- [[source-stripe-api-treasury-financial-accounts#June 2026 preview Financial Accounts status filter]] — 2026-06-24.preview reference. Dated Money Management v2 Financial Accounts status filter.
++
++### 2026-07-29.dahlia change notes
++
++- [[source-stripe-api-account-sessions-object#July 2026 Dahlia embedded smart disputes management]] — 2026-07-29.dahlia reference. Dated Account Session component controls for smart disputes management.
++
++- [[source-stripe-api-accounts-object#July 2026 Dahlia Singapore Accounts v1 company addresses]] — 2026-07-29.dahlia reference. Dated Singapore Accounts v1 company address fields and API scopes.
++
++- [[source-stripe-api-v2-core-accounts-object#July 2026 Dahlia Singapore Accounts v2 additional addresses]] — 2026-07-29.dahlia reference. Dated Singapore onboarding additional address fields.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-adds-correos-as-an-issuing-card-shipping-carrier-in-the-eu-2026-11-07]] — 2026-07-29.dahlia reference. Dated Issuing Card Correos shipping carrier reference.
++
++- [[source-stripe-api-refunds-object#July 2026 Dahlia Refund customer and payment method details]] — 2026-07-29.dahlia reference. Dated Refund readback and expansion scope.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-adds-payment-method-support-to-top-ups-2026-11-07]] — 2026-07-29.dahlia reference. Dated PaymentMethod funding scope for top-ups.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-adds-subscription-metadata-support-to-invoice-preview-2026-11-07]] — 2026-07-29.dahlia reference. Dated invoice preview input for Subscription metadata.
++
++- [[source-stripe-alipay#July 2026 Dahlia Alipay send_invoice support]] — 2026-07-29.dahlia reference. Dated Alipay payment method settings for send_invoice collection.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-allowed-payment-method-types-parameter-2026-11-07]] — 2026-07-29.dahlia reference. Dated allowed payment method types request parameters.
++
++- [[source-stripe-billing-customer-tax-ids#July 2026 Dahlia Canary Islands customer tax ID]] — 2026-07-29.dahlia reference. Dated Canary Islands customer tax ID enum and exact API scopes.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-chaps-as-supported-networks-2026-11-07]] — 2026-07-29.dahlia reference. Dated CHAPS enum for customer balance funding instructions and separate sort-code guidance.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-dispute-payment-method-details-card-network-2026-11-07]] — 2026-07-29.dahlia reference. Dated Dispute card network readback reference.
++
++- [[source-stripe-api-financial-connections-sessions-create#July 2026 Dahlia Financial Connections advanced session configuration]] — 2026-07-29.dahlia reference. Dated explicit Session configuration switches and associated readback routes.
++
++- [[source-stripe-api-financial-connections-accounts#July 2026 Dahlia Financial Connections deactivation notifications]] — 2026-07-29.dahlia reference. Dated Financial Connections deactivation and event scope.
++
++- [[source-stripe-fpx#July 2026 Dahlia FPX bank additions]] — 2026-07-29.dahlia reference. Dated FPX bank additions and distinct older bank list.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-hosted-invoice-page-mb-way-support-2026-11-07]] — 2026-07-29.dahlia reference. Dated MB WAY Hosted Invoice Page support.
++
++- [[source-stripe-subscriptions-schedules#July 2026 Dahlia invoice customization and schedule phases]] — 2026-07-29.dahlia reference. Dated invoice descriptions, footers and custom fields across named inputs.
++
++- [[source-stripe-api-issuing-cards-create#July 2026 Dahlia Issuing shipping business name]] — 2026-07-29.dahlia reference. Dated Issuing Card shipping address business name input and readback.
++
++- [[source-stripe-subscriptions-pending-updates#July 2026 Dahlia pending update item-level discounts]] — 2026-07-29.dahlia reference. Dated pending update item discounts and separate expiration behavior.
++
++- [[source-stripe-payment-records#July 2026 Dahlia Payment Records merchant listing]] — 2026-07-29.dahlia reference. Dated list filters and ordering, with later snapshot discrepancy.
++
++- [[source-stripe-payment-links#July 2026 Dahlia Payment Link Update parameters]] — 2026-07-29.dahlia reference. Dated Payment Link Update field expansion and shipping scope.
++
++- [[source-stripe-radar-sessions#July 2026 Dahlia Radar referrer input]] — 2026-07-29.dahlia reference. Dated Radar referrer input and request boundary.
++
++- [[source-stripe-api-account-reject#July 2026 Dahlia connected account rejection with nonzero balances]] — 2026-07-29.dahlia reference. Dated account rejection balance requirements and separate unreject.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-samsung-pay-and-payco-setup-future-usage-none-only-2026-11-07]] — 2026-07-29.dahlia reference. Dated Samsung Pay and PAYCO no-future-use option.
++
++- [[source-stripe-subscriptions-schedules#July 2026 Dahlia subscription schedule phase trial]] — 2026-07-29.dahlia reference. Dated trial property and phase lifecycle scope.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-top-up-initiated-by-property-2026-11-07]] — 2026-07-29.dahlia reference. Dated Top-up initiated_by readback.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-unreject-connected-account-endpoint-2026-11-07]] — 2026-07-29.dahlia reference. Dated Accounts v1 Unreject introduction.
++
++- [[source-stripe-api-tax-registrations-create#July 2026 Dahlia US parking Tax Registration types]] — 2026-07-29.dahlia reference. Dated US parking registration types and jurisdiction scope.
++
++### 2026-07-29.preview change notes
++
++- [[source-stripe-activity-logs#July 2026 preview Activity Logs SCIM and SSO role actions]] — 2026-07-29.preview reference. Dated webhook and response action labels for role change origin.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-adds-list-and-retrieve-api-methods-for-trial-offers-2026-11-07]] — 2026-07-29.preview reference. Dated preview Trial Offer List and Retrieve operations.
++
++- [[source-stripe-api-changelog#July 2026 preview Received Debit bank transfer credential compatibility]] — 2026-07-29.preview reference. Dated Money Management v2 Received Debit optional US bank account readback.
++
++- [[source-stripe-api-checkout-sessions-object#July 2026 preview Checkout collected tax ID singular field]] — 2026-07-29.preview reference. Dated Checkout collected information tax ID readback rename.
++
++- [[source-stripe-industry-metadata#July 2026 preview industry metadata tax item rename]] — 2026-07-29.preview reference. Dated tax_items rename, compatibility boundary and exact error.
++
++- [[source-stripe-api-issuing-cardholders-update#July 2026 preview Issuing Cardholder name updates]] — 2026-07-29.preview reference. Dated Cardholder name input and records scope.
++
++- [[source-stripe-api-v2-money-management-received-credits-object#July 2026 preview Received Credit payout field deprecation]] — 2026-07-29.preview reference. Dated Received Credit originating payout field migration.
++
++- [[source-stripe-api-accounts-object#July 2026 preview eventually due requirement errors]] — 2026-07-29.preview reference. Dated eventually due validation and verification errors in object and webhook payloads.
++
++- [[source-stripe-shared-payment-tokens#July 2026 preview Shared Payment Issued Token next actions]] — 2026-07-29.preview reference. Dated Issued Token next actions and separate granted token scope.
++
++- [[raw/stripe-changelog-dahlia-2026-07-29-tax-location-live-mode-indicator-2026-11-07]] — 2026-07-29.preview reference. Dated Tax Location livemode response indicator.
++
++### 2026-08-26.dahlia change notes
++
++- [[source-stripe-api-customer-portal-sessions-create#August 2026 Dahlia customer update deep link]] — 2026-08-26.dahlia reference. Dated Billing Portal Session customer update deep link.
++
++- [[source-stripe-api-checkout-sessions-create#August 2026 Dahlia Checkout card funding type restrictions]] — 2026-08-26.dahlia reference. Dated Checkout Session Create funding type restrictions and separate client-side filters.
++
++- [[source-stripe-payment-links#August 2026 Dahlia Payment Link Connect settings update]] — 2026-08-26.dahlia reference. Dated Connect fields accepted on Payment Link Update.
++
++- [[source-stripe-api-invoiceitems-object#August 2026 Dahlia Invoice Item frozen fields]] — 2026-08-26.dahlia reference. Dated Invoice Item frozen-field readback and update failure boundaries.
++
++- [[raw/stripe-changelog-dahlia-2026-08-26-adds-funding-source-group-property-for-link-payments-2026-11-07]] — 2026-08-26.dahlia reference. Dated Link Charge funding source group readback.
++
++### 2026-08-26.preview change notes
++
++- [[source-stripe-api-accounts#August 2026 preview unsupported legacy Connect integration patterns]] — 2026-08-26.preview reference. Dated new-platform integration errors and separate existing-platform scope.
++
++- [[source-stripe-radar-account-risk-signals#August 2026 preview Account Signals, Evaluations and Activity]] — 2026-08-26.preview reference. Dated public preview and three Account API surfaces.
++
++- [[source-stripe-api-v2-core-accounts-update#August 2026 preview Accounts v2 default payout methods]] — 2026-08-26.preview reference. Dated default payout method configuration and associated readback.
+ 
+ ## Historical release references
+ 
+@@ -2096,6 +2333,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07|June 2026 preview Received Debit inactive capability changelog]]
++- [[raw/stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07|June 2026 preview outbound internal review changelog]]
++- [[raw/stripe-changelog-dahlia-2026-07-29-change-us-bank-account-to-optional-on-received-debit-bank-transfer-to-enable-additional-bank-transfer-types-2026-11-07|July 2026 preview Received Debit bank transfer credential compatibility changelog]]
+ - [[raw/stripe-changelog-clover-2026-02-25-payout-method-bank-account-identification-2026-11-07|February 25, 2026 preview Payout Method bank account identification changelog]]
+ - [[raw/stripe-changelog-clover-2026-02-25-transaction-flow-nullable-2026-11-07|February 25, 2026 preview Money Management Transaction flow nullability changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-03-25-adds-description-and-counterparty-to-transactions-2026-11-07|March 25, 2026 preview Money Management Transaction description and counterparty changelog]]

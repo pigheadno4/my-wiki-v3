@@ -22,11 +22,15 @@ tags: [stripe, agentic-commerce, product-feed, catalog, inventory, pricing, prom
 
 See November raw lines 11–50, 275–315, 332–338 and 394–400, and May raw lines 10–49, 240–278 and 295–301.
 
+- [[source-stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents#Connected-account catalog import and export]] — Connect SaaS connected-account catalog import and export.
+
 ## November product fields and pricing differences
 
 The November field tables specify identifiers, title, description, verified-domain link and main image. Brand is required with stated category exceptions. MPN is required if GTIN is missing. Product category is required if the Google product category is missing. Price and availability are required. Preorders require the availability date. Leave quantity blank for untracked product inventory. The separate inventory feed requires quantity (November raw lines 56–112, 136–157 and 298–307).
 
 The May product and price tables require `sale_price_effective_date` with `sale_price`. November makes the window optional and says no window activates the sale price immediately until it changes or is removed. If supplied, the window needs both dates. May describes fees per unit. November adds optional `fee_basis` for per-order or per-item fees, defaulting to per-item. November also specifies shipping exclusions, shipping tax behavior and product enrichment content (May raw lines 159–170 and 288–293, November raw lines 151–206, 223–241 and 321–330).
+
+- [[source-stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents#Connected-account catalog import and export]] — Connect SaaS guide gives different sale-price window wording, with applicability unresolved.
 
 ## Promotion field reference
 

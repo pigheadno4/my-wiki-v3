@@ -1,0 +1,83 @@
+{
+  "job_id": "js-payment-request-can-make-payment",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/js/payment_request/can_make_payment",
+  "raw_path": "raw/stripe-js-payment-request-can-make-payment-2026-11-07.md",
+  "raw_sha256": "16d134d1f7c4839d3e8c3ef0c6216b2b39eacf34015997e4d30dcd640b9348ed",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 44
+    }
+  ],
+  "quotes": [
+    {
+      "text": "resolves with `null`.",
+      "location": "raw/stripe-js-payment-request-can-make-payment-2026-11-07.md:11"
+    },
+    {
+      "text": "or when in a Private Browsing window",
+      "location": "raw/stripe-js-payment-request-can-make-payment-2026-11-07.md:20"
+    },
+    {
+      "text": "or when the “Allow websites to check if Apple Pay is set up” preference is disabled",
+      "location": "raw/stripe-js-payment-request-can-make-payment-2026-11-07.md:21"
+    },
+    {
+      "text": "or when the browser has a saved card",
+      "location": "raw/stripe-js-payment-request-can-make-payment-2026-11-07.md:24"
+    },
+    {
+      "text": "Link is not supported in custom button configurations.",
+      "location": "raw/stripe-js-payment-request-can-make-payment-2026-11-07.md:38"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–11",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Migration and Payment Request Button Link entries lines 81 and 483",
+      "finding": "Existing distinct Button and migration routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-js.md",
+      "scope": "PaymentRequest and supporting browser APIs line 208",
+      "finding": "Provides generic readiness/null boundary but not browser privacy exceptions or custom Link branding exclusion."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-request-button-link.md",
+      "scope": "Version and migration; existing supported pre-Endive integrations",
+      "finding": "Legacy Button Link support and version cutoff, different from custom button readiness."
+    },
+    {
+      "path": "wiki/sources/source-stripe-express-checkout-element-migration.md",
+      "scope": "Summary and comparison; lines 14, 23, 58",
+      "finding": "Older Button availability check removed from the migration flow; ECE handles availability internally."
+    },
+    {
+      "path": "wiki/concepts/stripe-express-checkout-element.md",
+      "scope": "Migrating from Payment Request Button Element",
+      "finding": "Preserves separate hosted Element removal and root wrapper cutoff."
+    }
+  ],
+  "findings": [
+    "Lower-level paymentRequest.canMakePayment resolves with readiness object or null. Safari 10.1+ conditions include saved Apple Pay card, private browsing or disabled check preference. Chrome 61+ includes saved Google Pay or browser autofill card.",
+    "Custom button branding uses returned properties and wallet-specific guidelines; Link readiness prop exists but Link is unsupported in custom button configurations.",
+    "Results are browser readiness signals, not transaction success. Named browser minimums are dated capture claims."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing broad PaymentRequest summary omits material decision boundary where Safari privacy conditions and Chrome saved-autofill cards are listed independent of detected wallet card, and Link readiness flag is not custom-button support. A compact dated update to existing browser source prevents overinterpreting readiness.",
+  "proposed_routing": "Add a November PaymentRequest readiness and custom-button scope subsection to wiki/sources/source-stripe-js.md#PaymentRequest and supporting browser APIs; cross-link wiki/concepts/stripe-express-checkout-element.md#Migrating from Payment Request Button Element and historical Link/Button version guide.",
+  "uncertainties": [
+    "Archive lists supported cases but does not guarantee a ready wallet for each individual browser instance, saved card or privacy state. No live compatibility testing or successful charge established.",
+    "Lower-level PaymentRequest availability does not by itself determine whether deprecated PaymentRequestButton Element can be used on Endive or later."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/payment_request/can_make_payment documents paymentRequest.canMakePayment Promise, resolving to readiness details or null when no wallet available; use properties to choose custom button branding (raw lines 7-14). Its supported cases list Safari 10.1+ with saved Apple Pay card, private browsing or disabled Allow websites to check Apple Pay preference; Chrome 61+ with saved Google Pay card or browser autofill card (raw lines 16-24). These are archive-supported cases, not unconditional readiness guarantees. The readiness object has applePay, googlePay and link flags, but Link is explicitly unsupported in custom button configurations. Apple and Google custom buttons must conform to their named brand guidelines (raw lines 26-38). This is an availability check and cannot establish payment or current production compatibility.",
+    "Q2": "https://docs.stripe.com/js/payment_request/can_make_payment should be source_required as a focused readiness/custom button note within Stripe.js PaymentRequest and supporting browser APIs. Existing umbrella mentions generic readiness/null and migration guide notes removal of the availability check in ECE. Neither captures Safari privacy conditions, Chrome autofill case or Link flag versus custom-button support, which matter for choosing customer-facing buttons (raw lines 14-24, raw lines 26-38). Preserve captured browser versions and the pre-Endive Button/React wrapper scope separately; lower-level API documentation alone does not prove deprecated Element support."
+  }
+}

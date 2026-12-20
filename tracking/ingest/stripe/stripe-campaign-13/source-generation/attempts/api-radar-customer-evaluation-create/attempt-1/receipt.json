@@ -1,0 +1,53 @@
+{
+  "job_id": "api-radar-customer-evaluation-create",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Multi-Account and Account Sharing Abuse Evaluation\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-api-radar-customer-evaluation-create-2026-11-07.md\"\n  - \"stripe-radar-customer-evaluation-2026.md\"\ntags: [stripe, radar, customer-evaluation, multi-accounting, account-sharing, fraud, registration, login, upfunnel]\n---\n\n## Summary\n\nCustomer Evaluation API provides upfunnel fraud signals at registration and login — before any payment is collected. Detects multi-accounting and account sharing abuse.\n\n## Two Abuse Signals\n\n| Signal | Event type | Detects |\n| --- | --- | --- |\n| `multi_accounting` | `registration` | Same actor registering multiple accounts |\n| `account_sharing` | `login` | Same account used from multiple locations simultaneously |\n\n## Score and Risk Level\n\nScore 0–100. Risk levels same as payment evaluation:\n\n| Risk level | Score | Action |\n| --- | --- | --- |\n| `highest` | 75–100 | Block or require additional verification |\n| `elevated` | 65–74 | Apply friction or review |\n| `normal` | 0–64 | No additional action |\n\n## API Flow\n\n1. Client: `stripe.createRadarSession()` → get Radar Session token\n2. Server: `POST /v1/radar/customer_evaluations` with `event_type`, `customer`, `radar_session`\n3. Stripe returns signal + score + risk_level\n4. Report outcome: `POST .../report` with `registration_success|failed` or `login_success|failed`\n5. At payment time: use **same Customer ID** (required to connect registration/login/payment history)\n\n**Preview API**: requires `Stripe-Version: 2026-03-04.preview` header.\n\n### November 2026 Create Customer Evaluation API\n\nThe [2026-11-07 Create reference](https://docs.stripe.com/api/radar/customer-evaluation/create) documents `POST /v1/radar/customer_evaluations`. It requires `event_type` (`registration` or `login`) and an `evaluation_context` array. Success returns a `CustomerEvaluation` object (lines 85–98).\n\nIn the `2026-10-28.endive` examples, the Radar Session ID is nested under the `client_details` entry, and the Customer ID is nested under the separate `customer_details` entry. The preceding May guide’s preview requests also nest those IDs under `evaluation_context` (May lines 45–68). The November examples show `multi_accounting` on registration and `account_sharing` on login. Both responses show `livemode: true` and a null `risk_level` alongside a numerical score (lines 15–45 and 53–83).\n\nThe `2026-03-04.preview` header above describes the May guide’s examples. The November header is part of its example requests and leaves account eligibility and general availability unresolved.\n\n## Critical Constraint\n\nThe `customer` parameter at payment time must match the Customer ID used in `CustomerEvaluation`. This connects all signals across the customer lifecycle.\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with Customer Evaluation API)\n- [[source-stripe-radar-sessions]] — Radar Sessions (prerequisite for Customer Evaluation)\n\n## Raw Sources\n\n- [[raw/stripe-api-radar-customer-evaluation-create-2026-11-07|November Create a customer evaluation API, 2026-11-07]]\n- [[stripe-radar-customer-evaluation-2026]] — verbatim Customer Evaluation API guide\n",
+  "quotes": [
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-radar-customer-evaluation-create-2026-11-07.md:18"
+    },
+    {
+      "text": "evaluation_context[0][client_details][radar_session]",
+      "location": "raw/stripe-api-radar-customer-evaluation-create-2026-11-07.md:21"
+    },
+    {
+      "text": "evaluation_context[1][customer_details][customer]",
+      "location": "raw/stripe-api-radar-customer-evaluation-create-2026-11-07.md:23"
+    },
+    {
+      "text": "(array of objects, required)",
+      "location": "raw/stripe-api-radar-customer-evaluation-create-2026-11-07.md:87"
+    },
+    {
+      "text": "Returns a `CustomerEvaluation` object if creation succeeds.",
+      "location": "raw/stripe-api-radar-customer-evaluation-create-2026-11-07.md:98"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-radar-customer-evaluation-create-request-version-scope",
+        "target_path": "wiki/concepts/stripe-radar.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Customer Evaluation API (Upfunnel Risk)",
+        "proposed_markdown": "The May 2026 guide illustrates `2026-03-04.preview`. The [[source-stripe-radar-customer-evaluation#November 2026 Create Customer Evaluation API|November Create reference]] uses `2026-10-28.endive` in its registration and login examples and documents a required `evaluation_context` array. The November examples do not establish account eligibility or general availability.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": [
+          "Replace the unqualified preview-version phrase with the dated wording. Retain the source’s separate workflow and Customer ID linkage. The fully read May guide uses 2026-03-04.preview at lines 45–68."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-radar-customer-evaluation-create-2026-11-07.md",
+  "raw_sha256": "877c5b447a1dc77a47008031fbb80da19c09e10b788c5b59c4ca6f2a17cda137",
+  "status": "candidate_ready"
+}

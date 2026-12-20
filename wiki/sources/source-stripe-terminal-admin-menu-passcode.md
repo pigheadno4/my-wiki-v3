@@ -32,6 +32,8 @@ The May 1, 2026 guide describes a five-digit numeric passcode for the smart-read
 > [!warning] May Dashboard toggle and inheritance
 > The May Dashboard steps say to disable the toggle to use the Stripe default passcode. The overview says locations without a custom value inherit a configured account-level default. When an account-level default exists, the guide leaves the toggle-off result unresolved.
 
+- [[raw/stripe-changelog-basil-2025-08-27-terminal-configurable-admin-menu-passcode-2026-11-07]] — 2025-08-27.preview reference. Dated Terminal admin menu passcode configuration preview.
+
 ## Related Pages
 
 - [[stripe-terminal-hardware-orders#Configurations|Terminal hardware and fleet configurations]] — reader and location configuration context.

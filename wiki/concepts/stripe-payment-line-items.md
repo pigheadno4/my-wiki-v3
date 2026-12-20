@@ -22,6 +22,8 @@ Fields passed via `amount_details` and `payment_details` on `stripe.paymentInten
 
 Line items are **not returned by default** — expand with `amount_details.line_items`.
 
+- [[source-stripe-payment-line-items#April 2025 PaymentIntent line items preview|April 2025 PaymentIntent line items preview]] — See the April 2025 PaymentIntent line items preview for the original split between `payment_details` and `amount_details` and the introduction of the List operation.
+
 ## L2/L3 Interchange Program
 
 Card networks (Visa, Mastercard, AmEx) offer reduced interchange rates when sufficient order data is passed:
@@ -42,6 +44,9 @@ Many MCC categories are ineligible (hotels, airlines, car rental, restaurants, d
 
 > **Industry metadata.** The May and November 2026 guides say card and PayPal line items cannot be sent alongside [[stripe-industry-metadata|travel-industry metadata]]. Klarna has a separate Extra Merchant Data path in private preview.
 
+- [[source-stripe-products-prices#September 2025 preview inline product unit labels|September 2025 preview inline product unit labels]] — The September 30, 2025 preview adds inline Product unit labels to named line-item requests and cites the card-program measurement requirement. Its REST table gives no PaymentIntent path.
+- [[source-stripe-payment-line-items#September 2025 Clover inline product unit labels|September 2025 Clover inline product unit labels]] — The September 30, 2025 Clover release lists inline product unit labels on five REST operations, with no PaymentIntent path in the change table.
+
 ## Klarna and PayPal
 
 Both use line item data in underwriting models to approve more credit-based options. Key differences:
@@ -54,6 +59,8 @@ PaymentIntent method-specific fields go under each `amount_details[line_items][i
 - **Klarna**: product_url, image_url, reference (shown in app), subscription_reference
 - **PayPal**: description, category (digital_goods / physical_goods / donation), sold_by
 - **Card**: commodity_code (UNSPSC, NAICS, NAPCS, etc.)
+
+- [[source-stripe-payment-line-items#October 2025 Clover Klarna line-item references|October 2025 Clover Klarna line-item references]] — October 2025 Clover operation map for Klarna line-item references and the separately scoped subscription-reference readback.
 
 ## Flexible Payment Scenarios
 
@@ -94,6 +101,8 @@ amount_details: { enforce_arithmetic_validation: false, ... }
 ```
 
 Errors appear in `amount_details.error`. Cards with arithmetic mismatches won't qualify for L2/L3 savings even if validation is bypassed.
+
+- [[raw/stripe-changelog-clover-2026-01-28-loosen-arithmetic-validation-for-payment-line-items-2026-11-07]] — 2026-01-28.clover reference. Dated changes to Payment Line Items arithmetic validation.
 
 ## Sources
 

@@ -19,6 +19,8 @@ Amazon Pay is a redirect-based payment method on Stripe that lets customers pay 
 
 The 2026-05-13 guide describes three example paths for Amazon Pay subscriptions below. The 2026-11-07 capture is only a variant index linking to path bodies; those November bodies were not captured here.
 
+The earlier statement applies to the original capture set. The separate November [[source-stripe-subscriptions-amazon-pay#November 2026 Amazon Pay with Setup Intents|Setup Intents]] and [[source-stripe-subscriptions-amazon-pay#November 2026 Amazon Pay with hosted Checkout|hosted Checkout]] captures now provide path-specific evidence.
+
 ### 1. SetupIntents API (pre-authorize)
 
 Best when you want to authorize the mandate before creating the subscription.
@@ -27,6 +29,8 @@ The May 2026 server example creates a SetupIntent with `payment_method_types=['a
 
 > [!warning] Contradiction
 > The guide shows both server-side `confirm=true` and later client-side `confirmAmazonPaySetup`, without explaining whether both belong in one runnable sequence. These are dated examples, not a validated combined flow. See [[source-stripe-subscriptions-amazon-pay]].
+
+- [[source-stripe-subscriptions-amazon-pay#November 2026 Amazon Pay with Setup Intents]] — November Setup Intents capture with the server request, separate client confirmation and subscription handoff.
 
 ### 2. Payment Intents API (create + confirm)
 
@@ -44,6 +48,8 @@ Best for integrations with custom checkout UI.
 ### 3. Checkout (hosted)
 
 In the 2026-05-13 hosted Checkout example, the server creates a Session with a recurring price and quantity, `mode='subscription'`, `success_url`, and `payment_method_types` including `amazon_pay`, then redirects the customer to the returned Session URL. The customer authorizes future Amazon-account payments through Checkout.
+
+- [[source-stripe-subscriptions-amazon-pay#November 2026 Amazon Pay with hosted Checkout]] — November hosted Checkout capture with the dated subscription request and redirect test.
 
 ## Key parameters
 

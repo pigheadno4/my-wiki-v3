@@ -1,0 +1,67 @@
+{
+  "job_id": "api-privacy-redaction-job-run",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/privacy/redaction-job/run",
+  "raw_path": "raw/stripe-api-privacy-redaction-job-run-2026-11-07.md",
+  "raw_sha256": "278025fe577c3747b8481a20b5d9a9ce9e342795dc67c9f754118ae90cc40449",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 41
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Run a redaction job in a `ready` status.",
+      "location": "raw/stripe-api-privacy-redaction-job-run-2026-11-07.md:7"
+    },
+    {
+      "text": "This action is irreversible and cannot be canceled once started.",
+      "location": "raw/stripe-api-privacy-redaction-job-run-2026-11-07.md:9"
+    },
+    {
+      "text": "the automatic fixes will be applied to objects at this step.",
+      "location": "raw/stripe-api-privacy-redaction-job-run-2026-11-07.md:11"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-privacy-redaction-job-run-2026-11-07.md:18"
+    },
+    {
+      "text": "Returns the RedactionJob object if successful.",
+      "location": "raw/stripe-api-privacy-redaction-job-run-2026-11-07.md:41"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 1012 and scoped privacy/redaction search",
+      "finding": "Contains a separate Identity verification redact route; no dedicated Privacy Redaction Job entry was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "lines 14-20",
+      "finding": "Covers Identity Session redaction, a distinct operation and status model."
+    }
+  ],
+  "findings": [
+    "Run requires a ready job and starts asynchronous, irreversible redaction. Cancellation is unavailable once run starts.",
+    "Job status moves to redacting and then succeeded once all configured objects are redacted. A fix-mode job applies automatic fixes at execution.",
+    "The versioned secret-key POST takes the job ID and returns a RedactionJob or an error; the live-mode fixture is still redacting."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Stripe index lacks this Privacy Redaction Job execution route. It has critical readiness, irreversibility and asynchronous completion semantics that the distinct VerificationSession source does not cover.",
+  "proposed_routing": "Add a Run subsection to the Privacy Redaction Job source route and link separately supported validation/cancellation operations in the same workflow.",
+  "uncertainties": [
+    "The capture leaves exact errors, completion time, webhook or polling behavior, account permissions, and automatic fix details unspecified. The redacting fixture proves no live result."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/privacy/redaction-job/run documents running a ready Redaction Job. Configured objects are redacted asynchronously, irreversibly, and execution cannot be canceled after it starts. The job moves to redacting, then succeeded after all objects are redacted. With validation_behavior=fix, automatic fixes are applied at execution (raw lines 5-11). The secret-key POST /v1/privacy/redaction_jobs/{id}/run uses Stripe-Version 2026-10-28.endive and requires the job ID. It returns the RedactionJob on success or an error (raw lines 13-19 and 34-41). The illustrated live-mode response remains redacting and uses error behavior (raw lines 23-31). Exact errors, completion timing and permissions are unspecified.",
+    "Q2": "https://docs.stripe.com/api/privacy/redaction-job/run should be source_required for a Stripe Privacy Redaction Job lifecycle route. The indexed Identity VerificationSession redact guide covers a separate operation. The ready gate, irreversible post-start cancellation boundary, asynchronous state transitions and fix application at run time are factual operation evidence (raw lines 5-11 and 34-41). There are no linked validation or cancellation contracts on this capture; related paths should use their own sources. Preserve the distinction between the redacting fixture and succeeded, and keep error, timing, authorization and fix coverage gaps open."
+  }
+}

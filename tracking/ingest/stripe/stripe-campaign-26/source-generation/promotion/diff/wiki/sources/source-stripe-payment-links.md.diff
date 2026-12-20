@@ -1,0 +1,29 @@
+--- wiki/sources/source-stripe-payment-links.md
++++ wiki/sources/source-stripe-payment-links.md
+@@ -54,6 +54,8 @@
+ 
+ This table reflects the dated overview comparison, not an account-specific feature test. See the new overview at [[raw/stripe-payment-links-2026-11-07]] (lines 73–107) and older overview at [[raw/stripe-payment-links-overview-2025]] (lines 41–64).
+ 
++- [[source-stripe-mb-way#October 2025 Clover MB WAY Checkout and Payment Links]] — 2025-10-29.clover reference. Dated MB WAY Checkout and Payment Link support and related availability context.
++
+ ## Creation, pricing, and payment state
+ 
+ The create guide distinguishes fixed-price products or subscriptions from customer-chosen amounts for tips, donations, or pay-what-you-want sales. Its Dashboard flow supports an optional suggested amount and minimum/maximum for the latter. For fixed products, the API can use a Price ID in `line_items` or inline fixed `price_data`; a subscription can use a recurring Price and `subscription_data.trial_period_days`. The older fixed inline `price_data.unit_amount` sample is not the variable-price handoff. For customer-chosen pricing, first create a Price with `custom_unit_amount[enabled]=true`, then use that Price ID as the sole Payment Link line item with `quantity=1`. The guide allows up to 20 flat-rate line items, while the customer-chosen path has one item with quantity one. These example paths do not establish a new universal ban on fixed inline prices. [Create capture](../../raw/stripe-payment-links-create-2026-11-07.md#L39-L113).
+@@ -72,6 +74,8 @@
+ The November 7, 2026 [line-items API reference](https://docs.stripe.com/api/payment-link/retrieve-line-items) distinguishes the first handful of items in a retrieved Payment Link's includable `line_items` property from the full paginated list at `GET /v1/payment_links/{id}/line_items`. The GET takes the Payment Link ID and supports `starting_after`, `ending_before`, and `limit` from 1 to 100 (default 10). The response wraps Line Item objects in `data`, which is empty when no more items remain (raw lines 5–7, 20–24 and 70–86).
+ 
+ The `2026-10-28.endive` cURL example follows setup with a monthly Price. Its separate response fixture shows a one-time T-shirt Price with `livemode=false`, so the two examples do not establish a single observed flow (raw lines 9–24 and 28–68).
++
++- [[source-stripe-checkout-adjustable-quantities#January 2026 Clover LineItem adjustable quantity readback]] — 2026-01-28.clover reference. Dated adjustable quantity readback on Checkout, Payment Links and Quotes.
+ 
+ ## Sharing, QR codes, and link state
+ 
+@@ -133,6 +137,8 @@
+ 
+ **Automatic surcharge is a 2026-11-07 private preview**, not general Payment Links availability. The guide requires a surcharge-provider Stripe App and onboarding, a preview `Stripe-Version` header for API creation (the example uses `2026-10-28.preview`), and `automatic_surcharge[enabled]=true` with a calculation basis of `total_before_tax` or `total_after_tax`. It describes Stripe Tax interaction through `automatic_surcharge[tax_behavior]`. The path is **API-only**, supports one-off or customer-chosen pricing, excludes subscription links and Adaptive Pricing, and in this preview is US-only for cards and Apple Pay. Unsupported methods receive no applicable surcharge. The merchant must verify provider calculation against applicable law and network rules. The captured page proves neither preview access, legal compliance nor a live payment outcome. [Surcharge conditions](../../raw/stripe-payment-links-customize-2026-11-07.md#L364-L423).
+ 
++- [[raw/stripe-changelog-clover-2025-10-29-payment-links-name-collection-2026-11-07]] — 2025-10-29.clover reference. Dated individual and business name collection on Payment Links.
++
+ ## Promotions, upsells, and optional items
+ 
+ Enable customer-entered promotion codes with `allow_promotion_codes=true`; `prefilled_promo_code` can prefill a shared URL. One-time Payment Links create guest customers by default, so first-time-order-only codes **may not work as expected**; the guide does not say every such code fails. The November guide documents subscription upsell setup on the Dashboard **Price detail** page: selecting an eligible upsell price immediately applies it to eligible links using that price. It does not establish Dashboard exclusivity. A link can offer up to **10 optional items** with initial or adjustable quantities. Product-associated cross-sells appear across eligible links containing that product, but do not appear when the link specifies additional optional items directly. The Node-to-curl promotion-code example and other presentation edits do not establish changed runtime behavior. [New promotion guide](../../raw/stripe-payment-links-promotions-2026-11-07.md#L15-L91), [old promotion guide](../../raw/stripe-payment-links-promotions-2025.md#L16-L99).

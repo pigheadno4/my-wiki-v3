@@ -1,0 +1,72 @@
+{
+  "job_id": "api-file-links-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/file_links/object",
+  "raw_path": "raw/stripe-api-file-links-object-2026-11-07.md",
+  "raw_sha256": "334408d7b4227c6a14a5f5b5469fa32d31be8e262d7fae97830db75db84056e2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns if the link is already expired.",
+      "location": "raw/stripe-api-file-links-object-2026-11-07.md:35"
+    },
+    {
+      "text": "`expires_at` (timestamp, nullable)",
+      "location": "raw/stripe-api-file-links-object-2026-11-07.md:37"
+    },
+    {
+      "text": "The file object this link points to.",
+      "location": "raw/stripe-api-file-links-object-2026-11-07.md:41"
+    },
+    {
+      "text": "`url` (string, nullable)",
+      "location": "raw/stripe-api-file-links-object-2026-11-07.md:49"
+    },
+    {
+      "text": "The publicly accessible URL to download the file.",
+      "location": "raw/stripe-api-file-links-object-2026-11-07.md:50"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 500–504 and 935",
+      "finding": "Routes dispute evidence and related API coverage. Searching for file upload or File Link in the index found no standalone File Link route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "lines 46–50",
+      "finding": "Documents using an uploaded File ID for dispute evidence, with no File Link download contract."
+    },
+    {
+      "path": "raw/stripe-api-file-links-2026-11-07.md",
+      "scope": "lines 1–25 (complete)",
+      "finding": "Maps create/update/retrieve/list and describes using a FileLink URL to retrieve a File’s contents without authentication."
+    }
+  ],
+  "findings": [
+    "A File Link object exposes an expandable file target, boolean expired, nullable expires_at and nullable url. When present, url is the publicly accessible file download address.",
+    "The dated JSON fixture illustrates a non-live link with expired=false, expires_at=null and a populated URL. The attributes do not specify all combinations of expired, expires_at and url, or when a URL becomes null.",
+    "The related File Links family describes downloading through the URL without authentication. This differs from submitting a File ID as dispute evidence."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Public download exposure plus the nullable URL, expiry and link-target object fields are durable integration facts around sharing files. The existing dispute evidence route documents uploads and File IDs in a separate workflow. The File Links family describes the sharing purpose without the object-state fields.",
+  "proposed_routing": "Add a File Link object source or an explicit object contract under the File Links family, cross-linked from a distinct Stripe Files route. Preserve dispute evidence upload as separate context.",
+  "uncertainties": [
+    "The object capture does not describe eligible file purposes, default expiration, operations to expire links, behavior when using an expired link, or why the URL may be null. The single example supplies no permanence guarantee."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/file_links/object defines an expandable file target, a boolean expired flag, nullable expires_at and a nullable public download URL (raw lines 34-50). It distinguishes live and test via livemode (raw lines 43-44). The JSON example is a non-live, unexpired link with no expires_at value and a populated URL (raw lines 9-21). The capture gives no exhaustive relationship between the expiry fields and nullable URL, default lifetime, file-purpose eligibility or failed-download behavior. The separate File Links family states that the link URL allows download without authentication at line 25.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/file_links/object. The public and nullable URL and separate expiration fields are explicit object semantics (raw lines 34-50). The File Links family lists management operations at lines 7–23 and separately describes unauthenticated sharing at line 25. wiki/stripe-index.md routes dispute evidence uploads to source-stripe-disputes-api, where the File ID is used as evidence input. That route leaves the File Link object and public-download scope uncovered. Preserve the non-live example as illustration (raw lines 9-21) and keep expiration defaults, null URL conditions and access after expiration unresolved."
+  }
+}

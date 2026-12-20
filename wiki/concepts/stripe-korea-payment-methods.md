@@ -49,6 +49,12 @@ Local card issuers can offer installments on purchases of at least 50,000 KRW. T
 - Remind customers **7 days before payment** by email, text, or mail.
 - The page advises an easy cancellation button or clear instructions to minimize disputes; it does not itself establish a mandatory button implementation.
 
+- [[source-stripe-subscriptions-kakao-pay#November 2026 Kakao Pay with hosted Checkout]] — Kakao Pay subscription guidance for hosted Checkout.
+
+- [[source-stripe-subscriptions-kr-card#November 2026 South Korean cards with hosted Checkout]] — South Korean cards subscription guidance for hosted Checkout.
+
+- [[source-stripe-subscriptions-naver-pay#November 2026 Naver Pay with hosted Checkout]] — Naver Pay subscription guidance for hosted Checkout.
+
 ## Dispute Details
 
 7 supported reason codes: Credit not processed, Duplicate, Fraudulent, General, Product not received, Product unacceptable, Subscription canceled.
@@ -58,6 +64,9 @@ Best evidence: POS data/system logs, subscription terms/policies, usage records 
 ## Integration
 
 Dashboard-driven: enable South Korean payment methods → auto-surfaced in Checkout/Elements/Invoicing/Payment Links/Subscriptions. Also available via Payment Intents API.
+
+- [[source-stripe-korea-payment-methods#October 2024 Acacia South Korean payment method API surfaces|October 2024 Acacia South Korean payment method API surfaces]] — 2024-10-28.acacia changelog for the five launch methods and the narrower Invoice and Subscription REST scope.
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia South Korean Checkout capture and saving|November 2024 Acacia South Korean Checkout capture and saving]] — 2024-11-20.acacia Checkout Create note for five manual-capture paths and three method-specific future-use options.
 
 ### PAYCO (`payco`)
 
@@ -75,6 +84,9 @@ The 2026-05-08 [[source-stripe-kr-card-set-up-future-payments|dedicated guide]] 
 - A later charge uses the saved PaymentMethod ID and matching customer identity. The May guide requires automatic capture for recurring charges and `off_session: true` when the customer is outside the current checkout. Server-side detach deactivates the method and triggers `mandate.updated` and `payment_method.detached`.
 - **Archived currency discrepancy**: Both May save-during-payment examples show `ngn`, while the standalone redirect and reuse examples use `krw`, consistent with the dated Korea presentment and subscription pricing guidance. The November index leaves the examples unresolved.
 
+- [[source-stripe-subscriptions-kr-card#November 2026 South Korean cards with hosted Checkout]] — Hosted subscription example with a KRW recurring Price, customer authorization for future card use and a successful redirect test.
+- [[source-stripe-subscriptions-kr-card#November 2026 South Korean cards with Setup Intents]] — November KRW, local-processor mandate and saved PaymentMethod examples, with an unresolved two-call introduction.
+
 ### Kakao Pay — Save / Recurring (`kakao_pay`)
 
 - **May 2026 Accounts v2 + v1 paths**: the saved-payment guide shows a customer-configured Account with `customer_account` and a separate Customers v1 `customer` path. At that capture, Accounts v2 was generally available for Connect users, in public preview for other Stripe users, and required a preview API version for preview participants. The November 2026 variant index does not verify current access. See [[source-stripe-kakao-pay-set-up-future-payments]].
@@ -84,6 +96,9 @@ The 2026-05-08 [[source-stripe-kr-card-set-up-future-payments|dedicated guide]] 
 - **Detach**: fires `mandate.updated` + `payment_method.detached`
 - **Source bug**: `currency: 'ngn'` in `setup_future_usage` PaymentIntent examples (same copy-paste error as kr_card guide)
 
+- [[source-stripe-subscriptions-kakao-pay#November 2026 Kakao Pay with hosted Checkout]] — November hosted subscription example with a recurring KRW Price, future-payment authorization and a successful redirect test.
+- [[source-stripe-subscriptions-kakao-pay#November 2026 Kakao Pay with Setup Intents]] — KRW pricing, off-session SetupIntent and PaymentMethod reuse in the November guide. The guide’s introductory sequence and worked sections differ.
+
 ### Naver Pay — Save / Recurring (`naver_pay`)
 
 - **May customer identity**. The guide shows `customer_account` for a customer-configured Accounts v2 Account and `customer` for Customers v1. It describes Accounts v2 as generally available for Connect users and version-qualified public preview for other users.
@@ -91,6 +106,11 @@ The 2026-05-08 [[source-stripe-kr-card-set-up-future-payments|dedicated guide]] 
 - **Reuse and capture**. Set `off_session: true` when the customer is outside this checkout flow. The May guide requires automatic capture for recurring payments. This recurring constraint is separate from the general manual capture property.
 - **Detach**. Server detachment deactivates reuse and sends `mandate.updated` and `payment_method.detached`.
 - **Currency discrepancy**. The two May charge-and-save examples use `ngn`, in conflict with the `krw` redirect and reuse examples and the separate Naver Pay acceptance guide. The capture establishes no NGN support. See [[source-stripe-naver-pay-set-up-future-payments]] for dated details.
+
+- [[source-stripe-subscriptions-naver-pay#November 2026 Naver Pay with hosted Checkout]] — November KRW recurring Price example, future-use authorization and a successful hosted redirect test.
+- [[source-stripe-subscriptions-naver-pay#November 2026 Naver Pay with Setup Intents]] — November KRW requirement, Naver Pay mandate setup and saved PaymentMethod in the subscription example. The opening and worked sequence differ.
+
+- [[source-stripe-naver-pay-set-up-future-payments#March 2025 Basil Naver Pay saving and reuse|March 2025 Basil Naver Pay saving and reuse]] — March Basil SetupIntent and PaymentIntent saving paths, with separate buyer ID prose, REST fields and SDK bindings.
 
 ### Naver Pay (`naver_pay`)
 
@@ -139,3 +159,10 @@ PaymentSheet release notes announce PAYCO, Korean cards, Naver Pay and Kakao Pay
 - [[source-stripe-naver-pay-accept-payment]] — May 2026 Checkout and Direct API guide for KRW acceptance, creation-time card/points funding, NICEPAY disclosure and Stripe payment status. Includes versioned request warnings. November indexes the two variants.
 - [[source-stripe-naver-pay-set-up-future-payments]] — May 2026 hosted Checkout setup and Direct API guide with dated customer identity, recurring automatic capture and conflicting currency examples. The November capture indexes the two variants.
 - [[source-stripe-payco-accept-payment]] — May 8, 2026 PAYCO Checkout and Direct API guide with dated one-time mode, Direct API NICEPAY scope and no-save/API-version qualifications. The November 7, 2026 capture is a two-variant selector.
+
+- [[source-stripe-subscriptions-kakao-pay#November 2026 Kakao Pay with Setup Intents]] — Kakao Pay subscription guidance for Setup Intents.
+
+- [[source-stripe-subscriptions-kr-card#November 2026 South Korean cards with Setup Intents]] — South Korean cards subscription guidance for Setup Intents.
+
+- [[source-stripe-subscriptions-naver-pay#November 2026 Naver Pay with Setup Intents]] — Naver Pay subscription guidance for Setup Intents.
+

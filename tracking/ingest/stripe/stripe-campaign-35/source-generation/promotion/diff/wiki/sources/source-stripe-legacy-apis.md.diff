@@ -1,0 +1,42 @@
+--- wiki/sources/source-stripe-legacy-apis.md
++++ wiki/sources/source-stripe-legacy-apis.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Legacy APIs"
+ type: source
+ date_ingested: 2026-04-20
+-date_updated: 2026-12-03
++date_updated: 2026-12-12
+ canonical_url: "https://docs.stripe.com/payments/charges-api"
+ original_format: webpage
+ raw_files:
++  - "stripe-invoicing-automatic-reconciliation-2026-11-07.md"
+   - "stripe-connect-cloning-customers-across-accounts-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-03-25-remove-legacy-stripejs-methods-2026-11-07.md"
+   - "stripe-api-tokens-2026-11-07.md"
+@@ -264,6 +265,18 @@
+ 
+ - [[source-stripe-legacy-apis#March 2026 Dahlia Stripe.js legacy method removals]] — 2026-03-25.dahlia Stripe.js release. Dated Stripe.js methods removed and client or API migration routes.
+ 
++- [[source-stripe-legacy-apis#November 2026 deprecated Sources invoice reconciliation]] — Historical ACH Credit Transfer Sources invoice reconciliation and current guide handoff.
++
++### November 2026 deprecated Sources invoice reconciliation
++
++The [November 7, 2026 capture](https://docs.stripe.com/invoicing/automatic-reconciliation) expressly deprecates the Sources integration for ACH Credit Transfers. It directs existing integrations to [the Payment Methods transition](https://docs.stripe.com/payments/payment-methods/transitioning.md) and [the Sources-based ACH Credit Transfer migration guide](https://docs.stripe.com/payments/customer-balance/migrating-from-sources.md). Use [[source-stripe-customer-balance-reconciliation#Automatic reconciliation|Customer cash-balance reconciliation]] for the separate PaymentMethods integration (reconciliation raw lines 5–16).
++
++In the historical flow, an eligible invoice can create and attach a reusable `ach_credit_transfer` Source with a customer-specific US virtual payment address for USD ACH credits or domestic wires. Stripe matches an invoice number in the transfer memo first, then the oldest exact-amount invoice, then payable invoices starting with the oldest. Fulfilling an invoice emits `invoice.paid`. Inspect the Customer's Sources and receiver for the funds. The guide separately shows marking an outside payment as paid out of band (reconciliation raw lines 33–48 and 98–104).
++
++The guide says unmatched funds can remain on the Source. In the documented overpayment case it applies the invoice amount and leaves the excess on the receiver. A configured underpayment margin can credit the difference. Where funds are sufficient, the existing flow can claim them from the invoice with **Charge customer** or the Pay API specifying the Source. ACH credit transfer and check refunds require the customer to supply a return account. A refund starts pending, can succeed or fail, and `refund.failed` requires returning the funds outside Stripe (reconciliation raw lines 106–126).
++
++The sandbox simulation encodes an amount in the Source owner's email. Invoice association requires an invoice frozen from editing, described here as one hour after webhook delivery or when the invoice email is sent. The example instructs retrieval by Source ID and then shows a Customer Sources list-shaped fixture with its own IDs and receiver amounts. That fixture illustrates the guide's matching paid-invoice scenario and leaves the single-Source response shape unverified (reconciliation raw lines 128–195).
++
+ ### November 2026 Attach a Source API
+ 
+ The [November 7 Attach reference](https://docs.stripe.com/api/sources/attach) documents `POST /v1/customers/{id}/sources`. Supply the Customer ID and the ID of an existing Source in `chargeable` or `pending` status. The API returns the attached Source and accepts an optional metadata map (raw lines 5–25 and 74–85). Pending Sources can be attached under this reference. The older Charge workflow above waits for a chargeable Source.
+@@ -367,6 +380,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-invoicing-automatic-reconciliation-2026-11-07|Deprecated Sources invoice reconciliation, captured 2026-11-07]]
+ - [[raw/stripe-connect-cloning-customers-across-accounts-2026-11-07|Connect legacy customer cloning with Tokens, captured 2026-11-07]]
+ - [[raw/stripe-changelog-dahlia-2026-03-25-remove-legacy-stripejs-methods-2026-11-07|March 2026 Dahlia Stripe.js legacy method removals changelog]]
+ - [[raw/stripe-api-tokens-2026-11-07|Tokens API family, captured 2026-11-07]]

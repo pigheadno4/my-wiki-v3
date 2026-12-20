@@ -1,0 +1,82 @@
+{
+  "job_id": "issuing-consumer-prepaid-debit-cards",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/consumer-prepaid-debit-cards",
+  "raw_path": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md",
+  "raw_sha256": "b7f77060cf5a13138cc72fe4ebd21149df1972b41cef2b7862ecedc2917d702d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 720
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If you’re interested in getting early access to consumer prepaid debit cards",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:48"
+    },
+    {
+      "text": "Some docs reference v1 objects for backward compatibility",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:134"
+    },
+    {
+      "text": "Pass all configurations on the account for this request to succeed.",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:332"
+    },
+    {
+      "text": "If you need to retry after the capability is active, you must use a new idempotency key.",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:364"
+    },
+    {
+      "text": "If the connected account financial account has insufficient funds, authorizations decline.",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:450"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Provider index is the starting route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Concept links, lines 5630, 5664 and 5672",
+      "finding": "Stripe Issuing, Accounts v2 and Money Management v2 have separate concept routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards and Disputes, lines 14–50 and 87–97",
+      "finding": "Existing Issuing API routes cover individual resources. These sections do not cover the consumer prepaid capability-to-card sequence or dated customer-notice templates."
+    },
+    {
+      "path": "wiki/concepts/stripe-accounts-v2.md",
+      "scope": "Overview and Accounts and configurations, lines 8–19",
+      "finding": "Existing configuration and Close references provide the general all-configurations condition."
+    },
+    {
+      "path": "wiki/concepts/stripe-money-management-v2.md",
+      "scope": "Overview, Financial address credit simulation and Inbound Transfers, lines 8–42",
+      "finding": "Routes v2 funding and distinguishes separate v1 Treasury contracts."
+    }
+  ],
+  "findings": [
+    "The early-access flow combines a platform v2 FinancialAccount with per-consumer connected Accounts, Cardholders, cards, and v2 FinancialAccounts. For accounts with access the platform financial account is provisioned automatically and its balance is separate from Payments. Capture describes v2 FinancialAddress credentials and funding availability that can take a business day depending on source. See raw lines 9-99.",
+    "Consumer onboarding is Accounts v2, with v1 projections for existing accounts. Prose says storage, card_creator and recipient; Account Create example uses a storer configuration. Agreement attestations, a v1 Issuing Program attachment and consumer storage financial account under Stripe-Context are separately scoped. Close requires all configurations, while the illustrative payload lists card_creator and recipient. See raw lines 130-352.",
+    "Background KYC delays capability activation. The card_creator status event is the readiness signal; issuing v1 operations before activation can error, and retrying after activation should use a new idempotency key to avoid a cached error. Card Create with financial_account_v2, activation and connected-account context are separately illustrated. See raw lines 354-418.",
+    "The walkthrough distinguishes ACH funding of the platform account from v2 Outbound Payments that fund connected accounts, and insufficient consumer funding declines authorizations. Wallet provisioning and Issuing Elements are distinct paths. Consumer balance and transaction examples use Stripe-Context. See raw lines 420-509.",
+    "The guide describes evidence submission, platform-branded regulated notice templates, and provisional-credit outcomes. Findings text and notice-template examples illustrate communication and do not independently establish universal dates, legal duties, or an actual outcome. The ending links enriched merchant data as a separate guide. See raw lines 512-720."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The consumer prepaid preview combines operation-specific account contexts, capability readiness, error caching, prepaid funding and dispute notices in a cross-resource workflow absent from the relevant concept sections.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-consumer-prepaid-debit-cards.md, cross-link wiki/concepts/stripe-issuing.md#Cardholders and cards and #Disputes, wiki/concepts/stripe-accounts-v2.md#Accounts and configurations, and wiki/concepts/stripe-money-management-v2.md#Inbound Transfers and #Outbound Payments.",
+  "uncertainties": [
+    "The capture says storage in one passage while using storer on the Account configuration and storage as the financial account type. Preserve those levels distinctly.",
+    "The close example names two configurations despite the prose instruction to pass all applied configurations. Do not generalize its two-entry list.",
+    "The release headers vary by operation and some inline cURL examples are not well-formed. The capture establishes a dated preview flow, not blanket eligibility or current valid request shape.",
+    "Notice text is an example and does not verify a legal duty, timing for an individual dispute, or actual regulated email delivery."
+  ],
+  "answers": {
+    "Q1": "The https://docs.stripe.com/issuing/consumer-prepaid-debit-cards capture explains an early-access consumer prepaid program with a platform v2 Financial Account separate from Payments and a per-consumer connected account, Cardholder, card and linked v2 FinancialAccount. External FinancialAddress credentials fund the platform, with timing depending on funding source (raw lines 9-99). The Accounts v2 onboarding uses consumer identity and configuration requests, terms attestations, separate v1 Issuing Program attachment and a consumer storage FinancialAccount created in the connected account's Stripe-Context. It distinguishes shutdown requiring all applied configurations and webhook-driven onboarding exceptions (raw lines 130-352). KYC runs asynchronously. Wait for the card_creator capability update before v1 Cardholder/Card operations, and use a new idempotency key on retry after activation to avoid a cached v1 error (raw lines 354-364). The example ties the card to financial_account_v2 and explicitly activates it, and distinguishes ACH platform funding from Outbound Payments to fund the cardholder's FinancialAccount. Insufficient funding declines authorizations (raw lines 366-473). The guide separately describes wallets, card presentation, balance/transaction queries, evidence, regulated notices and enriched merchant data (raw lines 475-720).",
+    "Q2": "The https://docs.stripe.com/issuing/consumer-prepaid-debit-cards source warrants source_required. Existing Issuing, Accounts v2 and Money Management v2 concept routes document the resource families independently. This guide adds a distinct consumer prepaid preview sequence, capability and retry boundary, funding relationship and notice scenarios (raw lines 130-418, raw lines 420-473, raw lines 512-720). Add wiki/sources/source-stripe-issuing-consumer-prepaid-debit-cards.md with reciprocal anchors in the Issuing, Accounts v2 and Money Management v2 concepts. Preserve separate operation-specific preview pins and account-scoping headers, prose versus close fixture scope, and program-limited notice templates. Use dedicated linked operator/reference guides as navigation, without treating those links as proof of additional behavior (raw lines 289-352, raw lines 366-418, raw lines 475-518)."
+  }
+}

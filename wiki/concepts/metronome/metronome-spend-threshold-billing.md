@@ -18,6 +18,8 @@ The contract-edit update schema states that toggling spend-threshold `is_enabled
 
 Stripe collection can use a Stripe Billing invoice or direct PaymentIntent and requires valid contract billing configuration. `is_enabled: true` requests immediate evaluation after contract creation. A threshold can be added to an existing contract or updated later, and the page says changes take effect immediately without defining synchronous evaluation, payment, concurrency, or invoice effects.
 
+- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers#Threshold billing and auto-recharge]] — Stripe-side customer cutover with separately scoped threshold billing and auto-recharge guidance.
+
 ## Payment gates
 
 A payment gate can delay commit release. With `EXTERNAL`, the integrator receives `payment_gate.external_initiate`, stores its `workflow_id`, collects through its own gateway, and calls the threshold-release endpoint to release the commit on success or cancel it on failure. The source does not define ordinary Stripe failure events, retries, pending-commit visibility, event ordering, workflow expiry, or idempotency.

@@ -1,0 +1,85 @@
+{
+  "job_id": "api-issuing-authorizations-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/authorizations/object",
+  "raw_path": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md",
+  "raw_sha256": "8f99080ee9866c5a0c081736b50583e51208256f9dee544a43446a770946cc01",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 267
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Whether the authorization has been approved.",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:162"
+    },
+    {
+      "text": "This field will only be non-null during an `issuing_authorization.request` webhook.",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:234"
+    },
+    {
+      "text": "If the merchant changes the authorization by performing an incremental authorization, you can look at this field to see the previous requests for the authorization.",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:237"
+    },
+    {
+      "text": "The authorization was created and is awaiting approval or was approved and is awaiting",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:249"
+    },
+    {
+      "text": "Whether the authorization bypassed fraud risk checks because the cardholder has previously completed a fraud challenge on a similar high-risk authorization from the same merchant.",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:264"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing search and lines 524, 954",
+      "finding": "Routes Radar for Issuing and public v1 event catalog; no dedicated Stripe Issuing Authorization object source surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 13–24",
+      "finding": "Covers IssuingAuthorizationEvaluation pre-decision scoring, not the Authorization object."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "lines 193–195",
+      "finding": "Routes Issuing fraud evaluation as a separate operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "lines 16–18",
+      "finding": "Provider catalog already routes synchronous issuing_authorization.request and selection constraints, not the Authorization lifecycle or field visibility."
+    }
+  ],
+  "findings": [
+    "Authorization amount/currency is cardholder-scoped and merchant_amount/merchant_currency is merchant-scoped, both in smallest units. The amounts should match unless currencies differ.",
+    "approved is distinct from lifecycle status. Closed can mean declined or captured, pending includes awaiting approval or awaiting capture, and expired and reversed are separate.",
+    "pending_request is non-null only during the issuing_authorization.request webhook. request_history gives approval/decline decisions and previous incremental requests. Fraud challenges require expand and apply to risk declines, with a separate prior challenge flag."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Issuing evaluation and event routes cannot answer whether an Authorization was approved or captured, where to find previous incremental decisions, or why the request object is missing outside the synchronous hook.",
+  "proposed_routing": "Add a reviewed Issuing Authorization object source under a Stripe Issuing API route and cross-link from Radar for Issuing and the public v1 Events type source.",
+  "uncertainties": [
+    "Nested fraud, history, and verification inputs are linked only. No webhook response deadline, payment or test action execution, complete decline-code schema, or API/header version is established."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/issuing/authorizations/object documents the issuing.authorization object. amount is in cardholder currency and merchant_amount is in presented merchant currency, both in smallest currency units; the amounts should be the same unless currencies differ (raw lines 149-162, raw lines 203-204 and raw lines 218-222). approved is the decision flag, whereas status tracks lifecycle: pending covers both awaiting approval and awaiting capture, closed covers declines or capture through one or more transactions, expired means no capture, and reversed is merchant reversal (raw lines 239-252). pending_request is only non-null during the issuing_authorization.request webhook. request_history logs decisions by Stripe or the integration and preserves earlier incremental requests (raw lines 233-237). Expanded fraud_challenges can accompany fraud-risk declines, and verified_by_fraud_challenge describes bypass based on an earlier similar high-risk authorization from the same merchant (raw lines 209-210 and raw lines 260-264). The test-mode specimen is declined and closed with mismatched CVC (raw line 101 and raw lines 118-142). It does not establish endpoint parameters, timeout, exact decision path, version or an actual capture.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/authorizations/object. The Stripe index routes to Radar's evaluation API and the Events type catalog, neither of which documents how to interpret Authorization fields. Add a reviewed Issuing Authorization object route for the approval-versus-status distinction (raw lines 161-162 and raw lines 239-252), request-only field and historical incremental decisions (raw lines 233-237), and amount/currency roles (raw lines 155-156 and raw lines 218-222). Preserve the distinction between pending, closed and captured and example-only decline data (raw lines 118-142). Nested and linked references are navigation for detailed schemas and operation behavior, not evidence of network, timing or test execution."
+  }
+}

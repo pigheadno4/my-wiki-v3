@@ -1,0 +1,116 @@
+---
+title: "Stripe — Update a Connect Account with Accounts v1"
+type: source
+date_ingested: 2026-11-29
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/accounts/update"
+raw_files:
+  - "stripe-changelog-clover-2025-12-15-accounts-digital-attestation-2026-11-07.md"
+  - "stripe-changelog-basil-2025-03-31-hosted-payment-method-save-2026-11-07.md"
+  - "stripe-changelog-basil-2025-06-30-accounts-proof-of-address-2026-11-07.md"
+  - "stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md"
+  - "stripe-api-accounts-update-2026-11-07.md"
+tags: [stripe, connect, accounts-v1, connected-accounts, onboarding, payouts]
+---
+
+## Summary
+
+Stripe's November 7, 2026 Accounts v1 reference documents `POST /v1/accounts/{id}` for updating a connected Account. The ID is required. It updates provided parameters and preserves omitted ones. The metadata example uses `Stripe-Version: 2026-10-28.endive`. The guide directs users updating their own Stripe account to the Dashboard (raw lines 5–21 and 186–189).
+
+## Onboarding and field restrictions
+
+For `controller.requirement_collection=application`, including Custom accounts, the reference says the platform can update account information. For Stripe-collected accounts, including Standard and Express, creating an Account Link or Account Session to start onboarding restricts later changes. It documents conditional restrictions for `business_type`, `company`, `external_account` and `individual`. It describes `tos_acceptance` updates as limited to application-collected accounts. The capability parameter is labeled optional and the accompanying text says it is required for Dashboard type `none`. A requested capability remains inactive until its requirements are provided and Stripe verifies them (raw lines 7–13, 197–213, 226–235 and 243–244).
+
+- [[source-stripe-api-capabilities-update]] — Account Capability update endpoint.
+
+- [[source-stripe-api-persons-update]] — Update a Person on the connected account. Person and Account fields have separate scope.
+
+- [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.
+
+- [[source-stripe-api-tokens-create-pii]] — Separate PII Token creation and Social Security number handling.
+
+- [[raw/stripe-changelog-2015-08-07-stripe-ensures-tos-acceptance-date-valid-timestamp-2026-11-07]] — August 2015 archived `tos_acceptance[date]` timestamp validation.
+
+- [[source-stripe-api-accounts-object#February 2019 Account field refactor]] — 2019-02-19 archived Stripe API reference. Account legal entity, requirements and settings migration.
+
+- [[source-stripe-api-accounts-object#August 2022 invalid terms acceptance error]] — 2022-08-01 reference. Historical Account terms-acceptance error code.
+
+- [[source-stripe-api-accounts-object#October 2024 Acacia Account pricing groups]] — 2024-10-28.acacia reference. Connected Account pricing group assignment and readback.
+
+- [[source-stripe-api-accounts-object#January 2025 Acacia directorship declaration]] — 2025-01-27.acacia reference. Versioned directorship declaration fields in Accounts v1.
+
+- [[source-stripe-api-accounts-object#January 2025 Acacia ownership exemption reason]] — 2025-01-27.acacia reference. Accounts v1 ownership exemption reason and verification scope.
+
+- [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document]] — 2025-01-27.acacia reference. Accounts v1 proof_of_ultimate_beneficial_ownership request fields.
+
+- [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.
+
+- [[raw/stripe-changelog-basil-2025-05-28-adds-pix-capability-for-us-sellers-2026-11-07]] — 2025-05-28.basil reference. Historical US Connect Pix capability request for Brazilian buyer coverage.
+
+- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding]] — 2025-08-27.basil reference. PayPay merchant settings and capability additions for Accounts v1.
+
+- [[source-stripe-api-accounts-object#September 2025 Clover business type verification error]] — 2025-09-30.clover reference. Dated business type verification error and REST and SDK coverage.
+
+- [[source-stripe-api-accounts-object#October 2025 Clover Accounts v1 representative declaration]] — 2025-10-29.clover reference. Dated Accounts v1 representative declaration and exact REST scope.
+
+- [[source-stripe-paypay#January 2026 preview PayPay Accounts v1 onboarding parameters]] — 2026-01-28.preview reference. Dated PayPay accounts onboarding fields and scope.
+
+- [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.
+
+- [[source-stripe-api-accounts-object#July 2026 Dahlia Singapore Accounts v1 company addresses]] — 2026-07-29.dahlia reference. Dated Singapore Accounts v1 company address fields and API scopes.
+
+### October 2023 Account statement descriptor defaults
+
+For API version `2023-10-16`, the Accounts changelog says that when the statement descriptor is unset, Stripe defaults it from the first eligible field supplied in this priority order (Changelog raw lines 9–17 and 21–28).
+
+1. `business_profile.name`
+2. `business_profile.url`
+3. `company.name`, or `individual.first_name` and `individual.last_name`, depending on `business_type`
+
+The default requires a supplied field from that list. For existing accounts, the note says the change applies only when a dependent field is updated. `settings.card_payments.statement_descriptor_prefix` defaults to a shortened `settings.payments.statement_descriptor` whenever that descriptor is explicitly updated or defaulted. See the separate [[source-stripe-api-accounts-create|Account Create]] and [[source-stripe-api-accounts-object|Account Object]] references for creation and returned fields.
+
+### March 2025 Basil Hosted Invoice Page payment method saving
+
+The March 31 release pins `Stripe-Version: 2025-03-31.basil`. It adds an Accounts v1 control for whether payment methods are saved for future use after a customer makes a one-time invoice payment through the Hosted Invoice Page (changelog raw lines 5–13, 69–76).
+
+The REST table adds the child `settings.invoices.hosted_payment_method_save` to both Account Update and the Account object. The Account Create row names only the parent `settings.invoices`. SDK binding rows differ and are separate from the REST surface. The changelog leaves the setting’s values, default, consent and eligibility rules, and successful-saving or reuse outcomes unspecified (changelog raw lines 17–65). For separate controls, see [[source-stripe-invoicing-link#Enable Link on the Hosted Invoice Page|Link display on the Hosted Invoice Page]] and [[source-stripe-invoicing-link#Invoice-Specific Payment Methods|payment method choices for an individual invoice]]. See [[source-stripe-api-accounts-object|Account object]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+
+### June 2025 Basil Accounts v1 proof of address
+
+The `2025-06-30.basil` changelog adds `documents.proof_of_address` to the Accounts v1 Create and Update requests. It describes platforms collecting documents from connected accounts and submitting them to Stripe to demonstrate physical presence for address validation. The REST table links to the respective Create and Update request `documents` anchors. The direct REST upgrade used `Stripe-Version: 2025-06-30.basil`. (June v1 raw lines 7–21 and 63–72.)
+
+See [[source-stripe-api-accounts-create#Controller, capabilities, and field update restrictions|Accounts v1 Create restrictions]] for the separate creation guidance. The separately dated [[source-stripe-api-v2-core-accounts-object#June 2025 Accounts v2 proof of address preview|Accounts v2 proof of address preview]] documents `2025-06-30.preview` and places the field under business identity documents, with its own object and operation link scopes. The v1 release provides no list of accepted document types or evidence of a completed verification.
+
+### December 2025 Clover Accounts v1 digital attestation
+
+The December 15, 2025 Clover release documents digital attestation for proof of registration and ultimate beneficial ownership in European onboarding. In its attestation path, an authorized signer can electronically sign the agreement as an alternative to uploading physical documents. Send the signing [[source-stripe-api-persons-object#Identity and scoped fields|Person]] ID at `documents.proof_of_registration.signer.person` or `documents.proof_of_ultimate_beneficial_ownership.signer.person`, according to the document. The Person must be authorized to sign on the business's behalf and have `first_name` and `last_name` set. The release does not supply a country matrix, agreement format, signing and attachment sequence, validation errors, or evidence of successful verification. (December changelog lines 9–20.)
+
+The REST table adds `signer` on both document branches in [[source-stripe-api-accounts-create#Controller, capabilities, and field update restrictions|Accounts v1 Create]] and Update. Ruby, Python, PHP, Java and Node.js show Create and Update bindings. Go and .NET show document parameter types linked to Update only. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. For the separately dated document submission path see [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document|January 2025 Acacia beneficial ownership document]]. (Lines 24–81.)
+
+## Payout destinations and validation
+
+The `external_account` parameter attaches a card or bank account for payouts. It accepts a token or a dictionary. By default, supplying one sets it as the default for its currency and deletes the previous default for that currency if present. To add a destination without replacing the existing per-currency default, Stripe directs callers to the separate bank account or card creation APIs. After an Account Link or Account Session is created, the reference limits this parameter's update to application-collected accounts (raw lines 226–229).
+
+Success returns an Account. An unknown ID or other issue can raise an API error. Some validations instead populate `requirements.errors` without raising an error. The example shows the changed metadata alongside an Account whose charges and payouts are disabled (raw lines 24–44, 88–105 and 246–248).
+
+- [[source-stripe-api-external-account-bank-accounts-create]] — Direct Create External Bank Account API.
+
+- [[raw/stripe-changelog-2016-02-29-creating-updating-account-validates-postal-code-2026-11-07]] — February 2016 archived postal-code validation for legal entities during Account create or update.
+
+## Related Pages
+
+- [[stripe]]
+- [[stripe-payouts]]
+- [[source-stripe-api-accounts]] — Accounts v1 overview
+- [[source-stripe-api-accounts-create]] and [[source-stripe-api-accounts-object]] — creation and response fields
+- [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] — onboarding start
+- [[source-stripe-accounts-v2-use-accounts-as-customers]] — Accounts v2 customer configuration
+
+## Raw Sources
+
+- [[raw/stripe-changelog-clover-2025-12-15-accounts-digital-attestation-2026-11-07|December 15, 2025 Clover Accounts v1 digital attestation changelog]]
+- [[raw/stripe-changelog-basil-2025-03-31-hosted-payment-method-save-2026-11-07|March 31, 2025 Basil Hosted Invoice Page payment method saving changelog]]
+- [[raw/stripe-changelog-basil-2025-06-30-accounts-proof-of-address-2026-11-07|June 30, 2025 Basil Accounts v1 proof of address changelog]]
+- [[raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07|Account statement descriptor and prefix defaults, API 2023-10-16]]
+- [[raw/stripe-api-accounts-update-2026-11-07|Update an account API reference, captured 2026-11-07]]

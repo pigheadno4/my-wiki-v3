@@ -1,0 +1,54 @@
+{
+  "job_id": "billing-subscriptions-usage-based-manage-billing-setup",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe: Manage Your Usage-Based Billing Setup\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md\"\n  - \"stripe-usage-based-billing-manage-setup-2025.md\"\ntags: [stripe, billing, usage-based, subscriptions, pricing, cancellation]\n---\n\n## Summary\n\nCovers post-setup management tasks for UBB: transform_quantity for package pricing, mid-cycle price updates (flexible vs classic behavior), backdated subscriptions, and cancellation.\n\n## Key Details\n\n**Transform quantity** — divide reported usage before pricing:\n\n```js\ntransform_quantity: { divide_by: 60, round: 'up' }\n```\n\nNot compatible with tiered pricing.\n\n**Mid-cycle price updates:**\n\nThe table below includes the May guide’s at-swap line-item wording. See [[#November 2026 manage billing setup]] for November’s separately documented invoice timing.\n\n| Mode | Behavior on price change |\n| --- | --- |\n| `billing_mode=flexible` | Creates invoice item for prior metered usage immediately. `proration_behavior='none'` skips billing the removed price. |\n| `billing_mode=classic` | Only usage after the update is billed at new price. Pre-update usage is lost unless you re-report it or reset `billing_cycle_anchor=now`. |\n\nClassic exception: threshold invoices issued at old price are still charged; they don't offset end-of-period usage at the new price.\n\nAdding a new subscription item mid-period (classic): only usage from the add date is captured.\n\n**Backdated subscriptions** — record usage before subscription exists, then create subscription with `backdate_start_date` (Unix timestamp):\n- Flexible: backdated usage appears on first invoice\n- Classic: backdated usage appears on next cycle invoice\n\n**Cancellation**:\n- No proration supported with UBB\n- Canceled subscriptions can't be reactivated — create a new subscription\n- `cancel_at_period_end=true` can be reversed by setting it to `false` before period end\n- Final invoice on cancellation includes all metered usage from last billing period\n\n## November 2026 manage billing setup\n\nThe [November 7, 2026 guide](https://docs.stripe.com/billing/subscriptions/usage-based/manage-billing-setup) covers transforming usage, swapping metered Prices, backdating and ending usage-based subscriptions. The existing [May 5 capture](https://docs.stripe.com/billing/subscriptions/usage-based/manage-billing) is a distinct URL; both capture paths are retained. Divide reported usage by the package size and round up or down before pricing. The transform is incompatible with tiered pricing. The guide's hourly rental example divides minutes by 60 and rounds up (November raw lines 5–40; May raw lines 1–14).\n\n### Mid-cycle metered Price swaps\n\nFor flexible billing the November guide rates pre-swap usage at the old Price and post-swap usage at the new Price. The pre-swap charge follows `proration_behavior` (November raw lines 42–57).\n\n| Behavior | Pre-swap usage |\n| --- | --- |\n| `none` | Creates no line item and skips the pre-swap charge. |\n| `create_prorations` | Places the pre-swap line item on the next or period-end invoice. |\n| `always_invoice` | Generates the line item and issues an invoice immediately at the swap. |\n\nThe May example above places creation of the Item at swap time in its flexible example. The November comparison specifies line-item inclusion and invoice issuance by setting. It leaves the internal line-item creation time open where it describes placement only. The descriptions do not establish a change in runtime behavior (May raw lines 53–61; November raw lines 46–57).\n\nIn classic billing, future invoices only include post-swap reported usage at the new Price. An old-price threshold invoice already issued remains chargeable and does not offset usage on the period-end invoice at the new Price. A new Meter Price item added mid-cycle includes usage from its addition onward. The classic guide routes preserving prior usage through re-reporting the aggregate at the new Price or resetting `billing_cycle_anchor=now` to close the current period and bill usage reported so far at the old Price. Its delete example concerns omission of the deleted item’s usage from the invoice, leaving general data retention unspecified (November raw lines 59–89).\n\n### Backdating and cancellation\n\nRecord usage for the Customer before creating a Subscription with `backdate_start_date` earlier than the first report. The flexible path includes the backdated usage on the first invoice, while classic includes it on the next cycling invoice (November raw lines 91–105).\n\nShortening the service period bills usage accrued in the shortened period. The cancellation section says usage-based billing does not support proration. That statement is scoped separately from the mid-cycle `proration_behavior` handling of accrued usage above. Completed cancellation requires a new Subscription on the existing Customer to sell again. Before a scheduled period-end cancellation takes effect, clear `cancel_at_period_end` to keep the Subscription. If it ends as scheduled, the period-end final invoice includes the last period’s metered usage. See [[source-stripe-subscriptions-cancel#Cancellation paths]] (November raw lines 107–117).\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07|November 2026 Manage usage-based billing setup guide (117 lines)]]\n- [[stripe-usage-based-billing-manage-setup-2025]] — verbatim webpage content (138 lines)\n",
+  "quotes": [
+    {
+      "text": "we preserve the rate that was active when the usage occurred:",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:48"
+    },
+    {
+      "text": "No line item is created; the pre-swap amount isn’t charged.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:55"
+    },
+    {
+      "text": "A line item for the pre-swap amount is added to the next or period-end invoice.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:56"
+    },
+    {
+      "text": "A line item for the pre-swap amount is generated and an invoice is issued immediately at swap time.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:57"
+    },
+    {
+      "text": "the threshold invoice doesn’t offset any usage on it.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:65"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-usage-based-manage-billing-setup-pre-swap-invoice-timing",
+        "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+        "anchor": "## Subscription Management",
+        "update_kind": "durable_fact",
+        "proposed_markdown": "The [[source-stripe-usage-based-billing-manage-setup#November 2026 manage billing setup|November guide]] qualifies the May flexible-swap summary. Rate usage at the Price in effect when it occurred. For the pre-swap amount, `none` skips it, `create_prorations` places it on the next or period-end invoice, and `always_invoice` issues an invoice immediately. Distinguish May’s at-swap line-item creation from invoice issuance. In classic billing, an already issued threshold invoice at the old Price stays chargeable without offsetting later usage at the new Price.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The existing flexible-mode bullet generalizes the May at-swap example. Add the three setting-specific November outcomes without inferring a runtime change or immediate invoice issuance for create_prorations."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md",
+  "raw_sha256": "b26319fc41fe483cc29cff48cbb4b42ac007a465b754a9886ed99bd2fabb659e",
+  "status": "candidate_ready"
+}

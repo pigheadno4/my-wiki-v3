@@ -1,0 +1,86 @@
+{
+  "job_id": "api-coupons-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/coupons/create",
+  "raw_path": "raw/stripe-api-coupons-create-2026-11-07.md",
+  "raw_sha256": "d983ecb2a665c43b532d784b3fb0560547ad6d46686a51550a592769bfbb331a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 47
+    },
+    {
+      "start": 48,
+      "end": 93
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A coupon has either a `percent_off` or an `amount_off` and `currency`.",
+      "location": "raw/stripe-api-coupons-create-2026-11-07.md:9"
+    },
+    {
+      "text": "Coupons defined in each available currency option (only supported if `amount_off` is passed).",
+      "location": "raw/stripe-api-coupons-create-2026-11-07.md:54"
+    },
+    {
+      "text": "Required only if `duration` is `repeating`, in which case it must be a positive integer that specifies the number of months the discount will be in effect.",
+      "location": "raw/stripe-api-coupons-create-2026-11-07.md:69"
+    },
+    {
+      "text": "A positive float larger than 0, and smaller or equal to 100",
+      "location": "raw/stripe-api-coupons-create-2026-11-07.md:86"
+    },
+    {
+      "text": "cannot be set to more than 5 years in the future",
+      "location": "raw/stripe-api-coupons-create-2026-11-07.md:89"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 46, 85, 89 and 630–639",
+      "finding": "Routes Checkout discounts and Subscription Coupons and Promotion Codes."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-coupons.md",
+      "scope": "lines 8–43",
+      "finding": "Offers coupon creation and duration guidance; exact fixed-amount multi-currency/validation rules and five-year ceiling are not given."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "lines 14–48",
+      "finding": "Covers duration, product restrictions and redemption semantics; no exact Create field conditions and ceiling as a consolidated API route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-discounts.md",
+      "scope": "lines 13–38",
+      "finding": "Covers usage in Checkout and an illustrative Coupon API call, without the direct validation and currency-option scope."
+    },
+    {
+      "path": "raw/stripe-api-coupons-object-2026-11-07.md",
+      "scope": "full numbered lines 1–89",
+      "finding": "Describes the separate response object and expandable currency options, without the Create conditions or five-year maximum."
+    }
+  ],
+  "findings": [
+    "Coupon Create permits either a percentage or a fixed positive amount with currency. A fixed discount reduces invoice subtotal, and the provided example bottoms out at zero rather than going negative. Currency options are fixed-amount-only, with supported ISO currency keys.",
+    "Subscription duration defaults to once. Repeating requires a positive duration_in_months. The percentage discount range is greater than zero and at most 100.",
+    "max_redemptions is a positive count; redeem_by is at most five years ahead and then blocks new application. The Endive cURL shows a test forever coupon at 25.5 percent and a coupon return."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing route covers coupon concepts and the lifecycle, but the exact Create currency-option boundaries and five-year redemption ceiling are distinct practical contract facts worth attaching.",
+  "proposed_routing": "Add the dated Create API to wiki/sources/source-stripe-subscriptions-coupons.md under Coupon creation, scope, and duration, with a reciprocal pointer from wiki/concepts/stripe-subscriptions-coupons.md and the general Checkout discount route as navigation.",
+  "uncertainties": [
+    "The endpoint does not give concrete failure response schemas, account-level eligibility, a minimum API version, or behavior of an actual invoice application. Expanded applies_to/currency_options schemas and supported currency lists are links."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/coupons/create documents POST /v1/coupons and return of a coupon. Choose percent_off or amount_off with currency; fixed discounts are subtracted from subtotal and the examples show a zero floor (raw lines 7-9 and raw lines 44-54). Percent is greater than zero and no greater than 100. Currency options require amount_off and supported ISO keys (raw lines 50-54 and raw lines 85-86). The subscription duration defaults to once, repeating requires positive duration_in_months, and maximum redemptions is a positive count (raw lines 56-75). The redeem_by date cannot be more than five years ahead and blocks new application after expiration (raw lines 88-89). The 2026-10-28.endive secret-key cURL illustrates a 25.5 percent forever test coupon (raw lines 13-40 and raw lines 91-93). No concrete error response, minimum version or live invoice outcome is shown.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/coupons/create, attached to the existing Subscription Coupons source and concept routes. The Checkout and subscription summaries provide coupon usage and duration/redemption context. The endpoint fills the fixed-amount currency and currency_options scope, amount-floor illustration, percentage bounds and five-year expiry ceiling (raw line 9, raw lines 44-54 and raw lines 85-89). Keep the Endive test request separate from live behavior (raw lines 13-40), and use the linked applies_to and currency_options pages only as expanded-schema navigation (raw lines 47-54)."
+  }
+}

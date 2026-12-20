@@ -1,0 +1,73 @@
+{
+  "job_id": "billing-testing",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/testing",
+  "raw_path": "raw/stripe-billing-testing-2026-11-07.md",
+  "raw_sha256": "3f1c462aa81ff1476f19ea87b363f3ec249c85f230264121653062bd0d9b5da2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 221
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can advance the clock by any increment, up to two subscription intervals at a time from the initial frozen time.",
+      "location": "raw/stripe-billing-testing-2026-11-07.md:60"
+    },
+    {
+      "text": "This deletes all associated objects from the sandbox, including the customer and subscription.",
+      "location": "raw/stripe-billing-testing-2026-11-07.md:66"
+    },
+    {
+      "text": "The subscription has a `trialing` status and generates a zero-value invoice for the free trial.",
+      "location": "raw/stripe-billing-testing-2026-11-07.md:112"
+    },
+    {
+      "text": "These events contain test data that doesn’t correspond to real subscription resources, so they don’t validate the complete subscription lifecycle.",
+      "location": "raw/stripe-billing-testing-2026-11-07.md:142"
+    },
+    {
+      "text": "The invoice remains `open`.",
+      "location": "raw/stripe-billing-testing-2026-11-07.md:174"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1337–1344 and 1934",
+      "finding": "Indexes the Billing Test Clocks API family and concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-billing-test-clocks.md",
+      "scope": "lines 8–24",
+      "finding": "Covers clock readiness and failure, advancement limits, attachment and scheduled deletion. Provides a route for cross-linking the scenario tests."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 72–74",
+      "finding": "Links the online testing guide and recommends separate general sandboxes for development and CI for new Billing integrations."
+    }
+  ],
+  "findings": [
+    "The scenario matrix documents sandbox sign-up, invoicing, preconfigured portal tests, trials, retries and lifecycle events, with distinct Accounts v2 and Customers v1 inputs.",
+    "Dashboard simulations can be disabled for a complex customer. Finishing a simulation removes associated sandbox resources.",
+    "Real sandbox subscription actions validate lifecycle webhooks. CLI or Dashboard synthetic notifications exercise handlers and event order is not assured.",
+    "Payment failures, 3D Secure, bank transfer, payment-method attachment and magic tax IDs each have separate inputs and expectations."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing Billing overview and Test Clock routes provide navigation and clock mechanics. This capture gives a Billing-specific sandbox scenario matrix and test inputs and expected outcomes that are missing from those routes.",
+  "proposed_routing": "Add a Billing integration sandbox testing source under Billing in wiki/stripe-index.md, cross-linked from wiki/sources/source-stripe-billing-apis.md and wiki/concepts/stripe-billing-test-clocks.md.",
+  "uncertainties": [
+    "Raw evidence describes sandbox checks and configuration-dependent outcomes. Linked event catalogs, test card catalogs and retention policy are navigation. The capture does not provide empirical CI or live results."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/testing Run the applicable sign-up, invoicing, portal, trial and failure tests in a sandbox. Sign-up covers Customers v1 and customer-configured Accounts v2, with the availability qualification in raw lines 9–27. For Dashboard clock simulations, customer complexity can disable Run simulation, advancement is bounded by two subscription intervals at a time from the initial frozen time, and finishing deletes associated sandbox objects (raw lines 43–66). The seven-day trial creates a zero-value invoice in trialing status and becomes active with a paid invoice on successful collection. Short real-time trials can miss trial_will_end, whose default window is three days, so use a clock to test its timing (raw lines 68–131). Verify webhook signatures and exercise actual sandbox subscriptions for lifecycle results. Synthetic notifications test individual handlers and event order is not assured (raw lines 133–146). Initial payment failure can leave a subscription incomplete. The documented post-trial failure yields invoice.payment_failed and retry and notification checks depend on configuration. Successful 3D Secure pays the invoice and can activate an incomplete subscription. Failed authentication leaves the invoice open (raw lines 148–176). Bank transfer uses send_invoice and customer_balance. Attach a test method before setting the default. Three magic tax IDs simulate success, failure and indefinitely pending for ABN, EU VAT and GB VAT, and the guide calls for separate local and CI sandboxes (raw lines 178–216). These are documented sandbox expectations without observed live or CI outcomes.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/testing. Use source_required and add a dedicated Billing testing route from the existing Billing APIs overview and Test Clocks concept. Dashboard eligibility, teardown effects, trial behavior, sandbox webhook fidelity and test inputs are substantive (raw lines 43–66, 112–146 and 148–216). Linked detailed event handling, test card catalogs, data retention and related-account pages are navigation (raw lines 146, 176 and 214–221). Preserve Accounts v2 availability, configurable notification and retry expectations, the signed webhook and unordered delivery guidance, and the distinction between synthetic handler checks and actual subscription lifecycle tests."
+  }
+}

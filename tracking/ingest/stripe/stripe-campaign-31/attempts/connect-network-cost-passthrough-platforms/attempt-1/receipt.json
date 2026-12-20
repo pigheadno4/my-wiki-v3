@@ -1,0 +1,121 @@
+{
+  "job_id": "connect-network-cost-passthrough-platforms",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/network-cost-passthrough-platforms",
+  "raw_path": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md",
+  "raw_sha256": "7d3075bb48e9767bbe18dbdc8b6e37381cc073e799ff89025794872e9f725bac",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 200
+    },
+    {
+      "start": 201,
+      "end": 250
+    },
+    {
+      "start": 251,
+      "end": 300
+    },
+    {
+      "start": 301,
+      "end": 350
+    },
+    {
+      "start": 351,
+      "end": 400
+    },
+    {
+      "start": 401,
+      "end": 450
+    },
+    {
+      "start": 451,
+      "end": 500
+    },
+    {
+      "start": 501,
+      "end": 550
+    },
+    {
+      "start": 551,
+      "end": 594
+    }
+  ],
+  "quotes": [
+    {
+      "text": "It only handles the network costs.",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:13"
+    },
+    {
+      "text": "your platform controls pricing and the connected account is the [merchant of record]",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:21"
+    },
+    {
+      "text": "You can only create one scheduled scheme at a time for each connected account.",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:52"
+    },
+    {
+      "text": "Transfers prior to March 2026 have the category `charge` or `transfer`.",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:211"
+    },
+    {
+      "text": "Match the `charge_id` on the Activity report with the `platform_transfer_id` on the IC+ transactional report.",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:592"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1267-1269, 4372, 4392",
+      "finding": "Provider roots include Report Runs, Financial Reporting and Connect Transfers."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "42-48",
+      "finding": "Related routes is a fit for the distinct connected-to-platform recovery workflow."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "21-42",
+      "finding": "Report Runs, result files and Related routes cover report retrieval generally, without IC+ identifiers and joins."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-reporting-report-run.md",
+      "scope": "12-26",
+      "finding": "Routes and events documents core interfaces and result boundaries."
+    }
+  ],
+  "findings": [
+    "Account-team enabled IC++ allows pricing-controlling platforms to recover network costs from connected merchants of record. Stripe charges the platform first and recovers network costs including adjustments/refunds/disputes and non-transactional fees, not Stripe fees.",
+    "The connected-account Pricing Config Scheme is immutable, one scheduled at a time, and past schemes cannot be deleted. Schedule a new enabled/disabled scheme, optionally timed at starts_at, and query current/next or current_at.",
+    "Monthly plan/transaction reporting supports multiple surfaces, two exact Report Types and matched success events. Reporting category has a March 2026 transition, joins depend on charge versus refund/adjustment, and unattributed fees can make recovered costs exceed the platform charge report."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Scheduled scheme behavior and per-account reconciliation include distinct financial workflow transitions, errors and linking keys that generic transfer or report-run sources do not cover.",
+  "proposed_routing": "Link a dedicated dated source from wiki/concepts/stripe-connect-transfers.md → ## Related routes and wiki/concepts/stripe-financial-reporting.md → ## Related routes, with discovery from wiki/stripe-index.md.",
+  "uncertainties": [
+    "No exact eligibility beyond account-team enablement/role scope, response error code beyond HTTP status, or guaranteed recovery interval. The API examples do not specify a request API-version header, and their report field labels differ from the later schema."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/network-cost-passthrough-platforms documents IC++ network cost passthrough for an account-team-enabled platform controlling pricing when the connected account is merchant of record. Stripe charges the platform first and recovers network costs including adjustments, refunds, disputes and non-transactional scheme fees from the connected account. Stripe’s own Radar and updater fees are excluded (raw lines 5-21). Create a connected-account `network_costs` scheme with `enabled=true` or `false` and optional `starts_at`; enablement applies forward. Only one future scheme can exist, and changing it requires delete/re-create because schemes are immutable. Duplicate scheduling, deletion of a past scheme and querying `current_at` before account creation each return HTTP 400. Use `current_scheme` and `next_scheme` for status (raw lines 23-182). Update the application fee logic separately for accounts bearing network costs (raw lines 184-207). Run monthly plan- or transaction-level IC+ reports using `connect_card_payments_fees.plan_level.1` or `connect_card_payments_fees.transaction_level.1`, match a completion event to its Run ID and retrieve `result.url`; alternate reporting channels are available (raw lines 209-277, 333-340, 377-433 and 503-526). The current category is `platform_fee_transfer`; pre-March-2026 categories are `charge` or `transfer`. For reconciliation pair `platform_transfer_id` with Activity `charge_id` for charges or `transfer_id` for refunds/adjustments, and align `activity_at` with `fee_incurred`. Unattributed fees can explain larger recovery. Report example labels differ from the schema, and the note gives no tested payload or recovery-time guarantee (raw lines 437-499 and 528-594).",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/network-cost-passthrough-platforms. Add a dated integration and reporting source under both `wiki/concepts/stripe-connect-transfers.md` and `wiki/concepts/stripe-financial-reporting.md` → `## Related routes`. This exposes scheme activation/disablement conditions and rejection behavior, application fee separation, and reporting/reconciliation inputs beyond the generic Report Runs route (raw lines 9-21, 23-182, 184-237, 377-387 and 549-594). Preserve the pricing control and merchant-of-record conditions, network-cost-only scope, dated reporting category boundary, unattributed-fee mismatch, and example-versus-schema differences. The sample event shows `2025-07-30.preview; network_costs_private_preview=v1`, which does not give a universal request version (raw lines 277-287). Demo and linked product documentation are navigation (raw lines 17-21 and 503-517)."
+  }
+}

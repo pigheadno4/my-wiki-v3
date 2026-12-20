@@ -40,6 +40,8 @@ Mandate events:
 | `mandate.updated` | Rejected, canceled, or reactivated by Bacs network | Yes, if new status is `active` |
 | `payment_method.automatically_updated` | Customer's bank account details changed | Yes |
 
+- [[source-stripe-api-mandates-object#February 2026 Clover Bacs mandate display name and service user number|February 2026 Clover Bacs mandate display name and service user number]] — February 2026 Clover adds display name and service user number readback to the Bacs Mandate details.
+
 ## Debit Notifications
 
 Bacs requires notice when bank details are collected/confirmed and before each debit. May said Stripe emailed by default; November excepts enterprise accounts with a custom service user number (SUN) from Stripe's default sending. Sending your own notices requires eligibility and approval. These mandate/advance-debit notices are not payment-success receipts; the SUN exception does not remove the notice duty.

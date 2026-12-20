@@ -32,6 +32,26 @@ Custom Payment Intents forms must display mandate terms before confirmation. Nac
 - **Financial Connections** (instant): customer logs into bank
 - **Microdeposits** (delayed): 10-day window to verify; reverts to new payment method if not completed
 
+- [[source-stripe-api-financial-connections-accounts]] — November 2026 API family for linked Financial Connections Accounts, available operations and refresh events.
+
+- [[source-stripe-api-financial-connections-accounts-object]] — Financial Connections Account link statuses and data-access permissions.
+
+- [[source-stripe-api-payment-intents-verify-microdeposits]] — November 2026 PaymentIntent verification API. The ACH guide supplies the ACH-specific workflow.
+
+- [[source-stripe-ach-direct-debit#September 2024 Acacia Financial Connections payment-method filters|September 2024 Acacia Financial Connections payment-method filters]] — Dated opt-in checking and savings filters on the payment-method collection surfaces.
+
+- [[source-stripe-api-errors#September 2025 Clover Financial Connections payment method errors|September 2025 Clover Financial Connections payment method errors]] — The September 30, 2025 Clover release distinguishes retrying when Financial Connections account numbers are pending from asking the customer to link another account when unavailable.
+
+- [[source-stripe-api-changelog#October 2025 preview Core Vault US Bank Account microdeposits|October 2025 preview Core Vault US Bank Account microdeposits]] — Separate October 2025 preview Core Vault US Bank Account verification operations and object field. See the v1 Intent references for their own verification workflows.
+
+- [[source-stripe-financial-connections-ach-direct-debit-payments#November 2026 Financial Connections for ACH Direct Debit]] — November 2026 ACH verification choices, supplemental data permissions and the payment method account-ID route.
+- [[source-stripe-ach-direct-debit#November 2026 ACH alternative verification methods]] — third-party verification circumstances and responsibility for mandates, Nacha compliance and account data.
+- [[source-stripe-financial-connections-use-cases#November 2026 Financial Connections use cases]] — payment and payout collection, microdeposit data limits and the standalone data-product flow.
+
+- [[source-stripe-invoicing-ach-direct-debit#Customer entry and pre-collected bank details]] — November 2026 invoice-specific hosted bank entry and verified precollection paths.
+
+- [[source-stripe-invoicing-ach-direct-debit#November 2026 invoicing with ACH Direct Debit]] — Hosted invoice collection with ACH Direct Debit, timing and verification scope.
+
 ## Financial Connections Pre-Collected Consent (Stripe.js 9.17.0)
 
 `@stripe/stripe-js@9.17.0` adds optional `preCollectedConsent` to `collectBankAccountForPayment`, `collectBankAccountForSetup`, `collectFinancialConnectionsAccounts`, and `collectBankAccountToken`. Its required fields are `consent` (the server-returned Financial Connections consent object ID) and `collectedAt` (Unix seconds when the customer affirmatively accepted the complete consent text).
@@ -51,6 +71,10 @@ This requires beta access and server-side eligibility/validation. Supplying it d
 ## Blocked Accounts
 
 Stripe can block bank accounts on certain ACH returns. Listen for `payment_method.automatically_updated` and inspect `us_bank_account.status_details.blocked`. When Stripe removes a block, the payment method can be reused only if an active mandate exists or a new one is collected.
+
+- [[source-stripe-api-financial-connections-accounts-object#November 2025 Clover tokenized account number lifecycle|November 2025 Clover tokenized account number lifecycle]] — The dated Clover note maps TAN deactivation to a PaymentMethod blocked reason and separates it from external Bank Account payout status and the Financial Connections expiry events.
+
+- [[source-stripe-api-financial-connections-accounts-object#November 2026 Financial Connections tokenized account numbers]] — TAN activation, unusable credentials and recovery across ACH and payout resources.
 
 ## Refunds
 
@@ -97,6 +121,8 @@ Nacha requires `PURCHASE` in the Company Entry Description for e-commerce ACH de
 
 Connect: platform Dashboard setting covers direct charges + destination charges + separate charges without `on_behalf_of`. Connected accounts configured separately.
 
+- [[source-stripe-ach-direct-debit#February 2026 Clover ACH transaction purpose|February 2026 Clover ACH transaction purpose]] — February 2026 Clover changelog gives the optional PaymentIntent input, its `unspecified` default, and operation/readback scope.
+
 ## SEC Codes
 
 Standard Entry Class (SEC) codes define how a customer authorized the transaction. **When no mandate collection method is specified**, the captured Stripe guide says WEB is the default for consumer bank accounts and CCD for business bank accounts.
@@ -137,3 +163,8 @@ ACH takes precedence over Link Instant Bank Payments for the same eligible trans
 - [[source-stripe-ach-nacha-compliance]] — Nacha compliance (2026-03-20): PURCHASE label requirement, transaction_purpose API field, Dashboard classification setting
 
 - [[source-stripe-ach-deprecated]] — November 2026 historical Charges guide for banking verification, legacy charge events, and disputes and refunds.
+
+- [[source-stripe-ach-deprecated#Customer Bank Accounts API overview]] — 2026-11-07 Customer bank-account endpoint map and event families, with Connected Account transfer destinations separately scoped.
+- [[source-stripe-legacy-apis#List a Customer's legacy bank accounts]] — 2026-11-07 List API and pagination for legacy Customer bank accounts, with the conflicting default-source visibility documented.
+- [[source-stripe-api-customer-bank-accounts-object#Customer bank account verification]] — 2026-11-07 API object reference for saved Customer bank account identity and verification states.
+- [[source-stripe-legacy-apis#Update a Customer's legacy bank account]] — 2026-11-07 REST reference for editable holder fields and metadata on a Customer-owned bank source.

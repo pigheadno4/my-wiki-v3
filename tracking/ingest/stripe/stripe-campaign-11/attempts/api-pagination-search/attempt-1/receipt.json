@@ -1,0 +1,76 @@
+{
+  "job_id": "api-pagination-search",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/pagination/search",
+  "raw_path": "raw/stripe-api-pagination-search-2026-11-07.md",
+  "raw_sha256": "ef52b289188a251c718e80d8c0b64ebddf7aee1101efb7dd01611483df88b727",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 94
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe’s search API methods utilize cursor-based pagination via the `page` request parameter and `next_page` response parameter.",
+      "location": "raw/stripe-api-pagination-search-2026-11-07.md:9"
+    },
+    {
+      "text": "Don’t include this parameter on the first call.",
+      "location": "raw/stripe-api-pagination-search-2026-11-07.md:74"
+    },
+    {
+      "text": "If `false`, this set comprises the end of the list.",
+      "location": "raw/stripe-api-pagination-search-2026-11-07.md:85"
+    },
+    {
+      "text": "The total number of objects that match the query, only accurate up to 10,000.",
+      "location": "raw/stripe-api-pagination-search-2026-11-07.md:94"
+    },
+    {
+      "text": "This field isn’t included by default.",
+      "location": "raw/stripe-api-pagination-search-2026-11-07.md:94"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Relevant matches at lines 730, 819, 930 and 958",
+      "finding": "Routes to Customers Search, general v2 lists, Node pagination and expansion, without a general Search envelope route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-search.md",
+      "scope": "Lines 13–26",
+      "finding": "Customer-specific Search covers query, cursor and time/access qualifications, but does not explain the shared expanded total_count boundary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "Lines 14–23",
+      "finding": "v2 list pagination uses its own URL fields and scope."
+    },
+    {
+      "path": "wiki/concepts/stripe-node-sdk.md",
+      "scope": "Lines 139–157",
+      "finding": "Shows ordinary SDK list auto-pagination, not shared Search's count accuracy rule."
+    }
+  ],
+  "findings": [
+    "Search API uses query and page; omit page initially, then use next_page while has_more is true. Defaults and limit are ordinary search paging controls.",
+    "Search result's total_count is excluded by default, can be expanded and is only accurate up to 10,000. This is a count accuracy boundary, not an enumerated result count cap."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Customer Search route answers one endpoint's paging, but a cross-resource reference for the distinct search envelope and the capped-accuracy count avoids misleading reporting or mixing cursor systems.",
+  "proposed_routing": "Index a general v1 Search response and pagination source near Customer Search and Expanding Objects; link separately from ordinary v1/v2 lists.",
+  "uncertainties": [
+    "No named API revision, resource enablement matrix, search query rules beyond links, real-time consistency, exact error, or supported SDK version is established."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/pagination/search describes Search retrieval for some top-level resources and its page/next_page cursor. Do not send page initially; use next_page for follow-on results when has_more is true. Query is required and limit is 1–100, default 10 (raw lines 5-11, raw lines 65-91). The search_result data envelope can optionally include total_count with expansion. The documented count is only accurate up to 10,000 (raw lines 76-94). The v1 Customer Search example is non-live, with no API version header shown (raw lines 13-63). The capture has no full resource/SDK coverage, consistency or error contract.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/pagination/search. The existing Stripe Customer Search source covers its own cursor and the API v2 overview describes a different list-pagination route. A shared Search reference should preserve factual continuation and exact count limits (raw lines 73-94), not apply the count limit as a results cap. Index near Search and Expansion, and treat object search, auto-pagination and query syntax links as navigation (raw lines 7-11, raw line 68, raw line 94). Preserve the example scope and absent API version and consistency or entitlement evidence."
+  }
+}

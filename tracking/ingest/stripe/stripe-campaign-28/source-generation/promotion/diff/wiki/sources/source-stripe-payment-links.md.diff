@@ -1,0 +1,48 @@
+--- wiki/sources/source-stripe-payment-links.md
++++ wiki/sources/source-stripe-payment-links.md
+@@ -2,10 +2,12 @@
+ title: "Stripe Payment Links Overview"
+ type: source
+ date_ingested: 2026-11-09
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payment-links"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-07-29-payment-links-update-endpoint-new-parameters-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-05-27-adds-card-brand-restrictions-to-payment-links-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-12-18-add-trial-days-update-payment-links-api-2026-11-07.md"
+   - "stripe-changelog-acacia-2025-01-27-add-phone-number-collection-update-payment-links-api-2026-11-07.md"
+@@ -122,6 +124,22 @@
+ 
+ This change describes field defaults in the Payment Link API. The note leaves validation, editing and clearing, propagation to already shared links, and UI-specific availability unspecified. Ruby and PHP list no binding change. The other SDK rows list their language-specific field names separately from the REST contract. See [[stripe-payment-links#Checkout Customization|Payment Link checkout customization]] and the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]]. (Changelog raw lines 9–59.)
+ 
++#### July 2026 Dahlia Payment Link Update parameters
++
++The July 29, 2026 Dahlia changelog adds three inputs to Update for an existing Payment Link. Direct REST uses `Stripe-Version: 2026-07-29.dahlia`. Stripe describes these Update settings as previously available through Dashboard alone. (Changelog raw lines 9–35 and 95–102.)
++
++- `shipping_options` accepts up to five objects, each with a `shipping_rate` ID for an existing Shipping Rate. Pass an empty array to remove all shipping options.
++- `consent_collection` can update `payment_method_reuse_agreement.position`, `promotions`, and `terms_of_service`, controlling agreement placement, the promotional consent checkbox, and the terms acceptance checkbox, respectively.
++- `payment_intent_data.setup_future_usage` accepts `on_session` or `off_session` for intended reuse of the payment method collected in Checkout. The changelog says this input previously caused a `400` on Update.
++
++The changelog covers the Update request. It leaves effects on existing Checkout Sessions, omission or merge behavior, eligible payment methods and new validation errors unspecified. See [[source-stripe-payment-links#Retained tracking and shipping guidance|the separately dated one-time-price shipping guidance]] for its own scope. (Changelog raw lines 9–35.)
++
++#### August 2026 Dahlia Payment Link Connect settings update
++
++The August 26, 2026 Dahlia changelog adds `application_fee_amount`, `application_fee_percent`, `on_behalf_of`, and `transfer_data` to Payment Link Update. Stripe describes the fields as previously available only on Create. Pass an empty string to unset any of the four. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. (Changelog raw lines 9–23 and 67–76.)
++
++The updated money-movement settings apply to Checkout Sessions created from that link after the update. Existing active sessions keep their prior configuration. The release gives no SDK-specific clearing syntax, permitted field combinations, validation errors, concurrent-session timing or actual charge or transfer outcome. (Changelog raw lines 9–23.)
++
+ ## Embedded buy button
+ 
+ The buy-button flow starts with an existing or new Payment Link and copies a `<script>` loading `https://js.stripe.com/v3/buy-button.js` plus the `<stripe-buy-button>` web component into a website. Simple-button and card-widget designs are described. React mounting remains in the November prose and the older React example; a newer HTML sample does not deprecate React. A revoked publishable key requires updated embed code. Rendering requires a website domain; local testing uses an HTTP server, and a deployed Content Security Policy must allow `https://js.stripe.com` in both `frame-src` and `script-src`. [Buy-button capture](../../raw/stripe-payment-links-buy-button-2026-11-07.md#L7-L47), [older React example](../../raw/stripe-payment-links-buy-button-2025.md#L24-L28).
+@@ -177,6 +195,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-07-29-payment-links-update-endpoint-new-parameters-2026-11-07|July 29, 2026 Dahlia Payment Link Update parameters changelog]]
++- [[raw/stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07|August 26, 2026 Dahlia Payment Link Connect settings update changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-05-27-adds-card-brand-restrictions-to-payment-links-2026-11-07|May 2026 Payment Link card brand restrictions changelog]]
+ - [[raw/stripe-changelog-acacia-2024-12-18-add-trial-days-update-payment-links-api-2026-11-07|Payment Link trial-period update, 2024-12-18.acacia]]
+ - [[raw/stripe-changelog-acacia-2025-01-27-add-phone-number-collection-update-payment-links-api-2026-11-07|Payment Link phone collection update, 2025-01-27.acacia]]

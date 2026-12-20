@@ -1,0 +1,30 @@
+---
+title: "Stripe — The Product object"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/products/object"
+raw_files:
+  - "stripe-api-products-object-2026-11-07.md"
+tags: [stripe, api-v1, products, prices, catalog]
+---
+
+## Overview
+
+This [[stripe|Stripe]] reference was captured on 2026-11-07. A Product describes what a merchant sells. The `active` field indicates availability for purchase. `default_price` is a nullable ID that can be expanded into a [[source-stripe-api-prices-object|Price object]]. The example shows an active non-live Product with no default Price (lines 9–30 and 40–47). See [[source-stripe-products-prices|Products and Prices]] for catalog lifecycle.
+
+## Customer-facing, shipping, and tax fields
+
+- The object can carry up to eight customer-displayable image URLs and up to 15 marketing features for [[stripe-pricing-table|pricing tables]] (lines 49–59). The optional `unit_label` appears in receipts, invoices, Checkout, and the customer portal when set (lines 82–83).
+- `statement_descriptor` applies only to subscription payments. When multiple Products are billed together, the reference says the first statement descriptor is used. It leaves selection order unspecified (lines 73–74).
+- `package_dimensions` and `shippable` carry nullable shipping details. The nullable `tax_code` ID is expandable. Nullable `tax_details` includes a tax code and optional performance location (lines 67–80).
+
+## Related Pages
+
+- [[source-stripe-products-prices#Create a Product API]] — Product Create inputs and default Price creation.
+- [[source-stripe-pricing-table]] — Pricing Table guide.
+- [Stripe tax categories](https://docs.stripe.com/tax/tax-categories.md) — tax code reference.
+
+## Raw Sources
+
+- [[raw/stripe-api-products-object-2026-11-07|The Product object, captured 2026-11-07]]

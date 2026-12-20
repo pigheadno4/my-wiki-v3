@@ -1,0 +1,85 @@
+{
+  "job_id": "connect-legacy-transfers",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/legacy-transfers",
+  "raw_path": "raw/stripe-connect-legacy-transfers-2026-11-07.md",
+  "raw_sha256": "68f55d428c2b4d4d56534075c7671117b2bcf4655a322d3c5283a627f61d9554",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 121
+    },
+    {
+      "start": 122,
+      "end": 211
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This page describes a legacy version of connected account payouts.",
+      "location": "raw/stripe-connect-legacy-transfers-2026-11-07.md:9"
+    },
+    {
+      "text": "This guide applies solely to *Custom* accounts",
+      "location": "raw/stripe-connect-legacy-transfers-2026-11-07.md:11"
+    },
+    {
+      "text": "The Transfers API is only for moving funds from a connected Stripe account’s balance into their external account.",
+      "location": "raw/stripe-connect-legacy-transfers-2026-11-07.md:114"
+    },
+    {
+      "text": "transfers can’t be created for greater than the aggregate available balance.",
+      "location": "raw/stripe-connect-legacy-transfers-2026-11-07.md:152"
+    },
+    {
+      "text": "The event’s  `failure_reason` property indicates why.",
+      "location": "raw/stripe-connect-legacy-transfers-2026-11-07.md:205"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider entry, line 7",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Payout and Instant Payout authorities, lines 552–559",
+      "finding": "Current-context discovery route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "## Overview and ## Schedule and settlement timing",
+      "finding": "General payout overview already routes Connect separately and includes dated schedule authorities. A historical subsection can make the legacy exception searchable."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-transfers-create.md",
+      "scope": "## Transfer funds to a connected account",
+      "finding": "Modern Connect Transfer uses a connected Stripe account ID as the destination. A dated reciprocal can disambiguate shared endpoint spelling and different direction."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-instant.md",
+      "scope": "## Funds Eligibility (`instant_available` balance) and ## API",
+      "finding": "Separate Instant Payouts route. Legacy limits and balance wording should stay with legacy Custom evidence."
+    }
+  ],
+  "findings": [
+    "Guide applies solely to existing legacy Custom connected-account payouts; newer implementations route to Payouts to connected accounts.",
+    "An account update supplying external_accounts replaces; use external-account create operations to add. Multi-currency selection and debit eligibility have explicit limits.",
+    "Legacy transfer_schedule distinguishes delay and payout cadence, with manual use for up to 90 days and no escrow account support.",
+    "The legacy standard manual transfer example pays to an external destination from a connected balance. Legacy Instant Payouts explicitly require a manual transfer schedule and supported debit destination, and have separate balance eligibility and limits.",
+    "Webhooks include transfer.created, updated, paid and failed with failure_reason. An example missing the connected-account header does not resolve its execution context."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This dated Custom-only guide preserves materially different historical Transfer endpoint destination, schedule, balance, card and webhook semantics that current payout and Connect Transfer versions cannot supply.",
+  "proposed_routing": "Update wiki/sources/source-stripe-payouts.md with a distinct `November 2026 legacy Custom connected account payouts` heading, linked from `## Overview` and wiki/sources/source-stripe-api-transfers-create.md#Transfer funds to a connected account as a historical distinction.",
+  "uncertainties": [
+    "The capture is explicitly for integrations already using this legacy version. Do not apply its cap, intervals, pending balance, events, or destination patterns to current APIs.",
+    "The second standard-transfer cURL source_type example omits the connected-account header present in the first. Preserve example-level difference; no execution or present API compatibility evidence.",
+    "Typical payout arrival and event timing are described separately. Instant threshold of $500/day across accounts is initial platform scope and distinct from historical $9,999 per-transfer US debit restriction."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/legacy-transfers — The November 7 snapshot explicitly describes legacy payouts for Custom accounts and sends other implementations to the connected-account payout guide. Existing destinations are in external_accounts. Account update replaces the destination by default, with separate creation endpoints for adding one. Stripe chooses a destination matching the currency and default_for_currency when needed. Historical debit destinations are US non-prepaid Visa, Mastercard or Discover with USD 9,999 per Instant transfer and generally USD 3,000 otherwise (raw lines 7-15 and raw lines 24-84). transfer_schedule uses delay_days to describe availability and manual/daily/weekly/monthly cadence; manual holds up to 90 days in the connected balance and the guide explicitly disclaims escrow accounts. Legacy /v1/transfers uses the connected account context to pay its external destination, can select source_type, and cannot pay over aggregate available balance even when source components can be negative. The second sample omits the connected-account header found in the first (raw lines 86-152). For this legacy Custom flow, Instant Payouts require `transfer_schedule.interval=manual` (raw line 105) and use `method=instant` with a supported debit destination (raw lines 154-192). They cover available plus pending balance, can run on weekends and holidays and start at USD 500 daily across the platform's connected accounts. Unsupported banks fall back to standard and available_payout_methods restricts the method. Legacy transfer lifecycle events include created, updated, paid and failed, with failure_reason on the failed event (raw lines 154-205). Timing is typical for this legacy flow; no operation, card eligibility or present API equivalence was verified.",
+    "Q2": "https://docs.stripe.com/connect/legacy-transfers — Use source_required, adding a dated legacy Custom payout subsection to wiki/sources/source-stripe-payouts.md from its Overview. Link it reciprocally from wiki/sources/source-stripe-api-transfers-create.md#Transfer funds to a connected account, where the connected account is the destination of a contemporary Connect Transfer. For this older guide it is the source and the payout destination is the connected account's bank account or debit card (raw lines 9-11 and raw lines 110-152). Current connected payout, separate charges/destination charges, country combinations and webhook links are navigation to separate authorities (raw line 9, raw line 84, raw line 114, raw line 196 and raw lines 207-211). Preserve the aged transfer_schedule and transfer event names, pending balance, US card and initial daily cap scopes, missing connected-account header in the second standard example, and typical rather than guaranteed timing (raw lines 86-108, raw lines 124-150 and raw lines 154-205)."
+  }
+}

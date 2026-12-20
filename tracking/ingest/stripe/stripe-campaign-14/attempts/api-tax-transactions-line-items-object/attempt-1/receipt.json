@@ -1,0 +1,78 @@
+{
+  "job_id": "api-tax-transactions-line-items-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/transactions/line_items/object",
+  "raw_path": "raw/stripe-api-tax-transactions-line-items-object-2026-11-07.md",
+  "raw_sha256": "0464edac075a1f6f752d6204c7dd01d755d37f87654b2d8b32ccbec16e08a796",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 78
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If `tax_behavior=inclusive`, then this amount includes taxes.",
+      "location": "raw/stripe-api-tax-transactions-line-items-object-2026-11-07.md:36"
+    },
+    {
+      "text": "For reversals, this is the quantity reversed.",
+      "location": "raw/stripe-api-tax-transactions-line-items-object-2026-11-07.md:51"
+    },
+    {
+      "text": "contains information about what was reversed.",
+      "location": "raw/stripe-api-tax-transactions-line-items-object-2026-11-07.md:57"
+    },
+    {
+      "text": "Taxes are calculated on top of the line item amount (default).",
+      "location": "raw/stripe-api-tax-transactions-line-items-object-2026-11-07.md:63"
+    },
+    {
+      "text": "Represents a partial or full reversal of an earlier transaction.",
+      "location": "raw/stripe-api-tax-transactions-line-items-object-2026-11-07.md:75"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1256–1260 and exact schema search",
+      "finding": "Indexes Stripe Tax without a Tax Transaction Line Item object route."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "Lines 59–84",
+      "finding": "Describes separate calculation, recorded transaction and line-level reversal workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-collect-taxes.md",
+      "scope": "Lines 125–137",
+      "finding": "Supplies dated transaction and reversal workflow scope. It does not define inclusive line amount and reversed quantity on the returned object."
+    }
+  ],
+  "findings": [
+    "The same line type can represent a customer sale/order or a partial or full reversal of an earlier transaction.",
+    "Line `amount` and `amount_tax` use smallest currency units. Inclusive amount contains tax while default exclusive has tax calculated on top.",
+    "For reversals quantity is the reversed quantity. Nullable reversal describes what was reversed and reference is a custom identifier.",
+    "The sample is a non-live original sale line with exclusive tax and a null reversal."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A short object source would preserve material accounting distinctions: gross versus pre-tax amount, reported tax, original sale versus reversal, and reversed quantity. The existing wiki covers workflow but not the object contract.",
+  "proposed_routing": "Add a dated Tax Transaction Line Item object entry under Stripe Tax’s Full Tax API route beside transaction reporting and reversal references.",
+  "uncertainties": [
+    "The capture does not show a reversal fixture or specify reversal sign, detailed nested fields or error handling.",
+    "The test fixture does not prove actual sale, tax remittance or refund execution."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/transactions/line_items/object defines `tax.transaction_line_item` with `type=transaction` for a customer sale or order and `type=reversal` for a partial or full reversal of an earlier transaction. For reversals, quantity is the reversed quantity and nullable `reversal` describes what was reversed (raw lines 27-33, raw lines 50-57, raw lines 71-78). `amount` and `amount_tax` are expressed in smallest currency units. Inclusive `amount` includes tax, while default exclusive tax is on top. The object also has a custom reference, tax code, and nullable Product and metadata (raw lines 35-48, raw lines 53-69). The non-live fixture is an exclusive sale line with null reversal. It does not show reversal signs, nested details or transaction execution (raw lines 9-25, raw lines 56-78).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/tax/transactions/line_items/object on the Stripe Tax transaction and reversal route. The existing guide explains creation and reversal workflow. This capture adds exact factual amount and tax interpretation, line type and conditional quantity and reversal semantics (raw lines 35-39, raw lines 50-78). Preserve the separate monetary fields, exclusive default and original-sale fixture scope. Nested reversal and tax links are navigation beyond the captured field descriptions, and the fixture supplies no reversal amount-sign or bookkeeping outcome (raw lines 9-25, raw lines 56-78)."
+  }
+}

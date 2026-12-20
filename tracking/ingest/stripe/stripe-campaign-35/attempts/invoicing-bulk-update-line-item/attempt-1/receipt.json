@@ -1,0 +1,82 @@
+{
+  "job_id": "invoicing-bulk-update-line-item",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/bulk-update-line-item",
+  "raw_path": "raw/stripe-invoicing-bulk-update-line-item-2026-11-07.md",
+  "raw_sha256": "4876bc2fa71bc1f0060834b3a349b693f53e7be40846db1366998ee838c4272c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 92
+    }
+  ],
+  "quotes": [
+    {
+      "text": "using a line item ID here will result in an error.",
+      "location": "raw/stripe-invoicing-bulk-update-line-item-2026-11-07.md:31"
+    },
+    {
+      "text": "You can reassign `LINE_ITEM_2` to another invoice in another request.",
+      "location": "raw/stripe-invoicing-bulk-update-line-item-2026-11-07.md:55"
+    },
+    {
+      "text": "The invoice must still be in a draft state",
+      "location": "raw/stripe-invoicing-bulk-update-line-item-2026-11-07.md:72"
+    },
+    {
+      "text": "`tax_rates`, or `discounts`.",
+      "location": "raw/stripe-invoicing-bulk-update-line-item-2026-11-07.md:75"
+    },
+    {
+      "text": "a maximum of 50 line items in one API call.",
+      "location": "raw/stripe-invoicing-bulk-update-line-item-2026-11-07.md:76"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoice-line-item lines 1352–1355; api/invoices lines 1377–1387",
+      "finding": "Existing removal, object and invoice API routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Bulk add invoice line items",
+      "finding": "Existing Add route does not specify batch size or partial-failure behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-line-item-invoices-remove-lines-bulk.md",
+      "scope": "Overview; Request example and response discrepancy",
+      "finding": "Existing draft-only removal docs and both behavior labels; example doesn't illustrate stated successful removal."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "March 2025 Basil invoicing parent migration",
+      "finding": "Removes old top-level type from versioned response scope; retain guide's provenance labels separately."
+    }
+  ],
+  "findings": [
+    "Draft bulk add can create lines or attach an unassigned Invoice Item. The latter uses its invoice item ID; line item ID fails (raw lines 11-31).",
+    "Update and Remove use line IDs. Remove delete permanently deletes, unassign permits later reassignment. Guide describes up to 50 updates per call and limited subscription-line editable fields (raw lines 33-76).",
+    "Top-level invoice_metadata works on all three endpoints. The illustration has a repeated lines[0]/lines[1] ID and lines[2] description without corresponding ID (raw lines 78-92)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The wrong identifier can fail a request, while delete and unassign change reusability. The shared draft restriction, mutable fields and dated limit deserve explicit integration routing.",
+  "proposed_routing": "Add a dated section November 2026 managing bulk invoice line items in wiki/sources/source-stripe-subscriptions-invoices.md next to #Bulk add invoice line items, indexed under wiki/stripe-index.md#api/invoice-line-item and linked from wiki/sources/source-stripe-api-invoice-line-item-invoices-remove-lines-bulk.md#Request example and response discrepancy.",
+  "uncertainties": [
+    "Do not generalize the update limit to Add or Remove without their evidence, treat the metadata example as valid, or infer atomicity and exact error codes.",
+    "Use the guide's line type terms to describe behavior, with the independently dated Basil parent migration retained for response field shape."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/invoicing/bulk-update-line-item, the November 7 guide documents multi-line add, update and remove on a draft invoice. Add can create new entries or attach a preexisting unassigned invoice item. For attachment, use the Invoice Item ID in `lines[].invoice_item`; an invoice line item ID causes an error (raw lines 11-31). Update uses the Invoice ID and each line ID; the examples set description, metadata, price and discountability. Remove uses line ID and `behavior`: `delete` is permanent, while `unassign` enables reassignment to another invoice (raw lines 33-66). The guide distinguishes invoiceitem-origin and subscription-origin lines. Subscription lines only support `tax_rates` or `discounts` in this guide. It states a current upper limit of 50 updates per API call, subject to change (raw lines 68-76). All three endpoints accept `invoice_metadata` alongside line changes. The example repeats a line ID at indexes 0 and 1 and supplies an index 2 description without its ID; retain the prose metadata contract without treating this fixture as an executable request (raw lines 78-92). No batch atomicity or actual updated response is shown.",
+    "Q2": "For https://docs.stripe.com/invoicing/bulk-update-line-item, recommend source_required. Add a dated November 2026 managing bulk invoice line items section near wiki/sources/source-stripe-subscriptions-invoices.md#Bulk add invoice line items, indexed under wiki/stripe-index.md#api/invoice-line-item. Link from wiki/sources/source-stripe-api-invoice-line-item-invoices-remove-lines-bulk.md#Request example and response discrepancy. The existing operation references supply generic parameters and result context; this primary establishes factual ID-mix failure, permanent delete versus reusable unassign, subscription field limitations, update cap and shared metadata (raw lines 17-31, raw lines 53-80). The linked object and field lists supply navigation (raw line 17, raw lines 73-75). Preserve draft scope, which entity IDs are used for which operation, the dated cap and the malformed example. Use wiki/sources/source-stripe-api-invoices-object.md#March 2025 Basil invoicing parent migration for versioned response discriminator shape, keeping the guide terminology separate (raw lines 73-76, raw lines 84-92)."
+  }
+}

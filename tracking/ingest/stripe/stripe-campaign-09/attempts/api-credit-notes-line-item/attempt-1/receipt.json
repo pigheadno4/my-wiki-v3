@@ -1,0 +1,88 @@
+{
+  "job_id": "api-credit-notes-line-item",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/credit_notes/line_item",
+  "raw_path": "raw/stripe-api-credit-notes-line-item-2026-11-07.md",
+  "raw_sha256": "eb89c9cc6ba0998e6f341973e9882546ce8de81e3b98d6edff5a44e1c0736e0a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 79
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The integer amount in the smallest currency unit representing the gross amount being credited for this line item, excluding (exclusive) tax and discounts.",
+      "location": "raw/stripe-api-credit-notes-line-item-2026-11-07.md:37"
+    },
+    {
+      "text": "The amount of discount calculated per discount for this line item",
+      "location": "raw/stripe-api-credit-notes-line-item-2026-11-07.md:46"
+    },
+    {
+      "text": "The pretax credit amounts (ex: discount, credit grants, etc) for this line item.",
+      "location": "raw/stripe-api-credit-notes-line-item-2026-11-07.md:58"
+    },
+    {
+      "text": "When the type is `invoice_line_item` there is an additional `invoice_line_item` property on the resource the value of which is the id of the credited line item on the invoice.",
+      "location": "raw/stripe-api-credit-notes-line-item-2026-11-07.md:70"
+    },
+    {
+      "text": "Same as `unit_amount`, but contains a decimal value with at most 12 decimal places.",
+      "location": "raw/stripe-api-credit-notes-line-item-2026-11-07.md:79"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–13",
+      "finding": "Root PSP catalog routes Stripe questions to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 609–615, 657–664 and 693–698; provider search for credit note terms",
+      "finding": "Routes to billing APIs and subscription invoices. No dedicated Credit Note Line Item source was found in the provider catalog."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "Lines 13–60",
+      "finding": "Overview explains Invoice, payment and subscription relationships but does not describe Credit Note Line Item amounts or linkage."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 8–28 and 129–139",
+      "finding": "Covers invoice lifecycle and preview, with related billing routes, rather than the credit-note line response."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits-overview.md",
+      "scope": "Lines 38–54",
+      "finding": "Distinguishes the credit-grant consequences of invoice void versus Credit Note, without defining the line item's gross and pretax fields."
+    },
+    {
+      "path": "raw/stripe-api-credit-notes-2026-11-07.md",
+      "scope": "Fully read lines 1–54",
+      "finding": "Overview describes the finalized-invoice adjustment purpose at line 52 and separate endpoint navigation, with no per-line bookkeeping definitions."
+    },
+    {
+      "path": "raw/stripe-api-credit-notes-lines-2026-11-07.md",
+      "scope": "Fully read lines 1–80",
+      "finding": "Line retrieval explains pagination at line 7 and shows a dated test example at lines 21–62. It depicts several fields but does not define their gross, pretax or line type semantics."
+    }
+  ],
+  "findings": [
+    "The credited line's `amount` is integer minor-unit gross excluding exclusive tax and discounts. `discount_amount`, `discount_amounts` and `pretax_credit_amounts` are separately documented; taxes and tax rates have distinct fields.",
+    "`type` distinguishes a custom line from an invoice line, with the credited line ID provided in `invoice_line_item` for the latter.",
+    "The nullable decimal-string unit amount is documented to at most 12 decimal places. Test/live is object environment and the sample is test mode."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The source is actionable for credit-note reconciliation: a reader must distinguish gross line credit from discount, pretax credit amounts and tax information, and know when an invoice-line foreign key is provided. The Credit Notes overview and line retrieval example lack these definitions, and the current wiki's Billing API and invoice routes do not answer them.",
+  "proposed_routing": "Add a Credit Note Line Item object source under an indexed Stripe Credit Notes API subsection, with a link from the related invoice/billing source route. Cross-route the separate Credit Note line retrieval capture for pagination, and the Billing Credits overview for the distinct credit-grant reinstatement question.",
+  "uncertainties": [
+    "The November object page names no API version and does not give a net credited total formula, operations or state transitions, billing credit reinstatement rules, or a child schema beyond its linked field navigation.",
+    "The related line listing's example version is local to that example. It is not an API revision pin for this object capture."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/credit_notes/line_item describes the credit_note_line_item response object and shows an invoice-linked test example (raw lines 9-26, raw lines 30-34, raw lines 51-52). The integer minor-unit amount is gross excluding exclusive tax and discounts. The object separately represents credited discount, a per-discount breakdown, pretax credits including example categories discounts and credit grants, and tax rates/tax information (raw lines 36-46, raw lines 57-67). A line is type invoice_line_item or custom_line_item; an invoice-linked line carries the credited invoice line ID (raw lines 48-49, raw lines 69-73). Quantity and unit prices can be nullable, and unit_amount_decimal is a string with at most 12 decimal places (raw lines 60-61, raw lines 75-79). The page names no revision and supplies no complete net reconciliation formula, request prerequisites, errors or lifecycle transitions.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/credit_notes/line_item. The current Stripe Billing API overview and Stripe Subscription Invoices route explain invoices and payment relationships; the Billing Credits route explains a separate Credit Note grant consequence. Related Credit Notes overview and retrieval raws cover purpose and pagination, but neither explains how to interpret line amount versus exclusive tax, discounts and pretax credits, or when the line maps to an original invoice line. The primary capture supplies those factual definitions (raw lines 36-49, raw lines 57-73) and decimal precision for field lookups (raw lines 75-79). Index the object under a Credit Notes API route with cross-links to invoice/billing and line retrieval. Treat the nested field query links as navigation (raw lines 45-46, raw lines 57-67); preserve the object’s test example and missing revision, operations and net formula."
+  }
+}

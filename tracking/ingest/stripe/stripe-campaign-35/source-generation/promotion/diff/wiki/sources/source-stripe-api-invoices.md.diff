@@ -1,0 +1,60 @@
+--- wiki/sources/source-stripe-api-invoices.md
++++ wiki/sources/source-stripe-api-invoices.md
+@@ -2,9 +2,11 @@
+ title: "Stripe — Invoices API"
+ type: source
+ date_ingested: 2026-12-01
++date_updated: 2026-12-12
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/invoices"
+ raw_files:
++  - "stripe-invoicing-automatic-charging-2026-11-07.md"
+   - "stripe-api-invoices-2026-11-07.md"
+ tags: [stripe, billing, invoices, api, events, payment-collection]
+ ---
+@@ -15,12 +17,26 @@
+ 
+ - [[source-stripe-api-invoiceitems-object#March 2026 Dahlia Invoice Item decimal quantity]] — 2026-03-25.dahlia reference. Dated Invoice Item decimal-quantity inputs and readback compatibility.
+ 
++- [[source-stripe-invoicing-dashboard-manage-invoices#November 2026 managing Stripe invoices in Dashboard]] — Dashboard invoice find, duplicate and management operations.
++
+ ## Collection and customer credit
+ 
+ - For automatic charges, the family describes automatic finalization followed by a payment attempt. Its timing text says Stripe waits one hour after the last webhook succeeds or the last failed webhook times out, or one hour after creation when neither the account nor its connected platforms have webhooks configured (raw line 118).
+ - Separately, the November [[source-stripe-subscriptions-webhooks#Invoice finalization and delivery|subscription webhook guide]] describes a response to `invoice.created`: without successful acknowledgment, automatic finalization can be delayed up to 72 hours. It excludes custom scheduled finalization, organization endpoints and subscription changes that attempt payment synchronously from the response-delay rule. Its successful-response statement measures an hour to the payment attempt (Subscription Webhooks capture lines 187–196 and 215–223). See [[stripe-subscriptions-invoices]] for the scoped subscription invoice paths.
+ - For email collection, Stripe describes sending the invoice according to email settings and awaiting payment. The email can link to a hosted payment page (raw line 120).
+ - The family says Stripe applies customer credit before calculating amount due. It describes marking below-minimum invoices paid and adding the amount due to the customer's credit balance for the next invoice (raw lines 122–124). The dedicated Customer Balance Transaction object describes `invoice_too_small` as a **debit** to that balance when the amount due is below Stripe's minimum and the customer has no cash balance. Positive transaction amounts debit and negative amounts credit the customer. The `paid` state alone does not show funds were collected. See [[source-stripe-customer-balance]] and `raw/stripe-api-customer-balance-transactions-object-2026-11-07.md`, lines 35–36 and 98–99.
++
++- [[raw/stripe-invoicing-automated-collections-2026-11-07]] — Dated navigation to invoice collection and reconciliation guides.
++
++- [[source-stripe-api-invoices#November 2026 automatic charging for invoices]] — Invoice automatic charging and separate collection and advancement controls.
++
++- [[source-stripe-invoicing-no-code-guide#November 2026 no-code Stripe Invoicing]] — No-code invoice setup and separate collection, retries and reconciliation paths.
++
++### November 2026 automatic charging for invoices
++
++The November 7, 2026 automatic charging guide describes attempting invoice payment through the Dashboard or API when a customer has a stored payment method. Stripe says it sends no invoice notification in this path. To send a receipt for successful payment, enable **Successful payments** in Email settings and add the customer's email address (automatic charging raw lines 5–9).
++
++In the Dashboard, add a card or ACH debit bank account in the customer's **Payment methods** or during invoice creation. Use the card’s overflow menu to make it the default when the customer has more than one. With the API, select `collection_method=charge_automatically`. See [[source-stripe-api-invoices-create#Automatic advancement and collection|Invoice Create advancement and collection settings]] for the separate controls on advancing a draft and choosing how to collect it (automatic charging raw lines 11–19).
+ 
+ ## Invoice events
+ 
+@@ -47,6 +63,12 @@
+ 
+ - [[raw/stripe-changelog-clover-2025-10-29-invoice-payment-attempt-required-event-2026-11-07]] — 2025-10-29.clover reference. Dated Invoice payment attempt required event in merchant-owned external processing.
+ 
++- [[source-stripe-invoicing-e-invoicing#Stripe and provider responsibilities]] — E-invoice generation and delivery boundary, identifiers and rejection paths.
++
++- [[source-stripe-invoicing-integration-workflow-transitions#Invoice actions, events and resulting states]] — Invoice action-to-state transitions, automatic timing and historical field caveats.
++
++- [[source-stripe-invoicing-payment-methods#November 2026 Invoicing payment method support]] — Invoice payment method support, Dashboard and Connect defaults and finalization errors.
++
+ ## Reviewed Invoice API routes
+ 
+ - Preview and create: [[source-stripe-api-invoices-create-preview]] and [[source-stripe-api-invoices-create]].
+@@ -71,4 +93,5 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-invoicing-automatic-charging-2026-11-07|Automatic charging guide, captured 2026-11-07]]
+ - [[raw/stripe-api-invoices-2026-11-07|Invoices API family, captured 2026-11-07]]

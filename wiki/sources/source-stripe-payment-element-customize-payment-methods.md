@@ -29,6 +29,8 @@ The Payment Element checks blocked cards in the browser and shows an error durin
 
 The guide says **Apple Pay cannot filter prepaid cards** and **Google Pay cannot filter debit cards**. Separately, for **Elements with Checkout Sessions**, Checkout enforces blocked funding types at payment confirmation. Keep that Checkout Sessions confirmation clause specific to that path and to funding types; it is not a blanket claim about all PaymentIntent integrations or all brand filters.
 
+- [[source-stripe-api-checkout-sessions-create#August 2026 Dahlia Checkout card funding type restrictions]] — 2026-08-26.dahlia reference. Dated Checkout Session Create funding type restrictions and separate client-side filters.
+
 ## Accordion count
 
 In accordion layout, up to **five** methods appear by default and the rest sit behind **More**. `layout.visibleAccordionItemsCount` changes the visible count; `0` removes More and renders all available methods. This display count does not override transaction eligibility. The April and November captures agree on this behavior and on the ordering and auto-hide rules.

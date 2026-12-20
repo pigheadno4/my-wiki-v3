@@ -1,0 +1,86 @@
+{
+  "job_id": "api-events-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/events/list",
+  "raw_path": "raw/stripe-api-events-list-2026-11-07.md",
+  "raw_sha256": "e874145afb23d6b0cd236b0e9ce35c8b95800b746180c015b1c4e222090680e1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 58
+    },
+    {
+      "start": 59,
+      "end": 107
+    }
+  ],
+  "quotes": [
+    {
+      "text": "List events, going back up to 30 days.",
+      "location": "raw/stripe-api-events-list-2026-11-07.md:7"
+    },
+    {
+      "text": "not according to your current Stripe API version or `Stripe-Version` header",
+      "location": "raw/stripe-api-events-list-2026-11-07.md:7"
+    },
+    {
+      "text": "\"api_version\": \"2019-02-19\"",
+      "location": "raw/stripe-api-events-list-2026-11-07.md:29"
+    },
+    {
+      "text": "events which are still pending or have failed all delivery attempts to a webhook endpoint",
+      "location": "raw/stripe-api-events-list-2026-11-07.md:88"
+    },
+    {
+      "text": "You may pass either `type` or `types`, but not both.",
+      "location": "raw/stripe-api-events-list-2026-11-07.md:103"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "627, 729-731, 818-821",
+      "finding": "Routes to Subscription Webhooks, API versions and SDK/CLI concerns."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-versions.md",
+      "scope": "18-22",
+      "finding": "Existing distinction between event serialization and API request/webhook endpoint version, but no list recovery or filtering facts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "28-34",
+      "finding": "Existing product workflow and delivery context distinct from REST listing."
+    },
+    {
+      "path": "wiki/concepts/stripe-cli.md",
+      "scope": "102-110",
+      "finding": "Existing tool-specific resend and path validation evidence, not a List API contract."
+    },
+    {
+      "path": "raw/stripe-api-events-2026-11-07.md",
+      "scope": "1-23 (complete)",
+      "finding": "Family lists GET routes and single-event 30-day access without describing list delivery and type filters."
+    }
+  ],
+  "findings": [
+    "Events List is a read-only v1 endpoint with up to 30 days of coverage. Each event's data is formatted at its creation-time API version identified by its api_version. The Endive header versus 2019-02-19 fixture illustrates this difference.",
+    "`delivery_success=false` returns pending events or events for which all attempts to an endpoint have failed; it is not a permanent-failure-only filter. `type` allows one event or wildcard, while `types` allows up to 20 exact names and cannot be combined with `type`.",
+    "Creation interval and cursor/limit parameters control retrieval. A GET filtered by delivery status supplies records; it does not resend them."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The historical payload version, retrieval window, delivery failure versus pending scope, and mutually exclusive filters determine correct recovery queries. None of the existing product or API-version routes supplies the combined List contract.",
+  "proposed_routing": "Add a compact Events List API entry to the Stripe API reference, linked from API Versions, the v1 Events family, and existing webhook troubleshooting context. Link the endpoint object and taxonomy separately.",
+  "uncertainties": [
+    "No resend, full payload compatibility across versions, single failed delivery attempt as a failure classifier, or history beyond 30 days is established. The sample response is illustrative and is not evidence that its timestamps fall inside a live rolling query window."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/events/list defines up to 30 days of v1 Event history and creation-time api_version rendering instead of using the list request's version in raw line 7. Raw lines 9-16 and 20-80 illustrate a test-mode SetupIntent event with api_version 2019-02-19 under a 2026-10-28.endive request. Raw lines 84-88 supply creation interval and delivery_success, with false covering pending or all attempts failed to an endpoint. Raw lines 90-103 define the cursors, limit of 1–100 with default 10, and either wildcard-capable type or up to 20 specific names via types. Raw line 107 defines list data and an empty array when exhausted. The capture does not show redelivery, guarantee event order, or supply a history beyond the stated window.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/events/list. The retention/version contract in raw line 7 and delivery/type filter behavior in raw lines 84-103 are factual. The Event object and nested filter links are navigation. The existing How API versioning works and Subscription Webhooks routes cover payload version and subscription delivery context; the Events family maps the route without these List parameters. Add the dated List operation in a Stripe Events API route and distinguish pending from exhausted delivery, list wildcards from webhook subscriptions, and historical event data version from the request header or webhook endpoint configuration."
+  }
+}

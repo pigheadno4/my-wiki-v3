@@ -1,0 +1,109 @@
+{
+  "job_id": "api-setup-intents-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/setup_intents/object",
+  "raw_path": "raw/stripe-api-setup-intents-object-2026-11-07.md",
+  "raw_sha256": "a10d580dc27d6949c11ee763e63efbe825404a6364649e16f4a637499387638c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 135
+    },
+    {
+      "start": 136,
+      "end": 205
+    },
+    {
+      "start": 206,
+      "end": 275
+    },
+    {
+      "start": 276,
+      "end": 345
+    },
+    {
+      "start": 346,
+      "end": 410
+    },
+    {
+      "start": 411,
+      "end": 478
+    },
+    {
+      "start": 479,
+      "end": 546
+    },
+    {
+      "start": 547,
+      "end": 619
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe will only use methods in this list when determining the payment methods to offer.",
+      "location": "raw/stripe-api-setup-intents-object-2026-11-07.md:53"
+    },
+    {
+      "text": "It cannot be set to true when setting up a PaymentMethod for a Customer",
+      "location": "raw/stripe-api-setup-intents-object-2026-11-07.md:358"
+    },
+    {
+      "text": "Payment methods attached to other Customers cannot be used with this SetupIntent.",
+      "location": "raw/stripe-api-setup-intents-object-2026-11-07.md:381"
+    },
+    {
+      "text": "Payment methods attached to other Accounts cannot be used with this SetupIntent.",
+      "location": "raw/stripe-api-setup-intents-object-2026-11-07.md:386"
+    },
+    {
+      "text": "If the payment method is `card_present` and isn’t a digital wallet, then the",
+      "location": "raw/stripe-api-setup-intents-object-2026-11-07.md:592"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 98, 258–262, 623 and 1127",
+      "finding": "Routes SetupIntent workflows and the distinct PaymentIntent object; no dedicated SetupIntent object source appeared."
+    },
+    {
+      "path": "wiki/sources/source-stripe-save-and-reuse-elements.md",
+      "scope": "lines 29–39",
+      "finding": "Distinguishes successful setup, attachment, redisplay and later payment, with a separately dated writable-method-list change."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-setup-intents.md",
+      "scope": "lines 13–28",
+      "finding": "Explains subscription-specific pending setup and failure states."
+    },
+    {
+      "path": "wiki/sources/source-stripe-nz-becs-migrate-from-processor.md",
+      "scope": "lines 29–32 and 51–52",
+      "finding": "Cites this raw for NZ BECS nullable method and setup status."
+    }
+  ],
+  "findings": [
+    "SetupIntent separates future usage, continuation, latest attempt, and prior setup error. The non-live fixture does not show collection.",
+    "Successful setup attaches to the specified Customer or Account, with an ownership restriction on existing attached methods. Self-attachment and non-wallet card-present generated-card behavior have separate scopes.",
+    "Allowed and excluded methods are distinct from the payment_method_types response field."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing setup guides are flow-specific. A generic object contract exposes distinct ownership, Terminal attachment and lifecycle fields.",
+  "proposed_routing": "Index a dated SetupIntent object source and link the save/reuse, subscription, and NZ BECS routes.",
+  "uncertainties": [
+    "Digital-wallet card_present attachment, ownership precedence, account-specific eligibility and exact transition ordering are unresolved."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/setup_intents/object documents six setup statuses and future usage. on_session is for reuse only when the customer is in checkout. off_session applies if the customer may be absent and is the default. next_action describes continuation, and last_setup_error and latest_attempt supply prior confirmation context. Multi-use and single-use mandates are separate (raw lines 570-619). With customer or customer_account, successful setup attaches to that Customer or Account, respectively. Methods attached to another corresponding owner are excluded. attach_to_self is for the in-context account's own money movement and cannot be true when setting up for a Customer (raw lines 355-358 and raw lines 378-386). For non-wallet card_present, the latest attempt's generated_card is attached to the Customer. Digital-wallet behavior is unspecified (raw lines 591-592). Stripe calls for TLS and protecting the frontend client secret from storage, logging, and exposure to anyone other than the customer (raw lines 370-373). The test fixture is requires_payment_method and does not demonstrate collection (raw lines 9-42).",
+    "Q2": "https://docs.stripe.com/api/setup_intents/object is source_required. The indexed workflows cover specific flows, and the NZ BECS migration source uses this capture for nullable fields. A dedicated object route answers ownership, self-attachment, and the non-wallet Terminal exception (raw lines 355-358, raw lines 378-386 and raw lines 591-592). Preserve the distinction between allowed/excluded fields and payment_method_types on the response. Nested tabs and payment-method links are navigation beyond the captured descriptions. The enums cannot establish account-specific eligibility or request write support (raw lines 52-54, raw lines 391-393 and raw lines 594-619)."
+  }
+}

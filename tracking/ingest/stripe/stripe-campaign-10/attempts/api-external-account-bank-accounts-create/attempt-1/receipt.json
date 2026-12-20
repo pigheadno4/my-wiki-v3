@@ -1,0 +1,77 @@
+{
+  "job_id": "api-external-account-bank-accounts-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/external_account_bank_accounts/create",
+  "raw_path": "raw/stripe-api-external-account-bank-accounts-create-2026-11-07.md",
+  "raw_sha256": "79de9fae0212259fbb8f791ea5f69773b23663a135d73e184bfc1528cca798f8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 54
+    }
+  ],
+  "quotes": [
+    {
+      "text": "is `application` (includes [Custom accounts](https://docs.stripe.com/connect/custom-accounts.md)).",
+      "location": "raw/stripe-api-external-account-bank-accounts-create-2026-11-07.md:7"
+    },
+    {
+      "text": "the new account will become the default only if the `default_for_currency` parameter is set to `true`.",
+      "location": "raw/stripe-api-external-account-bank-accounts-create-2026-11-07.md:9"
+    },
+    {
+      "text": "or a dictionary containing a user’s bank account details (with the options shown below).",
+      "location": "raw/stripe-api-external-account-bank-accounts-create-2026-11-07.md:43"
+    },
+    {
+      "text": "When set to true, or if this is the first external account added in this currency, this account becomes the default external account for its currency.",
+      "location": "raw/stripe-api-external-account-bank-accounts-create-2026-11-07.md:47"
+    },
+    {
+      "text": "Returns the bank account object",
+      "location": "raw/stripe-api-external-account-bank-accounts-create-2026-11-07.md:54"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 547–556, 723–727 and 824–828",
+      "finding": "Routes to Stripe Payouts and the existing Connect Accounts v1 update source."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 37–48",
+      "finding": "Supported Bank Account Types distinguishes the Accounts v1 update and points to separate bank/card creation, with external status routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "Lines 14–28",
+      "finding": "Specifies that updating the connected Account with external_account defaults and deletes the old per-currency destination, and directs separate create for adding without replacement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "Lines 40–48",
+      "finding": "Documents bank and currency scope in the payout guide, without this creation operation."
+    }
+  ],
+  "findings": [
+    "External Bank Account creation requires a connected Account whose controller requirement collection is application, including Custom accounts.",
+    "The first external account in a currency becomes default; with an existing bank account, the new bank account becomes default only if requested. The capture does not give every mixed card/bank scenario or old account removal semantics.",
+    "The endpoint accepts a token or bank details, with required Account ID and external_account and optional metadata and default flag."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing account update route warns about replacing and deleting the prior default. This separate create operation supplies its own platform scope and currency-default behavior, which guide the choice of safe endpoint.",
+  "proposed_routing": "Add a Create External Bank Account API source to the Stripe provider index and cross-link the Payouts concept and Accounts v1 update source's Payout destinations and validation section.",
+  "uncertainties": [
+    "The sample version applies to the curl example. The capture does not document error codes, actual payout eligibility, full nested bank details schema, or effects on a prior default's existence when explicitly changing defaults."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/external_account_bank_accounts/create documents creating a bank account on a connected Account with controller.requirement_collection=application, including Custom accounts (raw lines 5-7). Where no other external account exists in that currency, the new one becomes default; where a bank account already exists in that currency, the new one becomes default only if default_for_currency=true (raw line 9, raw lines 45-47). The POST sample uses /v1/accounts/{id}/external_accounts, a bank-token placeholder value and 2026-10-28.endive. The endpoint requires Account ID and external_account as a token or dictionary, accepts optional metadata and returns a bank account (raw lines 11-18, raw lines 40-54). The capture does not specify detailed failures, previous-default deletion on an explicit default change, or live payout readiness.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/external_account_bank_accounts/create. The Stripe Payouts concept and Connect Accounts v1 update source already identify the separate create route when adding a destination, while the update route has documented destructive replacement effects. This capture provides the factual application-controller rule, same-currency selection and exact result of default_for_currency (raw lines 5-9, raw lines 42-54). Index the separate create API route from those existing sources. Preserve scoped role and prior-account wording, the example-only revision (raw lines 13-18) and missing errors and payout proof. Nested bank fields remain linked navigation (raw line 42)."
+  }
+}

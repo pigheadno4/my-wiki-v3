@@ -1,0 +1,72 @@
+{
+  "job_id": "data-analytics-supported-metrics",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/analytics/supported-metrics",
+  "raw_path": "raw/stripe-data-analytics-supported-metrics-2026-11-07.md",
+  "raw_sha256": "df9f017def537880442f2a3b0c772e7559a5a8ff1db933a963aec62cc2671f30",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 544
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The `filters` field alone switches the source to line-item grain, even without `group_by`.",
+      "location": "raw/stripe-data-analytics-supported-metrics-2026-11-07.md:64"
+    },
+    {
+      "text": "Don’t sum bucket rates or take their unweighted mean to calculate an overall conversion rate.",
+      "location": "raw/stripe-data-analytics-supported-metrics-2026-11-07.md:158"
+    },
+    {
+      "text": "A zero doesn’t mean that the platform has no active connections.",
+      "location": "raw/stripe-data-analytics-supported-metrics-2026-11-07.md:386"
+    },
+    {
+      "text": "This metric requires separate private preview enablement for your platform, in addition to Analytics API access.",
+      "location": "raw/stripe-data-analytics-supported-metrics-2026-11-07.md:464"
+    },
+    {
+      "text": "Grouped queries without groups return an empty result.",
+      "location": "raw/stripe-data-analytics-supported-metrics-2026-11-07.md:507"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 692–693 and 2004–2011",
+      "finding": "Existing Analytics references cover Billing Dashboard metrics and Meter Usage; the provider index does not surface this Analytics API metric catalog."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-analytics.md",
+      "scope": "Overview, lines 14–19; Usage metrics, lines 90–94",
+      "finding": "Related Dashboard definitions, not this versioned API catalog or query rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-subscriptions-usage-based-analytics.md",
+      "scope": "Public-preview Meter Usage Analytics API, lines 15–19; Query windows, dimensions and tenants, lines 21–25",
+      "finding": "Separate GET Meter Usage endpoint, query shape and access qualification."
+    }
+  ],
+  "findings": [
+    "The November Analytics API catalog gives namespaces, names and mode-specific IDs, measures, dimensions, default and per-metric behavior, and examples for POST metric_query.",
+    "Payments and Checkout product/price filters can change the population even without grouping. Active Connect connections is an event-day balance with a zero sentinel, and support cases have a separate access gate and distinct missing-data semantics."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The catalog provides durable, consequential data interpretation and request constraints without an existing matching API route. Dashboard Billing analytics and the Meter Usage API cannot answer these API-specific questions.",
+  "proposed_routing": "Create a dated Analytics API supported-metrics source route in wiki/stripe-index.md. Link the neighboring wiki/sources/source-stripe-billing-analytics.md#Usage metrics and wiki/sources/source-stripe-billing-subscriptions-usage-based-analytics.md#Public-preview Meter Usage Analytics API as distinct Analytics surfaces.",
+  "uncertainties": [
+    "The capture provides documented metric behavior and request examples for the preview version, not actual merchant metrics, current entitlement or a successful query. General defaults have substantive per-metric exceptions.",
+    "Support-case response/resolution/CSAT dimensions give count distributions, with null source buckets for unmeasured attributes. That is not the same as an average or the Dashboard top-five table."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/analytics/supported-metrics This November 7 catalog defines Analytics API metrics across recurring revenue, trials, usage, Payments, Checkout, and Connect. It lists mode-specific IDs, namespaces, units and dimensions. The defaults are day/week/month/year, typical hourly freshness, requested or account-default currency for money, and requested or account-default time zone, subject to exceptions (raw lines 5-47). The Payments metrics normally measure succeeded payments. Filtering or grouping by `product_id` or `price_id` switches to pre-discount attributed line-item volume or average line-item amount, even with no `group_by`; the results use default-currency minor units with a null currency field and reject a request `currency`. The Checkout funnel similarly switches from unique-session counts per bucket to matching line items and uses succeeded divided by initiated per bucket in basis points, which cannot be summed or averaged unweighted. These metrics refresh daily (raw lines 49-92, raw lines 117-171). MRR and ARR include active and past-due subscriptions; rolling MRR growth in basis points returns zero with zero prior MRR. Trial conversion is rolling over ended trials and has no supported dimensions. The two usage metrics exclude LAST/MAX meters; the documented gross usage-revenue availability starts 2025-04-02 (raw lines 202-334). Connect daily active connections is a platform-wide closing balance including prior history, queried alone with complete UTC event days, no dimensions, and no summing across dates; zero on an eventless day does not imply no active connections. Connect monetary metrics use platform-default currency, with up to 24 hours to reflect a change. Take rate is payments margin divided by gross pay-in, returning zero for zero or null volume (raw lines 336-458). Support-case count excludes cases filed by the platform for an account, requires separate private preview and both analytics and support-case read access, and retains platform and mode boundaries. It gives count distributions with null buckets for missing source measurements, daily freshness, zero ungrouped empty time buckets versus empty grouped results, filter and grouping limits and no request currency. The common selector works in either mode while IDs are mode-specific (raw lines 460-544). The requests illustrate `2026-10-28.preview` and establish neither actual totals nor current account enablement (raw lines 94-115, raw lines 512-544).",
+    "Q2": "https://docs.stripe.com/data/analytics/supported-metrics Use source_required. There is no matching Analytics API metric-catalog route in the provider index. Add one there and cross-link the distinct Dashboard and Meter Usage sources at wiki/sources/source-stripe-billing-analytics.md#Usage metrics and wiki/sources/source-stripe-billing-subscriptions-usage-based-analytics.md#Public-preview Meter Usage Analytics API. The preview REST example, product/price-induced grain changes, non-additive UTC connection balance, and gated support-case rules are factual retention points, while generic metric anchors and detailed dimension/ID tables are locators (raw lines 49-92, raw lines 117-171, raw lines 372-397, raw lines 460-544). Preserve per-metric departures from the general freshness, time-zone and currency defaults, account/platform and sandbox/live boundaries, and distinguish eventless balance zeros, grouped emptiness and unmeasured buckets. The capture does not establish current access or production results (raw lines 11-16, raw lines 60-64, raw lines 382-386, raw lines 462-474, raw lines 497-510, raw line 544)."
+  }
+}

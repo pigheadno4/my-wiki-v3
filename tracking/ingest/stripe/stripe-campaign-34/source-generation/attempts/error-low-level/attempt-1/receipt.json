@@ -1,0 +1,36 @@
+{
+  "job_id": "error-low-level",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — API v1 idempotent requests\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/idempotent_requests\"\nraw_files:\n  - \"stripe-error-low-level-2026-11-07.md\"\n  - \"stripe-api-idempotent-requests-2026-11-07.md\"\ntags: [stripe, api-v1, idempotency, retries, errors]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes using a stable `Idempotency-Key` on a v1 `POST` so a retry of the same operation can reuse the original result. All v1 `POST` requests accept keys. Sending a key on v1 `GET` or `DELETE` has no effect (raw lines 14–18 and 26).\n\n## When Stripe saves or replays a result\n\n- Once endpoint execution begins, Stripe saves the first status code and body for the key. Repeating the request returns the saved result, including a `500` response (raw lines 18 and 24).\n- A validation failure or conflict with another concurrently executing request does not save a result when execution never begins. The reference says those requests can be retried. If incoming parameters differ from the original keyed request, the idempotency layer errors (raw lines 22–24).\n- A key can be removed after it is at least 24 hours old. Reusing a pruned key starts a new request. The capture does not guarantee the exact pruning time (raw line 22).\n\n- [[raw/stripe-changelog-2015-09-03-reuse-idempotency-tokens-alter-error-2026-11-07]] — 2015-09-03 historical Stripe API note. Requests that reuse idempotency tokens but alter request parameters now throw an error.\n\n## Key construction and related routes\n\nThe client creates a key of up to 255 characters. Stripe suggests a version 4 UUID or another high-entropy string and advises against including sensitive data. The non-live curl fixture illustrates a keyed Customer create (raw lines 7–12 and 20).\n\nThe same reference describes v2 retry behavior separately. v2 skips successful operations, retries failed portions where possible, and returns an updated response or an error. See [[source-stripe-api-v2-overview#Idempotent replay]] for the separately dated replay scope (Idempotent requests raw line 18).\n\n- [[source-stripe-api-errors]] — API error categories, including idempotency errors.\n- [[stripe-node-sdk#Retry Logic]] — versioned SDK retry and automatic-key behavior.\n\n## November 2026 Stripe advanced HTTP error handling\n\nThe November 7 advanced HTTP guide distinguishes content, network and server errors. Its idempotency and replay instructions apply to API v1. It directs API v2 callers to [[source-stripe-api-v2-overview#Idempotent replay|separate replay behavior and its 30-day window]]. In v1, GET and DELETE do not need keys. The POST instructions below apply to a keyed operation (advanced guide raw lines 9–25 and 76–90).\n\n- **Content errors:** Inspect `code` where present. Once v1 POST execution begins, the keyed result can include an error, such as a cached `400`. Failures before execution, such as invalid parameters, an invalid key or rate limiting in that phase, do not cache a result. Resolve the cause. If `409` indicates the same key is still executing, wait and retry with the same key and parameters. Before changing parameters and using a fresh key, establish that the original request did not succeed and is no longer executing (advanced guide raw lines 27–37).\n- **Unknown outcome:** For an ambiguous network failure, reuse the original key and parameters only in the first 24 hours. Retention is at least 24 hours, but using an old key after pruning can start a new request. If still unresolved at 24 hours, stop using either key. Retrieve the resource, check the Dashboard and reconcile with verified webhook events. Contact Stripe Support before repeating the operation if its outcome stays unknown (advanced guide raw lines 39–49, 60–68 and 80–95).\n- **Server errors:** A `500` can have side effects. A keyed v1 POST replays a cached `500` while retained. Stripe's incident reconciliation may emit events for created objects without changing the cached response, and may leave some operations unresolved (advanced guide raw lines 58–68).\n\n`Idempotent-Replayed: true` identifies a replay. `Stripe-Should-Retry: true` calls for exponential backoff. A value of `false` says to stop retrying. When absent, use the status and other response information. Automatic retry defaults vary by SDK, version and client construction. Persist an operation's key for retries across SDK calls or process restarts when needed (advanced guide raw lines 45–49 and 88–107).\n\nSee [[source-stripe-api-errors#HTTP status and error type|REST error status and type]] and the [[source-stripe-api-errors#November 2026 Stripe API error code catalog|individual error-code catalog]] for their separate scopes.\n\n## Raw Sources\n\n- [[raw/stripe-error-low-level-2026-11-07|November 2026 capture]]\n\n- [[raw/stripe-api-idempotent-requests-2026-11-07|Idempotent requests, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "The idempotency and response replay guidance applies to API v1.",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:13"
+    },
+    {
+      "text": "A new key can start a second operation.",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:36"
+    },
+    {
+      "text": "the operation might have produced side effects even though you received an error.",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:60"
+    },
+    {
+      "text": "don’t retry with either the old key or a new one.",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:86"
+    },
+    {
+      "text": "`Idempotent-Replayed: true`",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:97"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-error-low-level-2026-11-07.md",
+  "raw_sha256": "a1492b616079b74aa1809b2a911a8c26c5b15353359e400b24e798405c844272",
+  "status": "candidate_ready"
+}

@@ -37,6 +37,10 @@ stripe.coupons.create({
 
 Multiple promotion codes can map to one coupon: `FALLPROMO` and `SPRINGPROMO` → same 25% coupon.
 
+- [[source-stripe-subscriptions-coupons#March 2025 Basil coupon duration restriction and reversal]] — 2025-03-31.basil reference. Historical amount-off forever coupon restrictions and January 2026 Clover reversal.
+
+- [[source-stripe-subscriptions-coupons#January 2026 Clover amount-off forever coupon restoration]] — 2026-01-28.clover reference. Dated restoration and distinct preexisting coupon and Checkout scopes.
+
 ## Promotion Code Restrictions
 
 | Restriction | Param | Notes |
@@ -46,6 +50,8 @@ Multiple promotion codes can map to one coupon: `FALLPROMO` and `SPRINGPROMO` �
 | Minimum amount | `restrictions.minimum_amount` + `minimum_amount_currency` | Checked at redemption; only initial payment for subscriptions |
 | Expiration | `expires_at` | Can't exceed coupon's `redeem_by`; inherits coupon `redeem_by` if unset |
 | Redemption limit | `max_redemptions` | Can't exceed coupon's `max_redemptions` |
+
+- [[source-stripe-subscriptions-coupons#Create a promotion code API]] — Create a promotion code through the dated API, alongside the separate Checkout redemption rules.
 
 ## Code Uniqueness Rules
 
@@ -68,6 +74,8 @@ Multiple promotion codes can map to one coupon: `FALLPROMO` and `SPRINGPROMO` �
 - **Fulfillment**: handle `checkout.session.completed` — NOT PaymentIntent events; free sessions have no associated PaymentIntent
 - **Payment Links + Pricing Tables**: default for accounts created after Aug 17, 2023; older accounts enable in Checkout Settings (3-day grace period — cannot disable after 3 days)
 - **Testing sandbox**: use `+no_cost_orders` email suffix (e.g., `j.appleseed+no_cost_orders@example.com`)
+
+- [[raw/stripe-changelog-2023-08-16-no-cost-orders-checkout-session-2026-11-07]] — August 2023 historical Checkout one-time no-cost order collection behavior.
 
 ## Related Pages
 

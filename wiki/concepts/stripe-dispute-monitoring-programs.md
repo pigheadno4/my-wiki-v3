@@ -14,6 +14,8 @@ Card networks operate programs for elevated disputes, fraud, and card testing. P
 - Disputes Stripe handles silently (no Dashboard entry) **still count** for network monitoring
 - Unescalated inquiries, EFWs, and RDR movements don't count as disputes
 
+- [[source-stripe-data-query-disputes-and-fraud-data#November 2026 Stripe dispute and fraud data queries]] — Disputes and fraud reporting tables with exact measurement scope.
+
 ## Visa Programs
 
 ### VAMP (Visa Acquirer Monitoring Program)
@@ -93,3 +95,5 @@ Exit: below threshold for 1 quarter.
 
 - [[source-stripe-disputes-monitoring-programs]] — May and November 2026 general guide to VAMP, Asia Pacific MERP, US VSEFP, Mastercard and AusPayNet thresholds, conditional consequences, dashboard data authority, and prevention practices
 - [[source-stripe-disputes-measuring]] — dispute activity vs rate metric definitions
+
+- [[source-stripe-data-query-disputes-and-fraud-data#November 2026 Stripe dispute and fraud data queries]] — November 2026 Sigma and Data Pipeline joins for disputes and Radar, with limitations of the sample monitoring estimates.

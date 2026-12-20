@@ -1,0 +1,49 @@
+--- wiki/concepts/stripe-usage-based-billing.md
++++ wiki/concepts/stripe-usage-based-billing.md
+@@ -66,18 +66,31 @@
+ 
+ - Event name (must match meter config)
+ - Customer identifier
+-- Numerical usage value (sent as a **string** in the payload; decimals supported)
++- Numerical usage value, sent as a **string** in the payload.
++- The recording-usage guide says numeric usage values can include decimals. The [[source-stripe-usage-based-billing-recording-usage-api#November 2026 Create a Billing Meter Event with v2 validation|November v2 Create reference]] documents a positive-integer requirement in its `payload_invalid_value` error row. Decimal acceptance on that endpoint remains unresolved.
+ - Optional: timestamp, meter-event `identifier` (auto-generated if omitted), segmentation dimensions. Use a separate idempotency key to prevent duplicate reporting; the captures do not identify the event identifier as that key.
+ 
+ Timestamp constraints: within the past **35 calendar days** and no more than **5 minutes in the future** (clock drift allowance). This is an event-acceptance window, not an invoice-inclusion guarantee: Stripe might accept an event after finalization and include it in meter summaries without updating the finalized invoice or adding its usage to the next invoice. Threshold invoices include only usage Stripe receives before invoice creation; receipt before creation is not an inclusion guarantee. See [[source-stripe-usage-based-billing-recording-usage-api]] and [[source-stripe-usage-based-billing-configure-grace-period]] for dated rules and exceptions.
+ 
+ Rate limits (v1 Meter Event endpoint, live mode): **1,000 calls/second per Stripe account**, separate from its global request limit, plus **one concurrent call per customer per meter**; **100 ops/second** regular limit for Connect platform requests using `Stripe-Account` header. Mitigate higher volume by pre-aggregating or using API v2 streams. See [[source-stripe-usage-based-billing-recording-usage-api]] for sandbox and dimension limits.
+ 
+-**API v2 — Meter Event Streams**: up to **10,000 events/second** (live only; contact sales for up to 200,000/s). Uses 15-minute stateless auth sessions: `client.v2.billing.meterEventSession.create()` → token → `client.v2.billing.meterEventStream.create({ events: [...] })`. Stream events are not logged in Workbench Logs.
++**API v2 — Meter Event Streams**: The November usage recording guide describes up to 10,000 events per second in live mode and documents 15-minute stateless authentication tokens. The [[source-stripe-usage-based-billing-recording-usage-api#November 2026 Submit Meter Event Stream events|November async submission reference]] instead states up to 10,000 requests per second in live mode, with a separate cap of 100 events per request. These captures leave the difference in units unresolved.
++
++The same usage guide directs higher-volume integrations to contact sales for up to 200,000 events per second. Its SDK example creates a session with `client.v2.billing.meterEventSession.create()` and uses the token for `client.v2.billing.meterEventStream.create({ events: [...] })`. The guide says stream requests are excluded from Workbench Logs.
++
++- [[raw/stripe-api-v2-meter-event-streams-2026-11-07]] — Meter Event Streams API family and operation map.
++
++- [[raw/stripe-api-v2-meter-event-streams-meter-event-sessions-create-2026-11-07]] — Create a Meter Event Session and retrieve the 15-minute stream authentication token.
++
++- [[raw/stripe-api-v2-meter-event-streams-meter-event-sessions-object-2026-11-07]] — Meter Event Session object, token and expiry fields.
+ 
+ API: `stripe.billing.meterEvents.create({ event_name, payload: { stripe_customer_id, value } })`
+ 
+ The November 2026 [[source-stripe-usage-based-billing-recording-usage-api#Create a Billing Meter Event API|Create a Billing Meter Event API reference]] says an omitted event `timestamp` defaults to the current timestamp and event `identifier` uniqueness is enforced for a rolling period of at least 24 hours. The guide's separate idempotency-key and adjustment cancellation rules have their own scope.
++
++- The [[source-stripe-usage-based-billing-recording-usage-api#November 2026 v2 Meter Event object|November v2 Meter Event object reference]] distinguishes object creation time from usage time and documents v2's rolling 24-hour identifier rule.
++
++- [[raw/stripe-api-v2-meter-events-2026-11-07]] — The separate v2 Meter Events family and synchronous operation map.
+ 
+ **Meter event summary** — retrieve a customer's aggregated usage for any custom time range. Updates asynchronously as events are processed.
+ 
+@@ -223,6 +236,12 @@
+ Subscribe via Workbench event destination with **Thin** payload style. Fetch full details with `client.v2.core.events.retrieve(id)` → `event.fetchRelatedObject()`.
+ 
+ Error codes (`reason.error_types.code`): `meter_event_customer_not_found`, `meter_event_no_customer_defined`, `meter_event_dimension_count_too_high`, `archived_meter`, `timestamp_too_far_in_past`, `timestamp_in_future`, `meter_event_value_not_found`, `meter_event_invalid_value`, `no_meter`.
++
++- [[raw/stripe-api-v2-billing-meter-event-adjustments-2026-11-07]] — Meter Event Adjustments API family and operation map.
++
++- [[raw/stripe-api-v2-billing-meter-event-adjustments-create-2026-11-07]] — Meter Event Adjustments Create reference.
++
++- [[raw/stripe-api-v2-billing-meter-event-adjustments-object-2026-11-07]] — Meter Event Adjustments object reference.
+ 
+ ## Sources
+ 

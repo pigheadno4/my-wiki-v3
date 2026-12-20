@@ -1,0 +1,81 @@
+{
+  "job_id": "billing-subscriptions-payto-variant-ea8a39ffa2",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/payto?api-integration=checkout",
+  "raw_path": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md",
+  "raw_sha256": "0c2efcbc0394705fe58f3441e904458875b1d805f72405f1befef35a79a559bd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 29
+    },
+    {
+      "start": 30,
+      "end": 59
+    },
+    {
+      "start": 60,
+      "end": 90
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Your customer must authorize you to use their bank account for future payments through Stripe Checkout.",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:36"
+    },
+    {
+      "text": "Create a Checkout Session in `subscription` mode to collect the required information.",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:51"
+    },
+    {
+      "text": "payment_method_options[payto][mandate_options][amount]=1500",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:61"
+    },
+    {
+      "text": "an `invalid_authorization` decline code",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:74"
+    },
+    {
+      "text": "transitions to `inactive` after 1 minute.",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:77"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 354–359",
+      "finding": "Indexes PayTo as a real-time method with dated coverage."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payto.md",
+      "scope": "Lines 22–32 and 40–44",
+      "finding": "Explains bank mandate rules, Checkout support and unresolved off-session and collection-method scope."
+    },
+    {
+      "path": "wiki/concepts/stripe-real-time-payments.md",
+      "scope": "Lines 34–39 and 65–77",
+      "finding": "Surfaces method and mandate scope with an explicit unresolved Billing collection method."
+    }
+  ],
+  "findings": [
+    "The full Checkout subscription variant models an AUD recurring price, creates a server-side subscription-mode Checkout Session and redirects the customer to its returned URL for bank authorization for future payments.",
+    "The guide advises an amount ceiling because several banks always reject mandates without an amount. Its fixture uses 1500 in the nested PayTo mandate option, with no explicit payment_method_types or version header.",
+    "Sandbox PayID and BSB cases cover success/active mandate, invalid authorization, expiry, insufficient funds, unsupported agreement and revocation. Revocation's success first then inactive mandate is a scoped test transition."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed PayTo route gives mandate options and product eligibility but does not provide the exact hosted subscription Session variant, its test transition map or its boundary relative to unresolved collection methods.",
+  "proposed_routing": "Add the November hosted Checkout subscription guide under Stripe PayTo and cross-link Stripe Subscriptions and Real-time Payments.",
+  "uncertainties": [
+    "The capture does not specify Billing collection method, a separate off-session API flow, explicit dynamic/manual method enablement or a version requirement in this sample.",
+    "The sandbox timings, error codes and mandate revocation do not establish live timing or collection outcomes."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/payto?api-integration=checkout documents a Stripe-hosted PayTo subscription. Use a recurring AUD Price, create a Checkout Session server-side in `subscription` mode and redirect to its returned URL. The customer must authorize future use of their bank account through Checkout. Stripe says to set a mandate amount because several banks always reject mandates with none. The curl sends `payment_method_options[payto][mandate_options][amount]=1500` for the illustrative AUD 15 monthly plan and shows no explicit payment-method list or version header. Sandbox PayID and BSB examples show success through `processing` to `succeeded` with an active mandate, and failures to `requires_payment_method` with an inactive mandate. The decline, expiry and insufficient-funds cases use `payment_method_provider_decline` with different decline codes. In the revoke fixture, the payment succeeds and the mandate becomes inactive after one minute. The guide does not establish Billing `collection_method`, a separate off-session API route, successful renewal or live timing (raw lines 11-32, 34-63, 65-89).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/billing/subscriptions/payto?api-integration=checkout under the Stripe index's PayTo source and cross-link Real-time Payments and Stripe Subscriptions. The existing wiki covers method and bank-to-mandate scope and flags Billing collection as unresolved. This full hosted subscription variant supplies factual Session setup and a test-state matrix. Dashboard, bank-limits and object links provide navigation. Preserve future-payment authorization and the amount-cap advice in checkout scope, the sandbox-only timing and outcomes, and the unresolved distinction between subscription mandate setup and off-session collection or a specified Billing `collection_method` (raw lines 34-63, 65-89)."
+  }
+}

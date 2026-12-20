@@ -1,0 +1,79 @@
+{
+  "job_id": "card-product-codes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/card-product-codes",
+  "raw_path": "raw/stripe-card-product-codes-2026-11-07.md",
+  "raw_sha256": "ef9372323229449bf694ca0e7e46815d16f98d83131316be1af00feb262fab86",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 125
+    },
+    {
+      "start": 126,
+      "end": 250
+    },
+    {
+      "start": 251,
+      "end": 375
+    },
+    {
+      "start": 376,
+      "end": 497
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe only stores the card product code for card-present transactions. It isn’t available for online payments.",
+      "location": "raw/stripe-card-product-codes-2026-11-07.md:13"
+    },
+    {
+      "text": "After successfully confirming a PaymentIntent",
+      "location": "raw/stripe-card-product-codes-2026-11-07.md:17"
+    },
+    {
+      "text": "We currently support Visa and Mastercard product codes only.",
+      "location": "raw/stripe-card-product-codes-2026-11-07.md:19"
+    },
+    {
+      "text": "Each test card takes any future date as the expiration, any three-digit value as the CVV, and any postal code.",
+      "location": "raw/stripe-card-product-codes-2026-11-07.md:477"
+    },
+    {
+      "text": "`pm_card_mastercard_au_debit_mastercardStandardDebitProductCode`",
+      "location": "raw/stripe-card-product-codes-2026-11-07.md:493"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Stripe provider index is linked at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 226–229",
+      "finding": "Existing index routes the May Card Product Codes source and individual payment-network references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-card-product-codes.md",
+      "scope": "Lines 13–29",
+      "finding": "Existing source covers `brand_product` locations, supported networks and null, and indexes older counts and the test-card codes. It lacks the November card-present-only warning, contradictory e-commerce wording and fixture PaymentMethod route."
+    }
+  ],
+  "findings": [
+    "The explicit notice limits collection to card-present transactions and excludes online payments. The retrieval paragraph nevertheless starts with e-commerce phrasing and describes card_present fields and Terminal.",
+    "On successful PaymentIntent confirmation, the Charge route uses `payment_method_details.card_present.brand_product`. PaymentMethod exposes `card_present.brand_product`. Missing collection or unsupported network can leave the field null.",
+    "The captured Visa and Mastercard mappings and test card/PaymentMethod fixtures belong in dated detail references."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Update the existing source with the explicit operating boundary and dated tables and fixture route. This resolves a retrieval gap in how the source is used without silently reconciling inconsistent e-commerce wording.",
+  "proposed_routing": "Stripe index → existing Stripe Card Product Codes source, with a capture-dated qualification and November Visa, Mastercard and testing locators.",
+  "uncertainties": [
+    "The e-commerce phrase conflicts with the explicit exclusion of online payments. The document does not establish a separate online collection flow or live availability beyond the captured account-agnostic statements."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/card-product-codes identifies the card program or product using `brand_product`. It expressly limits stored codes to card-present transactions, excluding online payments. Its retrieval paragraph starts with e-commerce wording but actually points to `PaymentMethod.card_present.brand_product` and to the Charge’s `payment_method_details.card_present.brand_product` after successful PaymentIntent confirmation for Terminal payments. The field might be null before collection or for unsupported networks, and the guide names Visa and Mastercard only (raw lines 9-23). The tables provide code mappings and the testing section lists five Mastercard test numbers and PaymentMethod fixtures. These are test inputs and do not establish live behavior (raw lines 25-74, raw lines 76-473, raw lines 475-497).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/card-product-codes as an update to the existing Stripe Card Product Codes source. Preserve the explicit online exclusion alongside the retrieval paragraph’s e-commerce phrasing. Existing field and null coverage can point to the new dated tables and the downloadable raw testing locators for the exact test-number and PaymentMethod fixtures. Keep mapping counts and fixtures capture-dated and do not infer an online path from the retrieval phrasing (raw lines 11-19, raw lines 25-473, raw lines 475-497)."
+  }
+}

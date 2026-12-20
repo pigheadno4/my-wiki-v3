@@ -1,0 +1,28 @@
+--- wiki/concepts/stripe-customer-balance.md
++++ wiki/concepts/stripe-customer-balance.md
+@@ -28,6 +28,8 @@
+ 
+ The November 2026 [[source-stripe-customer-balance#Cash Balance object and Customer deletion|Cash Balance object reference]] says a Customer with any cash balances cannot be deleted, even if the balance is zero.
+ 
++- [[source-stripe-api-customers-delete#Cash balance and historical retrieval]] — 2026-11-07 Customers v1 deletion contract and Cash Balance object restriction.
++
+ ## Reconciliation
+ 
+ **Modes**: `automatic` (default) or `manual`. Override per customer: `stripe.customers.update(id, { cash_balance: { settings: { reconciliation_mode: 'manual' } } })`. Reset with `merchant_default`.
+@@ -54,7 +56,15 @@
+ 
+ ## Invoice Balance (Credit Balance)
+ 
+-Adjusted via Customer Balance Transactions. Applied at invoice finalization to reduce amount due. Represents a liability — not spendable as cash. Distinct from credit balance (see Customer Credit Balance docs).
++The 2026-11-07 Customer Balance Transactions API family describes a debit or credit that applies automatically when the customer's next invoice finalizes. Adjust it through a Customer Balance Transaction or a direct Customer balance update. See [[source-stripe-customer-balance#Invoice balance transaction endpoint map]]. The invoice ledger is separate from the bank-transfer cash balance.
++
++The 2026-11-07 Create API applies a Customer Balance Transaction to the currency-specific `invoice_credit_balance`. See [[source-stripe-customer-balance#Create an invoice balance adjustment]] for required amount and currency and the effect on an unset Customer currency.
++
++For the November 2026 `customer_balance_transaction` object, negative `amount` is a credit and positive is a debit. Negative `ending_balance` lowers the next invoice amount due and positive raises it. See [[source-stripe-customer-balance#Invoice Balance Transaction API object]].
++
++- [[source-stripe-customer-balance#Update an invoice balance transaction]] — 2026-11-07 Update REST reference for description and metadata changes on an existing invoice credit balance transaction.
++
++The 2026-11-07 Customer object documents opposite signs for its two invoice balance fields. Negative `balance` means credit in the default currency. Positive `invoice_credit_balance` means credit in the corresponding currency. See [[source-stripe-api-customers-object#Invoice balance representations]] for the field definitions and finalization rules.
+ 
+ ## Cash Balance Transaction Types
+ 

@@ -22,6 +22,8 @@ Mastercard is introducing a Transaction Link ID (TLID) requirement in 2026, link
 
 **Stripe handling**: stores TLIDs for all businesses automatically; populates on MITs if Stripe processed the original CIT. For CITs before June 2, 2026 → sends TLID from earliest authorized MIT after that date.
 
+- [[source-stripe-api-charges-object#June 2026 Dahlia Mastercard and Maestro Charge transaction link ID]] — 2026-06-24.dahlia reference. Dated Charge transaction link ID and separate network transaction ID.
+
 ## Raw Sources
 
 - [[stripe-mastercard-tlid-2025]] — verbatim webpage content

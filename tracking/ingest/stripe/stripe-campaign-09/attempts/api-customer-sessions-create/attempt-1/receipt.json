@@ -1,0 +1,87 @@
+{
+  "job_id": "api-customer-sessions-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_sessions/create",
+  "raw_path": "raw/stripe-api-customer-sessions-create-2026-11-07.md",
+  "raw_sha256": "88652779ca57d9c4a723b4fd82771495b03f4f27959bd4d51ef6839c2c93c806",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 59
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates a Customer Session object that includes a single-use client secret that you can use on your front-end to grant client-side API access for certain customer resources.",
+      "location": "raw/stripe-api-customer-sessions-create-2026-11-07.md:7"
+    },
+    {
+      "text": "-d \"components[pricing_table][enabled]=true\"",
+      "location": "raw/stripe-api-customer-sessions-create-2026-11-07.md:23"
+    },
+    {
+      "text": "At least 1 component must be enabled.",
+      "location": "raw/stripe-api-customer-sessions-create-2026-11-07.md:49"
+    },
+    {
+      "text": "The ID of an existing customer for which to create the Customer Session.",
+      "location": "raw/stripe-api-customer-sessions-create-2026-11-07.md:52"
+    },
+    {
+      "text": "The ID of an existing Account for which to create the Customer Session.",
+      "location": "raw/stripe-api-customer-sessions-create-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 96–98, 106–108, 619–623, 698–699 and 798–802",
+      "finding": "Routes separate web, mobile, pricing-table and account identity use cases."
+    },
+    {
+      "path": "wiki/concepts/stripe-pricing-table.md",
+      "scope": "lines 31–33",
+      "finding": "Shows the authenticated-customer Pricing Table use case and enabled component."
+    },
+    {
+      "path": "wiki/sources/source-stripe-save-during-payment-elements.md",
+      "scope": "lines 25–29 and 50–54",
+      "finding": "Uses separate Intent and Customer Session secrets in the scoped Payment Element integration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-inapp-finalize-payments-server.md",
+      "scope": "lines 76–82, 100–103 and 139–143",
+      "finding": "Documents mobile component and dated request-shape differences without a generic Create contract."
+    },
+    {
+      "path": "raw/stripe-api-customer-sessions-2026-11-07.md",
+      "scope": "full numbered lines 1–15",
+      "finding": "General frontend access purpose and exact Create URL; does not state the single-use and component conditions."
+    },
+    {
+      "path": "raw/stripe-api-customer-sessions-object-2026-11-07.md",
+      "scope": "full numbered lines 1–53",
+      "finding": "Separate response object provides secret handling and expiry fields without Create-specific component input semantics."
+    }
+  ],
+  "findings": [
+    "Create uses secret-key API access to mint a Customer Session, returning a single-use client secret for scoped client-side access.",
+    "The components container is labeled optional, but its description requires at least one enabled component. The Customer and Account identity fields are each marked optional and describe existing resources. The capture does not state omitted/both identity behavior.",
+    "The 2026-10-28.endive test sample selects a Customer and enables Pricing Table, illustrating a non-live token with expiry. It does not enumerate default component states or a live access outcome."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing wiki describes which component to enable for separate use cases, but lacks the general single-use secret and at-least-one-component Create contract and the distinction between documented field optionality and runtime pairing.",
+  "proposed_routing": "Add a dated Customer Session Create API source under the Stripe index. Route from the Pricing Table concept and the existing Payment Element/mobile CustomerSession guides; route secret handling to the separate Customer Session object reference.",
+  "uncertainties": [
+    "The linked component query is navigation. No identity exclusivity, exact lifetime, error shape, omitted/default behavior, minimum API version or executed access is shown."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_sessions/create documents secret-key POST /v1/customer_sessions and a returned Customer Session carrying a single-use client secret for scoped frontend access (raw lines 5-7, raw lines 16-24 and raw lines 57-59). The components object is labeled optional while its prose requires at least one enabled component; existing Customer and Account identifiers are each listed as optional, without a rule for sending both or neither (raw lines 46-55). The 2026-10-28.endive cURL selects a Customer and enables pricing_table; its example response is test mode and contains an expiry timestamp (raw lines 18-44). It doesn't establish fallback defaults, an exact lifetime, a validation response, or live client access.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_sessions/create. The Stripe index routes Pricing Table, Payment Element and mobile Customer Session use cases already, but those component-specific routes do not consolidate the single-use secret and at-least-one-enabled component request boundaries (raw line 7 and raw lines 46-55). Add a direct Create route, link the separate object authority for secret handling, and retain the distinctions among component examples and Customer/Account identities. The expanded component URL is navigation (raw line 48), while the Endive fixture and test scope are illustrative at raw lines 18-44."
+  }
+}

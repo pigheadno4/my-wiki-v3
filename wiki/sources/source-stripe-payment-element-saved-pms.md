@@ -33,6 +33,8 @@ Works without extra config. Business-saved PMs shown first (before Link PMs) aft
 
 **Display order**: most recently added first; default PM always first.
 
+- [[source-stripe-payment-methods#Create a PaymentMethod directly]] — Direct Create API default for allow_redisplay and its separate saved-payment policy.
+
 ## CVC Re-Collection
 
 ```js
@@ -55,11 +57,13 @@ components: {
 
 Manage payment method changes through an account settings page that shows existing subscriptions instead.
 
+- [[source-stripe-payment-methods#Detach a PaymentMethod API]] — Dated REST Detach operation and the permanence of detaching the same object.
+
 ## Legacy PMs with `allow_redisplay: 'unspecified'`
 
 PMs saved from Card Element, direct API use, etc. have `unspecified` and won't display. Fix:
 
-1. **Update individually**: `stripe.paymentMethods.update(id, { allow_redisplay: 'always' })` — only if proper consent was collected
+1. **Update individually**: `stripe.paymentMethods.update(id, { allow_redisplay: 'always' })` — only if proper consent was collected. See [[source-stripe-payment-methods#Update an existing PaymentMethod]] for the dated REST Update operation and its Customer attachment scope.
 2. **CustomerSession filter**: configure `features.payment_method_allow_redisplay_filters` to include `unspecified`
 
 CustomerSession is required for Payment Element to display any saved PMs.
@@ -101,7 +105,7 @@ Features configured on CustomerSession: `payment_method_redisplay`, `payment_met
 - [[stripe-saved-payment-methods]] — concept page
 - [[source-stripe-checkout-save-during-payment]] — Checkout Sessions save-during-payment patterns
 - [[stripe-payment-intents]] — Payment Intents concept page
-- [[stripe-link-authentication-element]] — Link autofill integration
+- [[stripe-link-authentication-element]] — Link authentication and autofill
 
 ## Raw Sources
 

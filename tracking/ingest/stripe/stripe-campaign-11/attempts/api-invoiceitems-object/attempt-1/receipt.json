@@ -1,0 +1,81 @@
+{
+  "job_id": "api-invoiceitems-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoiceitems/object",
+  "raw_path": "raw/stripe-api-invoiceitems-object-2026-11-07.md",
+  "raw_sha256": "c55735773a8c184e2ac432b87af2ee6d24c9cd720acfc78dc95c030d9d76f556",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 123
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Attempting to update a frozen field returns an error.",
+      "location": "raw/stripe-api-invoiceitems-object-2026-11-07.md:77"
+    },
+    {
+      "text": "All rules must be satisfied for the item to be invoiced.",
+      "location": "raw/stripe-api-invoiceitems-object-2026-11-07.md:87"
+    },
+    {
+      "text": "This field is `null` for `discountable=true` items.",
+      "location": "raw/stripe-api-invoiceitems-object-2026-11-07.md:96"
+    },
+    {
+      "text": "This field will be deprecated in favor of `quantity_decimal` in a future version.",
+      "location": "raw/stripe-api-invoiceitems-object-2026-11-07.md:114"
+    },
+    {
+      "text": "Non-negative decimal with at most 12 decimal places.",
+      "location": "raw/stripe-api-invoiceitems-object-2026-11-07.md:117"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 659–662, 696–699 and 1017–1021",
+      "finding": "Hosts invoice guide/concept and separate line item object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 76–83 and 94–102",
+      "finding": "Explains when items are attached and the separate Invoice Line Item update, without frozen fields or the resulting Invoice Item net_amount."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-line-item-object.md",
+      "scope": "lines 14–22",
+      "finding": "Defines line_item and analogous discount/period rules, without the Invoice Item frozen-fields and invoicing-rules contract."
+    },
+    {
+      "path": "raw/stripe-api-invoiceitems-update-2026-11-07.md",
+      "scope": "full lines 1–122 read for earlier assigned job",
+      "finding": "The update reference says invoicing rules may be removed with empty string but setting them is unsupported. This read schema does not confer write access."
+    }
+  ],
+  "findings": [
+    "Invoice Item has a nullable invoice pointer and distinct Customer and Account associations. Item discounts precede invoice discounts; prorations are always not discountable.",
+    "frozen_fields includes discounts, pricing, quantity and rejects updates to reported frozen fields. All invoicing rules must be satisfied. net_amount is after discounts and before credits/tax, null when discountable=true.",
+    "Legacy quantity truncates decimal precision; quantity_decimal carries full precision and planned replacement. Revenue Recognition period impact is conditional."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The separate Invoice Line Item source cannot answer whether an Invoice Item field is frozen, when its rules are satisfied or how to interpret a null net amount.",
+  "proposed_routing": "Add a reviewed Invoice Item object route from Adding items to invoices in the Subscription Invoices source, cross-linking rather than replacing the existing Invoice Line Item object.",
+  "uncertainties": [
+    "No exact frozen-field failures, criteria for freezing, rule schema, rounding behavior for precision, or live invoicing result is established."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/invoiceitems/object defines invoiceitem including billed Customer or Account and nullable parent invoice association (raw lines 46-62 and raw lines 83-87). It describes amount as unit_amount times quantity, item discounts applied before invoice discounts, and prorations never discountable (raw lines 52-53 and raw lines 70-74). An update to a field listed under frozen_fields raises an error; listed names are discounts, pricing and quantity. All invoicing_rules must be satisfied for invoicing (raw lines 76-87). net_amount is after discounts before credits and taxes and null for discountable=true (raw lines 95-96). The period can drive revenue recognition if enabled, quantity is truncated and slated for future deprecation, quantity_decimal has up to 12 decimals, and explicit item tax rates displace invoice default tax rates (raw lines 101-120). The test fixture has invoice=null (raw lines 9-41). It does not show an actual error, rounding rules, creation or a live outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoiceitems/object. The Stripe index links the Subscription Invoices source and an Invoice Line Item object source, but neither explains the separate Invoice Item's update-rejection fields, invoicing-rule predicate or amount interpretation (raw lines 76-87 and raw lines 95-96). Add a reviewed object route from Adding items to invoices and cross-link the line-item route. Preserve truncated integer quantity versus exact decimal precision and the future deprecation note (raw lines 113-117). The query links for invoicing rules and pricing are navigation (raw lines 86-87 and raw lines 104-105). The update capture separately restricts setting rules; do not infer write access from this object schema or live behavior from its test fixture."
+  }
+}

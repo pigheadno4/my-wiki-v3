@@ -1,0 +1,19 @@
+--- wiki/sources/source-stripe-two-step-confirmation.md
++++ wiki/sources/source-stripe-two-step-confirmation.md
+@@ -24,12 +24,16 @@
+ 5. Create a PaymentIntent on the server with the amount and currency, returning its `client_secret` to the client. If a Tax Calculation was used, the example illustrates using `amount_total` and linking its ID through `hooks.inputs.tax`; that hook and recalculation are commented optional code, not mandatory steps.
+ 6. Call `stripe.confirmPayment({ clientSecret, confirmParams: { confirmation_token: id, return_url } })` on the client. The guide describes an optional `redirect: 'if_required'` for avoiding card redirects. Redirect methods can pass through an intermediate authorization site. Handle immediate errors and verify the resulting PaymentIntent state before treating an order as paid.
+ 
++- [[raw/stripe-changelog-acacia-2024-09-30-support-customer-payment-method-preview-2026-11-07]] — Acacia ConfirmationToken customer field in payment method preview.
++
+ ## Elements and payment-method conditions
+ 
+ - The November Elements table lists `mode`, `currency`, `amount`, `setupFutureUsage`, `captureMethod`, `onBehalfOf`, `allowedPaymentMethodTypes`, `paymentMethodConfiguration`, `paymentMethodCreation`, and `paymentMethodOptions`. Match supplied Elements options such as `captureMethod`, `setupFutureUsage`, and `paymentMethodOptions` to equivalent parameters at Intent creation or confirmation; mismatches can cause unexpected behavior or errors. The guide does not require every listed option to be set or all options to be literally identical to PaymentIntent fields.
+ - The 2026-05-11 table used `paymentMethodTypes`; the 2026-11-07 table uses `allowedPaymentMethodTypes`. In the November table, manually enabling card installments requires `mode='payment'` and explicitly specifying `allowedPaymentMethodTypes`, and conflicts with `paymentMethodCreation='manual'`. These dated table names do not prove a universal runtime rename or compatibility rule.
+ - November documents suppression of US bank account microdeposit verification only when the Payment Element renders before Intent creation and the payment amount is 0. The May table did not include this note; it is not a general rule for US bank account payments.
+ - This integration path excludes BLIK and **pre-authorized debits using ACSS**. It does not make a claim about every ACSS flow. A client-created deferred Intent cannot use `customer_balance` with dynamic payment methods because that path lacks the required customer-configured Account or Customer; for `customer_balance`, create the PaymentIntent on the server with that object and return its client secret.
++
++- [[raw/stripe-changelog-acacia-2024-09-30-support-payment-method-options-confirmation-2026-11-07]] — Acacia ConfirmationToken CVC token field.
+ 
+ ## Saved payment methods and Accounts v2
+ 

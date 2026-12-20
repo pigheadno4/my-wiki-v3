@@ -1,0 +1,36 @@
+{
+  "job_id": "connect-handling-api-verification",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"November 2026 Connect API verification handling\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/handling-api-verification\"\nraw_files:\n  - \"stripe-connect-handling-api-verification-2026-11-07.md\"\ntags: [stripe, connect, verification]\n---\n\n## November 2026 Connect API verification handling\n\nThis [[stripe|Stripe]] guide covers verification for API-onboarding platforms. The platform collects KYC information and submits it through Accounts and Persons. Check `charges_enabled`, `payouts_enabled` and `requirements.currently_due`; use `current_deadline`, `disabled_reason` and the requirement-specific errors to determine follow-up. Listen for `account.updated`, plus `person.updated` when using Persons. Overdue requirements commonly affect payouts and can affect charges. Failed review can return a requirement to a due or alternative field array.\n\n### Business URL and documents\n\nFor e-commerce connected accounts requesting `card_payments`, the guide specifies a working `business_profile.url`. If the account has no website for promoting or selling its products or accepting payment, it specifies a product description instead. Many URL errors can be resolved using a Dashboard remediation link or by updating the URL through Accounts. If the problem was fixed outside Stripe, the guide says to change the Account URL and immediately restore it to retrigger verification. Issues needing website access details or exemption attestations require supplemental information beyond the API.\n\nFor a due document, upload it using Files with the appropriate purpose, then attach the file ID to the appropriate Account or Person verification field. The guide rejects duplicate uploads after a failure and does not accept identity documents by email. It lists a color image at most 8,000 × 8,000 pixels and a maximum file size of 10 MB. Identity documents use JPG or PNG, while address or legal-entity documents can also use PDF. Submit all pages for legal-entity documents without password protection.\n\nThe attachment examples use v1 Account and Person endpoints and describe `verification.status=pending` after attachment. The confirmation section names `v2.core.account_person.updated` or `v2.core.account[identity].updated` for both successful completion and failed verification, with `code` and `description` on the error entry for failure. Keep that event wording scoped to the confirmation section of this guide.\n\n### Person liveness and hosted Identity\n\nHosted and embedded onboarding cover variations of `proof_of_liveness`. For a Person document and matching selfie, a Stripe Identity VerificationSession can use `related_person` to associate the session with the connected account and Person. The separate hosted Identity document flow covers `person.verification.document` and excludes `person.verification.additional_document` and `company.verification.document`. The guide names `account.updated` for these Identity branches. These examples do not establish a general event-version mapping or show an observed verification outcome.\n\n### Risk intervention requirements\n\nStripe risk reviews can add requirements that cannot be fulfilled with ordinary API field updates. The guide uses `<id>.<requirement_description>.<resolution_path>` with an `interv_` ID. A `challenge` requires the account holder, a `form` can allow the platform to answer on the account’s behalf, a `notice` requires a third party, `support` routes to Stripe support and `underwriting_case` routes to the underwriting Dashboard. Depending on the requirement, direct the account to Stripe-hosted or embedded onboarding or use the platform Dashboard for form-based responses. After submission the resolution path can become `support` and enter `pending_verification`, then resolve or generate a new currently due requirement. Check individual Capability requirements to isolate the impact.\n\n## Related Pages\n\n- [[source-stripe-api-accounts-object#Requirements and field visibility]]\n- [[source-stripe-connect-api-onboarding#Person liveness]]\n- [[source-stripe-connect-api-onboarding#Reverification, readiness and remediation]]\n- [[source-stripe-connect-handle-verification-updates#November 2026 Connect verification updates]]\n- [[source-stripe-connect-dashboard-remediation-links#November 2026 Connect Dashboard remediation links]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-handling-api-verification-2026-11-07|Handle verification with the API]]\n",
+  "quotes": [
+    {
+      "text": "As long as `requirements.currently_due` isn’t empty, the `Account` has outstanding requirements that might restrict its capabilities.",
+      "location": "raw/stripe-connect-handling-api-verification-2026-11-07.md:25"
+    },
+    {
+      "text": "Stripe risk reviews of a connected account can add extra requirements, which you can’t provide using the API.",
+      "location": "raw/stripe-connect-handling-api-verification-2026-11-07.md:32"
+    },
+    {
+      "text": "Duplicate uploads fail automatically.",
+      "location": "raw/stripe-connect-handling-api-verification-2026-11-07.md:264"
+    },
+    {
+      "text": "This update changes `verification.status` to `pending`.",
+      "location": "raw/stripe-connect-handling-api-verification-2026-11-07.md:496"
+    },
+    {
+      "text": "After satisfying a resolution path, the value of the requirement’s resolution path might change to `support`",
+      "location": "raw/stripe-connect-handling-api-verification-2026-11-07.md:555"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-handling-api-verification-2026-11-07.md",
+  "raw_sha256": "3aca086eb4f23fc10ffbf9bf6199993da60072c37dbf674b67a8bb5ed9cf9e7a",
+  "status": "candidate_ready"
+}

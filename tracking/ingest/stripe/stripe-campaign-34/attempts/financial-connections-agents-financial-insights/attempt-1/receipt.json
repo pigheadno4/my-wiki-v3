@@ -1,0 +1,77 @@
+{
+  "job_id": "financial-connections-agents-financial-insights",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/agents/financial-insights",
+  "raw_path": "raw/stripe-financial-connections-agents-financial-insights-2026-11-07.md",
+  "raw_sha256": "6f6000f23e8d26adc8deb1d3607dddd87c4f2e71972c5c60d3800ee1deca62fd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 266
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-financial-connections-agents-financial-insights-2026-11-07.md:11",
+      "text": "Financial insights is available to US consumers."
+    },
+    {
+      "location": "raw/stripe-financial-connections-agents-financial-insights-2026-11-07.md:30",
+      "text": "If you don’t register for Financial Connections, your agent can request only the `read_link_transactions` source action."
+    },
+    {
+      "location": "raw/stripe-financial-connections-agents-financial-insights-2026-11-07.md:180",
+      "text": "The `status` field isn’t a closed enum, and new values can appear without notice."
+    },
+    {
+      "location": "raw/stripe-financial-connections-agents-financial-insights-2026-11-07.md:227",
+      "text": "external_data_retrieval_pending"
+    },
+    {
+      "location": "raw/stripe-financial-connections-agents-financial-insights-2026-11-07.md:257",
+      "text": "Financial insights currently doesn’t support a sandbox environment."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Additional Stripe documentation; api/financial_connections",
+      "finding": "Existing Wallet and OAuth entries, alongside distinct Financial Connections REST resources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-agents-link-agent-wallet.md",
+      "scope": "Overview; API, tools and authorization",
+      "finding": "Existing product scope and registration context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-agents-link-agent-wallet-oauth.md",
+      "scope": "Authorization and token lifecycle",
+      "finding": "Existing hosted OAuth scope instructions distinguish actual grants and separately refer to matching financial_insights scopes."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-link-cli.md",
+      "scope": "Financial Insights in `0.13.0`",
+      "finding": "Retained CLI baseline includes action names, pagination and currency-aware formatting with a distinct versioned scope."
+    }
+  ],
+  "findings": [
+    "US data-recipient registration boundary for Link-hosted read actions and account-level authorization.",
+    "Source eligibility and transaction retrieval, temporary 202 versus revoked access, and dated live-only test scope."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing overview, OAuth and exact package docs cover prerequisites and older command vocabulary. The dated guide contributes account eligibility readback, pending-versus-revoked handling, authorization examples and production-only test scope.",
+  "proposed_routing": "Add a dated financial-insights guide near the Wallet OAuth entry in wiki/stripe-index.md#Additional Stripe documentation and cross-link the hosted OAuth and pinned CLI routes.",
+  "uncertainties": [
+    "The raw OAuth examples omit a separate financial_insights scope literal whereas existing hosted OAuth guidance calls for matching financial_insights scopes. Preserve each scope without asserting the examples' completeness.",
+    "Thirty seconds is typical, with no SLA. USD cents and a divide-by-100 example do not establish a universal multi-currency conversion."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/agents/financial-insights — The November 7, 2026 guide is scoped to US consumers and assumes agent authorization and the Link CLI. Register as a Financial Connections data recipient in the Stripe account whose publishable key starts OAuth. Retrieval uses `api.link.com`. Unregistered agents can ask for `read_link_transactions` only. `read_external_transactions`, `read_balances` and `read_source_details` require registration. Request URL-encoded JSON `authorization_details` with `source` actions. The examples use `userinfo:read`, adding `payment_methods.agentic` for purchasing. Customers choose accounts and may opt in to future accounts (raw lines 9-71). `sources list` reports eligibility, actual granted actions and connection status. Source `card` and `bank_account` are separate from payment-method detail fields (raw lines 73-113). Transactions include origin, nullable category, date and open settlement status. The guide gives inclusive date filters, repeatable source, origin, limit 1–100 and forward/back cursors. Continue while `has_more`; use last ID for next page (raw lines 115-180). Balances distinguish cash current/available from credit current/used and use minor units, with cents for USD (raw lines 182-219). A new connection can return 202 `external_data_retrieval_pending`. Retry after a few seconds, with about 30 seconds typical. Revocation yields an authorization error and calls for reconnection instead of retry. The capture says to test live with production OAuth because there is no sandbox. It supplies no measured timing, full status enum or executed test (raw lines 221-261).",
+    "Q2": "https://docs.stripe.com/financial-connections/agents/financial-insights — Use `source_required` beside Link Agent Wallet OAuth in `wiki/stripe-index.md#Additional Stripe documentation`. Cross-link `wiki/sources/source-stripe-agentic-commerce-agents-link-agent-wallet.md#API, tools and authorization`, `wiki/sources/source-stripe-agentic-commerce-agents-link-agent-wallet-oauth.md#Authorization and token lifecycle` and `wiki/sources/stripe/github/source-github-link-cli.md#Financial Insights in `0.13.0`` for the separate authorization and package baselines. This capture adds Link host and registration distinction, concrete retrieval/readback, 202 and revocation branch handling, and no-sandbox qualification (raw lines 20-30, raw lines 73-232, raw lines 246-261). The examples use `authorization_details` plus displayed scopes. Keep the hosted OAuth guide's separate mention of matching financial-insights scopes and the need to verify actual grants. Multipliers are currency-dependent, with the raw display example denominated in USD (raw lines 32-71, raw line 174, raw line 219). The linked skill and generic authorization resources are navigation (raw lines 234-244, raw lines 263-266)."
+  }
+}

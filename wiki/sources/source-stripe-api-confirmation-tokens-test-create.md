@@ -19,6 +19,8 @@ The reference lists an optional existing PaymentMethod ID in `payment_method`. I
 
 `setup_future_usage=on_session` indicates reuse only when the customer is present. `off_session` allows for reuse with or without them present. The reference says the property attaches the payment method to the PaymentIntent's Customer, if present, after confirmation and any required user actions are complete (raw lines 92–101).
 
+- [[source-stripe-two-step-confirmation#April 2025 Basil ConfirmationToken card installments]] — 2025-04-30.basil reference. ConfirmationToken card installment readback and test-helper plan input.
+
 ## Raw Sources
 
 - [[raw/stripe-api-confirmation-tokens-test-create-2026-11-07|Create a Test ConfirmationToken API, 2026-11-07]]

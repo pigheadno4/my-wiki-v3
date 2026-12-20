@@ -1,0 +1,79 @@
+{
+  "job_id": "invoicing-taxes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/taxes",
+  "raw_path": "raw/stripe-invoicing-taxes-2026-11-07.md",
+  "raw_sha256": "74bc55b957d81b1412994260572e0cec8ea62c04bc9d922940b10fe26dd13421",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 274
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe calculates the tax at the published rate at the time of invoice finalization.",
+      "location": "raw/stripe-invoicing-taxes-2026-11-07.md:15"
+    },
+    {
+      "text": "we create the account with",
+      "location": "raw/stripe-invoicing-taxes-2026-11-07.md:69"
+    },
+    {
+      "text": "You can’t change `tax_behavior` after it’s set to either *exclusive* or *inclusive*.",
+      "location": "raw/stripe-invoicing-taxes-2026-11-07.md:172"
+    },
+    {
+      "text": "Stripe-generated invoice PDFs automatically display the tax amount in both currencies.",
+      "location": "raw/stripe-invoicing-taxes-2026-11-07.md:238"
+    },
+    {
+      "text": "it takes precedence over account-level settings.",
+      "location": "raw/stripe-invoicing-taxes-2026-11-07.md:255"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Root provides Stripe index route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Tax concept pointer, lines 5619–5626",
+      "finding": "Provider index routes into tax coverage."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "How It Works and Accounts v2 vs Customers v1, lines 12–30 and 44–55",
+      "finding": "Concept already describes separate customer models, registrations, and product Tax behaviors. Invoice finalization-time rate and filing-currency display scope are not in those passages."
+    },
+    {
+      "path": "wiki/sources/source-stripe-invoicing-customize.md",
+      "scope": "Memo, footer, custom fields and PDF layout, lines 26–30",
+      "finding": "Separate existing source covers PDF versus hosted/email item prices and customer precedence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-create.md",
+      "scope": "November 2026 scheduled invoice finalization, lines 38–45",
+      "finding": "The scheduled finalization guide separately covers missing customer tax information as a potential automatic-finalization failure."
+    }
+  ],
+  "findings": [
+    "Stripe Tax uses customer location, settings and product tax inputs per line, and the published rate at finalization. The guide gives basic location inputs and explains updated customer address applicability for future invoices. See raw lines 9-29.",
+    "Accounts v2 uses automatic_indirect_tax capability and may create a restricted account for unresolved address, with an immediate-validation update path. Customers v1 uses tax.validate_location and expansion of tax, with supported, unrecognized_location, not_collecting and failed readbacks. Either section illustrates IP as an alternative input. See raw lines 33-144.",
+    "Price behavior cannot be edited once set to inclusive or exclusive. The default tax behavior and preset product tax code apply where relevant. Dashboard guidance distinguishes automatic tax settings for new invoices, new draft edits of existing invoices, and removal of applied manual rates before switching. Active registration gates collection for the customer location. See raw lines 146-232.",
+    "Stripe-generated PDFs under automatic tax display both tax currencies when filing currency differs and filing tax is greater than zero. The PDF omits the taxable base in filing currency and the exchange rate. Inclusive-tax net item display is a different PDF-only option with customer precedence. See raw lines 234-268."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Invoice-specific finalization-time rate selection and the conditions and limits of filing-currency PDF conversion go beyond the current general Tax and customization pages.",
+  "proposed_routing": "Create wiki/sources/source-stripe-invoicing-taxes.md under the Stripe Invoicing catalog and cross-link wiki/concepts/stripe-tax.md#How It Works and #Accounts v2 vs Customers v1. Add a route to the PDF rendering section of wiki/sources/source-stripe-invoicing-customize.md.",
+  "uncertainties": [
+    "The guide describes Stripe product behavior and possible jurisdictional presentation differences, not any particular invoice's legal compliance. Dedicated reporting and zero-tax pages remain separate authority.",
+    "The shown API section for enabling automatic tax is Customers v1; the Accounts v2 customer setup examples separately use 2026-10-28.preview."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/taxes describes invoice automatic-tax inputs and the published rate at finalization, basic location requirements by geography, and future invoice use of saved customer information (raw lines 9-29). Accounts v2 uses a customer-configured Account and automatic_indirect_tax view, with unresolved addresses resulting in restricted capability and an immediate validation update path. Customers v1 expands tax and distinguishes supported, unrecognized_location, not_collecting and failed states. Both sections show IP address as another location input (raw lines 33-144). The guide documents inclusive and exclusive pricing, the immutable configured tax_behavior, optional tax code and active-registration gate, plus the separate Dashboard and Customers v1 API enablement flows (raw lines 146-232). For positive converted filing tax in a different filing currency, Stripe-generated invoice PDFs show tax in both currencies, but exclude the converted taxable amount and rate. Tax reports provide the conversion metadata separately. PDF-only net line-item prices and customer-over-account settings are another distinct feature (raw lines 234-268).",
+    "Q2": "https://docs.stripe.com/invoicing/taxes warrants source_required. General Stripe Tax already covers customer models and line-item tax setup, and invoice customization covers PDF-only item display. The capture adds finalization-time rate selection, an invoice-specific capability and registration flow, plus dual-currency tax PDF conditions and proof limits (raw lines 9-15, raw lines 69-92, raw lines 183-202, raw lines 234-268). Add wiki/sources/source-stripe-invoicing-taxes.md in the Invoicing catalog with reciprocal links to the appropriate Stripe Tax concept headings and the invoice PDF rendering route. Preserve the model-specific API shapes, positive converted amount condition, distinction between the exchange rate used and what the PDF displays, and dated compliance caveats. The linked location, zero-tax and reporting references remain navigation (raw lines 234-244, raw lines 270-274)."
+  }
+}

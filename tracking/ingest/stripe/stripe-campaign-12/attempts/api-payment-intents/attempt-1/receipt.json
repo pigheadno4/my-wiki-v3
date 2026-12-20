@@ -1,0 +1,86 @@
+{
+  "job_id": "api-payment-intents",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents",
+  "raw_path": "raw/stripe-api-payment-intents-2026-11-07.md",
+  "raw_sha256": "8aea81230eb704f290a94bcfdf8e61f47f8a39ab0c8d4c290565f6ba6945ff7d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 44
+    },
+    {
+      "start": 45,
+      "end": 87
+    }
+  ],
+  "quotes": [
+    {
+      "text": "GET /v1/payment_intents/:id/amount_details_line_items",
+      "location": "raw/stripe-api-payment-intents-2026-11-07.md:27"
+    },
+    {
+      "text": "Check the `amount_capturable` property on the PaymentIntent to determine the amount that can be captured.",
+      "location": "raw/stripe-api-payment-intents-2026-11-07.md:60"
+    },
+    {
+      "text": "Occurs when funds are applied to a customer_balance PaymentIntent and the ‘amount_remaining’ changes.",
+      "location": "raw/stripe-api-payment-intents-2026-11-07.md:69"
+    },
+    {
+      "text": "We recommend that you create exactly one PaymentIntent for each order or customer session in your system.",
+      "location": "raw/stripe-api-payment-intents-2026-11-07.md:83"
+    },
+    {
+      "text": "ultimately creates at most one successful charge.",
+      "location": "raw/stripe-api-payment-intents-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18-25 and 732-740 and event entry at 954",
+      "finding": "Routes the Payment Intents source, lifecycle concept and public v1 event catalog."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 24-32 and 52-66",
+      "finding": "Already cites the family for one successful Charge per PaymentIntent, recommends Intent reuse, and describes webhook outcomes and states."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 77-98 and 143-147",
+      "finding": "Routes status concepts and server-side webhook outcomes to their guides."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "lines 12-29",
+      "finding": "Distinguishes public snapshot event taxonomy and selection requirements."
+    },
+    {
+      "path": "wiki/sources/source-stripe-bank-transfers-accept-payment.md",
+      "scope": "lines 18-24 and 36-42",
+      "finding": "Separately covers partial customer balance funding, attempts and fulfillment triggers."
+    }
+  ],
+  "findings": [
+    "The family indexes create, update, retrieve, list, line-item list, cancel, capture, confirm, increment authorization, apply customer balance, search and microdeposit verification operations.",
+    "The capture recommends one PaymentIntent per order or customer session and says that intent guides payment attempts through states and authentication and creates at most one successful Charge.",
+    "The event section distinguishes creation, cancellation, processing, requires_action, failure and success. A capturable event points to amount_capturable as the documented upper bound for amount_to_capture; a partially funded event is scoped to application of customer balance and a change to amount_remaining."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The family chiefly provides navigation and a short event/lifecycle explanation. The central one-intent and at-most-one-successful-Charge facts already appear in the canonical wiki source, and method-specific event behavior fits existing capture/funding routes.",
+  "proposed_routing": "Expose the family route in the Payment Intents implementation source and concept for the verified endpoint and event map. Link capture and bank-transfer sources for conditional behavior and the event catalog for scheduling/subscription details where documented.",
+  "uncertainties": [
+    "The family does not establish endpoint prerequisites, error responses, webhook delivery/order or settlement. The one-intent-per-order/session advice is a recommendation, and the at-most-one-successful-Charge statement is scoped to one Intent."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents indexes the API family from create, update, retrieve, list and line-item list through confirmation, capture, cancellation, authorization increment, balance reconciliation, search and microdeposit verification (raw lines 7-55). It describes Intent attempt history and status/authentication transitions, recommends one Intent per order or session, and limits it to at most one successful Charge (raw lines 83-87). Events describe creation, cancellation, processing, failed attempts, required action and successful completion. The capturable event identifies amount_capturable as the ceiling for amount_to_capture and the partial-funding event requires customer_balance application changing amount_remaining (raw lines 57-81). The family provides no endpoint input/error schemas, delivery order, eligibility or live result.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/payment_intents. The Stripe Payment Intents guide already cites this family for the one-successful-Charge rule and covers per-order reuse, states and webhooks. The bank-transfer route covers partial funding. Preserve the factual event conditions and the difference between a design recommendation and a resource-specific invariant (raw lines 59-85). Keep a family locator under the existing source for navigation to individual endpoints (raw lines 7-55) and use the detailed capture, bank-transfer and event sources for specific integration questions. Do not infer final settlement or event delivery guarantees from the family."
+  }
+}

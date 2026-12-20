@@ -31,6 +31,8 @@ The 2026-05-07 [[stripe]] guide explains how to save PayPal payment details for 
 - **Risk libraries.** Stripe.js includes Fraudnet for on-session use. For manual server-side confirmation with a saved PayPal method, the May guide uses Fraudnet on web or Magnes on mobile and passes the Client Metadata ID in `payment_method_options.paypal.risk_correlation_id`. Without it the guide describes `paypal_risk_correlation_id_missing` (lines 588–616, 797–825 and 1082–1110).
 - **Revocation and detach.** Customer cancellation of the billing agreement in PayPal produces `mandate.updated`. Later PaymentIntents using the saved method fail until it is replaced by a method with an active mandate. For subscription collection, the resulting status follows the configured automatic collection settings. Merchant detachment revokes the Stripe mandate and calls PayPal to cancel the agreement (lines 230–237, 482–484 and 618–630).
 
+- [[raw/stripe-js-payment-intents-confirm-paypal-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayPal payment.
+
 ## Related Pages
 
 - [[stripe-wallets]] — Stripe wallet integrations

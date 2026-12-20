@@ -1,0 +1,83 @@
+{
+  "job_id": "api-credit-notes-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/credit_notes/object",
+  "raw_path": "raw/stripe-api-credit-notes-object-2026-11-07.md",
+  "raw_sha256": "f95dc0997820c5030a279f1b3392d1498a1c20c517b584e591dc85d2def134e6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 191
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The date when this credit note is in effect. Same as `created` unless overwritten. When defined, this value replaces the system-generated ‘Date of issue’ printed on the credit note PDF.",
+      "location": "raw/stripe-api-credit-notes-object-2026-11-07.md:103"
+    },
+    {
+      "text": "The amount of the credit note that was refunded to the customer, credited to the customer’s balance, credited outside of Stripe, or any combination thereof.",
+      "location": "raw/stripe-api-credit-notes-object-2026-11-07.md:130"
+    },
+    {
+      "text": "The amount of the credit note by which the invoice’s `amount_remaining` and `amount_due` were reduced.",
+      "location": "raw/stripe-api-credit-notes-object-2026-11-07.md:133"
+    },
+    {
+      "text": "Type of this credit note, one of `pre_payment` or `post_payment`. A `pre_payment` credit note means it was issued when the invoice was open. A `post_payment` credit note means it was issued when the invoice was paid.",
+      "location": "raw/stripe-api-credit-notes-object-2026-11-07.md:184"
+    },
+    {
+      "text": "  - `mixed`",
+      "location": "raw/stripe-api-credit-notes-object-2026-11-07.md:186"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–10",
+      "finding": "Stripe-specific source discovery proceeds through stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 606–614 and 654–662, Tax source entry at 683, and Credit Note/API heading searches",
+      "finding": "Billing, subscription invoice and tax guides are routed. No dedicated Credit Note object entry was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 1–76",
+      "finding": "The related subscription invoice guide addresses invoice finalization, renewal and collection. The consulted sections do not interpret the Credit Note object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-taxes-collect.md",
+      "scope": "Lines 13–36",
+      "finding": "The dated tax integration route explains how its workflow records tax changes on refunds through Credit Notes. It does not summarize the object or allocation/status semantics."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Lines 137–152",
+      "finding": "The relevant passage addresses credit-grant behavior when Credit Notes are issued, a different question from interpreting the Credit Note amounts and status."
+    }
+  ],
+  "findings": [
+    "The Credit Note response records invoice and Customer identity, possible customer Account and balance-transaction links, related refunds, and a separate amount credited outside Stripe.",
+    "The pre-payment portion reduces the invoice's amount remaining and amount due; the post-payment portion can include a refund, a balance credit or an outside-Stripe credit.",
+    "Status is issued or void, with a nullable void timestamp. The prose defines two issuance-time types while the enum additionally lists mixed, without defining it.",
+    "An overridden effective_at changes the issue date shown on the PDF; the response separately gives the customer-visible number and memo."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Tax and invoice guidance provide nearby operational context. They leave a retrieval gap for reconciling a Credit Note across invoice amount reduction, refunds, balance credits and outside-Stripe credits, and for interpreting status and the documented type inconsistency.",
+  "proposed_routing": "Add a dated Credit Note object source in the Stripe API reference index under Billing and Invoicing, with related links to the subscription invoice guide, tax collection Credit Note example and Customer Balance source. Link the pinned raw for routine attribute and detail navigation.",
+  "uncertainties": [
+    "The prose lists only pre_payment and post_payment, while the enum additionally names mixed without defining it. The object page omits creation and voiding endpoint prerequisites, failure responses and an explicit API version.",
+    "Linked field details and voiding guidance were treated as navigation. No additional raw was used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/credit_notes/object documents the Credit Note response for an invoice, with amount including tax in the smallest currency unit, expandable Customer, nullable customer Account and an optional related balance transaction (raw lines 67-105). The pre-payment amount reduces invoice amount_remaining and amount_due, while the post-payment amount may be a refund, balance credit, credit outside Stripe or a combination. Related refunds and the outside-Stripe amount are separately recorded (raw lines 123-133 and raw lines 153-154). A nullable effective_at defaults to created unless overwritten and replaces the issue date printed on the PDF when defined (raw lines 102-103). The object records issued or void and a nullable voided_at (raw lines 159-166 and raw lines 190-191). The prose ties pre_payment to issuance on an open invoice and post_payment to issuance on a paid one; its enum also lists mixed without explaining it (raw lines 183-188). The test-mode example is issued and pre_payment with no refund entries (raw lines 45-63). This object capture supplies no operation prerequisites or failures, explicit API version, or actual refund settlement evidence.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/credit_notes/object. Route from wiki/index.md through wiki/stripe-index.md to a Credit Note object entry next to Billing/Invoicing API references, related to the subscription invoice and tax collection sources. Existing wiki entries handle subscription invoice lifecycle or tax refunds, leaving a gap when a reader needs to tell which parts reduced the open invoice, were refunded, were credited to balance or were recorded externally (raw lines 123-133 and raw lines 153-154). Preserve nullable Customer Account and balance-transaction fields (raw lines 87-94), PDF effective-date semantics (raw lines 102-103), the state and timestamp fields (raw lines 159-166 and raw lines 190-191), and the unexplained mixed enum alongside the two prose-defined types (raw lines 183-188). These are factual object descriptions. The linked voiding guide and nested query targets supply navigation through this capture (raw lines 99-100, raw lines 108-109 and raw line 160), with no evidence of void eligibility or completed refunds."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "job_id": "automated-testing",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/automated-testing",
+  "raw_path": "raw/stripe-automated-testing-2026-11-07.md",
+  "raw_sha256": "f2c84d8619db4336196106de8c09fe54bd561a3b71313deac3790b478769b8e8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 87
+    }
+  ],
+  "quotes": [
+    {
+      "text": "you can simulate the output of our interfaces and API requests using mock data",
+      "location": "raw/stripe-automated-testing-2026-11-07.md:9"
+    },
+    {
+      "text": "Modify your tests to return this error object instead of calling Stripe.js functions and the Stripe APIs.",
+      "location": "raw/stripe-automated-testing-2026-11-07.md:48"
+    },
+    {
+      "text": "mock the response returned in back-end automated testing.",
+      "location": "raw/stripe-automated-testing-2026-11-07.md:52"
+    },
+    {
+      "text": "a status of `requires_confirmation`",
+      "location": "raw/stripe-automated-testing-2026-11-07.md:66"
+    },
+    {
+      "text": "perform these tests infrequently to avoid",
+      "location": "raw/stripe-automated-testing-2026-11-07.md:87"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe provider root."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 19-30, 465-473",
+      "finding": "Payments lifecycle and 3DS testing sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 39-45, 95-103",
+      "finding": "Versioned status and confirm operation guidance is a separate authority."
+    },
+    {
+      "path": "wiki/sources/source-stripe-3d-secure-authentication-flow.md",
+      "scope": "lines 17-27",
+      "finding": "3DS lifecycle and sandbox cases, without application CI guidance."
+    }
+  ],
+  "findings": [
+    "Automated application tests use generated mock fixtures, instead of automating protected Stripe interfaces or running frequent Stripe API calls.",
+    "Client fixture is a manually generated confirmPayment decline. Server fixture illustrates an off-session 3DS PaymentIntent with requires_confirmation/use_stripe_sdk.",
+    "Use infrequent sandbox requests for verification of Stripe API responses, separate from application behavior CI."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Adds an explicit Stripe integration CI workflow and boundaries among browser security, API rate limiting, fixture response and actual sandbox contract checks.",
+  "proposed_routing": "Add Stripe Automated Testing under developer/payment integration routes, with references to the separate PaymentIntent lifecycle, 3DS and sandbox scopes.",
+  "uncertainties": [
+    "Do not treat the sample's requires_confirmation and use_stripe_sdk as the universal off-session 3DS result or as a substitute for the actual lifecycle contract.",
+    "A mock proves handling of simulated application outputs only."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/automated-testing says Stripe Checkout and Payment Element have security measures that prevent automated testing and the APIs are rate limited. It recommends simulating responses for application testing. For client tests, manually use a test decline in Payment Element to obtain the confirmPayment error and return that fixture instead of making automated calls to Stripe.js or Stripe APIs (raw lines 9-48). For server tests, manually generate a Stripe error and mock it; the sample uses pm_card_authenticationRequired with confirm=true and off_session=true and describes requires_confirmation with next_action/use_stripe_sdk. This is a sample response shape, not a universal off-session 3DS response contract (raw lines 50-83). The guide separates mocked CI from infrequent Sandbox requests that check actual Stripe responses, and gives no verified application or payment outcome (raw lines 85-87).",
+    "Q2": "Use source_required for https://docs.stripe.com/automated-testing. Existing PaymentIntent and 3DS sources cover statuses and test cases without this application-CI versus sandbox contract-check workflow. Add a developer testing link from those routes. The linked test card, lifecycle and rate limit authorities are navigation (raw lines 15-17 and raw lines 83-87). Preserve UI automation restrictions, API rate limits and manually recorded fixtures (raw lines 9-13, raw lines 48-52), and keep the illustrated requires_confirmation/next_action response distinct from general PaymentIntent and 3DS authority (raw lines 54-83)."
+  }
+}

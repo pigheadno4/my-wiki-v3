@@ -2,8 +2,10 @@
 title: "Stripe Terminal: Regional Considerations (All Countries)"
 type: source
 date_ingested: 2026-04-24
+date_updated: 2026-12-02
 original_format: webpage
 raw_files:
+  - "stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07.md"
   - "stripe-terminal-regional-2025.md"
 tags: [stripe, terminal, in-person, regional, interac, eftpos, cartes-bancaires, girocard, sca, japan, germany, canada, australia, france]
 ---
@@ -28,6 +30,9 @@ Stripe account AND Location must be in the same country; local currency only.
 ### Canada (CA) — Interac
 
 - Include `interac_present` in `payment_method_types`
+
+- [[raw/stripe-changelog-endive-2026-09-30-card-present-and-interac-present-enum-values-for-allowed-payment-method-types-2026-11-07]] — 2026-09-30.endive reference. Dated card_present and interac_present allowlist enum support.
+
 - **Interac = automatic capture only** — no manual hold/capture
 - Use `manual_preferred` to support both Interac (auto) and other cards (manual)
 - `manual` capture → Interac always declined
@@ -35,6 +40,14 @@ Stripe account AND Location must be in the same country; local currency only.
 - Interac Flash: 250 CAD max contactless; PIN required after 100 CAD or 4th consecutive contactless
 - French language compliance required (Quebec); reader auto-translates based on card preference after card read
 - As of API `2025-03-31.basil`: `capture_method` must be `automatic`, `automatic_async`, or `manual_preferred`
+
+#### March 2025 Basil Interac capture method migration
+
+The breaking change in `2025-03-31.basil` removes top-level `capture_method=manual` for a PaymentIntent using `interac_present`, aligning the parameter with Interac’s single-message flow. Stripe directs callers to `automatic_async` or `automatic` and says either captures funds when the customer authorizes the payment. (Changelog raw lines 5–21 and 51–58.)
+
+For mixed `card_present` and `interac_present` payments, the note specifies `payment_method_options.card_present.capture_method=manual` to keep manual capture only for `card_present`. The CAD example retains both `allowed_payment_method_types[]` entries and replaces the top-level `capture_method=manual` with the card-present-specific override. The After example omits a top-level capture method, while the prose separately names both supported automatic values for Interac. (Changelog raw lines 19–47.)
+
+The regional guide above separately describes `manual_preferred`. The March note gives no separate rule for that value and does not specify a rejection code or an existing-Intent transition. See the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]]. (Changelog raw lines 7–47.)
 
 ### Australia (AU) — eftpos
 
@@ -70,4 +83,5 @@ Stripe account AND Location must be in the same country; local currency only.
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-03-31-deprecate-interac-present-manual-capture-method-2026-11-07|March 2025 Basil Interac capture method migration changelog]]
 - [[stripe-terminal-regional-2025]] — verbatim regional considerations guide (2615 lines; 29 countries)

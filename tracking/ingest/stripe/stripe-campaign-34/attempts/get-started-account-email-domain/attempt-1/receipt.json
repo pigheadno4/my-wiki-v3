@@ -1,0 +1,77 @@
+{
+  "job_id": "get-started-account-email-domain",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/account/email-domain",
+  "raw_path": "raw/stripe-get-started-account-email-domain-2026-11-07.md",
+  "raw_sha256": "242071731948bb114d6ea67fd131d05866fb08a2c53e2389ac4d03756dbeba0f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 136
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-get-started-account-email-domain-2026-11-07.md:27",
+      "text": "To verify your domain, you must configure the Domain Name System (DNS) records provided in the Dashboard."
+    },
+    {
+      "location": "raw/stripe-get-started-account-email-domain-2026-11-07.md:44",
+      "text": "It can take up to 72 hours for DNS record changes to be confirmed."
+    },
+    {
+      "location": "raw/stripe-get-started-account-email-domain-2026-11-07.md:70",
+      "text": "make sure to correct DNS records within 48 hours."
+    },
+    {
+      "location": "raw/stripe-get-started-account-email-domain-2026-11-07.md:90",
+      "text": "Make sure your DMARC policy doesn’t have `aspf=s`."
+    },
+    {
+      "location": "raw/stripe-get-started-account-email-domain-2026-11-07.md:136",
+      "text": "create one TXT record for each account"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Additional Stripe documentation; Billing Revenue Recovery",
+      "finding": "Existing general settings and Billing customer email routes do not index DNS sender authentication."
+    },
+    {
+      "path": "wiki/sources/source-stripe-email-receipts.md",
+      "scope": "Checkout Sessions Path",
+      "finding": "Describes Dashboard receipt delivery settings and Checkout versus PaymentIntent scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-revenue-recovery-customer-emails.md",
+      "scope": "Notifications and audiences",
+      "finding": "Describes triggers and recipients for recovery emails."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-account-emails-config.md",
+      "scope": "November 2026 Connect account emails",
+      "finding": "Connected-account communication and From-domain settings form a separate scope."
+    }
+  ],
+  "findings": [
+    "Account-level sender verification, DNS record families, timing, DMARC restrictions and fallback.",
+    "Supported sender address patterns, support reply routing, and reuse across multiple Stripe accounts."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing email routes describe triggers, branding or Connect settings. They leave a durable retrieval gap for customer-email DNS, revalidation fallback and sender/reply routing.",
+  "proposed_routing": "Add a dated customer-email domain source to wiki/stripe-index.md#Additional Stripe documentation with cross-links from applicable receipts and Billing customer email routes.",
+  "uncertainties": [
+    "The raw setup overview says to set the verified domain as sender, while the details associate Verified status with active sending without spelling out a distinct selector.",
+    "Account-specific DNS values, actual email acceptance, delivery and external provider policy are outside the dated capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/email-domain — The November 7, 2026 guide says Stripe defaults to `stripe.com` for customer invoices, receipts and failed-payment notices. Add a domain in Customer email settings, verify via Dashboard-provided DNS and set it as sender. DNS confirmation can take up to 72 hours. The records are ownership TXT, Mail From/SPF CNAME and DKIM CNAME. Do not proxy Stripe's Cloudflare records. Troubleshoot CNAME conflicts, duplicate domain suffixes and unpublished records. Keep Stripe's DNS records after verification. Stripe keeps checking, notifies on invalid or missing records and says it falls back to `stripe.com` if records are not corrected within 48 hours, until resolution (raw lines 9-70). A `_dmarc` TXT policy needs `v=DMARC1` and `p` and optionally `rua`; strict SPF alignment `aspf=s` is unsupported. The guide warns about interfering with preexisting mail configurations (raw lines 72-92). Look for Verified and test via the overflow menu. Replies go to the public-business-info support email, separate from the displayed approved sender usernames. New sending domains require verification, and you can revert to `stripe.com`. Remove an unused domain in Dashboard before removing its unused DNS records. Multi-account reuse requires one ownership TXT per account or one TXT record with one account per line if separate records are unsupported (raw lines 94-136). The capture gives no account-specific record values or observed delivery. Its detailed sending section does not spell out a separate selector beyond verification (raw lines 13-17, raw lines 94-98).",
+    "Q2": "https://docs.stripe.com/get-started/account/email-domain — Use `source_required` under `wiki/stripe-index.md#Additional Stripe documentation`. Cross-route `wiki/sources/source-stripe-email-receipts.md#Checkout Sessions Path` for receipt trigger settings, and `wiki/sources/source-stripe-billing-revenue-recovery-customer-emails.md#Notifications and audiences` for Billing notifications. Keep `wiki/sources/source-stripe-connect-account-emails-config.md#November 2026 Connect account emails` separate because it addresses communications to connected accounts. This capture supplies customer sender DNS, DMARC, the verification and repair periods, fallback, replies and multi-account TXT scope (raw lines 21-92, raw lines 94-119, raw lines 134-136). Preserve the distinction between a verified domain, supported usernames, a configured support reply address and observed email delivery. Provider instructions are navigation, while the inline Cloudflare no-proxy restriction is factual for this setup (raw lines 31-42, raw lines 121-132)."
+  }
+}

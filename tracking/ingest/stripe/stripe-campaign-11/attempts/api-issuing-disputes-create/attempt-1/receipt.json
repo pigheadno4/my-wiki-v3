@@ -1,0 +1,72 @@
+{
+  "job_id": "api-issuing-disputes-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/disputes/create",
+  "raw_path": "raw/stripe-api-issuing-disputes-create-2026-11-07.md",
+  "raw_sha256": "da018bb82ceac67540920d2d7fad90848a6a0c45aa186c02533c325b8e9c39a8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 61
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe only validates that required evidence is present during submission.",
+      "location": "raw/stripe-api-issuing-disputes-create-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"unsubmitted\"",
+      "location": "raw/stripe-api-issuing-disputes-create-2026-11-07.md:40"
+    },
+    {
+      "text": "defaults to the full transaction amount.",
+      "location": "raw/stripe-api-issuing-disputes-create-2026-11-07.md:48"
+    },
+    {
+      "text": "For transaction on Treasury FinancialAccounts, use `treasury.received_debit`.",
+      "location": "raw/stripe-api-issuing-disputes-create-2026-11-07.md:57"
+    },
+    {
+      "text": "in `unsubmitted` status if creation succeeds.",
+      "location": "raw/stripe-api-issuing-disputes-create-2026-11-07.md:61"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 496-502, 524",
+      "finding": "Routes to merchant/payment acceptance disputes and Issuing Radar, without an Issuing Dispute Create route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "lines 17-33",
+      "finding": "Documents a separate Charge/PaymentIntent-based `/v1/disputes` flow. Its evidence staging/default submit controls do not establish Issuing Dispute behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 11-24",
+      "finding": "Covers Issuing Authorization scoring, not a post-transaction dispute creation flow."
+    }
+  ],
+  "findings": [
+    "Raw lines 5-18 and 59-61 document Issuing Dispute creation, optional evidence pieces at creation, checking presence of required evidence on submission, and initial `unsubmitted` on successful creation.",
+    "Raw lines 45-57 list optional amount in card currency/smallest unit defaulting to full transaction amount, evidence, metadata with clearing, and `transaction`, with a Treasury FinancialAccounts note directing users to `treasury.received_debit`.",
+    "Raw lines 11-43 show a `2026-10-28.endive` example using a transaction ID and fraudulent reason/explanation and returning a non-live `issuing.dispute` in `unsubmitted` with other evidence fields null."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Issuer-side draft creation, staged evidence completeness and source-transaction scope have a distinct integration contract from charge dispute response and pre-authorization fraud scoring.",
+  "proposed_routing": "Add `wiki/sources/source-stripe-api-issuing-disputes-create.md` or a sourced Create heading in an approved Issuing Disputes reference, indexed from Stripe with the separate evidence documentation link.",
+  "uncertainties": [
+    "The input table labels `transaction` optional despite the example supplying it. The Treasury sentence names `treasury.received_debit` without explaining request syntax or complete selector requirements. No required-by-reason field list, validation beyond the evidence-presence timing, submission deadline/errors, adjudication, or live behavior is documented."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/disputes/create documents `POST /v1/issuing/disputes`. Evidence pieces can be omitted at creation; Stripe checks for required evidence on submission. Successful creation returns an `unsubmitted` Issuing Dispute (raw line 7 and raw lines 59-61). Optional amount uses the card’s currency and smallest unit, defaults to the full transaction amount, and optional metadata supports per-key/full clearing. The `transaction` row is marked optional and identifies an Issuing transaction, with a `treasury.received_debit` note for Treasury FinancialAccounts (raw lines 45-57). The request example uses `2026-10-28.endive`, a transaction ID and a fraudulent explanation, illustrating a non-live unsubmitted result (raw lines 11-43). The capture gives no complete selection contract, exact Treasury parameter syntax, reason-specific minimum evidence, submission errors/deadlines, or decision outcome.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/issuing/disputes/create. The Stripe index routes to merchant Charge/PaymentIntent disputes and pre-decision Issuing Radar, without issuer-side creation. Raw line 7 and raw lines 45-61 contain factual input defaults and creation versus submission behavior; the evidence guide and query link route to additional requirements. Add an exact route preserving the optional transaction-field labeling, Treasury note without invented syntax, evidence completeness checked at submission, `unsubmitted` initial state and the fixture scope at raw lines 11-43. Do not apply merchant dispute submit defaults to the Issuing endpoint."
+  }
+}

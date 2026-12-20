@@ -2,10 +2,17 @@
 title: "Stripe Terminal: Place Hardware Orders"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-05
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/fleet/order-and-return-readers"
 raw_files:
+  - "stripe-connect-supported-embedded-components-terminal-hardware-orders-2026-11-07.md"
+  - "stripe-api-terminal-hardware-orders-create-2026-11-07.md"
+  - "stripe-api-terminal-hardware-products-2026-11-07.md"
+  - "stripe-api-terminal-hardware-shipping-methods-list-2026-11-07.md"
+  - "stripe-api-terminal-hardware-shipping-methods-object-2026-11-07.md"
+  - "stripe-api-terminal-hardware-skus-list-2026-11-07.md"
+  - "stripe-api-terminal-hardware-skus-object-2026-11-07.md"
   - "stripe-terminal-fleet-order-and-return-readers-2026-11-07.md"
   - "stripe-terminal-order-and-return-readers-2025.md"
 tags: [stripe, stripe-terminal, hardware, fleet, orders, returns, api, shipping]
@@ -47,6 +54,87 @@ The guide also requires version configuration for webhook endpoints and gives th
 
 Status update helpers are sandbox-only. The changelog documents a historical duplicate `terminal.hardware_order.shipped` event when v3 and v4 webhooks are enabled in the same mode, and maps v4 `ready_to_ship` to v3 `shipped`. Both captures pair their API version with beta v5 and mark v1–v3 deprecated.
 
+- [[raw/stripe-api-terminal-hardware-orders-object-2026-11-07]] — Terminal Hardware Order object fields for payment types, purchase order and status.
+
+- [[raw/stripe-api-terminal-hardware-orders-2026-11-07]] — Hardware Orders family, operation map and separate test helpers.
+
+- [[raw/stripe-api-terminal-hardware-orders-list-2026-11-07]] — List Terminal Hardware Orders and use the documented filtering and pagination scope.
+
+- [[raw/stripe-api-terminal-hardware-orders-preview-2026-11-07]] — Preview a Terminal Hardware Order. Exact request fields and fixture breakdown are in the capture.
+
+- [[raw/stripe-api-terminal-hardware-orders-cancel-2026-11-07]] — Cancel a Hardware Order through the dated API. The guide describes the separate Dashboard route.
+
+- [[raw/stripe-api-terminal-hardware-orders-retrieve-2026-11-07]] — Retrieve a Hardware Order by ID.
+
+- [[raw/stripe-api-terminal-hardware-orders-test-mode-mark-ready-to-ship-2026-11-07]] — Test helper that marks a Hardware Order ready to ship.
+
+### November 2026 Create Terminal Hardware Order API
+
+The [November 7 Create reference](https://docs.stripe.com/api/terminal/hardware_orders/create) documents `POST /v1/terminal/hardware_orders`. Supply `hardware_order_items`, `payment_type`, `shipping`, and `shipping_method`. Success returns a `TerminalHardwareOrder`. The optional `po_number` is capped at 15 characters and appears on the packing slip, shipping label, and monthly billing invoice (Create raw lines 91–114).
+
+The example sends `Stripe-Version: 2026-10-28.endive; terminal_hardware_orders_beta=v5` with `payment_type=monthly_invoice` and illustrates a `livemode=true` order in `pending`. The request declares `payment_type` required, but its “Possible enum values” list is empty (Create raw lines 96–99). `monthly_invoice` appears in the sample request (Create raw line 17), and the capture does not establish the full set of writable values. The fixture gives a response shape, with eligibility and fulfillment outside its scope (Create raw lines 11–27, 52–89, and 96–99).
+
+### November 2026 Terminal Hardware Products API
+
+The [November 7 Products reference](https://docs.stripe.com/api/terminal/hardware_products) defines a Terminal Hardware Product as a category of similar devices. SKUs represent variations within that Product, which can differ by shipping country. The reference illustrates this with the WisePOS E Product and its US and UK SKUs (Products raw lines 17–19).
+
+- [[raw/stripe-api-terminal-hardware-products-retrieve-2026-11-07|Retrieve a Terminal Hardware Product]] — lookup by Product ID.
+- [[raw/stripe-api-terminal-hardware-products-list-2026-11-07|List Terminal Hardware Products]] — Product collection. Omitting `status` defaults to `available`.
+
+The Product routes are a catalog. Use country-specific SKU and shipping-method discovery for ordering availability (Products raw lines 7–19 and the preview guide above).
+
+- [[source-stripe-api-terminal-hardware-products-object]] — Hardware Product object and modeling scope separate from its SKUs.
+
+### November 2026 List Terminal Hardware Shipping Methods API
+
+The [November 7 Shipping Methods List reference](https://docs.stripe.com/api/terminal/hardware_shipping_methods/list) documents `GET /v1/terminal/hardware_shipping_methods`. Supply a two-letter ISO country code. Optional `name` and `provider` select the shipping option and provider. Optional `status` defaults to `available`. Unavailable methods can no longer be used for order creation (Shipping Methods List raw lines 42–86).
+
+Use the `ending_before` and `starting_after` object ID cursors to paginate. `limit` accepts 1–100 and defaults to 10, and `data` contains Shipping Method objects (Shipping Methods List raw lines 47–51, 76–77, and 88–90).
+
+The example uses `Stripe-Version: 2026-10-28.endive; terminal_hardware_orders_beta=v5` with `country=US` and illustrates a standard method. Its estimated delivery window is fixture data (Shipping Methods List raw lines 9–40).
+
+- [[raw/stripe-api-terminal-hardware-shipping-methods-2026-11-07]] — Country-specific Terminal Hardware Shipping Methods List and Retrieve operation map. See individual methods for expected delivery fields.
+
+- [[raw/stripe-api-terminal-hardware-shipping-methods-retrieve-2026-11-07]] — Retrieve one Terminal Hardware Shipping Method by ID.
+
+- [[source-stripe-terminal-order-and-return-readers#November 2026 Terminal Hardware Shipping Method Object]] — Shipping Method object, country and expected-delivery scope.
+
+### November 2026 Terminal Hardware Shipping Method Object
+
+The [November 7 Shipping Method object reference](https://docs.stripe.com/api/terminal/hardware_shipping_methods/object) defines `terminal.hardware_shipping_method` with the country where the method is available, its name, and nullable provider. The estimated delivery window contains minimum and maximum dates. Stripe says those dates are estimates without a delivery guarantee (Shipping Method object raw lines 24–34 and 285–309).
+
+Status `available` permits new orders. An `unavailable` method can no longer be used for order creation. Nullable `unavailable_after` is the Unix timestamp after which the method becomes unavailable. When absent, the reference says Stripe has no plans to make it unavailable. The example's available US standard method and null cutoff illustrate the object. The country enum describes the schema (Shipping Method object raw lines 9–22, 32–283, and 311–321).
+
+### November 2026 List Terminal Hardware SKUs API
+
+The [November 7 SKUs List reference](https://docs.stripe.com/api/terminal/hardware_skus/list) documents `GET /v1/terminal/hardware_skus`. A two-letter ISO country code is required. Optional `product`, `provider`, and `status` narrow the results. `status` defaults to `available`; unavailable SKUs can no longer be used for order creation (SKUs List raw lines 41–73).
+
+Pagination uses `ending_before` and `starting_after`. `limit` ranges from 1 to 100 and defaults to 10. The response `data` contains SKU objects. The reference points to List Country Specs for available codes (SKUs List raw lines 43–50, 63–64, and 75–77).
+
+The `2026-10-28.endive; terminal_hardware_orders_beta=v5` example queries US and illustrates one SKU with `orderable=100` and no cutoff. This is sample data, with current inventory and access outside its scope. See [[#November 2026 List Terminal Hardware Shipping Methods API]] for the separate country-filtered shipping lookup (SKUs List raw lines 9–39).
+
+- [[raw/stripe-api-terminal-hardware-skus-2026-11-07]] — Terminal Hardware SKU family and dynamic availability lookup.
+
+- [[raw/stripe-api-terminal-hardware-skus-retrieve-2026-11-07]] — Retrieve a Terminal Hardware SKU by SKU ID.
+
+- [[source-stripe-terminal-order-and-return-readers#November 2026 Terminal Hardware SKU Object]] — SKU orderable maximum, provider and status-cutoff fields.
+
+### November 2026 Terminal Hardware SKU Object
+
+The [November 7 SKU object reference](https://docs.stripe.com/api/terminal/hardware_skus/object) defines `terminal.hardware_sku` with a price, country, supported lowercase currency, expandable Product ID, and nullable provider. `orderable` is the maximum quantity of that SKU that can be ordered. It changes over time with inventory and other constraints. This API field is separate from the Dashboard order limit above (SKU object raw lines 23–35, 287–288, and 442–454).
+
+An `available` SKU can be used for new orders. An `unavailable` SKU can no longer be used for order creation. Nullable `unavailable_after` is the Unix cutoff after which the SKU becomes unavailable. When the cutoff is absent, the reference says Stripe has no plans to make it unavailable. The US fixture’s `orderable=100` is illustrative. See [[#November 2026 List Terminal Hardware SKUs API]] for the list operation (SKU object raw lines 9–21 and 456–466).
+
+## November 2026 Connect embedded Terminal hardware order history
+
+The component shows orders placed by the connected account, including orders from its Terminal hardware shop. Orders placed by the platform through the Hardware Ordering API belong to the platform and are absent from the connected account’s history. The shipping destination in the separate ordering guide and the ordering account answer different questions. See [[stripe-terminal-hardware-orders#Ordering|Terminal hardware ordering]]. [Order ownership and visibility](../../raw/stripe-connect-supported-embedded-components-terminal-hardware-orders-2026-11-07.md#L21-L25)
+
+- [[source-stripe-connect-supported-embedded-components-terminal-hardware-shop#November 2026 Connect embedded Terminal hardware shop]] — Separate hardware shop guide for the connected-account shopping surface.
+
+Connected accounts can filter and page through orders, review items and payment, shipping and tracking details, track shipments when information is available, and start or review eligible returns or warranty claims. The capture establishes no specific return or warranty eligibility or order outcome. [History and conditional actions](../../raw/stripe-connect-supported-embedded-components-terminal-hardware-orders-2026-11-07.md#L5-L17)
+
+Enable `components.terminal_hardware_orders` in the connected account’s Account Session. The example uses `Stripe-Version: 2026-10-28.preview; embedded_connect_beta=v2;` for the embedded session. Initialize Connect.js and render `ConnectTerminalHardwareOrders` inside the React provider. The November demo differs from production and gives Custom accounts without Stripe Dashboard access as a production example that needs no user authentication. [Demo scope](../../raw/stripe-connect-supported-embedded-components-terminal-hardware-orders-2026-11-07.md#L19-L19) · [Session and rendering](../../raw/stripe-connect-supported-embedded-components-terminal-hardware-orders-2026-11-07.md#L27-L58)
+
 ## Related
 
 - [[stripe-terminal-hardware-orders]] — ordering, shipping, returns and the Hardware Orders API preview
@@ -54,5 +142,12 @@ Status update helpers are sandbox-only. The changelog documents a historical dup
 
 ## Raw Sources
 
+- [[raw/stripe-api-terminal-hardware-orders-create-2026-11-07|Create Terminal Hardware Order API, captured 2026-11-07]]
+- [[raw/stripe-api-terminal-hardware-products-2026-11-07|Terminal Hardware Products API family, captured 2026-11-07]]
+- [[raw/stripe-api-terminal-hardware-shipping-methods-list-2026-11-07|List Terminal Hardware Shipping Methods API, captured 2026-11-07]]
+- [[raw/stripe-api-terminal-hardware-shipping-methods-object-2026-11-07|Terminal Hardware Shipping Method object, captured 2026-11-07]]
+- [[raw/stripe-api-terminal-hardware-skus-list-2026-11-07|List Terminal Hardware SKUs API, captured 2026-11-07]]
+- [[raw/stripe-api-terminal-hardware-skus-object-2026-11-07|Terminal Hardware SKU object, captured 2026-11-07]]
 - [[raw/stripe-terminal-fleet-order-and-return-readers-2026-11-07|2026-11-07 Stripe Terminal hardware orders guide]] — full guide with preregistration, device webhooks and updated return list
 - [[raw/stripe-terminal-order-and-return-readers-2025|2026-05-01 Stripe Terminal hardware orders guide]] — full earlier guide with shipping table, prior preview header and historical return list
+- [[raw/stripe-connect-supported-embedded-components-terminal-hardware-orders-2026-11-07|Connect embedded Terminal hardware order history]]

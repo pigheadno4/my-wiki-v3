@@ -1,0 +1,90 @@
+{
+  "job_id": "api-invoices-pay",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/pay",
+  "raw_path": "raw/stripe-api-invoices-pay-2026-11-07.md",
+  "raw_sha256": "cf3726d0a746182c79604e4a91190ed96715936b8500fdbcaf41163a0684b769",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 105
+    },
+    {
+      "start": 106,
+      "end": 150
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This effectively forgives the difference between the amount available on the source and the amount due.",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:129"
+    },
+    {
+      "text": "It must correspond to the payment method used to pay the invoice",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:134"
+    },
+    {
+      "text": "Defaults to `true` (off-session).",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:137"
+    },
+    {
+      "text": "This will result in no charge being made.",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:140"
+    },
+    {
+      "text": "The PaymentMethod must be the ID of a PaymentMethod belonging to the customer associated with the invoice being paid.",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:143"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Matches at lines 134, 660, 681 and 697",
+      "finding": "Routes to invoice lifecycle, the separate outside-Stripe integration and Managed Payments changelog."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 31–48",
+      "finding": "Documents invoice/InvoicePayment relationship and saved default resolution, rather than manual Pay Invoice parameters."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-third-party.md",
+      "scope": "Lines 32–45",
+      "finding": "Out-of-band section is a contextual route to completing an appropriate separate outside-Stripe flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-managed-payments-changelog.md",
+      "scope": "Lines 14–33",
+      "finding": "October 5 entry uses the same endpoint with product-specific restrictions."
+    },
+    {
+      "path": "raw/stripe-payments-managed-payments-changelog-2026-11-07.md",
+      "scope": "Fully read lines 1–58, 59–113, 114–166",
+      "finding": "Lines 9–13 document the October 5 Managed Payments route, associated payment method, and prohibition on overrides and other payment-related parameters."
+    }
+  ],
+  "findings": [
+    "The general Pay Invoice endpoint attempts payment outside the usual collection schedule. Off-session defaults true; explicit method or source must belong to the customer, and a mandate must correspond to the instrument used.",
+    "Paid out of band records external payment with no Stripe charge. Forgive defaults false; the documented underfunded source case can charge available funds and forgive the gap with true, or fail the charge with false.",
+    "Managed Payments separately limits the same endpoint to the payment method already associated with its invoice and excludes other payment-related parameters."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Generic collection, non-charge marking and underfunded-source forgiveness are consequential branches not fully explained by the adjacent lifecycle and specialized product references.",
+  "proposed_routing": "Index the generic Pay Invoice source under Invoicing with links from Subscription Invoices and the Managed Payments changelog. Preserve a separate out-of-band route.",
+  "uncertainties": [
+    "No exact payment attempt error code, complete status/lifecycle gate, payment-method coverage for forgiveness or production eligibility is established. The generic fixture is zero amount and test mode."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/invoices/pay documents manually attempting invoice payment outside the normal collection schedule via POST /v1/invoices/{id}/pay (raw lines 5-7, raw lines 18-24). Invoice ID is required; if an underfunded source is used, optional forgive=true can attempt the available amount up to the invoice amount and forgive the difference, while default false fails the charge if underfunded (raw lines 123-131). The optional mandate must correspond to the method used; off_session defaults true; paid_out_of_band defaults false and when set results in no Stripe charge. Explicit PaymentMethod or source must belong to the invoice customer (raw lines 133-146). The response is an Invoice; the 2026-10-28.endive test example shows paid status with zero amount paid, not actual collection (raw lines 20-24, raw lines 33-43, raw lines 85-115, raw lines 148-150). Exact errors and full prerequisites are not stated.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/pay. The existing Subscription Invoices and third-party Billing routes cover billing context. The Managed Payments changelog links this operation but separately limits that product to the already associated instrument without payment-related parameters (November changelog lines 9–13). Generic method ownership, mandate, forgiveness and out-of-band behavior warrant a distinct indexed summary (raw lines 123-150). Keep the subscription-settings link as navigation (raw line 7), the fixture and version illustrative (raw lines 20-24, raw lines 33-43, raw lines 85-115), and preserve separate Managed Payments restrictions versus the generic parameters and lack of account or payment outcome evidence."
+  }
+}

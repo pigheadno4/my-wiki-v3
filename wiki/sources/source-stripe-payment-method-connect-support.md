@@ -21,6 +21,10 @@ Apply the activation instructions for each method. Affirm must be enabled in pla
 
 Some method tables, including Billie, use the connected account’s descriptor for direct and `on_behalf_of` charges and the platform descriptor for ordinary destination and separate charges. Cash App Pay retains the platform descriptor for destination or separate `on_behalf_of` charges when the method was saved on the platform without `on_behalf_of`. The connected-account descriptor applies to the corresponding charges with a method that was not platform-saved.
 
+- [[source-stripe-connect-charges#November 2026 Connect charge types]] — Dated guide to direct, destination and separate charge and transfer models.
+
+- [[source-stripe-payment-method-configurations#November 2026 Connect payment method management]] — Dated managing payment methods for connected accounts.
+
 ## Notable PM-Specific Connect Rules
 
 | PM | Key Connect Restriction |

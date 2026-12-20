@@ -1,0 +1,78 @@
+{
+  "job_id": "billing-subscriptions-usage-based-legacy-recording-usage",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md",
+  "raw_sha256": "da27c6846083b1b5f4cd69118c7274d582429c6248aa9fc71596f2f615a79430",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 30
+    },
+    {
+      "start": 31,
+      "end": 57
+    }
+  ],
+  "quotes": [
+    {
+      "text": "/v1/subscription_items/{{SUBSCRIPTION_ITEM_ID}}/usage_records",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:20"
+    },
+    {
+      "text": "The `timestamp` has to be within the current billing period, otherwise the call fails.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:32"
+    },
+    {
+      "text": "A `set` value for the `action` parameter supports the case where you aggregate usage yourself",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:34"
+    },
+    {
+      "text": "If the invoice for the previous period isn’t finalized, we add that usage to it.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:41"
+    },
+    {
+      "text": "It’s intended only to account for possible clock drift, and we don’t guarantee it.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:43"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 291–298 and 770",
+      "finding": "Indexes current Stripe Billing Meter reporting and the Usage-Based Billing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Lines 8–19",
+      "finding": "Distinguishes modern Meter API and legacy aggregate_usage."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "Lines 18–28",
+      "finding": "Covers the distinct Meter Event timestamps, acceptance and request rates."
+    }
+  ],
+  "findings": [
+    "Legacy Usage Records report per existing subscription item with quantity, timestamp and action, using POST /v1/subscription_items/{id}/usage_records. Idempotency keys are recommended.",
+    "Default increment corresponds to aggregate_usage=sum and contemporaneous samples. Set supports self-aggregated last_during_period/last_ever. Timestamp must be in the billing period except an unguaranteed sum-only clock drift window.",
+    "A grace event can be assigned to the previous invoice if still unfinalized or current period otherwise. No exact grace duration is guaranteed. The guide states 100 API calls per second per account and a request path to 200 with batching suggestion.",
+    "Invoice preview gives subscription item usage quantity, possibly delayed. The modern and migration links do not establish modern behavior here."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed Billing Meters guide uses a different ingestion contract. Legacy callers need the exact action/aggregation and billing-period boundary, which are otherwise easy to confuse with Meter Event acceptance.",
+  "proposed_routing": "Add to Stripe Usage-Based Billing → legacy Usage Records → Record usage, next to the differently scoped Billing Meters guide.",
+  "uncertainties": [
+    "Do not generalize the legacy 100/200 account rate wording, or use the short unguaranteed window for routine late reporting.",
+    "The page does not specify exact error types, a version header for the example, current eligibility or actual invoice completeness."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage documents the legacy `POST /v1/subscription_items/{id}/usage_records` route. Report usage with the subscription item, quantity and timestamp, and use idempotency keys to prevent duplicate reports. The default `increment` assumes `aggregate_usage=sum` and current reporting. `set` supports self-aggregation for `last_during_period` and `last_ever`. Outside-period timestamps normally fail. A short, unguaranteed clock-drift grace period applies only to `sum`. In the first few minutes of the new period, usage from the last few minutes of the old period can reach the old invoice if it is still unfinalized, or be billed in the current period otherwise. The guide states 100 Stripe API calls per second per account and 200 on request, with rate-limited usage reporting and bundling advice. An invoice preview reflects usage in the item `quantity`, which can lag. It gives no exact deadline for the grace period, version header, account-specific limit or actual billing result (raw lines 9-25, 28-43, 45-57).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage under legacy Usage Records in Stripe Usage-Based Billing. Existing wiki routes distinguish legacy and current Meters, and the current API source documents a different timestamp window. The subscription-item endpoint, action modes and exception for clock drift are factual, as is the qualified preview readout. Linked current, migration and pricing guides are navigation. Preserve the sum-only and unguaranteed nature of grace, previous-invoice finalization deciding where the usage bills, and the legacy rate context and possible preview lag (raw lines 9-25, 28-43, 45-57)."
+  }
+}

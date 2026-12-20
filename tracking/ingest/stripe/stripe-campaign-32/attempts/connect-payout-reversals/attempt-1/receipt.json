@@ -1,0 +1,70 @@
+{
+  "job_id": "connect-payout-reversals",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/payout-reversals",
+  "raw_path": "raw/stripe-connect-payout-reversals-2026-11-07.md",
+  "raw_sha256": "2fda1649a2257616cfe43b56a93fd764e838a8e5643e13c888493535e0cfd9b7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 34
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-connect-payout-reversals-2026-11-07.md:9",
+      "text": "When the platform is responsible for risk and negative balances"
+    },
+    {
+      "location": "raw/stripe-connect-payout-reversals-2026-11-07.md:25",
+      "text": "Must be expected to arrive less than 90 days ago."
+    },
+    {
+      "location": "raw/stripe-connect-payout-reversals-2026-11-07.md:26",
+      "text": "Can’t be a debit or an"
+    },
+    {
+      "location": "raw/stripe-connect-payout-reversals-2026-11-07.md:30",
+      "text": "a `payout.updated` event is sent for the original payout."
+    },
+    {
+      "location": "raw/stripe-connect-payout-reversals-2026-11-07.md:34",
+      "text": "Failed payout reversals aren’t retried."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 729 and 4433-4448, Connect charges, transfers and payouts",
+      "finding": "Routes to the payout concept and connected-account payout guides."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Sources, lines 137-154",
+      "finding": "Existing concept routes to the payout source and API references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "Cancel a pending payout; Reverse an eligible payout, lines 144-158",
+      "finding": "Existing API summary includes destination debit, authorized signatory, connected-account and US/Canada limits, reversing payout response, and distinct pending manual cancellation."
+    }
+  ],
+  "findings": [
+    "The dated Connect guide provides risk-role gating, a 90-day expected-arrival constraint, ineligible payout types and separate original/reversing webhook and failure lifecycles."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Role, timing and failure semantics add decision-bearing facts to the existing API reversal summary.",
+  "proposed_routing": "Use wiki/sources/source-stripe-payouts.md under Reverse an eligible payout, with wiki/concepts/stripe-payouts.md under Sources and wiki/stripe-index.md under Connect charges, transfers and payouts as navigation.",
+  "uncertainties": [
+    "No account-specific permission, debit authorization, completed reversal, or exhaustive event delivery order is demonstrated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/payout-reversals — The November 7, 2026 Connect guide says a platform responsible for risk and negative balances can reverse a payout from the external bank account back to the connected account balance. Use the Dashboard payout details page or the illustrated reverse POST with the connected account in `Stripe-Account` (raw lines 7-18). The payout must go to a US or Canadian bank account, have an expected arrival less than 90 days ago, and be neither a debit nor an Instant Payout (raw lines 20-26). The reversal is itself a debit. On request `payout.updated` concerns the original, then reversal events include `payout.created`, `payout.updated`, `payout.paid`, and possibly `payout.failed` (raw lines 28-30). If the original fails while the reversal is pending, Stripe cancels the reversal. A bank can refuse a paid reversal later, changing it to failed and emitting `payout.failed`. Stripe does not retry failed reversals (raw lines 32-34). The illustrated request demonstrates no completed bank debit.",
+    "Q2": "https://docs.stripe.com/connect/payout-reversals — Use source_required under Reverse an eligible payout in wiki/sources/source-stripe-payouts.md. The API summary already covers reversing an eligible payout, requesting a signatory-authorized destination debit, and the distinct pending manual cancellation. This dated guide adds a platform risk/negative-balance condition, expected-arrival timing, debit and Instant exclusions (raw lines 7-11 and raw lines 20-26), plus separate webhook subjects, cancellation of a pending reversal if the original fails, late bank refusal after paid and no retries (raw lines 28-34). Route through Sources in wiki/concepts/stripe-payouts.md and Connect charges, transfers and payouts in wiki/stripe-index.md. The linked API and Instant Payout pages are navigation within this capture (raw line 11 and raw line 26). Preserve eligibility and event/state scopes without presenting the example as a successful production debit or a complete delivery schedule."
+  }
+}

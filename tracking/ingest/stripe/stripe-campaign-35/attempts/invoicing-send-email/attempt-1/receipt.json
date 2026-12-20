@@ -1,0 +1,87 @@
+{
+  "job_id": "invoicing-send-email",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/send-email",
+  "raw_path": "raw/stripe-invoicing-send-email-2026-11-07.md",
+  "raw_sha256": "62e28d385ea4f9ad87ca0a06c4a88cdaab485cf5b5ef4343669674bba9115f7f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    },
+    {
+      "start": 81,
+      "end": 160
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can’t mix and match Stripe-hosted and your custom URL for different emails.",
+      "location": "raw/stripe-invoicing-send-email-2026-11-07.md:42"
+    },
+    {
+      "text": "`free_trial_ending`, `upcoming_invoice`, `invoice_receipt`, and `failed_payment`.",
+      "location": "raw/stripe-invoicing-send-email-2026-11-07.md:44"
+    },
+    {
+      "text": "The Stripe API doesn’t currently support adding recipients to Billing emails.",
+      "location": "raw/stripe-invoicing-send-email-2026-11-07.md:119"
+    },
+    {
+      "text": "Stripe continues to send webhooks",
+      "location": "raw/stripe-invoicing-send-email-2026-11-07.md:145"
+    },
+    {
+      "text": "within the last 60 days",
+      "location": "raw/stripe-invoicing-send-email-2026-11-07.md:153"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 570, 1377–1387 and 2167",
+      "finding": "Indexes receipts, the send-invoice API and Revenue Recovery email settings."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-revenue-recovery-customer-emails.md",
+      "scope": "Notifications and audiences; Hosted links, sandbox and email logs",
+      "finding": "Existing recovery notification, audience and 60-day scope with additional details."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-send.md",
+      "scope": "Overview; Test-mode event and email",
+      "finding": "Separate manual Send API and sandbox event-without-delivery distinction."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-create.md",
+      "scope": "Automatic advancement and collection",
+      "finding": "Scopes the default charge_automatically to Create rather than asserting Send changes it."
+    },
+    {
+      "path": "wiki/sources/source-stripe-receipts.md",
+      "scope": "Automatic and Manual Receipts; Receipt Settings and Language",
+      "finding": "Existing general payment receipt route."
+    }
+  ],
+  "findings": [
+    "Billing emails support hosted or custom links without mixing by email type. Custom links add four exact `stripe_source` values (raw lines 35-55).",
+    "Dashboard controls cover recurring/timed and manual reminders, credit notes even for non-emailed invoices, and conditional hosted 3DS email. Additional To/CC recipients are Dashboard-only (raw lines 57-128).",
+    "Successful payment settings, PDF attachment scope, continuing invoice webhook events and 60-day email log lookup are separately documented (raw lines 130-153)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The primary adds integration-specific link routing and attribution, Dashboard recipient handling and custom delivery responsibilities beyond the existing Send, recovery and receipts references.",
+  "proposed_routing": "Add wiki/sources/source-stripe-invoicing-send-email.md with heading November 2026 invoicing emails and recipients, indexed in wiki/stripe-index.md#api/invoices. Link from wiki/sources/source-stripe-billing-revenue-recovery-customer-emails.md#Hosted links, sandbox and email logs and wiki/sources/source-stripe-api-invoices-send.md#Overview.",
+  "uncertainties": [
+    "The API paragraph shifts from Send to collection method and cites Create. Preserve the default/retry wording as written without claiming a manual Send call mutates collection or attempts a charge.",
+    "The near one-click cancellation statement is dated provider compliance guidance. The guide does not establish actual delivery or legal coverage for a particular integration."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/invoicing/send-email, the November 7 guide describes configurable Billing reminders and notifications. Hosted or custom management links cannot be mixed across emails. Custom links append `stripe_source` as `free_trial_ending`, `upcoming_invoice`, `invoice_receipt` or `failed_payment`. The guide calls for enabling Subscription Management for manage-subscription links in its compliance guidance. Set recurring unpaid reminders at chosen due-date-relative offsets. Verified custom domains send the invoicing emails (raw lines 15-65). One-off reminders can use Dashboard Send Invoice or `POST /v1/invoices/{id}/send`. The collection paragraph cites Create for automatic charging, Invoicing Plus retries using settings, and `send_invoice` with `days_until_due` or `due_date` for customer-initiated payment; it gives no evidence that manual Send changes this setting (raw lines 67-97). Credit-note email settings apply even to invoices you do not email, and configured card-on-file 3DS prompts link to hosted confirmation (raw lines 99-113). Additional To and CC recipients are configured in Dashboard only. A blank To uses account email, and recipients prepopulate Dashboard-sent invoices (raw lines 115-128). Custom templates apply to new invoices. Disabling successful-payment emails prevents auto-charge receipts, while disabling finalized-invoice emails still leaves invoice webhooks for a custom sender. Invoice emails attach an invoice PDF. Successful auto-charge receipts can attach both the original invoice and receipt PDFs; settings let you disable the attachment behavior. Customer email logs cover 60 days (raw lines 130-153). The snapshot shows no delivered email.",
+    "Q2": "For https://docs.stripe.com/invoicing/send-email, recommend source_required. Add wiki/sources/source-stripe-invoicing-send-email.md with heading November 2026 invoicing emails and recipients, indexed under wiki/stripe-index.md#api/invoices and cross-linked from wiki/sources/source-stripe-billing-revenue-recovery-customer-emails.md#Hosted links, sandbox and email logs and wiki/sources/source-stripe-api-invoices-send.md#Overview. Existing references cover recovery timing or a Send operation. The primary supplies exact link tags, no-mix constraint, Dashboard-only additional recipients and custom email, PDF and webhook boundaries (raw lines 35-65, raw lines 115-153). Related guides and images provide navigation/illustration (raw lines 75-82, raw lines 155-160). Preserve separate Create/collection and manual Send contexts, Invoicing Plus qualification, switch-specific email and webhook effects, and 60-day logs without implying delivery (raw lines 84-97, raw lines 134-153)."
+  }
+}

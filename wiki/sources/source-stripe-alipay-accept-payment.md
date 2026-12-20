@@ -31,6 +31,8 @@ The detailed 2026-05-07 guide describes a single-use Alipay payment: the custome
 - Web Direct API passes the PaymentIntent client secret to Stripe.js `stripe.confirmAlipayPayment` with `return_url`. The return page must verify PaymentIntent status rather than treating the return as success. For optional manual server redirect, confirm the Intent with a return URL, check `requires_action` plus `next_action.type: "alipay_handle_redirect"`, and redirect to that action URL (old raw lines 924-1093). The Stripe.js `dahlia` URL is a May example, not a November-confirmed version (old raw lines 1011-1030).
 - The guide recommends `payment_intent.succeeded` asynchronous events for fulfillment instead of a client callback. Neither a Session, created/confirmed Intent, redirect, app/browser return, or the November index proves successful payment or settlement (old raw lines 323-327, 613-617, 859-863, 1095-1099).
 
+- [[raw/stripe-js-payment-intents-confirm-alipay-payment-2026-11-07]] — November 2026 raw reference — Confirm an Alipay payment.
+
 ## Conflict and capture boundary
 
 The existing [[stripe-wallets]] matrix labels Alipay Redirect “No,” while its Alipay section and this dated full guide describe Alipay authentication through a redirect (old raw lines 18, 909, 1030-1052; concept lines 16 and 319). The reciprocal concept row should be corrected with a May-date qualification. The November raw is a five-link variant index; no linked November variant body was captured. The collection diff's wholesale replacement therefore establishes presentation and navigation only, not a new no-redirect path or a deprecation.

@@ -1,0 +1,77 @@
+{
+  "job_id": "connect-supported-embedded-components-issuing-card",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/supported-embedded-components/issuing-card",
+  "raw_path": "raw/stripe-connect-supported-embedded-components-issuing-card-2026-11-07.md",
+  "raw_sha256": "dc579fb307d2be6a99dfd274b26592af1d2a56a45c6ce5fa56d293668f3d7cd9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 157
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The permission boundary for this component is at the connected account level, not at the individual card level.",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-card-2026-11-07.md:13"
+    },
+    {
+      "text": "components[issuing_card][features][spend_control_management]=true",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-card-2026-11-07.md:25"
+    },
+    {
+      "text": "Sets whether to render the card dropdown selector. Defaults to true.",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-card-2026-11-07.md:47"
+    },
+    {
+      "text": "The sensitive data renders inside Stripe-hosted iframes and never touches your servers.",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-card-2026-11-07.md:82"
+    },
+    {
+      "text": "and then renders a `Show numbers` button if the ephemeral key is valid.",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-card-2026-11-07.md:91"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1018,1144–1146,4513",
+      "finding": "Indexes Issuing, Card API and ephemeral key creation."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "lines 14–44",
+      "finding": "Existing cards and separate controls routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-ephemeral-keys-create.md",
+      "scope": "lines 16–24",
+      "finding": "Existing resource scoped API and single-use nonce guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-sessions-object.md",
+      "scope": "lines 29–39",
+      "finding": "General Account Session component and authorization context."
+    }
+  ],
+  "findings": [
+    "Single-card display still uses connected-account-wide permission. Default card and switching only affect presentation.",
+    "View spending controls via frontend property, and edit only when separately enabled in the session.",
+    "Virtual PAN/CVV display uses Stripe-hosted iframes with an ephemeral key exchange and valid key required for the show button."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Issuing and Ephemeral Key references describe card operations and resource credentials but not this embedded component’s all-cards entitlement, edit gate and frontend exchange.",
+  "proposed_routing": "Add a dated section in wiki/sources/source-stripe-api-account-sessions-object.md#Client secret and component permissions with Raw Sources, and reciprocal links from wiki/concepts/stripe-issuing.md#Cardholders and cards and wiki/sources/source-stripe-api-ephemeral-keys-create.md#Resource scope.",
+  "uncertainties": [
+    "No observed authorization, component display, key exchange, spend change or card disclosure. Example request field naming requires mapping between callback issuingCard and server card_id."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/supported-embedded-components/issuing-card The November 7, 2026 Issuing Card guide displays an individual issued card through a connected-account-wide authorization boundary. Use it only for users with access to all cards in that account. Setting a default card or disabling the default-on switcher changes UI, without creating card-specific authorization. The demo/live Custom authentication caveat is scoped to the component. Create an Account Session enabling `issuing_card`; the example enables card, cardholder, spend dispute and spend control management. Render `issuing-card` and optionally set the default card. Viewing spending controls uses `showSpendControls`, while editing requires `spend_control_management=true` on the session (raw lines 5-78). For virtual card PAN and CVV/CVC, Stripe renders the sensitive data in its iframe. On card load or selection, Stripe generates a nonce and calls the configured asynchronous callback. The sample backend creates an ephemeral key for the card and nonce in connected-account context with API `2026-10-28.endive`. The callback accepts `issuingCard` and `nonce` and returns those values plus `ephemeralKeySecret`. A valid key allows the Show numbers button. The endpoint example uses `card_id` where the callback names `issuingCard`, requiring the integration’s mapping. No observed exchange, card display or management result is shown (raw lines 80-157).",
+    "Q2": "https://docs.stripe.com/connect/supported-embedded-components/issuing-card Recommend `source_required` as a dated subsection of `wiki/sources/source-stripe-api-account-sessions-object.md#Client secret and component permissions` (lines 29-39), with the primary in Raw Sources and links from `wiki/concepts/stripe-issuing.md#Cardholders and cards` (lines 14-44) and `wiki/sources/source-stripe-api-ephemeral-keys-create.md#Resource scope` (lines 16-24). Those routes already cover card resources and API keys. This capture specifically establishes connected-account permission, presentational card defaults and selector, view/edit boundary, and virtual-credential display exchange (raw lines 13-78,80-157). Referenced Issuing Elements, SDK and API pages serve as navigation to their own contracts. Preserve the all-cards entitlement even with one card selected, the virtual-only iframe scope, API example version, callback/request boundary, and lack of actual access or authorization evidence (raw lines 9-15,46-56,80-157)."
+  }
+}

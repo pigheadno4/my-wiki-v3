@@ -1,0 +1,67 @@
+{
+  "job_id": "data-access-data-in-warehouse-cloud-storage-connection",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/access-data-in-warehouse/cloud-storage/connection",
+  "raw_path": "raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md",
+  "raw_sha256": "bdb5b419acf558c9fa6548feede21c4d722256860151f6bc64e74828e97e61b7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 29
+    },
+    {
+      "start": 30,
+      "end": 58
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the bucket and project names match those in the Data Pipeline Dashboard",
+      "location": "raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md:13"
+    },
+    {
+      "text": "Confirm that the shared access key still exists.",
+      "location": "raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md:39"
+    },
+    {
+      "text": "Attached as a permissions policy",
+      "location": "raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md:53"
+    },
+    {
+      "text": "you can only find your `exchange_rates_from_usd` table every 28 hours.",
+      "location": "raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md:58"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 4728-4734",
+      "finding": "Reporting and Sigma concepts are adjacent."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "lines 38-48",
+      "finding": "Related routes do not cover cloud destination troubleshooting or distinct table freshness."
+    }
+  ],
+  "findings": [
+    "GCS checks bucket, project and service account roles; Azure checks actual container, shared key, Resource Group and Subscription ID (raw lines 11-45).",
+    "S3 checks attachment of the generated permissions policy to the trust role (raw lines 47-54).",
+    "Absent non-API-backed tables can reflect dataset cadence rather than delivery failure, including a 28-hour exchange-rate example (raw lines 56-58)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide adds cross-destination troubleshooting and the missing-table cadence distinction. Existing index and report routes do not expose these.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage-connection.md and link from wiki/concepts/stripe-financial-reporting.md ## Related routes and the Data Pipeline area of the Stripe index.",
+  "uncertainties": [
+    "The capture contains no observed outage, connection recovery or generic completeness guarantee from a success marker. Exchange-rate cadence is table-specific (raw lines 25, 45, 56-58)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/access-data-in-warehouse/cloud-storage/connection describes Data Pipeline cloud destination troubleshooting. For Google Cloud Storage, match the project and bucket against the Stripe Dashboard and verify the service account has Storage Object User, Storage Object Creator and Storage Insights Collector Service. For Azure, check that the named container and shared access key still exist and match the Resource Group and Subscription ID used at onboarding. Provider status and Stripe Support are additional paths where configuration checks do not resolve the issue (raw lines 11-45). In S3, verify the Data Pipeline permission policy is attached to the intended trust role and attach it if absent (raw lines 47-54). A missing table can be expected for a non-API-backed dataset excluded from some loads. The guide gives `exchange_rates_from_usd` every 28 hours as an example and suggests checking a `SUCCESS_File` or dataset freshness. The capture provides no observed recovery or guarantee that a success marker establishes table-by-table completeness (raw lines 56-58).",
+    "Q2": "Use source_required for https://docs.stripe.com/data/access-data-in-warehouse/cloud-storage/connection. Create a dated cloud storage troubleshooting source accessible from `Related routes` in `wiki/concepts/stripe-financial-reporting.md` and the Stripe index Data Pipeline area. Report and query routes do not address GCS identity/roles, Azure storage coordinates and key, S3 policy attachment, or missing data due to table cadence (raw lines 11-58). The provider status, IAM setup and dataset freshness links provide navigation. Preserve provider-specific conditions and the 28-hour exchange-rate example independently of general export cadence or current service status (raw lines 23-25, 45-58)."
+  }
+}

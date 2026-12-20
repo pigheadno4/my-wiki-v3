@@ -1,0 +1,71 @@
+{
+  "job_id": "connect-account-debits",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/account-debits",
+  "raw_path": "raw/stripe-connect-account-debits-2026-11-07.md",
+  "raw_sha256": "2ebad17270bc85d936655fe54d1206527ac6a5f3b8633e04999ca00478f06443",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 91
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This creates a `Transfer` on the connected account and a `Payment` on the platform account.",
+      "location": "raw/stripe-connect-account-debits-2026-11-07.md:19"
+    },
+    {
+      "text": "Using Account Debits requires getting legally binding consent from your connected accounts.",
+      "location": "raw/stripe-connect-account-debits-2026-11-07.md:26"
+    },
+    {
+      "text": "The `currency` value must match the default currency of the connected account.",
+      "location": "raw/stripe-connect-account-debits-2026-11-07.md:28"
+    },
+    {
+      "text": "The maximum `amount` is 100,000 USD (or equivalent in your currency).",
+      "location": "raw/stripe-connect-account-debits-2026-11-07.md:31"
+    },
+    {
+      "text": "The API call returns the `Payment` created on the platform account. It doesn’t return a `Charge`.",
+      "location": "raw/stripe-connect-account-debits-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1404-1406, 4180",
+      "finding": "Provider index routes to v1 Transfers and the Connect Transfers concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "8-22, 24-46",
+      "finding": "Current concept covers transfer and reversal shapes and related routes, lacking eligibility and response behavior for initiating Account Debits."
+    }
+  ],
+  "findings": [
+    "Account Debits pull from the connected Stripe balance to the platform under platform negative-balance liability. Where Stripe bears liability, the guide directs platforms to a Billing subscription route.",
+    "Consent, extra cost, account default currency, regional eligibility, amount ceiling and reserve/bank safeguards apply. The guide’s general same-region language must be read alongside its explicit directed international corridors.",
+    "Dashboard and Charges API routes produce a Transfer on the connected account and a Payment on the platform. API returns Payment, not Charge."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Connected balance debit rights, eligibility, potential negative-balance effects and paired objects are durable and distinct from normal Transfer/Reversal routes.",
+  "proposed_routing": "Add a dated Connect Account Debits source from wiki/concepts/stripe-connect-transfers.md → ## Related routes and wiki/stripe-index.md near Connect Transfers API (v1).",
+  "uncertainties": [
+    "The capture gives no account-specific eligibility, precise fee schedule, country-by-country external auto-debit behavior, HTTP error codes or guaranteed availability timing."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/account-debits documents Account Debits from a connected account’s Stripe balance into a platform balance for cases such as processing fees, refund recovery or balance correction, scoped to platform negative-balance liability. The guide directs accounts for which Stripe bears that liability to Billing subscriptions. Debits require legally binding consent, incur additional cost, use the connected account’s default currency and have a maximum of 100,000 USD or equivalent. Creating a negative balance requires enabled reserves and a bank account in the debit currency. Depending on the connected account’s country, Stripe might auto-debit the external account when negative, and lack of verification can make that debit fail (raw lines 9-31). The same-region requirement is qualified by the separately listed directed international corridors (raw lines 27 and 33-58). Dashboard Pull funds or `POST /v1/charges` with the connected account ID as `source` creates a connected-account Transfer and platform Payment, which is what the API returns (raw line 19 and raw lines 60-85). No exact error codes or account-specific eligibility are established.",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/account-debits. The launch and liability constraints, regional corridors, currency and maximum, reserve exception, and paired Transfer/Payment effects warrant a dated source under `wiki/concepts/stripe-connect-transfers.md` → `## Related routes`, discoverable near Connect Transfers API (v1) in `wiki/stripe-index.md` (raw lines 9-85). Keep the general same-region requirement qualified by explicit cross-border routes and distinguish Payment from Charge and the external auto-debit from the initial Stripe balance debit. The direct, destination and separate charge references are navigational and do not establish those workflows from this capture (raw lines 87-91)."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "job_id": "billing-subscriptions-build-subscriptions-variant-28eac89300",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=android",
+  "raw_path": "raw/stripe-billing-subscriptions-build-subscriptions-variant-28eac89300-2026-11-07.md",
+  "raw_sha256": "000e8bab1390a0ebc59933089d563f90ccc0428ce5fc150465e0b158f3af0ea5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 1418
+    }
+  ],
+  "quotes": [
+    {
+      "text": "implementation(\"com.stripe:stripe-android:23.25.1\")",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-28eac89300-2026-11-07.md:171"
+    },
+    {
+      "text": "On the backend, create the subscription with status `incomplete` using `payment_behavior=default_incomplete`.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-28eac89300-2026-11-07.md:456"
+    },
+    {
+      "text": "read `subscription.latest_invoice.confirmation_secret.client_secret` and return that value to the front end to confirm the payment.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-28eac89300-2026-11-07.md:462"
+    },
+    {
+      "text": "the final payment status isn’t known when the `PaymentSheet` completes",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-28eac89300-2026-11-07.md:999"
+    },
+    {
+      "text": "When a subscription is canceled, it can’t be reactivated.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-28eac89300-2026-11-07.md:1151"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 43, 81 and 615 and line 1710",
+      "finding": "Indexes Checkout and Elements web variants and the combined subscriptions build source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-build-subscriptions.md",
+      "scope": "lines 13–45",
+      "finding": "Covers three web UI routes and general access/webhook patterns, without the Android PaymentSheet and ephemeral-key flow."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 19–25, 198–203 and 247–251",
+      "finding": "The lifecycle permits active while a delayed payment processes, and the existing entitlement timing comparison remains unsettled."
+    }
+  ],
+  "findings": [
+    "Android Mobile Payment Element example uses SDK 23.25.1, publishable client key, Product/Price and server-created Customer, default_incomplete subscription, invoice confirmation secret, and a customer ephemeral key for PaymentSheet.",
+    "Flexible mode is optional with at least 2025-06-30.basil. PaymentSheet handles SCA. The provisioning example associates active with paid (raw lines 1091-1099), but the guide makes delayed-method fulfillment contingent on later success (raw line 999), and wiki/concepts/stripe-subscriptions.md line 23 documents active while the PaymentIntent is processing and potentially after later failure. Use verified server events and the relevant payment or entitlement evidence for access. The entitlement creation wording is an example (raw line 129 and raw lines 139-150). The existing timing conflict between creation and activation remains unresolved (wiki/concepts/stripe-subscriptions.md lines 201 and 250), so subscription creation alone is insufficient to grant access.",
+    "Guide illustrates cancellation, plan changes, invoice preview and payment-method display. Its snippets contain client/server inconsistencies and do not demonstrate live execution."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing build summary's web paths omit the Android client-server and PaymentSheet handoff and delayed-method signal. This full variant adds durable implementation details.",
+  "proposed_routing": "Add an Android Mobile Payment Element route to the existing subscriptions build group under wiki/stripe-index.md and link the exact pinned variant.",
+  "uncertainties": [
+    "No runtime verification of snippets or app eligibility. Android capture embeds an Apple-specific warning and iOS appearance link; neither establishes Android store policy.",
+    "The text says inactive at line 477 but API example is incomplete at line 886. The update snippet sends priceId and reads newPriceId. The webhook example can parse unsigned input on an empty secret despite requiring signature verification in prose. Avoid presenting these snippets as production-ready."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=android documents fixed-price Android subscriptions with SDK 23.25.1 and publishable client key, Products, recurring Prices and a server-created Customer (raw lines 21-48, raw lines 152-197 and raw lines 217-429). Server creates default_incomplete and passes latest_invoice.confirmation_secret.client_secret; flexible mode needs 2025-06-30.basil or later and save_default_payment_method can save after success (raw lines 456-475). The customer ephemeral key configures PaymentSheet; Android presents the PaymentIntent and handles SCA. Delayed methods can finish the UI with payment unresolved (raw lines 894-1005). The provisioning example associates active with paid (raw lines 1091-1099), but the guide makes delayed-method fulfillment contingent on later success (raw line 999), and wiki/concepts/stripe-subscriptions.md line 23 documents active while the PaymentIntent is processing and potentially after later failure. Use verified server events and the relevant payment or entitlement evidence for access. The entitlement creation wording is an example (raw line 129 and raw lines 139-150). The existing timing conflict between creation and activation remains unresolved (wiki/concepts/stripe-subscriptions.md lines 201 and 250), so subscription creation alone is insufficient to grant access. Cancellation cannot reactivate (raw line 1151). The guide includes sandbox tests, optional change/preview/display and disclosure (raw lines 1153-1417). The `inactive` prose versus incomplete fixture and optional update input-name mismatch are unresolved (raw line 477, raw line 886, raw line 1182 and raw line 1218).",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=android. Add a source for the exact Android query variant linked from wiki/sources/source-stripe-build-subscriptions.md. The existing source covers web Checkout and Elements. Substantive Android facts include secret and customer-key handoff, delayed completion and verified server events (raw lines 456-475 and raw lines 894-1099). The deferred payment and appearance links are navigation. Preserve the Apple-specific scope of the warning in this Android body (raw line 27), distinguish incomplete status and UI completion from settlement, and flag the unsigned sample branch despite the verification instruction (raw line 1009 and raw lines 1022-1045). The sample plan update names also differ across client and server (raw line 1182 and raw line 1218). The provisioning example associates active with paid (raw lines 1091-1099), but the guide makes delayed-method fulfillment contingent on later success (raw line 999), and wiki/concepts/stripe-subscriptions.md line 23 documents active while the PaymentIntent is processing and potentially after later failure. Use verified server events and the relevant payment or entitlement evidence for access. The entitlement creation wording is an example (raw line 129 and raw lines 139-150). The existing timing conflict between creation and activation remains unresolved (wiki/concepts/stripe-subscriptions.md lines 201 and 250), so subscription creation alone is insufficient to grant access."
+  }
+}

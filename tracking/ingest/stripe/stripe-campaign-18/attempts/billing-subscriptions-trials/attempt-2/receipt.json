@@ -1,0 +1,102 @@
+{
+  "job_id": "billing-subscriptions-trials",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/trials",
+  "raw_path": "raw/stripe-billing-subscriptions-trials-2026-11-07.md",
+  "raw_sha256": "7f2ffad5efbffbc704319b85609577dd6a2dd4f6c33ba6d8c510cd45aab3ebaf",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 264
+    },
+    {
+      "start": 265,
+      "end": 315
+    },
+    {
+      "start": 316,
+      "end": 380
+    },
+    {
+      "start": 381,
+      "end": 452
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can’t use trial offers and the legacy `trial_end` parameter together.",
+      "location": "raw/stripe-billing-subscriptions-trials-2026-11-07.md:39"
+    },
+    {
+      "text": "You need two separate recurring Price objects to create a trial offer",
+      "location": "raw/stripe-billing-subscriptions-trials-2026-11-07.md:59"
+    },
+    {
+      "text": "You can only use timestamp trial offers with",
+      "location": "raw/stripe-billing-subscriptions-trials-2026-11-07.md:245"
+    },
+    {
+      "text": "the subscription status is `trialing`.",
+      "location": "raw/stripe-billing-subscriptions-trials-2026-11-07.md:377"
+    },
+    {
+      "text": "Prebilling overrides `trial_settings.end_behavior.missing_payment_method`",
+      "location": "raw/stripe-billing-subscriptions-trials-2026-11-07.md:445"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Trial Offer and free-trial routes at lines 627–633",
+      "finding": "Directly indexes the existing Trial Offers source and concept as well as legacy free trials."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-free-trials.md",
+      "scope": "lines 13–57",
+      "finding": "Explains legacy trial period and missing-method behavior, and points toward separate Trial Offers."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 181–187",
+      "finding": "Free Trials section distinguishes legacy and new scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-trial-offers.md",
+      "scope": "lines 15–29 and 49–84",
+      "finding": "The May preview guide says Checkout unsupported and uses 2026-03-25.preview. Its separate November Create fixture uses 2026-10-28.endive and does not establish the subscription attachment floor."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-trial-offers.md",
+      "scope": "lines 8–58",
+      "finding": "Covers May preview, use cases, attachment, states, anchors and opt-in renewal."
+    }
+  ],
+  "findings": [
+    "Trial Offers attach free/paid introductory pricing to recurring items and transition to another recurring Price. They require flexible billing and exclude legacy trial_end.",
+    "Checkout is narrowly private preview, while schedule timestamp trials are a distinct public-preview API surface.",
+    "Price mix affects subscription status. Missing-payment and post-trial billing-anchor choices affect lifecycle, with a prebilling override."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Update the existing Trial Offers route with the November version floor, Checkout exception, public-preview schedule boundary and end-behavior qualifications.",
+  "proposed_routing": "Update wiki/sources/source-stripe-subscriptions-trial-offers.md and the dated requirements in wiki/concepts/stripe-subscriptions-trial-offers.md, with a reciprocal link from legacy free-trial guidance.",
+  "uncertainties": [
+    "Preview and live eligibility, invoice execution and the interplay of the general API version floor with separately versioned preview examples are outside this capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/trials documents free or paid item-level Trial Offers using two recurring Prices and automatic transition to the chosen post-trial Price. It requires flexible billing and `2026-09-30.endive` or later for the general integration, excludes `trial_end`, and limits Checkout to invited hosted Checkout with flexible billing in private preview. Dashboard and Subscriptions API creation/update are supported. Pricing Tables, Payment Links and Elements with Checkout Sessions are excluded. The separately scoped customer portal can view and cancel offers and reactivate subscriptions with offers, while update, pause and resume are unsupported there. Timestamp offers are schedule-only via public-preview API examples on `2026-03-25.preview`; schedules with offers are excluded from the Dashboard (raw lines 23-61 and raw lines 241-280). Attach by `items.current_trial.trial_offer`; the guide covers adding or converting an item and changing quantity, while trial length cannot be modified and the post-trial Price must differ from every Price already on the subscription. To stop an entire paid-trial subscription when the trial ends, set `cancel_at` to that date (raw lines 48-53, raw lines 119-239 and raw lines 292-337). All-zero offers alone yield `trialing`; a nonzero or mixed subscription can be `active`, `incomplete` or `past_due`, and a paid trial requires immediate successful payment to begin. Adding an offer does not reset an existing anchor, while at transition `now` resets it and `unchanged` prorates to the natural anchor (raw lines 373-403). With no payment method, `create_invoice` is the default and moves the subscription to `past_due` if the invoice cannot be paid. Cancel and pause are alternatives. Metered items are excluded in the no-method case and prebilling beyond trial end overrides the configured behavior (raw lines 433-445). The snapshot does not establish actual access or invoice results.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/billing/subscriptions/trials as a November update to the existing Trial Offers source and concept at Stripe index lines 629–630. The prior May guide uses `2026-03-25.preview` and excludes Checkout. The separate November Create API fixture uses `2026-10-28.endive`. This November guide supplies factual evidence for the general `2026-09-30.endive` floor, flexible billing, exclusions and the invited hosted Checkout exception, while retaining a specifically versioned public-preview schedule path (raw lines 23-61 and raw lines 241-280). Also preserve the distinct post-trial Price, immediate paid-trial payment and item/anchor behavior, plus default invoice and prebilling override (raw lines 48-53, raw lines 373-403 and raw lines 433-445). Preserve the no-method metered exclusion separately from the metered Price example and use comparison and product links as navigation (raw line 39, raw lines 339-369 and raw lines 447-452). The capture leaves actual eligibility and live results unverified."
+  }
+}

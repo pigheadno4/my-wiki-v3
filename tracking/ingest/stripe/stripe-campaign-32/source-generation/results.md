@@ -1,0 +1,92 @@
+# Stripe S32 source generation
+
+82 of 82 approved raw captures have independently reviewed source drafts. 0 captures are incomplete.
+
+The [promotion proposal](promotion.proposed.json) identifies each exact capture and candidate and carries forward its approved routing. The draft groups identify shared source targets and related API families for reconciliation before promotion.
+
+| Capture | Candidate | Proposed target | Action |
+| --- | --- | --- | --- |
+| `connect-onboarding` | [Draft](attempts/connect-onboarding/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-design-an-integration.md` | update |
+| `connect-onboarding-quickstart` | [Draft](attempts/connect-onboarding-quickstart/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-onboarding-quickstart.md` | create |
+| `connect-pausing-payments-or-payouts-on-connected-accounts` | [Draft](attempts/connect-pausing-payments-or-payouts-on-connected-accounts/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-manage-connected-account-payouts.md` | update |
+| `connect-payment-links` | [Draft](attempts/connect-payment-links/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-payment-links.md` | create |
+| `connect-payout-reversals` | [Draft](attempts/connect-payout-reversals/attempt-1/candidate.md) | `wiki/sources/source-stripe-payouts.md` | update |
+| `connect-payout-statement-descriptors` | [Draft](attempts/connect-payout-statement-descriptors/attempt-1/candidate.md) | `wiki/sources/source-stripe-payouts-statement-descriptors.md` | update |
+| `connect-payouts-bank-accounts` | [Draft](attempts/connect-payouts-bank-accounts/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-payouts-bank-accounts.md` | create |
+| `connect-platform-controls-for-stripe-dashboard-accounts` | [Draft](attempts/connect-platform-controls-for-stripe-dashboard-accounts/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-dashboard-managing-individual-accounts.md` | update |
+| `connect-platform-earnings-report` | [Draft](attempts/connect-platform-earnings-report/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-earnings-report.md` | create |
+| `connect-platform-express-dashboard-taxes-faqs` | [Draft](attempts/connect-platform-express-dashboard-taxes-faqs/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-express-dashboard-taxes.md` | update |
+| `connect-platform-express-dashboard-taxes-walkthrough` | [Draft](attempts/connect-platform-express-dashboard-taxes-walkthrough/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-express-dashboard-taxes.md` | update |
+| `connect-platform-pricing-tools` | [Draft](attempts/connect-platform-pricing-tools/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-pricing-tools.md` | create |
+| `connect-platform-pricing-tools-pricing-groups` | [Draft](attempts/connect-platform-pricing-tools-pricing-groups/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-platform-pricing-tools-pricing-groups.md` | create |
+| `connect-platform-pricing-tools-pricing-schemes` | [Draft](attempts/connect-platform-pricing-tools-pricing-schemes/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-pricing-tools-pricing-schemes.md` | create |
+| `connect-platform-pricing-tools-testing` | [Draft](attempts/connect-platform-pricing-tools-testing/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-pricing-tools-testing.md` | create |
+| `connect-platform-tax-reporting` | [Draft](attempts/connect-platform-tax-reporting/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-tax-reporting.md` | create |
+| `connect-platform-tax-reporting-collection` | [Draft](attempts/connect-platform-tax-reporting-collection/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-tax-reporting-collection.md` | create |
+| `connect-platform-tax-reporting-dashboard` | [Draft](attempts/connect-platform-tax-reporting-dashboard/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-tax-reporting-dashboard.md` | create |
+| `connect-platform-tax-reporting-delivery` | [Draft](attempts/connect-platform-tax-reporting-delivery/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-tax-reporting-delivery.md` | create |
+| `connect-platform-tax-reporting-generate-reports` | [Draft](attempts/connect-platform-tax-reporting-generate-reports/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-platform-tax-reporting-generate-reports.md` | create |
+| `connect-platform-tax-reporting-get-started` | [Draft](attempts/connect-platform-tax-reporting-get-started/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-platform-tax-reporting-get-started.md` | create |
+| `connect-platform-tax-reporting-missing-information` | [Draft](attempts/connect-platform-tax-reporting-missing-information/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-platform-tax-reporting-missing-information.md` | create |
+| `connect-platform-tax-reporting-modify` | [Draft](attempts/connect-platform-tax-reporting-modify/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-platform-tax-reporting-modify.md` | create |
+| `connect-radar` | [Draft](attempts/connect-radar/attempt-1/candidate.md) | `wiki/sources/source-stripe-radar-risk-settings.md` | update |
+| `connect-required-verification-information` | [Draft](attempts/connect-required-verification-information/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-required-verification-information.md` | create |
+| `connect-required-verification-information-taxes` | [Draft](attempts/connect-required-verification-information-taxes/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-identify-forms-missing-information.md` | update |
+| `connect-risk-management` | [Draft](attempts/connect-risk-management/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-risk-management.md` | create |
+| `connect-risk-management-api-managed-risk` | [Draft](attempts/connect-risk-management-api-managed-risk/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-risk-management-api-managed-risk.md` | create |
+| `connect-risk-management-best-practices` | [Draft](attempts/connect-risk-management-best-practices/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-risk-management-best-practices.md` | create |
+| `connect-risk-management-connected-accounts-with-managed-risk` | [Draft](attempts/connect-risk-management-connected-accounts-with-managed-risk/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md` | update |
+| `connect-risk-management-managed-risk` | [Draft](attempts/connect-risk-management-managed-risk/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-risk-management-managed-risk.md` | create |
+| `connect-risk-management-settlement-reserves` | [Draft](attempts/connect-risk-management-settlement-reserves/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-risk-management-settlement-reserves.md` | create |
+| `connect-saas` | [Draft](attempts/connect-saas/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-v2-core-accounts.md` | update |
+| `connect-saas-platforms-and-marketplaces` | [Draft](attempts/connect-saas-platforms-and-marketplaces/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-saas-platforms-and-marketplaces.md` | create |
+| `connect-saas-quickstart` | [Draft](attempts/connect-saas-quickstart/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-integrate-billing-connect.md` | update |
+| `connect-saas-tasks-accept-payment` | [Draft](attempts/connect-saas-tasks-accept-payment/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-saas-tasks-accept-payment.md` | create |
+| `connect-saas-tasks-app-fees` | [Draft](attempts/connect-saas-tasks-app-fees/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-saas-tasks-app-fees.md` | create |
+| `connect-saas-tasks-enable-in-context-selling-on-ai-agents` | [Draft](attempts/connect-saas-tasks-enable-in-context-selling-on-ai-agents/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents.md` | create |
+| `connect-saas-tasks-onboard` | [Draft](attempts/connect-saas-tasks-onboard/attempt-2/candidate.md) | `wiki/sources/source-stripe-api-v2-core-account-links-create.md` | update |
+| `connect-saas-tasks-refunds-disputes` | [Draft](attempts/connect-saas-tasks-refunds-disputes/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-disputes.md` | update |
+| `connect-saas-tasks-service-fee` | [Draft](attempts/connect-saas-tasks-service-fee/attempt-1/candidate.md) | `wiki/sources/source-stripe-balance-pay.md` | update |
+| `connect-service-agreement-types` | [Draft](attempts/connect-service-agreement-types/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-api-onboarding.md` | update |
+| `connect-setting-mcc` | [Draft](attempts/connect-setting-mcc/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-setting-mcc.md` | create |
+| `connect-smart-disputes-fee-passthrough` | [Draft](attempts/connect-smart-disputes-fee-passthrough/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-cost-passthrough.md` | update |
+| `connect-split-tax-forms` | [Draft](attempts/connect-split-tax-forms/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-split-tax-forms.md` | create |
+| `connect-stablecoin-payouts` | [Draft](attempts/connect-stablecoin-payouts/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-stablecoin-payouts.md` | create |
+| `connect-standard-accounts` | [Draft](attempts/connect-standard-accounts/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-links-create.md` | update |
+| `connect-statement-descriptors` | [Draft](attempts/connect-statement-descriptors/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-charges.md` | update |
+| `connect-subscriptions` | [Draft](attempts/connect-subscriptions/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-subscriptions.md` | create |
+| `connect-supported-embedded-components-account-management` | [Draft](attempts/connect-supported-embedded-components-account-management/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-account-management.md` | create |
+| `connect-supported-embedded-components-app-install` | [Draft](attempts/connect-supported-embedded-components-app-install/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-app-install.md` | create |
+| `connect-supported-embedded-components-app-viewport` | [Draft](attempts/connect-supported-embedded-components-app-viewport/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-app-viewport.md` | create |
+| `connect-supported-embedded-components-balance-report` | [Draft](attempts/connect-supported-embedded-components-balance-report/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-balances` | [Draft](attempts/connect-supported-embedded-components-balances/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-business-profile-management` | [Draft](attempts/connect-supported-embedded-components-business-profile-management/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-business-profile-management.md` | create |
+| `connect-supported-embedded-components-capital-financing` | [Draft](attempts/connect-supported-embedded-components-capital-financing/attempt-1/candidate.md) | `wiki/sources/source-stripe-capital-embedded-component-integration.md` | update |
+| `connect-supported-embedded-components-capital-financing-application` | [Draft](attempts/connect-supported-embedded-components-capital-financing-application/attempt-1/candidate.md) | `wiki/sources/source-stripe-capital-embedded-component-integration.md` | update |
+| `connect-supported-embedded-components-capital-financing-manual-payment` | [Draft](attempts/connect-supported-embedded-components-capital-financing-manual-payment/attempt-1/candidate.md) | `wiki/sources/source-stripe-capital-embedded-component-integration.md` | update |
+| `connect-supported-embedded-components-capital-financing-promotion` | [Draft](attempts/connect-supported-embedded-components-capital-financing-promotion/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-capital-financing-promotion.md` | create |
+| `connect-supported-embedded-components-disputes-for-a-payment` | [Draft](attempts/connect-supported-embedded-components-disputes-for-a-payment/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-disputes-list` | [Draft](attempts/connect-supported-embedded-components-disputes-list/attempt-2/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-export-tax-transactions` | [Draft](attempts/connect-supported-embedded-components-export-tax-transactions/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-financial-account` | [Draft](attempts/connect-supported-embedded-components-financial-account/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions.md` | update |
+| `connect-supported-embedded-components-financial-account-rewards` | [Draft](attempts/connect-supported-embedded-components-financial-account-rewards/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-financial-account-transactions` | [Draft](attempts/connect-supported-embedded-components-financial-account-transactions/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions.md` | update |
+| `connect-supported-embedded-components-instant-payouts-promotion` | [Draft](attempts/connect-supported-embedded-components-instant-payouts-promotion/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-instant-payouts.md` | update |
+| `connect-supported-embedded-components-issuing-card` | [Draft](attempts/connect-supported-embedded-components-issuing-card/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-issuing-cards-list` | [Draft](attempts/connect-supported-embedded-components-issuing-cards-list/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-issuing-cards-list.md` | create |
+| `connect-supported-embedded-components-network-cost-passthrough-report` | [Draft](attempts/connect-supported-embedded-components-network-cost-passthrough-report/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-network-cost-passthrough-platforms.md` | update |
+| `connect-supported-embedded-components-notification-banner` | [Draft](attempts/connect-supported-embedded-components-notification-banner/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-build-full-embedded-integration.md` | update |
+| `connect-supported-embedded-components-payment-details` | [Draft](attempts/connect-supported-embedded-components-payment-details/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-payment-details.md` | create |
+| `connect-supported-embedded-components-payment-method-settings` | [Draft](attempts/connect-supported-embedded-components-payment-method-settings/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-payment-method-settings.md` | create |
+| `connect-supported-embedded-components-payout-details` | [Draft](attempts/connect-supported-embedded-components-payout-details/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-payout-reconciliation-report` | [Draft](attempts/connect-supported-embedded-components-payout-reconciliation-report/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-product-tax-code-selector` | [Draft](attempts/connect-supported-embedded-components-product-tax-code-selector/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-product-tax-code-selector.md` | create |
+| `connect-supported-embedded-components-reporting-chart` | [Draft](attempts/connect-supported-embedded-components-reporting-chart/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-reporting-chart.md` | create |
+| `connect-supported-embedded-components-tax-registrations` | [Draft](attempts/connect-supported-embedded-components-tax-registrations/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-tax-settings` | [Draft](attempts/connect-supported-embedded-components-tax-settings/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-account-sessions-object.md` | update |
+| `connect-supported-embedded-components-tax-threshold-monitoring` | [Draft](attempts/connect-supported-embedded-components-tax-threshold-monitoring/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-tax-threshold-monitoring.md` | create |
+| `connect-supported-embedded-components-terminal-hardware-orders` | [Draft](attempts/connect-supported-embedded-components-terminal-hardware-orders/attempt-1/candidate.md) | `wiki/sources/source-stripe-terminal-order-and-return-readers.md` | update |
+| `connect-supported-embedded-components-terminal-hardware-shop` | [Draft](attempts/connect-supported-embedded-components-terminal-hardware-shop/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-supported-embedded-components-terminal-hardware-shop.md` | create |
+| `connect-tax-form-settings` | [Draft](attempts/connect-tax-form-settings/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-get-started-tax-reporting.md` | update |
+
+[Coordinator audits](coordinator-audits.json) · [Final verification](final-verification.json)

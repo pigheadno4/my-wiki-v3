@@ -1,0 +1,77 @@
+{
+  "job_id": "get-started-account-sso-scim",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/account/sso/scim",
+  "raw_path": "raw/stripe-get-started-account-sso-scim-2026-11-07.md",
+  "raw_sha256": "64b87d92cd6b338a282fddc3f0a6e3adcb9a44a828c47ba23ac3412c3ba517b3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 229
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-get-started-account-sso-scim-2026-11-07.md:25",
+      "text": "Both user deactivation (`PATCH` to set `active` to `false`) and deletion (`DELETE`) result in deleting the user from the Stripe account."
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-scim-2026-11-07.md:46",
+      "text": "Deprovisioned team members are automatically signed out of the Dashboard"
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-scim-2026-11-07.md:52",
+      "text": "You can’t assign a user a role through both SCIM and SAML."
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-scim-2026-11-07.md:64",
+      "text": "You can only enable SCIM provisioning in live mode accounts or organizations."
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-scim-2026-11-07.md:211",
+      "text": "This automatically deletes your SCIM API key."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Accounts and organizations",
+      "finding": "Existing SSO account and organization routes with no SCIM setup source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-sso.md",
+      "scope": "Provisioning and removal",
+      "finding": "General distinction between SCIM and later sign-in revocation under SAML alone."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-orgs-sso.md",
+      "scope": "SAML role claims",
+      "finding": "Documents organization-scoped SAML role claims as a distinct mechanism."
+    },
+    {
+      "path": "wiki/sources/source-stripe-activity-logs.md",
+      "scope": "July 2026 preview Activity Logs SCIM and SSO role actions",
+      "finding": "Returned source labels are audit evidence with separate version scope."
+    }
+  ],
+  "findings": [
+    "SCIM CRUD and destructive team-member deprovisioning, supported attributes and role assignment boundaries.",
+    "Live account/Organization setup, service limits, IdP scope and key disable/rotation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing SSO notes give the broad lifecycle split. They leave exact destructive state, update constraints, role-source rules and administration limits uncovered.",
+  "proposed_routing": "Add a dated SCIM guide under wiki/stripe-index.md#Accounts and organizations and cross-link the existing two SSO guides.",
+  "uncertainties": [
+    "Deprovisioning immediately signs out once Stripe receives the request. Entra's fixed 40-minute automatic provisioning interval describes a separate upstream step.",
+    "The guide does not establish behavior for rotation overlap, disabling SCIM's effect on already provisioned users, or a tested cutover."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/sso/scim — The November 7, 2026 Stripe capture documents SCIM 2.0 User and Group create, get, update, list and delete. SAML defaults to first-sign-in JIT provisioning, while SCIM can provision earlier. Email is the unique user identifier and cannot be updated. User email or Group name changes require re-provisioning. `displayName` and `active` are the only updatable user attributes. `active=false` and DELETE both remove the user from the Stripe account. Deprovisioning removes team access immediately and signs the user out of Dashboard. Dashboard Inactive instead reflects no sign-in for 90 days (raw lines 9-46, raw lines 221-229). Roles are separate from SCIM. A user relying on SAML gets permissions at sign-in. Synced groups receive roles in Dashboard, disabling SAML role assignment, and group-assigned roles can union with directly assigned Dashboard roles. Support is required to switch back to older SAML role assignment. Organization members require org-level SSO and SCIM. Administrators and Super Administrators with SSO configured can enable SCIM only in live mode via scoped endpoint and key (raw lines 42-71). Limit group changes to 100/s per account or organization, with bursts to 500/s but sustained 500 returning 429. The guide lists a separate request-rate limit and 250 groups per organization. Okta distinguishes app-assignment and Group Push groups, and Entra automatically provisions every 40 minutes (raw lines 73-86, raw lines 88-104, raw lines 126-190). The guide also describes PingOne, separate rotate action and key deletion on disable. It gives no post-disable team-membership effect or old-key overlap guarantee (raw lines 192-219).",
+    "Q2": "https://docs.stripe.com/get-started/account/sso/scim — Use `source_required` under `wiki/stripe-index.md#Accounts and organizations`. Cross-link `wiki/sources/source-stripe-get-started-account-sso.md#Provisioning and removal`, `wiki/sources/source-stripe-get-started-account-orgs-sso.md#SAML role claims` and the separately scoped `wiki/sources/source-stripe-activity-logs.md#July 2026 preview Activity Logs SCIM and SSO role actions`. This guide adds destructive deletion equivalence, group role precedence and Dashboard-role union, org and live prerequisites, supported IdP workflows, limits and key management (raw lines 13-71, raw lines 73-104, raw lines 126-219, raw lines 221-229). Preserve the distinction between Stripe immediate handling and Entra's upstream interval, IdP-driven deactivation and Dashboard inactivity, and SCIM membership versus role synchronization. Role and rate-limit links navigate beyond this guide's stated values (raw line 62, raw lines 79-82)."
+  }
+}

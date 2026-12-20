@@ -1,0 +1,72 @@
+{
+  "job_id": "api-payment-record-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-record/object",
+  "raw_path": "raw/stripe-api-payment-record-object-2026-11-07.md",
+  "raw_sha256": "c1a005aa5f02af64e021239b2a45cac6cbe2220b57116ec4b7dbe6bc80c6f745",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    },
+    {
+      "start": 70,
+      "end": 138
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The portion of the requested amount that has been authorized to be guaranteed by the payment provider.",
+      "location": "raw/stripe-api-payment-record-object-2026-11-07.md:75"
+    },
+    {
+      "text": "The portion of the requested amount that has been guaranteed by the payment provider.",
+      "location": "raw/stripe-api-payment-record-object-2026-11-07.md:84"
+    },
+    {
+      "text": "ID of the latest Payment Attempt Record attached to this Payment Record.",
+      "location": "raw/stripe-api-payment-record-object-2026-11-07.md:114"
+    },
+    {
+      "text": "Indicates who reported the payment.",
+      "location": "raw/stripe-api-payment-record-object-2026-11-07.md:129"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16-23",
+      "finding": "Routes its existing Payment Records source for external payments, attempts and outcome scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 15-54",
+      "finding": "Explains the parent and attempt hierarchy, reported guarantees, attempts and refund recording, with no settlement inference; points to the separate attempt object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-orchestration-route-payments.md",
+      "scope": "lines 24-37",
+      "finding": "Explains using the parent object's processor_details and attempt link for Orchestration, without treating this as Stripe-account settlement."
+    }
+  ],
+  "findings": [
+    "The parent exposes requested and intended amount, distinct provider-authorized and provider-guaranteed portions, canceled and failed portions and the refunded amount. The example has requested and authorized values of 1000 USD with guaranteed zero, illustrating their independence as fields.",
+    "latest_payment_attempt_record is nullable and references the latest attached attempt. application, customer details, customer presence, payment method details and shipping have described nullable fields. processor_details represents the processor, whereas reported_by separately identifies self or Stripe as reporter.",
+    "The example is labeled livemode=true and on_session, with custom payment method and processor, null PaymentMethod ID and a processor payment reference. The attribute list includes amount and reported_by while the example does not show them."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing guide explains why Payment Records exist and distinguishes different resources, but the parent amount breakouts, authorized-vs-guaranteed meaning and reporter-vs-processor distinction deserve direct retrieval for reconciliation and reporting queries.",
+  "proposed_routing": "Add a sourced Payment Record object subsection or reciprocal API object link under Three-level history in source-stripe-payment-records.md, beside the separate attempt object route. Cross-link Orchestration for applicable processor reporting context.",
+  "uncertainties": [
+    "The capture gives field meanings and a response example. It does not define amount invariants or transition triggers, prove that guaranteed amounts settled, establish omitted example fields are optional, or cover actual account/access and processor eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-record/object defines the parent Payment Record fields. It distinguishes intended amount from the initially requested amount and provider authorization from provider guarantee, with additional canceled, failed and refunded amounts (raw lines 71-90). The sample shows 1000 USD requested and authorized but zero guaranteed (raw lines 13-36). The object links a nullable latest Payment Attempt Record and optional context including Connect application and customer presence. Processor details describe the processor; reported_by identifies self or Stripe as the reporter (raw lines 92-117 and 122-138). The sample shows custom method and processor details and livemode=true (raw lines 37-61). It gives no event or arithmetic contract for moving between these amounts, independent settlement evidence or proof of universal fields from the incomplete illustrative payload.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment-record/object. The Stripe index routes to the Payment Records source, which already covers the hierarchy and reported versus settled outcome. The parent object adds distinctions for authorized versus guaranteed and requested amounts, nullable latest attempt and reporter versus processor that support retrieval for reporting queries (raw lines 71-94, 113-117 and 122-135). Add the parent object route beside the existing attempt-object route. Expandable-detail links provide navigation. Preserve the distinction between the live-mode fixture and observed real processing, especially the sample's zero guarantee despite authorization (raw lines 13-36 and 37-61), and avoid deriving settlement or transition rules."
+  }
+}

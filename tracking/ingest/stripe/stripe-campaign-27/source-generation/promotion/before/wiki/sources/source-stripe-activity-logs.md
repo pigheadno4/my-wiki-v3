@@ -1,0 +1,38 @@
+---
+title: "Stripe — Activity Logs API"
+type: source
+date_ingested: 2026-11-29
+original_format: webpage
+canonical_url: "https://docs.stripe.com/activity-logs"
+raw_files:
+  - "stripe-activity-logs-2026-11-07.md"
+tags: [stripe, activity-logs, account-security, audit, iam]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] guide describes preview API access to an account’s security history. Activity Logs include an actor, timestamp, affected resources and contextual details. The guide requires a secret API key with **Activity logs → Read** and `Stripe-Version: 2026-09-30.preview` for requests. Stripe retains logs for six months (raw lines 7–24 and 144–148).
+
+## List, poll and retrieve
+
+- List results are in ascending `created` order. Events take at least 10 minutes to appear in the list. The polling interval adds to the delay.
+- The list always returns `next_page_url`, including at the end of available logs. Persist it and reuse it to poll for up to 10 days. After that, restart pagination from the beginning. Reuse the original filters with the page token. Changed filters return HTTP 400 with `invalid_fields`.
+- Retrieving a log by ID returns `not_found` if it does not exist, is outside the six-month window, or does not belong to the requested account.
+
+See raw lines 146–170 for access and monitoring behavior.
+
+## Action coverage
+
+The API returns the action types listed in the guide. Additional SDK enum values do not establish API coverage. Filter by `action_groups` for the group in `details.type`, or use `actions` for the individual log `type` (raw lines 22–26).
+
+The list covers API key, invitations and roles, SSO, SCIM groups, profiles, account security, authentication, and Issuing actions. Account key rotation may be absent. If logged, it appears as a deletion and a creation. Revealing a sandbox key does not produce the live-mode key-view action. Coverage dates vary by action group. See raw lines 28–142 for the dates, action names and Issuing related-object conditions.
+
+## Related API references
+
+- [Activity Logs API overview](https://docs.stripe.com/api/v2/iam/activity-logs.md?api-version=2026-09-30.preview)
+- [List activity logs](https://docs.stripe.com/api/v2/iam/activity-logs/list.md?api-version=2026-09-30.preview)
+- [Retrieve an activity log](https://docs.stripe.com/api/v2/iam/activity-logs/retrieve.md?api-version=2026-09-30.preview)
+
+## Raw Sources
+
+- [[raw/stripe-activity-logs-2026-11-07|Stripe Activity Logs guide, captured November 7, 2026]]

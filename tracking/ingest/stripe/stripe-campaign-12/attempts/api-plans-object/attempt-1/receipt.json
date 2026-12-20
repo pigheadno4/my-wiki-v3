@@ -1,0 +1,77 @@
+{
+  "job_id": "api-plans-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/plans/object",
+  "raw_path": "raw/stripe-api-plans-object-2026-11-07.md",
+  "raw_sha256": "6d18eabd1e6f631263aab552be60c9a904c140f13be0242ed4e890bb190a7c35",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 106
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Whether the plan can be used for new purchases.",
+      "location": "raw/stripe-api-plans-object-2026-11-07.md:41"
+    },
+    {
+      "text": "Only set if `billing_scheme=per_unit`.",
+      "location": "raw/stripe-api-plans-object-2026-11-07.md:44"
+    },
+    {
+      "text": "not returned by default; request it with the `expand` request parameter",
+      "location": "raw/stripe-api-plans-object-2026-11-07.md:87"
+    },
+    {
+      "text": "Cannot be combined with `tiers`.",
+      "location": "raw/stripe-api-plans-object-2026-11-07.md:97"
+    },
+    {
+      "text": "Defaults to `licensed`.",
+      "location": "raw/stripe-api-plans-object-2026-11-07.md:103"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The top-level catalog provides the Stripe route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 15–23 and 620–627",
+      "finding": "Indexes the recommended Product and Price path and migration guidance, without an object-specific Plan entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "lines 26–43",
+      "finding": "Explains the current Stripe Price model for product association, amounts and recurrence; the Plan payload has separate attribute names."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-migration-api.md",
+      "scope": "lines 15–25",
+      "finding": "Explains conditional legacy pricing in migration using subscription item price_data. It does not define legacy Stripe Plan response fields."
+    },
+    {
+      "path": "raw/stripe-api-plans-2026-11-07.md",
+      "scope": "complete, lines 1–46, SHA-256 2f28aef0a083aa33570a5d440585dbd6a7339f2139088999edd8c5c155dee383",
+      "finding": "The family separately says Prices replaces Plans and is backward compatible. It defines the recurring purchase scope and gives a retained Plans endpoint and event map."
+    }
+  ],
+  "findings": [
+    "The Plan object identifies a recurring pricing configuration with active indicating usability for new purchases and interval plus interval_count expressing cadence. Amount and decimal amount are nullable, per-unit only and in the smallest currency unit.",
+    "Product is nullable and expandable; tiers are nullable, require tiered billing and must be expanded to appear by default. transform_usage cannot be combined with tiers. Metered usage uses total usage while licensed bills the supplied quantity and is the documented default.",
+    "The Plan trial day default applies when using trial_from_plan=true. The object example is test mode, with no operation, failure or lifecycle contract."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The Plans family supplies the durable replacement and compatibility boundary and the indexed Product and Price guide supplies current modeling. A labelled field-contract pointer is sufficient for readers examining legacy Plan payloads.",
+  "proposed_routing": "Add a labelled Plan object reference under the legacy Plans API route in the Stripe API reference; provide pointers to raw lines 40–50 and 78–103 for amounts, metering, expansion and trials, and keep the Product/Price and migration routes adjacent.",
+  "uncertainties": [
+    "The object capture does not establish operation-specific validation, migration equivalence for each field, or any sunset timeline. The separate family's compatibility language does not settle those details."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/plans/object defines a plan with active indicating use for new purchases. Nullable amount and amount_decimal apply only to per-unit billing, are denominated in the smallest currency unit, and the decimal string allows up to twelve decimal places. Per-unit and tiered select different pricing schemes (raw lines 34-53). Interval and count express billing cadence (raw lines 61-70). Product is expandable and nullable; tiers are nullable and omitted by default unless expanded, require tiered billing, and cannot be combined with transform_usage (raw lines 84-97). trial_period_days applies when subscribing with trial_from_plan=true. usage_type defaults to licensed, which bills the subscription quantity, while metered aggregates usage records (raw lines 99-106). The example is test-mode (raw lines 10-28). The object page gives no request or errors and no field-by-field migration contract.",
+    "Q2": "Use raw_reference for https://docs.stripe.com/api/plans/object. The Stripe Product and Price source and subscription migration route already explain current pricing and conditional legacy pricing. The same-date Plans family independently says Prices replaces Plans with backward compatibility, and the object page adds a legacy response field lookup. Add a labelled Plan object pointer in that family route with locators for per-unit amounts, includable tiers, metering and conditional trial defaults (raw lines 40-50, raw lines 78-103). These constraints are factual snapshot evidence; attribute-specific query links and linked subscription parameters provide navigation beyond those statements (raw lines 87-88, raw lines 99-100). Preserve the distinction between nullable expandable product and tiers omitted by default, and keep the example and exact migration behavior scoped (raw lines 84-100, raw lines 10-28)."
+  }
+}

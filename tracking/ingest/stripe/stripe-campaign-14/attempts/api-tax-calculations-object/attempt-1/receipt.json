@@ -1,0 +1,82 @@
+{
+  "job_id": "api-tax-calculations-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/calculations/object",
+  "raw_path": "raw/stripe-api-tax-calculations-object-2026-11-07.md",
+  "raw_sha256": "96e6c4f8b526463e0767399bdc20e6725e48f117463b1b9eec1e5732c2d95d9c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 136
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Total amount after taxes in the",
+      "location": "raw/stripe-api-tax-calculations-object-2026-11-07.md:100"
+    },
+    {
+      "text": "not returned by default; request it with the `expand` request parameter",
+      "location": "raw/stripe-api-tax-calculations-object-2026-11-07.md:114"
+    },
+    {
+      "text": "The amount of tax to be collected on top of the line item prices.",
+      "location": "raw/stripe-api-tax-calculations-object-2026-11-07.md:127"
+    },
+    {
+      "text": "The amount of tax already included in the line item prices.",
+      "location": "raw/stripe-api-tax-calculations-object-2026-11-07.md:130"
+    },
+    {
+      "text": "You can use a date up to 31 days in the past or up to 31 days in the future.",
+      "location": "raw/stripe-api-tax-calculations-object-2026-11-07.md:136"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1257–1260 and tax calculation heading search",
+      "finding": "Indexes the Stripe Tax concept, which serves as the primary route."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "Lines 59–84 and 118–123",
+      "finding": "Routes calculation, transaction recording and reversal as separate operations; does not provide this object's exact tax date and expand contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-collect-taxes.md",
+      "scope": "Line 125",
+      "finding": "Covers separately dated creation of tax transaction and expiration. This object describes nullable expires_at without supplying a fixed time-to-live."
+    }
+  ],
+  "findings": [
+    "The calculation has a nullable ID and expiry timestamp, a smallest-unit post-tax total, supported lowercase currency, customer context and separate shipping information.",
+    "The nullable line_items object is omitted by default and requested with expand. Tax amounts distinguish tax on top from tax included, with a tax breakdown.",
+    "The tax_date uses rules and rates in effect at that timestamp and permits up to 31 days in either direction. Future tax rules and rates are not guaranteed, and deployment timing is not fixed.",
+    "The non-live example includes line items and both U.S. and German breakdown entries. It documents neither why those sample jurisdictions appear together nor a production determination."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The date-window and future-rate caveat materially affect preview interpretation. The expansion rule and split between inclusive and exclusive tax add useful object contract beyond the operation-level guide.",
+  "proposed_routing": "Add a dated Tax Calculation object source linked from Stripe Tax’s Full Tax API section and distinguish it from transaction recording and reversal.",
+  "uncertainties": [
+    "The object gives no fixed expiry duration, error contract or helper request shape.",
+    "The cross-jurisdiction breakdown is a fixture and does not establish applicable rates or legal liability."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/calculations/object defines `tax.calculation`, including a nullable ID and expiry, total after taxes in the currency’s smallest unit, Customer details and shipping fields (raw lines 91-124). Nullable `line_items` is omitted by default and available via `expand`. Exclusive tax is added on top of line item prices, inclusive tax is already included, and `tax_breakdown` supplies individual tax amounts (raw lines 114-115, raw lines 126-133). `tax_date` applies rules and rates at the chosen timestamp, up to 31 days in the past or future. Stripe does not guarantee future-date rates or rules will match those ultimately in effect, and gives no fixed deployment window (raw lines 135-136). The test fixture includes line items and multiple jurisdiction breakdown entries. It does not demonstrate current rates, execution of a taxable payment, or a fixed expiration interval (raw lines 9-89, raw lines 111-118).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/tax/calculations/object under Stripe Tax’s Full Tax API route. The existing workflow distinguishes calculations and recorded transactions. This capture adds factual date limits and future-rate qualifications, the default omission of line items unless expanded, and tax amount meanings. Preserve nullable expiry, the distinction between exclusive and inclusive amounts, and the versionless sample’s non-live scope. Query links are navigation for nested fields. The fixture does not establish applicable law, final payment amounts or an executed tax transaction (raw lines 9-89, raw lines 99-136)."
+  }
+}

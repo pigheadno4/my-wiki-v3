@@ -1,0 +1,90 @@
+{
+  "job_id": "connect-risk-management-settlement-reserves",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/risk-management/settlement-reserves",
+  "raw_path": "raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md",
+  "raw_sha256": "ec59a09765d22d672804f6837affaa5e41ceedac3ac576dd2165ed6e89f8dbe8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 120
+    },
+    {
+      "start": 121,
+      "end": 180
+    },
+    {
+      "start": 181,
+      "end": 239
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Released funds return to the payments balance and retain their original availability date.",
+      "location": "raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md:11"
+    },
+    {
+      "text": "A nonzero reserved balance can remain while releases are processing.",
+      "location": "raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md:95"
+    },
+    {
+      "text": "New holds don’t occur after a plan is disabled.",
+      "location": "raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md:160"
+    },
+    {
+      "text": "You can’t pass `balance_type` as a filter parameter in the request.",
+      "location": "raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md:175"
+    },
+    {
+      "text": "The API version on a REST request doesn’t change the event destination’s version.",
+      "location": "raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md:228"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1303-1315 and 4154-4158",
+      "finding": "Reserve API and separately dated Endive routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-reserves.md",
+      "scope": "lines 24-50",
+      "finding": "Reserve Plan and Related routes cover plan disable, Endive object changes and event references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-reserve-plan-object.md",
+      "scope": "lines 26-30",
+      "finding": "Related stable Endive changelog summary covers returned resource fields and lacks operational settlement-specific reconciliation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-connected-account-reserves.md",
+      "scope": "lines 12-27",
+      "finding": "Risk reserves use a different destination and the guide already carries a timing caveat."
+    }
+  ],
+  "findings": [
+    "Settlement reserve moves pending and incoming payment proceeds, while settled available funds remain usable subject to other restrictions. Reserved available funds still cannot fund payouts or outbound movement (raw lines 9-13, 93-95).",
+    "Use active plan destination, paired balance entries, charge links and hold-to-release IDs. A plan-disabled release can cover multiple holds and processing is asynchronous (raw lines 19-30, 97-175).",
+    "Shared-payment risk reserve holds get priority and the event destination is separately versioned (raw lines 214-239)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture adds an operational settlement-balance, plan release and event reconciliation workflow beyond dated API object changes and risk-reserve documentation.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-connect-risk-management-settlement-reserves.md, linked from wiki/concepts/stripe-reserves.md ## Reserve Plan and wiki/stripe-index.md #### api/reserve, with the Endive and public-balance routes as related evidence.",
+  "uncertainties": [
+    "Examples pin the preview version and demonstrate fixture states. They do not establish exact release latency or broader account eligibility (raw lines 23-49, 133-160, 226-239).",
+    "Maintain the distinct operational preview and versioned stable Endive object routes, and distinguish risk reserves from settlement reserves (raw lines 23-30, 214-228)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/risk-management/settlement-reserves describes settlement reserves that hold pending and incoming payment proceeds while preserving access to previously available funds subject to other restrictions. Return to payments uses the original availability date; even `settlement_reserved.available` cannot fund payouts or outbound movements. Use the plan status rather than infer activity from reserved balance (raw lines 9-19, 53-95, 216-224). The guide shows `2026-09-30.preview` with restricted key read permissions for plans, holds, releases and balances. List `status=active` and `destination=settlement_reserved`, then inspect holds and releases by plan. `source_charge` follows the original payment. A `plan_disabled` release can include multiple holds, processing is asynchronous, and disabling stops new holds. Match hold `release_details.reserve_release` to release IDs or filter by hold (raw lines 15-30, 97-162). Ledger reconciliation uses paired transactions in payments and settlement reserve, using type or source filters and returned `balance_type` and status. Releases before the original date return pending and after settlement return available. Risk reserves take their share first (raw lines 164-224). Independently pin the event destination to the listed preview version or later, verify signatures, and interpret reserve events separately from balance availability and account requirements (raw lines 226-239). The dated fixtures provide no exact release latency or general account eligibility (raw lines 133-162, 226-239).",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/risk-management/settlement-reserves. Create a dated settlement-reserve source linked under `Reserve Plan` in `wiki/concepts/stripe-reserves.md` and `api/reserve` in `wiki/stripe-index.md`. The Endive object route and connected-account risk-reserve source cover adjacent evidence. This guide supplies operational distinctions including settled-but-locked funds, asynchronous plan-wide reconciliation, response-only `balance_type` and separately versioned reserve events (raw lines 93-95, 160-175, 214-239). Its outbound API links are navigation to separate authorities. Preserve the 2026-09-30.preview request and event scope, original settlement date, risk-first allocation, and distinction between plan state and released-fund availability (raw lines 19-30, 216-239)."
+  }
+}

@@ -56,6 +56,8 @@ Evidence goes in `evidence.enhanced_evidence.visa_compelling_evidence_3`:
 
 Eligibility tracked in `evidence_details.enhanced_eligibility.visa_compelling_evidence_3`.
 
+- [[raw/stripe-changelog-acacia-2024-10-28-visa-compelling-evidence-3-0-2026-11-07]] — 2024-10-28.acacia reference. Visa Compelling Evidence 3.0 Dispute evidence and eligibility field additions.
+
 ## CE 3.0 Status Values
 
 | Status | Meaning |

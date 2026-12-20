@@ -43,6 +43,8 @@ A customer enters card details at checkout and may face extra verification depen
 
 Card-issuer-managed installments in some regions cannot be created by using Subscriptions or SetupIntents as installment products. For EU cards that have both a local network such as Cartes Bancaires and an affiliated network such as Visa or Mastercard, the guide says businesses are required to let cardholders choose which brand processes the transaction; it points to Elements or Payments APIs to enable that choice (old raw line 92; new raw line 98). The India section links RBI-related resources rather than specifying a universal card outcome. See new raw lines 90-102.
 
+- [[source-stripe-india-network-tokenization#November 2026 Stripe India network tokenization]] — India card credential storage and network tokenization scope.
+
 ## Captured Asset
 
 - `raw/assets/stripe-cards-payment-flow.svg` — payment-flow diagram linked from the May capture. The November capture uses a remote SVG URL; that asset-path change does not establish a payment behavior change.

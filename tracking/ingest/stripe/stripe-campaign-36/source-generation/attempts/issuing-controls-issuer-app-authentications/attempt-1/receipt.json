@@ -1,0 +1,67 @@
+{
+  "job_id": "issuing-controls-issuer-app-authentications",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Issuer-app authentication\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/issuer-app-authentications\"\nraw_files:\n  - \"stripe-issuing-controls-issuer-app-authentications-2026-11-07.md\"\ntags: [stripe, issuing, 3ds, authentication, sca]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes a custom issuer-operated application flow for an online 3D Secure challenge. It limits issuer-app authentication to eligible US Issuing users and says enrollment might be required. Stripe's default flow uses an email or phone OTP or asks the cardholder to identify a past transaction. In this custom flow the app performs the challenge and successful Authentication reaches the ordinary Issuing authorization stage. See [[stripe-issuing#Authorizations and transactions]], the [[source-stripe-issuing-3d-secure|Issuing 3DS guide]], and the separate [[stripe-3d-secure#Definition|merchant-side 3DS routes]] (raw lines 9–18, 20–33).\n\n## App challenge and Authentication decision\n\n1. Stripe sends `issuing_authentication.requires_api_approval` when it receives the challenge request and awaits an Authentication decision. The issuer’s app notifies the cardholder (raw lines 20–25).\n2. Retrieve the Authentication by the webhook’s `data.object.id`, or list authentications for the card with `status=requires_api_approval`. The list route is the guide’s recovery path for missed notifications (raw lines 26–28).\n3. The cardholder reviews the transaction details and completes the challenge directly in the app. The application must perform two-factor SCA with factors from different domains, and the guide prohibits approval on the cardholder’s behalf. The backend calls the Authentication Approve or Decline endpoint based on the challenge outcome. Approve sets `approved` and permits the subsequent authorization flow. Decline sets `failed` and ends this path before authorization (raw lines 29–39).\n4. The guide suggests displaying `merchant_amount`, `merchant_currency`, and `merchant_data`. The Authentication amount is provisional, can change by authorization, and has no direct effect on account transaction volume or balance (raw lines 41–61).\n\n## Failed and canceled outcomes\n\nThe guide says `status_reason=rejected` identifies a failure from the Decline API. Cardholder cancellation or abandonment yields `status=failed` with `status_reason=canceled`. The cancellation sentence names the webhook `issuing_authentication.updated`, and its link points to the `issuing_authentication.requires_api_approval` fragment. The capture leaves that link mismatch unresolved (raw lines 63–72).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Issuer-app authentication is available only for US Issuing users.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:18"
+    },
+    {
+      "text": "Using this endpoint allows for your application to recover from lost notifications.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:27"
+    },
+    {
+      "text": "If the authentication is successful, then the regular authorization flow occurs.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:31"
+    },
+    {
+      "text": "The cardholder must authenticate directly.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:33"
+    },
+    {
+      "text": "a `status` of `failed` and `status_reason` of `canceled`.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:65"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-controls-issuer-app-authentications-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-issuing-controls-issuer-app-authentications]] — November 2026 eligible US issuer-app Authentication workflow, direct cardholder challenge, missed-notification recovery, and subsequent Authorization boundary.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The cancellation event label and linked event fragment differ in the capture."
+        ]
+      },
+      {
+        "update_id": "issuing-controls-issuer-app-authentications-route-2",
+        "target_path": "wiki/concepts/stripe-3d-secure.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Definition",
+        "proposed_markdown": "- [[source-stripe-issuing-controls-issuer-app-authentications]] — November 2026 Issuing-side custom app challenge for eligible US users, with the issuer app responsible for authentication before ordinary Authorization.",
+        "quote_indexes": [
+          0,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md",
+  "raw_sha256": "0a091d51b349446770fa2983d78c9da1ae33d18347d63d8cd14c66364fc5ccac",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,42 @@
+--- wiki/sources/source-stripe-pix-automatico.md
++++ wiki/sources/source-stripe-pix-automatico.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: Pix Automático"
+ type: source
+ date_ingested: 2026-05-06
+-date_updated: 2026-11-22
++date_updated: 2026-12-02
+ canonical_url: "https://docs.stripe.com/payments/pix/pix-automatico"
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-dahlia-2026-04-22-pix-recurring-payments-support-2026-11-07.md"
+   - "stripe-payments-pix-pix-automatico-2026-11-07.md"
+   - "stripe-pix-automatico-2025.md"
+ tags: [stripe, real-time-payments, pix, brazil, brl, pix-automatico, recurring, mandates, pre-debit, iof]
+@@ -39,6 +40,19 @@
+ 
+ The billing cycle defines permitted frequency. A daily `payment_schedule` causes all payments to fail. Factor potential price changes, conversion fees and customer-paid Stripe Tax into a maximum mandate amount where applicable.
+ 
++### April 2026 Dahlia Pix recurring payments
++
++The April 22, 2026 Dahlia changelog adds Pix recurring billing for customers in Brazil. The prose describes configuring mandate terms on PaymentIntent, SetupIntent, or Checkout Session creation. It names `amount`, `amount_type` (fixed or maximum), `currency`, `payment_schedule`, customer-visible `reference`, and mandate validity through `start_date` and `end_date`. The prose also points to top-level `setup_future_usage=off_session` on PaymentIntent Create, and says SetupIntent supports QR authentication.
++
++| REST change | Surfaces |
++| --- | --- |
++| Adds `mandate_options` and expands `setup_future_usage` from literal `none` to `none` or `off_session` | `payment_method_options.pix` on Checkout Session Create and object, and PaymentIntent Create, Update, Confirm, and object. This row concerns the method-specific future-use field. |
++| Adds `pix` options and type selection | `payment_settings.payment_method_options.pix` and the `payment_settings.payment_method_types` enum on Invoice and Subscription Create, Update, and objects. |
++| Adds `pix` options and details | `payment_method_options.pix` on SetupIntent Create, Update, Confirm, and object, and `payment_method_details.pix` on Mandate and SetupAttempt objects. |
++| Adds QR action and mandate readback | `SetupIntent.next_action.pix_display_qr_code`, `Mandate.multi_use.amount` and `.currency`, and `payment_method_details.pix.mandate` on Charge, PaymentAttemptRecord, and PaymentRecord. |
++
++The direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. The release leaves mandate defaults, field precedence, account eligibility, and bank authorization outcomes unspecified. See [[source-stripe-pix#Pix Automático|Pix overview]], [[source-stripe-pix-save-payment-details#May setup and payment paths|the May setup paths]], [[source-stripe-pix-accept-payment#July 2025 Basil Pix Checkout future-use restriction|the earlier Basil restriction]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
+ ## Merchant scope and IOF
+ 
+ The separate [[source-stripe-pix|Pix overview]] says Stripe accounts in Brazil can accept one-time Pix in BRL and that businesses outside Brazil can accept eligible recurring Pix Automático payments from customers in Brazil. Pix Automático is unavailable to businesses domiciled in Brazil. The standalone guide points to the same IOF handling as one-time Pix. The Pix overview scopes IOF to foreign-exchange transactions when Brazilian customers pay international businesses and records a 3.5% rate in the November capture, subject to change. Apply that scope to each qualifying recurring transaction.
+@@ -54,5 +68,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-04-22-pix-recurring-payments-support-2026-11-07|April 2026 Dahlia Pix recurring payments changelog]]
+ - [[raw/stripe-payments-pix-pix-automatico-2026-11-07]] — full Pix Automático guide captured 2026-11-07 (86 lines).
+ - [[raw/stripe-pix-automatico-2025]] — historical full guide captured 2026-05-06 (79 lines).

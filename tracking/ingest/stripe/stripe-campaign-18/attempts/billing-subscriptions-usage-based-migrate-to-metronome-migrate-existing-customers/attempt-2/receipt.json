@@ -1,0 +1,97 @@
+{
+  "job_id": "billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/migrate-existing-customers",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers-2026-11-07.md",
+  "raw_sha256": "25815467fcfa1503d9a869dca4518c32483c3ede185087a4fe87d35b8c27f686",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 29
+    },
+    {
+      "start": 30,
+      "end": 56
+    },
+    {
+      "start": 57,
+      "end": 81
+    },
+    {
+      "start": 82,
+      "end": 104
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Create Metronome customers with `stripe_customer_id` linked",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers-2026-11-07.md:13"
+    },
+    {
+      "text": "Metronome generates unbillable invoices for parity validation only",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers-2026-11-07.md:39"
+    },
+    {
+      "text": "`cancel_at_period_end: true`",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers-2026-11-07.md:54"
+    },
+    {
+      "text": "The Credit Grant object only stores the original amount, not the remaining balance.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers-2026-11-07.md:71"
+    },
+    {
+      "text": "Metronome ignores the unbillable status when auto-recharge is enabled on the contract.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers-2026-11-07.md:100"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 11–15, 291–298 and 684–688",
+      "finding": "Routes modern Stripe Usage-Based Billing, Metronome, Credits and Subscription Schedules."
+    },
+    {
+      "path": "wiki/metronome-index.md",
+      "scope": "Lines 168–171 and 234–237",
+      "finding": "Routes native billing provider and historical invoice migration separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-cancel.md",
+      "scope": "Lines 18–24",
+      "finding": "Covers scheduling and reversing cancellation without coordinating the Metronome cutover."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-credits-overview.md",
+      "scope": "Lines 34–42",
+      "finding": "Distinguishes Credit Grant application and current ledger/available balances."
+    },
+    {
+      "path": "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md",
+      "scope": "Lines 20–25",
+      "finding": "Covers the possibility of immediate evaluation upon enabling auto-recharge."
+    }
+  ],
+  "findings": [
+    "Prepare mapped Metronome Customers, aliases and Stripe billing provider, mark unbillable via setBillableStatus, create contracts using customer Stripe start dates and begin invoice generation at the parallel-run start.",
+    "Recommended month-boundary parallel run dual-writes usage. Stripe invoices normally while unsent unbillable Metronome invoices support parity checks. Usage without charges can indicate rate-card group-key value mismatch.",
+    "Hard cutover ends Stripe subscriptions at period end via subscription schedules or POST /v1/subscriptions/{id} with cancel_at_period_end=true, enables Metronome billability for the next period and switches usage exclusively to Metronome while Stripe collects.",
+    "Manually migrate remaining Credit Grant balance before cutover, retrieved from credit_balance_summary, matching priority, expiry and scope. Paid maps to prepaid commit and promotional to credit.",
+    "Keep auto-recharge disabled through validation. It bypasses unbillable once enabled. Migration guide places activation and billability at cutover and describes subsequent cleanup."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing cancellation, Credits and native provider sources cover individual elements. The coordinated parallel or hard cutover, balance migration and auto-recharge override form a distinct operational retrieval need.",
+  "proposed_routing": "Stripe Usage-Based Billing → Migrate to Metronome → Migrate existing customers, cross-linked to Stripe Credit Grants, subscription cancellation and Metronome threshold billing.",
+  "uncertainties": [
+    "The guide does not establish exact parity thresholds, atomicity or rollback between the systems, or preservation of historical invoices.",
+    "The general before-cutover credit guidance and optional threshold-specific at-cutover sequence should retain their scopes. Paid or promotional mapping is not an automatic migration."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/migrate-existing-customers documents migrating existing basic Stripe Usage-Based Billing customers. Create linked `stripe_customer_id` records and ingest aliases in Metronome, set customers unbillable with `setBillableStatus`, configure Stripe billing delivery and start contracts on the original Stripe subscription date. Use a rate card and set invoice generation from the parallel-run start. In the recommended month-boundary parallel run, dual-write events. Stripe stays active and invoices customers, while Metronome generates unbillable parity invoices without sending them to Stripe. Check rate-card group-key values if usage appears without charges. For hard cutover, end Stripe subscriptions at period end using subscription schedules or by setting `cancel_at_period_end=true` with `POST /v1/subscriptions/{id}`. Then set Metronome billability for the next period and send events only to Metronome, which sends invoices to Stripe to collect. Under the general before-cutover guidance, recreate active Credit Grants from remaining balances via `GET /v1/billing/credit_balance_summary`, matching expiry, priority and applicability. Map paid grants to prepaid commits and promotional grants to credits. For threshold billing, create the contract with auto-recharge disabled and complete the parallel run and parity validation. At cutover, end the Stripe subscription, migrate the remaining balance to a Metronome commit, enable auto-recharge, then set the customer billable. Auto-recharge bypasses unbillable status, so the guide says to enable it only when ready to go live. Cleanup covers meter, price, reporting and dual-write configuration. The capture omits detailed parity checks, atomicity, rollback and an actual migration outcome (raw lines 7-29, 31-60, 62-104).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/migrate-existing-customers under Stripe's Migrate to Metronome route, with Stripe Credit Grants, Subscription cancellation and native Metronome invoice and recharge links. Existing sources supply separate balance, billing and cancellation details, leaving coordinated customer cutover and duplicate-charge prevention unrepresented. The preparation and parallel versus hard-cutover rules, net remaining credits and auto-recharge override are factual guide evidence. Linked API and test/deploy references are navigation. Preserve the no-delivery parity phase, manual remaining-balance and category mapping, and the before-cutover general guidance versus the threshold branch's at-cutover sequence. The page gives no atomicity, rollback or verified production migration (raw lines 11-29, 31-60, 62-104)."
+  }
+}

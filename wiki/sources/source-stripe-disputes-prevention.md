@@ -12,6 +12,8 @@ tags: [stripe, disputes, prevention, radar, verifi, order-insights, smart-disput
 
 Overview of Stripe's three dispute prevention tools: resolution (Radar rules auto-refund), deflection (Order Insights / Verifi transaction data), and Smart Disputes (AI evidence submission). All reduce dispute rate and costs.
 
+- [[source-stripe-disputes-api#August 2025 Basil Dispute Preventions]] — 2025-08-27.basil reference. Dated dispute prevention case-type values and separately described statuses.
+
 ## Three Prevention Tools
 
 ### 1. Resolution (Radar Rules)

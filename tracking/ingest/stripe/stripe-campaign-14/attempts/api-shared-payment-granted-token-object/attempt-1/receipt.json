@@ -1,0 +1,76 @@
+{
+  "job_id": "api-shared-payment-granted-token-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/shared-payment/granted-token/object",
+  "raw_path": "raw/stripe-api-shared-payment-granted-token-object-2026-11-07.md",
+  "raw_sha256": "5e576fd032d1d61cbb51e6c0d86862088a6b97fb20a7283aee5cc69a4f0b1da2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 116
+    }
+  ],
+  "quotes": [
+    {
+      "text": "can no longer be used to confirm a PaymentIntent.",
+      "location": "raw/stripe-api-shared-payment-granted-token-object-2026-11-07.md:83"
+    },
+    {
+      "text": "due to hitting the allowed amount limit.",
+      "location": "raw/stripe-api-shared-payment-granted-token-object-2026-11-07.md:89"
+    },
+    {
+      "text": "this token has been resolved by a seller.",
+      "location": "raw/stripe-api-shared-payment-granted-token-object-2026-11-07.md:95"
+    },
+    {
+      "text": "this token has been revoked by the issuer.",
+      "location": "raw/stripe-api-shared-payment-granted-token-object-2026-11-07.md:98"
+    },
+    {
+      "text": "Limits on how this SharedPaymentGrantedToken can be used.",
+      "location": "raw/stripe-api-shared-payment-granted-token-object-2026-11-07.md:116"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 606 and 710",
+      "finding": "Indexes the May full guide and the Shared Payment Tokens concept, while the November landing capture is navigation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-shared-payment-tokens.md",
+      "scope": "lines 14–30 and 41–47",
+      "finding": "Separates seller and agent and summarizes the seller deactivation webhook as revoked or expired. It does not expose the four reason values of the November object."
+    },
+    {
+      "path": "wiki/concepts/stripe-shared-payment-tokens.md",
+      "scope": "lines 14–29",
+      "finding": "Identifies the granted token as seller-side and routes the deactivation webhook."
+    }
+  ],
+  "findings": [
+    "The seller’s granted token exposes nullable deactivation time, reason, agent and payment-method properties, usage details, and usage limits.",
+    "The object defines consumed after hitting the amount limit, expired, resolved by seller, and revoked by issuer. The deactivation time description ties timing to loss of ability to confirm a PaymentIntent.",
+    "The test fixture illustrates amount captured and maximum/currency/expiry limits without a live payment outcome."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The family guide does not make the exact seller-visible reason enum or the consumed/resolved distinction discoverable.",
+  "proposed_routing": "Add a dated Granted Token object subsection to the Shared Payment Tokens source or a linked exact object source. Preserve the May webhook scope and identify the November resource enum separately.",
+  "uncertainties": [
+    "The object state values do not establish that the seller webhook emits for every deactivation reason. The capture does not define transitions, coverage of local methods, or the exact semantics of the nullable risk payload."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/shared-payment/granted-token/object documents shared_payment.granted_token. Its nullable deactivated_at is described as when the token expires and can no longer confirm a PaymentIntent. deactivated_reason separately includes consumed at the allowed amount limit, expired, resolved by a seller, and revoked by the issuer (raw lines 73-98). It also exposes separate nullable method, risk, shared metadata, usage details, and usage limits. The non-live fixture illustrates zero captured amount and maximum, currency, and expiry limits (raw lines 19-64 and raw lines 100-116). It does not show a completed payment, transition sequence, or per-reason event guarantee.",
+    "Q2": "https://docs.stripe.com/api/shared-payment/granted-token/object is source_required beside the existing seller role route. The May guide's seller webhook summary names revocation or expiry, whereas the November object additionally names consumed and resolved. These describe different evidence scopes. Retain the object enum without changing the May webhook trigger claim or inferring payment success (raw lines 82-98). Nested method, risk, and usage query links are navigation beyond the captured top-level descriptions. Keep the test fixture scoped to illustration (raw lines 19-64 and raw lines 103-116)."
+  }
+}

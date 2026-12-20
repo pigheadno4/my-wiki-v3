@@ -1,0 +1,77 @@
+{
+  "job_id": "api-privacy-redaction-job-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/privacy/redaction-job/cancel",
+  "raw_path": "raw/stripe-api-privacy-redaction-job-cancel-2026-11-07.md",
+  "raw_sha256": "7eea2da00d7fb5678890d305492d9a703989cd18ea0da26817c65c9c9f956071",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 39
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can cancel a redaction job when it’s in one of these statuses: `ready`, `failed`.",
+      "location": "raw/stripe-api-privacy-redaction-job-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "A canceled job cannot be used again.",
+      "location": "raw/stripe-api-privacy-redaction-job-cancel-2026-11-07.md:9"
+    },
+    {
+      "text": "\"status\": \"canceling\"",
+      "location": "raw/stripe-api-privacy-redaction-job-cancel-2026-11-07.md:27"
+    },
+    {
+      "text": "Returns the RedactionJob object if successful. Otherwise, returns an error.",
+      "location": "raw/stripe-api-privacy-redaction-job-cancel-2026-11-07.md:39"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root route to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1006-1014 and targeted Privacy Redaction Job search",
+      "finding": "Locates Identity VerificationSession cancellation and redaction. No dedicated Privacy Redaction Job lifecycle route surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-cancel.md",
+      "scope": "lines 12-25",
+      "finding": "Documents a separate Identity cancellation operation with unrelated eligibility and status."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "lines 12-25",
+      "finding": "Documents a distinct Identity redaction operation and its separate completion tracking."
+    },
+    {
+      "path": "raw/stripe-api-privacy-redaction-job-2026-11-07.md",
+      "scope": "full capture, lines 1-37",
+      "finding": "Links separate cancel, run and validate actions and explains intended permanent redaction effect of a job."
+    },
+    {
+      "path": "raw/stripe-api-privacy-redaction-job-object-2026-11-07.md",
+      "scope": "full capture, lines 1-74",
+      "finding": "Distinguishes canceling from canceled, identifies failed as validation failure, and states that no objects will be redacted by the canceling/canceled job."
+    }
+  ],
+  "findings": [
+    "POST /v1/privacy/redaction_jobs/:id/cancel requires the RedactionJob ID. It is available for ready and failed jobs. A successful call returns a Redaction Job object, otherwise an error.",
+    "Cancellation abandons the job's attempt to redact the configured objects. A canceled job cannot be reused. The Endive example returns status canceling with validation_behavior=error and livemode=true. This is an intermediate state in the companion object reference."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "State eligibility, irreversible loss of job reuse and the intermediate response state are consequential operational constraints. Existing wiki Identity redaction sources describe a different resource and endpoint.",
+  "proposed_routing": "Add a Cancel section or endpoint source under a distinct Stripe Privacy Redaction Jobs API route, cross-linked to the family and object state definitions. Link Identity only for disambiguation.",
+  "uncertainties": [
+    "The capture does not give error codes, idempotent retry behavior, timing or event for cancellation completion, or permissions. No restoration of previously redacted objects is documented."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/privacy/redaction-job/cancel documents POST /v1/privacy/redaction_jobs/:id/cancel for a ready or failed job. It abandons the configured redaction attempt, and the canceled job cannot be used again (raw lines 5-17). The Redaction Job ID is required, success returns the job, and failure returns an unspecified error (raw lines 32-39). The Endive fixture shows a live-mode-labeled job with status canceling and validation_behavior=error rather than showing transition completion (raw lines 14-30). Exact errors, caller access, cancellation completion timing and retry behavior are unspecified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/privacy/redaction-job/cancel. The closest indexed wiki sources cover the different Identity VerificationSession resource. Add a distinct Privacy Redaction Jobs route for the factual ready/failed eligibility and irreversible job cancellation (raw lines 5-9), with links to the family endpoint map and companion object state definitions. Preserve the required job ID and unspecified error (raw lines 32-39), and distinguish canceling in the fixture from terminal canceled without promising timing or reversal of an earlier redaction (raw lines 19-30)."
+  }
+}

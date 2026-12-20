@@ -1,0 +1,82 @@
+{
+  "job_id": "error-low-level",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/error-low-level",
+  "raw_path": "raw/stripe-error-low-level-2026-11-07.md",
+  "raw_sha256": "a1492b616079b74aa1809b2a911a8c26c5b15353359e400b24e798405c844272",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 64
+    },
+    {
+      "start": 65,
+      "end": 123
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The idempotency and response replay guidance applies to API v1.",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:13"
+    },
+    {
+      "text": "A new key can start a second operation.",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:36"
+    },
+    {
+      "text": "the operation might have produced side effects even though you received an error.",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:60"
+    },
+    {
+      "text": "don’t retry with either the old key or a new one.",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:86"
+    },
+    {
+      "text": "`Idempotent-Replayed: true`",
+      "location": "raw/stripe-error-low-level-2026-11-07.md:97"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 925, 1140 and 1193–1195",
+      "finding": "Indexes v2 separate replay rules, errors and v1 idempotency."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-idempotent-requests.md",
+      "scope": "When Stripe saves or replays a result; Key construction and related routes",
+      "finding": "Already covers v1 cache retention and execution, but lacks the full operational decision and reconciliation route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-errors.md",
+      "scope": "HTTP status and error type",
+      "finding": "Existing status code and error type reference."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "Idempotent replay",
+      "finding": "Separately scoped v2 replay and 30-day treatment."
+    }
+  ],
+  "findings": [
+    "For v1 keyed POST, execution-start boundary controls saved results; retry a same-key concurrency conflict with identical parameters after waiting (raw lines 27-43).",
+    "500 outcome can be indeterminate despite caching. Stop after 24 hours unresolved and reconcile by object, Dashboard or webhooks before starting another operation (raw lines 58-68 and 80-90).",
+    "Replay header and retry hint are distinct. SDK defaults vary (raw lines 45-55 and 97-107)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Although the general cache behavior is indexed, the explicit decision logic for unknown mutations, the stop and reconcile instruction and two header meanings warrant a durable dated entry.",
+  "proposed_routing": "Add a dated advanced HTTP error handling section in wiki/sources/source-stripe-api-idempotent-requests.md, indexed by wiki/stripe-index.md#api/idempotent_requests and cross-linked from wiki/sources/source-stripe-api-errors.md#HTTP status and error type and wiki/sources/source-stripe-api-v2-overview.md#Idempotent replay.",
+  "uncertainties": [
+    "Within v1 the documented retention is at least 24 hours, while the retry window for unresolved operations is limited to the first 24 hours. No post-window duplicate protection or complete incident recovery is guaranteed.",
+    "Network-retry defaults depend on SDK, version and construction. The Ruby configuration shows a setting example, with no observed recovery."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/error-low-level, the November 7 HTTP guide scopes idempotency and response replay to API v1 and points to different 30-day v2 replay rules (raw lines 9-13). Check `code` where provided on `4xx`. A keyed v1 POST saves the result once execution starts, including cached 400. Errors prior to execution such as invalid parameters, a bad key or rate limiting do not save a result. Resolve those errors first. If 409 means the same key is executing, wait and retry with identical key and params. For a corrected request using changed params, establish the original did not succeed and is no longer executing first; then use a new key (raw lines 27-37). On ambiguous network failure retry the original key and params only within the first 24 hours. SDK defaults depend on version and client construction (raw lines 39-49). A 500 can have side effects. Keyed v1 POST replays its cached 500 while retained, and incident reconciliation may emit events without changing that reply or resolving every operation (raw lines 58-68). v1 GET/DELETE need no key. POST retention is at least 24 hours and key reuse after pruning can start a new operation. After 24 hours unresolved, stop retrying with either key, reconcile via object, Dashboard and verified events, and contact Support before repeating if still unresolved. Persist operation keys across SDK calls or restarts when needed (raw lines 76-95). `Idempotent-Replayed: true` identifies replay. `Stripe-Should-Retry` true means retry with backoff, false means stop, and absent means decide from status/body and other response information (raw lines 97-107). No live recovery or exact key pruning time is established.",
+    "Q2": "For https://docs.stripe.com/error-low-level, recommend source_required. Add a dated advanced HTTP error handling section in wiki/sources/source-stripe-api-idempotent-requests.md, indexed by wiki/stripe-index.md#api/idempotent_requests and cross-linked from wiki/sources/source-stripe-api-errors.md#HTTP status and error type and wiki/sources/source-stripe-api-v2-overview.md#Idempotent replay. Existing pages cover key retention, status codes and separate v2 semantics. This guide adds actionable 409 handling, unknown-outcome reconciliation, the stop-at-24-hours rule and distinct retry and replay headers (raw lines 27-43, raw lines 58-68, raw lines 80-107). SDK, code and detailed v2 references provide navigation (raw lines 9-13). Preserve the v1 POST execution/cache boundary, the distinction between retained-key lifetime and the safe unresolved retry window, and the lack of a guarantee that incident reconciliation can resolve a mutation."
+  }
+}

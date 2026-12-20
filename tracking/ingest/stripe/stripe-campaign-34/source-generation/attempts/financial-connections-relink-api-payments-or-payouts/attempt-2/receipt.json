@@ -1,0 +1,36 @@
+{
+  "job_id": "financial-connections-relink-api-payments-or-payouts",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe Financial Connections Relink for Payments or Payouts\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts\"\nraw_files:\n  - \"stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md\"\ntags: [stripe, financial-connections, relink, payments, payouts]\n---\n\n## November 2026 Financial Connections relink for payments or payouts\n\nThe guide configures relink to select one eligible account when verifying bank details for payments or payouts. Pass the returned Session `client_secret` to Stripe.js `collectFinancialConnectionsAccounts` for the intended end user over TLS. Keep the secret out of storage, logs and URLs.\n\n### Relink the exact account\n\nSet `relink_options.authorization` and `relink_options.account` to the existing Authorization and Account IDs. Use the existing `account_holder`, or set it to null in the documented two-step confirmation or deferred Intent flows where the Account has no holder. Request `payment_method` and any additional data needed with user consent. A Session links an account only on an exact match. Resources already created from that Account update with its relinked details, including new tokenized account numbers (TANs).\n\nThe client sample treats `relink_result.account` as successful matching. `no_account` means the customer authenticated but did not link the expected account, `no_authorization` means bank authentication was unsuccessful, and `other` indicates an unexpected failure. When authentication succeeds but Stripe cannot match the selected account, the guide suggests setting up a new payment method or external bank account, or retrying with a Session that allows one eligible account at that institution.\n\n### Allow an eligible account at the same institution\n\nPass `relink_options.authorization` without `relink_options.account` and set `filters.require_payment_method_support=all` and `limits.accounts=1`. An existing linked Account gets updated status, permissions and account numbers, and resources already linked to it use the refreshed details. A new Account leaves existing PaymentMethods unchanged.\n\nThe sample labels the existing-ID membership result `isNew`. As printed, it evaluates to true for an ID that already exists. Use the prose’s existing-versus-new distinction when deciding whether to set up a new resource.\n\n### Set up resources for a newly linked account\n\nEnable US bank accounts before creating the SetupIntent. Set its `customer` to the linked Account holder’s Customer, or omit it when the Account has no holder. For payments, the example produces a SetupIntent in `requires_confirmation`. Show the ACH mandate and confirm on the client. For payouts, the guide’s outbound SetupIntent request sets `flow_directions[]=outbound` and `confirm=true`. The next step creates a bank-account token from its PaymentMethod. Include the same Customer in the token request if one was supplied on the SetupIntent.\n\nRelinking one selected Account can also reactivate other Accounts under the same Authorization. This affects `financial_connections.account.reactivated` handling and logic that assumes one selection implies one reactivation. Only the optional Authorization Retrieve example pins `2026-10-28.preview`. The named test institutions exercise stated scenarios in test mode.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-financial-connections-sessions-create#November 2026 Financial Connections API relink outcomes]]\n- [[source-stripe-api-financial-connections-accounts-object#November 2025 Clover tokenized account number lifecycle]]\n- [[source-stripe-financial-connections-relink#November 2026 Financial Connections relink route selection]]\n\n## Raw Sources\n\n- [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "The session succeeds with a linked account only if your customer relinks that exact account.",
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:22"
+    },
+    {
+      "text": "Set `filters.require_payment_method_support` to `all` so your customer can only select payment-eligible accounts, and set `limits.accounts` to `1` so they can select only one account.",
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:105"
+    },
+    {
+      "text": "Existing payment methods are not updated automatically when a new account is selected in the relink authentication flow.",
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:107"
+    },
+    {
+      "text": "const isNew = existingAccountIds.includes(linkedAccount.id);",
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:142"
+    },
+    {
+      "text": "relinking one account might reactivate other accounts on the same authorization.",
+      "location": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md:242"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md",
+  "raw_sha256": "4dcfa01841c5b17e6657539f02074c5141e1615baacb01e0cbdcc7714967d1bc",
+  "status": "candidate_ready"
+}

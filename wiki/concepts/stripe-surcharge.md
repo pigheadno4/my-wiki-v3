@@ -57,3 +57,8 @@ Cannot change after setting.
 ## Sources
 
 - [[source-stripe-surcharge]] — availability table, enforce_validation, API examples, refund rules, compatibility, migration from private preview
+
+- [[source-stripe-api-checkout-sessions-create#April 2026 preview Checkout automatic surcharge|April 2026 preview Checkout automatic surcharge]] — The April 22, 2026 preview documents Checkout Session Create automatic surcharge calculation and the corresponding Session readback fields.
+
+- [[raw/stripe-changelog-dahlia-2026-03-25-card-not-present-payments-surcharge-configuration-options-2026-11-07]] — 2026-03-25.preview reference. Dated preview card-not-present surcharge configuration.
+

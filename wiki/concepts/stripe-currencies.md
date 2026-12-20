@@ -20,6 +20,8 @@ Stripe supports 135+ currencies for charges; settlements paid out in your prefer
 If presentment ≠ payment method currency → issuer may charge customer FX fee.
 If presentment ≠ settlement currency → Stripe converts (see Stripe pricing for conversion costs).
 
+- [[source-stripe-connect-currencies#November 2026 Connect multiple currencies]] — Dated Connect currency flow and exchange rate guide, including the separate transfer balance comparison.
+
 ## API Amount Formatting
 
 All API `amount` values must be in the **currency's smallest unit** (minor units), no decimals.

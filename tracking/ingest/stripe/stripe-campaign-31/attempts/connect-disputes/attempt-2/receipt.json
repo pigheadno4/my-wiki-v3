@@ -1,0 +1,80 @@
+{
+  "job_id": "connect-disputes",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/disputes",
+  "raw_path": "raw/stripe-connect-disputes-2026-11-07.md",
+  "raw_sha256": "9f5fafafd9234e9870fb3b0f2ffb0d8825d9aa09572bb4e4b8f1c72859388609",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 95
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Use its ID in the [`Stripe-Account` header]",
+      "location": "raw/stripe-connect-disputes-2026-11-07.md:18"
+    },
+    {
+      "text": "ultimate responsibility depends on whether Stripe or the platform",
+      "location": "raw/stripe-connect-disputes-2026-11-07.md:24"
+    },
+    {
+      "text": "wait for the dispute outcome before reversing the transfer.",
+      "location": "raw/stripe-connect-disputes-2026-11-07.md:54"
+    },
+    {
+      "text": "retrying when sufficient funds become available.",
+      "location": "raw/stripe-connect-disputes-2026-11-07.md:63"
+    },
+    {
+      "text": "to avoid reversing the same transfer twice.",
+      "location": "raw/stripe-connect-disputes-2026-11-07.md:67"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 516, 3072 and 4322–4329",
+      "finding": "Routes to Smart Disputes, embedded features, configuration and charges."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Lines 30–39, Refunds and disputes",
+      "finding": "Existing high-level charge and platform debit routing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md",
+      "scope": "Lines 12–24, Fees and losses",
+      "finding": "Separate processing fees and losses context."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "Transfer Reversals",
+      "finding": "Existing transfer reversal lookup route."
+    }
+  ],
+  "findings": [
+    "Dispute response context, disputed principal and dispute fee payer differ by direct/indirect flow, account configuration and loss responsibility.",
+    "Indirect recovery has acceptance/challenge timing and distinct repayment and reversal failures. Destination-charge templates document alternate triggers and duplicate-reversal risk."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The general charges route omits the direct-charge fee payer matrix and the state-dependent recovery workflow.",
+  "proposed_routing": "Add a dated Connect disputes source linked from wiki/sources/source-stripe-connect-charges.md#Refunds and disputes and wiki/concepts/stripe-connect-transfers.md#Transfer Reversals.",
+  "uncertainties": [
+    "No exact successful reversal, evidence outcome or eligibility is observed. Fee payer, negative-balance responsibility and who responds are distinct. Template examples do not establish complete handling for all disputes."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/disputes, respond to direct disputes in the connected account API context and to indirect disputes as the platform. Direct disputed principal first debits the connected balance; ultimate responsibility depends on negative balance assignment. Its fee payer depends on account settings: application means platform in v1 controller.fees.payer or v2 defaults.responsibilities.fees_collector; the specified other, legacy and unified-beta values debit the connected account. Indirect principal and fees debit the platform with or without on_behalf_of (raw lines 9-45). Listen for charge.dispute.created. Acceptance permits immediate reversal. If challenging, wait for the outcome and reverse on a loss only. If you reversed early and later won, repaying the connected account can fail for insufficient platform balance or cross-border restrictions. Separately, when Stripe is responsible for connected-account losses, a reversal can fail for insufficient connected available funds. Retry that reversal when sufficient funds are available (raw lines 47-63). For destination charges with an associated transfer, use either the lost-dispute template or the withdrawal/reinstatement pair to avoid reversing twice. An inquiry without withdrawal does not trigger the withdrawal workflow (raw lines 65-70). Embedded components can expose dispute management under their own scope. The guide does not establish observed reversal or dispute results (raw lines 74-95).",
+    "Q2": "For https://docs.stripe.com/connect/disputes, use source_required linked from wiki/sources/source-stripe-connect-charges.md#Refunds and disputes and wiki/concepts/stripe-connect-transfers.md#Transfer Reversals. The existing charge route covers high-level liability; the factual gap is API response context, direct fee-payer configuration, accept/challenge recovery timing and destination-charge template overlap and duplicate-reversal risk (raw lines 16-41, raw lines 43-70). App Marketplace and Smart Disputes links are contextual navigation (raw line 72, raw lines 86-95). Preserve balance owner versus API actor, on_behalf_of independence for indirect dispute debits, insufficient-funds and cross-border limits, and no proof of repayment or outcome."
+  }
+}

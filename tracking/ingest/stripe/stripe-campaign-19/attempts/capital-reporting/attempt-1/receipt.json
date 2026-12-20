@@ -1,0 +1,72 @@
+{
+  "job_id": "capital-reporting",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/capital/reporting",
+  "raw_path": "raw/stripe-capital-reporting-2026-11-07.md",
+  "raw_sha256": "d1a4ad067a7a4923b976a9fc2e75186de6ed9c08f918cac75158c794b6f9e84a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 144
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Capital metrics refresh nightly.",
+      "location": "raw/stripe-capital-reporting-2026-11-07.md:11"
+    },
+    {
+      "text": "Conversion is calculated as the percentage of accepted offers over the total number of offers.",
+      "location": "raw/stripe-capital-reporting-2026-11-07.md:30"
+    },
+    {
+      "text": "An application for the offer has been submitted and is pending review by Stripe Servicing.",
+      "location": "raw/stripe-capital-reporting-2026-11-07.md:83"
+    },
+    {
+      "text": "Starting from payout to being fully paid, each financing has a daily balance snapshot in the table.",
+      "location": "raw/stripe-capital-reporting-2026-11-07.md:108"
+    },
+    {
+      "text": "Platform earnings starting February 25, 2026 use the following labels:",
+      "location": "raw/stripe-capital-reporting-2026-11-07.md:126"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Stripe provider index is linked at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 859–863",
+      "finding": "Stripe Capital routes to the Financing Offer and Financing Summary API objects."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-financing-summary-object.md",
+      "scope": "Lines 14–24 and 30–32",
+      "finding": "`accepted` in this API object's summary is paid-out active financing, distinct from the reporting guide's pending-review Dashboard status. The API source does not cover Dashboard export or Sigma."
+    }
+  ],
+  "findings": [
+    "Capital Dashboard metrics refresh nightly. The UI distinguishes current versus lifetime metrics, and conversion is rolling accepted offers divided by total offers.",
+    "Dashboard offer status `Accepted` denotes a submitted application still under review. `Paid out` denotes approved disbursement. The financing-summary API's meaning of its `accepted` status differs.",
+    "Dashboard exports honor time zone, date range and columns. Sigma activation supplies access to offer terms, daily balance snapshots from payout through full payment, and transactions including reversals.",
+    "Monthly platform earnings and reconciliation change classifications on February 25, 2026. Historical earnings retain stripe_fee and fee; newer earnings use revenue_share in both fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing API objects do not handle analytics, reconciliation labels or reporting status scope. Those are material for distinguishing pending applications from paid financing and reconciling historical earnings.",
+  "proposed_routing": "Stripe index → Stripe Capital → proposed Capital metrics and reporting source, linking the Financing Offer and Financing Summary entries as distinct status scopes.",
+  "uncertainties": [
+    "The guide gives data sources and refresh cadence, not a guarantee of matching API and Dashboard states at any instant, current Sigma entitlement or actual payout."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/capital/reporting documents a nightly-refreshing Capital Dashboard for platform offer funnels, originations, conversion and estimated/current eligibility. Its 30-day rolling conversion uses accepted offers divided by total offers. Stripe uses the connected account support alias if no owner is specified for offer emails (raw lines 9-41). Dashboard `Accepted` means an application submitted and pending review, and `Paid out` means disbursed after review. An expired offer is inaccessible to the connected account. CSV exports filter by time zone, dates and columns (raw lines 76-95). After enabling Sigma, use its financing offers, daily paid-out-financing balance snapshots from payout through full payment, and financing transactions including reversals (raw lines 97-111). Platform earnings pay monthly at the start of the month. Before February 25, 2026 the reconciliation labels remain `stripe_fee`/`fee`; starting that date both labels are `revenue_share` (raw lines 113-140). The captured guide does not prove a particular report or payout exists.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/capital/reporting under Stripe Capital next to Financing Offer and Financing Summary. The offers Dashboard’s pending-review `Accepted` and paid-out status must stay scoped to that UI because the existing summary API source uses `accepted` for active financing already paid out. Preserve the nightly refresh, configurable export, distinct Sigma datasets and dated no-backfill earnings label boundary. The Stripe Data Schema and Set up Capital links provide navigation to further details (raw lines 9-11, raw lines 76-111, raw lines 113-144)."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "job_id": "issuing-connect-cardholders-controls",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing Connect Cardholder review and validation controls\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/connect/cardholders-controls\"\nraw_files:\n  - \"stripe-issuing-connect-cardholders-controls-2026-11-07.md\"\ntags: [stripe, issuing, connect, cardholders, verification]\n---\n\n## Overview\n\nThe November 2026 [[stripe|Stripe]] guide describes Issuing and Connect screening of names, dates of birth and billing addresses. Street addresses and expanded disallowed-name rules apply to newly created or updated Cardholders after October 31, 2024. Stripe applies its updated flow when creating Cardholders in the Dashboard. See [[stripe-issuing#Cardholders and cards|Issuing Cardholders]] and [[source-stripe-api-issuing-cardholders-create#Overview|Cardholder Create]] (raw lines 9–15 and 76–78).\n\n## Review and additional information\n\n- A name or DOB update error can indicate an active Stripe review without any immediate action required. Stripe decides and updates `disabled_reason`. Wait for the review decision's update event before retrying (raw lines 17–24).\n- If the error instead calls for additional details, inspect `requirements.past_due`, collect the requested details and send them through [[source-stripe-api-issuing-cardholders-update#Authorization and contact changes|Cardholder Update]]. Replaying the unchanged request leaves the documented requirement unmet (raw lines 26–33).\n\nThe guide prints `cardholder.updated` for both the review decision and a late invalid-address finding, and links that label to the Cardholder `requirements.past_due` definition. The separately checked public v1 [[source-stripe-api-events-types|Event Types snapshot]] names the type `issuing_cardholder.updated` for the `issuing.cardholder` object (controls guide raw lines 24 and 60; Event Types raw lines 650–653).\n\n## Name, address and authorization controls\n\nVerify an invalid name with the customer and contact Stripe when a correct name is rejected. The guide uses the individual's name in place of a business name in the normal case. It describes possible sole proprietor and special-use exceptions subject to checking with Stripe (raw lines 35–49).\n\nBilling requires a valid, verifiable physical street address. The guide allows a PO box for card shipping. An address that passes initial validation may later be invalidated and reported by the update event. In sandbox billing `line1`, the guide uses `123 Fake Street` to produce undeliverable and says all other values produce deliverable (raw lines 51–66).\n\nA Cardholder's default `active` expresses platform enablement, while Stripe screening can still block attached-card authorizations. A Cardholder set to `inactive` declines attached-card authorizations with `cardholder_inactive`. See [[source-stripe-api-issuing-cardholders-object#Status, verification and decline reasons|Cardholder Object status]] (raw lines 68–74).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-connect-cardholders-controls-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Stripe will make a decision and update the disabled_reason field.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:21"
+    },
+    {
+      "text": "Don’t retry the API request until you receive this event.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:24"
+    },
+    {
+      "text": "Don’t resubmit the original request without including the requested information.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:33"
+    },
+    {
+      "text": "You may use a PO box as your card shipping address.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:55"
+    },
+    {
+      "text": "All the other values result in a deliverable status in sandboxes.",
+      "location": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md:66"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-connect-cardholders-controls-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Cardholders and cards",
+        "proposed_markdown": "- [[source-stripe-issuing-connect-cardholders-controls]] — November 2026 Connect Cardholder validation guide for pending review, requested details, and billing/name corrections.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-connect-cardholders-controls-2026-11-07.md",
+  "raw_sha256": "e533b7a538a781e81673884f40a616f2de6615d5b64bae54c3ae18475ed4d246",
+  "status": "candidate_ready"
+}

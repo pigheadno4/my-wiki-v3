@@ -57,6 +57,8 @@ A separate May 27 Dahlia change adds Contact Details email collection, validatio
 
 Email collection, Link authentication and autofill precede or support the checkout flow. Payment confirmation, capture and settlement require separate evidence.
 
+- [[raw/stripe-js-custom-checkout-create-contact-details-element-2026-11-07]] — November 2026 raw reference — Create a Contact Details Element.
+
 ## CDN Assets
 
 - `raw/assets/stripe-link-authentication-element.png` — May checkout page illustration (639 KB)

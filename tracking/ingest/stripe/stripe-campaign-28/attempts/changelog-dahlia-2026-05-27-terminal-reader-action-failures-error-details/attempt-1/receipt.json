@@ -1,0 +1,73 @@
+{
+  "job_id": "changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-05-27/terminal-reader-action-failures-error-details",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details-2026-11-07.md",
+  "raw_sha256": "fc5a386576c53752470e5a975abe871f28e07b87446d09b3851119720002e4d3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 160
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When the failure originates from the reader itself, such as a customer cancellation, `api_error` is null.",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details-2026-11-07.md:9"
+    },
+    {
+      "text": "Don’t parse `api_error.message` for programmatic logic; use `type` or `code` instead.",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details-2026-11-07.md:9"
+    },
+    {
+      "text": "This requires reader software version 2.42 or later.",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details-2026-11-07.md:9"
+    },
+    {
+      "text": "On older readers, `api_error` is always null.",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details-2026-11-07.md:11"
+    },
+    {
+      "text": "| `api_error` | Added |",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details-2026-11-07.md:23"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1341 and 3073",
+      "finding": "Indexes Reader Object and a dated server-driven Reader actions section."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-terminal-readers-object.md",
+      "scope": "lines 16-18 and 36-42",
+      "finding": "Covers action readback and prior server-driven workflow without the api_error discriminator and firmware conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-collect-card-payment.md",
+      "scope": "lines 32-67",
+      "finding": "Existing server-driven error code and reader state routes omit the versioned API-versus-reader diagnostics and ambiguously null cases."
+    }
+  ],
+  "findings": [
+    "2026-05-27.dahlia introduces Reader.action.api_error for server-driven actions that fail due to a Stripe API error. The hash supplies error type, code, message, decline_code, doc_url, request_log_url and param (raw lines 5-9 and 19-23).",
+    "Reader-originated failures such as customer cancellation yield null. On reader software older than 2.42 the field is always null (raw lines 9-11).",
+    "Use type or code for programmatic logic. Stripe names card_error for identifying customer-facing failures and doc_url for handling guidance (raw lines 9-15)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This is an operational failure-origin discriminator with a specific firmware dependency and an important ambiguous null case. Existing wiki error paths omit it.",
+  "proposed_routing": "Use wiki/sources/source-stripe-api-terminal-readers-object.md → Reader action and Location for error readback with wiki/sources/source-stripe-terminal-collect-card-payment.md → Server-driven error codes for handling.",
+  "uncertainties": [
+    "The note gives no payload example, exact list of error types, delivery timing or retry policy, and null cannot identify Device origin without considering firmware.",
+    "Linked guide and related release notes are navigation here."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-05-27/terminal-reader-action-failures-error-details `2026-05-27.dahlia` adds `Reader.action.api_error` for server-driven actions that fail from a Stripe API error. It contains error fields including `type`, `code`, `message`, `decline_code`, `doc_url`, `request_log_url` and `param`. Reader-originated failure such as cancellation returns null, and software older than 2.42 always returns null. Programmatic logic uses `type` or `code`. Stripe points to `type=card_error` for identifying failures to display to cardholders and `doc_url` for handling guidance (raw lines 5-23). Direct REST uses the Dahlia header (raw lines 67-78). The capture gives no payload, delivery timing or retry guarantee.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-05-27/terminal-reader-action-failures-error-details Use `source_required` under `Reader action and Location` in `wiki/sources/source-stripe-api-terminal-readers-object.md`, with `Server-driven error codes` in `wiki/sources/source-stripe-terminal-collect-card-payment.md` as the operational route. Existing coverage covers generic reader failures without the new structured distinction or software prerequisite. The release gives both null cases and supported selectors (raw lines 9-23 and 67-78). The failure guide and related release links are navigation (raw lines 11-15 and 157-160). Preserve software 2.42+, server-driven scope and the fact that null alone cannot diagnose failure origin without firmware context."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "job_id": "api-customers-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customers/update",
+  "raw_path": "raw/stripe-api-customers-update-2026-11-07.md",
+  "raw_sha256": "ee9a274fb65d00657b829eb71ddd60c32d37c075637670ffe263c60ac0b9369d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 77
+    },
+    {
+      "start": 78,
+      "end": 150
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided are left unchanged.",
+      "location": "raw/stripe-api-customers-update-2026-11-07.md:7"
+    },
+    {
+      "text": "This retry doesn’t count as an automatic retry, and doesn’t affect the next regularly scheduled payment for the invoice.",
+      "location": "raw/stripe-api-customers-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Provide the ID of a payment source already attached to this customer to make it this customer’s default payment source.",
+      "location": "raw/stripe-api-customers-update-2026-11-07.md:84"
+    },
+    {
+      "text": "Passing `source` will create a new source object, make it the customer default source, and delete the old customer default if one exists.",
+      "location": "raw/stripe-api-customers-update-2026-11-07.md:134"
+    },
+    {
+      "text": "Returns the customer object if the update succeeded.",
+      "location": "raw/stripe-api-customers-update-2026-11-07.md:150"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Routes Stripe sources and concepts through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "matched entries at lines 88, 660, 684, 697 and 800",
+      "finding": "Related routes concern Checkout Session customer attachment, invoice collection, tax IDs or Accounts v2. Search for a Customer update API entry did not surface a route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-update-customer.md",
+      "scope": "lines 14–26",
+      "finding": "The similar title covers attaching an existing Customer to a Checkout Session, a distinct action."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 17–42",
+      "finding": "The invoice concept explains invoice lifecycle and saved-default fallback, including legacy customer default_source, without specifying the update-triggered retry or deletion."
+    }
+  ],
+  "findings": [
+    "Update sets supplied values and preserves omitted values; the authenticated metadata example uses Stripe-Version 2026-10-28.endive.",
+    "With the legacy source parameter, a new source becomes the default and the old default is deleted when present. Changing default_source selects an attached source and does not trigger the source-specific retry.",
+    "A new valid card passed as source retries the latest qualifying open invoice for each current automatically billed past_due subscription; the retry leaves the automatic retry count and scheduled timing unaffected.",
+    "Customer ID is required and address is required if calculating tax. Customer object returns on success and invalid input raises an error."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A reviewed entry should make the destructive legacy source replacement and its qualified invoice retry discoverable. The existing invoice fallback section and similarly named Checkout article answer different questions.",
+  "proposed_routing": "Add a later Customer API update source route under the Stripe index and cross-link from Stripe Subscription Invoices near the saved-default payment method fallback. Preserve a separate route for attaching a Customer to a Checkout Session.",
+  "uncertainties": [
+    "The metadata example does not exercise a source replacement or retry. The capture does not document success of the attempted collection, rollback or atomicity on error, or exact error codes.",
+    "The retry prose is scoped to the legacy source update path; the links toward PaymentMethods API settings do not establish equivalent behavior."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/customers/update documents authenticated POST /v1/customers/{id} for an existing Customer. It changes supplied fields and preserves omitted fields (raw lines 5-9), illustrates metadata with version 2026-10-28.endive after example Customer creation (raw lines 11-25), requires the Customer ID and requires address if calculating taxes (raw lines 62-68). The legacy source parameter accepts a Token or Source. In that path a source is required when starting a non-free automatically charged plan for a customer without a valid attached source. Passing source creates and defaults the new source, deletes any previous default source, and Stripe validates an attached card (raw lines 131-136). Passing a new valid card as source retries the latest open invoice with automatic collection enabled for each of the customer's current subscriptions that automatically bills and is past_due. That retry does not count as an automatic retry or change the regularly scheduled payment (raw line 7). Changing default_source selects an already attached source and does not trigger that retry. PaymentMethods API users are pointed to invoice_settings.default_payment_method (raw lines 81-86). Success returns the Customer and invalid inputs such as an invalid source raise an error (raw lines 148-150). The capture does not establish payment success, exact error codes or update atomicity.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customers/update. An implementer deciding how to set a default source without deleting the old source or unintentionally retrying invoices needs the factual distinction at raw line 7 and raw lines 81-86 and 131-136. The Stripe index routes to the Stripe Subscription Invoices concept for default fallback and to Update the Customer During Checkout for attaching a Customer to an existing Checkout Session. Neither route supplies the update side effects. Route a later Customer API update source through the Stripe index and link it from the invoice fallback section. Preserve the legacy Token or Source scope and exact retry state and invoice conditions. The PaymentMethods setting link at raw line 82 is navigation for that approach and cannot establish equivalent retry semantics. Preserve the example API version (raw lines 20-24) and the invalid-input result without implying a verified payment outcome (raw lines 148-150)."
+  }
+}

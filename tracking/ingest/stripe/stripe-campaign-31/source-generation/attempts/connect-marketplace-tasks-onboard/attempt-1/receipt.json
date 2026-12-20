@@ -1,0 +1,36 @@
+{
+  "job_id": "connect-marketplace-tasks-onboard",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"November 2026 Connect Marketplace onboarding\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/onboard\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-onboard-2026-11-07.md\"\ntags: [stripe, connect, marketplace, onboarding]\n---\n\n## November 2026 Connect Marketplace onboarding\n\nThe [[stripe|Stripe]] Marketplace task offers two paths after creating and prefilling a connected Account. Hosted onboarding redirects to Stripe in a web browser and excludes embedded web views. Embedded onboarding stays in the platform's interface and supports mobile SDKs. Both require the account holder to confirm prefilled information before accepting the Connect agreement.\n\n### Hosted Account Links and collection\n\nThe guide describes up-front collection for current and eventual requirements and incremental collection for currently due requirements. Platforms responsible for collection can include future requirements. The hosted prose says its example passes `eventually_due` under `use_case.account_onboarding.collection_options.fields`; the literal v2 request on `2026-10-28.preview` omits `collection_options`. See the [prose and request, lines 64–85](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L64-L85).\n\nProvide the single-use URL only to the authenticated account holder inside the platform. The Marketplace task requires HTTPS return and refresh URLs in sandboxes and live mode and says HTTP fails at creation. The separately scoped [[source-stripe-api-account-links-create#November 2026 legacy Custom hosted onboarding|legacy Custom v1 guide]] permits HTTP for testing and requires HTTPS in live mode. See the [Marketplace redirect instructions](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L135-L162) and [legacy Custom guidance](../../raw/stripe-connect-custom-hosted-onboarding-2026-11-07.md#L68).\n\nA refresh handler recreates the link with the same parameters. It can run for expired, previously visited or previewed URLs, platform loss of account access, or account rejection. A return can follow completion or **Save for later**, carries no state, and shows flow exit only. Retrieve the v2 Account or track requirements from its event. If Recipient `stripe_balance.stripe_transfers.status` is not `active` and `status_details.code` is `requirements_past_due`, prompt the account holder to resume via a new Account Link. Handle other codes separately.\n\n### Requirements and migration events\n\nThe guide uses `v2.core.account[requirements].updated` for new marketplace accounts during migration. It says existing accounts fire both event generations and can use the v2 event `v1.account.updated` in place of the v1 `account.updated`. A requirement still `currently_due` at its `minimum_deadline` moves to `past_due` and disables the corresponding functionality. If Stripe collects requirements, the platform stops receiving identity information updates after creating an Account Link or Account Session. See [requirements and events, lines 101–121](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L101-L121).\n\n### Embedded onboarding\n\nUse the marketplace Recipient Account to create an Account Session with `account_onboarding` enabled, then render the component with ConnectJS. The Account Session fixture calls `/v1/account_sessions` and does not include the hosted request's preview header. `exclude` prevents access to specified requirements, while `only` restricts collection to them. The guide also permits platforms responsible for collection to handle agreement acceptance or customize policy links within its stated conditions. See [embedded setup and collection, lines 191–202](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L191-L202) and [Account Session and component, lines 242–308](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L242-L308).\n\nThe guide's embedded demo differs from live operation and gives a no-user-authentication production example for Custom accounts without Dashboard access. In the authentication section, Stripe authentication defaults on. Eligible configurations can set `disable_stripe_user_authentication`; the guide recommends two-factor or equivalent protection and describes platform responsibility for unrecoverable negative balances in configurations that support the option. An embedded exit callback and a hosted return do not establish capability activation. See [demo, lines 187–189](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L187-L189) and [authentication, lines 344–348](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L344-L348).\n\n## Related Pages\n\n- [[source-stripe-api-v2-core-account-links-create#Create a single-use hosted flow]]\n- [[source-stripe-connect-build-full-embedded-integration#Account Sessions, components and onboarding]]\n- [[source-stripe-api-account-sessions-object#Client secret and component permissions]]\n- [[source-stripe-connect-accounts-v2-connected-account-configuration#November 2026 marketplace connected account creation and prefill]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-onboard-2026-11-07|Onboard your connected account]]\n",
+  "quotes": [
+    {
+      "text": "You can’t use it in embedded web views inside mobile or desktop applications.",
+      "location": "raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md:24"
+    },
+    {
+      "text": "provide them to the authenticated account holder within your application.",
+      "location": "raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md:99"
+    },
+    {
+      "text": "The Account Link creation process fails if you use HTTP.",
+      "location": "raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md:139"
+    },
+    {
+      "text": "This URL passes no state.",
+      "location": "raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md:145"
+    },
+    {
+      "text": "is enabled by default.",
+      "location": "raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md:346"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md",
+  "raw_sha256": "6c4b9708bae01d3e9fca414b4cc6caabfdc28b0843af4c9d876ca064642f0b2e",
+  "status": "candidate_ready"
+}

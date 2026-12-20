@@ -1,0 +1,73 @@
+{
+  "job_id": "issuing-controls-fraud-challenges",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/fraud-challenges",
+  "raw_path": "raw/stripe-issuing-controls-fraud-challenges-2026-11-07.md",
+  "raw_sha256": "926a1cba3525a70c112c0cd5795ca47cdd7367f1efe99245da1d33fe13117453",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 167
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Verified, genuine authorizations trigger `issuing_authorization.request` webhooks.",
+      "location": "raw/stripe-issuing-controls-fraud-challenges-2026-11-07.md:59"
+    },
+    {
+      "text": "the cardholder needs to initiate the transaction a second time.",
+      "location": "raw/stripe-issuing-controls-fraud-challenges-2026-11-07.md:80"
+    },
+    {
+      "text": "turning on fraud challenges enables it for all cardholders across all connected accounts.",
+      "location": "raw/stripe-issuing-controls-fraud-challenges-2026-11-07.md:106"
+    },
+    {
+      "text": "Stripe doesn’t send fraud challenge text messages to test cardholders.",
+      "location": "raw/stripe-issuing-controls-fraud-challenges-2026-11-07.md:119"
+    },
+    {
+      "text": "A fraud report isn’t submitted to the network in a sandbox when you set `confirmed=false`.",
+      "location": "raw/stripe-issuing-controls-fraud-challenges-2026-11-07.md:150"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Root provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Issuing concept at line 5630",
+      "finding": "Provider catalog route."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions lines 52–60 and Testing and shipping lines 99–112",
+      "finding": "Existing concept has context for Authorization readback and a raw response helper route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Pending request and verification history, lines 51–59",
+      "finding": "Existing object source describes challenge expandability and mark on a similar authorization from the same merchant. It lacks the full customer flow and delivery geography."
+    }
+  ],
+  "findings": [
+    "Automatic challenges require the Issuing setting and correct cardholder phone number. Initial high-risk declines can show suspected_fraud with challenge history but no real-time request. Subsequent verified retries use verified_by_fraud_challenge and the canonical event is spelled issuing_authorization.request later in the capture. See raw lines 9-64.",
+    "The holder confirms or denies via SMS and must initiate a separate retry after confirming. Denial submits a live fraud report and STOP/START controls receipt of challenges. Turning on Connect enables challenges across all connected accounts. GB and US phone numbers and physical presence drive delivery eligibility. See raw lines 66-115.",
+    "Sandbox helpers simulate two challenge initiation paths, without real SMS or a network fraud report for a negative simulation. A verified similar retry can still decline for another reason. See raw lines 117-167."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The program-level configuration, delivered challenge flow, verified retry and sandbox-versus-live distinctions materially extend the existing Authorization field and raw helper routes.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-controls-fraud-challenges.md and link from wiki/concepts/stripe-issuing.md#Authorizations and transactions and #Testing and shipping, plus the Authorization object verification subsection.",
+  "uncertainties": [
+    "The high-risk subsection spells the event issuing.authorization_request, unlike issuing_authorization.request in the later note and the existing API object route.",
+    "The example illustrates a successful retry, but the guide explicitly allows declines for other causes. No guaranteed message delivery or actual live approval is established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/fraud-challenges describes Stripe Issuing SMS checks for high-risk declines or user-defined challenge flows. The automatic setting and valid phone details govern setup. Initial suspected_fraud declines do not send the real-time authorization request, while a subsequent genuine verified retry has verified_by_fraud_challenge and can trigger the request. The guide uses a different event spelling in the high-risk paragraph from its later issuing_authorization.request spelling (raw lines 9-64). Confirming requires the cardholder to retry the purchase. A negative live reply reports fraud to the network, whereas STOP and START control opt-out. Connect setting applies to cardholders across the platform's connected accounts; delivery is scoped to GB/US phone numbers and physical presence, and unsupported country codes produce undeliverable (raw lines 66-115). The SDK/API references describe test helpers, which send no real SMS and create no fraud report for a simulated NO. The confirmed simulated retry can still decline for another reason (raw lines 117-167).",
+    "Q2": "https://docs.stripe.com/issuing/controls/fraud-challenges warrants source_required for the configuration, phone geography, separate retry, and live-versus-sandbox distinctions beyond existing Authorization object fields and the test-response link (raw lines 19-64, raw lines 66-119, raw lines 138-167). Add wiki/sources/source-stripe-issuing-controls-fraud-challenges.md under Issuing and cross-link the Issuing concept and Authorization verification subsection. Retain the event spelling discrepancy, attempt-versus-delivery scope, and other approval conditions without turning the examples into live guarantees. Keep separately linked test operations, Connect guide and authorization settings as navigation (raw lines 104-150)."
+  }
+}

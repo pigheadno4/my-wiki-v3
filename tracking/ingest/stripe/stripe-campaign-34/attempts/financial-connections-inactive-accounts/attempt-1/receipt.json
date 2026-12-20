@@ -1,0 +1,77 @@
+{
+  "job_id": "financial-connections-inactive-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/inactive-accounts",
+  "raw_path": "raw/stripe-financial-connections-inactive-accounts-2026-11-07.md",
+  "raw_sha256": "d88e0c4933e69128992c6d917f5c513def8d969671deafa7d52dcb327bb617c0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 128
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Accounts that you can’t repair have a `status_details.inactive.action` of `none`.",
+      "location": "raw/stripe-financial-connections-inactive-accounts-2026-11-07.md:29"
+    },
+    {
+      "text": "When `status_details.inactive.action` is `relink_required`, prompt your customer to complete the authentication flow to reactivate the account.",
+      "location": "raw/stripe-financial-connections-inactive-accounts-2026-11-07.md:36"
+    },
+    {
+      "text": "If the subhash is empty, we don’t have information about future deactivation for this account.",
+      "location": "raw/stripe-financial-connections-inactive-accounts-2026-11-07.md:116"
+    },
+    {
+      "text": "We notify you 30 days before a Financial Connections account is expected to deactivate",
+      "location": "raw/stripe-financial-connections-inactive-accounts-2026-11-07.md:122"
+    },
+    {
+      "text": "The customer’s authentication expires after 1 year.",
+      "location": "raw/stripe-financial-connections-inactive-accounts-2026-11-07.md:22"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/financial_connections, lines 1180–1190; changelog routes, lines 4013–4017 and 4083–4085",
+      "finding": "Existing Accounts API, object, relink and deactivation references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts.md",
+      "scope": "Account and refresh events and July 2026 Dahlia Financial Connections deactivation notifications, lines 29–48",
+      "finding": "Distinguishes emitted state changes, expected date events and separate Account/Authorization warnings."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-object.md",
+      "scope": "June 2026 Dahlia upcoming Financial Connections deactivations, lines 48–50",
+      "finding": "Dated active subhash schema readback without operational action guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-sessions-create.md",
+      "scope": "January 2026 preview Financial Connections relinking, lines 37–43",
+      "finding": "Complementary relink request scope and outcome states."
+    }
+  ],
+  "findings": [
+    "The guide makes inactive and upcoming-deactivation action rules operational, with example causes, preview metadata, nonrepairable states and an institution-level Authorization workflow.",
+    "The Bank of America table describes separate one-year expiration and a date/cohort-specific API migration with affected and unaffected connections."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing API/changelog sources provide fields and event names, but this guide adds how and when to prompt, account versus institution action, missing-preview metadata handling and the dated bank-specific scope.",
+  "proposed_routing": "Add a dated inactive-account operational source under wiki/stripe-index.md#api/financial_connections. Link it from wiki/sources/source-stripe-api-financial-connections-accounts.md#July 2026 Dahlia Financial Connections deactivation notifications and the Account object’s June deactivation readback section.",
+  "uncertainties": [
+    "Expected dates are estimates, no metadata means no known forecast, and even a relink-required flag does not prove successful repair. Bank migration dates are snapshot-specific.",
+    "The sample's `2026-10-28.preview` and suggested latest public-preview event-destination version are documented paths, not evidence that every production destination exposes the metadata."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/inactive-accounts The November 7 guide lists token expiry, changed institution or customer authentication, revoked access and closure as causes of inactive Financial Connections accounts. Its Bank of America rows separately describe one-year reauthentication and a dated migration: accounts linked before July 1, 2025 affected August 1, 2026, a rolling cohort through April 17, 2026 and no migration impact for accounts linked after April 17 (raw lines 5-23). On `financial_connections.account.deactivated` or retrieval, check inactive cause and action. `none` means no repair action, and `relink_required` means prompt for authentication. In the example OAuth expiry is `access_expired` in `cause`; the account status is `inactive`. The sample pins `2026-10-28.preview` and suggests checking the event destination’s most recent public preview version if metadata is missing (raw lines 25-36, raw lines 42-85, raw lines 88-110). For forecasted inactivity inspect the active subhash: empty means no forecast, and `expected_deactivation_date` is estimated. `relink_required` indicates completing relink is expected to change the estimate meaningfully; time-based OAuth expiry has a 30-day prompt example. `financial_connections.account.upcoming_deactivation` signals 30 days ahead. If prompting by institution instead of by account, inspect Authorization active metadata and listen to `financial_connections.authorization.upcoming_deactivation` (raw lines 112-128). These are dated diagnostics and prompts, not observed delivery or successful repair.",
+    "Q2": "https://docs.stripe.com/financial-connections/inactive-accounts Use source_required under wiki/stripe-index.md#api/financial_connections with a reciprocal link from wiki/sources/source-stripe-api-financial-connections-accounts.md#July 2026 Dahlia Financial Connections deactivation notifications. The existing changelog and Account object routes describe event names/schema. This guide adds why accounts stop working, active and inactive action/forecast semantics, version-scoped diagnostics, bank case and separate Authorization handling. The linked Relink implementation is navigation; retain the forecast and bank dates as conditional and specific, and separate inactivity from tokenized account number expiry (raw lines 9-36, raw lines 71-110, raw lines 112-128)."
+  }
+}

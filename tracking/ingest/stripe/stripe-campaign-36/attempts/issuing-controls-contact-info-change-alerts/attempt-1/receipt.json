@@ -1,0 +1,72 @@
+{
+  "job_id": "issuing-controls-contact-info-change-alerts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/contact-info-change-alerts",
+  "raw_path": "raw/stripe-issuing-controls-contact-info-change-alerts-2026-11-07.md",
+  "raw_sha256": "d88b69b8d3d01bff0b9f47064968a0bc5f8b54ee3c086f006aa8861744ec9163",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 32
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe sends the alert to the phone number on file before the change",
+      "location": "raw/stripe-issuing-controls-contact-info-change-alerts-2026-11-07.md:9"
+    },
+    {
+      "text": "Attempts to send alerts to other phone numbers, or to cardholders who are physically outside of these countries, won’t be delivered.",
+      "location": "raw/stripe-issuing-controls-contact-info-change-alerts-2026-11-07.md:16"
+    },
+    {
+      "text": "The message includes the last four digits of the cardholder’s card, the last four digits of the new phone number, and the name of the Issuing business.",
+      "location": "raw/stripe-issuing-controls-contact-info-change-alerts-2026-11-07.md:22"
+    },
+    {
+      "text": "If a cardholder replies STOP to either type of message, they stop receiving both.",
+      "location": "raw/stripe-issuing-controls-contact-info-change-alerts-2026-11-07.md:24"
+    },
+    {
+      "text": "Connected accounts can’t configure it independently.",
+      "location": "raw/stripe-issuing-controls-contact-info-change-alerts-2026-11-07.md:28"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–8",
+      "finding": "Links Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Issuing lines 5627–5633",
+      "finding": "Routes to Issuing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards lines 14–22",
+      "finding": "Existing cardholder creation, object and validation retrieval."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cardholders-update.md",
+      "scope": "Overview and Authorization and contact changes lines 14–22",
+      "finding": "Documents field update and contact fields; lacks alert content, recipient, opt-out and platform scope."
+    }
+  ],
+  "findings": [
+    "Opt-in phone-change alerts require collecting Cardholder phone numbers. When the phone changes, Stripe sends to the prior phone and includes card last four, new phone last four and Issuing business name. Holder phone and physical presence are scoped to GB/US. See raw lines 7-22.",
+    "STOP against either alert or fraud-challenge SMS stops both. Connect settings cover all cardholders across connected accounts, with no account-level override. The setting is under Dashboard Settings > Issuing. See raw lines 24-32."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The old-number destination, SMS content, delivery restrictions and shared opt-out with fraud challenges extend the existing Cardholder update route.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-controls-contact-info-change-alerts.md. Link from wiki/concepts/stripe-issuing.md#Cardholders and cards, Cardholder Update authorization and contact changes, and the companion fraud challenges route.",
+  "uncertainties": [
+    "The guide does not specify carrier outcomes, a delivery-status API, SMS opt-in procedure for re-enablement, retries, or an authorization decision effect.",
+    "The warning about possible account takeover describes the product purpose. It establishes neither detection certainty nor fraud prevention in a particular case."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/contact-info-change-alerts describes Dashboard-enabled Cardholder phone-number change alerts intended to help the original cardholder notice a change. With the setting enabled and phone data collected, Stripe sends SMS to the previous number with card last four, new phone last four and Issuing business name. The guide restricts delivery to GB/US phone numbers and GB/US physical presence (raw lines 7-22). STOP to a phone-change alert or fraud-challenge message stops both. For Connect this is a platform setting covering all cardholders across all connected accounts without independent connected-account configuration. The guide routes enablement to Dashboard Settings > Issuing (raw lines 24-32). It does not specify delivery confirmation, retry behavior, opt-in recovery or guaranteed detection.",
+    "Q2": "https://docs.stripe.com/issuing/controls/contact-info-change-alerts warrants source_required beyond the Cardholder Update contact-field route because the notification recipient/content, delivery limits, shared opt-out and Connect fan-out are new settings behavior (raw lines 9-28). Add wiki/sources/source-stripe-issuing-controls-contact-info-change-alerts.md, link from wiki/concepts/stripe-issuing.md#Cardholders and cards, and cross-reference Cardholder Update and fraud challenges. Preserve eligible number plus location, previous-number delivery, the exact cross-type STOP scope, and account-level versus platform control. The linked API object, fraud challenges, Connect and Dashboard references remain pointers outside this capture (raw lines 13-16, raw lines 24-32)."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "job_id": "changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation",
+  "attempt": 2,
+  "raw_sha256": "eae086003964ff8ac15a515ec10789047024187dd83df407e5040eeea8dfd111",
+  "source_page": "---\ntitle: \"Stripe Docs — Accept a WeChat Pay payment\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/wechat-pay/accept-a-payment\"\nraw_files:\n  - \"stripe-changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-2026-11-07.md\"\n  - \"stripe-wechat-pay-accept-payment-2025.md\"\ntags: [stripe, wechat-pay, wallets, china, digital-wallet, payment-intents, checkout]\n---\n\n## Overview\n\nThe May 8, 2026 acceptance guide documents two online routes for single-use WeChat Pay, Checkout and Direct API on web. Use the separate [[source-stripe-terminal-additional-payment-methods|Terminal guide]] for in-person payments. The November 7, 2026 acceptance capture links Checkout, Direct API, iOS and Android. The selector supplies these routes. Native implementation details and version requirements remain unverified in this capture.\n\n## May 2026 Checkout\n\nThe guide describes dynamic method selection or manual configuration on the Checkout Session. Its manual examples add `wechat_pay` to `payment_method_types` and set `payment_method_options.wechat_pay.client` to `web`. Use `mode: payment` with one-time line items in the same currency. Mixed currencies need separate Sessions. The May guide lists setup and subscription modes as unavailable for WeChat Pay. Its hosted example uses `success_url`. Its full embedded example uses `ui_mode: embedded_page` and `return_url`.\n\nThe customer scans the Checkout QR code in WeChat Pay to authorize payment. May Checkout sandbox QR codes lead to a Stripe-hosted authorization simulation. See the May Checkout fulfillment section for the separate order fulfillment guidance.\n\n## May 2026 Direct API web example\n\nThe merchant’s server creates a PaymentIntent with an amount and a currency mapped to the account country. The May create example supplies `payment_method_types: [\"wechat_pay\"]`. The browser receives the PaymentIntent client secret from the server through a single-page app endpoint or server rendering. It calls Stripe.js `confirmWechatPayPayment` with the client secret and the example’s `client: web` configuration.\n\nThe merchant displays the QR code from `next_action.wechat_pay_display_qr_code.data` as a generated QR image or uses `image_data_url` directly as an image source. The customer scans it and authenticates in WeChat Pay. Keep the QR page open until the outcome is known. For fulfillment use server-side Stripe payment status or events. In the May guide, the PaymentIntent transitions to `succeeded` and emits `payment_intent.succeeded` on success. On failure, the PaymentIntent emits `payment_intent.payment_failed` and returns to `requires_payment_method`. A browser return or acknowledgement leaves payment unconfirmed. In the sandbox, a normal QR reader opens a Stripe test page that can authorize or fail the test payment.\n\nThe [August 26, 2026 Dahlia preview changelog](../../raw/stripe-changelog-dahlia-2026-08-26-removes-payment-method-types-parameter-from-payment-intents-setup-intents-2026-11-07.md#L7-L26) documents HTTP 400 `payment_method_types_no_longer_supported` on affected PaymentIntent create, update and confirm requests under `2026-08-26.preview` or later, with `payment_method_types` still available as a computed read-only field. The May Checkout Session configuration is a separate API object.\n\n### March 2025 Basil WeChat Pay client timing\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil`. A PaymentIntent supporting WeChat Pay can omit `payment_method_options.wechat_pay.client` on Create or Update before confirmation without the former missing-parameter error. Stripe’s flow guidance still requires a client value by confirmation (changelog raw lines 9–13, 59–66).\n\nThe REST change table separately marks the field optional on Create, Update and Confirm. That schema notation does not establish that the payment may be confirmed without a client value. The Python row changes the `client` field to `NotRequired[Literal['android', 'ios', 'web']]`, preserving its three literal values, Java and Node.js list required-to-optional changes, and Ruby, PHP, Go and .NET are marked unaffected. These rows do not specify how a previously supplied value is carried to confirmation, any default, or an error code for confirmation without the value (changelog raw lines 17–55).\n\nSee the separate [[source-stripe-api-payment-intents-confirm#Request scope|PaymentIntent Confirm reference]], [[stripe-wallets#WeChat Pay Details|WeChat Pay integration notes]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]]. The March note addresses the PaymentIntent flow. Checkout Sessions and Stripe.js declarations have their own documented scopes.\n\n## Dated eligibility and mobile scope\n\nThe [May Checkout compatibility list](../../raw/stripe-wechat-pay-accept-payment-2025.md#L24) contains 35 business-location codes and 13 presentment currencies (`aud, cad, cny, eur, gbp, hkd, jpy, sgd, usd, dkk, nok, sek, chf`). Its Direct API table maps currencies to account countries and says customers see CNY in the WeChat Pay app. The separate November [[source-stripe-wechat-pay|WeChat Pay product overview]] lists [22 merchant locations](../../raw/stripe-payments-wechat-pay-2026-11-07.md#L19). Each location and currency claim belongs to its stated route and capture date. Check account eligibility and currency support for the integration in use.\n\nThe dedicated November product overview marks its `In-app payments` product cell unsupported. The separate November [Wallets product support matrix](../../raw/stripe-payments-payment-methods-payment-method-support-2026-11-07.md#L188-L207) marks `Mobile Payment Element` unsupported for WeChat Pay. The dedicated overview also describes a supported native experience where the merchant app opens WeChat Pay and receives the customer back. For custom or native checkout, show success after the merchant server confirms `succeeded`. Its two-hour authorization window is for the desktop QR flow and starts when the payment request is created. After expiration the customer starts a new payment attempt.\n\nThe separate [[source-github-stripe-js|Stripe.js 10.1.0 declaration]] types the optional Direct API `client` value as `web` or `mobile_web`. The declared options type has a required boolean `handleActions` whose comment directs callers to set `false` and handle `next_action`. That is the version-specific direct Stripe.js contract. Native SDK behavior, Mobile Payment Element support, Checkout request options and runtime eligibility are outside that declaration’s evidence.\n\n## Related\n\n- [[stripe-wallets]] — Stripe wallet and WeChat Pay integration context\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-2026-11-07|March 31, 2025 Basil WeChat Pay client timing changelog]]\n- [[raw/stripe-wechat-pay-accept-payment-2025|May 8, 2026 WeChat Pay acceptance guide]] — full Checkout and Direct API web bodies.\n\n## Related raw API references\n\n- [[raw/stripe-payments-wechat-pay-accept-a-payment-2026-11-07|November 7, 2026 WeChat Pay acceptance variant index]] — navigation to Checkout, Direct API, iOS and Android.\n",
+  "quotes": [
+    {
+      "text": "The parameter is still required at confirmation time",
+      "location": "raw/stripe-changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-2026-11-07.md:9"
+    },
+    {
+      "text": "you no longer receive a missing parameter error.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-2026-11-07.md:13"
+    },
+    {
+      "text": "`required → optional`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-2026-11-07.md:21"
+    },
+    {
+      "text": "NotRequired[Literal['android', 'ios', 'web']]",
+      "location": "raw/stripe-changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-2026-11-07.md:31"
+    },
+    {
+      "text": "`Stripe-Version: 2025-03-31.basil`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-2026-11-07.md:63"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-reciprocal",
+        "target_path": "wiki/concepts/stripe-wallets.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## WeChat Pay Details",
+        "proposed_markdown": "- [[source-stripe-wechat-pay-accept-payment#March 2025 Basil WeChat Pay client timing|March 2025 Basil WeChat Pay client timing]] — March Basil PaymentIntent optional request schema and the separate required-by-confirmation timing.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-lient-param-optional-wechatpay-before-confirmation-2026-11-07.md",
+  "status": "candidate_ready"
+}

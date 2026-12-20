@@ -1,0 +1,67 @@
+{
+  "job_id": "financial-connections-disconnections",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/disconnections",
+  "raw_path": "raw/stripe-financial-connections-disconnections-2026-11-07.md",
+  "raw_sha256": "c1c2d09f90f3c786658d78889f5fa1c5178273dfb18e29f6c3ba989ccb099e3e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Alternatively, your users can ",
+      "location": "raw/stripe-financial-connections-disconnections-2026-11-07.md:9"
+    },
+    {
+      "text": "However, any associated [PaymentMethods](https://docs.stripe.com/api/payment_methods.md) remain usable.",
+      "location": "raw/stripe-financial-connections-disconnections-2026-11-07.md:11"
+    },
+    {
+      "text": "To regain access to new account data, your user needs to re-authenticate their account",
+      "location": "raw/stripe-financial-connections-disconnections-2026-11-07.md:13"
+    },
+    {
+      "text": "This request returns the account with an updated `status` to reflect the successful disconnection.",
+      "location": "raw/stripe-financial-connections-disconnections-2026-11-07.md:24"
+    },
+    {
+      "text": "After account disconnection, Stripe emits a `financial_connections.account.disconnected`",
+      "location": "raw/stripe-financial-connections-disconnections-2026-11-07.md:40"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1180–1188",
+      "finding": "Financial Connections API grouping links the Disconnect operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-disconnect.md",
+      "scope": "12–26",
+      "finding": "Result and scope covers the disconnect request and non-live fixture, expressly leaving continued debit access and reconnection outside fixture evidence."
+    }
+  ],
+  "findings": [
+    "Merchant can disconnect if data access is unnecessary or on the user’s request, and customers can self-disconnect via a linked workflow (raw lines 7–9).",
+    "The disconnect removes the ability to refresh or access previously refreshed account data. Associated PaymentMethods remain usable according to the guide. The customer needs to reauthenticate through the authentication flow to regain new data access (raw lines 11–13).",
+    "POST `/v1/financial_connections/accounts/{id}/disconnect` with secret key returns the Account, illustrated with `status: disconnected`. Stripe emits `financial_connections.account.disconnected` after disconnection (raw lines 15–40)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The operational guide supports explicit PaymentMethod continuity and user reauthentication details beyond what the operation fixture alone establishes.",
+  "proposed_routing": "Supplement wiki/sources/source-stripe-api-financial-connections-accounts-disconnect.md#Result and scope, exposed by wiki/stripe-index.md#api/financial_connections.",
+  "uncertainties": [
+    "No guaranteed payment or debit outcome, mandate impact, reconnection result or record deletion rule. The linked customer self-service and authentication workflows are navigation; no authentication recipe or event delivery/timing contract is in the capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/disconnections documents that the merchant can disconnect a user's Financial Connections Account after a user request or when data access is no longer needed, and the user can disconnect directly. Disconnect bars refreshing and accessing previously refreshed data through the connection, while previously associated PaymentMethods remain usable. To regain new-data access the user needs to reauthenticate through the authentication flow (raw lines 7–13). POST `/v1/financial_connections/accounts/{id}/disconnect` with secret-key authentication, returning the Account with updated status, illustrated as `disconnected`. Stripe emits `financial_connections.account.disconnected` after disconnection (raw lines 15–40). The capture provides no mandate or payment outcome guarantee, deletion of retained copies, call-error detail or service-level delivery or reauthentication outcome (raw lines 11–40).",
+    "Q2": "Use source_required for https://docs.stripe.com/financial-connections/disconnections. Supplement `wiki/sources/source-stripe-api-financial-connections-accounts-disconnect.md#Result and scope` under the existing Stripe index `api/financial_connections` route. The endpoint and fixture are already documented; the separate operational guide establishes continued PaymentMethod usability, denial of previously refreshed-data access, customer reauthentication for new data and the disconnection event (raw lines 7–13, 17–40). Preserve the distinction between PaymentMethod usability and an actual payment outcome, or lost access and deletion, and keep the customer self-service and authentication links as navigation (raw lines 9–13)."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "job_id": "connect-identify-forms-missing-information",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/identify-forms-missing-information",
+  "raw_path": "raw/stripe-connect-identify-forms-missing-information-2026-11-07.md",
+  "raw_sha256": "9047ef33f3d5a90c653889a8dbe6f9c6e4124d5a8b2a874ab14659e9e33b4081",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 92
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Some forms that appear to be below the federal filing threshold can also appear as `Ready` or `Needs attention` due to Grouped TINs or state filing thresholds.",
+      "location": "raw/stripe-connect-identify-forms-missing-information-2026-11-07.md:26"
+    },
+    {
+      "text": "A missing or extra hyphen alone doesn’t cause an IRS verification mismatch.",
+      "location": "raw/stripe-connect-identify-forms-missing-information-2026-11-07.md:51"
+    },
+    {
+      "text": "An override doesn’t correct a mismatched name or TIN.",
+      "location": "raw/stripe-connect-identify-forms-missing-information-2026-11-07.md:63"
+    },
+    {
+      "text": "Importing this information using CSV only updates it on the tax form, not in the `Account` objects.",
+      "location": "raw/stripe-connect-identify-forms-missing-information-2026-11-07.md:74"
+    },
+    {
+      "text": "payouts are paused until Stripe has that information.",
+      "location": "raw/stripe-connect-identify-forms-missing-information-2026-11-07.md:87"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider entry, line 7",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "#### Connect guides, lines 4313–4329",
+      "finding": "Includes state-form, calculation, and supplemental verification sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tax-reporting-forms-object.md",
+      "scope": "## Form state and direct filing",
+      "finding": "API draft/finalized and jurisdiction filing status are separate from Dashboard remediation status."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-calculation-methods.md",
+      "scope": "### Reconcile forms in bulk",
+      "finding": "Related 1099 procedure for reconciling calculated amounts, separate from payee identity and TIN remediation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-additional-verifications.md",
+      "scope": "### Access and separate workflows",
+      "finding": "Existing supplemental verification route; avoid merging the particular tax feature described here into a general identity or W-8/W-9 claim."
+    }
+  ],
+  "findings": [
+    "Dashboard Ready/Needs attention depends on filing obligation and payee identification, with grouped or state-threshold exceptions to apparent federal threshold.",
+    "IRS verification removes punctuation, while grouping may diverge from inconsistent stored formatting. A filing override does not fix mismatch.",
+    "Accounts API modifies account data and propagates to the form in documented 24–36 hours. CSV operates on this year's form and does not update the account. Dashboard editor is a third scoped option.",
+    "Stripe-hosted collection depends on e-delivery or the 1099 capability. The lifetime-volume payout pause is a collection consequence, separate from filing threshold and invite-only flexible TIN/address verification."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dated help guide provides durable remedial decisions across Dashboard, form/account edits, input normalization and payout effects that existing form metadata and amount-reconciliation sources do not cover.",
+  "proposed_routing": "Create a dated Connect 1099 missing tax information source under wiki/stripe-index.md#Connect guides with links from wiki/concepts/stripe-tax-reporting-forms.md#Related routes, wiki/sources/source-stripe-connect-calculation-methods.md#Related Pages and the separate supplemental-verification route where useful.",
+  "uncertainties": [
+    "Documented Stripe workflow only; no account-specific IRS result, threshold determination or pause observed. The USD 600 lifetime-volume figure describes payout pausing after capability addition, not a filing threshold.",
+    "TIN formatting can affect grouping even when an isolated hyphen cannot itself cause IRS verification mismatch. Status override alone does not fix name/TIN or account data.",
+    "Private-preview Additional Verifications described here is specifically TIN/address enforcement; no implied admission or equivalence with all supplemental identity checks."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/identify-forms-missing-information — The November 7 Connect Dashboard guide labels a filing-obligated 1099 Ready when name, address and TIN are present, and Needs attention when filing-obligated forms lack key data or have a verified mismatch. Forms that look below federal threshold can still surface due to grouped TINs or state filing thresholds. Payee details and its filter distinguish missing address components, TIN, rare missing name and an IRS mismatch. Check legal name, TIN type and digits. Stripe strips nondigits before IRS verification, while differently formatted values can still disrupt grouping. Confirm the same legal entity before normalizing via CSV, allow recalculation and recheck. Overriding filing status does not fix a mismatch (raw lines 9-63). Accounts API remediation writes to Account objects and appears in the form within the stated 24–36 hours. CSV writes the current-year form only, with Ready transition if all required information imports. The Dashboard editor is an option for a few forms (raw lines 65-75). Stripe-built e-delivery can email eligible owners and route them to embedded components or Express. Adding the 1099 capability requires name, address and TIN on connected accounts. In that branch, more than USD 600 lifetime volume plus missing name, address or verified TIN triggers the documented payout pause until Stripe receives the information. Stripe-collected `currently_due` email depends on Express/embedded access and Stripe owning collection; otherwise use the separate account-requirements flow. Flexible TIN/address Additional Verifications is private preview (raw lines 77-92). No filing outcome, specific IRS verification result or particular platform preview access is shown.",
+    "Q2": "https://docs.stripe.com/connect/identify-forms-missing-information — Use source_required for a dated missing-tax-information guide. Link wiki/concepts/stripe-tax-reporting-forms.md#Related routes and wiki/sources/source-stripe-connect-calculation-methods.md#Related Pages from the Connect guides index. Existing wiki/sources/source-stripe-api-tax-reporting-forms-object.md#Form state and direct filing covers API draft/finalized and jurisdiction outcomes. The present guide fills Dashboard Payee details, grouped TIN normalization, edit scope and conditional payout restrictions (raw lines 23-63 and raw lines 69-92). Required-verification, modifiers, e-delivery and generic account requirement URLs and screenshots are navigation and illustration for those separate routes (raw lines 28-31, raw lines 59-60 and raw lines 74-92). Preserve the separation of IRS mismatch from grouping, account writes from tax-form edits, and capability payout pause from statutory filing thresholds."
+  }
+}

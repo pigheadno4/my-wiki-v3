@@ -32,7 +32,7 @@ iDEAL | Wero (formerly iDEAL, now rebranding) is the Netherlands' dominant onlin
 
 **Checkout**: `payment_method_types: ['ideal']`, `eur`. Payment/setup/subscription all supported. No minimum charge amount.
 
-**14 supported banks**: abn_amro, asn_bank, bunq, ing, knab, n26, nn, rabobank, revolut, regiobank, sns_bank, triodos_bank, van_lanschot, yoursafe.
+**Banks listed in the archived May 3, 2026 acceptance guide (14 entries)** — `abn_amro`, `asn_bank`, `bunq`, `ing`, `knab`, `n26`, `nn`, `rabobank`, `revolut`, `regiobank`, `sns_bank`, `triodos_bank`, `van_lanschot`, and `yoursafe`. The [[source-stripe-ideal-accept-payment#November 2025 Clover Finom iDEAL issuer|November 2025 Clover Finom issuer note]] separately documents that Finom automatically appears as an option in the bank selector for customers in the Netherlands. It also documents the dated `finom` enum addition. The archived count describes that table.
 
 **iOS**: `STPPaymentMethodParams(billingDetails:)` (name required) + `STPPaymentHandler.confirmPayment()`.
 

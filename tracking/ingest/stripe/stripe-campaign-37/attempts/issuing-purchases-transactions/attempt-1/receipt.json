@@ -1,0 +1,79 @@
+{
+  "job_id": "issuing-purchases-transactions",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/purchases/transactions",
+  "raw_path": "raw/stripe-issuing-purchases-transactions-2026-11-07.md",
+  "raw_sha256": "ed949c4b95493f453d6b31dba4c166467193f22e8aeadef4b919ad9dc9a2ecf8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 294
+    }
+  ],
+  "quotes": [
+    {
+      "text": "of type `issuing_authorization_release` is created to represent this.",
+      "location": "raw/stripe-issuing-purchases-transactions-2026-11-07.md:13"
+    },
+    {
+      "text": "captures for approved authorizations always succeed.",
+      "location": "raw/stripe-issuing-purchases-transactions-2026-11-07.md:69"
+    },
+    {
+      "text": "Refunds will still be processed and credited to you even if your card",
+      "location": "raw/stripe-issuing-purchases-transactions-2026-11-07.md:81"
+    },
+    {
+      "text": "You can repeatedly capture the authorization while setting `close_authorization = false`.",
+      "location": "raw/stripe-issuing-purchases-transactions-2026-11-07.md:214"
+    },
+    {
+      "text": "There are no [BalanceTransactions]",
+      "location": "raw/stripe-issuing-purchases-transactions-2026-11-07.md:294"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23",
+      "finding": "Routes Issuing through the Stripe catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing Transaction Object line 1605 and purchase authorization guide lines 1768–1774",
+      "finding": "Distinguishes API reference from the adjacent operational authorization guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions lines 120–148 and 166–175",
+      "finding": "Existing routes cover authorization outcomes, balance signs, credit and processor variants, but no dedicated non-processor capture/refund workflow guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions-object.md",
+      "scope": "Capture, refund and reversal signs and nullable links lines 18–30",
+      "finding": "Existing schema already documents signs and optional links but lacks capture-control exception, multi-capture behavior and FinancialAccount ledger routing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-purchases-authorizations.md",
+      "scope": "Holds, capture, void and expiry lines 16–22 and prior captures/Treasury lines 30–36",
+      "finding": "Existing Basil-and-newer authorization matrix distinguishes pending partial capture and expired late capture from ordinary full closure. Prior approved captures can proceed after cancellation, where new approvals are separate."
+    }
+  ],
+  "findings": [
+    "Ordinary capture closes an approved Authorization, releases its hold via issuing_authorization_release and creates a separate debit capture Transaction. Normal within 24 hours with scoped merchant category examples up to 31 days. Controls and card status govern approval rather than capture.",
+    "Refunds still credit inactive and canceled cards and can have absent or uncertain linkage. A reversal retains type=refund with negative amount. Partial capture maintains the uncaptured hold; multiple captures generate multiple Transaction and Authorization updates. Certain over/force captures are not blocking decisions according to this guide; dispute illegitimate activity.",
+    "FinancialAccount-funded captures/refunds expose treasury ReceivedDebit/Credit links and appear on Treasury Transactions instead of BalanceTransactions. Sandbox helpers/examples do not prove live state transitions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Transaction Object and existing authorizations guide do not together describe capture controls, how to interpret uncertain refund linkage, event behavior for multi-capture and the FinancialAccount ledger contrast at the transaction layer.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-issuing-purchases-transactions.md under wiki/concepts/stripe-issuing.md#Authorizations and transactions and the provider catalog. Cross-link the separate Transaction Object and product authorization lifecycle for version-specific partial and late capture statuses, and link disputes for unauthorized capture reconciliation.",
+  "uncertainties": [
+    "The introductory closure wording is broad. This capture itself separately supports continuing partial/multi-capture, and the dated authorization guide preserves distinct states for partial and post-expiry captures.",
+    "The refund linkage prose acknowledges possible mismatches as well as nulls; non-null references should not be treated as proof of a matched original purchase.",
+    "Examples are illustrative or sandbox-only and no real capture, refund, mandate or Treasury settlement is evidenced."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/purchases/transactions documents ordinary capture of an approved Issuing Authorization, typically within 24 hours, with hotels, airlines and car rentals cited as able to capture up to 31 days later. In the ordinary closure example Stripe releases the hold via issuing_authorization_release, creates a capture Transaction, and deducts the amount from the Issuing balance. The guide says real-time and spending controls and active-card status apply to authorization decisions and do not govern capture of prior approvals (raw lines 9-14, raw lines 63-69). Refunds/credits can be unlinked or imperfectly linked, are processed regardless of linkage, and credit even inactive or canceled cards. Positive ordinary refunds and negative refund reversals retain type=refund, and an FX difference may affect a reversal amount (raw lines 75-81, raw lines 114-118). A partial capture leaves the difference between authorization and linked capture amounts held. Scoped merchant categories can overcapture; multicap­ture creates multiple issuing_authorization.updated events and Transactions. In the test helper close_authorization=false permits repeat capture, with true or omission closing it (raw lines 167-191, raw lines 199-214). Force captures may follow a decline or no request and create a balance debit and Transaction. If there was no Authorization request, the Transaction has no linked Authorization. The guide says over and force captures cannot be blocked by the issuer in the described flows and routes illegitimate cases to disputes (raw line 187, raw lines 216-222). FinancialAccount captures/refunds link ReceivedDebit/Credit under treasury and the impact appears on Treasury Transactions, without BalanceTransactions (raw lines 264-294). Fixtures and test-helper links do not prove live outcomes.",
+    "Q2": "https://docs.stripe.com/issuing/purchases/transactions is source_required under the Issuing Authorizations and transactions concept. The Transaction Object already covers amount signs and nullable references and the purchase authorization guide documents the Basil-and-newer status matrix. This guide adds issuer control scope, capture and refund exception workflows, multicapture and Treasury-specific bookkeeping (raw lines 63-81, raw lines 167-222, raw lines 264-294). The links to test helpers, category lists and disputes are navigational; documented sandbox close_authorization semantics are scoped to the helper (raw lines 149-165, raw lines 199-214, raw lines 253-262). Preserve the ordinary closure versus partial/multi/late lifecycle distinction, documented uncertainty of refund linkage and FinancialAccount scope, without treating the examples as executed proof."
+  }
+}

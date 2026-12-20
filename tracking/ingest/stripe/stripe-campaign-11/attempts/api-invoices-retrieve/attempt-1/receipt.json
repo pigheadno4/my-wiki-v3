@@ -1,0 +1,77 @@
+{
+  "job_id": "api-invoices-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/retrieve",
+  "raw_path": "raw/stripe-api-invoices-retrieve-2026-11-07.md",
+  "raw_sha256": "c8a1bbeb215db6eff90dde6c156f20c7c9322c58ff9cf4d7674b1d92a5feb675",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 136
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the invoice with the given ID.",
+      "location": "raw/stripe-api-invoices-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"draft\"",
+      "location": "raw/stripe-api-invoices-retrieve-2026-11-07.md:105"
+    },
+    {
+      "text": "Raises [an error]",
+      "location": "raw/stripe-api-invoices-retrieve-2026-11-07.md:130"
+    },
+    {
+      "text": "represents the amount actually contributed to the invoice’s total.",
+      "location": "raw/stripe-api-invoices-retrieve-2026-11-07.md:132"
+    },
+    {
+      "text": "that have reached the maximum number of retries",
+      "location": "raw/stripe-api-invoices-retrieve-2026-11-07.md:136"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 611, 660, 1023-1025",
+      "finding": "Routes to Billing objects, subscription invoices and Invoice Payments. No exact Invoice Retrieve source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 111-121",
+      "finding": "Subscription expansion and paginated Invoice Line Item collection are separate routes; do not generalize a subscription parent to the standalone fixture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 17-26",
+      "finding": "Describes the recurring billing object chain and conflicting PaymentIntent-creation language."
+    }
+  ],
+  "findings": [
+    "Raw lines 5-24 and 123-130 specify `GET /v1/invoices/{id}`, valid required invoice ID, invoice returned, otherwise generic API error. Creating a Customer then Invoice is the setup for this versioned example, not a prerequisite to read an existing invoice.",
+    "Raw lines 132-136 explain line contribution, the invoice item/proration equality and subscription trial/period qualification; describe subtotal before discounts and total after coupons; and give automatic payment attempt timestamp and documented null conditions.",
+    "Raw lines 28-121 illustrate a non-live, zero-amount manual-billing-reason draft with automatic collection method but `auto_advance=false`, no attempts, no parent, empty line collection and null `next_payment_attempt`. This is a fixture, not a generic default."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This is the exact read-by-ID route, with invalid-ID behavior, amount interpretation and retry timestamp constraints that adjacent subscription expansion and line pagination sources do not cover.",
+  "proposed_routing": "Add `wiki/sources/source-stripe-api-invoices-retrieve.md` and index near the Invoice API family, with links to the subscription invoice guide’s separate full-lines and subscription expansion paths.",
+  "uncertainties": [
+    "The capture gives no API error code, dunning schedule, guarantee of full embedded `lines` collection, or live response.",
+    "Attribute total versus subtotal to the captured prose without equating `total`, `amount_due` and `amount_paid` in all states."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoices/retrieve documents `GET /v1/invoices/{id}`. A valid required ID returns an invoice; an invalid one raises an unspecified API error (raw lines 5-7 and 123-130). The Customer and Invoice setup belongs to the `2026-10-28.endive` request example (raw lines 9-24). The `lines` hash includes applied subscription and invoice items and automatic prorations. A line amount is its actual contribution, equal to the item or proration amount for those types, while subscription lines can differ from regular plan prices for trials or nonstandard periods. The prose distinguishes subtotal before discounts and total after coupons, and defines `next_payment_attempt` as a Unix timestamp for the next automatic attempt, null with manual collection, closed invoices or exhausted configured retries (raw lines 132-136). The test fixture is a draft with zero amounts, empty lines and line URL, no parent and a null next attempt even with `charge_automatically` (raw lines 28-121). It supplies no exact error code, full-pagination contract, dynamic timing, or observed state transition.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/invoices/retrieve. Stripe’s index links Billing and subscription invoices, including separate full-line collection and versioned subscription expansion guidance, but no exact read-by-ID source for the amount and retry fields. Raw lines 5-24 and 123-136 are factual operation and field evidence, while the general error and settings links navigate to separate details. Preserve the test-mode fixture scope at raw lines 28-121, the period/trial condition, the three documented timestamp null cases and the absence of an exhaustive rule for every null value. Keep the line contribution, total and amount due distinctions and avoid generalizing from an empty `lines` fixture."
+  }
+}

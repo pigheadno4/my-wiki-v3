@@ -1,0 +1,14 @@
+<!-- Source URL: https://docs.stripe.com/treasury/connect/compliance -->
+<!-- Fetched: 2026-11-07 -->
+<!-- Discovery: reconciled llms.txt,sitemap.xml -->
+
+# Treasury for platforms marketing compliance
+
+Design compliant Treasury for platforms marketing campaigns.
+
+## Index
+
+This article has multiple variants. Fetch one of the following URLs to view specific content for your use case:
+
+- [US](https://docs.stripe.com/treasury/connect/compliance.md?t4p-geo=us)
+- [UK and EEA](https://docs.stripe.com/treasury/connect/compliance.md?t4p-geo=emea)

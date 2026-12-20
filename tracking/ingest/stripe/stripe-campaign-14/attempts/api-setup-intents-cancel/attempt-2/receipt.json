@@ -1,0 +1,73 @@
+{
+  "job_id": "api-setup-intents-cancel",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/setup_intents/cancel",
+  "raw_path": "raw/stripe-api-setup-intents-cancel-2026-11-07.md",
+  "raw_sha256": "7b3988e314a7d9a7c53d02bc5ecdeccf8a28b351424ff3cc6166aa347c63f18c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 77
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`requires_payment_method`, `requires_confirmation`, or `requires_action`.",
+      "location": "raw/stripe-api-setup-intents-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "You can’t cancel the SetupIntent for a Checkout Session.",
+      "location": "raw/stripe-api-setup-intents-cancel-2026-11-07.md:9"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-setup-intents-cancel-2026-11-07.md:23"
+    },
+    {
+      "text": "\"status\": \"canceled\",",
+      "location": "raw/stripe-api-setup-intents-cancel-2026-11-07.md:58"
+    },
+    {
+      "text": "Returns an error if the SetupIntent is already canceled or isn’t in a cancelable state.",
+      "location": "raw/stripe-api-setup-intents-cancel-2026-11-07.md:77"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 23 and 737",
+      "finding": "Indexes the existing lifecycle source and Payment Intents concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 107-113",
+      "finding": "Explains broad SetupIntent cancellation and distinct PaymentIntent processing/Checkout rules."
+    },
+    {
+      "path": "raw/stripe-api-setup-intents-retrieve-2026-11-07.md",
+      "scope": "full numbered lines 1-75; SHA-256 7eb1e5c08fb7ad7ab6369dd5effe7edbbe6d84bf60a7b3451a0239f94ca92a79",
+      "finding": "Retrieve says a valid ID returns the SetupIntent, and the fixture's status is requires_payment_method. It does not test retrieval of a canceled SetupIntent."
+    }
+  ],
+  "findings": [
+    "Direct cancellation permits three SetupIntent statuses and abandons setup. The capture directs Checkout-owned SetupIntent callers to Session expiration.",
+    "The versioned secret-key POST takes the ID and optional cancellation reason. It returns the SetupIntent on success, otherwise the named state failures error.",
+    "The specimen shows canceled in test mode with cancellation_reason null."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing source covers broad lifecycle rules but not the exact eligible states or Session ownership boundary for SetupIntent cancellation.",
+  "proposed_routing": "Add the dated SetupIntent Cancel operation beside SetupIntent cancellation in wiki/sources/source-stripe-payment-intents.md.",
+  "uncertainties": [
+    "Exact errors and Session expiration outcomes are not documented by this leaf; no PaymentIntent-specific exception applies based on it.",
+    "The Cancel wording's scope over read-only retrieval after cancellation remains unresolved."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/setup_intents/cancel allows direct cancellation only in requires_payment_method, requires_confirmation, or requires_action. Cancel says that setup is abandoned and “any operations” on the SetupIntent fail after cancellation (raw line 9). For a Checkout Session's SetupIntent, the capture directs callers to expire the Session (raw lines 5-9). The secret-key POST /v1/setup_intents/{id}/cancel example uses 2026-10-28.endive and illustrates test-mode canceled with null reason (raw lines 18-24, 28-41 and 54-59). The ID is required, and abandoned, requested_by_customer or duplicate can be supplied as a reason. Already canceled or otherwise ineligible states error (raw lines 63-77). The exact codes and detailed scope of subsequent operations are unspecified.",
+    "Q2": "https://docs.stripe.com/api/setup_intents/cancel is source_required for the SetupIntent cancellation portion of wiki/sources/source-stripe-payment-intents.md. The current guide states the broad cancellation boundary and details some separate PaymentIntent behavior. The explicit statuses, post-cancel effect, Checkout ownership boundary, and failed repeat attempt give direct factual implementation constraints (raw lines 5-9 and 63-77). The Checkout expiration link is navigation to that separate operation. Preserve the test fixture scope and avoid extending the separate PaymentIntent processing or Checkout exceptions to SetupIntent. The same-date Retrieve reference generally says a valid ID returns a SetupIntent (raw/stripe-api-setup-intents-retrieve-2026-11-07.md line 75) and shows requires_payment_method, not canceled, in its fixture (line 60). Neither capture demonstrates whether read-only retrieval works after cancellation."
+  }
+}

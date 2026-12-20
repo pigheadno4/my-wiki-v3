@@ -1,0 +1,77 @@
+{
+  "job_id": "connect-manual-payouts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/manual-payouts",
+  "raw_path": "raw/stripe-connect-manual-payouts-2026-11-07.md",
+  "raw_sha256": "899962695c988204b82b35a3d50e73c2959b045b2d3bb16e342f81fdebef293c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    }
+  ],
+  "quotes": [
+    {
+      "text": "we hold funds in the account holder’s balance until you specify otherwise.",
+      "location": "raw/stripe-connect-manual-payouts-2026-11-07.md:9"
+    },
+    {
+      "text": "If you’re currently using `settings.payouts` on Accounts v1, you can continue to do so.",
+      "location": "raw/stripe-connect-manual-payouts-2026-11-07.md:24"
+    },
+    {
+      "text": "Stripe doesn’t provide escrow services or support escrow accounts.",
+      "location": "raw/stripe-connect-manual-payouts-2026-11-07.md:28"
+    },
+    {
+      "text": "With a standard payout, you can move an amount up to the user’s available balance.",
+      "location": "raw/stripe-connect-manual-payouts-2026-11-07.md:44"
+    },
+    {
+      "text": "you can’t create payouts for greater than the aggregate available balance.",
+      "location": "raw/stripe-connect-manual-payouts-2026-11-07.md:57"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 552–560,1201,4318",
+      "finding": "Indexes payout overview and API Create and the corresponding Connect balances guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "lines 21–35,59–65",
+      "finding": "General schedule and Balance Settings versions including legacy continuity."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-account-balances.md",
+      "scope": "lines 22–26",
+      "finding": "Contains the same country holding periods in the broader Connect context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payouts-create.md",
+      "scope": "lines 14–24",
+      "finding": "Contains payout amount, destination and source balance constraints."
+    }
+  ],
+  "findings": [
+    "Setting connected-account interval to manual holds funds until a payout is requested within stated country-specific limits.",
+    "Payout and transfer interfaces cross different balances. Manual scheduling is not escrow.",
+    "Standard payouts are constrained by available aggregate and source balance characteristics."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing guides cover many individual facts, but a small consolidation on the existing payout route would make the Connect-specific two-stage Balance Settings and Payout flow, its scope and escrow limit retrievable.",
+  "proposed_routing": "Extend wiki/sources/source-stripe-payouts.md#Schedule and settlement timing with a scoped November Connect manual payouts subsection, adjacent to the distinct same-day feature. Link wiki/sources/source-stripe-connect-account-balances.md#Platform reserves and collection and wiki/sources/source-stripe-api-payouts-create.md#Source balance and destination.",
+  "uncertainties": [
+    "No payout response, endpoint error shape, bank settlement or actual holding-period legal determination. Country holding periods do not prove country support for a given manual payout configuration."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/manual-payouts The November 7, 2026 guide says `payments.payouts.schedule.interval=manual` in Balance Settings holds money in the connected holder’s balance. It lists maximum time before payout by business country as 10 days for Thailand, two years for the US and 90 days for other countries. Configure using the connected-account request context. Use Balance Settings for Accounts v2. Existing Accounts v1 usage of `settings.payouts` may continue (raw lines 5–24). A separate Payouts API request moves connected Stripe balance to the account’s external destination. Moving money between platform and connected Stripe balances uses destination charges or separate charges and transfers. Stripe explicitly says manual delay does not provide escrow (raw lines 26–30). The regular payout examples send `amount` and `currency` under `Stripe-Account`. Retrieve the connected account’s balance to determine availability and specify `source_type` as appropriate for source-specific funds. Individual components can be negative after refunds or chargebacks, and an otherwise positive component does not allow payout above aggregate available balance (raw lines 32–57). The capture shows no payout response, failure code, actual transfer, arrival timing or business-specific holding conclusion.",
+    "Q2": "https://docs.stripe.com/connect/manual-payouts Recommend `source_required` for a small dated subsection in `wiki/sources/source-stripe-payouts.md#Schedule and settlement timing` (lines 25–35) and an associated Raw Sources entry. Link the existing `wiki/sources/source-stripe-connect-account-balances.md#Platform reserves and collection` (lines 22–26) for matching holding limits and `wiki/sources/source-stripe-api-payouts-create.md#Source balance and destination` (lines 18–24) for payout API mechanics. The existing coverage separates general schedule, versioned configuration and source balance. The primary supplies the exact connected-account manual setup and payout sequence, account boundary, aggregate cap and escrow qualification in one operational guide (raw lines 9–30,32–57). Links to Balance Settings, Payout Create and charge types navigate to those scoped references. Preserve the November Connect scope, legacy v1 allowance versus Accounts v2 route, country holding limit versus scheduling eligibility, payout versus transfer, and the absence of a runtime result. Keep this distinct from the same-day manual payout feature (raw lines 9–28,44–57; wiki/sources/source-stripe-payouts.md:73–83)."
+  }
+}

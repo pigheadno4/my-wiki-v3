@@ -1,0 +1,85 @@
+{
+  "job_id": "api-subscriptions-pause",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/subscriptions/pause",
+  "raw_path": "raw/stripe-api-subscriptions-pause-2026-11-07.md",
+  "raw_sha256": "4966b8dae2055a9bcc92e6473bcfe16621e4d833c769cf5984308b47fc5d48d2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 212
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Cannot pause subscriptions with attached schedules.",
+      "location": "raw/stripe-api-subscriptions-pause-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-subscriptions-pause-2026-11-07.md:29"
+    },
+    {
+      "text": "\"status\": \"paused\",",
+      "location": "raw/stripe-api-subscriptions-pause-2026-11-07.md:173"
+    },
+    {
+      "text": "Defaults to `pending_invoice_item`.",
+      "location": "raw/stripe-api-subscriptions-pause-2026-11-07.md:196"
+    },
+    {
+      "text": "If pausing doesn’t create any invoice items, Stripe doesn’t generate an invoice.",
+      "location": "raw/stripe-api-subscriptions-pause-2026-11-07.md:199"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 612, 659, 704 and 1259",
+      "finding": "Indexes Subscription lifecycle, pending update and concept routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 29-40",
+      "finding": "Already distinguishes full paused status, schedule-managed pausing and pause_collection under exact SDK scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-overview.md",
+      "scope": "lines 19-25",
+      "finding": "Covers the general lifecycle and eight statuses."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pause.md",
+      "scope": "lines 28-43",
+      "finding": "Requirements and limitations cover billing mode, payment collection, status and schedule eligibility. Pause behavior and billing covers current-period adjustments and the separate non-mutating preview outcome."
+    }
+  ],
+  "findings": [
+    "The direct operation sets paused status and can later be reversed via resume. Attached schedules are excluded.",
+    "Paused status stops invoices and periods, while initiating pause can create pending or immediate invoicing adjustments for the current period.",
+    "The secret-key POST example uses type=subscription and Stripe-Version 2026-10-28.endive; the test-mode response shows paused with pause_collection null."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dedicated Pause guide already gives eligibility, both billing options and the preview's no-billable-items outcome. This REST capture supplies the explicit conditional no-invoice rule for the actual pause mutation.",
+  "proposed_routing": "Add the actual Pause REST mutation's no-invoice condition to Pause behavior and billing in wiki/sources/source-stripe-subscriptions-pause.md.",
+  "uncertainties": [
+    "The leaf does not enumerate prior eligible status, permissions, error codes or detailed bill_for values. The fixture's existing latest_invoice does not show when or why it was generated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscriptions/pause transitions a Subscription to paused, where it neither generates invoices nor advances billing periods, and it can be resumed later. A Subscription with an attached schedule cannot use this endpoint (raw line 7). The example sends a secret-key POST /v1/subscriptions/{id}/pause with Stripe-Version 2026-10-28.endive and type=subscription. It returns the Subscription, with the fixture showing livemode=false, pause_collection=null, schedule=null and status=paused (raw lines 24-31, 136-141, 170-173 and 210-212). The ID is required. At initiation bill_for controls what to bill; the default invoicing_behavior creates pending items for current-period adjustments, and invoice can bill immediately only if there are invoice items. The default subscription type pauses collection, billing and servicing (raw lines 187-208). Exact eligible starting states and errors are unspecified.",
+    "Q2": "https://docs.stripe.com/api/subscriptions/pause is source_required in wiki/sources/source-stripe-subscriptions-pause.md under Pause behavior and billing. The guide already covers eligibility in Requirements and limitations, the same default and both invoicing choices, and a separate preview result. The REST capture explicitly says the actual pause mutation with invoicing_behavior=invoice generates no invoice when pausing creates no invoice items (raw lines 195-202). This qualifies the bill-at-pause decision alongside the no-new-invoices rule during paused status (raw line 7). The bill_for link is navigation to the expanded parameter contract (raw lines 192-193). Keep guide eligibility and preview behavior separately attributed and preserve the sample's lack of prior-invoice timing evidence."
+  }
+}

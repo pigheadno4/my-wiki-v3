@@ -9,6 +9,8 @@ tags: [stripe, fx-quotes, currency-conversion, localization, payment-intents, ex
 
 The FX Quotes API is a Stripe preview feature that gives merchants access to current or time-locked exchange rates for currency pairs. Unlike Adaptive Pricing (which auto-converts with 0% merchant fee), FX Quotes lets merchants control which currencies to localize, whether to pass the FX fee to customers, and how long a rate is locked.
 
+- [[source-stripe-fx-quotes-api#April 2025 FX Quote API preview|April 2025 FX Quote API preview]] — See the April 2025 FX Quote API preview for its original REST operations, version header, and expiry event registration.
+
 ## When to Use vs Adaptive Pricing
 
 | | FX Quotes API | Adaptive Pricing |
@@ -46,6 +48,11 @@ localized_price = your_price / base_rate       # excludes Stripe fee
 ## Integration Pattern
 
 ```bash
+
+- [[source-stripe-connect-currencies-fx-quotes-api#Quote scope by charge type]] — November 2026 Connect guide for quoted charge and transfer legs, fee currency and refund or payout limits.
+
+- [[source-stripe-connect-currencies-fx-quotes-api#November 2026 Connect FX Quotes]] — Dated Connect FX Quotes account modes and transfer integration.
+
 # 1. Get quote
 POST /v1/fx_quotes
   to_currency=gbp

@@ -1,0 +1,28 @@
+---
+title: "Stripe Webhook Endpoints"
+type: concept
+category: technology
+tags: [stripe, webhook-endpoints, webhooks, api-v1]
+---
+
+## Overview
+
+The v1 Webhook Endpoints API manages event delivery URLs and their event subscriptions. The [[source-stripe-api-v2-core-event-destinations|Core v2 Event Destinations API]] has its own destination, payload and delivery model.
+
+## v1 endpoint operations
+
+v1 Webhook Endpoint Delete requires the endpoint ID and returns an object with that ID. The reference gives an already-deleted endpoint as an example that raises an error. See [[source-stripe-api-webhook-endpoints-delete#Delete an existing endpoint]].
+
+v1 Webhook Endpoint Update can edit delivery settings and accepts `disabled=true` to disable the endpoint. The Endive fixture returns a disabled endpoint without showing that parameter in the Update request. See [[source-stripe-api-webhook-endpoints-update#Endive request and disabled response]].
+
+- [[raw/stripe-api-webhook-endpoints-2026-11-07]] — Webhook Endpoints API family and operation map.
+
+- [[raw/stripe-api-webhook-endpoints-list-2026-11-07]] — Webhook Endpoints List reference.
+
+- [[raw/stripe-api-webhook-endpoints-retrieve-2026-11-07]] — Webhook Endpoints Retrieve reference.
+
+## Subscriptions and versions
+
+v1 Webhook Endpoint Create requires `url` and `enabled_events`. `['*']` enables all events except event types that require explicit selection, `connect=true` scopes the endpoint to connected-account events, and an optional endpoint `api_version` governs event generation independently from the Create request header. The create response populates `secret`. See [[source-stripe-api-webhook-endpoints-create]].
+
+The v1 Webhook Endpoint object's event-rendering `api_version` is nullable and immutable after creation. This object reference says its nullable signing `secret` is returned only at creation. See [[source-stripe-api-webhook-endpoints-object#Event version, subscriptions and signing secret]].

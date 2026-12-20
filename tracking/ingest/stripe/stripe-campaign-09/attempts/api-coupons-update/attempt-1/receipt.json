@@ -1,0 +1,90 @@
+{
+  "job_id": "api-coupons-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/coupons/update",
+  "raw_path": "raw/stripe-api-coupons-update-2026-11-07.md",
+  "raw_sha256": "0ad639ac30e95f99a580531415e2461a73aef99e48b0b0849ecfaef88a4bdefe",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Other coupon details (currency, duration, amount_off) are, by design, not editable.",
+      "location": "raw/stripe-api-coupons-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Coupons defined in each available currency option (only supported if the coupon is amount-based).",
+      "location": "raw/stripe-api-coupons-update-2026-11-07.md:48"
+    },
+    {
+      "text": "Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.",
+      "location": "raw/stripe-api-coupons-update-2026-11-07.md:51"
+    },
+    {
+      "text": "By default the `id` is shown if `name` is not set.",
+      "location": "raw/stripe-api-coupons-update-2026-11-07.md:54"
+    },
+    {
+      "text": "such as if the coupon has been deleted.",
+      "location": "raw/stripe-api-coupons-update-2026-11-07.md:60"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 42–49, 84–92 and 632–642",
+      "finding": "Indexes the Checkout discount guides and the subscription coupon source and concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-coupons.md",
+      "scope": "Lines 8–61",
+      "finding": "The Coupons section says only the name is editable; separate sections address applying a code and updating discount lists."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "Lines 13–36, 44–62 and 72–75",
+      "finding": "Coupon creation/scope also states name-only editability, and the guide separately covers deletion, application and changing discounts on subscriptions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-add-discounts.md",
+      "scope": "Lines 13–34",
+      "finding": "Checkout coupon application and promotion-code actions do not document changes to the Coupon resource."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-discounts.md",
+      "scope": "Lines 12–55",
+      "finding": "Coupon API section shows creation and Checkout application, leaving direct update to the endpoint."
+    },
+    {
+      "path": "raw/stripe-api-coupons-2026-11-07.md",
+      "scope": "Lines 1–40 (complete)",
+      "finding": "Confirms POST /v1/coupons/:id and routes to separate resource lifecycle operations. It names subscription, invoice, Checkout and quote application contexts without resolving editability."
+    }
+  ],
+  "findings": [
+    "The November update contract shows a secret-key request to update an existing coupon by required ID with Stripe-Version 2026-10-28.endive in the example. The sample updates metadata on a test coupon.",
+    "Opening prose says coupon currency, duration and amount_off are not editable. The parameter list expressly includes metadata, name, and a currency_options map only for amount-based coupons. Top-level currency is a separate field from the currency_options map.",
+    "Individual metadata keys or all keys can be cleared using the documented empty-value forms. The customer-facing name defaults to ID display when absent and is limited to 40 characters.",
+    "The call returns the updated object on success or raises an error, with a deleted coupon given as an example. The wiki's unqualified only-name editability is incomplete for the API metadata update."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing coupon concept and source can answer a concrete API mutability query incorrectly because they say only name is editable. The update reference demonstrates metadata editing, documents bulk/key clearing and a deleted-object failure, and lists a conditional currency_options parameter. A dated source addition is needed to distinguish the dedicated Coupon endpoint from applying or replacing a discount and to preserve the currency wording and boundaries.",
+  "proposed_routing": "Add a dated Coupon resource update subsection to wiki/sources/source-stripe-subscriptions-coupons.md and link from the Coupons section of wiki/concepts/stripe-subscriptions-coupons.md. Preserve the guide's historical wording as scoped and link from the Checkout Discounts Coupon API when useful. Record POST, field mutability, clearing semantics and failure, with the currency-options map linked to its own field detail.",
+  "uncertainties": [
+    "The linked currency_options expansion, supported-currency table and error taxonomy are navigation. The primary does not establish nested update semantics, exact error code or status, or privileges.",
+    "The Endive header and test-mode response are illustrative and do not prove minimum API version, account applicability or downstream effects on existing redemptions.",
+    "The documented conditional currency_options map does not establish that top-level currency, duration or amount_off becomes editable."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/coupons/update documents updating a Coupon by required ID. Its opening text says currency, duration and amount_off are non-editable (raw lines 5-7, raw lines 42-45). The secret-key request uses Stripe-Version 2026-10-28.endive and sets metadata on a coupon by ID; the sample result is test mode (raw lines 9-16, raw lines 22-38). The parameter list includes an optional currency_options map for an amount-based coupon, keyed by supported three-letter currency codes. It lists optional metadata with empty-value key/all-key clearing, and an optional name of at most 40 characters with ID display if omitted (raw lines 47-56). The successful call returns an updated Coupon; an error is raised on failure, with a deleted coupon as one example (raw lines 58-60). The capture gives no detailed downstream redemption effect, exact failure code, mandatory version or nested currency-option update contract. Use the Stripe Subscription Coupons concept and source for application/deletion context, and keep those separate from this direct Coupon update.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/coupons/update. Use wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-subscriptions-coupons.md and the linked wiki/sources/source-stripe-subscriptions-coupons.md. Their only-name statement leaves an API editability gap. The leaf explicitly shows metadata editing (raw lines 9-16), documents clearing, names the scoped currency_options map, specifies the display-name rules (raw lines 47-56), and gives the deleted-coupon failure example (raw lines 58-60). Add the dated update reference there and preserve the distinction between top-level non-editable fields and the amount-based currency-options parameter (raw line 7, raw lines 47-48). Linked expanded fields, currencies and error pages are navigation (raw lines 47-48, raw line 60). Treat the version and test object as example evidence (raw lines 12-16, raw lines 22-38) and leave nested merge behavior, permission, exact error code and live outcome unresolved."
+  }
+}

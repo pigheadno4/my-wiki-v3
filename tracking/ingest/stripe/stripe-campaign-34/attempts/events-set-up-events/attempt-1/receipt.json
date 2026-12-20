@@ -1,0 +1,91 @@
+{
+  "job_id": "events-set-up-events",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/events/set-up-events",
+  "raw_path": "raw/stripe-events-set-up-events-2026-11-07.md",
+  "raw_sha256": "4f6944014d96ed9dd76346db69794d0bfda89d8524cfb8b8d9b71561673bfee3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 180
+    },
+    {
+      "start": 181,
+      "end": 268
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Use thin events for new integrations.",
+      "location": "raw/stripe-events-set-up-events-2026-11-07.md:17"
+    },
+    {
+      "text": "or `fetchEvent()` when you need additional event data like changed fields.",
+      "location": "raw/stripe-events-set-up-events-2026-11-07.md:34"
+    },
+    {
+      "text": "fetch the latest resource from the API before taking any critical action.",
+      "location": "raw/stripe-events-set-up-events-2026-11-07.md:79"
+    },
+    {
+      "text": "The raw request body string from Stripe.",
+      "location": "raw/stripe-events-set-up-events-2026-11-07.md:189"
+    },
+    {
+      "text": "A publishable key can’t authorize the API calls",
+      "location": "raw/stripe-events-set-up-events-2026-11-07.md:264"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1825, 1906–1917, 1958, 4333 and 4375",
+      "finding": "Existing routes for thin-event selection, configuration API, authenticity tests and CLI."
+    },
+    {
+      "path": "wiki/concepts/stripe-event-destinations.md",
+      "scope": "Overview; Destinations and delivery; Lifecycle operations",
+      "finding": "Destinations and delivery API configuration, with no end-to-end receiver setup."
+    },
+    {
+      "path": "wiki/concepts/stripe-thin-events.md",
+      "scope": "Payload and retrieval",
+      "finding": "Already describes unversioned notifications and event versus resource retrieval."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-events-event-types.md",
+      "scope": "Thin events for v1 and v2 resources",
+      "finding": "Catalog and existing overview scope discrepancy. This primary independently describes both resource namespaces."
+    },
+    {
+      "path": "wiki/sources/source-stripe-automated-testing-webhooks.md",
+      "scope": "Overview and Ruby test fixture",
+      "finding": "Existing authenticity test example, with separate scope from the setup guide."
+    }
+  ],
+  "findings": [
+    "Thin is recommended, while snapshot is selected for full payload requirements or previous values without an extra fetch. Thin current resource fetching and event-specific retrieval serve separate purposes (raw lines 15-34).",
+    "POST receiver verifies untouched body, signature and endpoint secret; use CLI secret for local forwarded events and Workbench for a Dashboard endpoint (raw lines 28-34, raw lines 185-193).",
+    "Live Workbench configuration uses event subscriptions and version only for snapshots, and server-side privileged credentials for fetches. The Node thin fixture mixes client identifiers (raw lines 42-54 and 252-268)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Although individual API/test routes exist, this guide documents integration selection, signed receiver setup and safe transition from CLI local testing to Workbench and credentials.",
+  "proposed_routing": "Add dated source-stripe-events-set-up-events under wiki/stripe-index.md#Additional Stripe documentation, cross-linked from wiki/concepts/stripe-event-destinations.md#Destinations and delivery and wiki/concepts/stripe-thin-events.md#Payload and retrieval.",
+  "uncertainties": [
+    "The Optional heading is on the supplemental signature walkthrough; core receiver examples and guide objective verify every request.",
+    "The Node thin fixture defines `stripe` and uses `client` without defining it in that block. The example logs and readiness claim do not verify a deployed endpoint."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/events/set-up-events, the November 7 guide recommends thin events for new integrations, from supported v1 and v2 resources. Thin notifications are unversioned. Use snapshot when a third party needs the complete Event or previous changed values are needed without another call. Snapshots are point-in-time and API-versioned, so align destination and SDK versions and fetch fresh resource state before critical action (raw lines 15-26, raw line 79). Receive POSTs and verify thin events with `parseEventNotification()`. `fetchRelatedObject()` gets current resource state and `fetchEvent()` gives event-specific data. Snapshot verification uses `constructEvent()` with the raw body, `Stripe-Signature` and endpoint secret. Local CLI forwarding uses the CLI secret, while managed endpoints reveal their secret in Workbench. IP allowlisting is additional (raw lines 28-34, raw lines 185-193, raw line 248). Test through CLI login, local forwarding and a mock event (thin meter event or snapshot PaymentIntent success) (raw lines 129-183). In production, configure a Workbench webhook destination with specific event types, snapshot API version where applicable and endpoint URL. Use its own signing secret and an appropriate live server-side restricted key for fetches. Publishable keys cannot authorize those fetches and secrets should be supplied server-side outside source code (raw lines 252-268). The thin example defines `stripe` but uses `client` for parsing, so it does not demonstrate an executable unchanged setup or successful delivery (raw lines 42-54).",
+    "Q2": "For https://docs.stripe.com/events/set-up-events, recommend source_required. Add dated source-stripe-events-set-up-events under wiki/stripe-index.md#Additional Stripe documentation, linked from wiki/concepts/stripe-event-destinations.md#Destinations and delivery and wiki/concepts/stripe-thin-events.md#Payload and retrieval. Current catalog, API lifecycle and test-fixture routes cover parts of the story. This guide supplies concrete thin versus snapshot exceptions, distinct fetch semantics, CLI-versus-Workbench secrets and live credentials/configuration (raw lines 15-34, raw lines 159-193, raw lines 252-268). Quickstart, event internals and troubleshooting are navigation (raw lines 11-13, raw line 250). Preserve v1 and v2 resource support as this guide describes it, the explicit snapshot version scope, stale snapshot risk and the undefined name in the Node thin example (raw lines 17-24, raw lines 42-54, raw line 79). The supplementary Optional signature section does not replace the described verification in both receiver examples (raw lines 49-58, raw lines 94-103, raw lines 185-193)."
+  }
+}

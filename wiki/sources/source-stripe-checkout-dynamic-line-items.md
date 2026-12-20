@@ -27,6 +27,8 @@ The April guide recommends action-specific endpoints, such as changing a subscri
 
 The illustrative endpoint checks for a nonempty client-supplied `checkout_session_id` and a `monthly` or `yearly` interval, selects a trusted server-side Price ID, and calls `stripe.checkout.sessions.update(checkout_session_id, { line_items })`. It handles Stripe invalid-request and unexpected errors (old raw lines 93-140). The sample does **not** show the recommended Session retrieval or an ownership/authorization check before updating the named Session. Its `{type: "success"}` response therefore proves neither target authorization nor a completed payment or subscription.
 
+- [[raw/stripe-changelog-clover-2025-12-15-update-line-items-2026-11-07]] — 2025-12-15.clover reference. Dated Checkout Session line-item updates and separate dynamic guide.
+
 ## Complete line-item array rule
 
 The April update operation requires retransmitting the entire `line_items` array. Keep an item by its ID; update it by ID plus changed fields; add with `price` and `quantity` but no ID; remove by omitting its ID; reorder by putting its ID at the desired position (old raw lines 143-149).
@@ -34,6 +36,10 @@ The April update operation requires retransmitting the entire `line_items` array
 ## Client `runServerUpdate` pattern
 
 The dated HTML/JS example sends `actions.getSession().id` and the selected interval to its endpoint inside `checkout.runServerUpdate`; React uses `checkoutState.checkout.runServerUpdate` and the checkout ID (old raw lines 170-174, 184-223, 226-287). The method gives the update function 20 seconds; catch rejected promises/timeouts and handle non-OK responses. The samples change the local toggle only after an OK response. A successful response refreshes the client Session object with new line items; it is not payment or subscription completion (old raw lines 174-176, 205-223, 228-230, 260-274).
+
+- [[raw/stripe-js-custom-checkout-run-server-update-2026-11-07]] — November 2026 raw reference — Run server update.
+
+- [[raw/stripe-js-custom-checkout-session-2026-11-07]] — November 2026 raw reference — Read session data.
 
 ## Dated use cases
 
@@ -53,3 +59,8 @@ The April guide illustrates a monthly/yearly subscription price toggle and lists
 ## Related raw API references
 
 - [[raw/stripe-payments-checkout-dynamically-update-line-items-2026-11-07|Dynamic line-items variant index, captured 2026-11-07]] — navigation only; Full page and Embedded form links
+
+- [[raw/stripe-js-custom-checkout-run-server-update-2026-11-07]] — November 2026 raw reference — Run server update.
+
+- [[raw/stripe-js-custom-checkout-session-2026-11-07]] — November 2026 raw reference — Read session data.
+

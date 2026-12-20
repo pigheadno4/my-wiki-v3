@@ -1,0 +1,54 @@
+--- wiki/sources/source-stripe-api-issuing-cards-object.md
++++ wiki/sources/source-stripe-api-issuing-cards-object.md
+@@ -6,6 +6,9 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/issuing/cards/object"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-04-22-fulfillment-error-to-issuing-card-cancellation-and-replacement-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07.md"
+   - "stripe-changelog-clover-2025-11-17-issuing-fraud-warnings-2026-11-07.md"
+   - "stripe-changelog-clover-2025-09-30-issuing-card-second-line-2026-11-07.md"
+   - "stripe-api-issuing-cards-object-2026-11-07.md"
+@@ -17,6 +20,12 @@
+ The November 7, 2026 [[stripe|Stripe]] reference describes `issuing.card`, a physical or virtual Card associated with an Issuing Cardholder. The reference lists USD cards in the US, EUR in the EU and GBP in the UK. The Card's spending controls, lifecycle status and shipping details are distinct from the Cardholder's fields (raw lines 211–244 and 300–331).
+ 
+ - [[source-stripe-api-issuing-cards#August 2022 physical Issuing Card shipping test helpers]] — 2022-08-01 reference. August 2022 test-mode physical Issuing shipping status endpoints.
++
++### April 2026 Dahlia Issuing card presence spending controls
++
++The April 22, 2026 Dahlia changelog adds Issuing spending controls that can allow or block authorizations based on card presence. The REST table lists `spending_controls.allowed_card_presences` and `spending_controls.blocked_card_presences` on Card and Cardholder Create and Update requests and on the two returned objects. The [[source-stripe-api-issuing-authorizations-object#Overview|Issuing Authorization]] object separately adds `card_presence`, which shows the assessed presence so integrations can understand which authorizations these controls will decline.
++
++The Go and .NET rows list the fields for both objects and their Create-linked bindings. The direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. The note leaves the accepted values, card-presence classification, rule precedence, and decline payload unspecified. See [[stripe-issuing#Cardholders and cards|Issuing Cardholders and cards]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
+ ## Card activation and cancellation
+ 
+@@ -35,6 +44,18 @@
+ The note directs integrations to `issuing_card.updated` for warning changes resulting from cardholder reports. Radar can separately update the field when Stripe detects a possible compromise. The note gives no equivalent event rule for Radar-origin updates and no delivery guarantee. REST and seven SDK tables show the Card object field. The direct REST upgrade uses `Stripe-Version: 2025-11-17.clover`. (Lines 15–17 and 21–78.)
+ 
+ See [[source-stripe-api-issuing-cards#Card routes and events|Issuing Card routes and events]], [[source-stripe-api-issuing-authorizations-object#November 2025 Clover Issuing fraud risk assessments|the separate Authorization assessment]], and [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]].
++
++### March 2026 Dahlia Issuing Card lifecycle controls
++
++The March 25, 2026 Dahlia changelog says to set `lifecycle_controls.cancel_after.payment_count` when [[source-stripe-api-issuing-cards-create#Replacement and optional fields|creating a virtual Issuing Card]]. Stripe automatically cancels the card at the configured number of non-zero payment authorizations and transactions. Penny authorizations count. Non-payment actions, such as authorization advice, do not count.
++
++The REST and SDK change tables list `lifecycle_controls` on the Issuing Card object. The Create instruction comes from the prose. The direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. The release leaves the allowed count range, authorization and transaction pairing, Update support, cancellation timing, and event behavior unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
++### April 2026 Dahlia Issuing Card fulfillment failure
++
++The April 22, 2026 Dahlia changelog adds `fulfillment_error` to the Issuing Card object’s `cancellation_reason` and `replacement_reason` enums. Its [[source-stripe-api-issuing-cards-retrieve#Related|Retrieve a Card]] example applies when a physical card was canceled and reissued because of fulfillment issues. The prose calls the returned value a status, while the REST change table places it on the two reason fields. Integrations that read those fields should handle the new enum value.
++
++Python, PHP, Node.js, and Go list the reason additions. The change tables mark Ruby, Java, and .NET unaffected. The direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. The release leaves a separate lifecycle state, request-side acceptance, per-card response placement, and reissue automation unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
+ ## Virtual-card credential fields
+ 
+@@ -57,6 +78,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07|March 2026 Dahlia Issuing Card lifecycle controls changelog]]
++- [[raw/stripe-changelog-dahlia-2026-04-22-fulfillment-error-to-issuing-card-cancellation-and-replacement-2026-11-07|April 2026 Dahlia Issuing Card fulfillment failure changelog]]
++- [[raw/stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07|April 2026 Dahlia Issuing card presence spending controls changelog]]
+ - [[raw/stripe-changelog-clover-2025-11-17-issuing-fraud-warnings-2026-11-07|November 17, 2025 Clover Issuing fraud warnings changelog]]
+ - [[raw/stripe-changelog-clover-2025-09-30-issuing-card-second-line-2026-11-07|September 30, 2025 Clover Issuing Card second line changelog]]
+ - [[raw/stripe-api-issuing-cards-object-2026-11-07|Issuing Card object, captured 2026-11-07]]

@@ -2,10 +2,11 @@
 title: "Stripe: UPI Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/upi"
 raw_files:
+  - "stripe-changelog-dahlia-2026-03-25-adds-support-for-the-upi-payment-method-2026-11-07.md"
   - "stripe-payments-upi-2026-11-07.md"
   - "stripe-upi-2025.md"
 tags: [stripe, real-time-payments, upi, india, inr, qr-code, recurring, e-mandate, connect, disputes]
@@ -23,6 +24,16 @@ The guides describe Dashboard enablement for Stripe front ends, list Invoicing, 
 
 The May real-time payments hub invites UPI beta participation. The separate [March 25 Dahlia changelog](https://docs.stripe.com/changelog/dahlia/2026-03-25/adds-support-for-the-upi-payment-method) adds a versioned UPI API contract and its Impact text mentions Indian customers outside India. The dated direct overview and support matrix separately list India customer location. These records leave general availability and eligibility for a particular account unresolved. UPI as a funding source through Link has a separate eligibility and limit scope. See [[source-stripe-real-time-payments]] and [[source-stripe-link-payment-methods]].
 
+- [[source-stripe-india-recurring-payments#November 2026 Stripe India recurring payments]] — Dated India recurring payment and mandate workflows.
+
+### March 2026 Dahlia UPI payment method API support
+
+The March 25, 2026 Dahlia changelog announces UPI for one-time and recurring payments. Its Impact section names customers in India and Indian customers outside India. The separately dated direct guides above list India as the customer location. The changelog leaves precise eligibility, account enablement, and presentment currency unspecified.
+
+The REST table lists `upi` under Checkout Session Create and returned Checkout Session `payment_method_options`. For PaymentIntent and SetupIntent it lists `upi` within `payment_method_data` and `payment_method_options` on Create, Update, and Confirm, and within `payment_method_options` on the returned objects. It adds `upi_handle_redirect_or_display_qr_code` to both objects’ `next_action`. The table also lists UPI fields for PaymentMethod, PaymentMethodConfiguration, Mandate, Charge, ConfirmationToken, PaymentRecord, PaymentAttemptRecord, and SetupAttempt.
+
+The separate REST enum row names `upi` for Checkout Session Create `payment_method_types`, among other surfaces. Its PaymentLink Create, Update, and object labels all point to the same PaymentLink Create `payment_method_types` fragment. That shared locator leaves the exact Update and object enum contracts unverified here. Some PaymentIntent and SetupIntent labels likewise point to Checkout exclusion fields or ConfirmationToken anchors, leaving their exact enum scope unresolved. The language binding tables have narrower coverage in places. For example, the Go parameter row omits Intent Update, and the .NET parameter row lists Intent Create and object fields without the separate Confirm and Update bindings listed in REST. The direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. See [[source-stripe-upi-accept-payment#May integration paths|May UPI integration paths]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+
 ## Refunds and disputes
 
 Full and partial refunds are available up to 60 days after the original payment. Refunds are asynchronous and can take up to seven business days. Stripe sends `refund.updated` or `refund.failed` for the final state. The Refund object transitions to `succeeded` or `failed`. If it fails, Stripe returns the amount to the merchant's Stripe balance, and the merchant arranges an alternative refund. See May lines 44–50 and 113–115 and November lines 45–51 and 114–116.
@@ -39,5 +50,6 @@ The customer can dispute a charge through their bank or payment service provider
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-dahlia-2026-03-25-adds-support-for-the-upi-payment-method-2026-11-07|March 2026 Dahlia UPI payment method changelog]]
 - [[raw/stripe-payments-upi-2026-11-07|November 7, 2026 UPI payments]] — Full direct method overview
 - [[raw/stripe-upi-2025|May 6, 2026 UPI payments]] — Earlier full direct method overview

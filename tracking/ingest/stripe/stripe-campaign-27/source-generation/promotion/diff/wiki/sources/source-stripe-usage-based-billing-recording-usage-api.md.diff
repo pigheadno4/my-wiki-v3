@@ -1,0 +1,38 @@
+--- wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md
++++ wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: Record Usage for Billing with the API"
+ type: source
+ date_ingested: 2026-11-09
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-09-30-usage-based-billing-v2-meter-events-api-2026-11-07.md"
+   - "stripe-api-v2-billing-meter-event-sessions-create-async-2026-11-07.md"
+   - "stripe-api-v2-billing-meter-events-create-2026-11-07.md"
+@@ -40,6 +41,14 @@
+ - [[source-stripe-api-v2-core-events-retrieve#Retrieve a recent Event by ID]] — Retrieve the versioned v2 Event by ID for the separate thin-notification handling flow.
+ 
+ - [[source-stripe-api-v2-core-event-destinations-list]] — Find v2 Event Destinations for thin meter errors. The List operation has its own URL redaction caveat.
++
++### April 2026 preview Billing Meter event value precision
++
++The April 22, 2026 preview rejects Billing Meter Event values with more than 15 significant digits. The synchronous API returns HTTP 400. Stripe reports asynchronous rejection through `v1.billing.meter.error_report_triggered` with `meter_event_value_too_many_digits`. The changelog advises validating values and reducing their precision before submission to avoid precision loss in usage aggregation.
++
++The REST change table adds the code to `reason.error_types[]` on both `v1.billing.meter.error_report_triggered` and `v1.billing.meter.no_meter_found`. The prose identifies the former as the asynchronous precision-rejection event. The latter appears in the enum table, which leaves its trigger for this error unestablished. See [[source-stripe-api-v2-core-events-event-types#Trigger and family locators|meter event trigger and family locators]].
++
++The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The inline event link uses `2026-04-22.dahlia`, and the REST enum links use the preview. The note leaves the significant-digit counting algorithm, synchronous response body, and asynchronous delivery timing unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
+ ### Create a Billing Meter Event API
+ 
+@@ -104,6 +113,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07|April 2026 preview Billing Meter event value precision changelog]]
+ - [[raw/stripe-changelog-acacia-2024-09-30-usage-based-billing-v2-meter-events-api-2026-11-07|Meter Event Stream launch and dated throughput, API 2024-09-30.acacia]]
+ - [[raw/stripe-api-v2-billing-meter-event-sessions-create-async-2026-11-07|November 2026 async Meter Event Stream submission reference]]
+ - [[raw/stripe-api-v2-billing-meter-events-create-2026-11-07|November 2026 Create a Billing Meter Event with synchronous v2 validation]]

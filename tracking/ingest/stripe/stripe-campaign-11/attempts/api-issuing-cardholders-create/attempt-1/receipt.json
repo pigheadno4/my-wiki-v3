@@ -1,0 +1,95 @@
+{
+  "job_id": "api-issuing-cardholders-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cardholders/create",
+  "raw_path": "raw/stripe-api-issuing-cardholders-create-2026-11-07.md",
+  "raw_sha256": "f9e84893bfb2a4d7b96085116d812c000cc1719be7b8ef6fc847d29a7f85f773",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    },
+    {
+      "start": 70,
+      "end": 127
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The maximum length of this field is 24 characters. This field cannot contain any special characters or numbers.",
+      "location": "raw/stripe-api-issuing-cardholders-create-2026-11-07.md:76"
+    },
+    {
+      "text": "This is required for all cardholders who will be creating EU cards.",
+      "location": "raw/stripe-api-issuing-cardholders-create-2026-11-07.md:93"
+    },
+    {
+      "text": "If Stripe’s review of the cardholder’s identity information isn’t complete, authorizations might be blocked, even if its `status` is `active`.",
+      "location": "raw/stripe-api-issuing-cardholders-create-2026-11-07.md:111"
+    },
+    {
+      "text": "Cards attached to this cardholder will decline all authorizations with a `cardholder_inactive` reason.",
+      "location": "raw/stripe-api-issuing-cardholders-create-2026-11-07.md:114"
+    },
+    {
+      "text": "If you’re issuing Celtic Spend Cards, then Individual cardholders must accept Authorized User Terms prior to activating their card.",
+      "location": "raw/stripe-api-issuing-cardholders-create-2026-11-07.md:123"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes Stripe material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 520–528 and targeted Issuing search",
+      "finding": "Indexes Radar for Issuing; no equivalent Issuing Cardholder creation route."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Lines 193–197",
+      "finding": "Radar for Issuing is authorization scoring, distinct from enabling a Cardholder."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–28",
+      "finding": "Scopes fraud evaluation to the Issuing authorization stage."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cardholders-2026-11-07.md",
+      "scope": "Lines 1–35 (complete)",
+      "finding": "Confirms the exact creation path, purpose and distinct update/retrieve/list routes."
+    },
+    {
+      "path": "raw/stripe-issuing-other-choose-cardholder-2026-11-07.md",
+      "scope": "Lines 1–49 (complete)",
+      "finding": "Separate guide gives default individual, type immutability, individual details and terms guidance and account-specific company-type error example. The endpoint separately calls out Celtic activation terms."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cards-create-2026-11-07.md",
+      "scope": "Lines 1–180 (complete earlier in this lane)",
+      "finding": "Separate Card Create requires a Cardholder ID and documents inactive card default and card_inactive, distinct from Cardholder active default and cardholder_inactive."
+    }
+  ],
+  "findings": [
+    "POST /v1/issuing/cardholders requires billing address and printed name. Name is at most 24 characters and cannot contain numbers or special characters. A secret-key Endive sample creates an individual with contact and US billing data.",
+    "phone_number is labeled optional generally, normalized to E.164, and required for cardholders who will create EU cards. Preferred locales control 3DS and one-time password messages.",
+    "Cardholder status defaults active. Incomplete Stripe identity review can still block authorizations; inactive attached cards decline with cardholder_inactive. The non-live example is active while also displaying past-due requirements, illustrating separate fields.",
+    "Cardholder type is optional, individual or company. Company's availability depends on use case; the individual clause requires Authorized User Terms before Celtic Spend Card activation. The separate type-choice guide supplies its own broader individual-information/terms and program context.",
+    "Success returns an Issuing Cardholder. Endpoint-specific create failure codes and onboarding eligibility are not established by this capture."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed Issuing material addresses later authorization scoring, leaving creation and enablement undercovered. Required printed-name validation, EU phone and program terms, and active-but-blocked authorization semantics are durable integration facts. Group with the separate Card lifecycle to avoid treating the two statuses and decline reasons as interchangeable.",
+  "proposed_routing": "Add an Issuing Cardholders create subsection or REST source under a Stripe Issuing provider-index route. Cross-link Card Create and the cardholder type guide for distinct resource state and program requirements. Retain a contextual link to Radar authorization evaluation.",
+  "uncertainties": [
+    "The example does not establish an approved identity review, fulfilled requirements, issued card, live eligibility or successful authorization.",
+    "The capture does not define exact nested billing, company, individual, or spending-control fields, minimum API version or endpoint-specific validation payloads.",
+    "The Celtic clause is activation-specific. Preserve the separate guide's broader wording and the account/program type limitation without assuming universal acceptance or company creation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/cardholders/create creates an Issuing Cardholder via POST /v1/issuing/cardholders; the individual sample uses secret-key auth and Stripe-Version 2026-10-28.endive (raw lines 5-24). Billing address and printed name are required; the name is up to 24 characters with no numbers or special characters (raw lines 70-76). Phone is generally optional but required for cardholders creating EU cards, and is normalized to E.164. Optional preferred locales affect 3DS and OTP messages (raw lines 92-102). Cardholder status defaults active, but incomplete identity review may still block authorizations. Inactive Cardholders' attached cards decline with cardholder_inactive (raw lines 107-114). Optional type is individual/company; company may be unavailable for a program; individual Celtic Spend Card users must accept Authorized User Terms before card activation (raw lines 116-123). Success returns a Cardholder, and the example combines active with past-due requirements and is non-live (raw lines 43-66, raw lines 125-127). No exact Create error, complete identity criteria, live issuance or approved authorization is supplied. Use the Stripe Issuing resource family and keep the Radar authorization evaluation route separate.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/cardholders/create. Follow wiki/index.md → wiki/stripe-index.md; the indexed Radar for Issuing section gives authorization decisioning, not the cardholder setup contract. A dedicated Issuing Cardholders route should surface required field validation (raw lines 70-76), conditional EU phone and Celtic terms (raw lines 92-96, raw lines 116-123), and active status versus identity review and inactive decline scope (raw lines 107-114). Linked field and 3DS/type guides are navigation beyond the endpoint's inline statements (raw lines 72-73, raw lines 92-96, raw lines 116-123). Preserve the non-live Endive fixture, separation from the Issuing Card default/status, program limits and absence of exact errors or confirmed eligibility (raw lines 11-16, raw lines 43-66)."
+  }
+}

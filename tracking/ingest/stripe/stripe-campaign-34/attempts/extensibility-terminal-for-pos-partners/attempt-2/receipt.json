@@ -1,0 +1,101 @@
+{
+  "job_id": "extensibility-terminal-for-pos-partners",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/extensibility/terminal-for-pos-partners",
+  "raw_path": "raw/stripe-extensibility-terminal-for-pos-partners-2026-11-07.md",
+  "raw_sha256": "c3c3fa502e925a9f9018557baba8aa7c86747d4889f52fbf75344ce677e9c694",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 122
+    },
+    {
+      "start": 123,
+      "end": 250
+    },
+    {
+      "start": 251,
+      "end": 372
+    }
+  ],
+  "quotes": [
+    {
+      "text": ".NET: No, Java: Yes",
+      "location": "raw/stripe-extensibility-terminal-for-pos-partners-2026-11-07.md:34"
+    },
+    {
+      "text": "your provider must create and return a new token for each request.",
+      "location": "raw/stripe-extensibility-terminal-for-pos-partners-2026-11-07.md:118"
+    },
+    {
+      "text": "Refunds are initially returned as `succeeded` and can later transition to `failed` asynchronously",
+      "location": "raw/stripe-extensibility-terminal-for-pos-partners-2026-11-07.md:183"
+    },
+    {
+      "text": "within the last 24 hours, on the same local network",
+      "location": "raw/stripe-extensibility-terminal-for-pos-partners-2026-11-07.md:212"
+    },
+    {
+      "text": "the PaymentIntent response returns `id=null`",
+      "location": "raw/stripe-extensibility-terminal-for-pos-partners-2026-11-07.md:238"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Provider route at line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Terminal implementation and refunds entries at 144–180 and Stripe Terminal concept at 5005",
+      "finding": "Existing standalone SDK, reader, offline and refund authorities leave the partner-specific combined guide unrepresented."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal.md",
+      "scope": "Connection Types, Integration Paths and SDKs (29–69), Key Features (120–127)",
+      "finding": "Navigation to architecture and offline evidence; its general offline bullet has a 30-day same-location wording that should not be merged with this guide’s 24-hour same-reader/same-network requirement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-offline-collect-card-payments.md",
+      "scope": "Prerequisites, offline intent behavior and maximum sections (26–57)",
+      "finding": "Existing offline protocol route; its prerequisite wording is same reader type/same Location in 30 days."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-refunds.md",
+      "scope": "Key Takeaways and November Reader Refund Payment API (18–49)",
+      "finding": "Routes to linked and Interac refund operations separately from the POS/PMS guide's status and fallback polling wording."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "November charge types and insufficient-balance discussion (18–32, 151–161)",
+      "finding": "Existing general Connect route uses pending handling and separate reversal/account-debit boundaries; the POS/PMS statement should remain attributed to its own guide."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-terminal-ios.md",
+      "scope": "StripeTerminal@6.0.0 Additive Full Ingest, reader delegates and simulator configuration, lines 165–215",
+      "finding": "Version-scoped adjacent repository navigation describes simulator offline access changes and retained live-mode rejection."
+    }
+  ],
+  "findings": [
+    "Partner SDK matrix supports offline for mobile and desktop SDK groups but excludes JavaScript and server-driven; Java reader support conflicts internally.",
+    "The offline section gives its own same-reader local-network 24-hour condition, separate 30-day firmware condition, null offline PaymentIntent ID and a USD 10,000 limit.",
+    "Linked refunds may fail after an initial succeeded response; Interac requires original-card presentation, and unlinked refunds require access.",
+    "Terminal direct-charge refund guidance for zero merchant balance needs separate attribution from the general Connect charge guidance.",
+    "The partner guide explicitly rules out simulated-reader offline testing and gives a physical hardware setup."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dated guide provides partner-specific capability selection and operational offline, refunds and monitoring rules not captured together in existing routes, including contradictions requiring visible scope.",
+  "proposed_routing": "Create wiki/sources/source-stripe-extensibility-terminal-for-pos-partners.md, indexed alongside Terminal integration and linked from wiki/concepts/stripe-terminal.md#Integration Paths. Route offline and refund details to their distinct existing sources and preserve the partner guide’s exact claims.",
+  "uncertainties": [
+    "The capture does not reconcile the Java smart-reader prose with its Java WisePad 3/M2 matrix row.",
+    "The exact relationship between the 24-hour same-reader/same-network claim and existing 30-day offline connection wording is unestablished.",
+    "The exact relationship between this Terminal direct-charge zero-balance refund statement and general Connect insufficient-funds pending guidance is unestablished.",
+    "Examples are documented guidance, with no observed reader, refund or payment outcome.",
+    "Keep the partner guide's simulator statement separate from version-specific iOS test behavior and live availability."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/extensibility/terminal-for-pos-partners — The November 7 POS/PMS partner guide describes Terminal application, backend, reader and SDK roles. Its matrix puts offline support in iOS, Android, React Native, Java and .NET, not JavaScript or server-driven. Tap to Pay is mobile SDK only. Java is listed as smart-reader-only in prose but shown as supported for WisePad 3/M2 in the table (raw lines 11-41 and raw lines 266-274). Register readers to a Location. Use fresh connection tokens per provider request, and create PaymentIntents on the client for offline use. The card-payment example requires recollection after a decline, and distinguishes canceling a pre-capture PaymentIntent from canceling an in-progress reader action (raw lines 57-74 and raw lines 116-175). Linked refunds exclude Interac, can move from initially succeeded to failed, and route to refund.failed or a staged polling fallback. Interac requires the original card in person; unlinked refunds are gated. The guide’s direct-charge paragraph says refunds use the merchant balance and fail at zero unless account debits are enabled (raw lines 177-204 and raw lines 364-372). Offline requires prior connection to the same reader using a valid token within 24 hours and the same network, with a separate 30-day software-update condition. The guide describes configuration, local encrypted storage and forwarding, a null initial intent ID, a USD 10,000 limit, no swipe and an SCA-region tap restriction. It recommends local metadata for reconciliation, and expressly rules out testing offline mode with a simulated reader, providing a physical-reader and hotspot test instead. Documentation does not show a completed transaction or refund (raw lines 206-264 and raw lines 302-319 and raw lines 352-354).",
+    "Q2": "https://docs.stripe.com/extensibility/terminal-for-pos-partners — Use source_required for the partner-specific workflow near the Terminal integration sources in wiki/stripe-index.md and wiki/concepts/stripe-terminal.md#Integration Paths. Standalone SDK/reader, offline collection and Terminal refund pages cover adjacent operations; setup and SDK links in this capture are navigation, but the matrix discrepancy, expiry and fresh-token guidance, offline client creation and forwarding and asynchronous refund handling are material dated evidence (raw lines 24-41 and raw lines 116-150 and raw lines 177-264). Preserve Java prose versus table, this guide’s 24-hour same-reader/network boundary versus existing wiki 30-day same-type/location wording, and the distinct firmware requirement. Keep the partner direct-charge zero-balance paragraph separate from the general Connect insufficient-funds route and avoid inferring shared runtime behavior (raw lines 26-35 and raw lines 208-214 and raw lines 364-372). Its offline test section excludes simulated readers in this partner guide and gives a physical hardware setup (raw lines 302-319). Route separately to the version-specific notes in wiki/concepts/stripe-terminal.md#iOS 6.0.0 migration boundary and wiki/sources/stripe/github/source-github-stripe-terminal-ios.md#StripeTerminal@6.0.0 Additive Full Ingest, whose simulator scope supplies neither universal SDK behavior nor live availability."
+  }
+}

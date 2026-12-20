@@ -1,0 +1,77 @@
+{
+  "job_id": "api-issuing-authorizations-test-mode-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/authorizations/test_mode_create",
+  "raw_path": "raw/stripe-api-issuing-authorizations-test-mode-create-2026-11-07.md",
+  "raw_sha256": "ccaa32f22ba2225615d6b7070359c6ca2ae77155353d0a404cc435e235549e05",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    },
+    {
+      "start": 70,
+      "end": 133
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Card associated with this authorization.",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-create-2026-11-07.md:71"
+    },
+    {
+      "text": "How the card details were provided. Defaults to online.",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-create-2026-11-07.md:80"
+    },
+    {
+      "text": "If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve.md#approve_issuing_authorization-amount) to control how much to hold for the authorization.",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-create-2026-11-07.md:107"
+    },
+    {
+      "text": "The digital wallet used for this transaction. One of `apple_pay`, `google_pay`, or `samsung_pay`. Will populate as `null` when no digital wallet was utilized.",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-create-2026-11-07.md:125"
+    },
+    {
+      "text": "An Authorization object",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-create-2026-11-07.md:133"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 519–528 and 818–837; v1 Event types entry at line 954",
+      "finding": "Routes Radar for Issuing and event taxonomy without a dedicated sandbox Authorization-create recipe."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–28",
+      "finding": "Discusses issuing authorization risk scoring, a distinct operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "Lines 12–25",
+      "finding": "Gives separate preview and selection qualifications for Issuing event types without establishing which events this test helper fires."
+    }
+  ],
+  "findings": [
+    "This test helper creates an Issuing Authorization for a required Card. Optional amount and merchant_amount are in their respective smallest currency units; currency and merchant_currency default to card currency.",
+    "Test inputs let integrations exercise how card details were supplied, network, verification, wallet and merchant contexts, plus optional amount control. The amount control flag is tied to providing the amount used for the authorization hold.",
+    "The Endive illustration shows approved=true and reversed with no transactions. It also shows keyed_in while omitting authorization_method in the request, despite the documented online default."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Radar and event sources cannot answer how to create a test authorization with controlled amount and payment context. A grouped Issuing API route should cover this setup operation, test scope and the sample/default discrepancy.",
+  "proposed_routing": "Add a dated Create a test-mode Issuing Authorization entry under Stripe API reference → Issuing Authorizations, with related navigation to authorization operations, v1 event taxonomy and Radar risk scoring.",
+  "uncertainties": [
+    "There is no guaranteed approval, known state transition sequence, event delivery, live funds hold, specific error contract or universal minimum version in this capture.",
+    "The fixture's status and method do not establish defaults. Nested data and approve links are navigation; read the approval contract before applying a controllable amount."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/authorizations/test_mode_create documents creating a test-mode Issuing Authorization via authenticated POST /v1/test_helpers/issuing/authorizations. The Endive example passes amount and card; the card is the required input (raw lines 5-17 and raw lines 68-77). Amounts use the smallest unit of the associated currency, and omitted currency or merchant_currency defaults to card currency. The optional authorization_method defaults to online and has documented method distinctions, including keyed-in with unknown card presence in test mode. Merchant, network, fleet, fuel, verification and wallet settings are optional, as is enabling amount control to supply an amount to hold (raw lines 73-129). The response is an Authorization (raw lines 131-133). The non-live JSON gives approved=true, status=reversed and no transactions; its keyed_in method differs from the documented default for the shown omission (raw lines 11-17, raw lines 23-39 and raw lines 51-64). No actual approval, capture, failure or event outcome is given.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/authorizations/test_mode_create. wiki/index.md → wiki/stripe-index.md provides Issuing Risk and v1 event taxonomy, but lacks the sandbox setup contract for creating an authorization for a given card and shaping method, merchant, currency and controllable hold cases (raw lines 68-129). Those are factual test inputs. A dated grouped Issuing Authorization reference should keep the Endive sample distinct from a version floor and preserve the documented online default alongside the keyed_in fixture (raw lines 11-17, raw lines 23-39 and raw lines 79-92). The nested field and approve targets are navigation. Do not infer a live-funds or webhook outcome."
+  }
+}

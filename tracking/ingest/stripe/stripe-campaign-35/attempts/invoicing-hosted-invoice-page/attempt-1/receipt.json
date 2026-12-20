@@ -1,0 +1,87 @@
+{
+  "job_id": "invoicing-hosted-invoice-page",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/hosted-invoice-page",
+  "raw_path": "raw/stripe-invoicing-hosted-invoice-page-2026-11-07.md",
+  "raw_sha256": "e205d65e28b3ebbf5a00ec3ad1e63b69e94a9c80a066b8654daf3d24ede8cf1a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 105
+    },
+    {
+      "start": 106,
+      "end": 150
+    }
+  ],
+  "quotes": [
+    {
+      "text": "In all cases, the expiration window is never longer than 120 days.",
+      "location": "raw/stripe-invoicing-hosted-invoice-page-2026-11-07.md:28"
+    },
+    {
+      "text": "we return a 400 error with a `URL expired` body response.",
+      "location": "raw/stripe-invoicing-hosted-invoice-page-2026-11-07.md:40"
+    },
+    {
+      "text": "they can use it on the hosted invoice page even when the invoice’s payment method configuration doesn’t include it.",
+      "location": "raw/stripe-invoicing-hosted-invoice-page-2026-11-07.md:70"
+    },
+    {
+      "text": "is set to `always` if the customer selects the checkbox, and `limited` if they don’t.",
+      "location": "raw/stripe-invoicing-hosted-invoice-page-2026-11-07.md:89"
+    },
+    {
+      "text": "If [card installments](https://docs.stripe.com/payments/installments.md) is enabled on the invoice and by the customer, the payment method is always saved.",
+      "location": "raw/stripe-invoicing-hosted-invoice-page-2026-11-07.md:136"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1377–1387, 3331",
+      "finding": "Invoice operation/object routing and a separately dated Accounts v1 hosted saving control."
+    },
+    {
+      "path": "wiki/sources/source-stripe-invoicing-link.md",
+      "scope": "35–39",
+      "finding": "Hosted URL and Invoice Status already summarizes expiry, minimum validity and separate finalization/state status."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "84–88",
+      "finding": "Dated account control documents the field but leaves values, defaults and consent rules unspecified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "112",
+      "finding": "Invoice object source gives nullable hosted_invoice_url and invoice_pdf when not finalized."
+    }
+  ],
+  "findings": [
+    "A private URL shows invoice status, permits enabled payment, and supplies invoice/receipt PDFs. Expiration is 30 days after due date or finalization if no due date, capped at 120 days, with at least 10 days' validity for URLs shown in Dashboard or retrieved via API. Expired URLs generally redirect, with original-recipient recovery and non-browser PDF `400 URL expired` exception (raw lines 9-40).",
+    "Hosted links appear in invoice emails, PDF footers and `hosted_invoice_url` when enabled. Dashboard defaults, per-invoice methods and branding are configurable. An existing customer default method can remain usable outside invoice configuration (raw lines 42-70).",
+    "One-time save modes Offer/Never/Always have separate consent and redisplay effects. Offer is default for new accounts created after May 30, 2025. Connected Accounts v1 create/update uses `settings.invoices.hosted_payment_method_save`. Returning users see saved Card, Link, ACH or SEPA with `allow_redisplay=always`, narrower than the reusable-method save list (raw lines 72-128).",
+    "Attached subscriptions with no invoice default, scheduled payments, enabled installments, and `setup_future_usage` of `off_session` or `on_session` can override the regular setting. Deprecated Sources lacks an Offer consent checkbox. Adaptive Pricing, partial payments and public support settings provide additional Dashboard options (raw lines 130-150)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide adds high-value expired PDF recovery and saving consent, redisplay and override rules beyond existing URL and Accounts v1 documentation.",
+  "proposed_routing": "Add dated Hosted Invoice Page source under wiki/stripe-index.md#api/invoices and cross-link from wiki/sources/source-stripe-invoicing-link.md#Hosted URL and Invoice Status and wiki/sources/source-stripe-api-accounts-update.md#March 2025 Basil Hosted Invoice Page payment method saving.",
+  "uncertainties": [
+    "Offer subsection says installments suppress the consent checkbox and payment method is not saved; Overrides subsection says the method is always saved when installments are enabled on the invoice and by the customer. Carry both scoped statements explicitly. The guide does not establish their precedence for every configuration.",
+    "Pointers to method lists, scheduled payments, local legal consent or currency support and broader partial-payment mechanics do not independently supply a complete contract. No particular payment or recovery outcome is established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/hosted-invoice-page documents a private invoice URL for viewing, paying, and downloading invoice or receipt PDFs. It expires 30 days after the due date or, without one, 30 days after finalization, subject to the 120-day ceiling. URLs shown in Dashboard or freshly retrieved via API are guaranteed at least 10 days of validity. An expired link usually gives a `302` recovery redirect, with email reissue available to associated recipients. A non-browser request for an expired PDF can instead yield `400` and `URL expired`; retrieve the invoice or credit note again for a working link (raw lines 9-40). Dashboard config controls delivery, branding and allowed methods. The customer's existing default payment method can still appear despite the invoice’s configured list (raw lines 42-70). Offer is the default for new accounts created after May 30, 2025 and saves with consent, setting `allow_redisplay=always` when selected, otherwise `limited`. Never does not save and Always saves without the checkbox; both set `limited`. Only specified saved types with `always` are redisplayed, while the saveable list is broader. Connected Accounts v1 create/update accepts `settings.invoices.hosted_payment_method_save` as `offer`, `never`, or `always` (raw lines 72-128). Reusable-method overrides cover subscriptions without a customer invoice default, selected scheduled payments, installments and PaymentIntent `setup_future_usage` of `on_session` or `off_session`. Keep the Offer installment checkbox/no-save statement alongside the override for installments enabled on the invoice and by the customer, with exact precedence unresolved. Deprecated Sources disables Offer consent and saving (raw lines 86-94, 130-138). The guide also describes IP-based Adaptive Pricing, enabling partial payments, and public support display (raw lines 140-150).",
+    "Q2": "Use source_required for https://docs.stripe.com/invoicing/hosted-invoice-page. Add a dated provider guide beneath `wiki/stripe-index.md#api/invoices` and link it from `wiki/sources/source-stripe-invoicing-link.md#Hosted URL and Invoice Status` and `wiki/sources/source-stripe-api-accounts-update.md#March 2025 Basil Hosted Invoice Page payment method saving`. URL timing and account field identity already have routes. This source supplies the client-specific PDF failure/re-fetch flow, customer default exception, connected-account values, customer-consent modes, and saved-versus-redisplayed method distinctions. Preserve the qualified handling of installments and absence of a universal precedence rule (raw lines 20-40, 64-138). Linked settings and product guides and the screenshot are navigation without an account-specific payment or consent result (raw lines 14, 50-68, 74, 135-150)."
+  }
+}

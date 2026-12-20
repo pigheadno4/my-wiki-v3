@@ -1,0 +1,36 @@
+{
+  "job_id": "connect-payout-statement-descriptors",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Payout Statement Descriptors\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-05\noriginal_format: webpage\ncanonical_url: https://docs.stripe.com/payouts/statement-descriptors\nraw_files:\n  - \"stripe-connect-payout-statement-descriptors-2026-11-07.md\"\n  - \"stripe-payouts-statement-descriptors-2026-11-07.md\"\n  - \"stripe-payouts-statement-descriptors-2026.md\"\ntags: [stripe, payouts, statement-descriptor, bank-statement, connect]\n---\n\n## Summary\n\nThe May 11 and November 7, 2026 guides describe [[stripe]] statement descriptors for connected-account payouts. Stripe sends descriptor information to the beneficiary bank, which decides whether and how to display it.\n\n## Two Levels\n\n| Level | Scope | Set via |\n| --- | --- | --- |\n| Account-level | Automatic and manual payouts for the account | Dashboard payout settings |\n| Payout-level | One manual payout | Dashboard balance overview when creating the payout, or API `statement_descriptor` |\n\nStripe uses the payout-level descriptor if supplied, then the account-level descriptor, then the fallback `STRIPE` if neither is configured.\n\n### November 2026 Connect payout default descriptors\n\nThe November 7, 2026 Connect guide applies descriptor precedence to both manual and automatic payouts. If precedence reaches the platform-wide default configured in Connect Dashboard settings, the guide requires all three conditions for that default to apply.\n\n- The platform pays Stripe fees for the account or has platform controls for it.\n- The connected account lacks Stripe API access.\n- The connected account is described as not restricted from using `read_write` OAuth.\n\nThe same passage says Stripe API access requires Dashboard access and describes `read_write` as usable with Dashboard access and no explicit platform-control restriction. It leaves the practical combinations of those criteria unresolved. If the three conditions are unmet, the guide gives `STRIPE`, subject to external factors such as the processing bank. It also gives `STRIPE` when no descriptor is defined. See [default eligibility and fallback](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L17-L29) and [precedence note](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L58-L63).\n\nThe connected account’s customized setting uses Balance Settings with the connected account in `Stripe-Account` and input `payments[payouts][statement_descriptor]`. See [the Balance Settings example](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L31-L54). The payout-level Create input and [[#Standard US ACH transmission|standard US ACH transmission limit]] are separate scopes. The beneficiary bank decides what to display, and the Connect capture shows no bank statement result.\n\n## Standard US ACH transmission\n\nThe November 7, 2026 guide maps the descriptor for standard US ACH payouts to the ACH Company Entry Description field. The NACHA field limit is 10 characters. Stripe silently truncates longer values before submission to its banking partner. A descriptor of 10 characters or fewer fits that field, and display remains at the beneficiary bank's discretion.\n\nThe separate November [Create a payout API reference](../../raw/stripe-api-payouts-create-2026-11-07.md#L86-L93) documents a generic 22-character maximum for the request field and an initial `pending` Payout object when creation passes its initial checks. The 10-character limit applies to the later standard US ACH transmission.\n\n- [[source-stripe-api-payouts-create]] — Create API statement descriptor input. This guide separately scopes transmission and truncation.\n\n## API example\n\nThe May guide uses Node.js, and the November guide shows the equivalent cURL request. This is the May example's request shape.\n\n```js\nstripe.payouts.create({ amount: 100, currency: 'usd', statement_descriptor: 'Cactus Payouts 001' })\n```\n\nBoth captures show a `pending` response with the long descriptor echoed and a sample amount of `1100` despite the request's `100`. The illustrative response supplies no evidence of the transmitted value, eventual status, or bank display.\n\n## Related Pages\n\n- [[stripe-payouts]] — payout settings and statement descriptors\n\n## Raw Sources\n\n- [[raw/stripe-payouts-statement-descriptors-2026-11-07|November 7, 2026 payout statement descriptors guide]]\n- [[raw/stripe-payouts-statement-descriptors-2026|May 11, 2026 payout statement descriptors guide]] — verbatim guide with three SVG diagram references\n- [[raw/stripe-connect-payout-statement-descriptors-2026-11-07|Connect payout statement descriptors (2026-11-07)]]\n",
+  "quotes": [
+    {
+      "text": "only applies to a connected account’s payout under certain criteria.",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:19"
+    },
+    {
+      "text": "or you have [platform controls]",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:21"
+    },
+    {
+      "text": "The connected account doesn’t have access to the Stripe API.",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:22"
+    },
+    {
+      "text": "The connected account isn’t restricted from using the `read_write` OAuth scope.",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:23"
+    },
+    {
+      "text": "payments[payouts][statement_descriptor]=Cactus Payouts",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:37"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md",
+  "raw_sha256": "482c2b4971c134a58b969970a81bd62929548f4a495829642ae28620dc70acad",
+  "status": "candidate_ready"
+}

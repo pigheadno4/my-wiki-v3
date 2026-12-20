@@ -2,9 +2,11 @@
 title: "Stripe Tax ID Element"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-17
 original_format: webpage
 canonical_url: https://docs.stripe.com/elements/tax-id-element
 raw_files:
+  - "stripe-js-custom-checkout-create-tax-id-element-2026-11-07.md"
   - "stripe-tax-id-element-2025.md"
 tags: [stripe, elements, tax-id, vat, invoicing, address-element, checkout-sessions, payment-intents, beta]
 ---
@@ -26,6 +28,24 @@ The guide's demo also lets a user change theme and desktop or mobile parent widt
 The Checkout Sessions embedded-components example initializes Stripe with `betas: ["custom_checkout_tax_id_1"]`, initializes the Checkout Elements SDK with a client secret, creates a Tax ID Element with `visibility: "always"`, and mounts it. The Payment Intents Elements example instead uses `betas: ["elements_tax_id_1"]`, creates an Elements instance with a PaymentIntent client secret, then creates and mounts `taxId`. The beta flags are **shown in those April examples**; this same-URL November index does not establish whether they remain required.
 
 For the Payment Intents path, the April guide says a `CustomerSession` must be created **to save and redisplay the tax ID**. This is a conditional save/redisplay statement for that path, not a prerequisite to every Tax ID Element use; its current behavior is unverified here. Full examples and their client/server placement are at old raw:152-236.
+
+- [[source-stripe-api-customer-sessions-create#October 2025 preview Customer Session Tax ID Element]] — 2025-10-29.preview reference. Dated Customer Session tax_id_element component request and readback.
+
+- [[source-stripe-js-custom-checkout-update-business-name]] — November 2026 Stripe guide — Update the Customer's business name.
+
+- [[raw/stripe-js-elements-object-get-tax-id-element-2026-11-07]] — November 2026 raw reference — Retrieve a Tax ID Element.
+
+- [[raw/stripe-js-react-stripe-js-elements-tax-id-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — tax id element.
+
+## November 2026 Checkout Tax ID Element options
+
+The November 7 method capture covers `checkout.createTaxIdElement(options?: object)` on the [[source-stripe-js-custom-checkout|Checkout Elements SDK]]. The earlier sections retain the April guide's general visibility examples and separate Payment Intents path. The product variant index, November browser method, and [[stripe-checkout#Stripe.js 10.2.0 Checkout Elements Actions|10.2.0 package action declarations]] document different surfaces.
+
+- **Visibility.** Default `auto` is country-gated. `always` displays the Element and `never` hides it. With `name_collection.business.enabled: true` and `visibility: 'auto'`, the Element appears irrespective of country, showing only the business-name field in countries without tax ID collection (2026-11-07 factory raw lines 13–18).
+- **Collection and validation.** `fields.businessName` defaults to `auto`. When business name collection is enabled on the Session, `fields.businessName: 'never'` signals that the integration provides the value through its own input and `updateBusinessName()`. If Session business-name collection is enabled and `name_collection.business.optional` is false, the SDK forces `validation.businessName.required` to `always`. Tax ID requiredness is configured separately and defaults to `auto` (factory raw lines 19–42). See [[source-stripe-js-custom-checkout-update-business-name|the updateBusinessName action]] for the `confirm()` `IntegrationError` when the mounted Tax ID Element already shows the business-name field.
+- **Verification.** `verification.taxId.mode` defaults to `never`. `if_supported` enables real-time checks for supported tax ID types and requires Tax Complete or Tax Custom. The Element emits `loaderror` if the account is ineligible (factory raw lines 43–51).
+
+- [[raw/stripe-js-react-stripe-js-checkout-tax-id-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — tax id element.
 
 ## Listed Regions in the April 21 Capture
 
@@ -52,6 +72,9 @@ The old guide lists 95 country and region codes: North America 6, South America 
 
 - [[stripe-elements-tax-id-element-2026-11-07]] — November 7 same-URL variant index linking Checkout Sessions embedded-components and Payment Intents elements; linked bodies are not part of this capture
 
+- [[raw/stripe-js-elements-object-create-tax-id-element-2026-11-07]] — November 2026 raw reference — Create a Tax ID Element.
+
 ## Raw Sources
 
+- [[raw/stripe-js-custom-checkout-create-tax-id-element-2026-11-07|Checkout Tax ID Element factory (2026-11-07)]]
 - [[stripe-tax-id-element-2025]] — April 21 captured guide with region list and both API-path examples

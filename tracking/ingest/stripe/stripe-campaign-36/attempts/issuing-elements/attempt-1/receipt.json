@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-elements",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/elements",
+  "raw_path": "raw/stripe-issuing-elements-2026-11-07.md",
+  "raw_sha256": "d315c4b0fd1b88d86e8ab237867afee14c9d76186907542ca28d1ab2b31c110e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 240
+    },
+    {
+      "start": 241,
+      "end": 462
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The sensitive data renders inside Stripe-hosted iframes and never touches your servers.",
+      "location": "raw/stripe-issuing-elements-2026-11-07.md:9"
+    },
+    {
+      "text": "Your endpoint is responsible for authenticating that the requesting user has permission to see the requested card’s details.",
+      "location": "raw/stripe-issuing-elements-2026-11-07.md:93"
+    },
+    {
+      "text": "Ephemeral keys for Issuing Elements expire after 15 minutes.",
+      "location": "raw/stripe-issuing-elements-2026-11-07.md:196"
+    },
+    {
+      "text": "Specifically, you need to apply two-factor authentication (2FA) before granting access to any page that uses `issuingCardPinDisplay`.",
+      "location": "raw/stripe-issuing-elements-2026-11-07.md:439"
+    },
+    {
+      "text": "The returned card object has PCI fields (such as the number) fully removed from the `result.issuingCard` payload.",
+      "location": "raw/stripe-issuing-elements-2026-11-07.md:445"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–11",
+      "finding": "Routes to Stripe-specific concepts and sources."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 904–925, 1287–1298 and 1558–1592",
+      "finding": "Links Account Session embedded Issuing Card and v1 Ephemeral Key Create separately. Issuing Elements has a distinct web integration scope."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards",
+      "finding": "Existing card route covers Card and Cardholder lifecycle and an embedded card view, with a gap for Stripe.js Issuing Elements."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-ephemeral-keys-create.md",
+      "scope": "Resource scope, Request and response example",
+      "finding": "Describes Issuing card selector and nonce, but gives no universal lifetime. The selected capture adds the scoped 15-minute and client-mount workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-sessions-object.md",
+      "scope": "November 2026 Connect embedded issuing card",
+      "finding": "Account Session component has account-level permission and its own callback flow. Distinguish it from this per-card Stripe.js authorization flow."
+    }
+  ],
+  "findings": [
+    "Nonce creation in the browser, authenticated per-card server key exchange, hosted iframe boundary, and client retrieval-before-mount establish the web integration order.",
+    "The capture gives Connect feature access and initialization conditions, different fixture API versions, 15-minute refresh and explicit Connect mount failure before card retrieval.",
+    "The dated availability table has a live physical PAN/CVC exception with access plus beta flag, a sandbox distinction, and a separate PIN 2FA rule.",
+    "Copy and private-preview web wallet provisioning are separate UI surfaces. The raw contains a credential-shaped fixture, excluded from quoting or reproduction."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide adds a complete distinct Stripe.js card-display flow with auth and prerequisites, expiring session material, live gating, and PIN security controls absent from generic key Create and the Account Session embedded component.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-elements.md under wiki/stripe-index.md#api/issuing. Cross-link wiki/concepts/stripe-issuing.md#Cardholders and cards, wiki/sources/source-stripe-api-ephemeral-keys-create.md#Resource scope, and wiki/sources/source-stripe-api-account-sessions-object.md#November 2026 Connect embedded issuing card.",
+  "uncertainties": [
+    "The capture does not establish present access, actual key exchange, runtime card display or account PCI compliance. The Connect fixture includes credential-shaped material at raw line 71 and its value should not be reproduced.",
+    "The copy prose names number, expiry and CVC while the options table also lists PIN. Do not infer an access or 2FA bypass.",
+    "The provided API-version values are distinct example pins and must not be promoted to universal minimums."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/elements describes browser-side Issuing Elements using Stripe-hosted iframes for sensitive data and an authenticated server endpoint that verifies permission to view the requested card. The browser creates the single-use nonce and sends it with card_id; the server exchanges for a card-scoped short-lived key and returns its ephemeral secret to the browser. The guide gives a 2020-03-02 minimum and separate example pins, with a Connect account header on the Connect server side (raw lines 9-60, raw lines 73-93). Client retrieval runs before element creation. Connect requires approved access, configured connected-account context and beta flags, and the guide gives authorization and missing-retrieve failure modes. Refresh at 15 minutes and update Elements with the new nonce and key (raw lines 95-198). The guide defaults live PAN/CVC to virtual cards, documents sandbox differences, and requires specific access and the beta for live physical PAN/CVC (raw lines 200-237). It documents required card display inputs, the iframe copy surface and options, and private-preview Apple/Google wallet provisioning with click and success events (raw lines 241-397). PIN display requires platform-implemented 2FA, with possible suspension for inadequate measures, and webviews are the documented native app route. The returned Stripe.js card object omits PCI fields, and the capture gives no observed live display (raw lines 437-462).",
+    "Q2": "https://docs.stripe.com/issuing/elements is source_required for a dedicated browser flow linked from the Issuing catalog, card concept, Ephemeral Keys Create resource scope and separate Account Session component route. Preserve per-card permission, server/client key separation, nonce/retrieval order, scoped key expiry, Connect access and exact distinct example versions (raw lines 11-23, raw lines 43-60, raw lines 76-93, raw lines 95-198). Preserve sandbox/live physical-card limits, private preview, clipboard scope, PIN 2FA and web-view conditions (raw lines 211-237, raw lines 274-287, raw lines 360-397, raw lines 437-462). Keep the credential-shaped archive literal out of new artifacts, and the linked external references as navigation unless read separately (raw line 71, raw lines 453-462)."
+  }
+}

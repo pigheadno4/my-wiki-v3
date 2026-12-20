@@ -1,0 +1,94 @@
+{
+  "job_id": "api-invoice-line-item-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-line-item/retrieve",
+  "raw_path": "raw/stripe-api-invoice-line-item-retrieve-2026-11-07.md",
+  "raw_sha256": "19bc4ae8987b31d3662db1d50f05fc047375a38a8ccb65821313b7e5645a619e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 52
+    },
+    {
+      "start": 53,
+      "end": 92
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When retrieving an invoice, you’ll get a **lines** property containing the total count of line items and the first handful of those items.",
+      "location": "raw/stripe-api-invoice-line-item-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "There is also a URL where you can retrieve the full (paginated) list of line items.",
+      "location": "raw/stripe-api-invoice-line-item-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}}/lines",
+      "location": "raw/stripe-api-invoice-line-item-retrieve-2026-11-07.md:21"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-invoice-line-item-retrieve-2026-11-07.md:85"
+    },
+    {
+      "text": "Returns a list of [line_item objects]",
+      "location": "raw/stripe-api-invoice-line-item-retrieve-2026-11-07.md:92"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes Stripe-specific knowledge to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 609–615, 657–663 and 693–700",
+      "finding": "Indexes Billing API overview, the subscription invoice source and reciprocal concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 64–76, 93–104 and 135–148",
+      "finding": "Covers line additions and metadata plus existing credit-note lines routes. None gives the invoice’s complete line retrieval procedure."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 74–88 and 109–129",
+      "finding": "Covers line creation, expansion of a full subscription and metadata inherited by two line families, with no complete invoice-line read rule."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-lines.md",
+      "scope": "Lines 12–34",
+      "finding": "The analogous collection is for a credit note ID and separate credited lines, not the invoice lines collection."
+    },
+    {
+      "path": "raw/stripe-api-invoice-line-item-2026-11-07.md",
+      "scope": "Lines 1–31 (complete)",
+      "finding": "Lists the exact collection GET separately from update, bulk mutation and invoice item or subscription item backing."
+    },
+    {
+      "path": "raw/stripe-api-invoices-retrieve-2026-11-07.md",
+      "scope": "Lines 1–136 (complete, 1–70 and 71–136)",
+      "finding": "Invoice response illustrates lines.total_count, data, has_more and the nested collection URL. It describes invoice line content without defining the independent collection paging procedure."
+    }
+  ],
+  "findings": [
+    "The invoice retrieval response's lines property reports the total count and only an initial subset, and gives a URL for the full paginated collection.",
+    "The direct read is GET /v1/invoices/{id}/lines by required Invoice ID, illustrated with a secret key and Stripe-Version 2026-10-28.endive. Creating a Customer and invoice are example setup steps.",
+    "Optional previous/next cursors use line IDs, and page limit is 1–100 with default 10. Returns a list of line_item objects, with a fixture showing one test line backed by an invoice item and no additional page.",
+    "No endpoint-specific failure status, fixed preview size, snapshot consistency, access rule or state transition is supplied."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing invoice source explains line items and invoice retrieval context, while the analogous indexed routes operate on credit notes. A billing audit, reconciliation, or metadata export that treats Invoice.lines.data as complete can silently miss lines. This leaf is the direct authority for the preview boundary and how to fetch the full collection.",
+  "proposed_routing": "Add a dated subsection on retrieving all invoice line items in wiki/sources/source-stripe-subscriptions-invoices.md and route from wiki/concepts/stripe-subscriptions-invoices.md. Link the invoice-line family/object for neighboring operations, distinct from invoice item and credit note line lookups.",
+  "uncertainties": [
+    "The reference does not specify the number in the first handful, stable pagination under concurrent edits, request permission or minimum version.",
+    "The setup and response are fixtures, not a live populated invoice or evidence that the listed items were applied, finalized or paid.",
+    "The linked line object anchor supplies navigation; the leaf does not establish a universal field set or error code."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoice-line-item/retrieve says that retrieving an Invoice includes lines with the total count and only an initial subset, and a URL for the full paginated collection (raw lines 5-7). The separate GET /v1/invoices/{id}/lines requires the Invoice ID; the sample creates a Customer and invoice as setup and uses a secret key and Stripe-Version 2026-10-28.endive (raw lines 9-24, raw lines 76-79). Optional ending_before and starting_after navigate pages by object ID. Page limit is 1–100, default 10 (raw lines 81-88). The method returns line_item objects; an illustrative test line has an invoice_item_details parent (raw lines 26-55, raw lines 90-92). The capture supplies no defined initial preview length, actual live invoice data, access check, state transition or endpoint-specific error contract. The indexed Subscription Invoices guide supplies distinct invoice and metadata context.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoice-line-item/retrieve. Follow wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-subscriptions-invoices.md and its linked wiki/sources/source-stripe-subscriptions-invoices.md. Add an invoice-line collection locator and state the substantive read boundary: the embedded lines subset can omit items; for an exhaustive audit read the provided paginated URL with the invoice ID and page cursors (raw lines 5-7, raw lines 18-24, raw lines 76-92). The sibling invoice retrieve example corroborates the total_count and collection URL, while existing credit-note endpoints target different resources. The line-object anchor is navigation (raw line 92). Preserve the Endive and test fixture scopes (raw lines 21-23, raw lines 30-55), and leave exact preview size, error behavior, invoice finality and live data completeness unverified."
+  }
+}

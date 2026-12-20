@@ -1,0 +1,78 @@
+{
+  "job_id": "issuing-settlements",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/settlements",
+  "raw_path": "raw/stripe-issuing-settlements-2026-11-07.md",
+  "raw_sha256": "84aef0ac3cc5fee8fba597751413353a19792f662791a47cd48d6780d4b68604",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 197
+    }
+  ],
+  "quotes": [
+    {
+      "text": "unless the network requires you to settle with them directly",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:13"
+    },
+    {
+      "text": "when all transactions have been reconciled, we update the `transactions_reconciled` flag on the settlement to `true`.",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:55"
+    },
+    {
+      "text": "when the settlement `status` switches from `pending` to `complete`.",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:61"
+    },
+    {
+      "text": "The sum of the `amount` fields associated with the transactions and the `amount` field associated with the dispute settlement details is equal to the `transaction_amount` field associated with the settlement object.",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:195"
+    },
+    {
+      "text": "The `net_total_amount` on the Settlement object is equal to the sum of `transaction_amount`, `other_fees_amount`, `interchange_fees_amount` and the `network_fees_amount` fields on the Settlement object.",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:197"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "The Stripe provider index is the starting route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing funding and settlement, lines 5815–5823",
+      "finding": "Dedicated index grouping exists for settlement-related program guides."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions, lines 148–152, and Funding, lines 239–250",
+      "finding": "Links Issuing settlement enum and funding flows without this exact direct settlement lifecycle."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-settlements-object.md",
+      "scope": "May 2026 preview Issuing Settlement Mastercard network, lines 12–22",
+      "finding": "Documents distinct preview Mastercard support and test-note qualification."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-dispute-settlement-details.md",
+      "scope": "Settlement reconciliation and availability, lines 22–25",
+      "finding": "Already documents the underlying Issuing Transaction/dispute totals and separate test scope, but does not show the settlement filter."
+    }
+  ],
+  "findings": [
+    "Eligible Issuing platforms may settle directly where required by their card network, while Stripe provides daily settlement reporting and reconciliation.",
+    "Pending/complete settlement, reconciled flag, and constituent transaction ID linking give separate readback and event surfaces. Both transaction and dispute detail endpoints show settlement filtering.",
+    "The stated formula for net total matches its Visa summary fixture, while the shown component list does not add to the fixture's transaction_amount. The liveness labels and detail object discriminator are illustrative and internally mixed."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Direct settlement eligibility, lifecycle/filters, signs and net reconciliation formula fill concrete retrieval gaps beyond the dated Mastercard enum and specialized dispute movement guide.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-settlements.md under wiki/stripe-index.md#Issuing funding and settlement and link wiki/concepts/stripe-issuing.md#Authorizations and transactions. Cross-link wiki/sources/source-stripe-api-issuing-settlements-object.md#May 2026 preview Issuing Settlement Mastercard network and wiki/sources/source-stripe-issuing-dispute-settlement-details.md#Settlement reconciliation and availability.",
+  "uncertainties": [
+    "Preserve direct-network eligibility wording and contact step; lifecycle/flags do not prove network funds transfer or webhooks delivered in order.",
+    "Example transaction amounts and dispute amount add to -347647577, versus transaction_amount -347649577. The fixture mixes non-live settlement and live constituent labels and uses issuing.dispute_financial. Do not infer cause, exhaustive listing, or a changed object contract."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/settlements describes eligible Issuing platforms requesting access. Stripe usually reconciles and settles for platforms unless their network requires direct settlement, for example own BIN. Network business-day settlement covers cleared activity since the last cycle (raw lines 9-22). On receipt of network settlement information, Stripe creates a pending Settlement and sends issuing_settlement.created. It attaches settlement IDs to constituent transactions alongside issuing_transaction.updated, sets transactions_reconciled=true once they reconcile, and sends issuing_settlement.updated when status becomes complete. Dashboard Settlements shows the records and underlying activity (raw lines 24-63). The guide maps a sample Visa VSS-110 and shows settlement filters on the v1 transactions and dispute_settlement_details lists (raw lines 65-119, raw lines 163-193). The stated formula is sum of both groups' amount fields for transaction_amount, and transaction_amount plus other fees, interchange and network fees for net_total_amount (raw lines 195-197). The first displayed list sum is -347647577 versus the sample settlement's -347649577, while the net formula matches the settlement when using its own fields. The lists also show live constituent labels against a non-live Settlement and use issuing.dispute_financial in the dispute example. These are illustrative artifacts and do not establish complete settlement data, eligibility or live transfer (raw lines 86-111, raw lines 121-193).",
+    "Q2": "https://docs.stripe.com/issuing/settlements is source_required for the eligible direct-settlement relationship, daily reconciliation lifecycle and exact event/filter and net-total routes (raw lines 9-26, raw lines 55-63, raw lines 113-119, raw lines 163-197). Add to wiki/stripe-index.md#Issuing funding and settlement and wiki/concepts/stripe-issuing.md#Authorizations and transactions. The related wiki/sources/source-stripe-issuing-dispute-settlement-details.md#Settlement reconciliation and availability explains dispute detail context and a different list example, and the Settlement object source's May Mastercard preview is separately scoped. Treat Visa VSS-110 mapping and partial fixtures as examples and linked API headings as navigation for full object contracts. Preserve the visible mismatch between example components and transaction_amount, mixed live labels and fixture discriminator, and distinguish complete status/reconciliation from an observed movement of funds (raw lines 65-197)."
+  }
+}

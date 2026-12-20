@@ -47,7 +47,9 @@ FPX (Financial Process Exchange) is Malaysia's dominant online bank redirect pay
 
 **FPX balance**: settles separately from other funds → may produce 2 payouts/day. Use `source_type: 'fpx'` for Connect payouts/transfers.
 
-**18 supported banks**: affin_bank, alliance_bank, ambank, bank_islam, bank_muamalat, bank_rakyat, bsn, cimb, hong_leong_bank, hsbc, kfh, maybank2e, maybank2u, ocbc, public_bank, rhb, standard_chartered, uob.
+**18 banks listed in the May 3, 2026 acceptance guide**: affin_bank, alliance_bank, ambank, bank_islam, bank_muamalat, bank_rakyat, bsn, cimb, hong_leong_bank, hsbc, kfh, maybank2e, maybank2u, ocbc, public_bank, rhb, standard_chartered, uob.
+
+- [[source-stripe-fpx#July 2026 Dahlia FPX bank additions|July 2026 Dahlia FPX bank additions]] — This dated change adds `bnp_paribas` and `citibank` for B2B and `mbsb_bank` for B2B and B2C. The existing `agrobank` gains B2B support. The earlier 18-bank list above is from the [[source-stripe-fpx-accept-payment#18-bank reference (May 3, 2026)|May 3, 2026 FPX acceptance guide]].
 
 **Amount limits**: The May 3, 2026 *legacy Elements* accept-payment guide states RM2–RM30,000 for that path. The November 7 FPX overview gives B2C 1.00–30,000.00 MYR and B2B 2.00–1,000,000.00 MYR. Keep the guide's older UI scope; do not apply the broad B2B maximum to the legacy Elements path without path-specific authority. See [[source-stripe-fpx]] and [[source-stripe-fpx-accept-payment]]. The legacy guide's `invalid_amount` row instead says greater than RM2 and less than RM30,000, so eligibility at either endpoint remains unresolved in that capture. The November acceptance variant index does not resolve it.
 

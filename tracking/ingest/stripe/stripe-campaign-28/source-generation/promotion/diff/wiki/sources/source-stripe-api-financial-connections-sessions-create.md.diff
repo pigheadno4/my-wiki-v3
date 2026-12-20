@@ -1,0 +1,42 @@
+--- wiki/sources/source-stripe-api-financial-connections-sessions-create.md
++++ wiki/sources/source-stripe-api-financial-connections-sessions-create.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Create a Financial Connections Session"
+ type: source
+ date_ingested: 2026-11-30
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/financial_connections/sessions/create"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-07-29-financial-connections-advanced-session-config-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-03-25-financial-connections-hosted-relink-api-2026-11-07.md"
+   - "stripe-changelog-clover-2026-01-28-financial-connections-relink-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-09-30-financial-connections-additional-filters-2026-11-07.md"
+@@ -47,6 +48,18 @@
+ 
+ The REST table adds `hosted` and `ui_mode` to both Session Create and the returned Session object. It lists `url` only on the [[source-stripe-api-financial-connections-sessions-object#Configuration, requests and collected accounts|Session object]]. The direct REST upgrade uses `Stripe-Version: 2026-03-25.preview`. The release leaves nested options, URL lifetime and reuse, access approval, and relink outcomes unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
++### July 2026 Dahlia Financial Connections advanced session configuration
++
++The July 29, 2026 Dahlia changelog documents explicit Financial Connections Session Create controls where account holder type had previously determined behavior (changelog raw lines 9–23).
++
++- `filters.require_payment_method_support=all` requires every linked account to be payment-eligible. `at_least_one` requires at least one payment account and allows others. `none` applies no payment-eligibility restriction.
++- `limits.accounts` sets the maximum number a user can link in the session.
++- `manual_entry.mode=automatic` leaves the manual-entry fallback to Stripe. `disabled` removes it. When the user completes manual entry, the returned Session has `bank_account_token`.
++
++The REST table lists `limits`, `manual_entry` and the new filter on Create and the returned object. It lists `bank_account_token` on the object only. The separate `financial_connections.account.supported_payment_method_types_updated` event notifies subscribers when account payment eligibility is confirmed after account number retrieval. REST lists the Account event, `Event.type` and WebhookEndpoint Create and Update `enabled_events` (changelog raw lines 17–43). Direct REST upgrade uses `Stripe-Version: 2026-07-29.dahlia` (lines 147–154).
++
++The release leaves numeric bounds, omitted-option defaults, cases that trigger the automatic fallback, validation errors, the event payload or delivery order, and any successful debit unspecified. See [[source-stripe-api-financial-connections-sessions-object#Configuration, requests and collected accounts|Session response fields]] and [[source-stripe-api-events-types#Trigger distinctions|event trigger distinctions]].
++
+ ## Example and related routes
+ 
+ The sample first creates a Customer. Its authenticated request uses `Stripe-Version: 2026-10-28.endive`, selects that Customer as the holder, requests `payment_method` and `balances`, and sends `filters[country]=US`. Its non-live response shows singular `filters.country` and an empty accounts list. The separate [[source-stripe-api-financial-connections-sessions-object|Session object example]] instead shows a `filters.countries` array. Keep the examples scoped to their captures. They do not establish a universal nested filter shape or a completed authorization (Create raw lines 9–56, Session object capture lines 25–30).
+@@ -61,6 +74,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-07-29-financial-connections-advanced-session-config-2026-11-07|July 2026 Dahlia Financial Connections advanced session configuration changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-03-25-financial-connections-hosted-relink-api-2026-11-07|March 2026 preview Financial Connections hosted relink changelog]]
+ - [[raw/stripe-changelog-clover-2026-01-28-financial-connections-relink-2026-11-07|January 2026 preview Financial Connections relinking changelog]]
+ - [[raw/stripe-changelog-acacia-2024-09-30-financial-connections-additional-filters-2026-11-07|Standalone Financial Connections Session subcategory filters, API 2024-09-30.acacia]]

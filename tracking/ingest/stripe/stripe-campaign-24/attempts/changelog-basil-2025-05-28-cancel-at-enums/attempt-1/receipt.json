@@ -1,0 +1,83 @@
+{
+  "job_id": "changelog-basil-2025-05-28-cancel-at-enums",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-05-28/cancel-at-enums",
+  "raw_path": "raw/stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07.md",
+  "raw_sha256": "2431209eb97e4566c23e62a7298bc024f83ceac03d8c5d2a3a7c98d2f7a29e05",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 85
+    },
+    {
+      "start": 86,
+      "end": 131
+    },
+    {
+      "start": 132,
+      "end": 172
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`min_period_end`",
+      "location": "raw/stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07.md:13"
+    },
+    {
+      "text": "`max_period_end`",
+      "location": "raw/stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07.md:14"
+    },
+    {
+      "text": "these values are resolved to timestamps immediately and aren’t affected by further changes",
+      "location": "raw/stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07.md:18"
+    },
+    {
+      "text": "it defaults to canceling at the earliest period end.",
+      "location": "raw/stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07.md:20"
+    },
+    {
+      "text": "isn’t compatible with the new `cancel_at` helpers.",
+      "location": "raw/stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07.md:30"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 635–636 and 658, 703",
+      "finding": "Indexes mixed interval and cancellation sources and concepts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-cancel.md",
+      "scope": "Lines 32–39",
+      "finding": "Custom cancel section names the immediate selectors and a separate proration scope, but omits the dated endpoint and incompatibility details."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-mixed-interval.md",
+      "scope": "Lines 32–38",
+      "finding": "Existing dated locator for helper alternatives and deprecated flag behavior."
+    }
+  ],
+  "findings": [
+    "May preview adds min/max period-end values for flexible billing. At request time both choose a timestamp from all item current_period_end values and it remains fixed on later item changes (raw lines 5-20, raw line 86).",
+    "The deprecated old flag retains earliest-end behavior for mixed intervals but is incompatible with the helpers. REST supports Subscription Create/Update and Invoice Create Preview (raw lines 20-38)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing cancellation and mixed-interval guides already describe selector behavior in isolation but omit the dated API mapping and incompatibility needed to migrate from the old flag correctly.",
+  "proposed_routing": "Add a May 2025 preview subsection in wiki/sources/source-stripe-subscriptions-cancel.md → Custom cancel date and prorations, with wiki/sources/source-stripe-subscriptions-mixed-interval.md as related scope.",
+  "uncertainties": [
+    "The note gives no error response when mixing controls, no implied classic billing support, and no evidence that previewing a date changes live subscription state."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-05-28/cancel-at-enums documents `2025-05-28.preview` adding `cancel_at=min_period_end` and `max_period_end` for `billing_mode=flexible`. They resolve immediately to the earliest or latest `items.data.current_period_end` across all items, without moving when item period ends later change. `cancel_at_period_end` is deprecated with unchanged behavior and uses the earliest end for mixed intervals. Stripe recommends replacing it with `min_period_end` and says the old flag is incompatible with the helpers (raw lines 5-30, raw line 86). Subscription Create and Update and Invoice Create Preview `subscription_details.cancel_at` accept these enums in addition to timestamps (raw lines 24-38). There is no documented mixed-flag error payload or evidence of preview mutating a live subscription.",
+    "Q2": "Use `source_required` at `wiki/sources/source-stripe-subscriptions-cancel.md` → Custom cancel date and prorations, linked to `wiki/sources/source-stripe-subscriptions-mixed-interval.md`. https://docs.stripe.com/changelog/basil/2025-05-28/cancel-at-enums supplies the exact preview version, three request surfaces and the old-flag incompatibility missing from the existing selector summary (raw lines 9-38, raw line 86). The upgrade and related migration links are navigation (raw lines 80-172). Preserve flexible billing, immediate non-recalculating timestamp resolution, the unchanged earliest-end behavior of the deprecated flag in mixed intervals and the absence of a specific validation response or runtime outcome (raw lines 9-38)."
+  }
+}

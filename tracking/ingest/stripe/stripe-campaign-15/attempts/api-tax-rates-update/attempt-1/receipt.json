@@ -1,0 +1,76 @@
+{
+  "job_id": "api-tax-rates-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax_rates/update",
+  "raw_path": "raw/stripe-api-tax-rates-update-2026-11-07.md",
+  "raw_sha256": "2b82ebad5e036beb4956b17fbb26366a2ab5fbd418e70bfd4149be2ff10ba9e3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 125
+    },
+    {
+      "start": 126,
+      "end": 166
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates an existing tax rate.",
+      "location": "raw/stripe-api-tax-rates-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Inactive tax rates cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set.",
+      "location": "raw/stripe-api-tax-rates-update-2026-11-07.md:53"
+    },
+    {
+      "text": "`country` (string, optional)",
+      "location": "raw/stripe-api-tax-rates-update-2026-11-07.md:55"
+    },
+    {
+      "text": "`state` (string, optional)",
+      "location": "raw/stripe-api-tax-rates-update-2026-11-07.md:74"
+    },
+    {
+      "text": "The updated tax rate.",
+      "location": "raw/stripe-api-tax-rates-update-2026-11-07.md:166"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Manual Tax Rates and Stripe Tax, lines 40 and 1321",
+      "finding": "The provider index routes manual rate objects and tax collection."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "Manual Tax Rates (Legacy Alternative), lines 149–158",
+      "finding": "Specifies archive and recreate for percentage, country and state changes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-manual-tax-rates.md",
+      "scope": "Key Takeaways and TaxRate Object, lines 15–38",
+      "finding": "Existing guidance states country and state are immutable; the captured Update parameter list includes both."
+    }
+  ],
+  "findings": [
+    "The November Update contract lists optional active, country, state, display_name, description, jurisdiction, metadata and tax_type.",
+    "Inactive rates cannot be newly applied or used for Checkout Sessions. Existing subscriptions and invoices with the rate retain its behavior.",
+    "The November Update parameter list and existing manual-rate guidance disagree on surface treatment of country and state; the example changes only active."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Archive semantics and the documented country/state mismatch directly affect rate migration and how editors describe mutable fields.",
+  "proposed_routing": "Add an Update Tax Rate API subsection with a dated warning in source-stripe-checkout-manual-tax-rates, and a scoped route under stripe-tax#Manual Tax Rates (Legacy Alternative).",
+  "uncertainties": [
+    "Country and state are listed as optional Update parameters while existing guide wording says immutable. The capture does not establish whether such updates succeed or which conditions apply. It does not list percentage as an update input."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax_rates/update updates an existing rate by required ID. The `2026-10-28.endive` fixture creates a rate for the setup, then sets `active=false` on `/v1/tax_rates/{id}` and shows an inactive non-live result (raw lines 9-45, raw lines 47-53, raw lines 164-166). Inactive rates cannot be used with new applications or Checkout Sessions, and still work for subscriptions and invoices that already have them set (raw lines 49-53). Update lists `country` and `state` as optional, plus labels, metadata and tax type, and does not list `percentage` (raw lines 55-79). The fixture does not exercise changing country or state.",
+    "Q2": "https://docs.stripe.com/api/tax_rates/update should receive `source_required` under the existing Checkout Manual Tax Rates source and Stripe Tax manual-rate route. Keep the archive consequences for new and existing uses (raw lines 52-53). The wiki guide calls country and state immutable, whereas the dated Update reference lists them as optional (raw lines 55-56, raw lines 74-75). Surface both authorities with their scopes and keep the list of parameters and example response distinct from observed mutability or an actual checkout outcome (raw lines 18-45)."
+  }
+}

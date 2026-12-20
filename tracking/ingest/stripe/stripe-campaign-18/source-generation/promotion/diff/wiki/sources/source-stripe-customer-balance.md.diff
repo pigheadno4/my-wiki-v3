@@ -1,0 +1,56 @@
+--- wiki/sources/source-stripe-customer-balance.md
++++ wiki/sources/source-stripe-customer-balance.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: Customer Balance"
+ type: source
+ date_ingested: 2026-05-05
+-date_updated: 2026-11-30
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/customer-balance"
+ raw_files:
++  - "stripe-billing-customer-balance-2026-11-07.md"
+   - "stripe-api-customer-balance-transactions-2026-11-07.md"
+   - "stripe-api-customer-balance-transactions-create-2026-11-07.md"
+   - "stripe-api-customer-balance-transactions-object-2026-11-07.md"
+@@ -68,6 +69,11 @@
+ 
+ - [[source-stripe-api-customers-delete]] — Customers v1 Delete API, separate from Account closure.
+ 
++The November Billing guide’s cash-balance note gives `v1/customers/acct_xxxxx/balance_transactions` as an Account-ID example (raw line 221). The same guide uses that path for invoice-balance adjustments and transaction listing (raw lines 95–106 and 195–213). Use the separate payments guide’s Customers API `cash_balance` expansion above for the documented cash-balance retrieval path. The Billing example does not establish a cash retrieval contract.
++
++> [!warning] Contradiction
++> The [November Billing Customer invoice balance guide](../../raw/stripe-billing-customer-balance-2026-11-07.md#L215-L228) says a Customer with a cash balance can be deleted only when the cash balance is zero (raw line 227). The [November Cash Balance object reference](../../raw/stripe-api-cash-balance-object-2026-11-07.md#L24-L33) says any cash balance prohibits deletion, including zero (raw line 30). The [Customers Delete API reference](../../raw/stripe-api-customers-delete-2026-11-07.md#L34-L43) provides no cash-balance condition that resolves the disagreement. Eligibility at zero remains unresolved in these captures.
++
+ ## Pay from available cash balance
+ 
+ **Enable bank transfers in Dashboard before creating the intent**, as the November guide explicitly instructs (new raw lines 125-129). Its curl examples create and confirm a PaymentIntent with `payment_method_data[type]=customer_balance`, an amount and currency, and either `customer_account` for Accounts v2 or `customer` for Customers v1; they also include an illustrative `return_url` (new raw lines 131-159). The May Node.js examples additionally specified `payment_method_types: ["customer_balance"]` and `payment_method_data.type`; omission of `payment_method_types` from the new curl examples is not evidence that the field was removed from the API (old raw lines 119-157).
+@@ -102,6 +108,16 @@
+ - `applied_to_invoice` and `unapplied_from_invoice` trace application and reversal. The two `checkout_session_subscription_payment` types trace a Checkout-linked application and its paired reversal. The `invoice_too_large` and `invoice_too_small` debit descriptions require the customer to have no cash balance (API lines 71–108).
+ - The introductory transaction type list omits `migration`, which appears in the possible values as funds migrated from a legacy customer credit balance. See API lines 71–108 for the complete stated values. The example is a test-mode USD adjustment (API lines 9–25).
+ 
++## November 2026 manual credit on an open invoice
++
++The [Billing Customer invoice balance guide](../../raw/stripe-billing-customer-balance-2026-11-07.md#L29-L46) says the invoice ledger ordinarily applies to the next finalized invoice. The separately scoped public preview lets merchants manually apply existing invoice credit to a specific open invoice using `2026-11-18.preview`. Set that version on the apply and retrieve requests and use a supporting public-preview SDK if using an SDK. The captured guide says no enrollment is required and preserves the generally available API and Dashboard restrictions (raw lines 29–46 and 108–124).
++
++Use a same-customer, same-account, same-mode open invoice in the currency of the available invoice credit, with no pending payment. Connect requires an account-scoped request. The amount is a positive minor-unit integer no greater than the available credit or the invoice's unpaid remainder. From the server, create a balance transaction with `type=applied_to_invoice`, `applied_to_invoice[invoice]`, `amount` and `currency`. Omitting `type` creates an ordinary adjustment (raw lines 116–143).
++
++Retrieve the Invoice and inspect `customer_balance.automatically_applied_balance`, `manually_applied_balance` and `applied_balance`. These credit amounts are negative, while the application request amount is positive. A partial application normally leaves the invoice open. Full application of the unpaid remainder transitions it to paid, and Stripe might also settle a remainder below the minimum chargeable amount (raw lines 145–171).
++
++Use one unique idempotency key per intended application. Retry a timed-out request with the same data and key. Re-fetch the credit balance and invoice before constructing a changed request after an error. There is no standalone unapply API, and an opposite ledger adjustment does not undo an invoice application. Voiding an eligible open invoice restores its applied credit. The guide says tax calculations remain unchanged, existing events apply, and the credit breakdown is available through the Invoice API outside Sigma queries and exports (raw lines 173–193).
++
+ ## Related Pages
+ 
+ - [[stripe-customer-balance]] — customer-balance concept and identity/prerequisite qualifications
+@@ -110,8 +126,11 @@
+ - [[source-stripe-bank-transfers-refunds]] — returns and refund status
+ - [[stripe]] — Stripe company page
+ 
++- [[source-stripe-billing-customer]] — Billing customer.
++
+ ## Raw Sources
+ 
++- [[raw/stripe-billing-customer-balance-2026-11-07|Billing Customer invoice balance guide, captured 2026-11-07]]
+ - [[raw/stripe-api-customer-balance-transactions-2026-11-07|2026-11-07 Customer Balance Transactions API family]]
+ - [[raw/stripe-api-customer-balance-transactions-create-2026-11-07|2026-11-07 Create a customer balance transaction API reference]]
+ - [[raw/stripe-api-customer-balance-transactions-object-2026-11-07|2026-11-07 Customer Balance Transaction object API reference]]

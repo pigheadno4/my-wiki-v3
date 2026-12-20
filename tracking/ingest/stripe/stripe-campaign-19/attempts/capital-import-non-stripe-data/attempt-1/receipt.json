@@ -1,0 +1,73 @@
+{
+  "job_id": "capital-import-non-stripe-data",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/capital/import-non-stripe-data",
+  "raw_path": "raw/stripe-capital-import-non-stripe-data-2026-11-07.md",
+  "raw_sha256": "fd7d8a3d5bffec3b94adb95a6a2aaf1d5ecb0039aad56dd43fae46b4b297b1b1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 145
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Contact your Stripe representative to request access.",
+      "location": "raw/stripe-capital-import-non-stripe-data-2026-11-07.md:15"
+    },
+    {
+      "text": "Also include Stripe transactions, which we use to validate your data integration.",
+      "location": "raw/stripe-capital-import-non-stripe-data-2026-11-07.md:23"
+    },
+    {
+      "text": "Stripe doesn’t validate that uploaded data spans the full 24-month window",
+      "location": "raw/stripe-capital-import-non-stripe-data-2026-11-07.md:70"
+    },
+    {
+      "text": "We underwrite offers daily based on the ingested data.",
+      "location": "raw/stripe-capital-import-non-stripe-data-2026-11-07.md:90"
+    },
+    {
+      "text": "If your daily data exceeds 20 files, you must combine records into a smaller number of files.",
+      "location": "raw/stripe-capital-import-non-stripe-data-2026-11-07.md:92"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Stripe provider index is linked at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 859–863",
+      "finding": "Stripe Capital currently indexes the Financing Offer and Summary objects and delivery endpoint."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-financing-summary-object.md",
+      "scope": "Lines 14–24",
+      "finding": "Describes connected-account financing states and repayment details. It does not address input data, import cadence or loan offer generation."
+    }
+  ],
+  "findings": [
+    "Connect platforms request access, share a historical dataset and establish daily sharing. Include Stripe-processed transactions to validate the integration.",
+    "The nominal 24-month history is requested. Stripe validates attributes and quality but does not check whether the full 24 months are present. Shorter history may yield fewer or smaller offers.",
+    "The CSV schema includes capture date, lifetime-unique transaction ID, merchant and processor identifiers, amounts and direction, per-file version and a mandatory but potentially empty additional_data column.",
+    "Dashboard and automated daily imports allow up to 20 files. S3 is the documented connector with a 1GB file size limit. Non-S3 automation can use the Files API with representative guidance.",
+    "The guide describes fixed-term financing and calls for Capital API offer-email senders to update their communications, without proving a borrower’s eligibility or approval."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The connection between data intake, underwriter validation and daily operation gives the page a substantive retrieval role beyond the existing API-state sources.",
+  "proposed_routing": "Stripe index → Stripe Capital → proposed non-Stripe underwriting data import source, with links to the Financing Summary/Offer object routes.",
+  "uncertainties": [
+    "The five-business-day statement is tied to starting daily sharing. It does not provide historical processing timing, individual eligibility, financing approval or a documented import failure/retry response."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/capital/import-non-stripe-data describes a gated Connect-platform path that uses other processors and cash/check history in Capital underwriting. Request access, prepare and after grant supply 24 months of CSV history, include Stripe transactions for validation, and validate connected-account identifiers subject to the stated exception. Stripe checks attributes and quality but does not check the history spans all 24 months, and shorter data may yield fewer or smaller offers (raw lines 9-29, raw lines 68-81). The CSV uses UTC capture date, non-negative minor-unit values with direction fields, a uniform per-file timestamp and a required but potentially blank `additional_data` column (raw lines 28-66). The Dashboard initial upload and daily automation allow up to 20 files. S3 imports cap file size at 1GB, with a representative-guided Files API option for non-S3 data. Stripe says it underwrites daily and describes the eligibility timing after daily sharing, without establishing individual approval or historical processing timing (raw lines 15-19, raw lines 70-72, raw lines 74-98).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/capital/import-non-stripe-data under Stripe Capital, linking the Financing Offer and Summary routes. Those routes describe offer and account states. This guide adds access, validation history, CSV delivery and connector constraints. Preserve the 24-month request versus non-validation of full coverage, the daily-sharing condition on the five-business-day statement, and the fixed-term versus flex-loan comparison and offer-email update as guide-specific. The template and loan terms do not prove actual eligibility, approval or funding (raw lines 11-23, raw lines 68-98, raw lines 100-145)."
+  }
+}

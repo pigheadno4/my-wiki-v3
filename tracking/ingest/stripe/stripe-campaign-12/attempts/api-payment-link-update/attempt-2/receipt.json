@@ -1,0 +1,82 @@
+{
+  "job_id": "api-payment-link-update",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/payment-link/update",
+  "raw_path": "raw/stripe-api-payment-link-update-2026-11-07.md",
+  "raw_sha256": "70d3144e9a2e6f16c63bd9d8643728aa4896f4093f7e77837fb4b1bc0e6710b9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 284
+    }
+  ],
+  "quotes": [
+    {
+      "text": "-d \"metadata[order_id]=6735\"",
+      "location": "raw/stripe-api-payment-link-update-2026-11-07.md:24"
+    },
+    {
+      "text": "If `false`, customers visiting the URL will be shown a page saying that the link has been deactivated.",
+      "location": "raw/stripe-api-payment-link-update-2026-11-07.md:105"
+    },
+    {
+      "text": "Metadata associated with this Payment Link will automatically be copied to",
+      "location": "raw/stripe-api-payment-link-update-2026-11-07.md:161"
+    },
+    {
+      "text": "(example: `donate.stripe.com`).",
+      "location": "raw/stripe-api-payment-link-update-2026-11-07.md:256"
+    },
+    {
+      "text": "Updated payment link.",
+      "location": "raw/stripe-api-payment-link-update-2026-11-07.md:284"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 30 and 1113",
+      "finding": "Indexes the existing Payment Links source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-links.md",
+      "scope": "lines 60-62, 84-86 and 105",
+      "finding": "The share/promotion synthesis covers deactivation, completed-session purchase limits and the custom inactive message."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-links.md",
+      "scope": "lines 62-82",
+      "finding": "The concept already provides dated PHP Connect and payment type SDK context plus completed-session limit controls."
+    }
+  ],
+  "findings": [
+    "The versioned request updates a Payment Link by ID and returns the updated link. Turning active off changes what visitors to the hosted URL see.",
+    "Link metadata provides a documented path to Checkout Sessions created by the link, with specific unset semantics.",
+    "Fee inputs have recurring-price conditions. Optional items are limited to 10 within a 20 combined item total.",
+    "Changing submit_type customizes checkout text and can change the returned url hostname."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Payment Links source and concept cover lifecycle behavior and dated SDK additions. The primary API adds the endpoint and direct input semantics for link metadata propagation, explicit deactivation, and line-item and recurring-price limits.",
+  "proposed_routing": "Extend wiki/sources/source-stripe-payment-links.md with the dated Payment Link update contract and raw link, including the returned URL hostname effect of submit_type alongside sharing guidance. Preserve the dated PHP/Connect scope already indexed in the concept.",
+  "uncertainties": [
+    "No endpoint-specific errors or metadata backfill for existing Sessions are documented. A listed method is not evidence of availability for a given link, region or account.",
+    "The capture leaves redirect and continued usability of an already distributed URL after a hostname change unspecified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-link/update shows setup for its example with a recurring monthly Price and a Payment Link, then a secret-key POST to /v1/payment_links/{id} with Stripe-Version 2026-10-28.endive with metadata[order_id]=6735 (raw lines 9-24). The ID is required. active=false shows visitors a deactivation page, with an optional inactive_message capped at 500 characters (raw lines 99-105 and 149-152). Metadata accepts empty-value unsets for one key or the entire map and is copied to Checkout Sessions created by that link (raw lines 160-161). A flat application fee excludes recurring prices, while the subscription invoice percentage requires at least one recurring price and is limited to 0-100 with two decimal places (raw lines 113-117). There are at most 10 optional items and 20 combined line and optional items (raw lines 157-170). Passing an empty string for payment_method_types enables dynamic methods using the Dashboard payment-method settings (raw lines 191-192). Changing submit_type customizes checkout text and can change the returned URL hostname, such as to book.stripe.com or donate.stripe.com (raw lines 255-271). Account-specific method availability and the behavior of an already distributed URL after such a change are unspecified. The return is the updated link (raw lines 282-284). The capture leaves endpoint-specific errors and backfill of existing Sessions unspecified.",
+    "Q2": "https://docs.stripe.com/api/payment-link/update is source_required for wiki/sources/source-stripe-payment-links.md. The existing Stripe route covers sharing, purchase-count deactivation and the custom inactive message, while the concept adds dated PHP/Connect fields. This endpoint directly supports the REST operation, active flag and metadata copy/unset behavior (raw lines 20-24, 99-105 and 160-161), plus input limits and recurring-price constraints (raw lines 113-117 and 157-170). Add the submit_type hostname effect to the existing sharing route (raw lines 255-271). Whether already distributed links redirect or remain usable after a hostname change is unresolved. Linked parameter detail pages are navigation to more specific contracts. Keep fee and subscription-price conditions scoped to their fields (also raw lines 273-274), preserve the existing-Session and error gaps and avoid reading the payment-method enumeration as account availability."
+  }
+}

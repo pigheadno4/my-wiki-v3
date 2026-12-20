@@ -1,0 +1,73 @@
+{
+  "job_id": "api-radar-value-lists-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/radar/value_lists/list",
+  "raw_path": "raw/stripe-api-radar-value-lists-list-2026-11-07.md",
+  "raw_sha256": "af73a78dbd7cbfcce22474242dbe54e5fa44e80de10849647a40883d349276bf",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 38
+    },
+    {
+      "start": 39,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with the most recently created object appearing first.",
+      "location": "raw/stripe-api-radar-value-lists-list-2026-11-07.md:7"
+    },
+    {
+      "text": "The alias used to reference the value list when writing rules.",
+      "location": "raw/stripe-api-radar-value-lists-list-2026-11-07.md:51"
+    },
+    {
+      "text": "returns all value lists containing this value.",
+      "location": "raw/stripe-api-radar-value-lists-list-2026-11-07.md:56"
+    },
+    {
+      "text": "The maximum length is 800 characters.",
+      "location": "raw/stripe-api-radar-value-lists-list-2026-11-07.md:58"
+    },
+    {
+      "text": "If no more lists are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-radar-value-lists-list-2026-11-07.md:74"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 530 and 727 and exact endpoint search",
+      "finding": "Indexes Radar Lists and Radar concept. No exact list capture route surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-lists.md",
+      "scope": "Lines 15–32",
+      "finding": "Covers plan scope, aliases, value-list creation and item management. It does not describe the list-of-lists membership query."
+    }
+  ],
+  "findings": [
+    "GET `/v1/radar/value_lists` returns ValueList objects in descending creation-date order.",
+    "Optional alias is capped at 100 characters. `contains` returns matching lists that contain the value and has an 800-character cap. `created` filters by creation interval.",
+    "Object ID cursors get previous or next results. Limit is 1–100, default 10, and exhaustion yields empty data.",
+    "The `2026-10-28.endive` example returns a non-live IP blocklist with an empty nested list_items fixture."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The membership query fills a practical Radar troubleshooting gap by finding list objects that contain a known value. The existing guide describes filtering items within a list, not the inverse lookup.",
+  "proposed_routing": "Add a dated List Radar Value Lists API subsection to the Radar Lists source, including cross-list contains, alias, and separate nested list-items retrieval.",
+  "uncertainties": [
+    "The capture does not specify value normalization, case behavior, permissions or query-combination semantics.",
+    "The nested list_items example and create date link do not define item pagination or its filter schema."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/radar/value_lists/list documents `GET /v1/radar/value_lists`, listing ValueLists newest-created first. Optional `alias` is the rule reference alias, capped at 100 characters. `contains` returns lists containing the given value, capped at 800 characters. `created` limits by creation interval (raw lines 5-16, raw lines 48-61). Object ID cursors `ending_before` and `starting_after` get previous and next pages. Limit is 1–100 and defaults to 10. The `data` array is empty when the results are exhausted (raw lines 63-74). The `2026-10-28.endive` example returns a non-live custom IP blocklist with no nested items and `has_more: false` at each level (raw line 14, raw lines 18-46). The reference does not define matching normalization, date subkeys or errors (raw lines 48-74).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/radar/value_lists/list in the Stripe Radar Lists source. The existing guide explains list creation, plan conditions and Dashboard filters on items. This capture adds factual API discovery of lists containing a supplied value, with alias and creation filters, distinct from paging the contents of one list (raw lines 33-39, raw lines 48-74). Preserve the versioned test fixture, character caps, separate cursor scope and unspecified match normalization. The `created` query link is navigation to date-filter details beyond this capture (raw line 14, raw lines 50-70)."
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "job_id": "billing-subscriptions-build-subscriptions-variant-57e95012f8",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=elements&api-integration=paymentintents",
+  "raw_path": "raw/stripe-billing-subscriptions-build-subscriptions-variant-57e95012f8-2026-11-07.md",
+  "raw_sha256": "94925c16f10ddf804996637e79bd9ce28535960425ac006c00b5d211c0452b19",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    },
+    {
+      "start": 86,
+      "end": 240
+    },
+    {
+      "start": 241,
+      "end": 380
+    },
+    {
+      "start": 381,
+      "end": 525
+    },
+    {
+      "start": 526,
+      "end": 680
+    },
+    {
+      "start": 681,
+      "end": 855
+    },
+    {
+      "start": 856,
+      "end": 1040
+    },
+    {
+      "start": 1041,
+      "end": 1215
+    },
+    {
+      "start": 1216,
+      "end": 1380
+    },
+    {
+      "start": 1381,
+      "end": 1535
+    },
+    {
+      "start": 1536,
+      "end": 1690
+    },
+    {
+      "start": 1691,
+      "end": 1845
+    },
+    {
+      "start": 1846,
+      "end": 2039
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When the first payment succeeds, the subscription becomes active.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-57e95012f8-2026-11-07.md:38"
+    },
+    {
+      "text": "The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-57e95012f8-2026-11-07.md:437"
+    },
+    {
+      "text": "subscription.latest_invoice.confirmation_secret.client_secret",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-57e95012f8-2026-11-07.md:547"
+    },
+    {
+      "text": "The Subscription is now `inactive` and awaiting payment.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-57e95012f8-2026-11-07.md:583"
+    },
+    {
+      "text": "\"status\": \"incomplete\"",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-57e95012f8-2026-11-07.md:1411"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe provider and company routes."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 76-88, 611-629, 1705-1710",
+      "finding": "Older Elements and multi-path subscription sources, plus design, lifecycle and webhook routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-build-subscriptions-elements.md",
+      "scope": "lines 1-92",
+      "finding": "The separate April guide has a lower-level Payment Intents implementation; its November capture at its own URL is navigation only."
+    },
+    {
+      "path": "wiki/sources/source-stripe-build-subscriptions.md",
+      "scope": "lines 11-45",
+      "finding": "The May source summarizes three UI routes and a SetupIntent-first custom Elements path."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 8-27, 49-125",
+      "finding": "Subscription concept already qualifies incomplete, active, delayed-payment and status-based access behavior."
+    }
+  ],
+  "findings": [
+    "The pinned Billing URL is the full fixed-price Elements plus Subscriptions API route. Both identity models create subscriptions via /v1/subscriptions; the v2 model uses customer_account and the v1 model uses customer. The customer-configured Account creation fixture pins 2026-04-22.preview separately.",
+    "Back end uses default_incomplete, saves the default method on successful payment and returns the latest Invoice confirmation secret for regular Elements and Stripe.js confirmPayment. Flexible mode calls for 2025-06-30.basil or later.",
+    "Status and eligibility need scope: inactive prose differs from the actual incomplete fixture, and the Accounts v2 registration prose mentions Checkout Session even though this variant uses the Subscriptions API.",
+    "The return flow is customer-facing status, while the server webhook/provisioning guide checks subscription state and product or active entitlements. Optional cancellation is immediate and cannot be reactivated; plan updates and preview do not prove payment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The fixed exact Billing variant has substantive November evidence for two identity models, direct invoice confirmation and access/termination boundaries. Existing summaries already describe the principal flow, but are anchored to the historical April Elements and May multi-path guides. The current capture also supplies separate version/preview and state-wording evidence.",
+  "proposed_routing": "Add a version-qualified route under Billing subscriptions integration, cross-linking the existing Elements implementation and Stripe Subscriptions provisioning. Consider a localized update to the multi-path source only if exact canonical and dated evidence remain retrievable.",
+  "uncertainties": [
+    "The capture does not establish individual Accounts v2 preview eligibility or live runtime confirmation; the preview header appears only in the v2 Account creation example.",
+    "The prose calls the waiting state inactive despite the incomplete contract/fixtures. The Accounts v2-labelled fixture also nests a PaymentIntent with a v1 customer field; do not infer runtime parity from the fixture.",
+    "The guide uses a Checkout Session reference in its customer-registration prose, but actual creation in this variant is /v1/subscriptions. Delayed payment processing and test convergence do not prove settlement or access."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=elements&api-integration=paymentintents is the November fixed-price Elements plus Subscriptions API build. It needs a Product, recurring Price and either a customer-configured Account or a Customers v1 Customer. Accounts v2 is described as GA for Connect and preview for others; the Account creation fixture uses 2026-04-22.preview (raw lines 21-40, raw line 59 and raw lines 433-489). Both models create via /v1/subscriptions with customer_account or customer and default_incomplete. Expand latest_invoice.confirmation_secret and pass its client_secret to regular Elements; save the method on subscription after successful payment. Flexible needs 2025-06-30.basil or later (raw lines 547-581). Confirm the first PaymentIntent with stripe.confirmPayment and handle immediate errors, redirects and succeeded, processing or requires_payment_method as distinct display states. The example calls first-payment success active and directs server signature verification and status/product or active entitlement checks for access (raw lines 34-38, raw lines 211-238, raw lines 1463-1587 and raw lines 1657-1679). Cancel removes access and cannot be reactivated; later purchase means creating a new subscription. Plan changes and previews provide separate examples (raw lines 1681-1732, raw lines 1756-1814 and raw lines 1876-1940). Preserve inactive prose versus incomplete fixtures, and the stray Checkout Session wording in customer setup. Samples do not prove live access, charge execution or settlement (raw line 433, raw line 583, raw line 994, raw line 1411 and raw lines 1734-1754).",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=elements&api-integration=paymentintents. The Stripe index's May Build Subscriptions source summarizes a separate SetupIntent-first example, and its existing Elements source explains the direct initial invoice path from April while treating its own November parent URL as navigation. The pinned Billing variant is a full November example, with explicit parallel customer fields and preview qualification, fresh versioned confirmation and browser/server access evidence (raw lines 433-489, raw lines 547-581, raw lines 1463-1587 and raw lines 1665-1679). Add a separately scoped route from the existing Elements and Stripe Subscriptions pages. The Checkout, mobile and no-code alternatives and deferred flow are navigation in this variant (raw lines 9-19 and raw line 511). Keep the inactive/incomplete wording tension, a nested v1 customer field in the Accounts v2 fixture and no runtime parity inference. Preserve immediate terminal cancellation as its own operation and keep preview or processing distinct from payment (raw line 583, raw line 899, raw line 994, raw line 1411 and raw lines 1718-1732)."
+  }
+}

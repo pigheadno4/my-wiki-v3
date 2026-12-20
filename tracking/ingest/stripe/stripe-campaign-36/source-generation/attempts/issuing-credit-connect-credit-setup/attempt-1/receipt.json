@@ -1,0 +1,54 @@
+{
+  "job_id": "issuing-credit-connect-credit-setup",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Set up credit for connected accounts\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/connect-credit-setup\"\nraw_files:\n  - \"stripe-issuing-credit-connect-credit-setup-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, connect, funding]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes extending charge-card credit to connected accounts in the [[source-stripe-issuing-credit|Issuing Credit beta]]. It lists platform registration, business details, profile, branding, and beta enablement as prerequisites. The platform selects eligible connected accounts and sets the limit and period in a `CreditPolicy`. See [[stripe-issuing#Funding]] for related Issuing funding routes (raw lines 9–44).\n\n## Capability and policy activation\n\n1. Request `funding_credit` in addition to `card_issuing` and `transfers` for this charge-card flow. The guide uses Account Create with a US Custom fixture for a new account and Account Update for an existing account. It says the capability can support charges up to the connected account’s credit limit when the platform Issuing account has sufficient available funds (raw lines 46–68).\n2. In this specific beta guide, `funding_credit` becomes active on request and Stripe creates an **empty, inactive** policy and sends `issuing_credit_policy.created`. Keep that beta behavior scoped alongside the [[source-stripe-api-capabilities#November 2026 Connect guide to account capabilities|general Connect capabilities guide]], which separates requesting a capability from verified activation (beta guide raw lines 70–76).\n3. Separately configure and activate the policy. The sample uses the connected account’s `Stripe-Account` header and `2026-10-28.preview` with `issuing_credit_beta=v1` on the guide’s `/v1/issuing/credit_policy` route. It sets limit, currency, time interval, interval count, period end, days until due, and `status=active`. For month-end, `credit_period_ends_on_days` can use 1–28, or 31 to indicate the last day of the month (raw lines 74–94).\n4. The guide describes combined configuration and activation or separate actions, and names `issuing_credit_policy.updated` for policy changes. Response examples give different values for `days_until_due` and historical status, so keep those values scoped to their examples. See [[source-stripe-issuing-credit-manage-credit-terms|the separate terms guide]] for future-dated changes using `upcoming_attributes.effective_at` (setup raw lines 96–154, 160).\n\n## Spend and obligations\n\nAfter the policy becomes active, connected-account cards draw on the platform’s available spend only when the connected account’s Issuing balance is insufficient, up to the connected account’s credit limit. The guide describes an automatic decline when the account has no available funds and reaches its limit. Stripe creates a `FundingObligation` to track what the account owes throughout the period. See [[source-stripe-issuing-credit-manage-account-obligations|account obligations]] and the generic [[source-stripe-api-issuing-cards-create|Card Create reference]] for the subsequent operations (setup raw lines 154–166).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-connect-credit-setup-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "The Issuing Credit beta is enabled for your account.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:42"
+    },
+    {
+      "text": "The `funding_credit` capability becomes active upon request.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:72"
+    },
+    {
+      "text": "use 31 to set the last day of the month regardless of how many days are in the month.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:94"
+    },
+    {
+      "text": "These cards only draw on your platform’s available spend when there are insufficient funds on the connected account’s Issuing balance.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:156"
+    },
+    {
+      "text": "Stripe creates a `FundingObligation` to help you manage and monitor the amount owed by the account throughout the credit period.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:158"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-credit-connect-credit-setup-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Funding",
+        "proposed_markdown": "- [[source-stripe-issuing-credit-connect-credit-setup]] — November 2026 beta connected-account credit setup, capability and policy activation, platform funds fallback and FundingObligation tracking.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The beta guide’s activation-on-request claim is scoped to its funding_credit setup."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md",
+  "raw_sha256": "349a302a067937a8455eee8707215820259cb9ce11df9ecb10a4f97b1a1d5c32",
+  "status": "candidate_ready"
+}

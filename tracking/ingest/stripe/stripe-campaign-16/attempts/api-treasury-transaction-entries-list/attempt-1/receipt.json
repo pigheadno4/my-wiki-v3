@@ -1,0 +1,72 @@
+{
+  "job_id": "api-treasury-transaction-entries-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/transaction_entries/list",
+  "raw_path": "raw/stripe-api-treasury-transaction-entries-list-2026-11-07.md",
+  "raw_sha256": "904a31883f8778acff62980fb6ce159802c185f6ecec1ee23e9435ed49acff22",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns objects associated with this FinancialAccount.",
+      "location": "raw/stripe-api-treasury-transaction-entries-list-2026-11-07.md:52"
+    },
+    {
+      "text": "Only return TransactionEntries that were created during the given date interval.",
+      "location": "raw/stripe-api-treasury-transaction-entries-list-2026-11-07.md:55"
+    },
+    {
+      "text": "The results are in reverse chronological order by `created` or `effective_at`. The default is `created`.",
+      "location": "raw/stripe-api-treasury-transaction-entries-list-2026-11-07.md:64"
+    },
+    {
+      "text": "Only return TransactionEntries associated with this Transaction.",
+      "location": "raw/stripe-api-treasury-transaction-entries-list-2026-11-07.md:76"
+    },
+    {
+      "text": "If no more TransactionEntries are available, the resulting array is empty.",
+      "location": "raw/stripe-api-treasury-transaction-entries-list-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Postman at line 642 and Financial Reporting at line 1379",
+      "finding": "Existing Treasury catalog and separate reporting navigation."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Endpoint groups, lines 29–33",
+      "finding": "Names Treasury Transactions without entry lookup."
+    },
+    {
+      "path": "raw/stripe-api-treasury-transactions-object-2026-11-07.md",
+      "scope": "Read complete lines 1–115 in this triage lane, especially 57–58",
+      "finding": "Transaction entries cannot be expanded in any list endpoint. The dedicated list is a separate operation."
+    }
+  ],
+  "findings": [
+    "TransactionEntries list requires FinancialAccount, supports creation interval and parent Transaction filters, and can order by effective time instead of default creation time.",
+    "The creation interval is separate from effective-time ordering; cursors and page-size limits are standard.",
+    "Provides a direct retrieval route when entry expansion is unavailable on Transaction lists."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The parent Transaction filter and effective-time ordering are actionable retrieval alternatives to unavailable entries expansion on the Transaction list.",
+  "proposed_routing": "Add a dated Treasury List TransactionEntries source under the proposed Treasury Transactions and Entries group, cross-routing the Treasury Transaction and TransactionEntry objects.",
+  "uncertainties": [
+    "The capture shows no effective-time interval filter, ordering ties, authorization, exact errors or observed balance movement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/transaction_entries/list lists Treasury TransactionEntries via GET `/v1/treasury/transaction_entries`, requiring `financial_account`. The example uses `2026-10-28.endive` and shows a non-live TransactionEntry associated with an outbound transfer (raw lines 5-17, raw lines 21-47, raw lines 49-52). Optional `created` filters on the creation interval and `transaction` filters by parent Transaction. Optional `order_by` sorts newest-first on `created` by default or `effective_at`. Optional object cursors and a separate `limit` of 1–100, default 10, support paging. The `data` array is empty at exhaustion (raw lines 54-80). No effective-time interval filter, generalized balance signs or live results are established.",
+    "Q2": "https://docs.stripe.com/api/treasury/transaction_entries/list should receive `source_required` within a proposed Treasury Transactions and Entries group, starting from the existing indexed Postman Treasury catalog. The required account plus optional parent Transaction selector offers an explicit route to the entries (raw lines 49-55, raw lines 75-80), useful because the separately captured Transaction object forbids entries expansion on list endpoints (raw/stripe-api-treasury-transactions-object-2026-11-07.md:57–58). Preserve effective-time ordering versus creation-time filtering and scope the response to the non-live specimen (raw lines 21-47, raw lines 54-70)."
+  }
+}

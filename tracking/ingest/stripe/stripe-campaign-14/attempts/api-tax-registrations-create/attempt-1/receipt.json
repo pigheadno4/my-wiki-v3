@@ -1,0 +1,75 @@
+{
+  "job_id": "api-tax-registrations-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/registrations/create",
+  "raw_path": "raw/stripe-api-tax-registrations-create-2026-11-07.md",
+  "raw_sha256": "aa83f6a485506e0dd048a81f19f04eec5e2235948996c1d10b8da49a14bf2522",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 103
+    }
+  ],
+  "quotes": [
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-tax-registrations-create-2026-11-07.md:18"
+    },
+    {
+      "text": "-d \"country_options[us][admissions_tax][jurisdiction]=07850\"",
+      "location": "raw/stripe-api-tax-registrations-create-2026-11-07.md:59"
+    },
+    {
+      "text": "or a future timestamp measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-tax-registrations-create-2026-11-07.md:90"
+    },
+    {
+      "text": "If not set, the Tax Registration will be active indefinitely.",
+      "location": "raw/stripe-api-tax-registrations-create-2026-11-07.md:99"
+    },
+    {
+      "text": "A Tax `Registration` object.",
+      "location": "raw/stripe-api-tax-registrations-create-2026-11-07.md:103"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 90, 685 and 1258",
+      "finding": "Indexes custom tax collection, Billing tax migration and Tax concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "lines 10-19 and 47-51",
+      "finding": "Explains automatic tax and notes registration as a precondition in the integration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-collect-taxes.md",
+      "scope": "lines 27 and 98",
+      "finding": "Makes jurisdiction registration relevant to Checkout and custom Tax API calculation without creating the object."
+    }
+  ],
+  "findings": [
+    "Tax Registration Create requires an effective start of now or a future Unix timestamp, country and country-specific options. Expiry is optional and absent expiry means indefinite active duration.",
+    "The 2026-10-28.endive examples use a secret key for US state sales tax in California and admissions tax in Colorado with a jurisdiction. Both fixtures are active but non-live."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Stripe Tax concept identifies registration as a prerequisite but leaves the API object creation and activation/expiry control unresolved.",
+  "proposed_routing": "Add a Tax Registration creation entry linked from wiki/concepts/stripe-tax.md.",
+  "uncertainties": [
+    "The capture does not establish registration with tax authorities, jurisdiction-specific legal eligibility, past-date support, or exact errors. Examples are non-live."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/registrations/create creates a Tax Registration (raw lines 5-7). The secret-key POST /v1/tax/registrations examples use Stripe-Version 2026-10-28.endive and active_from=now for California state sales tax and Colorado admissions tax with jurisdiction 07850 (raw lines 13-23 and 50-61). active_from, ISO alpha-2 country and country_options are required. active_from can be now or a future Unix-seconds timestamp. Optional expires_at ends activity at that time; if omitted the registration remains active indefinitely under the described contract (raw lines 87-99). The return is a Tax Registration, with test-mode active examples (raw lines 25-43, 63-84 and 101-103). No error codes or external registration procedure are documented.",
+    "Q2": "https://docs.stripe.com/api/tax/registrations/create is source_required via wiki/concepts/stripe-tax.md. The existing tax guides name registration as a prerequisite but do not tell readers how to declare an effective time or expiry for the Stripe object. Creation and activation inputs are factual (raw lines 13-23 and 87-103); nested country option links provide navigation. Keep the US cases as illustrations (raw lines 46-84) and preserve that an active test fixture does not prove registration with a tax authority, legal obligation or live eligibility."
+  }
+}

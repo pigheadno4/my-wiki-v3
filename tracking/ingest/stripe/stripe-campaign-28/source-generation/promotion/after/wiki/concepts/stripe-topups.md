@@ -1,0 +1,33 @@
+---
+title: "Stripe Balance Top-ups"
+type: concept
+category: technology
+tags: [stripe, stripe-balance, top-ups, connect, api-v1]
+---
+
+## Overview
+
+Create a Top-up to add funds to the Stripe balance. Top-ups can be retrieved by ID or listed. See [[source-stripe-api-topups|the November 2026 Top-ups API family]].
+
+## Top-up operations
+
+- [[source-stripe-api-topups-cancel|Cancel a Top-up]] — pending-only cancellation and repeated or ineligible cancellation errors.
+- [[source-stripe-api-topups-create|Create a Top-up]] — amount and currency, optional funding inputs, and the Dashboard bank-account default.
+- [[source-stripe-api-topups-update|Update a Top-up]] — metadata updates and the unresolved optional description field.
+
+- [[raw/stripe-api-topups-list-2026-11-07]] — List Balance Top-ups, including the optional status selector and v1 cursors.
+
+- [[raw/stripe-api-topups-retrieve-2026-11-07]] — Top-ups Retrieve endpoint.
+
+## Status and reconciliation
+
+- [[source-stripe-api-topups#Operations and events|Top-up lifecycle events]] — the separate creation, success, failure, cancellation, and reversal triggers.
+- [[source-stripe-api-topups-object|November 2026 Top-up object]] — status, conditional Balance Transaction and expected availability fields, and deprecated response `source`.
+
+- [[raw/stripe-changelog-dahlia-2026-07-29-top-up-initiated-by-property-2026-11-07]] — 2026-07-29.dahlia reference. Dated Top-up initiated_by readback.
+
+## Related routes
+
+- [[source-stripe-api-balance]] — Balance API availability and payout timing.
+
+- [[stripe-issuing#Funding]] — Issuing Balance funding and its separate simulation route.

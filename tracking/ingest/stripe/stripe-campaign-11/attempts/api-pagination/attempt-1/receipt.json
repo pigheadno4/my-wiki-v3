@@ -1,0 +1,82 @@
+{
+  "job_id": "api-pagination",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/pagination",
+  "raw_path": "raw/stripe-api-pagination-2026-11-07.md",
+  "raw_sha256": "13400e290432c1016eb1e98690f9ad244798ce5c8158d102fc58234203fea6c3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 99
+    }
+  ],
+  "quotes": [
+    {
+      "text": "These parameters are mutually exclusive.",
+      "location": "raw/stripe-api-pagination-2026-11-07.md:9"
+    },
+    {
+      "text": "to traverse all pages of a list.",
+      "location": "raw/stripe-api-pagination-2026-11-07.md:11"
+    },
+    {
+      "text": "ranging between 1 and 100.",
+      "location": "raw/stripe-api-pagination-2026-11-07.md:75"
+    },
+    {
+      "text": "If `false`, this set comprises the end of the list.",
+      "location": "raw/stripe-api-pagination-2026-11-07.md:92"
+    },
+    {
+      "text": "interface than the `v1` namespace.",
+      "location": "raw/stripe-api-pagination-2026-11-07.md:99"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 819, 930, 1024",
+      "finding": "Routes to API v2 overview, Customers Search and List InvoicePayments but has no exact general v1 List pagination route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "line 18",
+      "finding": "Explains v2 `page` tokens and next/previous URLs as a distinct namespace contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-search.md",
+      "scope": "lines 16-20",
+      "finding": "Shows Customers Search `page` and `next_page`, distinct from ordinary list cursors."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-payment-list.md",
+      "scope": "lines 14-20",
+      "finding": "Documents endpoint-specific collection retrieval and v1 object-ID cursors."
+    }
+  ],
+  "findings": [
+    "Raw lines 5-11 and 72-81 establish shared list parameters, mutually exclusive existing object-ID cursors, reverse chronological order, last item for the next page via `starting_after`, first item for the previous page via `ending_before`, limit 1–100/default 10, and SDK auto-pagination availability.",
+    "Raw lines 83-95 specify the `list` envelope, paginated `data`, `has_more=false` at the end, and list URL. Raw lines 13-70 illustrate `GET /v1/customers` with sample Customer creation, `limit=3` and `starting_after`, and a test response containing one customer and `has_more=false`.",
+    "Raw lines 97-99 distinguish `/v2` as a different interface and route to the v2 overview, without defining v2 page tokens here."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing endpoint sources and API v2 guidance do not provide the general v1 List interface as a single searchable contract.",
+  "proposed_routing": "Create `wiki/sources/source-stripe-api-pagination.md` and link it from the Stripe API index beside API overview sources, with links to v2, Search and illustrative v1 List endpoints.",
+  "uncertainties": [
+    "Preserve v1 ordinary-list scope, with separate v2 and Search references. The capture does not state arbitrary cursor behavior, API errors, consistency under concurrent writes, cursor lifespan, or the client APIs for auto-pagination.",
+    "The Customer setup and one-item test response are fixture-specific; no API version header or production result is shown."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/pagination documents reverse-chronological ordinary v1 List pagination with an existing object ID as `starting_after` or `ending_before`, never both. Move forward with the last result’s ID via `starting_after`, backward with the first result’s ID via `ending_before`; `limit` is optional, default 10, range 1–100. SDKs offer auto-pagination (raw lines 5-11 and 72-81). The envelope is `object=list` with paginated `data`, `has_more` (false at list end), and `url` (raw lines 83-95). The sample sets up a Customer, requests three after a Customer ID on `GET /v1/customers`, and illustrates one non-live record with `has_more=false` (raw lines 13-70). `/v2` uses a different interface (raw lines 97-99). No version header, cursor-specific error, mutation consistency, or live traversal is supplied.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/pagination. The index routes to Customers Search, List InvoicePayments, and API v2, but has no general v1 List contract. Raw lines 5-11 and 72-95 provide substantive cursor, order, limit and envelope evidence, while the links to SDK helpers and v2 pagination route readers to separate documentation. Preserve the v1 ordinary-list scope, reverse versus forward cursor direction within reverse chronological order, mutual exclusion, `has_more` boundary, and illustrative Customer setup/response at raw lines 13-70. Do not apply this convention to v2 or Search, or supply unsupported expiry, concurrent-write and error behavior."
+  }
+}

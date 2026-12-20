@@ -29,6 +29,52 @@ The November 7, 2026 [[source-stripe-api-apps-installs-update|App Install update
 
 The November 7, 2026 [[source-stripe-api-apps-secret-store-secret-resource|Stripe Apps Secret Store object reference]] says requests from UI extensions can access only account-scoped secrets or secrets scoped to the extension's own user. Secret payloads are omitted by default.
 
+The [[source-stripe-api-apps-secret-store-secret-resource#Secret Store scope and app isolation|November Secret Store family]] says other apps cannot view an app’s secrets. Within the app’s Dashboard account, Dashboard users and the app backend share account-scoped secrets. The app backend and the specific Dashboard user can access a user-scoped secret.
+
+The November 7, 2026 Stripe guide says new Connect extensions can no longer be built and Stripe Apps replaces them. See [[source-stripe-building-extensions]] for the historical Standard OAuth and deauthorization pattern and the separate Stripe Apps migration route.
+
+Stripe’s November 2026 [[source-stripe-building-plugins|legacy plugin guide]] deprecates asking users for secret API keys and routes migration to Stripe Apps or Connect. The guide identifies restricted API keys and OAuth 2.0 as Stripe Apps authentication options.
+
+- [[source-stripe-connect-supported-embedded-components-app-install#November 2026 Connect embedded app install]] — Embedded app-install surface, permissions and app lifecycle scope.
+
+- [[source-stripe-connect-supported-embedded-components-app-viewport#November 2026 Connect embedded app viewport]] — Embedded app viewport, stated permission and installed app surface.
+
+- [[source-stripe-custom-objects#November 2026 Stripe custom objects overview]] — Custom object preview scope, schemas, records and related operations.
+
+- [[source-stripe-custom-objects-apps-and-workflows#November 2026 Stripe custom objects in apps and workflows]] — Custom object app distribution and workflow read and write scopes.
+
+- [[source-stripe-custom-objects-dashboard#November 2026 Stripe custom objects in Dashboard]] — Custom object Dashboard management, record state and access.
+
+- [[source-stripe-custom-objects-define#November 2026 defining Stripe custom objects]] — Custom object definition, field schemas and draft or published lifecycle.
+
+- [[source-stripe-custom-objects-get-started#November 2026 Stripe custom objects getting started]] — Custom objects setup, installed app scope and first schema workflow.
+
+- [[source-stripe-custom-objects-how-it-works#November 2026 Stripe custom object architecture and compatibility]] — Custom object definitions, record versions and consumer compatibility.
+
+- [[source-stripe-custom-objects-limitations#November 2026 Stripe custom object limits and limitations]] — Custom object preview limits and supported application scope.
+
+- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]] — Custom object records, operations and the record Create idempotency exception.
+
+- [[source-stripe-custom-objects-search#November 2026 Stripe custom object Search v2]] — Custom object full-text and field search, cursors and index conditions.
+
+- [[source-stripe-custom-objects-use-cases#November 2026 Stripe custom object use and distribution]] — Dated custom object deployment, distribution and use cases.
+
+- [[source-stripe-custom-objects-versioning#November 2026 Stripe custom object schema versioning]] — Custom object schema versioning, readers and write constraints.
+
+- [[source-stripe-extensions-custom-actions-build-with-remote-function#November 2026 Workflows custom actions with remote functions]] — November 2026 private-preview Workflows action setup, signed server endpoints and retry semantics.
+- [[source-stripe-extensions-custom-actions-build-with-script#November 2026 Workflows custom actions with managed scripts]] — November 2026 managed TypeScript runtime, configuration, endpoint declarations and retry behavior.
+- [[source-stripe-extensions-custom-actions-how-custom-actions-work#November 2026 Stripe Workflows custom action contract]] — November 2026 app permission, step input, form state, output filtering and runtime contract.
+- [[source-stripe-extensions-how-extensions-work#November 2026 Stripe extension lifecycle and implementation]] — November 2026 extension points, App packaging, managed versus remote execution and lifecycle.
+- [[source-stripe-extensions-invoke-endpoints#November 2026 endpoint invocation from Stripe scripts]] — November 2026 outbound endpoint manifests, managed HTTP retries, authorization and testing.
+- [[source-stripe-extensions-manage-extension-lifecycle#November 2026 managing the Stripe extension lifecycle]] — November 2026 deprecation and archival schedules, fallback compatibility and reactivation.
+- [[source-stripe-extensions-scripts-define-config-and-schemas#November 2026 extension configuration and action schemas]] — November 2026 activation config, Workflow step input and schema-filtered output.
+
+- [[raw/stripe-extensibility-2026-11-07]] — Stripe extensibility overview and navigation.
+
+- [[raw/stripe-extensions-extension-points-2026-11-07]] — Dated Stripe extension point registry.
+
+- [[source-stripe-extensions-handle-errors#November 2026 handling Stripe extension errors]] — Extension error classification and retry behavior by implementation.
+
 ## Evidence Boundaries
 
 - At `default-branch@696d0d9`, the Pizzazz Loyalty example stores the Members tab's tier filter in `?tier=...`, not in the URL path as in the August baseline. It reads the parameter with `useSearchParam("tier")` and removes it when the filter is cleared. See [[source-github-stripe-apps]].

@@ -30,6 +30,8 @@ This restores the discovery policy only. Existing flat Stripe raw paths remain u
 
 ## Current implementation boundary
 
+- The Stripe-only `scripts/fetch_stripe.py` implements the union policy without changing other PSP collectors. Use `discover`, then `sample`, then `collect`, each with `--run tracking/collections/stripe/<unique-run-id>`. Discovery must complete before body fetching. Review the actual sample outcomes, English-language bodies, unchanged replay and failure evidence; the coordinator records `sample-validation.json` with `status: PASS` only after those checks. Bulk collection refuses to run without that evidence and still requires the collection approval above.
+- Requests explicitly select English with `Accept-Language: en-US,en;q=0.9`. Known UI/platform query variants retain separate identities and fetch URLs; unknown query identities remain recorded for review. Per-attempt response bodies and safe headers, immutable dated raw, per-page outcomes, and content diffs are retained beneath the run. Preserve legacy raw with missing or ambiguous URL evidence for review rather than guessing identities from filenames. Collection never authorizes ingestion or publication.
 - `python scripts/fetch_psp.py stripe` currently reads only the configured `llms.txt`, extracting absolute links already ending in `.md`. It does **not** implement the sitemap union or the complete validation/reporting policy above.
 - Supported scoping options are `--source`, `--limit`, and `--dry-run`; `--from`, `--section`, and `--urls` are not implemented in this script.
 - A successful legacy-script run proves only its selected llms targets were attempted, not full union coverage. Inspect its error list and discovery results separately from its exit code.

@@ -1,0 +1,51 @@
+{
+  "job_id": "billing-subscriptions-usage-based-legacy-recording-usage",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Record Usage with Legacy Usage Records\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md\"\ntags: [stripe, billing, usage-records, subscriptions, metered-pricing]\n---\n\n## Report legacy usage against an item\n\nThe November 7, 2026 [[stripe|Stripe]] legacy guide reports consumption through `POST /v1/subscription_items/{id}/usage_records`, with the Subscription Item ID, `quantity` and `timestamp`. Choose the reporting interval for active metered subscriptions and use idempotency keys to protect against duplicate reports. The documented billing workflow aggregates usage and calculates an invoice at period end (raw lines 9–31).\n\nThe default `action=increment` assumes `aggregate_usage=sum` and contemporaneous reporting. Use `action=set` if the application aggregates usage itself and the Price uses `last_during_period` or `last_ever` (raw lines 32–34).\n\n## Timestamp validation and clock drift\n\nThe timestamp must normally be inside the current billing period. For `sum` only, the guide describes a short, unguaranteed clock-drift exception. During the first few minutes of the next period, a timestamp from the last few minutes of the preceding period can count toward the old invoice if it is still unfinalized. Otherwise Stripe bills that usage in the current period. After the exception window, prior-period reports are rejected. The guide supplies no exact duration and says to avoid relying on it for off-period reporting. Other aggregation modes require the timestamp to be in the current period (raw lines 32–43).\n\nThe legacy guide says usage reporting is rate limited and gives a Stripe API account-rate statement of 100 calls per second, with 200 on request. It suggests bundling units, such as reporting per thousand requests, for higher volume. Those figures belong to the captured legacy guide and do not establish a particular account’s capacity or modern Meter Event limits (raw line 35).\n\n## Inspect current usage\n\nPreview the Subscription’s invoice and inspect the invoice item `quantity` for the relevant Subscription Item. The quantity can lag while records are processed. The sample has no explicit API-version header, and the capture leaves error types, version-specific operation and actual billing completeness unspecified (raw lines 45–53).\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Ingestion Methods]] — separate ingestion routes.\n- [[source-stripe-billing-subscriptions-usage-based-legacy#Report and aggregate metered usage]] — legacy modes and subscription lifecycle.\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide#Prepare the Meter and report in parallel]] — transition version guidance.\n- [[source-stripe-usage-based-billing-recording-usage]] — modern Billing Meter recording route.\n- [[source-stripe-api-invoices-create-preview]] — invoice preview.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "/v1/subscription_items/{{SUBSCRIPTION_ITEM_ID}}/usage_records",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:20"
+    },
+    {
+      "text": "to ensure usage isn’t reported more than once in case of latency or other issues.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:31"
+    },
+    {
+      "text": "The default value for the `action` parameter is `increment`.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:33"
+    },
+    {
+      "text": "a short grace period in the default aggregation mode (`aggregate_usage` = `sum`).",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:39"
+    },
+    {
+      "text": "slight processing delays can occur.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md:47"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-usage-based-legacy-recording-usage-legacy-recording-route",
+        "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+        "anchor": "## Ingestion Methods",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-recording-usage]] — Report quantity by Subscription Item with idempotency and a current-period timestamp. The clock-drift exception belongs only to legacy `sum` reporting.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md",
+  "raw_sha256": "da27c6846083b1b5f4cd69118c7274d582429c6248aa9fc71596f2f615a79430",
+  "status": "candidate_ready"
+}

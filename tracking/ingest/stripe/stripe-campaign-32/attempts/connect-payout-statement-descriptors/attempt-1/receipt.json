@@ -1,0 +1,72 @@
+{
+  "job_id": "connect-payout-statement-descriptors",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/payout-statement-descriptors",
+  "raw_path": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md",
+  "raw_sha256": "482c2b4971c134a58b969970a81bd62929548f4a495829642ae28620dc70acad",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 63
+    }
+  ],
+  "quotes": [
+    {
+      "text": "it’s up to the beneficiary bank to decide what they actually display on the bank statement.",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:9"
+    },
+    {
+      "text": "Stripe silently truncates any descriptor longer than 10 characters before submitting to the banking partner.",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:15"
+    },
+    {
+      "text": "The connected account doesn’t have access to the Stripe API.",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:22"
+    },
+    {
+      "text": "The connected account isn’t restricted from using the `read_write` OAuth scope.",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:23"
+    },
+    {
+      "text": "payments[payouts][statement_descriptor]=Cactus Payouts",
+      "location": "raw/stripe-connect-payout-statement-descriptors-2026-11-07.md:37"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 552–555",
+      "finding": "Indexes payout and statement descriptor routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-statement-descriptors.md",
+      "scope": "lines 14–33,35–43",
+      "finding": "Existing defaults, bank discretion, ACH truncation and generic API limit."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payouts-create.md",
+      "scope": "lines 39–43",
+      "finding": "Generic payout Create descriptor behavior."
+    }
+  ],
+  "findings": [
+    "The Connect platform-wide default has additional fee or platform-control and account-access eligibility gates. It is distinct from the connected account’s Balance Settings descriptor.",
+    "The capture includes a literal condition on lack of restriction from read-write OAuth and explains Dashboard-based access separately. Its precedence diagram is a link only.",
+    "Standard US ACH uses the 10-character transmission field with silent truncation. Bank display remains discretionary."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing coverage documents the general precedence and ACH boundary. This guide adds a conditional Connect-wide default and exact connected-account Balance Settings update.",
+  "proposed_routing": "Add a dated Connect default subsection in wiki/sources/source-stripe-payouts-statement-descriptors.md#Two Levels with a Raw Sources link. Keep #Standard US ACH transmission and wiki/sources/source-stripe-api-payouts-create.md#Descriptor and initial outcome as separate scopes.",
+  "uncertainties": [
+    "The full precedence diagram is linked, not rendered in the primary; the bullet wording and explanation do not resolve all Dashboard/OAuth combinations. No runtime descriptor transmission or bank display."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/payout-statement-descriptors The November 7, 2026 Connect guide says payouts use descriptor precedence for manual and automatic payouts and the beneficiary bank decides whether and how to display the submitted information. For standard US ACH, Stripe maps to the 10-character Company Entry Description and truncates longer descriptors before sending them (raw lines 5-15). If precedence reaches the platform-wide default, the guide requires all three listed conditions: platform pays Stripe fees or has platform controls for the account, the account lacks Stripe API access, and the account “isn’t restricted” from `read_write` OAuth. Its accompanying explanation ties usable OAuth scope to Dashboard access and absence of an explicit platform-control restriction. Preserve its literal conditions because the text does not resolve all practical combinations. If criteria are not met, the guide gives `STRIPE`, subject to external factors (raw lines 17-25). The platform-wide default is in Connect Dashboard settings. The connected account’s descriptor can be set via Balance Settings with connected `Stripe-Account` and `payments[payouts][statement_descriptor]` (raw lines 27-54). The precedence section gives `STRIPE` if no descriptor is defined and links to an image for the full sequence. No actual request or bank statement is shown (raw lines 58-63).",
+    "Q2": "https://docs.stripe.com/connect/payout-statement-descriptors Recommend `source_required` as a dated Connect subsection in `wiki/sources/source-stripe-payouts-statement-descriptors.md#Two Levels` (lines 18-25), with Raw Sources and a link to its existing `#Standard US ACH transmission` (lines 27-33). The existing route covers general levels and `STRIPE` fallback. This capture adds factual platform-wide default eligibility and a distinct connected-account Balance Settings operation (raw lines 17-54). The image and reference to the general descriptor guide are navigation for the full precedence sequence; eligibility and control links lead to their respective contracts. Preserve the exact disjunction of platform fee payment/controls within the all-conditions rule, the literal OAuth wording, fallback and bank discretion. Keep the standard US ACH transmission limit distinct from the generic `statement_descriptor` input linked by the existing payout Create route. The capture does not verify any display or unresolved Dashboard/OAuth combination (raw lines 9-25,33-63)."
+  }
+}

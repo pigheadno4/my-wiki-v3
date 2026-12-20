@@ -1,0 +1,58 @@
+--- wiki/sources/source-stripe-radar-multiprocessor.md
++++ wiki/sources/source-stripe-radar-multiprocessor.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Radar Risk Signals for Multiple Payment Processors"
+ type: source
+ date_ingested: 2026-05-10
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: https://docs.stripe.com/radar/multiprocessor
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-payment-evaluations-nullable-score-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-04-22-payment-evaluations-optional-radar-session-2026-11-07.md"
+   - "stripe-radar-multiprocessor-2026-11-07.md"
+   - "stripe-radar-multiprocessor-2026.md"
+@@ -26,6 +27,8 @@
+ 
+ November omits the private-preview labels in the two signal headings and provides a form to request API access or additional capabilities. Approval and availability depend on the scope Stripe grants. The assessment response carries `recommended_action` and separate scores. The guide’s blocking language for `fraudulent_dispute` does not establish automatic blocking by the evaluation API at a third-party processor. See May lines 6–20 and November lines 7–37, 50–59 and 121–127.
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-new-radar-signals-for-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Radar signals for Payment Evaluations.
++
+ ## Evaluation inputs for non-Stripe payments
+ 
+ The May guide required a tokenized card PaymentMethod, a Radar Session and customer email. The November prerequisite section is specifically for non-Stripe payments and describes these routes.
+@@ -45,6 +48,10 @@
+ 
+ Stripe returns `recommended_action` and a `signals` object containing each signal name, `evaluated_at`, `risk_level` and `score`. Predictions are scored independently. In the November multiprocessor guide, the fraudulent-payment categories are written as above 65 for elevated and above 75 for high. The blocking recommendation is 75 or above. The same-day [[raw/stripe-radar-transaction-risk-prevention-2026-11-07|Transaction Risk Prevention capture]] uses inclusive thresholds of 65 and 75 for the categories. Classification at the endpoints remains unresolved across these two guides (multiprocessor lines 121–127, transaction risk line 40).
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-adds-a-new-outcome-type-for-rerouted-bank-payments-to-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Payment Evaluation rerouted outcome for bank payments.
++
++- [[raw/stripe-changelog-endive-2026-09-30-new-radar-signals-for-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Radar signals for Payment Evaluations.
++
+ ### April 2026 preview optional Radar Session for payment evaluations
+ 
+ The April 22, 2026 preview changes the returned Payment Evaluation `radar_session` field from string to nullable string. Stripe calls this breaking for callers that assume the field always has a value. Check for `null` before using it. The note says that supplying `radar_session` on evaluation creation still populates the response.
+@@ -52,6 +59,14 @@
+ The prose and linked field fragment use `client_device_metadata`, while the REST change table names `Radar.PaymentEvaluation.client_device_metadata_details.radar_session`. The release leaves the exact wire-name discrepancy, omission, and the complete set of null conditions unresolved. The existing [[#Evaluation inputs for non-Stripe payments|evaluation inputs]] describe the separately scoped request and approval rules.
+ 
+ The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
++### September 2026 Endive nullable Payment Evaluation scores
++
++The September 30, 2026 Endive release makes returned Payment Evaluation signal scores nullable. The REST table covers `fraudulent_payment`, `fraudulent_dispute`, `early_fraud_warning`, `stolen_card`, `non_fraud_dispute` and `bot`. Where an unavailable score previously used `-1`, it now returns `null`. Use the corresponding `risk_level` when no score is available. Radar Standard gets `null` scores and still gets risk levels. Other eligible Radar plans continue to receive rounded numeric scores (changelog raw lines 9–31).
++
++Radar Standard now requires `2026-09-30.endive` or later for all Payment Evaluation requests. Earlier versions return HTTP 403 with `payment_evaluation_on_api_version_not_supported`. The REST table also lists the code on `StripeError`, `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `SetupAttempt.setup_error`, `SetupIntent.last_setup_error` and `Terminal.Reader.action.api_error`. Those are schema locations. The prose specifies the Standard request failure (raw lines 11–23 and 33–35).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 91–98). The notice gives no revised thresholds, full plan matrix or payment outcome. See [[stripe-radar#Multiprocessor Payment Evaluation|Multiprocessor Payment Evaluation]].
+ 
+ ## Stripe processing after a separate evaluation
+ 
+@@ -69,6 +84,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-payment-evaluations-nullable-score-2026-11-07|September 2026 Endive nullable Payment Evaluation scores]]
+ - [[raw/stripe-changelog-dahlia-2026-04-22-payment-evaluations-optional-radar-session-2026-11-07|April 2026 preview Payment Evaluation Radar Session nullability changelog]]
+ - [[raw/stripe-radar-multiprocessor-2026-11-07]] — November 7, 2026 full guide to evaluation, approval and payment reuse
+ - [[raw/stripe-radar-multiprocessor-2026]] — May 10, 2026 full guide to external payment evaluations

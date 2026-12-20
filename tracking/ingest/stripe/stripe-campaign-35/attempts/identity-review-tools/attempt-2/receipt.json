@@ -1,0 +1,82 @@
+{
+  "job_id": "identity-review-tools",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/identity/review-tools",
+  "raw_path": "raw/stripe-identity-review-tools-2026-11-07.md",
+  "raw_sha256": "770dfbdad6c1d568f32e4151a07452a3accfe6bcdda4bde96fa285207062296f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 117
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe sends a [webhook event]",
+      "location": "raw/stripe-identity-review-tools-2026-11-07.md:35"
+    },
+    {
+      "text": "sets that verification’s status to ‘unverified’",
+      "location": "raw/stripe-identity-review-tools-2026-11-07.md:46"
+    },
+    {
+      "text": "You can’t re-enable a disabled blocklist entry.",
+      "location": "raw/stripe-identity-review-tools-2026-11-07.md:63"
+    },
+    {
+      "text": "Redacting a Verification session deletes any blocklist entries created from it.",
+      "location": "raw/stripe-identity-review-tools-2026-11-07.md:65"
+    },
+    {
+      "text": "You’re charged for every submitted verification, regardless of the outcome.",
+      "location": "raw/stripe-identity-review-tools-2026-11-07.md:77"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/identity lines 1339–1350",
+      "finding": "Existing Identity API routes cover reports, sessions and redaction, with a gap for Dashboard review and blocklist."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-object.md",
+      "scope": "Status and results",
+      "finding": "Lists Session REST statuses without a literal `unverified` value; dashboard wording in the primary has separate scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "Overview; Eligibility and completion",
+      "finding": "Existing irreversible redaction and completion route does not surface removal of associated blocklist entries."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-reports.md",
+      "scope": "Overview; Report creation, retrieval and images",
+      "finding": "Existing API report route describes attempt-based evidence, without Dashboard funnel denominators."
+    }
+  ],
+  "findings": [
+    "Dashboard review supports status override with a webhook, document or selfie blocklisting, and a list of verification sessions with per-session duplicate counts for detected selfie matches (raw lines 19-53).",
+    "Disable is irreversible for that entry; recreation is possible with the underlying session data. Session redaction deletes blocklist entries created from it (raw lines 55-65).",
+    "Analytics is live-only, uses distinct submission and success denominators, and charges each submitted verification regardless of outcome. Multiple attempts generate separate reports (raw lines 67-85)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Status overrides, scoped blocking, the irreversible disable/recreate boundary, redaction side effect and analytics denominators are not covered by the existing Identity API summaries.",
+  "proposed_routing": "Add dated source-stripe-identity-review-tools under wiki/stripe-index.md#api/identity. Cross-link from wiki/sources/source-stripe-api-identity-verification-sessions-object.md#Status and results, wiki/sources/source-stripe-api-identity-verification-sessions-redact.md#Overview and the existing Verification Reports route.",
+  "uncertainties": [
+    "Treat `unverified` as the guide's Dashboard review wording, without mapping it to a REST enum or inventing the manual override event type.",
+    "The guide describes redaction removing entries created from that session. It does not say other sessions' entries are deleted or specify timing."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/identity/review-tools, the November 7 guide supplements programmatic Identity checks with Dashboard review. List view shows overall and individual checks, country and extracted name; details show collected images and insights. A manual status override sends a webhook with the new status. Stripe detects duplicate selfies against completed verifications during new attempts and shows detected sessions and counts (raw lines 19-42). A document blocklist entry matches type, number and country; a selfie entry matches facial mapping. Matches are marked `unverified` pending Dashboard review and can be overridden if incorrect (raw lines 44-53). Disable stops that entry’s automatic effect. A disabled entry cannot be reenabled, but a new entry can be created from the session data. Redaction deletes entries created from the redacted session (raw lines 55-65). Analytics includes live sessions, excluding test. Completion is submitted divided by started; verification rate is successfully verified divided by submitted. Stripe charges each submitted verification regardless of outcome, and repeated attempts create separate VerificationReports (raw lines 67-85). The guide does not specify the override webhook type or its mapping to REST status values.",
+    "Q2": "For https://docs.stripe.com/identity/review-tools, recommend source_required. Add a dated source-stripe-identity-review-tools entry under wiki/stripe-index.md#api/identity. Link from wiki/sources/source-stripe-api-identity-verification-sessions-object.md#Status and results and wiki/sources/source-stripe-api-identity-verification-sessions-redact.md#Overview. The existing API routes cover session and redaction state; this guide adds factual manual override, match criteria, disable/recreate, redaction cleanup and analytics/billing scope (raw lines 31-65, raw lines 67-85). Insights and outcome links provide navigation to additional guidance (raw line 29, raw line 35, raw line 117). Preserve Dashboard `unverified` wording separately from API enums, scoped deletion of entries created from the session, live-only metrics and differing denominators (raw lines 44-65, raw lines 67-85)."
+  }
+}

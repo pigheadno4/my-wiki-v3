@@ -1,0 +1,99 @@
+{
+  "job_id": "extensions-custom-actions-build-with-script",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/extensions/custom-actions/build-with-script",
+  "raw_path": "raw/stripe-extensions-custom-actions-build-with-script-2026-11-07.md",
+  "raw_sha256": "79ca405c1b6f9c48b3834959826bcf7e8b3dc7c9f57785632a4518dbdb428aaf",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 140
+    },
+    {
+      "start": 141,
+      "end": 280
+    },
+    {
+      "start": 281,
+      "end": 420
+    },
+    {
+      "start": 421,
+      "end": 560
+    },
+    {
+      "start": 561,
+      "end": 700
+    },
+    {
+      "start": 701,
+      "end": 841
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Use `endpointFetch()`",
+      "location": "raw/stripe-extensions-custom-actions-build-with-script-2026-11-07.md:58"
+    },
+    {
+      "text": "The `stripe generate extension` command resets the permissions in `stripe-app.yaml`.",
+      "location": "raw/stripe-extensions-custom-actions-build-with-script-2026-11-07.md:168"
+    },
+    {
+      "text": "Stripe calls `getFormState` while a user sets up your action in the workflow builder, not during a workflow run.",
+      "location": "raw/stripe-extensions-custom-actions-build-with-script-2026-11-07.md:579"
+    },
+    {
+      "text": "Each retry runs the entire method from the beginning",
+      "location": "raw/stripe-extensions-custom-actions-build-with-script-2026-11-07.md:644"
+    },
+    {
+      "text": "No retry-count limit while the workflow remains active, subject to the workflow’s lifetime",
+      "location": "raw/stripe-extensions-custom-actions-build-with-script-2026-11-07.md:662"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route, line 7",
+      "finding": "Routes to wiki/stripe-index.md."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Sources and adjacent entries at 489–490, 3865, 4862–4887 and the Stripe Apps concept at 4994",
+      "finding": "Apps SDK/manifest evidence, API invocation and custom-object workflows are adjacent but distinct."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model and Evidence Boundaries, lines 12–72",
+      "finding": "Existing manifest, install consent and Secret Store routes and an exact-commit YAML schema caveat leave managed script workflow actions uncovered."
+    },
+    {
+      "path": "wiki/sources/source-stripe-custom-objects-apps-and-workflows.md",
+      "scope": "November section and Related Pages, lines 12–34",
+      "finding": "Concerns custom object distribution and workflow read/write; links separate programmatic invocation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-changelog.md",
+      "scope": "April preview Workflows API invocation, lines 1281–1285",
+      "finding": "Covers programmatic workflow invocation and related run operations rather than defining a hosted custom action."
+    }
+  ],
+  "findings": [
+    "Managed TypeScript custom actions use the script extension point and generated install configuration; generation resets app permissions.",
+    "Workflow editor getFormState is read-only and retryable at the editor level; execute performs side effects under distinct runtime retry rules.",
+    "Sandbox and live retry classes differ, and 504/timeout handling is distinct from other retryable errors.",
+    "Environment binding and Stripe-managed endpoint secret injection are deployment controls."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dated guide supplies script-specific setup, environment controls, side-effect and failure behavior that the existing Stripe Apps and Workflows routes do not retrieve.",
+  "proposed_routing": "Create wiki/sources/source-stripe-extensions-custom-actions-build-with-script.md and index under Stripe Apps/Extensions near existing Apps entries in wiki/stripe-index.md. Link from wiki/concepts/stripe-apps.md#Application Model and cross-route to the general custom-actions, remote-function and endpoint references at their own approved routes.",
+  "uncertainties": [
+    "The dynamic external-email helpers are omitted and that fixture does not compile without them; no exercise of hosted execution or delivery is shown.",
+    "The execute example does not forward the configured segment ID, and the minimal test uses the stub rather than proving external delivery."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/extensions/custom-actions/build-with-script — The November 7 capture describes TypeScript custom actions packaged as Stripe Apps and executed on Stripe’s managed runtime. Setup uses a logged-in Stripe CLI v1.52.0+, Node.js v22+, pnpm v10, Apps plugin v1.19.0+ and Generate plugin v0.11.5+; a first-time sandbox is recommended. Scripts lack ordinary fetch and third-party dependencies, and use declared endpointFetch egress and Secret Store injection. Generate extend.workflows.custom_action before granting workflow_custom_action_run_write, since generation resets manifest permissions; installers must accept it (raw lines 9-27 and raw lines 47-60 and raw lines 111-121 and raw lines 152-187 and raw lines 276-304). The action’s workflow inputs, downstream declared outputs and installer-level Config are distinct. Private uploads cannot mix sandbox with live or legacy test endpoint definitions; public sandbox compatibility needs its flag and managed_sandbox per endpoint (raw lines 193-274 and raw lines 306-406). The editor calls read-only getFormState on load, changes and possible recovery. Use field errors or warnings as appropriate and a declared code for a whole-form error. execute receives configured inputs on workflow run, with 30 seconds including outbound waits. Repeated execution starts from the beginning, so use a stable business key or durable deduplication rather than context.id. Runtime/429/non-504 5xx/network failures and manifest-marked retryable errors can get up to three sandbox or 80 live retries. Execution or endpoint timeouts and 504 get up to three sandbox retries and no count limit in live while the workflow stays active. Permanent 4xx except 429 and nonretryable declared errors stop; returning valid fallback counts as success (raw lines 577-675). Upload approval precedes installation, and app/extension versions have coupled update requirements. The guide routes failed extension runs to Workbench and the preview failure event (raw lines 744-833). The dynamic email example omits helpers and the execution sample does not forward the optional segment; the examples show no actual installation, external delivery or retry (raw lines 467-469 and raw lines 607-638 and raw lines 688-742).",
+    "Q2": "https://docs.stripe.com/extensions/custom-actions/build-with-script — Use source_required with a dated script-specific source under Stripe Apps/Extensions in wiki/stripe-index.md and wiki/concepts/stripe-apps.md#Application Model. The existing GitHub app route covers repository manifests and Dashboard UI, the custom-object Apps and Workflows guide covers object permissions/steps, and the April Workflows API announcement covers programmatic invocation. This capture adds the post-generation grant, environment-specific egress, two execution phases and whole-method retry/idempotency contract; general custom-action and remote-function links are navigation (raw lines 152-187 and raw lines 257-304 and raw lines 577-675 and raw lines 835-841). Preserve sandbox/live and retry-class distinctions, installer versus action inputs, incomplete illustrative helper and payload boundaries, and the dated upload/notification scope without implying observed delivery (raw lines 467-469 and raw lines 607-638 and raw lines 744-833)."
+  }
+}

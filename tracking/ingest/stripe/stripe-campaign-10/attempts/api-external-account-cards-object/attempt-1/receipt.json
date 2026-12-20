@@ -1,0 +1,94 @@
+{
+  "job_id": "api-external-account-cards-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/external_account_cards/object",
+  "raw_path": "raw/stripe-api-external-account-cards-object-2026-11-07.md",
+  "raw_sha256": "cd3dfcf5baa771cef358a45b872d01a895fa2f279fa35befebf8b59f41c92691",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 77
+    },
+    {
+      "start": 78,
+      "end": 148
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only values from this set should be passed as the `method` when creating a payout.",
+      "location": "raw/stripe-api-external-account-cards-object-2026-11-07.md:86"
+    },
+    {
+      "text": "The card can be used as a transfer destination for funds in this currency.",
+      "location": "raw/stripe-api-external-account-cards-object-2026-11-07.md:98"
+    },
+    {
+      "text": "This attribute will not be in the card object if the card belongs to an account or recipient instead.",
+      "location": "raw/stripe-api-external-account-cards-object-2026-11-07.md:101"
+    },
+    {
+      "text": "Whether this card is the default external account for its currency.",
+      "location": "raw/stripe-api-external-account-cards-object-2026-11-07.md:107"
+    },
+    {
+      "text": "For external accounts that are cards, possible values are `new` and `errored`.",
+      "location": "raw/stripe-api-external-account-cards-object-2026-11-07.md:145"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes Stripe-specific content through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 545–560 and 722–730",
+      "finding": "Lists the Payouts concept, Payouts guide and Instant Payouts source."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 37–62",
+      "finding": "Supported Bank Account Types routes directly to the existing Card source's external-card subsection, separate from the BankAccount and regional Instant Payout routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-cards-object.md",
+      "scope": "Lines 1–27 (complete)",
+      "finding": "Existing External-account cards subsection covers controller-gated fields, payout method selection, failure status and blocked scheduled payouts. It treats the fixture as Customer-linked."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customer-bank-accounts-object.md",
+      "scope": "Lines 11–34",
+      "finding": "Different payout-resource status list, separately scoped to bank accounts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-instant.md",
+      "scope": "Lines 32–52",
+      "finding": "Provides the balance and eligible-destination conditions for an Instant Payout request, beyond the card object."
+    },
+    {
+      "path": "raw/stripe-api-cards-object-2026-11-07.md",
+      "scope": "Lines 1–154 (complete in 1–77 and 78–154); compared to primary",
+      "finding": "Same fixture and shared attributes/conditions; the generic Card capture additionally defines networks and wallet. The External Account heading and URL change, not the shared payout semantics."
+    }
+  ],
+  "findings": [
+    "The page describes a card object in External Account scope, but its sample shows a Customer-owned Card and is not a fixture for the external-account fields.",
+    "`account` and `currency` are available only for Account-owned cards returned as External Accounts with controller.is_controller true. The currency identifies the transfer-destination currency; `customer` is omitted for Account/Recipient ownership.",
+    "`default_for_currency` is available only when controller.requirement_collection=application, including Custom accounts. For a payout choose a method from the nullable available_payout_methods set, which lists instant and standard as possible values.",
+    "The external-account card statuses are new and errored. A failed payout sets errored and stops scheduled payouts until account details are updated. The object page gives no remediation request, timing, eligibility, or live payout result."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The already published Card Object subsection carries every consequential External Account field and failed-payout transition, and Stripe Payouts already points there. The two same-date raw bodies share that substance, with the general Card page also describing networks and wallet. The external-account-specific canonical URL is useful as a linked companion locator.",
+  "proposed_routing": "Add this exact External Account Card canonical and pinned raw as a companion locator in wiki/sources/source-stripe-api-cards-object.md under External-account cards. Retain the inbound route from wiki/concepts/stripe-payouts.md under Supported Bank Account Types and the separate bank-account/Instant Payout context.",
+  "uncertainties": [
+    "The Customer-owned sample does not demonstrate controller fields, an enabled payout method or successful payout.",
+    "The reference gives no API-version header, payout permissions, specific errors, retry procedure, or timing/resumption guarantee following an update.",
+    "Missing networks or wallet attribute prose in this capture does not establish field absence at runtime. These shared card fields and bank-account status rules remain distinct."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/external_account_cards/object describes the External Account Card representation using object type card (raw lines 38-44), but the sample is a Customer card (raw lines 9-36). For an Account-owned External Account, the account and currency fields require controller.is_controller=true, and the currency specifies a transfer destination currency. Customer is omitted for Account- or Recipient-owned cards (raw lines 46-47, raw lines 97-101). The per-currency default field is available where controller.requirement_collection=application, including Custom accounts (raw lines 106-107). Set payout method only to an entry in that card’s nullable available_payout_methods set, whose documented possibilities are instant and standard (raw lines 85-89). A failed payout sets an external-account card to errored, stopping scheduled payouts until account details are updated (raw lines 144-145). The page gives no operation request, API version, eligibility guarantee, retry mechanism or live payout result. Use the Stripe Payouts concept and its Card Object subsection for destination context.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/external_account_cards/object. Follow wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-payouts.md, Supported Bank Account Types, which directly links wiki/sources/source-stripe-api-cards-object.md, External-account cards. That section already covers controller-scoped fields, payout methods and errored behavior (raw lines 46-47, raw lines 85-107, raw lines 144-145). The fully compared Card raw contains the same clauses and fixture, so this canonical is useful as a companion object locator. Account-controller and payout-guide URLs in the primary text are navigation beyond the quoted local rules (raw line 47, raw line 145). Preserve the Customer example, role/field visibility, and failed-payout effect separately from actual account eligibility and payout execution (raw lines 21-35, raw lines 97-107, raw lines 144-145)."
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "job_id": "issuing-purchases-enriched-merchant-data",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/purchases/enriched-merchant-data",
+  "raw_path": "raw/stripe-issuing-purchases-enriched-merchant-data-2026-11-07.md",
+  "raw_sha256": "64007cad0e7eb9859a800c7d6506840918c97d95f92ca181d3aad4fee404e6ed",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 35
+    }
+  ],
+  "quotes": [
+    {
+      "text": "It’s available for Stripe Issuing users in the US.",
+      "location": "raw/stripe-issuing-purchases-enriched-merchant-data-2026-11-07.md:9"
+    },
+    {
+      "text": "If no ID is returned, it indicates no counterparty match in the merchant database, and Stripe won’t enrich the data.",
+      "location": "raw/stripe-issuing-purchases-enriched-merchant-data-2026-11-07.md:26"
+    },
+    {
+      "text": "Each location (such as a specific store name) is assigned a unique location ID.",
+      "location": "raw/stripe-issuing-purchases-enriched-merchant-data-2026-11-07.md:27"
+    },
+    {
+      "text": "We provide enriched data when available, but it might not always be present.",
+      "location": "raw/stripe-issuing-purchases-enriched-merchant-data-2026-11-07.md:35"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Links to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing authorizations and controls entries",
+      "finding": "Routes Authorization operations, the Issuing authorization guide and control tooling."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions",
+      "finding": "Retrieves Issuing Authorization and Transaction summaries with separate role and lifecycle evidence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Overview and Pending request and verification history",
+      "finding": "Covers standard merchant category and separately dated tax ID evidence. It does not establish enrichment matching and fallback."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-purchases-authorizations.md",
+      "scope": "Request gate, decision, and event delivery and Outcomes and declines without a record",
+      "finding": "Provides actual Issuing event gates and visibility boundaries distinct from availability of fields in delivered events."
+    }
+  ],
+  "findings": [
+    "U.S. Stripe Issuing users can receive merchant-database enrichments. The guide gives fraud and authorization decisions, geospatial restriction, contextual alerts and customer insight as use cases, with no stated efficacy guarantee (raw lines 5-20).",
+    "The guide describes automatic access through Authorization `enriched_merchant_data`. Counterparty IDs persist across matched transactions at different locations, while unique location IDs identify stores alongside coordinates. Industry is hierarchical. Website and phone are described for most businesses (raw lines 22-29).",
+    "No returned counterparty ID means no database match and no enrichment. The guide says to check timestamps and other fields on discrepancy and fall back to network data if missing/inaccurate. Enrichment may appear on issuing_authorization.request/created/updated and sandbox requests contain sample data. If absent, check Authorizations API setup and event subscriptions (raw lines 26-35)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Adds significant matching, non-match handling, U.S. scope and safe downstream fallback to existing general Authorization and lifecycle routes.",
+  "proposed_routing": "Add a dated November 2026 enriched merchant data subsection to wiki/sources/source-stripe-api-issuing-authorizations-object.md with links from the Issuing purchases authorization guide, provider index and Issuing concept Authorizations and transactions. Keep standard network merchant data and existing event gates distinct.",
+  "uncertainties": [
+    "No guaranteed match rate, precise matching rule, required field completeness, or observed live decision accuracy is established. Suggested `merchantName`/`city` retrieval wording is guide prose and not a verified normalized API schema.",
+    "Do not infer event delivery for every possible decline from the guide's general per-attempt description. Preserve the separate lifecycle event visibility boundaries and the distinction between sandbox samples and live data."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/purchases/enriched-merchant-data documents Stripe Issuing merchant database enrichment for U.S. Issuing users, with possible uses in fraud logic, geography controls, alerts and insights (raw lines 5-20). It says no additional steps are needed to access available enrichment on Authorization `enriched_merchant_data`. A matched counterparty ID stays consistent across locations, separate location IDs identify stores and coordinates, industries are hierarchical, and many businesses have website and phone data. No counterparty ID means no database match and no enrichment (raw lines 22-29). When enriched and network details disagree, inspect timestamps and check other fields. Fall back to network data if enrichment is inaccurate or missing. The reference names `issuing_authorization.request`, `issuing_authorization.created` and `issuing_authorization.updated` as possible enrichment carriers, provides sample sandbox data and advises checking API and event setup if no enrichment appears (raw lines 31-35). It does not establish universal field presence, matching correctness or observed fraud outcomes.",
+    "Q2": "https://docs.stripe.com/issuing/purchases/enriched-merchant-data should be source_required and routed as a dated subsection in the Authorization object source, linked from the Issuing concept and purchase authorization guide. The existing sources cover standard network/category data and event delivery gates. This capture uniquely contributes U.S. scope, counterparty versus location identity, no-match semantics, optional event enrichment and network-data fallback (raw line 9 and raw lines 22-35). API and event links are separate schema/navigation references. Preserve sandbox examples, incomplete availability, and lifecycle visibility limits from the existing Issuing authorization guide."
+  }
+}

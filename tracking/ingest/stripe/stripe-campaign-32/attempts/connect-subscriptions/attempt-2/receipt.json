@@ -1,0 +1,104 @@
+{
+  "job_id": "connect-subscriptions",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/subscriptions",
+  "raw_path": "raw/stripe-connect-subscriptions-2026-11-07.md",
+  "raw_sha256": "9e73aa53e3c518c63761a660c910a4470c2a145ef6cdcc7ee3ad16299b26a969",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 62
+    },
+    {
+      "start": 63,
+      "end": 130
+    },
+    {
+      "start": 131,
+      "end": 194
+    },
+    {
+      "start": 195,
+      "end": 264
+    },
+    {
+      "start": 265,
+      "end": 325
+    },
+    {
+      "start": 326,
+      "end": 395
+    },
+    {
+      "start": 396,
+      "end": 463
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Your platform can’t update or cancel a subscription that another platform created.",
+      "location": "raw/stripe-connect-subscriptions-2026-11-07.md:37"
+    },
+    {
+      "text": "For an Accounts v2 connected account, destination charges require the `recipient` configuration with an active `stripe_balance.stripe_transfers` capability.",
+      "location": "raw/stripe-connect-subscriptions-2026-11-07.md:106"
+    },
+    {
+      "text": "the platform can’t use it to collect recurring payments from the connected account.",
+      "location": "raw/stripe-connect-subscriptions-2026-11-07.md:224"
+    },
+    {
+      "text": "The `application_fee_amount` set directly on an invoice overrides any application fee amount calculated with `application_fee_percent` and is capped at the invoice’s final charge amount.",
+      "location": "raw/stripe-connect-subscriptions-2026-11-07.md:381"
+    },
+    {
+      "text": "they remain drafts with `auto_advance` set to `false`.",
+      "location": "raw/stripe-connect-subscriptions-2026-11-07.md:450"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 4343, 4359, 4443, 4507",
+      "finding": "Connect guides and concept index route to November Connect charge types, Connect invoices and Stripe Subscriptions."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Integration Paths; Key Webhook Events; Cancellation; Customer Models",
+      "finding": "General subscription routes cover lifecycle and customer models. The Connect-specific control, fee and disconnection rules warrant a dedicated cross-link."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Direct and indirect charges; Settlement and payment methods",
+      "finding": "Existing context covers charge type, fund ownership, and settlement effects. The primary adds subscription-specific account placement and disconnect behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-invoices.md",
+      "scope": "Account context and application fees; Issuer and tax IDs at finalization; Settlement merchant and payment methods",
+      "finding": "Adjacent rules concern standalone invoices and separate issuer and settlement questions. Neither those rules nor sample requests establish acceptance of the subscription invoice examples."
+    }
+  ],
+  "findings": [
+    "Connect subscriptions support end customer to connected account, customer to platform, and connected account to platform. They restrict platform control of subscriptions and invoices it did not create and limit connected-account self-management to full Dashboard access (raw lines 13–40, 168–228).",
+    "The API account context and ownership depend on charge model, with recipient/transfers and, for on_behalf_of, merchant/payments capabilities as scoped for Accounts v2. Tax liability and invoice issuer are separately configured (raw lines 63–166).",
+    "The dated guide covers subscription and invoice events, application fee percentage and per-invoice override, trial timing and failed invoice states (raw lines 230–293, 304–416). Outside-period invoices, including immediately invoiced prorations, use a per-invoice fee instead of the recurring percent (raw lines 349–359).",
+    "Disconnect does not auto-cancel. The guide differentiates ongoing direct charge and application fee collection, inability to finalize destination invoices, inability to transfer for separate charges/transfers, and retained draft invoices with auto_advance=false for automatically charged on_behalf_of flows (raw lines 432–452). The platform removes the direct-charge percentage fee before disconnect, or the connected account can clear it via API after disconnect (raw lines 432–438)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing source and concept routes cover billing and charge mechanics separately; the capture uniquely joins account ownership, role-based control, API placement, specific fees and disconnect outcomes in recurring Connect billing.",
+  "proposed_routing": "Propose a November 2026 Connect subscriptions section in source-stripe-connect-subscriptions, indexed at wiki/stripe-index.md#Connect guides, with a route from wiki/concepts/stripe-subscriptions.md#Integration Paths and cross-links to wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges and wiki/sources/source-stripe-connect-invoices.md#Account context and application fees.",
+  "uncertainties": [
+    "Line 77's loose statement about designating the author or platform should be scoped by the table and explicit rule: set the connected account ID to designate it, or omit the field to leave the platform as merchant of record for destination charges (raw lines 67–79, 121–132).",
+    "The reconnect/removal advice says explicitly remove ‘these fields’ from the subscription invoice without enumerating the full field set in that sentence. Preserve the documented draft state without inventing a request or accepted recovery (raw lines 448–452).",
+    "The examples do not prove live eligibility, payment completion, or recovery, and the dated 1-hour trial-end collection timing is approximate (raw lines 400–416)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/subscriptions, the November 7 guide distinguishes end customer to connected account, customer to platform without a connected account required, and a platform fee subscription paid by a connected account. To bill that business, create one platform Customer per entity with the intended method and pass its ID in `customer`; the connected Account serves a separate role in that workflow (raw lines 13-31, raw lines 168-228). A platform cannot update or cancel another platform’s subscription or set an invoice application fee on an invoice it did not create or one containing items it did not create. Only full Dashboard connected accounts can manage their own customers’ subscriptions (raw lines 33-40). Direct creation authenticates under the connected account with its Customer and Price, and the guide specifies `default_incomplete` without a default method and expanding `latest_invoice.confirmation_secret` for confirmation. Destination creation uses platform Customer and Price and `transfer_data[destination]`. Accounts v2 requires `recipient` and active `stripe_balance.stripe_transfers` for destination charges. `on_behalf_of` sets the connected account as merchant of record and affects settlement, statement and delay; it requires payments capability and `merchant` in Accounts v2 or payments fail. Recipient-service-agreement accounts cannot use it. Destination and separate transfers also need the v2 recipient/transfers setup when using it. Separate-charge transfers are created separately, and tax liability and invoice issuer remain distinct settings (raw lines 63-166). `application_fee_percent` takes 0–100 with up to two decimals and applies to the final cycle invoice, while the invoice-level `application_fee_amount` overrides it and is capped by the final charge. `application_fee_percent` does not apply to invoices created outside the subscription billing period, including immediately invoiced prorations. For those, the guide directs a per-invoice `application_fee_amount` (raw lines 308-381, raw lines 349-359). The guide distinguishes subscription status pause from pausing collections, describes invoice finalization and payment failures, and shows that trial creation can issue a zero invoice without a payment method (raw lines 248-293, raw lines 387-416). Disconnect does not auto-cancel: direct subscriptions and any percentage fee can continue, destination subscriptions produce invoices that cannot finalize, separate-charge subscriptions produce invoices but cannot transfer, and automatically charged `on_behalf_of` subscription invoices stay draft with `auto_advance=false`. To stop the direct-charge fee, the guide tells the platform to remove `application_fee_percent` before disconnection. Afterward, the connected account can clear it on existing subscriptions using the API (raw lines 432-438). To collect the draft `on_behalf_of` invoices, the guide requires reconnection or field removal and a payment reattempt. The text does not enumerate all fields to remove or demonstrate a recovery request (raw lines 432-452).",
+    "Q2": "For https://docs.stripe.com/connect/subscriptions, select source_required. Index a dated source-stripe-connect-subscriptions section at wiki/stripe-index.md#Connect guides and route from wiki/concepts/stripe-subscriptions.md#Integration Paths. Existing charge mechanics and standalone invoicing routes are wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges and wiki/sources/source-stripe-connect-invoices.md#Account context and application fees. This guide supplies Connect-specific factual evidence for the billing parties, control and account placement (raw lines 13-40, raw lines 55-228), fee calculation and override (raw lines 308-381), and especially disconnect outcomes per model (raw lines 432-452). Keep the version- and charge-scoped capability requirements, the Accounts v2 event note separate from the explicit Customer-object recipe for billing connected businesses, and the distinction between recurring invoice fees and manually assessed invoice fees. Invoices created outside the billing period, such as immediately invoiced prorations, use per-invoice `application_fee_amount` if charging an application fee (raw lines 349-359). For direct-charge disconnect, preserve the platform’s pre-disconnect removal and the connected account’s post-disconnect ability to clear `application_fee_percent` via API (raw lines 432-438). Preserve the exact automatically charged `on_behalf_of` qualification and ambiguity around field removal. Links for the general setup and related guides take readers to those processes, including the concluding invoicing, charges, cloning and currency routes (raw lines 458-463). Examples establish intended input patterns with no live result or account-specific eligibility."
+  }
+}

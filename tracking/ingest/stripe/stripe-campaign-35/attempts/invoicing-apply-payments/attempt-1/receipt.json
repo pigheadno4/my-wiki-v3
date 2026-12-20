@@ -1,0 +1,81 @@
+{
+  "job_id": "invoicing-apply-payments",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/apply-payments",
+  "raw_path": "raw/stripe-invoicing-apply-payments-2026-11-07.md",
+  "raw_sha256": "a81902bd0739f1adf46be13abb76dc9ac36489c49840f74e0c4b9d93c20e8d8c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 58
+    },
+    {
+      "start": 59,
+      "end": 114
+    },
+    {
+      "start": 115,
+      "end": 187
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can only unapply payments from invoices with ",
+      "location": "raw/stripe-invoicing-apply-payments-2026-11-07.md:13"
+    },
+    {
+      "text": "you can’t apply a payment across multiple invoices.",
+      "location": "raw/stripe-invoicing-apply-payments-2026-11-07.md:14"
+    },
+    {
+      "text": "the payment amount is less than or equal to the unpaid balance on the invoice",
+      "location": "raw/stripe-invoicing-apply-payments-2026-11-07.md:20"
+    },
+    {
+      "text": "is off by default.",
+      "location": "raw/stripe-invoicing-apply-payments-2026-11-07.md:65"
+    },
+    {
+      "text": "You can list the last 30 days of these events.",
+      "location": "raw/stripe-invoicing-apply-payments-2026-11-07.md:109"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1377–1387, 3899",
+      "finding": "Invoices API and reviewed January preview detachment are separately discoverable."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "192–198",
+      "finding": "Existing preview discussion scopes paid-to-open to remaining unpaid balance and distinguishes regenerated default intent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-attach-payment.md",
+      "scope": "14–18, 30–35",
+      "finding": "Existing attachment source documents operation and credit on PaymentIntent success."
+    }
+  ],
+  "findings": [
+    "Apply entire same-customer payment to one open invoice if amount is at most unpaid balance; full coverage makes it paid. To use bank-transfer funds across invoices the guide describes refunding to cash balance after disabling auto-reconciliation (raw lines 9-40).",
+    "Unapply only `send_invoice` via Dashboard or preview detach request, optionally reapplying to a different open invoice. Guide says Open and lists Dashboard display labels. NetSuite Connector does not reopen its invoice (raw lines 11-16, 42-61).",
+    "A reopened invoice has auto-collection off by default. One-off reminders stop and subscription retries/status changes stay off; re-enabling invokes configured recovery/dunning relative to original overdue date. No direct customer notification, while hosted page and portal update (raw lines 63-103).",
+    "Detach events cover the last 30 days. Sigma/Data Pipeline and listener-based PaymentIntent metadata with clearing on reapply and Search provide different tracking paths (raw lines 105-187)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A general payment application guide is needed beyond attachment and preview operation docs for constraints, reopen/default collection and downstream accounting effects, and manual reconciliation boundaries.",
+  "proposed_routing": "Add dated payment application guide under wiki/stripe-index.md#api/invoices and cross-link from wiki/sources/source-stripe-api-invoices-attach-payment.md#Related and wiki/sources/source-stripe-api-invoices-object.md#January 2026 preview Invoice payment detachment.",
+  "uncertainties": [
+    "The abbreviated reopen text should be scoped alongside the January preview’s unpaid-balance condition. The detach example’s composite `2026-10-28.preview; 2026-04-22.preview` header does not establish general availability or a reconciliation with the older preview version. No successful API result or event delivery/order is demonstrated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/apply-payments documents applying a whole same-customer payment to one open invoice when the amount is at most the unpaid balance. Full coverage moves it to `paid`. To split bank-transfer funds, the guide describes disabling auto-reconciliation before refunding the payment to cash balance, then allocating the balance across invoices (raw lines 9-40). Only `send_invoice` payments can be unapplied. The Dashboard can leave a payment unapplied or send it to another open invoice, and the API shows `detach_payment` with `Stripe-Version: 2026-10-28.preview; 2026-04-22.preview`. After unapplied payment the guide describes the invoice moving back to Open and lists possible Dashboard labels. Existing January preview coverage conditions paid-to-open on an unpaid balance. NetSuite Connector does not reopen its own invoice (raw lines 11-16, 42-61). Auto collection defaults off for reopened invoices, stopping one-off reminders and subscription retries without changing subscription status. Restored auto collection can invoke configured final dunning relative to the overdue date. The customer sees updated hosted/portal status but gets no direct reopen notification (raw lines 63-103). `invoice_payment.detached` events can be listed for the last 30 days. Sigma/Data Pipeline offers query tables, while the example tracks the event with PaymentIntent metadata, clears the marker on reapplication and searches for the flag. The example is tracking logic, with no execution or delivery guarantees (raw lines 105-187).",
+    "Q2": "Use source_required for https://docs.stripe.com/invoicing/apply-payments. Add a dated payment application entry under `wiki/stripe-index.md#api/invoices`. Link from `wiki/sources/source-stripe-api-invoices-attach-payment.md#Related` and `wiki/sources/source-stripe-api-invoices-object.md#January 2026 preview Invoice payment detachment`. Existing sources cover operation fields, credit timing and the unpaid-balance condition. This guide adds application constraints, post-reopen collection and subscription effects, NetSuite mismatch, customer status, and reconciliation paths (raw lines 9-20, 38-40, 42-117, 119-187). Preserve the composite preview header as an example, whole-payment limit, and qualified reopen condition. Linked revenue recognition, automatic collection and cash-balance procedure guides are navigation beyond the facts captured here (raw lines 38-40, 63-103)."
+  }
+}

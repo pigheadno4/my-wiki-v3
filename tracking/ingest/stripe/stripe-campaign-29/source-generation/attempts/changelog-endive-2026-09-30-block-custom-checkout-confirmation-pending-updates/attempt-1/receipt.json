@@ -1,0 +1,46 @@
+{
+  "job_id": "changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates",
+  "attempt": 1,
+  "raw_sha256": "b2d1ba00b66dd3a21a4be6938ce8976d8aa2742e6dc868d60657ad0c8d344b74",
+  "source_page": "---\ntitle: \"Stripe Checkout Elements: Build a Checkout Page (Quickstart)\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-03\noriginal_format: notes\nraw_files:\n  - \"stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07.md\"\n  - \"stripe-checkout-elements-quickstart-2025.md\"\ntags: [stripe, checkout, elements, checkout-elements, react, useCheckout, CheckoutElementsProvider, adaptive-pricing, payment-element]\n---\n\n## Summary\n\nComplete quickstart guide for building a checkout page using Stripe's Checkout Elements integration (`ui_mode: 'elements'`): Checkout Sessions API on the server + React Elements client. Covers full server setup, client wiring, payment confirmation, return page handling, and optional features (Stripe Tax, Adaptive Pricing, address collection).\n\n## Key Takeaways\n\n- **`ui_mode: 'elements'`** on session create — activates Checkout Elements path\n- **Client package**: `@stripe/react-stripe-js/checkout` (separate from `@stripe/react-stripe-js`)\n- **`CheckoutElementsProvider`**: wraps routes; receives `clientSecret`, `elementsOptions`, `adaptivePricing`\n- **`useCheckout()` hook**: central hook; returns `checkoutState.type` (`loading`/`error`/ready) + `checkout` object\n- **`checkout.confirm()`**: completes payment; `checkout.canConfirm`: boolean for gating submit button\n- **`checkout.total.total.amount`**: live total for display (handles Adaptive Pricing conversions)\n- **Return page**: poll `/session-status` → `session.status` = `complete` (success) or `open` (remount)\n- **Adaptive Pricing**: `adaptivePricing: { allowed: true }` in provider + `CurrencySelectorElement`\n\n### September 2026 Endive Stripe.js Checkout canConfirm during updates\n\nThe September 30, 2026 Stripe.js notice for Elements with Checkout Sessions says `canConfirm` is `false` while any Custom Checkout server update is queued or in progress. Previously, pending updates did not change that flag. After all updates finish, the flag reflects ordinary readiness and can still be `false` (changelog raw lines 5–13).\n\nAllow confirmation only while `canConfirm` is `true`. Update the confirmation control when the flag changes and use the refreshed information when requests resolve. The notice covers the hosted client readiness signal and gives no direct REST version header, package minimum, behavior after an update failure, or server-side rejection contract (raw lines 9–17). See [[stripe-checkout#Checkout Sessions vs Payment Intents (for Elements)|Checkout integration scopes]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Integration Architecture\n\n```\nServer                           Client\n──────                           ──────\nPOST /create-checkout-session    CheckoutElementsProvider\n  → stripe.checkout.sessions       clientSecret (Promise)\n    .create({                       adaptivePricing.allowed: true\n      ui_mode: 'elements',        \n      return_url: '...{CHECKOUT_SESSION_ID}',\n      automatic_tax: {enabled:true},\n    })                           useCheckout() hook\n  ← { clientSecret }               checkout.confirm()\n                                   checkout.canConfirm\nGET /session-status              Complete.jsx\n  → sessions.retrieve(id,          fetch /session-status\n      {expand:['payment_intent']})  status: complete → success\n  ← { status, payment_status,       status: open → remount\n      payment_intent_id,\n      payment_intent_status }\n```\n\n- [[source-github-stripe-js#March 2026 Dahlia Stripe.js Checkout initialization migration]] — 2026-03-25.dahlia Stripe.js release. Dated hosted Elements and Form initialization and React providers.\n\n## Elements Used\n\n| Element | Purpose |\n| --- | --- |\n| `PaymentElement` | Main payment form (40+ methods) |\n| `BillingAddressElement` | Billing address collection |\n| `ShippingAddressElement` | Shipping address collection |\n| `CurrencySelectorElement` | Adaptive Pricing currency chooser |\n\n## Key Imports\n\n```js\n// All from @stripe/react-stripe-js/checkout (NOT @stripe/react-stripe-js)\nimport { CheckoutElementsProvider } from \"@stripe/react-stripe-js/checkout\";\nimport {\n  PaymentElement,\n  BillingAddressElement,\n  ShippingAddressElement,\n  CurrencySelectorElement,\n  useCheckout,\n} from \"@stripe/react-stripe-js/checkout\";\n```\n\n## Session Status Handling\n\n`/session-status` returns `payment_intent_id` and `payment_intent_status` (via `expand: ['payment_intent']`) in addition to `session.status` and `session.payment_status`.\n\n## Optional Features\n\n| Feature | Server param | Client |\n| --- | --- | --- |\n| Tax | `automatic_tax: { enabled: true }` | `BillingAddressElement` |\n| Billing address | `billing_address_collection: 'auto'` | `BillingAddressElement` |\n| Shipping address | `shipping_address_collection.allowed_countries` | `ShippingAddressElement` |\n| Adaptive Pricing | Dashboard setting | `adaptivePricing: { allowed: true }` + `CurrencySelectorElement` |\n| Prefill email | `customer_email` or `customer` | Remove `updateEmail` if using `customer` |\n\n## Test Cards\n\n| Scenario | Card |\n| --- | --- |\n| Success | `4242 4242 4242 4242` |\n| 3DS required | `4000 0025 0000 3155` |\n| Declined | `4000 0000 0000 9995` |\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page (Checkout Elements = ui_mode: 'elements')\n- [[source-stripe-elements-advanced-payments]] — Checkout Sessions vs Payment Intents comparison for Elements\n- [[source-stripe-checkout-sessions]] — Checkout Sessions API deep dive\n\n## Raw Sources\n\n- [[raw/stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07|September 2026 Endive Stripe.js Checkout canConfirm during updates]]\n- [[stripe-checkout-elements-quickstart-2025]] — Full Checkout Elements quickstart: server setup, CheckoutElementsProvider, useCheckout hook, all 4 elements, return page, Adaptive Pricing, Stripe Tax, address collection, test cards\n",
+  "quotes": [
+    {
+      "text": "to `false` while a Custom Checkout server update is queued or in progress",
+      "location": "raw/stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07.md:9"
+    },
+    {
+      "text": "After all pending updates finish",
+      "location": "raw/stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07.md:9"
+    },
+    {
+      "text": "Previously, Stripe.js didn’t change `canConfirm` while server updates were pending.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07.md:13"
+    },
+    {
+      "text": "allowing confirmation only when `canConfirm` is `true`",
+      "location": "raw/stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07.md:17"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-reciprocal",
+        "target_path": "wiki/concepts/stripe-checkout.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Checkout Sessions vs Payment Intents (for Elements)",
+        "proposed_markdown": "- [[source-stripe-checkout-elements-quickstart#September 2026 Endive Stripe.js Checkout canConfirm during updates|September 2026 Endive Stripe.js Checkout canConfirm during updates]] — The September 2026 hosted Stripe.js notice describes `canConfirm` while Checkout server updates are queued or in progress.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07.md",
+  "status": "candidate_ready"
+}

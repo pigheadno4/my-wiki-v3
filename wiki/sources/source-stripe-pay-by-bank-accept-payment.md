@@ -32,6 +32,8 @@ The 2026-05-06 guide documents two detailed routes for the single-use `pay_by_ba
 - May acceptance raw lines 156–200 and 269–318 cover Elements PaymentIntent creation, currency and method examples, the client secret and setup. Lines 419–450, 515–569 and 587–624 cover client confirmation, browser return and status handling.
 - April Dashboard-managed Checkout raw lines 66–84 cover delayed-notification methods and events. November method overview raw lines 15–27 and 111–117 cover bank-account geography, and lines 260–277 cover the late-funds and recurring preview guidance.
 
+- [[source-stripe-pay-by-bank#January 2025 Acacia Pay by Bank API support]] — 2025-01-27.acacia reference. Pay by Bank launch and versioned API resource scope.
+
 ## Related
 
 - [[stripe]] — Stripe company and source routes.
@@ -45,3 +47,6 @@ The 2026-05-06 guide documents two detailed routes for the single-use `pay_by_ba
 ## Related raw API references
 
 - [[raw/stripe-payments-pay-by-bank-accept-a-payment-2026-11-07|Pay by Bank acceptance variant index]] — 2026-11-07 navigation for Checkout, the two Elements API routes, iOS and Android.
+
+- [[raw/stripe-js-payment-intents-confirm-pay-by-bank-payment-2026-11-07]] — November 2026 raw reference — Confirm a Pay by Bank payment.
+

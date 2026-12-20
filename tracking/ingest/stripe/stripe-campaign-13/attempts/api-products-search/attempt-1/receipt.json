@@ -1,0 +1,77 @@
+{
+  "job_id": "api-products-search",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/products/search",
+  "raw_path": "raw/stripe-api-products-search-2026-11-07.md",
+  "raw_sha256": "ebef965578187b09cae33aee00329888938f8fb0c1d30233a06ae1e576daa7d2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 64
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Don’t use search in read-after-write flows where strict consistency is necessary.",
+      "location": "raw/stripe-api-products-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Search functionality is not available to merchants in India.",
+      "location": "raw/stripe-api-products-search-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-products-search-2026-11-07.md:14"
+    },
+    {
+      "text": "Use the next_page value returned in a previous response to request subsequent results.",
+      "location": "raw/stripe-api-products-search-2026-11-07.md:60"
+    },
+    {
+      "text": "If no objects match the query, the resulting array will be empty.",
+      "location": "raw/stripe-api-products-search-2026-11-07.md:64"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 19, 930, 1104 and 1166",
+      "finding": "Indexes the Product catalog and existing Search pagination and Customer Search routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "lines 24-32 and 63-71",
+      "finding": "Covers Product/Price catalog use and creation without Product Search."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination-search.md",
+      "scope": "lines 14-29",
+      "finding": "Documents the shared query, page limit, next_page and result-envelope contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-search.md",
+      "scope": "lines 14-18",
+      "finding": "Preserves the strict read-after-write caveat and documented indexing lag for the separate Customer endpoint."
+    }
+  ],
+  "findings": [
+    "Product Search covers already-created Products and requires a Search Query Language query. It is excluded for merchants in India in the dated reference.",
+    "Search should be avoided in strict read-after-write flows; the capture describes indexing in less than a minute normally and possible delays of up to an hour during outages.",
+    "Use next_page as page only on later calls; results contain up to limit Products or an empty set."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The current Search pagination and Customer Search routes already surface the integration pattern. This Product leaf supplies direct verification of that pattern and the Product-specific URL, query example and merchant restriction.",
+  "proposed_routing": "Add the dated Product Search endpoint raw to the Search pagination and Product catalog routes, with a short scoped label for the verified read-after-write and India qualifications.",
+  "uncertainties": [
+    "The capture does not give comprehensive Product query fields, precise error codes or any latency guarantee. The test-mode query fixture demonstrates only the illustrated search result."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/products/search searches previously created Products with a required Stripe Search Query Language query (raw lines 5-7 and 51-54). The secret-key GET /v1/products/search example uses 2026-10-28.endive and combines active and metadata conditions (raw lines 9-16). Stripe says to avoid it for strict read-after-write flows, describing typical indexing under a minute and possible outage lag up to an hour. The capture excludes merchants in India (raw line 7). Omit page initially and use later responses' next_page; limit is 1-100, default 10, with an empty data array when no match (raw lines 56-64). The sample is test mode (raw lines 25-38). Separate links provide supported query fields and detail; exact errors and real indexing latency remain unspecified.",
+    "Q2": "https://docs.stripe.com/api/products/search should be raw_reference through wiki/sources/source-stripe-api-pagination-search.md and wiki/sources/source-stripe-products-prices.md. The existing search route explains query and next_page and the Customer leaf already describes the consistency decision. Here the Product-specific route, active/metadata example and dated merchant or timing bounds are factual (raw lines 5-16 and 51-64), while links to syntax, supported fields and expansion are navigation. Preserve these as Product endpoint restrictions in the dated reference and do not treat the indexing interval as a service guarantee."
+  }
+}

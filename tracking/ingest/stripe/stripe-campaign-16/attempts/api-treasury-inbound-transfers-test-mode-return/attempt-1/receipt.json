@@ -1,0 +1,71 @@
+{
+  "job_id": "api-treasury-inbound-transfers-test-mode-return",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/inbound_transfers/test_mode_return",
+  "raw_path": "raw/stripe-api-treasury-inbound-transfers-test-mode-return-2026-11-07.md",
+  "raw_sha256": "834e51c05bdd1a4fe3a5e7c545bc297667e53bba540eb3a517cf4dd74b2cd955",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 82
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The InboundTransfer must already be in the `succeeded` state.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-test-mode-return-2026-11-07.md:7"
+    },
+    {
+      "text": "\"returned\": true,",
+      "location": "raw/stripe-api-treasury-inbound-transfers-test-mode-return-2026-11-07.md:61"
+    },
+    {
+      "text": "\"status\": \"succeeded\",",
+      "location": "raw/stripe-api-treasury-inbound-transfers-test-mode-return-2026-11-07.md:63"
+    },
+    {
+      "text": "Details about a returned InboundTransfer.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-test-mode-return-2026-11-07.md:78"
+    },
+    {
+      "text": "Returns an error if the InboundTransfer has already been returned or cannot be returned.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-test-mode-return-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 642 plus Treasury index search",
+      "finding": "Indexes the Postman collection but no InboundTransfer Return helper entry."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "lines 29–33",
+      "finding": "Names Treasury InboundTransfers as an endpoint group without return constraints."
+    },
+    {
+      "path": "raw/stripe-api-treasury-inbound-transfers-2026-11-07.md",
+      "scope": "lines 1–41, SHA-256 80f69311a6e83a9b789e70988b7512895c51beb1bc7101aebc6bfc4efaf06c2b",
+      "finding": "Maps exact test Return helper and documents legacy v1, same-owner ACH debit and v2 migration guidance."
+    }
+  ],
+  "findings": [
+    "Test-mode Return requires an already-succeeded InboundTransfer, sets returned true and links a ReceivedDebit. The response has a separate status field which remains succeeded in the fixture.",
+    "Required input is the ID and failure_details are optional. Already returned or otherwise nonreturnable transfer produces an error."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The state precondition, separate returned flag and ReceivedDebit link matter to test reconciliation. The family map does not expose these constraints.",
+  "proposed_routing": "Add a Test-mode Return entry under the proposed legacy Treasury Inbound Transfers API group in wiki/stripe-index.md.",
+  "uncertainties": [
+    "The capture does not specify concrete error codes, a complete eligibility matrix, or live return behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/inbound_transfers/test_mode_return documents POST /v1/test_helpers/treasury/inbound_transfers/{id}/return with 2026-10-28.endive in the example (raw lines 11-15). A test transfer must already be succeeded. The helper sets returned true and links a ReceivedDebit (raw line 7 and raw line 82). The required input is the transfer ID and failure_details is optional (raw lines 72-78). The fixture shows linked_flows.received_debit, livemode false, returned true and status succeeded (raw lines 31-34 and raw lines 61-68). An already returned or nonreturnable transfer errors (raw line 82). Exact errors and further return eligibility are unspecified.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/treasury/inbound_transfers/test_mode_return. Add the helper under the proposed legacy Treasury Inbound Transfers API group. The existing Postman source names the family, and raw/stripe-api-treasury-inbound-transfers-2026-11-07.md lines 29-39 maps this exact helper and recommends v2 for new integrations. Preserve succeeded-before-return, ReceivedDebit correlation and returned as a boolean rather than a new status enum (raw line 7, raw lines 31-34, raw lines 61-68 and raw line 82). The example is test mode and the error is generic."
+  }
+}

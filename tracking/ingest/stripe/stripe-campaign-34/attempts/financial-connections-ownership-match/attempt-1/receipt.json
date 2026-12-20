@@ -1,0 +1,104 @@
+{
+  "job_id": "financial-connections-ownership-match",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/ownership-match",
+  "raw_path": "raw/stripe-financial-connections-ownership-match-2026-11-07.md",
+  "raw_sha256": "0c75a5ff53b8cf3494e4b10beb100085387fe7ff464044cc0f88768c0088071d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 200
+    },
+    {
+      "start": 201,
+      "end": 250
+    },
+    {
+      "start": 251,
+      "end": 300
+    },
+    {
+      "start": 301,
+      "end": 350
+    },
+    {
+      "start": 351,
+      "end": 400
+    },
+    {
+      "start": 401,
+      "end": 435
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You must have a completed Financial Connections registration to access ownership in live mode.",
+      "location": "raw/stripe-financial-connections-ownership-match-2026-11-07.md:13"
+    },
+    {
+      "text": "Ownership match requires the `ownership` permission.",
+      "location": "raw/stripe-financial-connections-ownership-match-2026-11-07.md:23"
+    },
+    {
+      "text": "without a specified input `type`",
+      "location": "raw/stripe-financial-connections-ownership-match-2026-11-07.md:221"
+    },
+    {
+      "text": "returns a 0-100 match score for each input field you supply.",
+      "location": "raw/stripe-financial-connections-ownership-match-2026-11-07.md:273"
+    },
+    {
+      "text": "(nameScore + addressScore + emailScore + emailScore) / 4",
+      "location": "raw/stripe-financial-connections-ownership-match-2026-11-07.md:284"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1180-1191",
+      "finding": "Financial Connections group includes accounts, owners and sessions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts.md",
+      "scope": "lines 27-31",
+      "finding": "Account and refresh events cover observing ownership refresh separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-ownership-list.md",
+      "scope": "lines 12-24",
+      "finding": "Owner listing is a separate API with no scoring contract."
+    }
+  ],
+  "findings": [
+    "Live registration and `ownership` permission gate access. Prefetch is recommended and asynchronous; documented match requests pin a preview version and beta header (raw lines 11-29,92-100).",
+    "Input routes are explicit Customer, account holder inferred and direct owner information; fields have contact/address requirements (raw lines 33-46,92-105,221-269).",
+    "Results contain field-wise scores and can have null with `missing_data`. Sample thresholds are app choices and sample weighting double-counts email while omitting the computed phone score (raw lines 271-294,390-435)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Distinct match operation contract, required permissions and score evidence fill the owner listing and refresh retrieval gap.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-financial-connections-ownership-match.md, linked from wiki/stripe-index.md #### api/financial_connections and the existing Owner List Related or Accounts refresh routes.",
+  "uncertainties": [
+    "No runtime scoring, service formula, thresholds or successful ownership proof. Response fixture includes identified owner data and a null phone score, and the sample aggregate contains a weighting discrepancy (raw lines 271-294,390-435)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/ownership-match documents a server-side preview comparison of collected Financial Connections ownership data with user inputs. Live ownership access requires completed registration; test data is available separately. Collect the account with `ownership` permission, consider prefetch, and use the ownership availability webhook. Ownership Match fixtures use `2026-10-28.preview; financial_connections_ownership_match_api_preview=v1` (raw lines 11-29,92-100). The endpoint accepts an explicit Customer, omits `type` to infer the collected account holder Customer, or accepts direct `owner_information`. Provide one to four of name, email, phone or address; international phone needs `+` and country code, and address requires all fields except line 2. The associated Customer route gives several collection examples and calls for US bank account enablement before the intent (raw lines 31-46,92-179,221-269). Results are scores from 0 to 100 by field; sample phone shows null with `missing_data=true`, and phone interpretation ranges differ from the other fields’ examples. Sample risk thresholds are integration decisions. The aggregate example double-counts email while computing but omitting phone. No runtime match or guaranteed proof of ownership follows (raw lines 271-294,313-388,390-435).",
+    "Q2": "Use source_required for https://docs.stripe.com/financial-connections/ownership-match. Create a dated Ownership Match source and link it under `api/financial_connections` in the Stripe index and `Related` in `wiki/sources/source-stripe-api-financial-connections-ownership-list.md`. The existing owner listing and refresh routes are separate from the match input modes and score/result evidence (raw lines 17-46,92-100,221-294,390-435). Other product links offer navigation. Preserve scoped preview and live registration, missing rather than failed score, app-selected risk thresholds, and the sample weighting inconsistency (raw lines 11-29,273-294,429-432)."
+  }
+}

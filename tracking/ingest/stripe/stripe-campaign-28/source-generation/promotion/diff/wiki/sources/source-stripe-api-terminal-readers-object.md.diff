@@ -1,0 +1,44 @@
+--- wiki/sources/source-stripe-api-terminal-readers-object.md
++++ wiki/sources/source-stripe-api-terminal-readers-object.md
+@@ -6,6 +6,8 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/terminal/readers/object"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-05-27-verifone-third-party-device-types-2026-11-07.md"
+   - "stripe-changelog-clover-2026-02-25-stripe-reader-s710-2026-11-07.md"
+   - "stripe-changelog-basil-2025-06-30-terminal-server-support-cards-payments-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-09-30-terminal-reader-s700-2026-11-07.md"
+@@ -33,11 +35,23 @@
+ 
+ SDK tables have distinct object and list bindings. The direct REST upgrade specifies `Stripe-Version: 2026-02-25.clover`. See [[stripe-terminal#Reader Hardware|Terminal reader hardware]] for separately dated device coverage (changelog raw lines 29–100).
+ 
++### May 2026 Dahlia Terminal Verifone third-party reader types
++
++The May 27, 2026 Dahlia release adds Verifone V660p, UX700, P630 and M425 to the Terminal Reader object’s `device_type` and the List Readers filter. The four physical values are `verifone_v660p`, `verifone_ux700`, `verifone_p630` and `verifone_m425`. The same rows include `simulated_verifone_v660p`, `simulated_verifone_ux700`, `simulated_verifone_p630` and `simulated_verifone_m425` for testing.
++
++The Terminal Configuration object, Create and Update get the four physical models’ configuration properties. The prose specifically documents third-party app deployment on V660p and UX700 via the existing Device Deploy Group and Device Asset Version APIs. The REST table leaves deployment inputs, detailed model configuration and Reader Create unspecified. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`. See [[source-stripe-terminal-configurations#API Operations (May 2026)|Configuration API operations]] and [[source-stripe-terminal-apps-on-devices-deploy-api|Apps on Devices deployment]].
++
+ ### June 2025 Basil Terminal server-driven card payments
+ 
+ The `2025-06-30.basil` changelog adds `collect_payment_method` and `confirm_payment_intent` Reader operations for server-driven Terminal card collection and confirmation. It lists both as Reader endpoints, fields under `Reader.action`, and enum values on `Reader.action.type`. The endpoint row links the Reader object, without giving the exact operation paths or any required request parameters. See [[source-stripe-terminal-collect-card-payment#Key Takeaways|Collect card payments]] for the implementation route and [[source-stripe-terminal-save-after-payment#SDK Notes|Save after payment]] for the separate dated Preview wording on that flow. (June raw lines 7–37.)
+ 
+ The release adds `terminal.reader.action_updated` as a Reader event type, as an `Event.type` value, and as an `enabled_events` value for Webhook Endpoint Create and Update. The changelog supplies no event payload or delivery timing. An action update alone does not establish payment success. Direct REST upgrades used `Stripe-Version: 2025-06-30.basil`. (June raw lines 36–42 and 160–169.)
++
++### May 2026 Dahlia Terminal Reader failure error details
++
++The May 27, 2026 Dahlia release adds `Reader.action.api_error` on the Terminal Reader object for server-driven integrations. On reader software 2.42 or later, a failed action caused by a Stripe API error can expose `type`, `code`, `message`, `decline_code`, `doc_url`, `request_log_url`, and `param`. Reader-originated failures such as customer cancellation return null. Older reader software always returns null, so check software version before using a null value to classify failure origin.
++
++Use `type` or `code` for programmatic decisions. Stripe directs integrations to `type=card_error` to identify failures for cardholder display and `doc_url` for handling guidance. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`. The changelog gives no retry or webhook delivery behavior. See [[source-stripe-terminal-collect-card-payment#Server-driven error codes|server-driven error handling]].
+ 
+ ## Networking and last report
+ 
+@@ -55,6 +69,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-05-27-terminal-reader-action-failures-error-details-2026-11-07|May 2026 Terminal Reader action API error changelog]]
++- [[raw/stripe-changelog-dahlia-2026-05-27-verifone-third-party-device-types-2026-11-07|May 2026 Verifone third-party reader types changelog]]
+ - [[raw/stripe-changelog-clover-2026-02-25-stripe-reader-s710-2026-11-07|February 25, 2026 Clover Terminal S710 reader support changelog]]
+ - [[raw/stripe-changelog-basil-2025-06-30-terminal-server-support-cards-payments-2026-11-07|June 30, 2025 Basil Terminal server-driven card payments changelog]]
+ - [[raw/stripe-changelog-acacia-2024-09-30-terminal-reader-s700-2026-11-07|Terminal Reader S700 device_type and list filter, API 2024-09-30.acacia]]

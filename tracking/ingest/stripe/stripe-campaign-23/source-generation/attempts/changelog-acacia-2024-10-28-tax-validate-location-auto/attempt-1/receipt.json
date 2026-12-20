@@ -1,0 +1,49 @@
+{
+  "job_id": "changelog-acacia-2024-10-28-tax-validate-location-auto",
+  "attempt": 1,
+  "raw_sha256": "2c2cc0bfdc8921d1f445e440dee9280bb2a5b5809cee2a5dfd03edb1326c334e",
+  "source_page": "---\ntitle: \"Stripe — Update a Customer\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/customers/update\"\nraw_files:\n  - \"stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md\"\n  - \"stripe-api-customers-update-2026-11-07.md\"\ntags: [stripe, customers, billing, payment-sources, invoicing, api]\n---\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] Customers v1 REST reference documents `POST /v1/customers/:id` with a required Customer ID. It sets supplied parameters and leaves omitted parameters alone. It returns the updated Customer or raises an error for invalid parameters, such as an invalid source (raw lines 5–9, 18–25, 62–65, 148–150).\n\n## Legacy source changes and invoice retries\n\n- Supplying `source` creates a new source, makes it the Customer's default source, and deletes the prior default if one exists. `default_source` chooses a source already attached to the Customer. The reference points PaymentMethods users to `invoice_settings.default_payment_method` (raw lines 81–88, 131–136). See [[source-stripe-payment-methods#Attach a PaymentMethod API]] for the separate PaymentMethod attachment operation and defaulting boundary.\n- Supplying a new valid card through `source` retries the latest open invoice with automatic collection enabled for each current subscription that bills automatically and is `past_due`. The retry does not count as an automatic retry and does not affect the next scheduled payment for that invoice. Changing `default_source` does not trigger this retry (raw line 7).\n- The `source` input is described as required if the Customer has no valid source and is being subscribed to an automatically charged non-free plan. The reference says card attachment triggers card validation (raw lines 131–136).\n\n## Other billing inputs\n\n`address` is required if calculating taxes and `tax` is recommended in that case. The optional invoice `balance` is in the smallest currency unit, with negative reducing future invoice amounts and positive increasing them. See raw lines 67–110 and 112–146 for billing, identity and metadata inputs. The fixture creates a Customer and then changes one metadata field with `2026-10-28.endive`. It illustrates a test-mode Customer and does not show a retry (raw lines 11–60).\n\n- [[raw/stripe-changelog-2018-07-27-stripe-validates-email-addresses-customers-2026-11-07]] — 2018-07-27 archived Stripe API reference. Customer email validation.\n\n- [[raw/stripe-changelog-2018-10-31-descriptions-customers-character-limit-2026-11-07]] — October 2018 archived 350-character limit for Customer `description`.\n\n### October 2024 Acacia automatic tax location validation\n\nThe `2024-10-28.acacia` changelog adds `auto` to Customers v1 Update `tax.validate_location`. With `auto`, an update to an unrecognized location returns HTTP `400` after that customer's tax location has been verified. Stripe recommends the option for new Stripe Tax integrations and qualifies the release-era behavior to customers with automatic-tax-enabled subscriptions. The stated aim is to avoid invoice finalization errors caused by invalid locations (changelog raw lines 5–23, 61–68).\n\nFor validation as the address is collected, the same note gives `tax[validate_location]=immediately` on [[source-stripe-api-customers-create#Billing and payment inputs|Customer Create]]. See [[source-stripe-billing-taxes-collect|Billing tax collection]] for the subscription integration route (changelog raw line 11).\n\n## Related\n\n- [[stripe-subscriptions-invoices#Saved-default payment method fallback]] — invoice collection fallback\n- [[stripe-subscriptions#Customer Models]] — Customers v1 and Accounts v2 routing\n- [[source-stripe-api-customers-create]] and [[source-stripe-api-customers-object]] — Create and response contracts\n- [[source-stripe-checkout-update-customer]] — separate attachment of a Customer to an existing Checkout Session\n\n## Raw Sources\n\n- [[raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07|Customer Update tax location validation, 2024-10-28.acacia]]\n- [[raw/stripe-api-customers-update-2026-11-07|2026-11-07 Update a customer API reference]]\n",
+  "quotes": [
+    {
+      "text": "Adds option to automatically validate customer tax location during an update",
+      "location": "raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md:5"
+    },
+    {
+      "text": "this only works for customers with",
+      "location": "raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md:9"
+    },
+    {
+      "text": "the API returns a  `400`",
+      "location": "raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md:9"
+    },
+    {
+      "text": "`tax[validate_location]=\"immediately\"`",
+      "location": "raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md:11"
+    },
+    {
+      "text": "[Customer#update.tax.validate_location]",
+      "location": "raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md:23"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-acacia-2024-10-28-tax-validate-location-auto-reciprocal",
+        "target_path": "wiki/concepts/stripe-tax.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## How It Works",
+        "proposed_markdown": "- [[source-stripe-api-customers-update#October 2024 Acacia automatic tax location validation|October 2024 Acacia automatic tax location validation]] — 2024-10-28.acacia changelog for automatic Customer Update validation and the separate Create-time option.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md",
+  "status": "candidate_ready"
+}

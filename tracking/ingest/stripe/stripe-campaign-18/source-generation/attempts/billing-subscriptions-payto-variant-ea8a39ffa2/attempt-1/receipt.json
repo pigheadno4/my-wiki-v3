@@ -1,0 +1,66 @@
+{
+  "job_id": "billing-subscriptions-payto-variant-ea8a39ffa2",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — PayTo Subscriptions with Hosted Checkout\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/payto?api-integration=checkout\"\nraw_files:\n  - \"stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md\"\ntags: [stripe, billing, subscriptions, payto, checkout, australia]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide uses a Stripe-hosted Checkout page to collect bank authorization for future PayTo subscription payments. The example Product is a stock-photo service with a monthly flat-rate **15 AUD** recurring Price (raw lines 7–32).\n\n## Checkout and mandate amount\n\nThe customer must authorize future use of their bank account through Checkout. The server creates a Checkout Session in `subscription` mode with the recurring Price, quantity and `success_url`, then sends the customer to Stripe’s returned Session URL. The guide says to set an amount limit on the mandate because several banks always reject mandates without an amount. Its request sets `payment_method_options[payto][mandate_options][amount]=1500` for the illustrated plan (raw lines 34–63).\n\nThe fixture supplies neither an explicit payment-method type list nor a Stripe API-version header. Merchant enablement, method selection, a Billing `collection_method`, standalone off-session API handling and later renewal outcomes remain outside this variant (raw lines 34–63).\n\n## Sandbox PaymentIntent and mandate outcomes\n\nThe same scenarios appear in the PayID and account-plus-BSB fixtures using test API keys. The PaymentIntent begins at `requires_action`. The timings and errors below belong to the documented tests (raw lines 65–89).\n\n| Scenario | PaymentIntent outcome | Mandate |\n| --- | --- | --- |\n| Success | Moves to `processing` within 35 seconds, then to `succeeded` after another 5 seconds. | `active` |\n| Decline | Moves to `requires_payment_method` within 35 seconds with `payment_method_provider_decline` and decline code `invalid_authorization`. | `inactive` |\n| Expiry | Moves to `requires_payment_method` within 35 seconds with `payment_method_provider_decline` and decline code `generic_decline`. | `inactive` |\n| Insufficient funds | Moves to `processing` within 35 seconds, then to `requires_payment_method` after another 5 seconds with `payment_method_provider_decline` and decline code `insufficient_funds`. | `inactive` |\n| Revocation | Goes through `processing` to `succeeded` with the same timing as success. | Starts `active`, then becomes `inactive` after one minute. |\n| Unsupported agreement | Moves to `requires_payment_method` within 35 seconds with `payment_method_provider_decline`. | `inactive` |\n\n## Related Pages\n\n- [[source-stripe-payto#Product support and off-session qualification]] — PayTo product and integration scope.\n- [[source-stripe-payto#Transaction and bank limits]] — bank and mandate amount context.\n- [[stripe-real-time-payments#PayTo Details]] — method overview.\n- [[stripe-subscriptions#Integration Paths]] — subscription checkout and direct integration choices.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Your customer must authorize you to use their bank account for future payments through Stripe Checkout.",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:36"
+    },
+    {
+      "text": "Create a Checkout Session in `subscription` mode to collect the required information.",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:51"
+    },
+    {
+      "text": "several banks [always reject mandates without an amount specified]",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:53"
+    },
+    {
+      "text": "payment_method_options[payto][mandate_options][amount]=1500",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:61"
+    },
+    {
+      "text": "The mandate begins in an `active` state and transitions to `inactive` after 1 minute.",
+      "location": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md:77"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-payto-variant-ea8a39ffa2-real-time-route",
+        "target_path": "wiki/concepts/stripe-real-time-payments.md",
+        "anchor": "## PayTo Details",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-billing-subscriptions-payto-hosted-checkout]] — Future bank authorization and mandate amount in hosted subscription Checkout, plus separate sandbox PaymentIntent and mandate states.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "billing-subscriptions-payto-variant-ea8a39ffa2-subscriptions-route",
+        "target_path": "wiki/concepts/stripe-subscriptions.md",
+        "anchor": "## Sources",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-billing-subscriptions-payto-hosted-checkout]] — PayTo subscription mode, future bank-account authorization and an amount-limited mandate example.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-payto-variant-ea8a39ffa2-2026-11-07.md",
+  "raw_sha256": "0c2efcbc0394705fe58f3441e904458875b1d805f72405f1befef35a79a559bd",
+  "status": "candidate_ready"
+}

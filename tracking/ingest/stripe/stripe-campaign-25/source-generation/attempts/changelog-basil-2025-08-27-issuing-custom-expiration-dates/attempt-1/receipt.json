@@ -1,0 +1,50 @@
+{
+  "job_id": "changelog-basil-2025-08-27-issuing-custom-expiration-dates",
+  "attempt": 1,
+  "raw_sha256": "c84f6cac613a92f64c4f8c23a8d2aa20ddad29b146bdd94a364426a92ed28040",
+  "source_page": "---\ntitle: \"Stripe Issuing — Create a card\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/issuing/cards/create\"\nraw_files:\n  - \"stripe-changelog-basil-2025-08-27-issuing-custom-expiration-dates-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-09-30-card-shipping-status-submitted-address-validation-2026-11-07.md\"\n  - \"stripe-api-issuing-cards-create-2026-11-07.md\"\ntags: [stripe, issuing, cards, cardholders, api]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/issuing/cards`. Supply a Cardholder ID, currency and `physical` or `virtual` type. Success returns an Issuing Card. Physical cards are printed and shipped for terminal use. Virtual cards can be used online and are eligible for digital wallets when their wallet requirements are met (raw lines 5–7, 107–122 and 178–180).\n\n## Card activation and wallet eligibility\n\nCard status defaults to `inactive`. An inactive Card declines authorizations with `card_inactive`; past-due Cardholder requirements may prevent setting a Card to `active`. See [[source-stripe-api-issuing-cardholders-object]] for Cardholder-level states and decline reasons (raw lines 169–176).\n\n> [!warning] Example and default\n> The `2026-10-28.endive` example sets up an individual Cardholder and requests a USD virtual Card without setting status. The non-live response shows an active Card with past-due Cardholder requirements. It also marks Apple Pay and Google Pay ineligible because of missing Cardholder contact. The fixture neither changes the documented default nor establishes authorization or wallet provision (raw lines 9–25, 49–72 and 79–104).\n\n## Replacement and optional fields\n\nWhen specifying `replacement_for`, use `replacement_reason` to identify why. `damaged` applies to physical Cards only. `lost` and `stolen` require the previous Card to be marked accordingly. `expired` covers passed or imminent expiry. See raw lines 124–167 for custom expiration, lifecycle and spending controls, PIN, personalization and shipping inputs.\n\n- [[source-stripe-api-issuing-personalization-designs-create]] — Create a distinct Personalization Design and review the lookup-key transfer option.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-issuing-address-validation-2026-11-07]] — Separate Acacia archived address validation mode for Issuing physical card shipping.\n\n### September 2024 Acacia Issuing shipping validation\n\nThe `2024-09-30.acacia` changelog sets `validation_and_normalization` as the default for physical Issuing Card shipping addresses. It describes the default change as breaking and says addresses deemed likely undeliverable generate an error. The note does not give the request field path, previous default or error shape (Changelog raw lines 5–17 and 57–64).\n\nThe REST change table separately adds `submitted` to the Issuing Card's `shipping.status` enum to indicate submission for shipping. The note leaves the sequence and transition prerequisites unspecified. SDK change tables list no binding change, with package upgrade instructions given separately (Changelog raw lines 19–53 and 68–141). See [[source-stripe-api-issuing-cards-object|Issuing Card object]] for the separate response reference.\n\n### August 2025 Basil Issuing virtual card expiration\n\nThe August 27, 2025 Basil changelog adds `exp_month` and `exp_year` when creating an Issuing virtual card. The custom date must be at least one month ahead and less than five years ahead. The REST row labels the operation Create, while its link points to Card Update. The prose confirms Create and supplies no Update behavior. The direct header is `Stripe-Version: 2025-08-27.basil`. The note gives no date-rounding, partial-input, default or validation-error details. (Changelog raw lines 9–21 and 65–72.)\n\nThe SDK table links also point to Update, though the named types are Create or generic parameter bindings. PHP lists no SDK change, separately from package upgrade guidance. (Changelog raw lines 23–61 and 98–105.)\n\n## Related\n\n- [[source-stripe-api-issuing-cardholders-create]] — create the associated Cardholder.\n- [[source-stripe-api-issuing-cards-object]] — status and replacement fields on the Card.\n- [[source-stripe-radar-issuing]] — issuer-side authorization scoring.\n- [[stripe-issuing#Cardholders and cards]] — card and cardholder scope.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-08-27-issuing-custom-expiration-dates-2026-11-07|August 27, 2025 Basil Issuing virtual card expiration changelog]]\n- [[raw/stripe-changelog-acacia-2024-09-30-card-shipping-status-submitted-address-validation-2026-11-07|Issuing physical Card shipping validation and submitted status, API 2024-09-30.acacia]]\n- [[raw/stripe-api-issuing-cards-create-2026-11-07|Create an Issuing Card, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "using the new `exp_month` and `exp_year` parameters",
+      "location": "raw/stripe-changelog-basil-2025-08-27-issuing-custom-expiration-dates-2026-11-07.md:9"
+    },
+    {
+      "text": "A custom expiration date must be at least one month in the future and less than five years in the future.",
+      "location": "raw/stripe-changelog-basil-2025-08-27-issuing-custom-expiration-dates-2026-11-07.md:13"
+    },
+    {
+      "text": "[Issuing.Card#create](/api/issuing/cards/update?api-version=2025-08-27.basil)",
+      "location": "raw/stripe-changelog-basil-2025-08-27-issuing-custom-expiration-dates-2026-11-07.md:21"
+    },
+    {
+      "text": "This change doesn’t affect the PHP SDK.",
+      "location": "raw/stripe-changelog-basil-2025-08-27-issuing-custom-expiration-dates-2026-11-07.md:37"
+    },
+    {
+      "text": "`Stripe-Version: 2025-08-27.basil`",
+      "location": "raw/stripe-changelog-basil-2025-08-27-issuing-custom-expiration-dates-2026-11-07.md:69"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-basil-2025-08-27-issuing-custom-expiration-dates-reciprocal",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Cardholders and cards",
+        "proposed_markdown": "- [[source-stripe-api-issuing-cards-create#August 2025 Basil Issuing virtual card expiration|August 2025 Basil Issuing virtual card expiration]] — August 2025 Basil changelog for the two virtual Card expiration inputs and date bounds.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-08-27-issuing-custom-expiration-dates-2026-11-07.md",
+  "status": "candidate_ready"
+}

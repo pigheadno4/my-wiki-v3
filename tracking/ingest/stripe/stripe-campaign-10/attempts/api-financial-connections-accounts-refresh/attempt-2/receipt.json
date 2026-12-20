@@ -1,0 +1,82 @@
+{
+  "job_id": "api-financial-connections-accounts-refresh",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/financial_connections/accounts/refresh",
+  "raw_path": "raw/stripe-api-financial-connections-accounts-refresh-2026-11-07.md",
+  "raw_sha256": "ffca09410adf8b5953685083b6f02dd87a5e44e2d68b90b0ba9240e10cdea78c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 71
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Refreshes the data associated with a Financial Connections `Account`.",
+      "location": "raw/stripe-api-financial-connections-accounts-refresh-2026-11-07.md:7"
+    },
+    {
+      "text": "-d \"features[]=balance\"",
+      "location": "raw/stripe-api-financial-connections-accounts-refresh-2026-11-07.md:15"
+    },
+    {
+      "text": "\"status\": \"pending\",",
+      "location": "raw/stripe-api-financial-connections-accounts-refresh-2026-11-07.md:30"
+    },
+    {
+      "text": "The list of account features that you would like to refresh.",
+      "location": "raw/stripe-api-financial-connections-accounts-refresh-2026-11-07.md:55"
+    },
+    {
+      "text": "if a valid identifier was provided and if you have sufficient permissions to that account.",
+      "location": "raw/stripe-api-financial-connections-accounts-refresh-2026-11-07.md:71"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe-specific information to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 241–245 and 648–651; search for refresh fields",
+      "finding": "Routes ACH and SDK connection flows without a dedicated data-refresh route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-accept-payment.md",
+      "scope": "lines 20–26",
+      "finding": "Explains account identifier retrieval and permission/customer-authorization prerequisites in the ACH flow, but not refresh semantics."
+    },
+    {
+      "path": "wiki/concepts/stripe-ios-sdk.md",
+      "scope": "lines 243–245",
+      "finding": "Describes native account/session collection, distinct from server-side refreshing stored data."
+    },
+    {
+      "path": "raw/stripe-api-financial-connections-sessions-create-2026-11-07.md",
+      "scope": "full lines 1–99 read under earlier exact assignment",
+      "finding": "Session-create permissions use balances plural at lines 60–68; refresh features use balance singular. No feature-to-permission validation rule is imported."
+    },
+    {
+      "path": "raw/stripe-api-financial-connections-accounts-object-2026-11-07.md",
+      "scope": "full numbered lines 1–87 and 88–174",
+      "finding": "Distinguishes balance_refresh attempt state (55–56) from Account link status enum active, disconnected, inactive (109–119). Its fixture shows active (line 28), while the Refresh fixture shows pending as a separate account status. This remains a sample/schema mismatch."
+    }
+  ],
+  "findings": [
+    "Authenticated POST refreshes data for a specific Financial Connections Account. Required features include balance, ownership and transactions; account ID is required.",
+    "Returns Account with valid ID and sufficient permissions, otherwise raises an error. In the test fixture the balance is null and balance_refresh.status is pending at raw line 30. Separate Account status is also pending at raw line 42, inconsistent with the same-day Object reference's documented link states active, disconnected and inactive at lines 109–119. Neither fixture establishes a transition."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing route describes links/permissions but cannot answer how to refresh a linked account's data, which values to send or whether the returned Account already contains the data.",
+  "proposed_routing": "Link a reviewed Financial Connections Account refresh subsection from the existing ACH source’s Financial Connections data paragraph, with account linking and read-only operations distinct.",
+  "uncertainties": [
+    "The sample does not establish refresh completion timing, exact permissions by feature, error codes, retries, cadence, endpoint availability or event behavior.",
+    "The two captures do not reconcile the Refresh fixture's account status pending with the Account Object link enum. Do not add pending to that enum or infer that refreshing changes account-link state."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/financial_connections/accounts/refresh documents authenticated POST /v1/financial_connections/accounts/{id}/refresh; its 2026-10-28.endive example sends features[]=balance (raw lines 5-16). The ID and array of account features are required. Choices are balance, ownership and transactions (raw lines 52-67). Stripe returns an Account if the identifier is valid and access sufficient; otherwise the operation raises an error (raw lines 69-71). The test fixture has null balance and balance_refresh.status=pending (raw lines 28-32), as well as a separate Account status=pending (raw line 42). The fully read same-day Account Object reference treats balance_refresh as attempt state (lines 55–56) and lists active, disconnected and inactive link statuses (lines 109–119). The separate pending fixture value remains unexplained and does not expand the documented enum or prove a connection-state transition. It does not verify completed refresh, exact permission checks, refresh scheduling, failures beyond the stated boundary, or a payout/payment result.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/financial_connections/accounts/refresh. Stripe’s index routes to ACH Financial Connections data, which covers how the linked identifier and authorization are obtained in that flow. A reviewed refresh source should answer how to refresh a Financial Connections Account once linked, what required features and ID are accepted, and why a returned Account can still show pending refresh without balance data (raw lines 12-16, raw lines 28-32 and raw lines 52-71). Preserve the distinction between refresh balance singular and Session-create permissions balances plural, the effect of insufficient access, and the example API version. Preserve the distinction between balance_refresh.status=pending (raw line 30) and the separate Account status=pending in the same illustrative fixture (raw line 42). The latter conflicts with the documented Account Object link statuses active, disconnected and inactive (Account Object capture lines 109–119); the evidence does not support a fourth link status or a refresh-caused state transition. The errors link at raw line 71 is navigation for unread details. Preserve gap on timing, authorization and account eligibility."
+  }
+}

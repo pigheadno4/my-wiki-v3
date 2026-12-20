@@ -1,0 +1,88 @@
+{
+  "job_id": "api-crypto-onramp-transaction-limits-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/crypto/onramp_transaction_limits/retrieve",
+  "raw_path": "raw/stripe-api-crypto-onramp-transaction-limits-retrieve-2026-11-07.md",
+  "raw_sha256": "457c4fc46e0c1aa04578a4df22ea19c378e8830b9f16249798292af182745d02",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 102
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the remaining onramp limit for a crypto customer.",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -G https://api.stripe.com/v1/crypto/onramp_transaction_limits",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-retrieve-2026-11-07.md:12"
+    },
+    {
+      "text": "The IP address of the customer requesting transaction limits. We support IPv4 and IPv6 addresses.",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-retrieve-2026-11-07.md:53"
+    },
+    {
+      "text": "The destination blockchain network to use for limit calculations.",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-retrieve-2026-11-07.md:56"
+    },
+    {
+      "text": "The wallet address to use for destination-specific limit calculations.",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-retrieve-2026-11-07.md:98"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–13",
+      "finding": "The root PSP catalog routes Stripe questions to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 588–595 and 710–714",
+      "finding": "The provider's relevant links route to onramp concepts and hosted, embedded and KYC integration guidance."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Lines 80–111",
+      "finding": "Documents headless checkout's `transaction_limit_reached` error and KYC step-up but does not expose the remaining-limit lookup. Its historical authentication/version discussion is scoped to the guide and is not inferred for this endpoint."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md",
+      "scope": "Lines 13–37",
+      "finding": "May guide context documents checkout error and platform/feature access conditions, rather than the retrieval endpoint's parameters."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "Lines 33–44",
+      "finding": "Risk rules can cause a document challenge even below a tier's amount limit. This is a separate KYC and checkout route."
+    },
+    {
+      "path": "raw/stripe-api-crypto-onramp-transaction-limits-2026-11-07.md",
+      "scope": "Fully read lines 1–13",
+      "finding": "Family overview confirms the endpoint link and remaining amount purpose only."
+    },
+    {
+      "path": "raw/stripe-api-crypto-onramp-transaction-limits-object-2026-11-07.md",
+      "scope": "Fully read lines 1–51",
+      "finding": "The object describes grouping by currency, payment method and settlement speed and a distinct currency visibility rule based on where a customer previously transacted; it does not describe the lookup request inputs."
+    }
+  ],
+  "findings": [
+    "The capture documents a GET lookup for remaining onramp limits, with optional customer IP (IPv4/IPv6), destination network, network-dependent destination tag, and wallet address for destination-specific calculation.",
+    "The response is an OnrampTransactionLimits object. The illustrated live-mode data uses `usd.fiat` with card and US bank account limits split by settlement speed.",
+    "The capture shows a secret-key example using 2026-10-28.endive but does not list a customer ID input or establish how the addressed crypto customer is resolved."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing headless integration routes explain what a limit error means and other checkout gates but do not answer how an integration retrieves remaining limit information or which optional destination and IP context the operation measures. The companion object describes result semantics and cannot replace the endpoint contract.",
+  "proposed_routing": "Add an indexed Retrieve Onramp Transaction Limits API source linked from the Stripe Fiat-to-Crypto Onramp concept near checkout limits and failures. Route response attributes to the separate transaction limits object capture and keep the KYC and checkout error guides contextual.",
+  "uncertainties": [
+    "The endpoint does not specify customer-selection or complete auth requirements, error contracts, request behavior when optional context is omitted, limit units/window, or live account eligibility.",
+    "The request's version and returned balances/speeds are examples. The network enum is a set of permitted calculation values, not evidence of asset, account, or purchase eligibility."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/crypto/onramp_transaction_limits/retrieve documents retrieving a crypto customer's remaining onramp limit. The example uses GET /v1/crypto/onramp_transaction_limits with a secret-key placeholder and Stripe-Version 2026-10-28.endive (raw lines 5-18). It documents optional IPv4/IPv6 customer IP and a destination blockchain for calculation (raw lines 50-92), a destination tag if applicable for the wallet network and a wallet address for destination-specific calculation (raw lines 94-98). It returns an OnrampTransactionLimits object; the live-mode example shows a crypto customer ID and fiat/method/speed entries (raw lines 20-48, raw lines 100-102). The capture supplies no customer ID input or complete auth/customer-resolution procedure, omit-response rules, limit units/window or explicit error contract. The example is no evidence of actual execution or approval.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/crypto/onramp_transaction_limits/retrieve. The existing Stripe provider and onramp concept route to the Embedded Components guide for transaction_limit_reached and the KYC guide for separate risk and identity gates. They lack the remaining-limit lookup and its factual request scope (raw lines 5-18, raw lines 50-98). The related family overview signposts retrieval and the object capture separately explains grouped limits and currency visibility; retain the new endpoint source for request behavior and link it from the headless checkout limits area. Preserve the versioned request and illustrated response as examples (raw lines 11-48), the scope of optional network and wallet information and the gaps in customer selection, complete auth, limit interpretation and eligibility (raw lines 50-102). A returned limit alone does not establish that a purchase can complete."
+  }
+}

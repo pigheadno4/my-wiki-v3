@@ -1,0 +1,72 @@
+{
+  "job_id": "api-refunds-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/refunds/cancel",
+  "raw_path": "raw/stripe-api-refunds-cancel-2026-11-07.md",
+  "raw_sha256": "004db19fd86321323475dde836cd49d0ddbebdfebb5e0383100f40e55c0e29c5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 58
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Cancels a refund with a status of `requires_action`.",
+      "location": "raw/stripe-api-refunds-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "You can’t cancel refunds in other states.",
+      "location": "raw/stripe-api-refunds-cancel-2026-11-07.md:9"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-refunds-cancel-2026-11-07.md:25"
+    },
+    {
+      "text": "\"failure_reason\": \"merchant_request\",",
+      "location": "raw/stripe-api-refunds-cancel-2026-11-07.md:40"
+    },
+    {
+      "text": "\"status\": \"canceled\",",
+      "location": "raw/stripe-api-refunds-cancel-2026-11-07.md:46"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 559 and 725",
+      "finding": "Indexes Refunds source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "lines 35-49",
+      "finding": "Already describes the bank-details lifecycle from requires_action and distinguishes charge reversal."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "lines 38-45",
+      "finding": "Separates eligible Dashboard card cancellation and API or Dashboard cancellation awaiting bank details from PaymentIntent cancellation."
+    }
+  ],
+  "findings": [
+    "The API action applies only to a Refund in requires_action; only methods needing customer action can reach this status.",
+    "Secret-key POST at 2026-10-28.endive requires Refund ID and returns the Refund on cancellation, otherwise an error.",
+    "The example's Visa token setup does not show customer action, so the canceled fixture gives no evidence that an ordinary Visa refund is eligible."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "Existing Refunds source and concept already surface the decision boundary. This leaf directly corroborates the API-only status restriction and adds an exact lookup for the endpoint and error contract.",
+  "proposed_routing": "Place the dated raw Cancel Refund reference at the current Cancel a Refund route in wiki/sources/source-stripe-refunds.md and preserve the concept's documented Dashboard distinction.",
+  "uncertainties": [
+    "The page does not explain the Visa sample prerequisite mismatch, list an exhaustive method set, specify error codes, or establish test/live execution."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/refunds/cancel cancels a Refund only in requires_action. Only payment methods requiring customer action can enter that state (raw lines 5-9). The documented example sends a secret-key POST /v1/refunds/{id}/cancel at Stripe-Version 2026-10-28.endive. The ID is required and a successful call returns the Refund, with an error if cancellation is unavailable (raw lines 20-26 and 51-58). The illustrative returned Refund is canceled with failure_reason=merchant_request (raw lines 30-47). The setup shows a Visa token charge and refund, without establishing the required pre-cancel state (raw lines 11-18). Exact errors and method eligibility details are unspecified.",
+    "Q2": "https://docs.stripe.com/api/refunds/cancel should receive raw_reference from wiki/sources/source-stripe-refunds.md through the Refund cancellation route. The existing concept and source already separate cancellation awaiting bank details from PaymentIntent cancellation and describe a distinct Dashboard card path. The versioned REST path, required ID, requires_action restriction and return/error boundary are factual (raw lines 5-9, 20-26 and 51-58). The error link is navigation. Preserve API versus Dashboard separation and do not infer Visa API cancellation eligibility from the example setup (raw lines 11-18)."
+  }
+}

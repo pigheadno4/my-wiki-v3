@@ -1,0 +1,54 @@
+{
+  "job_id": "billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Test and Deploy a Migration to Metronome\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/test-and-deploy\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md\"\ntags: [stripe, metronome, usage-based-billing, migration, testing]\n---\n\n## Sandbox validation\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes validating a migration from [[stripe-usage-based-billing|basic usage-based billing]] to [[metronome|Metronome]], then comparing both systems in production before cutover. Recreate the catalog in the Metronome sandbox in metric, product and Rate Card order, and connect Stripe test mode. For test events, use a unique `transaction_id`, a timestamp within the last 34 days, and event type and properties matching the billable metric (raw lines 9–26).\n\nCheck draft invoice lines, Stripe test invoice totals after the documented 24-hour grace period and finalization, and credit and commit drawdown priority. Verify alias resolution, quantity conversions, dashboards, exports, alerts and webhooks. Stripe Test Clocks can advance subscription and invoice processing and might not simulate Billing Meter aggregation. If Metronome shows usage without charges, compare event properties to Rate Card pricing group key values, including their case (raw lines 23–42 and 57–70).\n\n## Production parity and cutover\n\nFor the same customer and billing period, compare invoice totals, line-item quantities and credits. Also compare Stripe Meter Event Summaries to Metronome usage aggregations, check all active customers have contracts, and verify Rate Card coverage for each event dimension value. Stripe recommends under 1% variance for the parity check (raw lines 44–55 and 76–78).\n\nSchedule active Stripe subscriptions to cancel at period end, make Metronome customers billable at period start, and redirect event ingestion exclusively to Metronome. Prepare reporting and alerting switches and a rollback runbook, and notify customers if invoice format or branding changes (raw lines 76–85).\n\n> [!warning] Auto-recharge sequence differs by guide\n> This deploy checklist enables necessary auto-recharge only after billable status is set (raw line 82). The separate [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers#Threshold billing and auto-recharge|existing-customer threshold branch]] enables it before setting the customer billable and warns that enabled contract auto-recharge ignores unbillable status ([Existing customers raw, lines 88–100](../../raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers-2026-11-07.md#L88-L100)). The dated guides give different sequences and provide no universal ordering rule.\n\n## Monitoring and rollback\n\nMonitor the first full cycle's invoice totals against prior baselines, Stripe payment failures, grace timing relative to late events, pricing group coverage, and Metronome webhooks. The guide names `invoice.billing_provider_error` for Stripe synchronization problems (raw lines 87–94).\n\nFor critical issues, set affected customers unbillable in Metronome, reactivate Stripe subscriptions if they have not fully canceled or recreate them if they have, and resume sending events to Stripe. Resolve the issue before retrying. The rollback steps leave already-enabled auto-recharge, invoice and credit reconciliation, and recovery outcomes unspecified (raw lines 96–103).\n\n## Related Pages\n\n- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up]] — catalog and event ingestion setup.\n- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration]] — design and invoicing architecture.\n- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers]] — parity invoices, existing-customer migration and conditional threshold path.\n- [[source-stripe-billing-how-metronome-works-with-stripe]] — cross-provider invoice and collection responsibilities.\n- [[stripe-billing-test-clocks]] — Stripe-only testing route.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07|Stripe — Test and Deploy a Migration to Metronome, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Make sure `transaction_id` is unique per event, `timestamp` is within the last 34 days",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:26"
+    },
+    {
+      "text": "Test Clocks support Subscriptions and Invoices but might not simulate Billing Meter aggregation.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:38"
+    },
+    {
+      "text": "Parallel run completed with acceptable parity (recommend <1% variance)",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:78"
+    },
+    {
+      "text": "only after billable status is set",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:82"
+    },
+    {
+      "text": "Set affected customers back to unbillable in Metronome.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:100"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-deployment-route",
+        "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Definition",
+        "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy]] — November 2026 migration validation, production parity, cutover, monitoring and rollback.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The deployment checklist and threshold-specific existing-customer guide give different auto-recharge sequences. Preserve separate scopes."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md",
+  "raw_sha256": "00356d300aae2d7978d4d6f08e6baa2ee872f8594578b16c05225543d6973051",
+  "status": "candidate_ready"
+}

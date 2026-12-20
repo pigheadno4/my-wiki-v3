@@ -1,0 +1,85 @@
+{
+  "job_id": "changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-06-24/under-review-status-events-for-outbound-payments-and-transfers",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07.md",
+  "raw_sha256": "4dc16a1eea349ca88f34cc19a5a0308b870cbd2fcee9cb74f7187f63d1568f9b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 44
+    },
+    {
+      "start": 45,
+      "end": 83
+    },
+    {
+      "start": 84,
+      "end": 122
+    },
+    {
+      "start": 123,
+      "end": 170
+    },
+    {
+      "start": 171,
+      "end": 225
+    }
+  ],
+  "quotes": [
+    {
+      "text": "on hold for internal review.",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07.md:9"
+    },
+    {
+      "text": "`fx_rate_drift_exceeded_after_review` and `review_rejected`",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07.md:11"
+    },
+    {
+      "text": "`status_details.processing` provides context",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07.md:19"
+    },
+    {
+      "text": "`Stripe-Version: 2026-06-24.preview`",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07.md:139"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1466, 1482, 1631 and 3776",
+      "finding": "Catalog distinguishes Treasury v1 from v2 Money Management and routes to v2 Outbound Payment."
+    },
+    {
+      "path": "wiki/concepts/stripe-money-management-v2.md",
+      "scope": "Lines 95-107",
+      "finding": "The Events and states section routes to existing event documentation but does not describe this dated preview hold for both resources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-money-management-outbound-payments-object.md",
+      "scope": "Lines 12-24",
+      "finding": "The existing object reference covers status, Transaction effects and general status details, without the exact June reasons."
+    }
+  ],
+  "findings": [
+    "In Money Management v2, internal review puts an Outbound Payment or Outbound Transfer on hold within processing and fires the new resource-specific under_review event.",
+    "Object readback uses `status_details.processing` with reason `under_review`. Failures after review can expose `fx_rate_drift_exceeded_after_review` or `review_rejected` in `status_details.failed.reason`.",
+    "The direct REST upgrade pins `2026-06-24.preview`."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing events and object pages provide generic state and routing context. The exact hold signal and post-review failure reasons are a consequential event and recovery lookup gap spanning two resource families.",
+  "proposed_routing": "Add a dated subsection in `wiki/concepts/stripe-money-management-v2.md#Events and states` for June 2026 preview outbound internal review. Cross-link `wiki/sources/source-stripe-api-v2-money-management-outbound-payments-object.md#Arrival, verification and status fields`.",
+  "uncertainties": [
+    "The capture does not establish a new top-level `under_review` status, webhook latency guarantees or payload, hold duration, operator actions, or retry behavior.",
+    "Keep both resource scopes and the Preview header. Preserve SDK table distinctions."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/changelog/dahlia/2026-06-24/under-review-status-events-for-outbound-payments-and-transfers, Stripe adds `v2.money_management.outbound_payment.under_review` and `v2.money_management.outbound_transfer.under_review` subscriptions for an internal review hold. The object remains `processing`; the reason `under_review` is available under `status_details.processing`. After review, a failed object can report `fx_rate_drift_exceeded_after_review` or `review_rejected` through `status_details.failed.reason`, so integrations checking failure enums need to accommodate them (raw lines 7-38). The direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (raw lines 133-142). The release specifies no hold length, payload, exact delivery latency, release/retry rules or funds outcome.",
+    "Q2": "For https://docs.stripe.com/changelog/dahlia/2026-06-24/under-review-status-events-for-outbound-payments-and-transfers, choose source_required in `wiki/concepts/stripe-money-management-v2.md#Events and states` with a cross-link to `wiki/sources/source-stripe-api-v2-money-management-outbound-payments-object.md#Arrival, verification and status fields`. The dated lookup should preserve both resources, the distinction between a processing hold and failed-after-review reasons, and the Preview API version (raw lines 7-38 and raw lines 133-142). The linked event/object schemas and separate Financial Account capability-errors change are navigation (raw lines 9-11 and raw lines 223-225). Preserve the evidence gap for payloads, guaranteed delivery or hold timing, successful resolution and available funds."
+  }
+}

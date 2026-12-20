@@ -1,0 +1,36 @@
+--- wiki/sources/source-stripe-api-invoices-create-preview.md
++++ wiki/sources/source-stripe-api-invoices-create-preview.md
+@@ -2,9 +2,11 @@
+ title: "Stripe — Create a preview invoice"
+ type: source
+ date_ingested: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/invoices/create_preview"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md"
+   - "stripe-api-invoices-create-preview-2026-11-07.md"
+ tags: [stripe, billing, invoices, api, preview, prorations]
+ ---
+@@ -24,6 +26,15 @@
+ 
+ The schedule and subscription parameter groups cannot be combined as described in their parameter rows. Within the subscription path, use `subscription_details.items` without an existing subscription to model creation. With neither field, the reference describes looking up the next upcoming invoice among the customer's subscriptions (raw lines 156–177).
+ 
++- [[source-stripe-subscriptions-schedules#July 2025 Basil schedule phase duration]] — 2025-07-30.basil reference. Time-based phase duration and iterations deprecation across Schedule and Invoice Preview inputs.
++
++### March 2025 Basil migration from Upcoming Invoice
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil` and removes `GET /v1/invoices/upcoming` and `GET /v1/invoices/upcoming/lines`. Its migration target is Create Preview Invoice. The note describes equivalent functionality and parameters while putting an explicit limit on the migration: it says Create Preview cannot preview the next invoice across all of one customer’s subscriptions. It requires `customer` with one of `subscription`, `subscription_details.items`, `schedule`, `schedule_details.phases` or `invoice_items`. The SDK tables separately list the old methods removed (changelog raw lines 9–28, 30–70 and 74–81).
++
++> [!warning] Version-specific documentation
++> The November 7, 2026 Create Preview reference above separately illustrates a `2026-10-28.endive` request sending only `customer`, and its `subscription` parameter row describes a lookup among the customer’s subscriptions when neither `subscription` nor `subscription_details.items` is supplied (Create Preview raw lines 24–38, 173–177). The two captures leave the timing of any behavior change and the exact later runtime selection contract unresolved.
++
+ ## Tax identity and proration
+ 
+ With automatic tax enabled, the `customer` and `customer_details` entries list `customer`, `customer_details`, `subscription` or `schedule` as qualifying inputs. The `customer_account` entry also includes `customer_account`. The difference leaves the complete validation rule unresolved in this capture (raw lines 129–142).
+@@ -40,4 +51,5 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07|March 31, 2025 Basil Upcoming Invoice migration changelog]]
+ - [[raw/stripe-api-invoices-create-preview-2026-11-07|Create a preview invoice, captured 2026-11-07]]

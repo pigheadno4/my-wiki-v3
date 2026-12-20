@@ -1,0 +1,72 @@
+{
+  "job_id": "api-promotion-codes-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/promotion_codes/update",
+  "raw_path": "raw/stripe-api-promotion-codes-update-2026-11-07.md",
+  "raw_sha256": "56aad966d50d9021282cd39b8e15e843da6697640deefebbc27fa7e4d4dcca2d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Most fields are, by design, not editable.",
+      "location": "raw/stripe-api-promotion-codes-update-2026-11-07.md:7"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-promotion-codes-update-2026-11-07.md:56"
+    },
+    {
+      "text": "A promotion code can only be reactivated when the coupon is still valid and the promotion code is otherwise redeemable.",
+      "location": "raw/stripe-api-promotion-codes-update-2026-11-07.md:60"
+    },
+    {
+      "text": "All keys can be unset by posting an empty value to `metadata`.",
+      "location": "raw/stripe-api-promotion-codes-update-2026-11-07.md:63"
+    },
+    {
+      "text": "Settings that restrict the redemption of the promotion code.",
+      "location": "raw/stripe-api-promotion-codes-update-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 46 and 637–638",
+      "finding": "Indexes Checkout discounts separately from the subscription Coupon and Promotion Code routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "lines 34–46 and 52–62",
+      "finding": "Documents permanent inactivity triggers and has a separate coupon-update reference. It lacks the promotion-code reactivation predicate and update inputs."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-coupons.md",
+      "scope": "lines 31–38",
+      "finding": "Covers manual deactivation and permanent inactivity after expiry or reaching the redemption cap, with no reactivation predicate."
+    }
+  ],
+  "findings": [
+    "The operation updates the supplied values for an existing promotion code; most fields are not editable. The endpoint lists active, metadata and restrictions as optional.",
+    "A valid coupon and a promotion code that is otherwise redeemable are both necessary for reactivation. The capture does not say they alone suffice for every request.",
+    "Metadata can clear individual or all keys with empty values. The Stripe-Version 2026-10-28.endive test response illustrates an order_id metadata change, not reactivation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing deactivation and permanent-inactivity guidance lacks the conditional reactivation and exact update-surface contract, including an explicitly exposed restrictions input.",
+  "proposed_routing": "Add a dated Update Promotion Code subsection to the existing Coupon and Promotion Codes source, keeping the distinct coupon update operation and its mutability rules separate.",
+  "uncertainties": [
+    "The capture provides neither nested restriction field mutability nor exact error mapping. It does not establish treatment of omitted fields beyond saying passed values are set."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/promotion_codes/update documents POST /v1/promotion_codes/{id}, using a required string ID and setting provided values. Most fields are uneditable. The optional inputs are active, metadata, and restrictions. Reactivation requires a still-valid underlying coupon and an otherwise redeemable code. Empty values clear individual metadata keys or, on metadata itself, all keys (raw line 7, raw lines 18-23 and raw lines 54-66). Success returns the updated code and failure raises an error. The non-live Stripe-Version 2026-10-28.endive example changes metadata, leaving reactivation and nested restriction behavior untested (raw lines 18-23, raw lines 27-52 and raw lines 68-70).",
+    "Q2": "https://docs.stripe.com/api/promotion_codes/update is source_required within the existing Promotion Code controls route. The guide already covers deactivation and permanent expiry/cap effects, but does not surface the necessary reactivation predicate or list the exact top-level update inputs (raw lines 54-66). Keep coupon update separate. The linked restrictions query and error anchor are navigation beyond the top-level descriptions; preserve unknown nested field mutability and error behavior, and keep 2026-10-28.endive scoped to the test metadata fixture (raw lines 18-23, raw lines 27-52 and raw lines 65-70)."
+  }
+}

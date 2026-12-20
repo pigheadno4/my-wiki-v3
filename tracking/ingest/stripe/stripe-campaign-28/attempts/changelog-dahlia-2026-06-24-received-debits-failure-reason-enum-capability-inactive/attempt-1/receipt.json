@@ -1,0 +1,76 @@
+{
+  "job_id": "changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-06-24/received-debits-failure-reason-enum-capability-inactive",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07.md",
+  "raw_sha256": "0ffc3dfa515b57f56e9da2a7b724b250679f8a447d2f189e9c43835034757b83",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    },
+    {
+      "start": 50,
+      "end": 106
+    },
+    {
+      "start": 107,
+      "end": 157
+    }
+  ],
+  "quotes": [
+    {
+      "text": "instead of a generic failure reason.",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07.md:9"
+    },
+    {
+      "text": "update your code to handle `capability_inactive`.",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07.md:13"
+    },
+    {
+      "text": "| `capability_inactive` | Added |",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07.md:25"
+    },
+    {
+      "text": "`Stripe-Version: 2026-06-24.preview`",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07.md:69"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1503-1511, 3495 and 3776",
+      "finding": "Indexed Treasury v1 debit references are separate from the Money Management v2 concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-money-management-v2.md",
+      "scope": "Lines 8-21, 95-107",
+      "finding": "The page distinguishes v1 and v2 but lacks a Received Debit failure route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-received-debits-object.md",
+      "scope": "Lines 14-18",
+      "finding": "Treasury v1 debit errors use a separate object and failure_code field."
+    }
+  ],
+  "findings": [
+    "June preview adds `capability_inactive` to Money Management v2 ReceivedDebit `status_details.failed.reason` when the associated capability is inactive; prior returns were generic.",
+    "Python, PHP, Node.js and Go enumerate the addition; Ruby, Java and .NET are marked unaffected. Direct REST uses 2026-06-24.preview."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A dated Money Management v2 failure decoder needs a narrow source route because the nearby Treasury v1 page uses a different object and field. The new enum can break closed parsing.",
+  "proposed_routing": "Add a `June 2026 preview Received Debit inactive capability` subsection at `wiki/concepts/stripe-money-management-v2.md#Events and states` with a pinned changelog route, and preserve the separate Treasury v1 reference.",
+  "uncertainties": [
+    "The changelog provides no capability identifiers, activation steps, error response status, retry or recovery behavior, or full object contract.",
+    "The field is a v2 object readback under failed status, not a v1 failure_code or an HTTP error code."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/changelog/dahlia/2026-06-24/received-debits-failure-reason-enum-capability-inactive, Stripe adds `capability_inactive` to `V2.MoneyManagement.ReceivedDebit.status_details.failed.reason` when a debit fails because its associated capability is inactive. That cause previously presented a generic reason, and integrations switching on the enum should handle the explicit value (raw lines 7-25). Python, PHP, Node.js and Go enumerate it, while Ruby, Java and .NET are marked unaffected. Direct REST upgrades use `Stripe-Version: 2026-06-24.preview` (raw lines 27-72). The capture does not identify the capability name, activation or recovery steps, or a retry or event contract.",
+    "Q2": "For https://docs.stripe.com/changelog/dahlia/2026-06-24/received-debits-failure-reason-enum-capability-inactive, choose source_required in `wiki/concepts/stripe-money-management-v2.md#Events and states` to make the dated failed-state decoder retrievable. The indexed Treasury v1 ReceivedDebit `failure_code` route covers a separate API. Preserve the new enum and preview version as object-level failed-state readback and keep client compatibility tied to the binding evidence (raw lines 9-25 and raw lines 27-72). Schema and related Financial Account or Received Credit references are navigation (raw line 25 and raw lines 153-157). Do not infer a v1 change, HTTP code, capability remediation, or outcome."
+  }
+}

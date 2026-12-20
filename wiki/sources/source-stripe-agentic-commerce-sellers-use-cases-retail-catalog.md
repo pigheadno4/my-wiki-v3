@@ -25,6 +25,8 @@ The guide tells sellers to keep unavailable-item checkout failures below 5%. Com
 
 The promotion feed supports targeted or catalog-wide discounts, with automatic application or a redemption code. Targets reference product IDs or item group IDs. The guide says Stripe ignores promotions that do not match active product IDs (raw lines 89–93). See the separate [[source-stripe-agentic-commerce-product-feed|catalog specification]] for exact field and targeting rules.
 
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout#June 2026 Dahlia Product Catalog Import v2 improvements]] — 2026-06-24.dahlia reference. Dated Product Catalog Import changes and separate promotion support.
+
 ## Related
 
 - [[stripe-agentic-commerce]] and [[source-stripe-agentic-commerce-for-sellers]] provide seller integration context.

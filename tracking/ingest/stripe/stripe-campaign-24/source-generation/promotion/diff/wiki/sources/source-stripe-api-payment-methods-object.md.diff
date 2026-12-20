@@ -1,0 +1,45 @@
+--- wiki/sources/source-stripe-api-payment-methods-object.md
++++ wiki/sources/source-stripe-api-payment-methods-object.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — PaymentMethod object"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/payment_methods/object"
+ raw_files:
++  - "stripe-changelog-basil-2025-04-30-add-tax-id-to-billing-details-2026-11-07.md"
+   - "stripe-changelog-2023-08-16-platform-scope-rendering-payment-method-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-09-30-terminal-offline-details-card-present-paymentmethods-2026-11-07.md"
+   - "stripe-api-payment-methods-object-2026-11-07.md"
+@@ -26,6 +27,8 @@
+ 
+ - [[source-stripe-api-charges-object#January 2025 Acacia PayPal buyer country]] — 2025-01-27.acacia reference. Read-only PayPal buyer country and separate ConfirmationToken schema row.
+ 
++- [[source-stripe-naver-pay-set-up-future-payments#May 2025 Basil Naver Pay Checkout saving and buyer ID]] — 2025-05-28.basil reference. Checkout Naver Pay future-use option and required buyer ID on named response branches.
++
+ ### August 2023 platform-scoped bank PaymentMethod fingerprints
+ 
+ The `2023-08-16` changelog says that when a Connect platform views a PaymentMethod of type `us_bank_account`, `acss_debit`, `sepa_debit`, `bacs_debit` or `au_becs_debit`, Stripe renders its fingerprint in the viewing platform's scope instead of the owning connected merchant's scope. The statement concerns the five listed types and the platform view (Changelog raw lines 5–13 and 17–24). The note points to the separate [[source-stripe-api-cards-object#January 2018 Connect fingerprint scope|January 2018 Card and Bank Account change]].
+@@ -37,6 +40,12 @@
+ The REST `type` additions cover those direct branches and the `card.generated_from.payment_method_details.card_present.offline` branches on PaymentMethod and the ConfirmationToken payment-method preview. They also cover `payment_method_details.card_present.offline` on Charge and SetupAttempt. The SetupAttempt row labels the offline detail path but links to a `setup_error.code` fragment. Use the row label for the historical mapping (Changelog raw lines 13–18).
+ 
+ Java, Go and .NET list both direct offline containers and a narrower set of `type` paths than REST. Node.js lists both containers and lists `type` only for Charge. Ruby, Python and PHP list no binding change (Changelog raw lines 20–58). See [[source-stripe-terminal-offline-collect-card-payments#Offline PaymentIntent behavior|Terminal offline collection]] for separate flow guidance. The field addition provides no forwarding, authorization or settlement result.
++
++### April 2025 Basil PaymentMethod billing tax ID
++
++The April 30 release pins `Stripe-Version: 2025-04-30.basil` and introduces `billing_details.tax_id` to collect and store a buyer’s tax identifier for the described Latin American cross-border requirements. In that flow, Checkout and Payment Element collect it automatically. Other integrations must handle collection. The specific rule in this release requires the identifier when a US Stripe account accepts Pix. The release prohibits populating it in other circumstances and states the API returns `tax_id_prohibited` when set on a transaction that does not require it. It gives no HTTP status or exact error response (changelog raw lines 9–15, 67–74).
++
++The REST table lists `tax_id` on PaymentMethod Create, Update and the object, and on the Charge object's `billing_details`. It also names ConfirmationToken payment method preview and test-helper Create, and PaymentIntent and SetupIntent Create, Update and Confirm `payment_method_data.billing_details`. Several operation labels link to object URLs with operation-specific fragments. The SDK tables are separate and their coverage differs (changelog raw lines 19–63). These schema additions do not broaden the specific dated rule. See [[source-stripe-pix-accept-payment#One-time payment paths|Pix one-time payment paths]] for separately dated integration guidance and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
+ ## Redisplay and custom methods
+ 
+@@ -53,6 +62,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-04-30-add-tax-id-to-billing-details-2026-11-07|April 30, 2025 Basil PaymentMethod billing tax ID changelog]]
+ - [[raw/stripe-changelog-2023-08-16-platform-scope-rendering-payment-method-2026-11-07|Platform-scoped fingerprints for five bank PaymentMethods, API 2023-08-16]]
+ - [[raw/stripe-changelog-acacia-2024-09-30-terminal-offline-details-card-present-paymentmethods-2026-11-07|Terminal offline card-present response details, API 2024-09-30.acacia]]
+ - [[raw/stripe-api-payment-methods-object-2026-11-07|PaymentMethod object API, captured 2026-11-07]]

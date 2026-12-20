@@ -1,0 +1,73 @@
+--- wiki/sources/source-stripe-subscriptions-invoices.md
++++ wiki/sources/source-stripe-subscriptions-invoices.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Subscriptions — Subscription Invoices"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-03
++date_updated: 2026-12-12
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/invoices/subscription"
+ raw_files:
++  - "stripe-invoicing-bulk-update-line-item-2026-11-07.md"
+   - "stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-06-24-invoice-description-footer-and-custom-fields-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-invoice-manual-tax-amount-fields-2026-11-07.md"
+@@ -43,6 +44,8 @@
+ 
+ The November page labels the ability to edit finalized subscription invoices **preview** and offers a registration example. It does not establish account eligibility or which revisions an enrolled account can make. The ordinary post-finalization amount restriction above remains the stated general rule. See new raw lines 30–42.
+ 
++- [[source-stripe-invoicing-dashboard-manage-invoices#November 2026 managing Stripe invoices in Dashboard]] — Dashboard invoice find, duplicate and management operations.
++
+ ### June 2026 Dahlia subscription invoice descriptions, footers and custom fields
+ 
+ The June 24, 2026 Dahlia changelog adds `invoice_settings.description`, `invoice_settings.footer` and `invoice_settings.custom_fields` to [[source-stripe-api-subscriptions-create#Overview|Subscription Create]] and [[source-stripe-api-subscriptions-update#Discounts, billing and saved payment methods|Subscription Update]]. Stripe says the fields were previously configurable only in the Dashboard and are also returned on Subscription retrieval. The REST table lists the Create and Update inputs and the [[source-stripe-api-subscriptions-object#Overview|Subscription object]] branch. Direct REST upgrade uses `Stripe-Version: 2026-06-24.dahlia` (changelog raw lines 9–21 and 67–74).
+@@ -110,6 +113,8 @@
+ 
+ - [[raw/stripe-changelog-acacia-2024-10-28-schedule-invoice-finalization-2026-11-07]] — 2024-10-28.acacia reference. Invoice Create and Update automatically_finalizes_at scheduling input.
+ 
++- [[raw/stripe-invoicing-invoice-edits-2026-11-07]] — Dated finalized-invoice editing variant selector.
++
+ ### Bulk update draft invoice line items
+ 
+ For the historical manual tax input additions, see [[#March 2025 Basil manual invoice line tax fields]].
+@@ -134,6 +139,8 @@
+ Success returns the updated line object. Other outcomes raise an error. The `2026-10-28.endive` versioned POST sends no update fields and shows a non-live line. It does not demonstrate a mutation (Single Line Update raw lines 20–67 and 113–115).
+ 
+ - [[source-stripe-api-invoiceitems-object#August 2026 Dahlia Invoice Item frozen fields]] — 2026-08-26.dahlia reference. Dated Invoice Item frozen-field readback and update failure boundaries.
++
++- [[source-stripe-invoicing-line-item-grouping#Early access and draft invoice summary items]] — Early-access draft summary-item API and separate line visibility rules.
+ 
+ #### March 2025 Basil manual invoice line tax fields
+ 
+@@ -213,6 +220,22 @@
+ 
+ - [[source-stripe-subscriptions-invoices#March 2025 Basil manual invoice line tax fields]] — 2025-03-31.basil reference. Manual invoice line taxability_reason and jurisdiction_level on single and bulk requests.
+ 
++- [[source-stripe-subscriptions-invoices#November 2026 managing bulk invoice line items]] — Bulk draft invoice-line operations, mapping and fixture scope.
++
++### November 2026 managing bulk invoice line items
++
++The [November 7, 2026 guide](https://docs.stripe.com/invoicing/bulk-update-line-item) applies all three operations to draft invoices (bulk management raw lines 5–13 and 68–72).
++
++| Operation | Which identifiers to send |
++| --- | --- |
++| `add_lines` | Target the Invoice ID. Create new lines by amount or Price, or use an existing unassigned **Invoice Item ID** as `lines[].invoice_item`. The guide says an invoice line item ID in its place causes an error. |
++| `update_lines` | Target the Invoice ID and provide each invoice **line item ID** as `lines[].id`. The guide illustrates updating description, metadata, Price and discountability for different lines. |
++| `remove_lines` | Target the Invoice ID and each invoice **line item ID**. Set `behavior=delete` for permanent deletion or `behavior=unassign` to allow reassignment in another request. |
++
++The guide distinguishes lines generated from Invoice Items and lines generated from subscription items. It lists `tax_rates` and `discounts` as the editable subset for subscription-origin lines and gives a limit of 50 updates in one call, subject to change. See [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration|the separate versioned line response guidance]] for the schema distinction. This guide does not establish a batch-size limit for add or remove or describe batch atomicity (bulk management raw lines 15–76).
++
++The guide says all three endpoints accept `invoice_metadata` with line changes. Its update example repeats a line ID at indices 0 and 1, then supplies an index 2 description without an ID at that index. The illustration does not demonstrate a successful update. See [[#Bulk update draft invoice line items|Bulk Update reference]] and [[source-stripe-api-invoice-line-item-invoices-remove-lines-bulk#Request example and response discrepancy|the separate Bulk Remove example]] (bulk management raw lines 78–92).
++
+ ## Retrieve the full subscription from an invoice (2026-11-07)
+ 
+ Retrieving an invoice returns the Subscription ID by default. To expand the full Subscription object, use `expand[]=parent.subscription_details.subscription` on **API version 2025-03-31.basil or later**; on earlier API versions, use `expand[]=subscription`. See new raw lines 125–143.
+@@ -305,6 +328,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-invoicing-bulk-update-line-item-2026-11-07|Manage bulk invoice line items, captured 2026-11-07]]
+ - [[raw/stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07|September 2026 Endive Invoice Item invoicing rules clearing]]
+ - [[raw/stripe-changelog-dahlia-2026-06-24-invoice-description-footer-and-custom-fields-2026-11-07|June 2026 Dahlia subscription invoice descriptions, footers and custom fields changelog]]
+ - [[raw/stripe-changelog-basil-2025-03-31-invoice-manual-tax-amount-fields-2026-11-07|March 31, 2025 Basil manual invoice line tax changelog]]

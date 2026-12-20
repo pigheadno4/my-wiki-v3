@@ -1,0 +1,52 @@
+{
+  "job_id": "changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api",
+  "attempt": 1,
+  "raw_sha256": "1e45fc7e74cd6cb8cc5aa1b73500e5c0a758377f8affee9f0ced76f259339011",
+  "source_page": "---\ntitle: \"Stripe — Agentic Commerce Suite: For Agents\"\ntype: source\ndate_ingested: 2026-05-12\ndate_updated: 2026-12-02\noriginal_format: webpage\nraw_files:\n  - \"stripe-changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-2026-11-07.md\"\n  - \"stripe-agentic-commerce-for-agents-2026.md\"\ntags: [stripe, agentic-commerce, oca, requested-session, sftp, delegated-checkout, spt, shared-payment-token, for-agents]\n---\n\n## Summary\n\nAgent-side integration guide for ACS. Covers two modes (Embedded = full checkout via Delegated Checkout API; Redirect = feed ingestion only). Includes OCA lifecycle, SFTP product feed setup, RequestedSession management, payment collection, SPT next actions, and webhooks.\n\n## Two Integration Modes\n\n| Mode | What Stripe handles | Checkout |\n| --- | --- | --- |\n| **Embedded** | Full: routing, auth, retries, SPT creation | Via Delegated Checkout API (`RequestedSession`) |\n| **Redirect** | Product feed delivery only | Agent handles independently |\n\n## Agent Onboarding\n\n1. Stripe account + profile\n2. SFTP setup (host, port, user); Stripe generates SSH key pair (rotated every 365 days); upload `stripe-verification.txt` with challenge token\n3. Optional: terms of service + privacy policy links for sellers\n4. Verification (may require identity check)\n\n## Orchestrated Commerce Agreement (OCA)\n\nRequired bilateral connection between agent and seller. Only seller can initiate.\n\nThis describes the Suite connection flow documented here. See the dated preview below for automatic creation and confirmation in the SPT flow and the separate manual API operations.\n\n**OCA API** (`Stripe-Version: 2026-04-22.preview`):\n- Retrieve: `GET /v2/orchestrated_commerce/agreements/:id`\n- Confirm: `POST /v2/orchestrated_commerce/agreements/:id/confirm`\n- Terminate: `POST /v2/orchestrated_commerce/agreements/:id/terminate`\n- Seller profile: `GET /v2/network/profiles/:seller_profile_id`\n\n**OCA webhooks** (v2): `created`, `partially_confirmed` (→ agent confirms), `confirmed`, `terminated`\n\n### April 2026 preview Orchestrated Commerce Agreements API\n\nThe April 22, 2026 preview introduces `V2.OrchestratedCommerce.Agreement` to manage agent and seller permissions to issue and process [[source-stripe-shared-payment-tokens#Overview|Shared Payment Tokens]]. When an agent issues its first SPT to a seller, Stripe automatically creates and confirms an agreement on the agent’s behalf. Processing a payment with that SPT confirms the agreement on the seller’s behalf.\n\nFor manual establishment, the changelog directs callers to Create followed by Confirm. The REST table also lists List, Retrieve, and Terminate. Either party can terminate an agreement to revoke access. The changelog leaves who may call manual Create, the exact request schema, and the effect on already-issued tokens unspecified. The only-seller initiation statement above describes the separate Suite connection flow.\n\nThe changelog lists webhook state labels `created`, `partially_confirmed`, `confirmed`, and `terminated`. Its REST table gives event class-style names without specifying wire event keys or delivery order. The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See [[stripe-agentic-commerce#Agent-Side Integration (For AI Interfaces)|Agent-side integration]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Product Feed\n\nDelivered to agent's SFTP server. `disable_checkout: true` = discovery only (redirect to seller); `false` = checkout supported via `RequestedSession`.\n\n## RequestedSession Lifecycle (Embedded Mode)\n\n```\nCreate → Update fulfillment address → Select shipping option → Collect PaymentMethod → Confirm (+ risk details)\n```\n\nAPI: `POST /v1/delegated_checkout/requested_sessions` with `seller_details[network_profile]`, `line_item_details[]`, currency.\n\n**Risk details required at confirm**: RadarSession ID or raw signals (IP, user_agent, referrer, time_on_page).\n\n**424 retry**: if seller API returns non-2xx, Stripe returns 424 — retry transient errors.\n\n## Payment Methods (Embedded)\n\nCards (Mastercard Agent Pay / Visa IC), Link, Apple Pay, Google Pay, Klarna, Affirm (limited — agent can't interact with Affirm UI programmatically).\n\n## Next Actions (SPT)\n\nListen for `shared_payment.issued_token.requires_action` → provide `return_url` at confirm → handle redirect (Klarna, Affirm, 3DS). After completion: `shared_payment.issued_token.active` → `delegated_checkout.requested_session.completed`.\n\n## Mobile Integration\n\nUse `sharedPaymentTokenSessionWithMode` instead of `mode` in PaymentSheet. `preparePaymentMethodHandler` confirms `RequestedSession` server-side.\n\n## MPF Warning\n\nAgents handling end-to-end checkout may have marketplace facilitator (MPF) tax obligations — consult tax advisor.\n\n## RequestedSession Webhooks\n\n`delegated_checkout.requested_session.created/updated/completed/expired` + `shared_payment.issued_token.requires_action/active`\n\n## Related Pages\n\n- [[stripe-agentic-commerce]] — concept page (updated with agent-side integration)\n- [[source-stripe-agentic-commerce-for-sellers]] — seller-side integration\n\n## Raw Sources\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-2026-11-07|April 2026 preview Orchestrated Commerce Agreements API changelog]]\n- [[stripe-agentic-commerce-for-agents-2026]] — verbatim agent integration guide, Embedded + Redirect modes (826 lines)\n",
+  "quotes": [
+    {
+      "text": "Stripe automatically creates and confirms an agreement on behalf of the agent.",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-2026-11-07.md:15"
+    },
+    {
+      "text": "confirms the agreement on behalf of the seller.",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-2026-11-07.md:15"
+    },
+    {
+      "text": "Either party can terminate the agreement at any time to revoke access.",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-2026-11-07.md:17"
+    },
+    {
+      "text": "`confirm`, `create`, `list`, `retrieve`, `terminate`",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-2026-11-07.md:31"
+    },
+    {
+      "text": "Stripe-Version: 2026-04-22.preview",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-2026-11-07.md:141"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-reciprocal",
+        "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Agent-Side Integration (For AI Interfaces)",
+        "proposed_markdown": "- [[source-stripe-agentic-commerce-for-agents#April 2026 preview Orchestrated Commerce Agreements API|April 2026 preview Orchestrated Commerce Agreements API]] — The April 22, 2026 preview documents automatic agreement confirmation on behalf of the agent at first SPT issuance to the seller, and on behalf of the seller when the SPT payment is processed.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-dahlia-2026-04-22-orchestrated-commerce-agreements-api-2026-11-07.md",
+  "status": "candidate_ready"
+}

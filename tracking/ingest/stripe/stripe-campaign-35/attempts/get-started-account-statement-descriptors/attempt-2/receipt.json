@@ -1,0 +1,91 @@
+{
+  "job_id": "get-started-account-statement-descriptors",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/get-started/account/statement-descriptors",
+  "raw_path": "raw/stripe-get-started-account-statement-descriptors-2026-11-07.md",
+  "raw_sha256": "769d38dfe437041bc89d891e8c761c5ca37aa3bc0f0db858167c7e77f4905a50",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 53
+    },
+    {
+      "start": 54,
+      "end": 102
+    },
+    {
+      "start": 103,
+      "end": 145
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Contains between 5 and 22 characters, inclusive.",
+      "location": "raw/stripe-get-started-account-statement-descriptors-2026-11-07.md:22"
+    },
+    {
+      "text": "If it’s longer than 10 characters, we truncate it to fit the character limit.",
+      "location": "raw/stripe-get-started-account-statement-descriptors-2026-11-07.md:48"
+    },
+    {
+      "text": "Dynamic suffixes are supported only for card payments.",
+      "location": "raw/stripe-get-started-account-statement-descriptors-2026-11-07.md:52"
+    },
+    {
+      "text": "(not the `Invoice`’s `lines.data` array)",
+      "location": "raw/stripe-get-started-account-statement-descriptors-2026-11-07.md:91"
+    },
+    {
+      "text": "in API responses is always the Latin statement descriptor",
+      "location": "raw/stripe-get-started-account-statement-descriptors-2026-11-07.md:138"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "2971, 4865",
+      "finding": "Existing dated Account defaulting and Connect descriptor resolution routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "126–136",
+      "finding": "Connect routing and subscription precedence overlap parts of the direct-account source, while its account selection is Connect-specific."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "72–82",
+      "finding": "Existing account defaulting source is scoped to API version 2023-10-16."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-checklist.md",
+      "scope": "12–23",
+      "finding": "November 2026 Stripe account checklist already links the exact primary and warns about the competing letter-count requirements and unknown Dashboard validation."
+    },
+    {
+      "path": "raw/stripe-get-started-account-checklist-2026-11-07.md",
+      "scope": "Numbered lines 1–60 through EOF, SHA-256 10bb1e04586bb640497a66e445e8afc0bb067510383108fc244c7e6f40e23f1d",
+      "finding": "The same-date account checklist requires at least five letters at line 19; its 5–22 character rule agrees with the detailed guide."
+    }
+  ],
+  "findings": [
+    "The general Latin static or combined descriptor must be 5–22 chars, reflect DBA, include letters and exclude listed punctuation. The prefix is 2–10 chars, and a missing card prefix falls back to a static descriptor truncated to 10. The card suffix is combined with prefix and `* ` within 22 characters (raw lines 11-67).",
+    "Direct one-time non-card payments can override `statement_descriptor`; card payments instead use the PaymentIntent or Checkout suffix. Automatic subscription intents are not set directly; use Invoice, then Product of the first applicable Subscription item, then charge-type default. For subscription invoice editing use `send_invoice` and possibly `auto_advance=false` before finalization (raw lines 69-92).",
+    "Japanese descriptor rules apply to Japan-issued Visa/Mastercard with processing by/on behalf of a Japanese business. Encoding, lengths and suffix inputs differ for kanji and kana. Issuers determine rendered script, while `calculated_statement_descriptor` always returns Latin. Kanji/kana are sent at capture and might display after a few days (raw lines 94-145)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "General account and Japan issuer/display rules warrant dedicated retrieval even though Connect and dated Account defaults cover some descriptor composition and subscription precedence.",
+  "proposed_routing": "Add dated direct-account Statement descriptors guide to wiki/stripe-index.md#Sources near other payment behavior sources; cross-link from wiki/sources/source-stripe-api-accounts-update.md#October 2023 Account statement descriptor defaults and wiki/sources/source-stripe-connect-charges.md#November 2026 Connect statement descriptor resolution. Link from wiki/sources/source-stripe-get-started-account-checklist.md#November 2026 Stripe account checklist and preserve its existing exact primary raw link and warning.",
+  "uncertainties": [
+    "No account-level eligibility or observed statement display is established. Preserve the general Latin rules and Japanese exception, issuer discretion, and temporary label timing. The JCB/Diners Club/Discover temporary text list does not establish eligibility under the separately stated Visa/Mastercard restriction.",
+    "The same-date checklist `raw/stripe-get-started-account-checklist-2026-11-07.md` line 19 says at least five letters; the detailed Statement descriptors capture says at least one overall and in both components of a composite (raw lines 19-24). Existing checklist source has an exact raw attachment and contradiction warning. Preserve both scopes and the unresolved Dashboard behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/statement-descriptors documents account static descriptors and card-only dynamic suffixes. A complete general descriptor is Latin, 5–22 characters, DBA-related, contains at least one letter, with at least one in each component when prefix and suffix are both used, excludes listed special characters and needs a recognizable description. Prefix length is 2–10; if absent Stripe uses up to ten characters of the full static descriptor. Joined card descriptor includes `* ` within 22 characters (raw lines 11-54). Set card suffix with PaymentIntent `statement_descriptor_suffix` or Checkout `payment_intent_data.statement_descriptor_suffix`. A one-time non-card PaymentIntent can use `statement_descriptor`. For subscription payments precedence is Invoice, then Product of the first item with a custom descriptor in Subscription `items.data`, then charge-type default. The associated PaymentIntent is not the override path. For custom subscription invoice descriptors, set `send_invoice` and possibly `auto_advance=false`, since finalized invoices generally cannot be edited (raw lines 56-92). Japanese businesses can configure kanji and kana, including card suffix options. Kanji max total 17 and prefix min 1, kana max total 22 and prefix min 2, both prefix max 10. Preserve character rules and truncation (raw lines 94-127). Japan-issued Visa/Mastercard and processing by or on behalf of a Japanese business are both required. The issuer selects rendering, Charge API readback is always Latin, and kanji/kana are sent at capture and usually appear after a few days. The temporary label examples are not an expansion of the eligibility rule, and actual issuer display is not established (raw lines 129-145).",
+    "Q2": "Use source_required for https://docs.stripe.com/get-started/account/statement-descriptors. Add a dedicated dated guide under `wiki/stripe-index.md#Sources` and cross-link the existing `wiki/sources/source-stripe-api-accounts-update.md#October 2023 Account statement descriptor defaults` and `wiki/sources/source-stripe-connect-charges.md#November 2026 Connect statement descriptor resolution` routes. The new source adds general-account validation and Japanese script, issuer eligibility and timing conditions. Its subscription precedence corroborates existing Connect coverage without carrying over connected-account selection rules (raw lines 11-52, 69-145). Preserve the API readback versus issuer display distinction and the temporariness of network examples. Dashboard, linked operation definitions and Connect links are navigation, while requests are illustrative (raw lines 9-13, 32, 56-67, 98-113, 138-145). `wiki/sources/source-stripe-get-started-account-checklist.md#November 2026 Stripe account checklist` already attaches this primary. Maintain that attachment and reciprocal route. The same-date `raw/stripe-get-started-account-checklist-2026-11-07.md` line 19 states at least five letters, while this guide requires at least one letter overall and per component when using both prefix and suffix (primary raw lines 19-24). Both say 5–22 characters. Actual Dashboard validation remains unresolved."
+  }
+}

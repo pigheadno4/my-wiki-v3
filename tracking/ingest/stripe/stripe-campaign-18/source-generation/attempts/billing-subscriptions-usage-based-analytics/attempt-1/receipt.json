@@ -1,0 +1,65 @@
+{
+  "job_id": "billing-subscriptions-usage-based-analytics",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Analyze and Query Meter Usage\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/analytics\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md\"\ntags: [stripe, billing, meters, usage-analytics, public-preview]\n---\n\n## Public-preview Meter Usage Analytics API\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes a request-access **public preview** for querying aggregated customer meter usage and building reports or dashboards. `GET /v1/billing/analytics/meter_usage` queries a customer over a time interval. This endpoint reads usage analytics. The capture does not establish invoice inclusion, final billing totals or access for a given account (raw lines 7–29 and 31–43).\n\n## Query windows, dimensions and tenants\n\nThe guide illustrates `starts_at`, `ends_at`, `customer` and `meters[].meter`. It shows `value_grouping_window=day` and a timezone in the single-meter example. Use `dimension_group_by_keys` for groupings such as model and tier, `dimension_filters` for filters such as premium tier or region, and `tenant_filters` for a tenant attribute. A request can include multiple meters with different filters or grouping keys. The tenant example’s introductory sentence repeats the dimension description, but its actual request shows a tenant filter by `user_id` (raw lines 25–93).\n\n## Freshness, limits and result compatibility\n\nThe endpoint’s own account-level limit is **100 requests per second** and returns HTTP `429` when exceeded. Usage may lag, so use `data_refreshed_at` to interpret freshness. The guide truncates event timestamps to 15-minute boundaries, for example `08:42:15` to `08:30:00` (raw lines 230–242).\n\nThe size section lists a maximum of five `meters`, two dimension grouping keys, ten dimension filters, and three tenant filters. Its introductory wording calls them per-meter limits, while the five-meter entry counts meters; the capture leaves the intended scope of that entry imprecise (raw lines 244–259).\n\n> [!warning] Contradiction\n> The response fixture uses `starts_at`, `ends_at`, `value`, `meter` and `dimensions`. The sample chart backend instead reads `bucket_start_time` and `bucket_value`. The `invalid_time_range` example also refers to `start_time` and `end_time`, whereas the requests use `starts_at` and `ends_at`. The guide links a separate `2025-09-30.preview` parameter change, but the shown requests omit a version header and do not establish a compatible mapping (raw lines 29, 35–43, 110–173 and 261–273).\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Monitoring and Alerts]] — usage visibility and alerts.\n- [[stripe-billing-analytics#Usage metrics]] — separate Billing Analytics Dashboard metrics.\n- [[source-stripe-api-billing-meter-event-summary-list]] — separate Meter Event Summary retrieval.\n- [[source-stripe-usage-based-billing-recording-usage]] — Meter Event ingestion guidance.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "This API is available in public preview.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:11"
+    },
+    {
+      "text": "filter by meter dimensions, and query across multiple meters simultaneously.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:27"
+    },
+    {
+      "text": "100 requests per second per account, which is separate from the Stripe overall API rate limits.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:232"
+    },
+    {
+      "text": "You can use the `data_refreshed_at` field in the response to understand data freshness.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:242"
+    },
+    {
+      "text": "A maximum of 5 `meters`",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:256"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-usage-based-analytics-meter-analytics-route",
+        "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+        "anchor": "## Monitoring and Alerts",
+        "update_kind": "durable_fact",
+        "proposed_markdown": "The [[source-stripe-billing-subscriptions-usage-based-analytics|Meter Usage Analytics API]] is a request-access public preview for customer usage over time, with dimension grouping and multiple-meter queries. It has its own 100-request-per-second account limit and exposes `data_refreshed_at` because results can lag. The guide’s response and chart fixtures use different field names.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": [
+          "The dated API guide does not show actual account enrollment or invoice inclusion."
+        ]
+      },
+      {
+        "update_id": "billing-subscriptions-usage-based-analytics-dashboard-scope-route",
+        "target_path": "wiki/concepts/stripe-billing-analytics.md",
+        "anchor": "### Usage metrics",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-analytics]] — Separate public-preview API for querying aggregated customer meter usage, including dimensions and multiple meters.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md",
+  "raw_sha256": "29a8104d297ce3246fcb3eab79c9d605eed308e8a95340e35d9d2f7bb47b1991",
+  "status": "candidate_ready"
+}

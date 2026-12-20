@@ -1,0 +1,51 @@
+{
+  "job_id": "data-query-transactions",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Query transactional data\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/query-transactions\"\nraw_files:\n  - \"stripe-data-query-transactions-2026-11-07.md\"\ntags: [stripe, sigma, reconciliation, balance-transactions, payouts]\n---\n\n## November 2026 Stripe transactional data queries\n\nThe November 7 [[stripe]] guide starts accounting queries with the `balance_transactions` ledger. It describes a refund as a separate ledger row that leaves the original charge entry intact. Use the specialized tables to add details about charges, customers, refunds and fees (raw lines 5–50).\n\n### Fees, charges and refunds\n\n- Join `balance_transaction_fee_details.balance_transaction_id` to the ledger's `id`. The fee example's prose mentions a description, while the SQL selects the fee and its type without a description (raw lines 48–75).\n- The failed-charge sample selects brand, failure code and failure message. Its separate Customer example adds email with an inner join on `customers.id = charges.customer_id` (raw lines 77–125).\n- Join `refunds.balance_transaction_id` to the ledger's `id` and use `refunds.charge_id` to relate the refund to its charge. The refund example's prose describes a creation-date cutoff, but the SQL filters by ledger type and has no date predicate (raw lines 128–157).\n- In this guide's account of partial capture, the uncaptured amount is released and recorded with refund reason `partial_capture` and an associated ledger row. The customer refund rate example joins `refunds.id` to ledger `source_id` and excludes that reason (raw lines 159–175).\n\n### Automatic payout attribution and historical reversal wording\n\nThe `transfers` table includes bank payouts and, on Connect, transfers to connected Stripe accounts. For automatic bank payouts, the guide describes attributing component ledger rows via `balance_transactions.automatic_transfer_id = transfers.id`. The prose says the example shows charges and refunds, but the printed SQL returns charges only. A manual bank payout reflects the requested amount and has no automatic attribution to specific balance transactions (raw lines 178–212).\n\nThe guide records legacy `tr_` payout identifiers before April 6, 2017. Its dated reporting text describes reversing a still-unpaid manual payout or transfer using funds returned to the available balance, places the reversal in `transfer_reversals` and excludes automatic payouts. Use the separate operation references below for cancellation or reversal eligibility (raw lines 214–220).\n\n## Related Pages\n\n- [[source-stripe-api-balance-transactions-object#Accounting and source objects|Balance Transaction API object and accounting scope]]\n- [[source-stripe-payouts-reconciliation#API Flow|Payout reconciliation API workflow]]\n- [[source-stripe-payouts#Cancel a pending payout|Cancel a pending Payout]]\n- [[source-stripe-payouts#Reverse an eligible payout|Reverse an eligible Payout]]\n- [[stripe-connect-transfers#Transfer Reversals|Connect Transfer reversals]]\n\n## Raw Sources\n\n- [[raw/stripe-data-query-transactions-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Use the `balance_transactions` table as a starting point for accounting purposes.",
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:11"
+    },
+    {
+      "text": "on balance_transaction_fee_details.balance_transaction_id=balance_transactions.id",
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:64"
+    },
+    {
+      "text": "Use the refund’s `reason` field to filter out partial capture refunds when retrieving payment information.",
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:165"
+    },
+    {
+      "text": "on balance_transactions.automatic_transfer_id=transfers.id",
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:199"
+    },
+    {
+      "text": "you can’t reverse automatic payouts.",
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:220"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "data-query-transactions-ledger-route",
+        "target_path": "wiki/concepts/stripe-financial-reporting.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related routes",
+        "proposed_markdown": "- [[source-stripe-data-query-transactions#November 2026 Stripe transactional data queries]] — November 2026 ledger-first SQL joins for fees, refunds and automatic payout attribution.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-data-query-transactions-2026-11-07.md",
+  "raw_sha256": "9f6d4cf8c5183a8bc32627487b8cd0e4444a83657e045e7e44db32464a6bf3df",
+  "status": "candidate_ready"
+}

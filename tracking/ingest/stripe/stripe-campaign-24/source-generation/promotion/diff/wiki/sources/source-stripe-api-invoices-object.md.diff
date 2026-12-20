@@ -1,0 +1,53 @@
+--- wiki/sources/source-stripe-api-invoices-object.md
++++ wiki/sources/source-stripe-api-invoices-object.md
+@@ -6,6 +6,8 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/invoices/object"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07.md"
++  - "stripe-changelog-basil-2025-05-28-partial-payments-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-10-28-billing-credits-invoice-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-12-18-add-disabled-reason-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices-2026-11-07.md"
+@@ -53,6 +55,22 @@
+ ### October 2024 Acacia pre-tax credit reporting
+ 
+ The `2024-10-28.acacia` REST changelog adds `total_pretax_credit_amounts` to the Invoice object and `pretax_credit_amounts` to the [[source-stripe-api-invoice-line-item-object#Discounts, metadata and period|Invoice Line Item object]]. The fields report Billing Credits and other credits such as discounts applied before invoice tax calculations. The Impact text mentions credit notes. For their specific response fields, see the separate [[source-stripe-api-credit-notes-object#October 2024 Acacia Credit Note pre-tax credits|Credit Note release note]] (changelog raw lines 5–22, 72–79).
++
++### March 2025 Basil invoice and credit note tax migration
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil`. It adds `taxes` to Invoice Line Item and Credit Note Line Item responses and `total_taxes` to Invoice and Credit Note responses. For a line’s Tax Rate ID, check `taxes[].type=tax_rate_details` before reading `taxes[].tax_rate_details.tax_rate`. The published examples read the line amount from `taxes[].amount` and replace `invoice.total_tax_amounts[].amount` with `invoice.total_taxes[].amount` after checking `total_taxes[].type=tax_rate_details` (changelog raw lines 9–27, 112–119).
++
++| Response object | REST removals |
++| --- | --- |
++| Invoice | `tax`, `total_tax_amounts`. |
++| Credit Note | `tax_amounts`. |
++| Invoice Line Item | `tax_amounts`, `amount_excluding_tax`, `unit_amount_excluding_tax`, `tax_rates`. |
++| Credit Note Line Item | `tax_amounts`, `amount_excluding_tax`, `unit_amount_excluding_tax`. |
++
++> [!warning] Contradiction
++> The breaking-change prose names both line item objects for the `tax_rates` removal. The REST table names Invoice Line Item alone for that field and leaves the Credit Note Line Item wire scope unresolved (changelog raw lines 13–16, 33–40).
++
++The REST table describes response fields. It does not give a replacement for every removed field or specify changes to invoice tax calculation. For the separate manual tax request additions, see [[source-stripe-subscriptions-invoices#March 2025 Basil manual invoice line tax fields]]. See the [[source-stripe-api-invoice-line-item-object|Invoice Line Item]], [[source-stripe-api-credit-notes-object|Credit Note]] and [[source-stripe-api-credit-notes-line-item|Credit Note Line Item]] references for their own schemas and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
+ ## Finalization and customer snapshot
+ 
+@@ -117,8 +135,18 @@
+ 
+ See the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]] for release navigation. The late `amount_paid_off_stripe` lookup is version-gated separately from the Basil removal and addition rows.
+ 
++## May 2025 Basil attachment of invoice payments
++
++The `2025-05-28.basil` changelog adds [[source-stripe-api-invoices-attach-payment#Overview|Attach Payment]] for attaching multiple PaymentIntents to one invoice. The example posts to `/v1/invoices/{INVOICE_ID}/attach_payment` with one `payment_intent` per illustrated call and `expand[]=payments`. This is the attachment operation that follows the March allocation and read changes above. (May raw lines 7–22 and 32–36.)
++
++`invoice_payment.paid` tracks an attached payment’s transition to `paid`, which does not by itself establish that the entire invoice is paid. The REST table adds it to `Event.type` and separately to Webhook Endpoint Create and Update `enabled_events`, and names InvoicePayment as the associated event resource. See [[source-stripe-api-invoice-payment#Event scope|Invoice Payment event scope]]. (May raw lines 9 and 42–50.)
++
++For a credit note on a partially paid invoice, the release says its `pre_payment_amount` first reduces `amount_remaining` and `amount_due` to a floor of zero. Any remainder is `post_payment_amount`. The [[source-stripe-api-credit-notes-object#Allocation and type|Credit Note]] has `type=mixed` when both portions are nonzero. The direct REST upgrade header was `Stripe-Version: 2025-05-28.basil`. (May raw lines 24–28, 38–46 and 154–163.)
++
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-invoice-tax-configurations-2026-11-07|March 31, 2025 Basil invoicing tax response changelog]]
++- [[raw/stripe-changelog-basil-2025-05-28-partial-payments-2026-11-07|May 28, 2025 Basil attachment of invoice payments changelog]]
+ - [[raw/stripe-changelog-acacia-2024-10-28-billing-credits-invoice-2026-11-07|Invoice and Invoice Line Item pre-tax credits, 2024-10-28.acacia]]
+ - [[raw/stripe-changelog-acacia-2024-12-18-add-disabled-reason-2026-11-07|Automatic tax disabled reason, 2024-12-18.acacia]]
+ - [[raw/stripe-changelog-basil-2025-03-31-add-support-for-multiple-partial-payments-on-invoices-2026-11-07|March 2025 Basil multiple partial payments on invoices changelog]]

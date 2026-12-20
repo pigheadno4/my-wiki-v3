@@ -23,6 +23,8 @@ Guide for migrating verified ACH bank accounts from another payment processor to
 
 Store resulting PaymentMethod ID for future payments.
 
+- [[source-stripe-get-started-data-migrations-payment-method-imports#November 2026 Stripe payment method imports]] — Managed payment-method import requirements and method-specific mappings.
+
 ## Raw Sources
 
 - [[stripe-ach-migrate-from-processor-2025]] — verbatim webpage content

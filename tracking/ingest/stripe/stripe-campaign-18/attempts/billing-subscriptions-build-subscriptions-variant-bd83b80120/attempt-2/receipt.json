@@ -1,0 +1,117 @@
+{
+  "job_id": "billing-subscriptions-build-subscriptions-variant-bd83b80120",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=react-native",
+  "raw_path": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md",
+  "raw_sha256": "700deb45ee07e49cd4b809e06c9d2bfdacb191cd0f76c265edca4a2a7808359a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 200
+    },
+    {
+      "start": 201,
+      "end": 400
+    },
+    {
+      "start": 401,
+      "end": 600
+    },
+    {
+      "start": 601,
+      "end": 800
+    },
+    {
+      "start": 801,
+      "end": 1000
+    },
+    {
+      "start": 1001,
+      "end": 1200
+    },
+    {
+      "start": 1201,
+      "end": 1329
+    },
+    {
+      "start": 1330,
+      "end": 1343
+    },
+    {
+      "start": 1344,
+      "end": 1400
+    },
+    {
+      "start": 1401,
+      "end": 1510
+    },
+    {
+      "start": 1511,
+      "end": 1623
+    }
+  ],
+  "quotes": [
+    {
+      "text": "read `subscription.latest_invoice.confirmation_secret.client_secret`",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:469"
+    },
+    {
+      "text": "You must use Stripe API version",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:465"
+    },
+    {
+      "text": "the final payment status isn’t known when the `PaymentSheet` completes",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:1008"
+    },
+    {
+      "text": "Universal links aren’t supported.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:1022"
+    },
+    {
+      "text": "When a subscription is canceled, it can’t be reactivated.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:1349"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Build subscriptions and React Native lookup, lines 43, 81, 615, 627, 655–657 and 1710",
+      "finding": "Routes to older web builds, webhook handling and React Native SDK."
+    },
+    {
+      "path": "wiki/sources/source-stripe-build-subscriptions.md",
+      "scope": "lines 13–36",
+      "finding": "Older build guide summarizes hosted, embedded and web Elements paths."
+    },
+    {
+      "path": "wiki/concepts/stripe-react-native-sdk.md",
+      "scope": "PaymentSheet sections, including lines 69–80 and 128–138",
+      "finding": "Shows general PaymentSheet and distinguishes Ordinary Intent-based PaymentSheet from retired root Checkout exports."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 19–25 and 63–87",
+      "finding": "Documents incomplete, active and delayed confirmation separation and provisioning qualification."
+    }
+  ],
+  "findings": [
+    "The React Native subscription path creates a server-side Subscription, returns the first invoice confirmation secret and supplies a customer ephemeral key to PaymentSheet.",
+    "The capture calls the object inactive in prose but shows `incomplete`. For delayed methods, PaymentSheet completion and active status cannot substitute for confirmed payment.",
+    "The iOS redirect setup uses a custom URL; the capture also describes an Apple in-app purchase rule with exceptions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing web build and generic React Native SDK routes do not answer the first-invoice secret handoff, iOS return URL and delayed-payment provisioning constraints as one subscription flow.",
+  "proposed_routing": "Add a versioned React Native subsection to the Build Subscriptions source and cross-link it from Stripe Subscriptions and React Native SDK PaymentSheet.",
+  "uncertainties": [
+    "The guide is dated, no app or payment was tested, and current App Store policy, eligibility and SDK compatibility need separate verification. The fixture and snippets have scoped inconsistencies."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=react-native is Stripe’s November 2026 React Native fixed-price subscription guide using Mobile Payment Element. It models Product, recurring Price and Customer, and carries an Apple in-app purchase rule for in-app digital consumption with exceptions (raw lines 21-48). The app sends price and customer IDs to the backend. The backend uses `default_incomplete`, expands the latest invoice confirmation secret, and returns its client secret. Flexible billing needs `2025-06-30.basil` or later, and `save_default_payment_method=on_subscription` saves the method on success (raw lines 434-480). Prose calls it `inactive`; the sample gives `status=incomplete` (raw line 484 and raw line 893). The Ruby server example separately uses `2025-06-30.basil` for the ephemeral-key request and returns the subscription ID, first-invoice client secret, customer ID and ephemeral-key secret. The app uses `paymentIntentClientSecret`, `customerId` and `customerEphemeralKeySecret` to initialize PaymentSheet and presents it to confirm the first PaymentIntent (raw lines 901-943 and raw lines 945-1014). A completed sheet does not establish a delayed payment’s final outcome. iOS requires a custom return URL for affected methods and forwarding to the SDK; universal links are unsupported (raw lines 901-1014 and raw lines 1016-1084). The guide calls for signature-verified webhook processing and lists invoice and subscription events for lifecycle handling; it says a canceled subscription cannot be reactivated, requiring a new one (raw lines 1200-1202, raw lines 1245-1294 and raw lines 1325-1349). The guide’s active-implies-paid shorthand cannot establish final success for delayed methods. This snapshot does not establish mobile policy eligibility or working app execution.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=react-native. Stripe index leads to the existing web Build Subscriptions source, React Native SDK PaymentSheet and Stripe Subscriptions lifecycle. A mobile subsection would answer which first-invoice value goes to PaymentSheet, how customer configuration is handed across the server boundary and how iOS redirects return, all documented here (raw lines 463-480, raw lines 901-943 and raw lines 1016-1084). Keep the `inactive` versus `incomplete` discrepancy and use delayed-payment/webhook boundaries when explaining provisioning (raw line 484, raw line 893, raw line 1008 and raw lines 1284-1294). The App Store and supported payment method links provide navigation for their separately qualified scope (raw line 27 and raw line 949). The optional recurring Apple Pay branch says to set `merchantCountryCode` to the business country and include a recurring summary item in `cardItems`. A recurring merchant-token request is optional (raw lines 1115-1123). Preserve this as dated configuration guidance with the adjacent code as an illustration. Price changes and test scenarios are examples (raw lines 1351-1521), and the capture does not prove execution or broader SDK compatibility."
+  }
+}

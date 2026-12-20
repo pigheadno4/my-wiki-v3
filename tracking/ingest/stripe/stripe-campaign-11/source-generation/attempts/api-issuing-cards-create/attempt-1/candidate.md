@@ -1,0 +1,36 @@
+---
+title: "Stripe Issuing — Create a card"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/issuing/cards/create"
+raw_files:
+  - "stripe-api-issuing-cards-create-2026-11-07.md"
+tags: [stripe, issuing, cards, cardholders, api]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/issuing/cards`. Supply a Cardholder ID, currency and `physical` or `virtual` type. Success returns an Issuing Card. Physical cards are printed and shipped for terminal use. Virtual cards can be used online and are eligible for digital wallets when their wallet requirements are met (raw lines 5–7, 107–122 and 178–180).
+
+## Card activation and wallet eligibility
+
+Card status defaults to `inactive`. An inactive Card declines authorizations with `card_inactive`; past-due Cardholder requirements may prevent setting a Card to `active`. See [[source-stripe-api-issuing-cardholders-object]] for Cardholder-level states and decline reasons (raw lines 169–176).
+
+> [!warning] Example and default
+> The `2026-10-28.endive` example sets up an individual Cardholder and requests a USD virtual Card without setting status. The non-live response shows an active Card with past-due Cardholder requirements. It also marks Apple Pay and Google Pay ineligible because of missing Cardholder contact. The fixture neither changes the documented default nor establishes authorization or wallet provision (raw lines 9–25, 49–72 and 79–104).
+
+## Replacement and optional fields
+
+When specifying `replacement_for`, use `replacement_reason` to identify why. `damaged` applies to physical Cards only. `lost` and `stolen` require the previous Card to be marked accordingly. `expired` covers passed or imminent expiry. See raw lines 124–167 for custom expiration, lifecycle and spending controls, PIN, personalization and shipping inputs.
+
+## Related
+
+- [[source-stripe-api-issuing-cardholders-create]] — create the associated Cardholder.
+- [[source-stripe-api-issuing-cards-object]] — status and replacement fields on the Card.
+- [[source-stripe-radar-issuing]] — issuer-side authorization scoring.
+- [[stripe-issuing#Cardholders and cards]] — card and cardholder scope.
+
+## Raw Sources
+
+- [[raw/stripe-api-issuing-cards-create-2026-11-07|Create an Issuing Card, captured 2026-11-07]]

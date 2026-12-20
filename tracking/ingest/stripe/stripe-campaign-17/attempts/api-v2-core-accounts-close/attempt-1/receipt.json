@@ -1,0 +1,71 @@
+{
+  "job_id": "api-v2-core-accounts-close",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/accounts/close",
+  "raw_path": "raw/stripe-api-v2-core-accounts-close-2026-11-07.md",
+  "raw_sha256": "d22a0229c61d27407eb6d34c4400dcb6ff83deed377fa05ad2e8dec6007206e3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Closed Accounts can no longer be operated on, but limited information can still be retrieved through the API in order to be able to track their history.",
+      "location": "raw/stripe-api-v2-core-accounts-close-2026-11-07.md:7"
+    },
+    {
+      "text": "All configurations on the Account must be passed in for this request to succeed.",
+      "location": "raw/stripe-api-v2-core-accounts-close-2026-11-07.md:43"
+    },
+    {
+      "text": "Account with Merchant or Recipient configuration with transfers feature cannot be closed because the account has a cash balance.",
+      "location": "raw/stripe-api-v2-core-accounts-close-2026-11-07.md:64"
+    },
+    {
+      "text": "Account with Customer configuration cannot be closed because the customer has a cash balance.",
+      "location": "raw/stripe-api-v2-core-accounts-close-2026-11-07.md:65"
+    },
+    {
+      "text": "Account cannot be closed due to other pending resources.",
+      "location": "raw/stripe-api-v2-core-accounts-close-2026-11-07.md:68"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "818–828",
+      "finding": "Nearby routes cover v2 response shaping and the separate Accounts v1 operations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-delete.md",
+      "scope": "12–24",
+      "finding": "v1 DELETE uses distinct eligibility and response rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "16–24",
+      "finding": "References account closure as the v2 event counterpart to deleting a customer and separately describes preview access."
+    }
+  ],
+  "findings": [
+    "Closure removes access to the Account and associated resources. Limited historical API retrieval remains possible.",
+    "The parameter table marks applied_configurations optional and says all applied configurations must be passed for success. Preserve both pieces and the configurations-must-match error."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A consequential and distinct v2 closure contract with all-configurations condition, history retrieval scope and several blocking eligibility errors belongs beside but separate from v1 deletion.",
+  "proposed_routing": "Add Close Account under Stripe Core Accounts v2 and cross-link the v1 account deletion reference and Accounts-as-customers guide.",
+  "uncertainties": [
+    "The success illustration omits `closed`; it does not establish a uniform response shape. The capture gives no reopening procedure, exact retained history fields, or guarantee for omitting the parameter."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/accounts/close documents `POST /v2/core/accounts/{id}/close`. It removes access to the Account and associated resources. Operations cease while limited historical information remains retrievable via API (raw lines 5-19). The table marks `applied_configurations` optional but says all applied configurations must be supplied for a successful close and lists customer, merchant, and recipient. Success is documented as an Account object. The Endive fixture supplies merchant and illustrates an Account with Dashboard `none`, without a `closed` field (raw lines 22-56). The error table lists access/version and config matching restrictions, applicable cash balances, pending resources, Stripe-owned loss liability with Dashboard, v1 ID errors, not found and concurrency limits (raw lines 58-74). No exact retained-history fields, reopening steps or reliable omission behavior are established.",
+    "Q2": "https://docs.stripe.com/api/v2/core/accounts/close merits source_required for the destructive v2 closing operation. Existing index routes cover v1 deletion and the Accounts-as-customers interoperability guide, which do not provide the closure conditions. Put this reference under v2 Core Accounts and cross-link v1 deletion. The operation, remaining history and exact blocking error scopes are factual; the Account object link is navigation (raw line 7, raw lines 40-56 and raw lines 58-74). Keep the optional label and matching rule together, and do not infer a uniform post-close representation from the example (raw lines 22-43)."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "job_id": "api-quotes-accept",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/quotes/accept",
+  "raw_path": "raw/stripe-api-quotes-accept-2026-11-07.md",
+  "raw_sha256": "86096d0ef5538a72b1944c2e65afa31e26473bf986c2af9a9618ff8dd78afee8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 108
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Accepts the specified quote.",
+      "location": "raw/stripe-api-quotes-accept-2026-11-07.md:7"
+    },
+    {
+      "text": "/v1/quotes/{{QUOTE_ID}}/accept",
+      "location": "raw/stripe-api-quotes-accept-2026-11-07.md:23"
+    },
+    {
+      "text": "\"status\": \"accepted\"",
+      "location": "raw/stripe-api-quotes-accept-2026-11-07.md:78"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-quotes-accept-2026-11-07.md:103"
+    },
+    {
+      "text": "Returns an accepted quote and creates an invoice, subscription or subscription schedule.",
+      "location": "raw/stripe-api-quotes-accept-2026-11-07.md:108"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 611–642 and exact Quote-title search",
+      "finding": "Indexes Billing API and catalog context. Other Quote title routes are not Billing Quote operations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 13–24 and 36–50",
+      "finding": "Explains the Billing object chain without a Quote acceptance operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "line 109",
+      "finding": "States that acceptance creates billing objects and distinguishes that transition from collection, without the explicit acceptance request."
+    }
+  ],
+  "findings": [
+    "Accept is a POST action with a required Quote ID. It returns an accepted Quote and creates an invoice, subscription, or subscription schedule. Otherwise, the endpoint raises an unspecified error.",
+    "The Stripe-Version 2026-10-28.endive fixture sets up a recurring monthly Price but the non-live response has no computed recurring portion, points to an invoice, and carries null subscription and schedule fields.",
+    "Its setup sequence reaches Create Quote and does not separately call Finalize. The capture does not state an eligible input status, so this sequence cannot settle whether a draft can be accepted directly."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed catalog names acceptance but leaves the backend write and response contract unresolved for callers. A compact explicit operation route retains the concrete endpoint and avoids replaying the internally incomplete fixture.",
+  "proposed_routing": "Group the exact Accept endpoint with the Billing Quote lifecycle and cross-link separately grounded state, Finalize, invoices and subscriptions references.",
+  "uncertainties": [
+    "The endpoint capture supplies no status eligibility, object-branch decision table, idempotency behavior or payment outcome. The example does not establish that a Quote with recurring entries generally creates only an invoice."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/quotes/accept documents POST /v1/quotes/{id}/accept with a required string Quote ID. Success returns an accepted Quote and creates an invoice, subscription or subscription schedule. Failure raises an error without a code in the capture (raw lines 5-7, raw lines 22-26 and raw lines 101-108). The request uses Stripe-Version 2026-10-28.endive. Its setup creates a monthly recurring Price and Quote, yet the non-live response shows computed.recurring null, an invoice, accepted status and null subscription and schedule references (raw lines 13-25, raw lines 44-55 and raw lines 67-91). The setup does not explicitly finalize the Quote. The capture leaves eligible starting status, category selection and actual collection unresolved.",
+    "Q2": "https://docs.stripe.com/api/quotes/accept is source_required for the exact state-changing acceptance operation and return contract. The catalog mentions acceptance and related objects but does not provide the required-ID POST route, success alternatives or error boundary (raw lines 22-26 and raw lines 101-108). Group the exact endpoint under Billing Quotes, and connect separately reviewed lifecycle references. The error link is navigation for details beyond the captured failure statement (raw line 108). Attribute the 2026-10-28.endive request and its invoice-only non-live illustration separately from the recurring-price setup and avoid inferring automatic finalization or payment collection (raw lines 13-25, raw lines 44-55 and raw lines 67-91)."
+  }
+}

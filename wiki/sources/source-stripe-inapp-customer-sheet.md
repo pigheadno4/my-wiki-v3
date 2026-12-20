@@ -50,6 +50,8 @@ app.post('/create-setup-intent', async (req, res) => {
 
 **Legacy ephemeral keys**: if migrating from legacy, set `payment_method_allow_redisplay_filters: ["unspecified", "always"]` to show older saved PMs.
 
+- [[source-stripe-api-customer-sessions-create#October 2025 Clover mobile Customer Session components]] — 2025-10-29.clover reference. Dated mobile Payment Sheet and Payment Method Settings Sheet component and credential migration.
+
 ## Platform APIs
 
 ### iOS UIKit

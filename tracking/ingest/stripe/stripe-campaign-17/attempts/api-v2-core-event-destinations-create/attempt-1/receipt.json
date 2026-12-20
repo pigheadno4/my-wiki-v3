@@ -1,0 +1,76 @@
+{
+  "job_id": "api-v2-core-event-destinations-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/event-destinations/create",
+  "raw_path": "raw/stripe-api-v2-core-event-destinations-create-2026-11-07.md",
+  "raw_sha256": "06458b281ebe079890467fb365a9608485deae4c14daf2fa465b7b6de50fc5c9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 132
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The delivery transport. Chosen when the destination is created and cannot be changed by update.",
+      "location": "raw/stripe-api-v2-core-event-destinations-create-2026-11-07.md:80"
+    },
+    {
+      "text": "Live mode requires HTTPS; sandbox mode also supports HTTP.",
+      "location": "raw/stripe-api-v2-core-event-destinations-create-2026-11-07.md:89"
+    },
+    {
+      "text": "Public API clients must include `webhook_endpoint.signing_secret` to receive the signing secret.",
+      "location": "raw/stripe-api-v2-core-event-destinations-create-2026-11-07.md:104"
+    },
+    {
+      "text": "Public API clients cannot retrieve it later.",
+      "location": "raw/stripe-api-v2-core-event-destinations-create-2026-11-07.md:107"
+    },
+    {
+      "text": "For snapshot events only, the Stripe API version used to render event objects; do not provide this for thin events.",
+      "location": "raw/stripe-api-v2-core-event-destinations-create-2026-11-07.md:116"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Event Destination/thin event/subscription webhook lookups, including lines 627 and 819",
+      "finding": "Routes to API v2 and subscription delivery guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "lines 12–30",
+      "finding": "Covers include, v2 events and the internally mixed v1 thin-event coverage."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "lines 15 and 34",
+      "finding": "Notes event destinations and cloud transports for subscription handling."
+    }
+  ],
+  "findings": [
+    "Public clients must include the signing secret during creation to receive it and cannot retrieve it later.",
+    "Transport is fixed after creation, payload modes differ, live webhook delivery targets require HTTPS and event sources can be scoped.",
+    "The dated thin-payload example uses a named v1 billing event. This is one documented example, not general compatibility evidence."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Creation-time transport and public-client signing secret retrieval are consequential and missing from generic API v2 and subscription webhook routes.",
+  "proposed_routing": "Add Event Destinations creation in Stripe API v2 catalog and cross-link the overview’s thin-event and response shaping material.",
+  "uncertainties": [
+    "No transport delivery, account eligibility or comprehensive v1 thin-event coverage is verified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/event-destinations/create documents JSON `POST /v2/core/event_destinations` with bearer auth and example version `2026-10-28.endive` (raw lines 5-30). Required inputs are event names, payload, destination name and transport. Snapshot events carry API-version-rendered resource objects; thin notifications are unversioned and point to an event or resource. Supply `snapshot_api_version` only for snapshots. Transport can be EventBridge, Event Grid or webhook and cannot be changed by update. Live webhook targets require HTTPS and sandbox also supports HTTP (raw lines 62-95 and raw lines 115-119). Optional `events_from` scopes to the owning account, managed accounts or organization accounts as documented. Public API clients must include `webhook_endpoint.signing_secret` when creating to receive it and cannot retrieve it later. URL is also normally redacted (raw lines 100-110). Errors identify missing or expired Azure authorization, invalid configuration and idempotency mismatch (raw lines 121-132). The non-live thin billing example does not establish delivery success or wider v1 compatibility (raw lines 18-29 and raw lines 34-60).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/v2/core/event-destinations/create. Stripe index has API v2 response shaping and subscription webhook routes, but they do not answer how a public client gets a signing secret or when transport can change. The pinned create contract gives factual evidence for one-time secret retrieval, transport immutability and source/payload choices (raw lines 62-119). Keep the nested parameter and object links navigational and preserve the example’s version and sandbox boundary (raw lines 11-30 and raw lines 34-60). The specific v1 billing example does not resolve the API v2 overview’s broader v1 thin-event coverage tension."
+  }
+}

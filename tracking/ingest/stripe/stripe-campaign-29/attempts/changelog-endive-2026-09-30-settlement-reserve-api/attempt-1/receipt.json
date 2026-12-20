@@ -1,0 +1,88 @@
+{
+  "job_id": "changelog-endive-2026-09-30-settlement-reserve-api",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/endive/2026-09-30/settlement-reserve-api",
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07.md",
+  "raw_sha256": "26319f3e2ef25fc589b7e55242f1b864a23d77e9738c7301e83b955fa9ed5a14",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 126
+    },
+    {
+      "start": 127,
+      "end": 170
+    },
+    {
+      "start": 171,
+      "end": 216
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Previously, the destination was implicitly `risk_reserved`.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07.md:11"
+    },
+    {
+      "text": "Previously, the destination was implicitly `payments`.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07.md:12"
+    },
+    {
+      "text": "funds are released when the plan is disabled instead of on a schedule.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07.md:14"
+    },
+    {
+      "text": "it might classify funds incorrectly unless it reads `destination` from each object.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07.md:23"
+    },
+    {
+      "text": "`other` | Added",
+      "location": "raw/stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07.md:51"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1234, 1239, 1242",
+      "finding": "Indexes Reserve Hold, Plan and Release objects."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-reserve-plan-object.md",
+      "scope": "12-25",
+      "finding": "Later plan source describes destination and its type/status enums, without this historical transition."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-reserve-release-object.md",
+      "scope": "12-27",
+      "finding": "Later release object covers destination and distinct release/disable contexts."
+    },
+    {
+      "path": "wiki/concepts/stripe-reserves.md",
+      "scope": "20-34",
+      "finding": "Existing concept routes Plan and release actions separately."
+    }
+  ],
+  "findings": [
+    "2026-09-30.endive adds explicit Reserve Plan/Hold destinations risk_reserved, settlement_reserved and other, versus Reserve Release payments or other. Prior implicit balances no longer reliably classify funds (raw lines 5-25, 41-51, 126-131).",
+    "Plan type adds manual_release and other, status adds other; a manual-release plan holds funds until disable and has a manual_release response property (raw lines 14-17, 27-37, 45-51)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dated transition from implicit balance destinations to correct per-resource reconciliation and the disable-triggered release lifecycle connect facts currently split across several resource pages.",
+  "proposed_routing": "Add a dated September 2026 Endive subsection under [[source-stripe-api-reserve-plan-object#Status and release type]] and cross-link [[stripe-reserves#Reserve Plan]], [[source-stripe-api-reserve-hold-object#Balance and release fields]] and [[source-stripe-api-reserve-release-object#Overview]].",
+  "uncertainties": [
+    "No Create/Update input contract, destination default/nullability guarantee, disabling transition timing, account eligibility, or observed movement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/endive/2026-09-30/settlement-reserve-api documents a breaking Reserve response change in `2026-09-30.endive`. Plan and Hold now report `destination` as `risk_reserved`, `settlement_reserved`, or `other`, while Release reports `payments` or `other`. Earlier integrations assumed `risk_reserved` for Plan/Hold and `payments` for Release. Stripe directs reconciliation to read each object’s destination. Plan type adds `manual_release` and `other`; status adds `other`. A `manual_release` Plan includes a `manual_release` property and reserves funds until the plan is disabled rather than a schedule (raw lines 5-51, 126-131). The capture gives no creation controls, disable timing, eligibility or observed release result.",
+    "Q2": "Use source_required for https://docs.stripe.com/changelog/endive/2026-09-30/settlement-reserve-api. because [[source-stripe-api-reserve-plan-object#Status and release type]] and the related Hold and Release references provide later object descriptions but omit the dated cross-resource migration and its breaking reconciliation implication. Add a dated subsection and link it from [[stripe-reserves#Reserve Plan]] and the individual object routes. The primary prose, REST rows and version supply facts (raw lines 5-51, 126-131); the linked object references and neighboring reason, RTP and ACH changes are navigation (raw lines 9-17, 212-216). Preserve old implicit versus explicit destination semantics, resource-specific values and manual-release disable trigger. The capture leaves exact input, transition timing and funds movement unresolved."
+  }
+}

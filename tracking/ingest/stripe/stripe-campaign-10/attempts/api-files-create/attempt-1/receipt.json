@@ -1,0 +1,99 @@
+{
+  "job_id": "api-files-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/files/create",
+  "raw_path": "raw/stripe-api-files-create-2026-11-07.md",
+  "raw_sha256": "2940b0d4cdf0f0efd035a9a32d7de7fd2051a88ae676f443a2f212e1b051e498",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    },
+    {
+      "start": 58,
+      "end": 101
+    }
+  ],
+  "quotes": [
+    {
+      "text": "To upload a file to Stripe, you need to send a request of type `multipart/form-data`.",
+      "location": "raw/stripe-api-files-create-2026-11-07.md:7"
+    },
+    {
+      "text": "`file` (string, required)",
+      "location": "raw/stripe-api-files-create-2026-11-07.md:45"
+    },
+    {
+      "text": "`purpose` (enum, required)",
+      "location": "raw/stripe-api-files-create-2026-11-07.md:48"
+    },
+    {
+      "text": "Optional parameters that automatically create a [file link](https://docs.stripe.com/api/files/create.md#file_links) for the newly created file.",
+      "location": "raw/stripe-api-files-create-2026-11-07.md:97"
+    },
+    {
+      "text": "Returns the file object.",
+      "location": "raw/stripe-api-files-create-2026-11-07.md:101"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 496–504 and 793–802",
+      "finding": "Indexes dispute and account-document use cases, without a general File upload contract route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "Lines 45–50",
+      "finding": "Describes purpose and consumption of a file ID in a dispute; it leaves content type, dedicated upload host and link creation to the File API."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acceptable-verification-documents.md",
+      "scope": "Lines 16–22",
+      "finding": "Account document workflows have their own submission requirements and unresolved Dashboard/API scoping."
+    },
+    {
+      "path": "raw/stripe-api-files-2026-11-07.md",
+      "scope": "Lines 1–28 (complete)",
+      "finding": "Identifies the create POST and separates retrieve and list, and distinguishes client uploads from Stripe-generated files."
+    },
+    {
+      "path": "raw/stripe-file-upload-2026-11-07.md",
+      "scope": "Lines 1–124 (complete earlier in this lane, 1–64 and 65–124)",
+      "finding": "Corroborates multipart host/fields and adds browser publishable-key versus backend link creation, purpose-based validation, URL and File Link policy."
+    },
+    {
+      "path": "raw/stripe-api-files-object-2026-11-07.md",
+      "scope": "Lines 1–124 (complete earlier in this lane)",
+      "finding": "Output purpose enum includes values absent from the Create enum, for example finance_report_run and selfie; output enum does not expand create choices."
+    },
+    {
+      "path": "raw/stripe-api-file-links-object-2026-11-07.md",
+      "scope": "Lines 1–50 (complete earlier in this lane)",
+      "finding": "The File Link object URL is public and has its own expiry fields."
+    }
+  ],
+  "findings": [
+    "Upload to POST /v1/files on files.stripe.com using multipart/form-data. The request requires file and purpose; the fixture uses a secret key with dispute_evidence and has no explicit API version header.",
+    "Optional file_link_data can create a link as part of new File creation. Its nested fields are only linked. Credential and public download boundaries come from the separate upload and File Link references.",
+    "Create's purpose enum is narrower than the File object's output enum. The Create reference lists its accepted values but does not define the full per-purpose size/format/credential matrix.",
+    "It returns a File. The illustrative request names a JPG while the response shows a PNG with an empty links list, so the pair does not demonstrate an actual byte upload or attached link."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current dispute reference points to File Upload but leaves the dedicated upload host and multipart contract implicit. A reader building an upload or generating a link needs the two required fields, explicit automatic-link option and server-versus-browser credential distinction. The object enum’s wider values make the Create input scope material. A grouped File Upload source can carry the endpoint and guide together.",
+  "proposed_routing": "Create or augment a Stripe Files and File Links source under Stripe API references. Include a File Create subsection and link back to the dispute evidence and account verification document routes for their own constraints. Keep File Link creation and authenticated File download scoped separately.",
+  "uncertainties": [
+    "This primary has no explicit API version, error code, size/format rule per purpose, or exhaustive auth/permission matrix.",
+    "The optional link object is not shown exercised. Link parameters and per-purpose public eligibility require their separate authority.",
+    "The JPG request and PNG response illustrate fields only. They do not prove a conversion, upload, permission, or generated shareable link."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/files/create documents multipart/form-data File upload using /v1/files on files.stripe.com, with file and purpose required and the RFC 2388 format referenced (raw lines 5-18, raw lines 43-49). The secret-key request selects dispute_evidence and shows no explicit API version. The Create purpose enum includes evidence, account provisioning, and Terminal uses (raw lines 48-94); the separate File object documents additional output purposes. Optional file_link_data can automatically create a File Link (raw lines 96-97). The operation returns a File object (raw lines 99-101). Example request names JPEG, response shows a PNG with no File Links (raw lines 13-39); no automatic conversion, successful upload or link generation is established. The primary omits per-purpose sizes, exact error behavior and access scope. Use the indexed Disputes API for evidence ID consumption and the separate File guide for browser or server credentials and link access.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/files/create. Follow wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-disputes-api.md for dispute_evidence use, then route to a general Files entry. The actionable contract groups the dedicated files host, multipart format, required file/purpose and optional automatic File Link (raw lines 5-18, raw lines 43-49, raw lines 96-101). The linked purpose and file_link_data details are navigation; this capture does not establish the full per-purpose constraint or link policy (raw lines 48-49, raw lines 96-97). Keep the Create enum distinct from returned File purposes, the separate guide’s browser/backend credential scope, and the example mismatch and absent version header in view (raw lines 13-39, raw lines 50-94). Account access, exact errors and actual link/contents availability remain unverified."
+  }
+}

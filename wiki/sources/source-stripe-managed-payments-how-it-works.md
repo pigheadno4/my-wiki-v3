@@ -23,6 +23,9 @@ The separate [[source-stripe-managed-payments-setup]] guide requires eligible Pr
 - **Checkout.** Customers see **Sold through Link** and can sign in to Link, create an account, or pay as a guest. Adaptive Pricing is on by default, subject to the method's local currency and Adaptive Pricing support. The checkout footer shows standardized payment terms and can include merchant terms of service and privacy policy links configured in Checkout settings. The November guide disallows custom domains on Managed Payments checkouts.
 - **Statements and receipts.** The statement uses `LINK.COM* [Your statement descriptor]`. Link sends receipts and invoices with PDFs, and sends refund or credit-note notifications. Dashboard receipt settings do not control these notifications.
 - **Orders and subscriptions.** Customers use [Link order tools](https://link.com) to view orders and manage subscriptions, payment methods, and billing addresses. Guests are prompted to create a Link account for these tools. The seller can also offer the Customer Portal or its own subscription management. The guide broadly permits Dashboard or API subscription updates and specifically disallows direct API updates to `subscription.default_payment_method` on subscriptions created by Managed Payments-enabled Checkout Sessions. Customers can update that field through the Customer Portal.
+
+- [[source-stripe-api-subscriptions-update]] — General Subscription Update API fields. The Managed Payments Checkout-created subscription restriction on `default_payment_method` above applies separately.
+
 - **Fraud.** Stripe uses AI and real-time [Radar](https://docs.stripe.com/radar.md) monitoring for fraud. Stripe configures the rules and maintains blocklists.
 
 ## Transaction support and refunds

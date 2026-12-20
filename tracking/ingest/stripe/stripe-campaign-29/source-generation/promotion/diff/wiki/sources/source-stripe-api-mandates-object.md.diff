@@ -1,0 +1,53 @@
+--- wiki/sources/source-stripe-api-mandates-object.md
++++ wiki/sources/source-stripe-api-mandates-object.md
+@@ -2,10 +2,12 @@
+ title: "Stripe — Mandate object"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/mandates/object"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-india-specific-mandate-card-payments-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive-2026-11-07.md"
+   - "stripe-changelog-clover-2026-02-25-display-name-and-service-user-number-2026-11-07.md"
+   - "stripe-changelog-basil-2025-08-27-mandates-listing-support-2026-11-07.md"
+   - "stripe-api-mandates-object-2026-11-07.md"
+@@ -23,11 +25,27 @@
+ 
+ The capture describes authorization to initiate payment. Settlement and method-specific acceptance or revocation have separate rules (raw lines 65–84).
+ 
++- [[source-stripe-payment-intents#September 2026 Endive India pending mandate duplicate references]] — 2026-09-30.endive reference. Dated duplicate reference validation for pending India card mandates.
++
+ ### August 2025 preview Mandates List and latest active mandate
+ 
+ The August 27, 2025 preview changelog adds the Mandates List operation for all mandates attached to a payment method. It separately adds `latest_active_mandate` to the [[source-stripe-api-payment-methods-object#Overview|PaymentMethod object]] for the single latest active mandate. The direct REST upgrade header is `Stripe-Version: 2025-08-27.preview`. The note gives no list filter or pagination schema, definition of ordering or ties, property type or nullability, or stable availability. (Changelog raw lines 9–28 and 102–109.)
+ 
+ The SDK tables record language-specific list and property names, including the PHP `all` method. (Changelog raw lines 30–98.)
++
++### September 2026 Endive India card mandate details
++
++The September 30, 2026 Endive changelog adds `payment_method_details.card.india` on the returned Mandate object. Its `inactive_reason` field explains why an India recurring card mandate became inactive. This can inform the integration’s response, such as whether it should prompt the customer to set up a new mandate (changelog raw lines 9–21).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 67–74). The note leaves reason values, field type and nullability, historical coverage and replacement behavior unspecified. See [[source-stripe-payment-intents#September 2026 Endive India pending mandate duplicate references|the separate pending duplicate-reference change]] and [[stripe-saved-payment-methods#Metronome Indian-card e-mandate flow|the separate Metronome integration]].
++
++### September 2026 Endive inactive India card mandate readback
++
++For India recurring card payments, the September 30, 2026 Endive changelog says [[source-stripe-api-charges-object#Detail locators|Charge]] `payment_method_details.card.mandate` and [[source-stripe-api-setup-intents-object#Ownership and payment method setup|SetupIntent]] `mandate` now return a mandate ID even after a failed registration with `inactive` status. The fields previously returned `null` after registration failure. A mandate created for a PaymentIntent can also start as `inactive` without passing through `pending` (changelog raw lines 9–16).
++
++Before a subsequent off-session charge, retrieve the mandate and verify `status=active`. An off-session payment using an inactive mandate fails. Stripe advises against relying solely on `mandate.updated`; the returned ID can help identify and surface the registration failure. Direct REST uses `Stripe-Version: 2026-09-30.endive`. The release gives no webhook payload, timing or delivery guarantee, historical backfill rule, exact failure code, or payment approval result (changelog raw lines 18–37).
++
++See the separate [[#September 2026 Endive India card mandate details|inactive reason field]] and [[source-stripe-payment-intents#September 2026 Endive India pending mandate duplicate references|pending mandate duplicate-reference validation]] for their own scopes.
+ 
+ ## Example and method guides
+ 
+@@ -45,6 +63,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-india-specific-mandate-card-payments-2026-11-07|September 2026 Endive India card mandate details]]
++- [[raw/stripe-changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive-2026-11-07|September 30, 2026 Endive inactive India card mandate readback changelog]]
+ - [[raw/stripe-changelog-clover-2026-02-25-display-name-and-service-user-number-2026-11-07|February 25, 2026 Clover Bacs Mandate display name and service user number changelog]]
+ - [[raw/stripe-changelog-basil-2025-08-27-mandates-listing-support-2026-11-07|August 27, 2025 preview Mandates List and latest active mandate changelog]]
+ - [[raw/stripe-api-mandates-object-2026-11-07|Mandate object, captured 2026-11-07]]

@@ -34,6 +34,8 @@ AE, AU, CH, EU, GB, HK, LI, NO, SG, US.
 - [[stripe-payouts]] — concept page (updated with multi-currency detail)
 - [[source-stripe-payouts]] — main payouts reference
 
+- [[source-stripe-connect-multi-currency-settlement#November 2026 Connect multi-currency settlement]] — Dated Connect settlement-currency and bank-account conditions.
+
 ## Raw Sources
 
 - [[stripe-payouts-multicurrency-2026]] — verbatim multi-currency settlement guide

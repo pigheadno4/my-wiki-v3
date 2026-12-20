@@ -85,6 +85,19 @@ stripe.paymentRecords.retrieve('{{PAYMENT_RECORD_ID}}')
 
 `latest_charge: null` in the PaymentIntent when routed to a third party.
 
+- [[source-stripe-payment-records#Payment Attempt Records API family]] — November 2026 API reference for attempt scope and the one-guaranteed-attempt limit.
+- [[source-stripe-api-payment-attempt-record-object]] — November 2026 API object reference for reported attempt amounts, outcomes and processor details.
+
+- [[source-stripe-payment-records#List Payment Records for a merchant]] — November 2026 Payment Record list endpoint and creation-time filters.
+- [[source-stripe-api-payment-record-object]] — November 2026 Payment Record object reference for amount fields, reporting attribution and the latest attempt reference.
+- [[source-stripe-payment-records#Report a new Payment Record]] — November 2026 API contract for reporting a new Payment Record at initialization or with a terminal outcome.
+- [[source-stripe-payment-records#Report cancellation of the latest payment attempt]] — November 2026 reporting API for a canceled latest attempt and its already-guaranteed error case.
+- [[source-stripe-payment-records#Report failure of the latest payment attempt]] — November 2026 reporting API for a failed latest attempt and its already-guaranteed error case.
+- [[source-stripe-payment-records#Report guarantee of the latest payment attempt]] — November 2026 API for reporting a guarantee on the latest attempt and the example already-guaranteed error.
+- [[source-stripe-payment-records#Report a new attempt on an existing Payment Record]] — November 2026 API reference for reporting a new attempt after earlier attempts cancel or fail.
+
+- [[source-stripe-payment-records#August 2025 preview Payment Records field migration|August 2025 preview Payment Records field migration]] — August 2025 preview changelog for Payment Record and Attempt Record fields, `report_payment` and the legacy payment-reference exception.
+
 ## Reporting and Webhook Changes
 
 **Reporting breaks**:
@@ -96,6 +109,8 @@ stripe.paymentRecords.retrieve('{{PAYMENT_RECORD_ID}}')
 
 - New `processing` status + `payment_intent.processing` event (useful for inventory holds)
 - After the external processor reports capture, Stripe transitions the PaymentIntent to `succeeded` and sends `payment_intent.succeeded`. Existing fulfillment handlers based on that event need no change according to the routing guide.
+
+- [[source-stripe-payment-records#Report a refund for the latest payment attempt]] — November 2026 API for recording a refund against the latest attempt and applying the remaining-amount bound.
 
 ## Integration Limitations
 

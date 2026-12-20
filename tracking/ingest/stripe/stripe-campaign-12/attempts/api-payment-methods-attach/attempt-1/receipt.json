@@ -1,0 +1,91 @@
+{
+  "job_id": "api-payment-methods-attach",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_methods/attach",
+  "raw_path": "raw/stripe-api-payment-methods-attach-2026-11-07.md",
+  "raw_sha256": "667a5ffb5f782e3cf3eafaea2229d98be042fd0577dc3d36139d06fc96a8871d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    },
+    {
+      "start": 49,
+      "end": 96
+    }
+  ],
+  "quotes": [
+    {
+      "text": "does not optimize the PaymentMethod for future use, which makes later declines and payment friction more likely.",
+      "location": "raw/stripe-api-payment-methods-attach-2026-11-07.md:9"
+    },
+    {
+      "text": "on the Customer to the PaymentMethod’s ID.",
+      "location": "raw/stripe-api-payment-methods-attach-2026-11-07.md:11"
+    },
+    {
+      "text": "\"type\": \"card\"",
+      "location": "raw/stripe-api-payment-methods-attach-2026-11-07.md:79"
+    },
+    {
+      "text": "The ID of the Account representing the customer to which to attach the PaymentMethod.",
+      "location": "raw/stripe-api-payment-methods-attach-2026-11-07.md:92"
+    },
+    {
+      "text": "Returns a PaymentMethod object.",
+      "location": "raw/stripe-api-payment-methods-attach-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root route to Stripe provider."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 18-25 and 737-740",
+      "finding": "Indexes Payment Methods and Payment Intents overview and concepts, with separate legacy migration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-methods.md",
+      "scope": "lines 14-22 and 39-47",
+      "finding": "Explains PaymentMethod use with PaymentIntent and SetupIntent and friction-reducing setup, but does not collect direct attach owner and defaulting behavior."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-methods.md",
+      "scope": "lines 94-104",
+      "finding": "Routes PaymentMethod API behavior to its source and links the wider migration material."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 72-78",
+      "finding": "Explains qualification and consent for future use and distinguishes SetupIntent and PaymentIntent saving flows."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 208-215",
+      "finding": "Already explains that bare attachment does not optimize for later use and distinguishes Customer and Account in the intent-based migration context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-how-cards-work.md",
+      "scope": "defaulting guidance at line 29",
+      "finding": "Provides the separate Customer update field for invoice/subscription defaulting."
+    }
+  ],
+  "findings": [
+    "The method attaches an existing PaymentMethod by ID to a Customer or Account representing the customer. The fields customer and customer_account are individually optional in the reference, and it does not specify omission or simultaneous use.",
+    "The recommended SetupIntent or PaymentIntent with setup_future_usage performs setup for future payment. Direct attachment without prior qualifying setup does not optimize future use and increases likelihood of declines or friction.",
+    "Default for invoice/subscription payment requires setting the Customer invoice_settings.default_payment_method separately. The sample's prerequisite creates a US bank PaymentMethod, but its response is a test-mode attached card and cannot validate the documented bank setup example."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The direct attach operation, customer_account parameter and mismatch between prerequisite and response merit a consolidated, cited contract under the main Payment Methods source. The existing wiki covers optimization and defaulting in separate routes.",
+  "proposed_routing": "Add an Attach API subsection in the main Payment Methods source with links to intent-based setup, Customer defaulting and relevant legacy migration guidance. Preserve the distinction between attachment, optimization and automatic invoice/subscription default selection.",
+  "uncertainties": [
+    "The capture does not document which combinations of owner fields are accepted, error responses, Account billing defaulting, or how the bank setup fixture yields an example card response. No sample verifies optimization, bank setup, future authorizations or payment success."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_methods/attach documents POST /v1/payment_methods/:id/attach for an existing PaymentMethod and returns a PaymentMethod. The object ID is required, while customer and customer_account representing the customer are both listed optional (raw lines 22-29 and 83-96). Stripe recommends SetupIntent or PaymentIntent with setup_future_usage so necessary future-use steps are performed. Direct attachment without prior qualifying setup does not optimize future use and raises later friction or decline risk. An invoice/subscription Customer default needs a separate invoice_settings.default_payment_method update (raw lines 5-11). The Endive snippet setup creates a US bank PaymentMethod and a Customer, while the example response is an attached test-mode card (raw lines 13-29 and 49-81). The capture does not establish owner combination rules, errors, or actual verification and future payment results.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment_methods/attach in the existing Payment Methods overview. The legacy and SetupIntent routes explain why bare attachment leaves future-use optimization undone. A general endpoint section would add explicit Customer/Account parameters, separate Customer billing default selection and the bank-setup versus card-response mismatch (raw lines 5-29, 49-81 and 83-96). Use SetupIntent, PaymentIntent and Customer Update links as navigation to the relevant workflows. Keep the optional labels and unresolved owner combinations, and preserve the distinction between attaching a method, optimizing it and making it the invoice or subscription default."
+  }
+}

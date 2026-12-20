@@ -1,0 +1,55 @@
+--- wiki/sources/source-stripe-checkout-collect-taxes.md
++++ wiki/sources/source-stripe-checkout-collect-taxes.md
+@@ -2,10 +2,11 @@
+ title: "Collect Taxes — Checkout Sessions and Payment Intents"
+ type: source
+ date_ingested: 2026-04-21
+-date_updated: 2026-11-15
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/advanced/tax"
+ raw_files:
++  - "stripe-api-tax-transactions-create-from-calculation-2026-11-07.md"
+   - "stripe-checkout-collect-taxes-2025.md"
+ tags: [stripe, tax, checkout-sessions, payment-intents, stripe-tax, tax-api, tax-calculations, tax-id, reversal, automatic-tax]
+ ---
+@@ -113,6 +114,10 @@
+ 
+ The April examples include multiple items and shipping cost, a New York clothing quantity example, EU inclusive pricing, and a `ship_from_details` beta example for Illinois-origin rules. They illustrate dated cases, not current tax-law or account eligibility guarantees. The calculated `amount_total` can set a PaymentIntent amount; the guide stores the calculation ID in PaymentIntent metadata or the order database before taking payment. A calculation, returned `client_secret`, or browser return does not establish payment success.
+ 
++- [[raw/stripe-api-tax-calculations-line-items-2026-11-07]] — Separate API for listing an unexpired Calculation’s lines. See the parent object and recording flow for their own scopes.
++
++- [[raw/stripe-api-tax-calculations-2026-11-07]] — Tax Calculations v1 operation map for Calculate, Retrieve and List lines.
++
+ ### Record Transaction
+ 
+ ```js
+@@ -123,6 +128,20 @@
+ ```
+ 
+ After the customer pays, the April custom Tax API guide calls for a separate tax transaction from the calculation so the tax appears in Stripe Tax reporting. It suggests an order endpoint after successful submission or a `payment_intent.succeeded` webhook, with a unique transaction and line-item reference; a calculation alone does not appear on the Tax Transactions page. The calculation can be used for transaction creation until its `expires_at`, described as 90 days after creation; tax is not recalculated when the transaction is recorded.
++
++- [[raw/stripe-api-tax-transactions-line-items-2026-11-07]] — List line items of a committed, standalone Tax Transaction by transaction ID. Calculation and Checkout line items use separate routes.
++
++- [[raw/stripe-api-tax-transactions-2026-11-07]] — Tax Transactions API family and operation map for recording, retrieval, line items and reversals.
++
++- [[source-stripe-api-tax-associations-find]] — Separate PaymentIntent tax-association lookup. The transaction-recording workflow above has its own endpoint.
++
++#### November 2026 Create Tax Transaction from Calculation API
++
++The separate [November 7 endpoint reference](https://docs.stripe.com/api/tax/transactions/create_from_calculation) documents `POST /v1/tax/transactions/create_from_calculation` for recording from an unexpired Calculation. The endpoint describes a 90-day Calculation lifetime for this operation. It requires `calculation` and a `reference` of up to 500 characters, unique across Tax Transactions and reversals. It returns a [[source-stripe-api-tax-transactions-object|Tax Transaction]] (raw lines 5–7, 18–25 and 88–106).
++
++`posted_at` is the time the tax liability is assumed or reduced for liability reporting. It defaults to the current time and must fall between `tax_date` and the current time unless `tax_date` is scheduled in advance. The latter exception is described without a separate timing rule (raw lines 101–102). This records [[stripe-tax|tax]] independently from payment or remittance.
++
++The `2026-10-28.endive` secret-key example expands transaction line items. The setup shows a Seattle address and Music Streaming Coupon, while the test-mode response has a California address and Pepperoni Pizza. The response's `posted_at=1690932566` precedes `tax_date=1690938353`, and the request does not supply `posted_at`. The fixture does not explain this difference or demonstrate the future-date exception (raw lines 9–25, 30–86 and 101–102).
+ 
+ ### Reversal
+ 
+@@ -171,6 +190,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07|Create Tax Transaction from Calculation API, captured 2026-11-07]]
+ - [[raw/stripe-checkout-collect-taxes-2025|April 21, 2026 full guide]] — dated Checkout Sessions and Payment Intents content, including custom Tax API and Tax ID Element flows.
+ 
+ ## Related raw API references

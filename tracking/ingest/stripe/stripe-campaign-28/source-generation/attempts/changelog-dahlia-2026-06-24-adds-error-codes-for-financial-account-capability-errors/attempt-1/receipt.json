@@ -1,0 +1,36 @@
+{
+  "job_id": "changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors",
+  "attempt": 1,
+  "raw_sha256": "5f16430bb7340473ee59cc95de0e9deca52131f686aa70aba3baf2bf51c16368",
+  "source_page": "---\ntitle: \"Stripe — Create a payout\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payouts/create\"\nraw_files:\n  - \"stripe-changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors-2026-11-07.md\"\n  - \"stripe-api-payouts-create-2026-11-07.md\"\ntags: [stripe, api-v1, payouts, balance, instant-payouts]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payouts`. The required amount is a positive integer described as cents, and the currency is a supported lowercase three-letter code. The Stripe balance must cover the payout, or the call returns an Insufficient Funds error. Test-mode keys do not send money (raw lines 5–21 and 53–59).\n\n## Source balance and destination\n\n- For a manual payout from an account with multiple payment source types, specify the source balance. The generally optional `source_type` accepts `bank_account`, `card` or `fpx`. See [[source-stripe-api-balance-balance-object|the Balance object]] for available and pending amounts by source (raw lines 11 and 79–84).\n- `destination` takes a bank account or card ID and defaults to the specified currency's default external account. The separate `payout_method` accepts a v2 FinancialAccount ID. The capture does not describe precedence or how the fields combine (raw lines 64–77).\n- `method` accepts `standard` or `instant`. Instant support is limited to eligible debit-card or bank destinations in certain countries. See [[source-stripe-payouts-instant]] for the separate destination and eligibility details (raw lines 70–74).\n\n- [[raw/stripe-changelog-basil-2025-08-27-add-payout-method-to-payouts-2026-11-07]] — 2025-08-27.basil reference. Dated Payout Create and object payout_method field for a v2 FinancialAccount.\n\n### June 2026 preview Financial Account capability error codes\n\nFor v1 Payout Create with a Financial Account as `payout_method`, the June 24, 2026 preview replaces two capability errors. Stripe says earlier versions continue to return the old codes. The direct REST upgrade uses `Stripe-Version: 2026-06-24.preview`.\n\n| Previous code | Code from this preview onward | Action before retrying |\n| --- | --- | --- |\n| `storer_capability_missing` | `financial_account_capability_not_enabled` | Request the required capabilities on the connected account. |\n| `storer_capability_not_active` | `financial_account_capability_restricted` | Fulfill outstanding account requirements. |\n\nThe REST table also lists both codes on `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `SetupAttempt.setup_error`, `SetupIntent.last_setup_error`, `StripeError`, and `Terminal.Reader.action.api_error`. Those are enum locations. The changelog directly describes the trigger for the payout operation and gives no triggers for the other surfaces, specific capability IDs, or HTTP status. See [[source-stripe-api-changelog#June 2025 Money Management v2 preview migration|the separately dated Money Management preview]].\n\n## Descriptor and initial outcome\n\nThe API errors for `statement_descriptor` longer than 22 characters. For US ACH, Stripe truncates after 10 characters for the Company Entry Description field. The recipient bank can truncate or omit the display. See [[source-stripe-payouts-statement-descriptors]] for the distinct payout descriptor settings (raw lines 86–89).\n\nWhen no initial error occurs, the API returns a payout with `status=pending`. Invalid routing and insufficient funds are example initial errors. The `2026-10-28.endive` example returns a non-live standard bank payout. The initial state does not establish arrival. See [[stripe-payouts]] and [[source-stripe-payouts]] for payout timing and reported failures (raw lines 15–51 and 91–93).\n\n## Raw Sources\n\n- [[raw/stripe-changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors-2026-11-07|June 2026 Financial Account capability error codes changelog]]\n- [[raw/stripe-api-payouts-create-2026-11-07|Create a payout API, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "when using a financial account as the",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors-2026-11-07.md:9"
+    },
+    {
+      "text": "Request the required capabilities on the connected account before retrying.",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors-2026-11-07.md:11"
+    },
+    {
+      "text": "Fulfill any outstanding account requirements before retrying.",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors-2026-11-07.md:12"
+    },
+    {
+      "text": "`storer_capability_missing` and `storer_capability_not_active`",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors-2026-11-07.md:14"
+    },
+    {
+      "text": "Stripe-Version: 2026-06-24.preview",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors-2026-11-07.md:74"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-dahlia-2026-06-24-adds-error-codes-for-financial-account-capability-errors-2026-11-07.md",
+  "status": "candidate_ready"
+}

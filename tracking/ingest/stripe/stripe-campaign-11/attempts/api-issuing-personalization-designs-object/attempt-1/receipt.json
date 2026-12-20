@@ -1,0 +1,72 @@
+{
+  "job_id": "api-issuing-personalization-designs-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/personalization_designs/object",
+  "raw_path": "raw/stripe-api-issuing-personalization-designs-object-2026-11-07.md",
+  "raw_sha256": "b1c65ed62588d0b64fa6beb267012f8142cf97c413a1cf20208ddc27a951adce",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 82
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Must have a `purpose` value of `issuing_logo`.",
+      "location": "raw/stripe-api-issuing-personalization-designs-object-2026-11-07.md:40"
+    },
+    {
+      "text": "We don’t accept grayscale.",
+      "location": "raw/stripe-api-issuing-personalization-designs-object-2026-11-07.md:40"
+    },
+    {
+      "text": "Personalization design can be used to create cards that fulfill immediately.",
+      "location": "raw/stripe-api-issuing-personalization-designs-object-2026-11-07.md:73"
+    },
+    {
+      "text": "Personalization design cannot be used to create cards because it was rejected by design review.",
+      "location": "raw/stripe-api-issuing-personalization-designs-object-2026-11-07.md:79"
+    },
+    {
+      "text": "Personalization design can be used to create cards but cards will only be fulfilled once the personalization design is activated.",
+      "location": "raw/stripe-api-issuing-personalization-designs-object-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe-specific index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing and personalization search, including hit at line 524",
+      "finding": "Existing Issuing risk source concerns authorization; no personalization design route surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 13–20",
+      "finding": "Describes pre-authorization risk for physical/tokenized cards without physical card design or fulfillment."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cards-object-2026-11-07.md",
+      "scope": "full numbered lines 1–331 read under earlier list assignment",
+      "finding": "The Card object links an Issuing Personalization Design at 273–274 and has design_rejected as a separate card cancellation reason. It does not describe whether in-review designs can be used or when they fulfill."
+    }
+  ],
+  "findings": [
+    "Personalization Design selects a physical bundle; logo and carrier text apply only when supported. Logo requires purpose issuing_logo and 1000×200 binary PNG, black on white with no grayscale.",
+    "Status active is usable for immediate fulfillment, review allows creation but defers fulfillment until activation, and inactive or rejected cannot be used for card creation.",
+    "The fixture is shown live and review; rejection reasons and preference/default context are object fields, without runtime evidence."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This object governs whether Issuing cards can be created and fulfilled, and imposes precise print-file constraints. Existing Issuing sources cannot answer either.",
+  "proposed_routing": "Add a reviewed Issuing Personalization Design object source under Stripe Issuing and cross-link an eventual Issuing Card object/physical card route.",
+  "uncertainties": [
+    "No approval timeline, permitted state-transition operations, scope of default selection or live fulfillment is established. Nested preferences and rejection details are links only."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/issuing/personalization_designs/object documents issuing.personalization_design for a physical bundle. card_logo is nullable/expandable and applies to bundles that support a logo; its File must have purpose issuing_logo and be a binary 1000×200 PNG with black logo on white and no grayscale. carrier_text is for bundles that support it (raw lines 31-43). A lookup key can be up to 200 characters; physical_bundle, default-use preferences, and rejection-reason fields are documented (raw lines 51-67). An active design permits creating cards that fulfill immediately. A design in review can be used to create cards, but fulfillment waits for activation. Inactive or rejected designs cannot be used to create cards (raw lines 69-82). The fixture shows livemode=true and review (raw lines 9-28). It does not prove an actual approval, timing, fulfillment, eligibility or failure outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/personalization_designs/object. The Stripe index's Issuing risk route serves authorization, and the separate Card object only references the design. A reviewed Issuing design source should answer whether physical cards can be created while the design is in review, when they fulfill, and what logo file passes the documented requirements (raw lines 39-43 and raw lines 69-82). Preserve review versus active, inactive and rejected, and bundle-specific support. The query links in raw lines 63-67 are navigation, and the fixture's live-mode and review values (raw lines 13-27) do not establish merchant access or a delivered card."
+  }
+}

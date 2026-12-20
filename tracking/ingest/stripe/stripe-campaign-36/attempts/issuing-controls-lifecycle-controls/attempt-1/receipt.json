@@ -1,0 +1,79 @@
+{
+  "job_id": "issuing-controls-lifecycle-controls",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/lifecycle-controls",
+  "raw_path": "raw/stripe-issuing-controls-lifecycle-controls-2026-11-07.md",
+  "raw_sha256": "40efdc453d192a782f774c62843fbf11f2d2d9f868eaa767fe4ff19db4726971",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 79
+    }
+  ],
+  "quotes": [
+    {
+      "text": "its [status](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-status) automatically updates to `canceled`, and all future authorizations are declined.",
+      "location": "raw/stripe-issuing-controls-lifecycle-controls-2026-11-07.md:13"
+    },
+    {
+      "text": "**Captured authorizations ≤1 USD**",
+      "location": "raw/stripe-issuing-controls-lifecycle-controls-2026-11-07.md:20"
+    },
+    {
+      "text": "*Uncaptured* ≤1 USD authorizations don’t count towards `payment_count`",
+      "location": "raw/stripe-issuing-controls-lifecycle-controls-2026-11-07.md:27"
+    },
+    {
+      "text": "Only up to `payment_count` uncaptured ≤1 USD authorizations are allowed",
+      "location": "raw/stripe-issuing-controls-lifecycle-controls-2026-11-07.md:28"
+    },
+    {
+      "text": "According to network rules, force posts must be processed, so the 5 USD is transferred.",
+      "location": "raw/stripe-issuing-controls-lifecycle-controls-2026-11-07.md:79"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Links to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "March 2026 Dahlia Issuing Card lifecycle controls",
+      "finding": "Indexes the dated Dahlia Card object subsection."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards",
+      "finding": "Connects Card Create and Card object details and records that canceling a Card is permanent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-object.md",
+      "scope": "March 2026 Dahlia Issuing Card lifecycle controls",
+      "finding": "Summarizes feature introduction, virtual Create input, non-zero payment authorizations, transactions and penny authorizations, leaving pairing, timing and events unspecified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-create.md",
+      "scope": "Replacement and optional fields",
+      "finding": "Already links lifecycle behavior to the dated Card object subsection."
+    }
+  ],
+  "findings": [
+    "Create a virtual card with `lifecycle_controls.cancel_after.payment_count`, which cancels it at the configured count and makes future authorizations decline (raw lines 7-13).",
+    "Approved authorizations over 1 USD, captured authorizations at or below 1 USD that become transactions, and force posts count. Uncaptured authorizations of 1 USD or less do not count and can only be allowed up to the configured count. A denied authorization does not count (raw lines 15-28 and 45-68).",
+    "A force post can cancel the card if it reaches the count. In the illustrated post-cancellation case, network rules still require force-post processing and funds transfer, and a dispute might be needed (raw lines 70-79).",
+    "The November guide's explicit small-authorization rules qualify how to use the March changelog's less-specific penny-authorization wording. Preserve both dates and avoid assuming whether wording differences indicate a behavior change."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture resolves key implementation boundaries left open by the existing release summary. A dated guide subsection in the existing Card object source gives precise threshold and force-post retrieval without duplicating the shared feature introduction.",
+  "proposed_routing": "Update wiki/sources/source-stripe-api-issuing-cards-object.md with a separate November 2026 payment-count guide subsection adjacent to the March Dahlia lifecycle heading. Link that exact new subsection from Card Create, Issuing concept and the provider index. Keep the existing March release evidence scoped to its capture.",
+  "uncertainties": [
+    "The guide does not specify limits on configured values, configurations for non-USD threshold comparison, reset windows, exact event timing, exact decline reason codes or fees/refund behavior.",
+    "The five scenarios are documentation examples. They do not establish an observed live payment or universal dispute remedy."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/lifecycle-controls explains create-time `lifecycle_controls.cancel_after.payment_count` for single-use or n-use virtual cards. Reaching the count sets `status=canceled` and declines future authorizations (raw lines 7-13). Approvals over 1 USD count at approval, at-or-below-1 USD authorizations count when captured into transactions, and force posts count without a prior authorization. Declined authorizations do not count. Uncaptured authorizations of 1 USD or less are excluded from the payment count but allowed only up to the configured count (raw lines 15-28 and raw lines 45-74). The after-cancellation example still processes the force post under network rules and says a dispute might be necessary (raw lines 75-79). No other-currency threshold mapping, event contract, or decline reason is specified.",
+    "Q2": "https://docs.stripe.com/issuing/controls/lifecycle-controls should be source_required, routed as a dated companion section to March 2026 Dahlia Issuing Card lifecycle controls on the existing Card object source, with a link from Card Create. That existing route supplies the broad feature and 'penny authorizations count' changelog wording. Preserve the November guide's strict >1 USD approval rule, treatment and cap for uncaptured ≤1 USD requests, count-on-capture case, and force post after cancellation case without inferring a release change (raw lines 13-28 and raw lines 45-79). Treat linked APIs as separate references and the one-use request and scenarios as examples (raw lines 30-43 and raw lines 45-79)."
+  }
+}

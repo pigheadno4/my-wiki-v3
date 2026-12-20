@@ -1,0 +1,51 @@
+{
+  "job_id": "global-payouts-recipient-creation",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Global Payouts Recipient Creation\"\ntype: source\ndate_ingested: 2026-12-12\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/recipient-creation\"\nraw_files:\n  - \"stripe-global-payouts-recipient-creation-2026-11-07.md\"\ntags: [stripe, global-payouts, accounts-v2, recipients, account-links]\n---\n\n## November 2026 Global Payouts recipient creation\n\nCreate a person or business as a recipient before sending a payout. The guide supports Stripe-hosted collection and merchant-managed collection in both Dashboard and API workflows. Stripe's hosted form localizes and adjusts to the recipient's country, payout methods and requested capabilities (raw lines 7–25 and 154–162).\n\n### Dashboard collection links\n\nIn **Treasury > Payouts > Recipients**, add the recipient's email and country. Use **Pay via email**, send a Dashboard-created hosted form link yourself, or enter details manually. The Dashboard link expires at the earliest of three days, two opens, or completion. The guide excludes manual debit card entry and describes bank accounts and wallets for Dashboard creation. Pay via email requires sender and recipient in the same country and the guide says it is unavailable in the EU. Verify that no information remains required and at least one payout method is enabled (raw lines 27–61).\n\n### Create and verify the API recipient\n\nThe recipient is a v2 Account with recipient capabilities. In this Global Payouts workflow, supply `identity.country`, `identity.entity_type`, `contact_email`, `display_name` and the intended `configuration.recipient.capabilities`. Set `requested=true` for each appropriate capability. Include `requirements`, `configuration.recipient` and `identity` at creation to read their values. Omitted properties are returned as null regardless of their value. In a merchant-managed flow, retrieve `requirements`, inspect entries with nonempty `impact.restricts_capabilities`, and submit the requested information through Accounts Update (raw lines 77–95, 127–152 and 262–307).\n\nUse sandbox secret keys in sandbox. Live mode requires a restricted key. The guide lists Recipient Configuration Write, Financial Accounts Read, Payout Methods Write, Outbound Payments Write and Payout Intents Write. Its versioned requests use `2026-10-28.endive` (raw lines 63–75, 97–124 and 324–340).\n\n### Hosted collection through Account Links\n\nThe API `AccountLink` is single-use and defaults to five minutes. Read `expires_at` for its actual expiry. Authenticate the recipient before browser-tab or window redirection and again at `refresh_url` before generating a replacement. Keep these API links out of email, messages and iframes. Use `account_onboarding` with the relevant return and refresh URLs for first collection and `account_update` for updates. A return can follow form completion or departure (raw lines 154–178, 194–217 and 233–260).\n\n`v2.core.account_link.returned` indicates that the hosted form was submitted. Capability verification is asynchronous and can change later. Listen for `v2.core.account[configuration.recipient].capability_status_updated` and verify the relevant Account capability is `active` with a corresponding attached payout method before sending funds. `v2.core.account[requirements].updated` can signal later information needs (raw lines 344–350 and 413–417).\n\n### Payout methods and currency defaults\n\nUse the recipient Account ID in `Stripe-Context` to create an OutboundSetupIntent and to list the recipient's PayoutMethods. The setup response includes the PayoutMethod. Use its ID for a later PayoutIntent or OutboundPayment. The bank account spec is the separate country-specific field and validation lookup. The guide lists bank rail and card capability paths. It mentions crypto wallets in the introductory capability prose, while the paired table prints only the debit card row (raw lines 127–152 and 309–374).\n\nSet per-currency defaults in `defaults.payout_methods` using lowercase ISO currency codes and recipient-owned PayoutMethod IDs. Specifying a PayoutMethod on a payout overrides the recipient's default for that currency (raw lines 376–410).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-api-v2-core-accounts-create#Create a configured Account]]\n- [[source-stripe-api-v2-core-account-links-create#Create a single-use hosted flow]]\n- [[source-stripe-api-v2-core-accounts-update#August 2026 preview Accounts v2 default payout methods]]\n- [[source-stripe-global-payouts-recipient-requirements#November 2026 Global Payouts recipient requirements]]\n- [[source-stripe-global-payouts-send-money#November 2026 sending Stripe Global Payouts]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-recipient-creation-2026-11-07|November 2026 Global Payouts recipient creation guide]]\n",
+  "quotes": [
+    {
+      "text": "The link expires after 3 days, after it’s opened twice, or when the recipient completes the form, whichever comes first.",
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:42"
+    },
+    {
+      "text": "Otherwise, Stripe returns `null` for those properties, regardless of their actual values.",
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:93"
+    },
+    {
+      "text": "By default, each `AccountLink` URL expires 5 minutes after you create it.",
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:176"
+    },
+    {
+      "text": "the Stripe-Context header must be the recipient’s `Account` ID.",
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:322"
+    },
+    {
+      "text": "the recipient finished the form, but their capabilities might still be verifying.",
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:348"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "global-payouts-recipient-creation-outbound-recipient-creation-route",
+        "target_path": "wiki/concepts/stripe-money-management-v2.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Outbound Payments",
+        "proposed_markdown": "- [[source-stripe-global-payouts-recipient-creation#November 2026 Global Payouts recipient creation]] — Dated recipient onboarding, Account Link lifetime and capability readiness guide.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md",
+  "raw_sha256": "acfa01835b5fa1646e566021578332f00f7bfb595779a3409ec6f9e522ec7c04",
+  "status": "candidate_ready"
+}

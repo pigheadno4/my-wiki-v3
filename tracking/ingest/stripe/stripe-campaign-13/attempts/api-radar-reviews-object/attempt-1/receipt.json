@@ -1,0 +1,72 @@
+{
+  "job_id": "api-radar-reviews-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/radar/reviews/object",
+  "raw_path": "raw/stripe-api-radar-reviews-object-2026-11-07.md",
+  "raw_sha256": "fcca23a6d4de47ac44cd70d26e7b29b3ad48237c60eb77505caa726ed50165bf",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    }
+  ],
+  "quotes": [
+    {
+      "text": "or null if it has not yet been closed.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:43"
+    },
+    {
+      "text": "it should not be used to determine a specific address.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:61"
+    },
+    {
+      "text": "If `true`, the review needs action.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:67"
+    },
+    {
+      "text": "The reason the review was opened. One of `rule` or `manual`.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:70"
+    },
+    {
+      "text": "Signals to indicate that the review should be prioritized and a payment refund should be considered.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 527-529 and 727",
+      "finding": "Indexes Review queue, risk insights and capture guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-reviews.md",
+      "scope": "lines 47-56",
+      "finding": "Describes dispute closure and identifies opened and closed events with reason."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "lines 64-72",
+      "finding": "Explains review actions and webhooks, without the API field boundaries."
+    }
+  ],
+  "findings": [
+    "open=true indicates the Review needs action. opened_reason preserves rule or manual origin, while closed_reason is nullable and reason reflects the current context.",
+    "Charge and PaymentIntent associations are nullable and expandable. An IP location is an approximation and must not be used to identify a specific address.",
+    "Refund signals indicate prioritization and consideration only. The illustrated test-mode Review is open by rule and has a PaymentIntent with charge null."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing Radar coverage explains queue actions and closed webhooks. The distinct fields for actionable state, original and closing reason, and the geolocation limitation answer missing integration questions.",
+  "proposed_routing": "Add the dated Review object field boundaries to wiki/sources/source-stripe-radar-reviews.md, with a concise link from the Radar concept if helpful.",
+  "uncertainties": [
+    "The capture leaves webhook version and delivery, permission, plan and geographic eligibility, and refund-signal mechanics open. The test-mode fixture does not show closure or a payment outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/radar/reviews/object identifies the Review object and its actionable open flag. opened_reason is rule or manual; closed_reason is null until closure and lists causes including approved, disputed, refunded and payment_never_settled; reason describes why the Review is currently open or closed (raw lines 42-52 and 66-79). Charge and PaymentIntent associations are nullable and expandable (raw lines 39-40 and 75-76). The IP-derived location approximates the nearest population center and cannot identify a specific address. Refund signals suggest prioritization and refund consideration (raw lines 57-61 and 81-82). The example is a test-mode open rule review with a PaymentIntent and no Charge (raw lines 9-25). This object page provides no operation or webhook delivery contract.",
+    "Q2": "https://docs.stripe.com/api/radar/reviews/object should receive source_required for wiki/sources/source-stripe-radar-reviews.md. The existing queue and webhook guidance does not tell consumers how to distinguish the reason first opened, whether review needs action, and the eventual closing reason. Those fields, the nullable associations and the IP location caveat are factual evidence (raw lines 39-52, 57-61 and 66-82). Links to detail objects are navigation. Preserve that closure can occur for several reasons and flags do not establish a refund, completed payment or specific address. Keep API permission and webhook behavior outside this object's scope."
+  }
+}

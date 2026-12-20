@@ -1,0 +1,74 @@
+{
+  "job_id": "api-issuing-funding-instructions-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/funding_instructions/create",
+  "raw_path": "raw/stripe-api-issuing-funding-instructions-create-2026-11-07.md",
+  "raw_sha256": "c1df2a8245b66ae51e56a1f90025a0bc106a8edc19af64e788813b996be7bda4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 33
+    },
+    {
+      "start": 34,
+      "end": 65
+    }
+  ],
+  "quotes": [
+    {
+      "text": "we’ll return the same funding instructions each time.",
+      "location": "raw/stripe-api-issuing-funding-instructions-create-2026-11-07.md:7"
+    },
+    {
+      "text": "\"livemode\": false",
+      "location": "raw/stripe-api-issuing-funding-instructions-create-2026-11-07.md:45"
+    },
+    {
+      "text": "(object, required)",
+      "location": "raw/stripe-api-issuing-funding-instructions-create-2026-11-07.md:51"
+    },
+    {
+      "text": "Must be a [supported currency](https://docs.stripe.com/currencies.md).",
+      "location": "raw/stripe-api-issuing-funding-instructions-create-2026-11-07.md:55"
+    },
+    {
+      "text": "Returns funding instructions for an Issuing balance",
+      "location": "raw/stripe-api-issuing-funding-instructions-create-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 306–314, 522–526, 750–755 and exact endpoint search",
+      "finding": "Indexes Customer balance funding instructions and Radar for Issuing. The endpoint search found no dedicated Issuing balance funding instructions route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-funding-instructions.md",
+      "scope": "Lines 14–24 and 37–39",
+      "finding": "Describes the distinct `/v1/customers/{CUSTOMER_ID}/funding_instructions` path, customer cash balance and dated examples. This route does not establish Issuing eligibility or supported rails."
+    }
+  ],
+  "findings": [
+    "The Issuing endpoint creates instructions if absent and returns the same instructions if already created for the account.",
+    "Required inputs are a bank_transfer object, supported lowercase ISO currency and funding_type, with bank_transfer the sole listed type.",
+    "The dated test-mode example uses EUR and EU bank transfer and shows a German IBAN/BIC address with SEPA.",
+    "The capture supplies no full Issuing-specific regional availability, changed-parameter behavior, or transfer settlement proof."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture fills the Issuing balance funding route with repeat-call behavior, concrete required inputs and bank-address output scope. The existing similarly named customer route applies to a separate balance.",
+  "proposed_routing": "Add a dated Stripe API Issuing balance funding instructions entry and cross-link to the customer cash-balance instructions with both paths and balance types stated explicitly.",
+  "uncertainties": [
+    "The repeat-call language does not define how different request parameters, mode or account context affect the outcome.",
+    "The linked pages are navigation for subparameters and supported currencies, not a locally captured Issuing availability matrix.",
+    "The capture does not specify permission or validation errors, funding completion, or settlement timing."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/funding_instructions/create documents `/v1/issuing/funding_instructions` to create instructions for an Issuing balance if absent or retrieve the same existing instructions for the account (raw line 7, raw lines 11-18). Required inputs are `bank_transfer`, a supported lowercase three-letter ISO `currency`, and `funding_type`; `bank_transfer` is the only listed funding type, and its hash defines the transfer type (raw lines 49-61). The dated test-mode example requests `eu_bank_transfer` and EUR and illustrates a German IBAN/BIC financial address supporting SEPA. The endpoint returns funding instructions (raw lines 11-18, raw lines 20-47, raw line 65). The capture does not specify behavior if requests change currency or transfer type, validation failures or availability outside the fixture (raw line 7, raw lines 49-65).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/issuing/funding_instructions/create under the Stripe Issuing API index. Existing customer cash-balance instructions use a different endpoint and balance. The Issuing capture supplies factual create-or-retrieve behavior, required input categories and an example address schema (raw line 7, raw lines 11-47, raw lines 49-65). Preserve the account-scoped wording without inventing a reuse key, and keep the test-mode EUR/SEPA fixture distinct from current eligibility, funding or settlement. Treat the linked bank-transfer fields and currency pages as navigation for separately sourced detail (raw lines 20-47, raw lines 51-61)."
+  }
+}

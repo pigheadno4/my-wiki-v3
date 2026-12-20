@@ -1,0 +1,98 @@
+{
+  "job_id": "api-issuing-cards-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cards/create",
+  "raw_path": "raw/stripe-api-issuing-cards-create-2026-11-07.md",
+  "raw_sha256": "e8fbc7a3470204aea1370d378ff0e9ef419da9e82ca3b6ba3866bf105d11486d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 64
+    },
+    {
+      "start": 65,
+      "end": 124
+    },
+    {
+      "start": 125,
+      "end": 180
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The type of card to issue. Possible values are `physical` or `virtual`.",
+      "location": "raw/stripe-api-issuing-cards-create-2026-11-07.md:113"
+    },
+    {
+      "text": "The physical card has been damaged and cannot be used at terminals. This reason is only valid for cards of type `physical`.",
+      "location": "raw/stripe-api-issuing-cards-create-2026-11-07.md:149"
+    },
+    {
+      "text": "The card was stolen. This status is only valid if the card it replaces is marked as stolen.",
+      "location": "raw/stripe-api-issuing-cards-create-2026-11-07.md:158"
+    },
+    {
+      "text": "May be blocked from activating cards depending on past-due Cardholder requirements. Defaults to `inactive`.",
+      "location": "raw/stripe-api-issuing-cards-create-2026-11-07.md:170"
+    },
+    {
+      "text": "The card will decline authorizations with the `card_inactive` reason.",
+      "location": "raw/stripe-api-issuing-cards-create-2026-11-07.md:176"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 520–528 and 874–885, with targeted Issuing search",
+      "finding": "Indexes Radar for Issuing and API families, without a dedicated Issuing Card create contract found."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Lines 189–199",
+      "finding": "Radar for Issuing discusses fraud evaluation before authorization decisions, separate from issuance and activation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–28",
+      "finding": "Authorization evaluation is a separate API; it does not supply Card creation conditions."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cards-2026-11-07.md",
+      "scope": "Lines 1–53 (complete)",
+      "finding": "Indexes the exact create POST and distinguishes other operations and test shipping methods."
+    },
+    {
+      "path": "raw/stripe-issuing-cards-virtual-issue-cards-2026-11-07.md",
+      "scope": "Lines 1–14 (complete)",
+      "finding": "Navigation-only Dashboard/API selector following a brief cardholder-then-virtual-card introduction."
+    },
+    {
+      "path": "raw/stripe-issuing-cards-replacements-2026-11-07.md",
+      "scope": "Lines 1–63 (complete)",
+      "finding": "Provides separate expired/damaged and lost/stolen workflow, including original-card cancellation and activation; the create capture defines request-level reasons."
+    }
+  ],
+  "findings": [
+    "POST /v1/issuing/cards creates an Issuing Card tied to a required Cardholder ID, with currency and physical/virtual type required. The example sets up an individual cardholder and sends a secret-key Endive request for a USD virtual card.",
+    "Status defaults inactive and such a card declines authorizations with card_inactive. Active enables authorizations subject to controls and possible activation block for past-due Cardholder requirements. The fixture is active despite omitted status input and displays past-due cardholder requirements; it does not supplant the documented default.",
+    "If replacing an existing card, replacement_reason has distinct aged/damaged/lost/stolen scope: damaged is physical-only, lost or stolen respectively requires the original marked accordingly, and expired covers passed or imminent expiry.",
+    "Wallet support is conditional. The non-live virtual example explicitly marks Apple Pay and Google Pay ineligible because of missing cardholder contact. Success returns an Issuing Card, without specific create failure codes."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed Issuing material focuses on authorization evaluation. A reader needs the create contract for required inputs, the default inactive behavior, activation gating and type-dependent replacement reasons. The contradictory active fixture needs explicit scoping so it cannot drive activation assumptions.",
+  "proposed_routing": "Add an Issuing Cards REST create subsection or linked source under the Stripe provider index. Cross-link cardholders, replacement lifecycle and Radar for Issuing, with distinct authorization and wallet eligibility scopes. Put optional PIN, shipping, spending and lifecycle field details in verified raw locators.",
+  "uncertainties": [
+    "The fixture omits status from the request but shows an active non-live card and past-due cardholder fields. The capture gives no reconciliation or universal rule beyond the documented may-block condition.",
+    "API version and test fixture do not establish minimum version, real issuance, shipping, digital-wallet registration or an approved authorization.",
+    "The endpoint does not specify detailed cardholder authorization rules, nested control settings, precise activation or creation errors, or account/program eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/cards/create documents creating an Issuing Card through POST /v1/issuing/cards. The secret-key Endive example first creates an individual Cardholder, then supplies the required Cardholder, currency and card type for a virtual card (raw lines 5-25, raw lines 107-122). Physical cards are printed and shipped; virtual cards can be used online and may be added to eligible wallets (raw lines 112-119). Status defaults inactive, which declines authorizations with card_inactive. Past-due Cardholder requirements may block activation (raw lines 169-176). The non-live example instead shows an active card and past-due cardholder requirements and marks both wallets ineligible for missing contact (raw lines 51-63, raw lines 74-103). Replacement reasons include physical-only damaged, expired, and lost/stolen only when the original is marked accordingly (raw lines 142-158). Success returns an Issuing Card; error codes and actual program, activation or payout/payment outcomes are outside the capture (raw lines 178-180). Use the Stripe Issuing and Radar routes for their separate resource and authorization context.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/cards/create. Follow wiki/index.md → wiki/stripe-index.md, which currently routes Radar for Issuing but lacks an equivalent issuance contract. A dedicated Issuing Cards route should retain required Cardholder/currency/type (raw lines 107-122), replacement scope (raw lines 142-158) and default inactive, card_inactive declines and possible past-due activation block (raw lines 169-176). The wallet, lifecycle and spending-control links are navigation beyond their surrounding factual clauses (raw lines 118-119, raw lines 130-131, raw lines 166-167). Preserve the Endive fixture's non-live scope and explain its active/past-due combination without treating it as exemption or a universal result (raw lines 18-25, raw lines 51-63, raw lines 74-103). The capture does not settle program eligibility, actual approvals, or exact failure payloads."
+  }
+}

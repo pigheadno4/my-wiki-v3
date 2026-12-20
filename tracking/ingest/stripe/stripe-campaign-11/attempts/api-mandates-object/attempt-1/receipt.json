@@ -1,0 +1,72 @@
+{
+  "job_id": "api-mandates-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/mandates/object",
+  "raw_path": "raw/stripe-api-mandates-object-2026-11-07.md",
+  "raw_sha256": "07e78d0e7354f9a27ad186a2aa9ecd58bdb24856132c4442c062c90d057042c2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 84
+    }
+  ],
+  "quotes": [
+    {
+      "text": "whether or not you can use it to initiate a payment.",
+      "location": "raw/stripe-api-mandates-object-2026-11-07.md:66"
+    },
+    {
+      "text": "was rejected, revoked, or previously used",
+      "location": "raw/stripe-api-mandates-object-2026-11-07.md:72"
+    },
+    {
+      "text": "is not yet active or inactive.",
+      "location": "raw/stripe-api-mandates-object-2026-11-07.md:75"
+    },
+    {
+      "text": "permission given for multiple payments.",
+      "location": "raw/stripe-api-mandates-object-2026-11-07.md:81"
+    },
+    {
+      "text": "a one-time permission given for a single payment.",
+      "location": "raw/stripe-api-mandates-object-2026-11-07.md:84"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 23, 241, 263",
+      "finding": "Routes to payment setup, bank debit and SEPA payment-method guidance, without a general Mandate object route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-bank-debits.md",
+      "scope": "lines 14-16, 29-35",
+      "finding": "Explains mandate permission and rail-specific collection conditioning."
+    },
+    {
+      "path": "wiki/sources/source-stripe-sepa-debit.md",
+      "scope": "lines 20-24, 38-40",
+      "finding": "Details SEPA acceptance, revocation/deactivation and connected account guidance, which is not the generic object schema."
+    }
+  ],
+  "findings": [
+    "Raw lines 36-63 document acceptance and payment-method details, test/live flag, nullable `on_behalf_of` account, expandable `payment_method`, and nullable type-specific hashes.",
+    "Raw lines 65-84 document payment-initiation meaning of `active`, `inactive`, and `pending`, and distinct reusable `multi_use` versus one-time `single_use` permission.",
+    "Raw lines 9-34 show test-mode online acceptance for an active, multi-use SEPA Mandate; the example does not imply all mandates are SEPA, online or active."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing rail-specific guidance covers consent and separate payment workflows. The exact cross-method object has durable status, use-type and account/PaymentMethod linkage semantics that deserve their own route.",
+  "proposed_routing": "Create `wiki/sources/source-stripe-api-mandates-object.md` and index it under Stripe API payment/mandate sources. Link to bank debit or other method-specific acceptance and revocation flows where relevant.",
+  "uncertainties": [
+    "The raw does not cover object creation or cancellation routes, exact transition triggers, nested acceptance/single-use/payment-method contract variants, associated payment success, or API version. Do not generalize SEPA-specific `mandate.updated` or Connect requirements to every rail."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/mandates/object documents `mandate` and its acceptance details, mode, optional intended `on_behalf_of` account, expandable linked PaymentMethod and payment-method-specific information. Separate nullable hashes correspond to `single_use` and `multi_use` (raw lines 36-63). `active` permits initiating payment, `inactive` may follow rejection, revocation or prior use and excludes future initiation, and `pending` is newly created and not yet active or inactive. `multi_use` means permission for multiple payments, while `single_use` means one payment (raw lines 65-84). The test fixture is `active`, `multi_use`, online-accepted and SEPA-specific (raw lines 9-34). The raw has no request/version, transition trigger contract, full nested schemas, or proof of settled funds.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/mandates/object. The Stripe index provides Payment Intents and bank-debit entries, with SEPA-specific acceptance and cancellation guidance, but lacks the general object route. Raw lines 36-84 supply factual use permission, account and method linkage, and usable versus inactive or pending states. The query links are navigation to nested detail, and raw lines 9-34 are one test-mode SEPA fixture. Add an exact Mandate object source preserving this scope, the separate single/multiple use permission and rail-specific verification, revocation and Connect rules only where independently documented."
+  }
+}

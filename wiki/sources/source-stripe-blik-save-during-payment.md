@@ -31,6 +31,8 @@ The detailed 2026-05-03 guide shows how to save a BLIK PaymentMethod while proce
 - A valid confirmation can produce `requires_action` with `next_action.type: "blik_authorize"`. The customer then has 60 seconds to approve payment and mandate in the banking app. This state is pending authorization, not final success. The Direct API section names `payment_intent.succeeded`, `payment_intent.payment_failed`, and `mandate.updated` webhooks for outcomes or mandate changes (old raw lines 607-613, 773-800).
 - The Elements paragraph at old raw line 488 says a “card” is saved, while the BLIK-specific instructions identify a BLIK PaymentMethod and Customer. Treat “card” as an internal template conflict, not as a BLIK storage fact (old raw lines 8, 137-165, 488, 607-631).
 
+- [[source-stripe-blik#September 2026 Endive BLIK recurring off-session payments]] — 2026-09-30.endive reference. Dated BLIK mandate and off-session readback and input boundaries.
+
 ### Later off-session payment and sandbox cases (2026-05-03 guide)
 
 - Create a **new** PLN PaymentIntent with the saved BLIK PaymentMethod and Customer IDs, `off_session: true`, and `confirm: true`. The bank validates it against the original mandate; `blik_authorize` is a bank action, and a bank decline can move the Intent to `requires_payment_method`. Listen for `payment_intent.succeeded` and `payment_intent.payment_failed` to determine final payment status. A created or confirmed Intent alone does not establish payment success (old raw lines 46-79, 627-660, 814-847).

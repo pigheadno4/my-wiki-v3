@@ -1,0 +1,82 @@
+{
+  "job_id": "api-customer-bank-accounts-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_bank_accounts/list",
+  "raw_path": "raw/stripe-api-customer-bank-accounts-list-2026-11-07.md",
+  "raw_sha256": "162f98c1aee35a16526d274abcf200449c4bf7f97741264b2e5ef28eaac7e978",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 59
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the 10 most recent sources are always available by default on the Customer.",
+      "location": "raw/stripe-api-customer-bank-accounts-list-2026-11-07.md:7"
+    },
+    {
+      "text": "you can use this API method and the `limit` and `starting_after` parameters to page through additional bank accounts.",
+      "location": "raw/stripe-api-customer-bank-accounts-list-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-customer-bank-accounts-list-2026-11-07.md:14"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-customer-bank-accounts-list-2026-11-07.md:52"
+    },
+    {
+      "text": "Returns a list of the bank accounts stored on the customer.",
+      "location": "raw/stripe-api-customer-bank-accounts-list-2026-11-07.md:59"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 22–26, 240–245 and 744–748",
+      "finding": "Routes Legacy APIs and ACH migration. No separate Customer Bank Account List contract was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 39–44 and 209–216",
+      "finding": "Covers the legacy ACH scope and existing Cards inventory lookup; the Cards list is a different subresource."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "lines 126–139",
+      "finding": "Routes Legacy APIs and legacy bank-account migration alongside today's ACH paths."
+    },
+    {
+      "path": "raw/stripe-api-customer-bank-accounts-2026-11-07.md",
+      "scope": "full numbered lines 1–57",
+      "finding": "Identifies this family as Customer payment sources, distinct from connected-account transfer destinations, and routes the direct bank-account list."
+    },
+    {
+      "path": "raw/stripe-api-customers-object-2026-11-07.md",
+      "scope": "full numbered lines 1–150 verified on the Customer object assignment; lines 127–135 reopened",
+      "finding": "States that Customer sources is not returned by default and must be included with expand. That conflicts with the primary List page's default preview wording."
+    }
+  ],
+  "findings": [
+    "The List operation returns bank-account objects stored on a Customer, distinct from the Customer's aggregate most-recent source preview and from Connect payout destinations.",
+    "The List page calls the 10 most recent Customer sources available by default. The November Customer object capture says the sources property is not returned by default and must be requested using expand. This documentation discrepancy leaves default preview presence unresolved.",
+    "The explicit GET paginates with starting_after/ending_before, limit 1 to 100 and default 10. The Endive cURL fixture shows a bank_account at status new with sample test-bank data."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A migration or audit inventory can miss saved bank accounts if readers rely on the disputed default Customer preview. The exact bank-only endpoint and conflicting scopes should be discoverable alongside the existing legacy Cards retrieval route.",
+  "proposed_routing": "Add a compact dated List Customer Bank Accounts section adjacent to List a Customer's legacy cards in wiki/sources/source-stripe-legacy-apis.md and route from the ACH migration context. Cite the two authorities for default inclusion; keep the modern PaymentMethods and Connect external-account routes distinct.",
+  "uncertainties": [
+    "The sources do not settle unexpanded Customer behavior across versions. The route does not document full cross-type source coverage, account access, concrete errors or live data."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_bank_accounts/list documents secret-key GET /v1/customers/{id}/bank_accounts and return of the specified Customer's stored bank accounts. It says the 10 most recent sources are available by default on the Customer, and directs the caller to limit and starting_after for additional bank accounts. The list also supports ending_before and a limit of 1–100, default 10 (raw lines 5-16 and raw lines 46-59). The companion Customer object reference, fully read, says sources is omitted by default and requested with expand (its lines 130–131). The versioned 2026-10-28.endive list example shows a STRIPE TEST BANK account with status new, not a verified bank account or a live list (raw lines 11-44). The capture supplies no resolution of the default-preview conflict or exact error behavior.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_bank_accounts/list. The Stripe index provides Legacy APIs and ACH migration routes; its existing Cards inventory note and modern PaymentMethods path do not enumerate Customer BankAccount sources. Add the explicit bank-only list with the two default-preview authorities: this page's raw line 7 and https://docs.stripe.com/api/customers/object lines 130–131. Preserve the stated paging and result type (raw lines 46-59), the sample-only Endive version (raw lines 9-44), and the family-level distinction between Customer sources and connected-account payout destinations. Neither the Customer preview nor this endpoint establishes inventory of all source types."
+  }
+}

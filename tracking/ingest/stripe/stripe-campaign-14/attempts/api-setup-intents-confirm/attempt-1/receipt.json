@@ -1,0 +1,72 @@
+{
+  "job_id": "api-setup-intents-confirm",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/setup_intents/confirm",
+  "raw_path": "raw/stripe-api-setup-intents-confirm-2026-11-07.md",
+  "raw_sha256": "8da96f91e81c22f7c51218c3ccbafa93ad22e69df952d1227054f8f31ea27f64",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 399
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the SetupIntent will transition to the `succeeded` status.",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:9"
+    },
+    {
+      "text": "the `canceled` status if the confirmation limit is reached.",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:11"
+    },
+    {
+      "text": "`client_secret` (string, Required if using publishable key)",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:371"
+    },
+    {
+      "text": "then the values in this request will take precedence.",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:377"
+    },
+    {
+      "text": "Set to `true` when confirming server-side and using Stripe.js, iOS, or Android client-side SDKs to handle the next actions.",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:395"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 21–25, 96–99 and 562–565; matching line 737",
+      "finding": "Indexes Intent lifecycles, saving without payment and server finalization."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 91–123",
+      "finding": "Explains SetupIntent lifecycle and consent. Its excessive-confirmations sentence applies to PaymentIntents; it lacks the SetupIntent Confirm threshold behavior and REST precedence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-finalize-payments-server.md",
+      "scope": "lines 25–27",
+      "finding": "Setup variant creates and confirms in one request with a ConfirmationToken; it does not state the separate Confirm operation's precedence or authentication."
+    }
+  ],
+  "findings": [
+    "POST /v1/setup_intents/{id}/confirm confirms the customer's intent to set up a current or provided method. With no additional customer steps the documented outcome is succeeded; otherwise requires_action includes next_action. Failed setup enters requires_payment_method or canceled at the confirmation limit.",
+    "A publishable-key request requires the SetupIntent client secret. Request values override overlapping values in a supplied ConfirmationToken. Existing PaymentMethod ID and inline payment_method_data are documented input routes.",
+    "The allowlist restricts offered types; its enum is not eligibility evidence. return_url is for cards and other redirect methods. use_stripe_sdk=true applies to server confirmation with Stripe.js, iOS or Android handling next actions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed lifecycle and save guidance does not cover SetupIntent-specific limit cancellation, the publishable-key condition or precedence of explicit fields over a ConfirmationToken.",
+  "proposed_routing": "Index Confirm a SetupIntent in a SetupIntents API group and link it from Lifecycle and cancellation and Saving a payment method in the combined Intents source.",
+  "uncertainties": [
+    "No exact confirmation limit, error code, full input combination rules, or universal method eligibility is stated. The versioned test example is setup success, without a payment."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/setup_intents/confirm documents POST /v1/setup_intents/{id}/confirm to set up the current or provided method. With no additional customer action the result is succeeded. Otherwise the SetupIntent enters requires_action with next_action; failed setup leads to requires_payment_method or canceled if its confirmation limit is reached (raw lines 5-11, raw lines 22-27). ID is required, and a publishable key requires the SetupIntent client secret. Explicit request values override overlapping ConfirmationToken properties. A method ID attaches an existing PaymentMethod; payment_method_data creates one (raw lines 66-72, raw lines 371-386). The return URL applies to cards and redirect methods, and use_stripe_sdk=true applies when the server confirms and Stripe.js, iOS or Android handles next actions. The endpoint returns the resulting SetupIntent (raw lines 391-399). The endive test card illustrates success; the exact confirmation cap and errors are undocumented (raw lines 22-27, raw lines 42-62).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/setup_intents/confirm. Extend the indexed combined Intents source with a scoped Confirm API entry. The lifecycle table explains action and failed setup but does not give confirmation-limit cancellation for this object, client-secret requiredness, or ConfirmationToken precedence (raw lines 7-11, raw lines 371-386). Those are factual, while query tabs and linked method guides are navigation beyond their accompanying descriptions. Keep the allowlist distinct from method eligibility, return_url scoped to cards/redirect flows and use_stripe_sdk scoped to server confirmation with a supported client SDK (raw lines 71-72, raw lines 391-399). Preserve the endive test scope and lack of an exact cap or errors (raw lines 22-27, raw lines 42-62)."
+  }
+}

@@ -1,0 +1,41 @@
+--- wiki/concepts/stripe-subscriptions.md
++++ wiki/concepts/stripe-subscriptions.md
+@@ -99,6 +99,10 @@
+ 
+ **Pending updates**: for changes that trigger a new invoice, use pending updates so the change only applies if the invoice is successfully paid.
+ 
++- [[source-stripe-api-subscription-items-delete]] — Item deletion, metered usage clearing and billing controls.
++
++- [[source-stripe-api-subscriptions-update]] — November 2026 Subscription Update API with proration, payment, discount and saved-method rules.
++
+ ### Changing price (upgrade / downgrade)
+ 
+ Two methods: (1) `stripe.subscriptions.update` with `items[].id` + new `price`; (2) `stripe.subscriptionItems.update` with new `price` (when no subscription-level changes needed).
+@@ -110,6 +114,8 @@
+ **Billing period on price change**: The separate [[source-stripe-subscriptions-change-price]] guide says a same-interval change keeps dates, a different interval resets the billing period, and adding a trial moves it to trial end. The November [[source-stripe-subscriptions-billing-mode-compare]] qualifies the interval statement by mode: classic can reset its anchor for an interval change, while flexible preserves the anchor for that change unless `billing_cycle_anchor` is explicitly reset or `trial_end` is updated.
+ 
+ **Zero-amount edge cases**: The price-change guide says zero-amount to non-zero generates an invoice and resets the period, while zero quantity to non-zero does neither. For the flexible free-to-paid scenario, the November comparison instead says charges remain pending until the next cycle unless `proration_behavior=always_invoice` or `billing_cycle_anchor=now` is used for immediate invoicing. Keep each source’s mode and scenario qualification.
++
++- [[raw/stripe-api-subscription-items-2026-11-07]] — Subscription Item API operation map for the separate item-level update route.
+ 
+ ## Flexible Billing Mode
+ 
+@@ -138,6 +144,9 @@
+ `active` → `past_due` (payment failure) → `canceled` or `unpaid`. Also: `trialing`, `incomplete`, `incomplete_expired`, `paused`.
+ 
+ - [[source-stripe-api-customers-object#Customer delinquency and subscription status]] — 2026-11-07 object reference for Customer-wide invoice delinquency and the separate per-subscription status check.
++
++- [[source-stripe-api-subscriptions-list]] — November 2026 List API status filters, item-period bounds and test-clock scope.
++- [[source-stripe-api-subscriptions-object]] — November 2026 object fields, cancellation timestamps and collection-specific status descriptions.
+ 
+ ## Yearly Prices in Monthly Terms
+ 
+@@ -302,3 +311,8 @@
+ - [[source-stripe-subscriptions-backdate]] — backdating: classic vs flexible line items, 3 usage patterns, coupon duration gotcha (counts from backdate, not API call)
+ - [[source-stripe-billing-analytics]] — billing analytics: MRR definition + 6 growth components, ARPU, LTV, cohort retention, configurable discount/subscriber settings, 3 CSV reports
+ - [[source-stripe-billing-benchmarks]] — benchmarking: k-NN peer matching, ≥5 subs access, 7 benchmarked metrics, percentile display
++
++- [[source-stripe-subscriptions-modify#November 2026 Subscription Item Create API]] — Item addition with payment and proration controls.
++- [[source-stripe-api-subscription-items-object]] — November 2026 item periods, billed coverage and discount and tax precedence.
++- [[source-stripe-subscriptions-modify#November 2026 Subscription Item Update API]] — Direct item price, quantity and invoice behavior.
++- [[source-stripe-api-subscriptions-create]] — November 2026 direct Create API, first-invoice payment behaviors and prebilling boundary.

@@ -1,0 +1,72 @@
+{
+  "job_id": "api-reserve-hold-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/hold/create",
+  "raw_path": "raw/stripe-api-reserve-hold-create-2026-11-07.md",
+  "raw_sha256": "fa45c0df1306c049865c3a5707922b0bbf05986b1810f6c606434af870489461",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    }
+  ],
+  "quotes": [
+    {
+      "text": "-H \"Stripe-Account: {{CONNECTED_ACCOUNT_ID}}\"",
+      "location": "raw/stripe-api-reserve-hold-create-2026-11-07.md:15"
+    },
+    {
+      "text": "-d \"release_schedule[release_after]=1755972386\"",
+      "location": "raw/stripe-api-reserve-hold-create-2026-11-07.md:18"
+    },
+    {
+      "text": "A positive integer representing how much to reserve",
+      "location": "raw/stripe-api-reserve-hold-create-2026-11-07.md:49"
+    },
+    {
+      "text": "If not provided, this defaults to `card`.",
+      "location": "raw/stripe-api-reserve-hold-create-2026-11-07.md:61"
+    },
+    {
+      "text": "Returns a ReserveHold object.",
+      "location": "raw/stripe-api-reserve-hold-create-2026-11-07.md:69"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 539, 792-793 and 832",
+      "finding": "Indexes adjacent Radar for Platforms and API balance routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-balance-object.md",
+      "scope": "lines 18-25",
+      "finding": "Separately describes Connect reserved and other balance fields, without the creation operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "lines 46-51",
+      "finding": "Lists setting reserves as a connected-account action without an API contract."
+    }
+  ],
+  "findings": [
+    "The connected-account sample creates a ReserveHold using a secret-key POST, a Stripe-Account header and 2026-10-28.endive.",
+    "The amount in currency minor units, currency and release_schedule are required. An omitted source_type defaults to card, with bank_account and fpx also listed.",
+    "The fixture is a test-mode standalone application hold with no ReservePlan or source Charge and separate release_after and scheduled_release values."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing reserve and balance references do not show the exact Create operation, required schedule, or balance-source default for a standalone hold.",
+  "proposed_routing": "Add a Create operation to the Stripe ReserveHold source route, linked from existing balance and Radar for Platforms context.",
+  "uncertainties": [
+    "The primary leaf leaves availability, eligibility, minimum/maximum funding, insufficient-balance errors, and scheduling conversion unresolved. The connected-account header is demonstrated in the sample and no universal account matrix is stated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/hold/create shows a secret-key POST /v1/reserve/holds at Stripe-Version 2026-10-28.endive, with a Stripe-Account header for the connected account and an example release_after (raw lines 9-19). Required inputs are a positive amount in the smallest currency unit, supported lowercase ISO currency and release_schedule. Optional source_type is bank_account, card or fpx and defaults to card (raw lines 46-65). The return is a ReserveHold (raw lines 67-69). The test-mode example is application-created and standalone with no source_charge or reserve_plan and shows distinct release_after and scheduled_release values (raw lines 23-43). It does not specify exact scheduling behavior, eligibility restrictions, or failure codes.",
+    "Q2": "https://docs.stripe.com/api/reserve/hold/create should be source_required for the ReserveHold API route, reachable from the existing Balance and Radar for Platforms notes. The source adds creation, connected-account example scope, required amount/currency/schedule and source default beyond the existing reserve balance guidance (raw lines 9-19 and 46-69). The release_schedule and currency links are navigation to detail. Preserve that Stripe-Account is illustrated in a connected-account request, the response is test-mode, and neither release timing nor the platform/account permission and balance-error matrix is established."
+  }
+}

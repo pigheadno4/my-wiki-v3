@@ -1,0 +1,82 @@
+{
+  "job_id": "api-shared-payment-issued-token-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/shared-payment/issued-token/object",
+  "raw_path": "raw/stripe-api-shared-payment-issued-token-object-2026-11-07.md",
+  "raw_sha256": "d70e7b25635584ed48a8d3e3024d5c36b1cf17e297be512cdd2c28ddf5006f82",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    },
+    {
+      "start": 41,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 111
+    }
+  ],
+  "quotes": [
+    {
+      "text": "consumed due to hitting the allowed amount limit.",
+      "location": "raw/stripe-api-shared-payment-issued-token-object-2026-11-07.md:57"
+    },
+    {
+      "text": "resolved by a seller.",
+      "location": "raw/stripe-api-shared-payment-issued-token-object-2026-11-07.md:63"
+    },
+    {
+      "text": "Present when the token is in `requires_action` state.",
+      "location": "raw/stripe-api-shared-payment-issued-token-object-2026-11-07.md:72"
+    },
+    {
+      "text": "when your customer is present in the checkout flow.",
+      "location": "raw/stripe-api-shared-payment-issued-token-object-2026-11-07.md:87"
+    },
+    {
+      "text": "requires additional action from the customer before it can be used.",
+      "location": "raw/stripe-api-shared-payment-issued-token-object-2026-11-07.md:102"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 605–608 and 708–711",
+      "finding": "Indexes the SPT source and concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-shared-payment-tokens.md",
+      "scope": "Lines 8–29 and 33–54",
+      "finding": "Distinguishes issued and granted roles, scoped usage and agent-side next actions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-shared-payment-tokens.md",
+      "scope": "Lines 19–30 and 35",
+      "finding": "Provides dated seller and agent preview workflow. The object's consumed/resolved reasons and nullable status broaden the exact issuer-side schema."
+    }
+  ],
+  "findings": [
+    "The issued token references an existing PaymentMethod and uses active, requires_action and deactivated status values. The next_action is conditional on action required from the customer.",
+    "Deactivation reasons distinguish amount-limit consumption, expiration, seller resolution and issuer revocation.",
+    "Nullable setup_future_usage lists on-session reuse only. Nullable use_stripe_sdk is for Stripe.js or native SDK next action handling.",
+    "The live/test fixture is non-live, with captured amount zero and scoped limits. The seller-details prose names network_id, while the example displays network_business_profile."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact issuer-side action gating, deactivation reasons, future-use and seller field distinction add durable object semantics to the existing cross-role guide.",
+  "proposed_routing": "Add a dated Shared Payment Issued Token object source under Stripe Shared Payment Tokens → Agent Flow, with separate granted-token and usage workflow links.",
+  "uncertainties": [
+    "The capture does not explain whether the seller field names are aliases or version-specific, or how nested fields are populated.",
+    "The sample does not establish a payment attempt, general account eligibility, nested action handling or live execution."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/shared-payment/issued-token/object defines the issuer-side `shared_payment.issued_token` with an existing PaymentMethod ID. Nullable `status` can be `active`, `requires_action` or `deactivated`. `next_action` describes the customer action required to make the token usable, and is present in `requires_action`. `use_stripe_sdk` is for Stripe.js, iOS or Android SDK next-action handling (raw lines 39-48, raw lines 71-75, raw lines 92-111). The nullable timestamp and reason identify deactivation. Reasons distinguish the amount limit being consumed, expiry, seller resolution and issuer revocation (raw lines 50-66). Nullable `setup_future_usage` lists Buyer-present `on_session` reuse, and the object separately describes metadata, risk, seller and usage details and limits (raw lines 77-108). The active test fixture has zero captured amount and limited usage. Its seller block shows `network_business_profile`, while the attribute prose names `network_id` and `external_id`. This capture does not resolve field equivalence or execution and access (raw lines 9-37, raw lines 77-87).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/shared-payment/issued-token/object on the Stripe Shared Payment Tokens agent route. The existing wiki describes the agent's issue and revoke flow, the seller’s granted view and the later payment. This capture adds factual action-required customer gating, four issuer-side deactivation reasons and the shown on-session future-use enum (raw lines 50-75, raw lines 83-111). Preserve the test fixture and seller-details wording difference without inferring replacement or aliasing. The nested query links are navigation, and token activity does not establish paid or settled status (raw lines 9-37, raw lines 77-111)."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "job_id": "api-three-d-secure-authentication-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/three-d-secure/authentication/object",
+  "raw_path": "raw/stripe-api-three-d-secure-authentication-object-2026-11-07.md",
+  "raw_sha256": "f1e6737ef256ba63b474f8d7da34bc907bcabc465937fc0beb65c4d6cbe1d766",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 140
+    },
+    {
+      "start": 141,
+      "end": 201
+    }
+  ],
+  "quotes": [
+    {
+      "text": "present if fingerprinting is supported for the given payment method.",
+      "location": "raw/stripe-api-three-d-secure-authentication-object-2026-11-07.md:92"
+    },
+    {
+      "text": "the card network stepped in to acknowledge the attempt and provided the necessary data to proceed to authorization.",
+      "location": "raw/stripe-api-three-d-secure-authentication-object-2026-11-07.md:122"
+    },
+    {
+      "text": "the issuer rejected the attempt and requested that authorization not be attempted.",
+      "location": "raw/stripe-api-three-d-secure-authentication-object-2026-11-07.md:149"
+    },
+    {
+      "text": "not returned by default; request it with the `expand` request parameter",
+      "location": "raw/stripe-api-three-d-secure-authentication-object-2026-11-07.md:151"
+    },
+    {
+      "text": "even when `liability_shift` is selected, liability shift is not guaranteed",
+      "location": "raw/stripe-api-three-d-secure-authentication-object-2026-11-07.md:169"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Standalone guide and 3DS concept at lines 469 and 736",
+      "finding": "Provider routes to Standalone 3DS guide but has no matched Authentication object entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-3d-secure.md",
+      "scope": "Standalone 3DS, lines 126–132",
+      "finding": "Separates authentication from authorization and documents use/availability qualifications and cancel route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-standalone-3ds.md",
+      "scope": "Summary, feature and sequence lines 15–31; Cancel and scope lines 33–41",
+      "finding": "Existing source covers request modes, output, fingerprint and challenge flow and cancel contract. It leaves the object status/outcome distinction, expansion and opposite outcome implications for third-party authorization to an API object reference."
+    }
+  ],
+  "findings": [
+    "Standalone 3DS Authentication supports payment and non-payment use via message_category. A challenge URL is present if status requires_challenge, while fingerprinting URL depends on payment method support.",
+    "Status records authentication progress and disposition, distinct from nullable outcome. attempt_acknowledged provides necessary data to proceed to authorization without authentication having been performed, whereas rejected means the issuer asked that authorization not be attempted. internal_error may be retried later.",
+    "outcome_details is nullable and requires expand, and includes details for third-party authorization. issuer_requested addresses a prior issuer soft decline and authorization retry after 3DS; liability_shift is an objective with no guarantee and regulatory_compliance always applies even when implicit."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact expansion contract, outcome interpretation and distinct third-party gateway authorization implications fill a consequential gap in the existing Standalone 3DS guide and concept.",
+  "proposed_routing": "Add an Authentication object API section to wiki/sources/source-stripe-standalone-3ds.md beside its existing Cancel section, with a reciprocal link from Standalone 3DS in wiki/concepts/stripe-3d-secure.md.",
+  "uncertainties": [
+    "The test browser/Visa example remains at requires_submission and is not an executed authentication, authorization, liability-shift or account-eligibility result. Nested field link targets are outside the capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/three-d-secure/authentication/object defines three_d_secure.authentication for payment or non-payment use. A challenge URL is present with requires_challenge; fingerprinting URL is present when supported for the payment method (raw lines 61-65, raw lines 91-95 and raw lines 100-110). Status defines whether submission, challenge or a terminal authentication result occurred (raw lines 182-201), distinct from nullable outcome. attempt_acknowledged is not an authentication but supplies data to proceed to authorization; rejected means the issuer requests that authorization not be attempted; internal_error may be retried later (raw lines 115-152). Gateway outcome_details requires expand. issuer_requested concerns a prior soft decline; liability shift is not guaranteed, and regulatory compliance applies even if implicit (raw lines 151-177). The browser example is test-mode and requires_submission (raw lines 9-45). The object gives no payment authorization result.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/three-d-secure/authentication/object. The Stripe index routes to the Standalone 3DS guide and concept for decoupled authentication and separate authorization; the existing Cancel section covers cancelable states. This factual object reference adds stage/outcome distinction, the materially different authorization treatment of attempt_acknowledged and rejected, and third-party gateway outcome_details expansion (raw lines 115-152 and raw lines 182-201). Route it to those existing pages. Preserve conditional fingerprint/challenge data, the network decision behind liability shift, and nested query links as navigation rather than additional evidence (raw lines 61-65, raw lines 91-98 and raw lines 157-177)."
+  }
+}

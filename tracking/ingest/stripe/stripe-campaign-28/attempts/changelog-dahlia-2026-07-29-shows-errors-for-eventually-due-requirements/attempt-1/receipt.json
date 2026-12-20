@@ -1,0 +1,78 @@
+{
+  "job_id": "changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-07-29/shows-errors-for-eventually-due-requirements",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements-2026-11-07.md",
+  "raw_sha256": "9f7632deabfd895c880051ceb7c6efa2cc983930bac588c7a8ea492109b237dd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 147
+    }
+  ],
+  "quotes": [
+    {
+      "text": "validation and verification errors can now appear",
+      "location": "raw/stripe-changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements-2026-11-07.md:9"
+    },
+    {
+      "text": "only included errors for requirements that were currently due or past due.",
+      "location": "raw/stripe-changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements-2026-11-07.md:13"
+    },
+    {
+      "text": "handle errors whose `requirement` value is also listed in `eventually_due`.",
+      "location": "raw/stripe-changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements-2026-11-07.md:17"
+    },
+    {
+      "text": "`account.updated`, `capability.updated`, `person.updated` | Changed",
+      "location": "raw/stripe-changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements-2026-11-07.md:29"
+    },
+    {
+      "text": "include `Stripe-Version: 2026-07-29.preview`",
+      "location": "raw/stripe-changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 827, 856, 1167 and 2871",
+      "finding": "Indexes the v1 objects and prior requirements error-code change."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-object.md",
+      "scope": "lines 63-71 and 185-193",
+      "finding": "Requirements and field visibility covers current/future detail and prior code additions, leaving the eventual-due ordering assumption unresolved."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-persons-object.md",
+      "scope": "lines 52-60",
+      "finding": "Requirements and verification describes collection timing and related locators."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capabilities-object.md",
+      "scope": "lines 15-25",
+      "finding": "Overview describes current and upcoming requirements and the separate risk change."
+    }
+  ],
+  "findings": [
+    "In 2026-07-29.preview, validation and verification errors for eventually_due requirements can appear in requirements.errors and future_requirements.errors on Account, Person and Capability (raw lines 5-25 and 59-70).",
+    "The same payload change is documented for account.updated, person.updated and capability.updated webhook events (raw lines 9 and 25-29).",
+    "Stripe calls this breaking for parsers assuming errors occur only for currently or past-due requirements. SDK change tables say unaffected, independent of payload behavior (raw lines 11-17 and 31-57)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This is a breaking data interpretation change across resource objects and webhooks. The wiki describes requirement groups and other error code changes but lacks the scope widening.",
+  "proposed_routing": "Use wiki/sources/source-stripe-api-accounts-object.md → Requirements and field visibility, with wiki/sources/source-stripe-api-persons-object.md → Requirements and verification and wiki/sources/source-stripe-api-capabilities-object.md → Overview as cross-routes.",
+  "uncertainties": [
+    "The capture gives no sample error codes/payload, deadlines, backfill or delivery timing. Receiving such an error alone does not imply immediate due status, a state transition or intervention.",
+    "The generic version and webhook upgrade links are navigational."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-07-29/shows-errors-for-eventually-due-requirements In `2026-07-29.preview`, `requirements.errors` and `future_requirements.errors` can include validation or verification errors for `eventually_due` requirements on Account, Person and Capability. `account.updated`, `person.updated` and `capability.updated` may include those errors in their object payloads. Stripe calls this breaking because previously the arrays covered currently or past-due requirements. Consumers must handle errors whose `requirement` also appears in `eventually_due` (raw lines 5-29). Direct REST upgrade uses `Stripe-Version: 2026-07-29.preview` (raw lines 59-70). The capture gives no specific error fixture, new deadline or delivery timing.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-07-29/shows-errors-for-eventually-due-requirements Use `source_required` in `wiki/sources/source-stripe-api-accounts-object.md` under `Requirements and field visibility`, with the Person and Capability requirements sections as cross-routes. Existing sources describe current/future requirements and other error changes. This release directly establishes that eventual-due entries can also have errors on the six object paths and three webhook payloads (raw lines 9-29 and 59-70). The generic version and webhook upgrade links are navigation. Preserve preview scope, the distinction between error presence and requirement due status, and the lack of new codes or timing guarantees."
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "job_id": "extensions-manage-extension-lifecycle",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/extensions/manage-extension-lifecycle",
+  "raw_path": "raw/stripe-extensions-manage-extension-lifecycle-2026-11-07.md",
+  "raw_sha256": "4e24117903711d8eb87830d407ede6f5453cae1943a84dba6700db0f4f6086e7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 102
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The change might not take effect immediately at the start of that hour.",
+      "location": "raw/stripe-extensions-manage-extension-lifecycle-2026-11-07.md:29"
+    },
+    {
+      "text": "Use the same configuration schema as the version you’re archiving.",
+      "location": "raw/stripe-extensions-manage-extension-lifecycle-2026-11-07.md:50"
+    },
+    {
+      "text": "The archive time must be at least 60 days after the deprecation time.",
+      "location": "raw/stripe-extensions-manage-extension-lifecycle-2026-11-07.md:66"
+    },
+    {
+      "text": "Stopping a deprecation also removes its planned archival.",
+      "location": "raw/stripe-extensions-manage-extension-lifecycle-2026-11-07.md:88"
+    },
+    {
+      "text": "Unarchiving returns the extension to deprecated status",
+      "location": "raw/stripe-extensions-manage-extension-lifecycle-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "App Install API, lines 887–891; Extensions and plugins, lines 2173–2176; Concepts, lines 4992–4994",
+      "finding": "Indexes separate installation and legacy-extension contexts, without current extension lifecycle."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model, lines 12–29; Evidence Boundaries, lines 64–72",
+      "finding": "Provides App manifest, authorization and independent versioning context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-apps-installs-object.md",
+      "scope": "Granted access and pending authorization and Status and distribution, lines 16–22",
+      "finding": "Documents app installation readback, distinct from extension version activation."
+    }
+  ],
+  "findings": [
+    "Deprecation controls new activations while existing runs continue; archival migrates to a compatible fallback or stops active use and invokes extension-point fallback.",
+    "Version and whole-extension scope differ, with a 60-day minimum, scheduled processing, and bounded reactivation/unarchive effects."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing app installation and legacy extension routes cannot answer how to sunset current extension versions or preserve their activations.",
+  "proposed_routing": "Add a dated extension lifecycle source in wiki/stripe-index.md#Extensions and plugins, linked from wiki/concepts/stripe-apps.md#Application Model. Keep the API App Install object as a separate lifecycle reference.",
+  "uncertainties": [
+    "The selected hour is a processing window. Archive/reactivation does not guarantee reversal of effects while archived, and extension-point-specific fallback behavior is not defined here."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/extensions/manage-extension-lifecycle The November 7 guide distinguishes scheduled deprecation, deprecated and archived states. Until the chosen hour’s processing, new activation and existing runs continue. Deprecation blocks new activation but preserves activated runs and notifies affected users. At archival, Stripe moves activated users to a selected compatible fallback or stops the extension and invokes extension-point fallback behavior, with reminders beforehand. Scheduled execution might miss the start of the selected hour (raw lines 5-29). Version scope leaves other versions available. Entire-extension deprecation blocks new activation of all versions and prevents uploads until extension reactivation; whole archival stops activated versions. A version fallback must be active, same extension and semantic major, same config schema, and available in all matching distribution channels. Archive must be at least 60 days after deprecation (raw lines 31-70, raw lines 72-84). Before deprecation you can edit or stop it, and stopping removes its scheduled archival. Reactivating a deprecated version restores new activation and cancels pending archival. After archival it restores availability without reversing all past effects. For the whole extension, reactivation can keep existing versions deprecated or archived while resuming uploads, or restore whole-deprecation-affected versions to earlier states. Separately deprecated versions stay deprecated. Unarchive alone returns the whole extension to deprecated, with new activation and uploads still blocked until reactivated (raw lines 86-96). The guide does not establish actual schedule completion or specific fallback execution.",
+    "Q2": "https://docs.stripe.com/extensions/manage-extension-lifecycle Use source_required. Add a dated route under wiki/stripe-index.md#Extensions and plugins and wiki/concepts/stripe-apps.md#Application Model. The App Install object and legacy Connect guide document different resources. Retain schedule versus applied state, single-version versus entire-extension scope, fallback compatibility and 60-day spacing, notifications and the distinct edit/stop/reactivate/unarchive effects. Links to extension points, app versions and test guides provide navigation; the primary does not enumerate extension-point fallback effects or demonstrate rollback of archived behavior (raw lines 11-55, raw lines 57-96, raw lines 98-102)."
+  }
+}

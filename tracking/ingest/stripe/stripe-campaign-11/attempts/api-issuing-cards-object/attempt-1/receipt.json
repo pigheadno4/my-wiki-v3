@@ -1,0 +1,88 @@
+{
+  "job_id": "api-issuing-cards-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cards/object",
+  "raw_path": "raw/stripe-api-issuing-cards-object-2026-11-07.md",
+  "raw_sha256": "c19074f2f0eeab1fd3afcf298dc39408d2f562678b4b9d425528ab41088bf341",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 130
+    },
+    {
+      "start": 131,
+      "end": 195
+    },
+    {
+      "start": 196,
+      "end": 260
+    },
+    {
+      "start": 261,
+      "end": 331
+    }
+  ],
+  "quotes": [
+    {
+      "text": "this is only available for virtual cards",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:247"
+    },
+    {
+      "text": "If this property isn’t null, cancel and reissue the card to prevent fraudulent activity risk.",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:259"
+    },
+    {
+      "text": "The full unredacted card number.",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:271"
+    },
+    {
+      "text": "If the card is linked to a cardholder with past-due requirements, you may be unable to change the card’s status to ‘active’.",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:313"
+    },
+    {
+      "text": "The card will decline authorizations with the `card_canceled` reason. This status is permanent.",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:316"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 518–529 and 862–885; Issuing search",
+      "finding": "Indexes Radar for Issuing. The inspected catalog lacks a card-lifecycle route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 12–28",
+      "finding": "Covers preauthorization risk scoring, not Issuing Card states, credential availability or replacement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-cards-object.md",
+      "scope": "Lines 15–36",
+      "finding": "General Card and External Account card references concern a different object and payout capability."
+    }
+  ],
+  "findings": [
+    "The Issuing Card object distinguishes physical/virtual type and card status from authorization results and cardholder requirements. Default inactive declines; cancellation permanently declines; past-due requirements can prevent activation.",
+    "Full number and CVC are withheld by default, explicitly expandable only on Retrieve a Card and only for virtual cards.",
+    "Non-null fraud warning prompts cancel/reissue advice; lost/stolen replacement reasons require corresponding labels on the replaced card. The two mode examples are fixtures."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The lifecycle states, permanent closure, separate activation prerequisites and narrow credential visibility are consequential Issuing integration contracts not present in the Radar or generic Cards routes.",
+  "proposed_routing": "Index a distinct Issuing Card object source in the Stripe API reference, linking the existing Radar for Issuing and generic Cards references for their separately scoped meanings.",
+  "uncertainties": [
+    "No API revision or exact credential permissions, individual activation results, delivery, wallet or authorization eligibility is established. Linked child schemas are not included."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/issuing/cards/object documents an Issuing Card belonging to a Cardholder, with supported currencies USD in the US, EUR in the EU and GBP in the UK (raw lines 211-244). Full number and CVC are omitted by default and available only for virtual cards through explicit expansion on Retrieve a Card (raw lines 246-247, raw lines 270-271). A non-null latest_fraud_warning prompts cancellation and reissue advice. Replacement reason lost/stolen requires the corresponding replaced-card marking; physical-only reasons are separately stated (raw lines 258-259, raw lines 276-298). Default inactive declines with card_inactive; active can approve but activation may be blocked by past-due Cardholder requirements, and canceled permanently declines with card_canceled (raw lines 309-319). Physical and virtual fixture examples illustrate distinct types and wallet details (raw lines 58-89, raw lines 142-209, raw lines 321-331). The capture provides no API revision, access entitlement, guaranteed approval, or deployed wallet/shipping outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/cards/object. The provider's Radar for Issuing source covers a different preauthorization scoring API, and general Cards covers customer or payout resources. The Issuing Card raw adds factual credential retrieval scope, permanent cancellation, and activation and replacement boundaries (raw lines 246-247, raw lines 270-298, raw lines 309-319). Index a standalone Issuing Card route. Preserve test fixtures' roles, the unknown API revision and live eligibility, and treat linked lifecycle-control, shipping, spending-control and wallet details as navigation beyond the inline definitions (raw lines 261-262, raw lines 303-307, raw lines 330-331)."
+  }
+}

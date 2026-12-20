@@ -250,6 +250,16 @@ The retained source models many payment-method bindings, but a public enum or mo
 
 `FinancialConnectionsSheet` returns session or token-oriented results from a server-created Financial Connections Session client secret. `IdentityVerificationSheet` presents native verification from a server-created Verification Session client secret. Neither client surface replaces backend creation or result verification.
 
+- [[source-stripe-api-financial-connections-sessions-create]] — November 2026 server-side Session creation reference and Stripe.js client-secret handoff.
+- [[source-stripe-api-identity-verification-reports]] — November 2026 backend Identity report reference for verification results and report access routes.
+- [[source-stripe-api-identity-verification-sessions-create]] — November 2026 backend Identity Session creation and client presentation reference.
+
+- [[source-stripe-api-identity-verification-sessions-cancel]] — Server-side VerificationSession cancellation and its lifecycle restrictions.
+
+- [[source-stripe-api-identity-verification-sessions-list]] — Server-side VerificationSession listing for reconciliation, with status filters.
+
+- [[source-stripe-api-identity-verification-sessions-update]] — Server-side VerificationSession update and the states eligible for modification.
+
 ### Crypto Onramp
 
 The alpha `CryptoOnrampCoordinator` supports Link account discovery and authentication, KYC, compliance identifiers, user attestation, wallet registration and ownership verification, payment-method collection, crypto payment-token creation, and checkout. Alpha and preview APIs must not be represented as generally available.
@@ -257,6 +267,8 @@ The alpha `CryptoOnrampCoordinator` supports Link account discovery and authenti
 ### Issuing
 
 `STPPushProvisioningContext` supports adding Issuing cards to Apple Wallet. `STPPinManagementService` remains available but is deprecated in favor of Issuing Elements.
+
+- [[stripe-issuing]] — Stripe Issuing server-side API resources and test helpers.
 
 ## Platform and migration history
 
@@ -286,6 +298,8 @@ The alpha `CryptoOnrampCoordinator` supports Link account discovery and authenti
 | `25.14.0` | Legacy wiki baseline retained for historical queries |
 
 The exact `26.4.1` patch is narrow. Broader architecture and migration findings come from the complete retained `26.4.1` capsule and cumulative changelog, not from that patch note alone.
+
+- [[source-stripe-build-subscriptions#November 2026 iOS Mobile Payment Element]] — November native iOS PaymentSheet subscription example and custom URL callback route.
 
 ## App Store boundary
 

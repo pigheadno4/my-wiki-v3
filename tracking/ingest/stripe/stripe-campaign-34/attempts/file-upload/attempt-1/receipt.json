@@ -1,0 +1,82 @@
+{
+  "job_id": "file-upload",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/file-upload",
+  "raw_path": "raw/stripe-file-upload-2026-11-07.md",
+  "raw_sha256": "6d7603228c8d0d49a70e6bd975b83f6cbcf568e17f3fb1b99c6e5a51caf713ab",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    },
+    {
+      "start": 67,
+      "end": 124
+    }
+  ],
+  "quotes": [
+    {
+      "text": "**Files: Write** permission",
+      "location": "raw/stripe-file-upload-2026-11-07.md:9"
+    },
+    {
+      "text": "smaller than 8,000px by 8,000px.",
+      "location": "raw/stripe-file-upload-2026-11-07.md:59"
+    },
+    {
+      "text": "Any Microsoft Office documents containing VBA macros will be rejected",
+      "location": "raw/stripe-file-upload-2026-11-07.md:63"
+    },
+    {
+      "text": "allows unauthenticated access to the contents of the file.",
+      "location": "raw/stripe-file-upload-2026-11-07.md:99"
+    },
+    {
+      "text": "You can only use an uploaded file in a single API request.",
+      "location": "raw/stripe-file-upload-2026-11-07.md:113"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/file_links and api/files lines 1168–1178",
+      "finding": "Indexes File Create, File content access and distinct public File Link resources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-files-create.md",
+      "scope": "Overview; Purpose and optional File Link; Result and related routes",
+      "finding": "Covers multipart input and optional link but does not give the file-upload guide's frontend, single-use and validation details."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-files-object.md",
+      "scope": "Contents access and purpose",
+      "finding": "Existing section explicitly directs live secret key download, whereas the guide says Stripe API keys and shows secret-key placeholder."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-file-links-create.md",
+      "scope": "Purpose and expiration",
+      "finding": "Existing public link route has an explicit purpose allowlist and optional expiry."
+    }
+  ],
+  "findings": [
+    "Direct browser upload uses the publishable key. File link generation is a backend path with Files: Write on a restricted key or a protected secret key (raw lines 5-15).",
+    "Purpose controls inputs/size and access. Match MIME to format; identity_document image dimensions are under 8,000 by 8,000 and Office macros are rejected (raw lines 57-65).",
+    "File metadata, authenticated contents and anonymous File Link are separate. Use of an upload ID in another API request is described as single-use, with no mechanism specified (raw lines 67-113)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A dated upload integration section would protect key handling and preserve exact rejection and reuse constraints absent from the adjacent API references.",
+  "proposed_routing": "Add dated File upload guide section to wiki/sources/source-stripe-api-files-create.md, routed from wiki/stripe-index.md#api/files and cross-linked from wiki/sources/source-stripe-api-files-object.md#Contents access and purpose and wiki/sources/source-stripe-api-file-links-create.md#Purpose and expiration.",
+  "uncertainties": [
+    "Do not infer a retry, reuse, expiration or idempotency exception from the single-use wording. Metadata lookup and contents access are separately described operations.",
+    "The capture does not enumerate server PDF validation rules, exact error codes, or which purposes allow browser upload. Preserve the stronger contents-key wording of the separate object summary."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/file-upload, the November 7 guide shows browser upload with a publishable key. Generating a File Link requires backend upload with a restricted key granted Files: Write or a protected secret key. Submit `multipart/form-data` with `purpose` and `file` to `https://files.stripe.com/v1/files`; success returns a File identifier and metadata (raw lines 5-15, raw line 65). Purpose controls allowed formats and sizes, `identity_document` images must be smaller than 8,000 by 8,000 pixels, MIME type must match format and Office documents with VBA macros are rejected (raw lines 57-65). Retrieve the resource by ID on the Files host; restricted keys need Files access. A non-null File URL for an eligible purpose requires API authentication, while creating a separate FileLink for downloadable contents exposes an unauthenticated URL (raw lines 67-99). Pass the upload ID to another API request such as dispute evidence. The guide says an uploaded file can be used in only one API request in that usage section and gives no retry or duplicate-use semantics (raw lines 101-113). A PDF that fails format/spec checks returns an error. The guide suggests removing annotations/media or regenerating a fresh PDF, without defining exact checks or response codes (raw lines 115-124).",
+    "Q2": "For https://docs.stripe.com/file-upload, recommend source_required. Add a dated File upload guide section in wiki/sources/source-stripe-api-files-create.md under wiki/stripe-index.md#api/files, with links from wiki/sources/source-stripe-api-files-object.md#Contents access and purpose and wiki/sources/source-stripe-api-file-links-create.md#Purpose and expiration. Those API references cover multipart inputs and object/access structure, while the guide adds browser versus backend authentication, MIME/dimension/macro validation, single-use input language and PDF fixes (raw lines 5-15, raw lines 57-63, raw lines 101-124). The detailed purpose reference and external PDF helper links provide navigation (raw line 57, raw lines 123-124). Distinguish File metadata lookup and authenticated contents from anonymous links, keep purpose eligibility and the object reference’s stronger contents-key wording, and preserve the exact single-use statement without inferring effects for requests the guide does not discuss (raw lines 67-113)."
+  }
+}

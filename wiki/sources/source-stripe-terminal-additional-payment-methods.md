@@ -2,8 +2,11 @@
 title: "Stripe Terminal: Additional Payment Methods (QR Code)"
 type: source
 date_ingested: 2026-04-24
+date_updated: 2026-12-02
 original_format: webpage
 raw_files:
+  - "stripe-changelog-dahlia-2026-04-22-klarna-payments-with-terminal-readers-qr-code-support-2026-11-07.md"
+  - "stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07.md"
   - "stripe-terminal-additional-payment-methods-2025.md"
 tags: [stripe, terminal, in-person, wechat-pay, affirm, paynow, qr-code, payment-methods, capture]
 ---
@@ -21,6 +24,8 @@ Guide for accepting WeChat Pay, Affirm, and PayNow via QR code on Terminal smart
 - **Tap to Pay on iPhone**: app must handle QR display itself
 - **Simulated reader NOT supported** — physical reader required for QR payment testing
 - **No offline support** — active network required for all QR transactions
+
+- [[source-stripe-api-charges-object#August 2025 Basil Terminal PayNow Charge details]] — 2025-08-27.basil reference. Dated Terminal-specific PayNow Charge details and reader surface.
 
 ### Capture support
 
@@ -42,6 +47,18 @@ Guide for accepting WeChat Pay, Affirm, and PayNow via QR code on Terminal smart
 5. Listen to `payment_intent.succeeded`/`payment_intent.payment_failed` webhooks
 
 **QR payments are asynchronous** — PI stays in `requires_action` after customer scans. Stripe sends `terminal.reader.action_succeeded` webhook when payment completes.
+
+#### May 2025 Terminal WeChat Pay and Affirm preview
+
+The `2025-05-28.preview` release describes in-person WeChat Pay and Affirm payments on Terminal smart readers and support for setting a return URL in non-card server-driven flows. Its REST table adds `location` and `reader` under both `payment_method_details.affirm` and `payment_method_details.wechat_pay` on Charge, PaymentAttemptRecord, and PaymentRecord. Those are returned payment-detail fields. (May raw lines 7–21.)
+
+The REST table adds `confirm_config` to Reader Confirm PaymentIntent and `action.confirm_payment_intent` on the returned Reader. It separately adds `return_url` to Reader Process PaymentIntent `process_config` and to `action.process_payment_intent.process_config` on the Reader. See [[source-stripe-api-terminal-readers-object#Reader action and Location|Terminal Reader actions and Location]]. The preview note describes the available setting and leaves method-specific requirement, redirect outcome, and account access unspecified. The upgrade header was `Stripe-Version: 2025-05-28.preview`. (May raw lines 22–23 and 77–86.)
+
+#### April 2026 Dahlia Terminal Klarna QR support
+
+The April 22, 2026 Dahlia changelog documents in-person Klarna QR payments on Terminal smart readers capable of QR display. When Terminal requires customer interaction for Klarna, the PaymentIntent returns `next_action.klarna_display_qr_code` with QR data, PNG and SVG image URLs, and an expiration timestamp. The customer scans the code and completes the flow in the Klarna mobile app. If QR generation is unavailable, the flow falls back to the standard redirect URL method.
+
+The REST table adds returned `location` and `reader` under `payment_method_details.klarna` on Charge, PaymentAttemptRecord, and PaymentRecord for reader-originated payments. The direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. The changelog leaves reader models, markets, account entitlement, expiry duration, and capture rules unspecified. See [[source-stripe-klarna#Key takeaways|Klarna]] for its separate product and private-preview scope and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
 
 ### Affirm: `return_url` required
 
@@ -66,4 +83,6 @@ Scan QR code with mobile phone in sandbox → URL goes to Stripe-hosted test pay
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-dahlia-2026-04-22-klarna-payments-with-terminal-readers-qr-code-support-2026-11-07|April 2026 Dahlia Terminal Klarna QR support changelog]]
+- [[raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07|May 28, 2025 Terminal WeChat Pay and Affirm preview changelog]]
 - [[stripe-terminal-additional-payment-methods-2025]] — verbatim additional payment methods guide (921 lines; all 5 platforms)

@@ -1,0 +1,78 @@
+---
+title: "Control Billing Details Collection in the Payment Element"
+type: source
+date_ingested: 2026-04-21
+date_updated: 2026-12-03
+original_format: webpage
+raw_files:
+  - "stripe-changelog-endive-2026-09-30-strict-billing-details-validation-2026-11-07.md"
+  - "stripe-payment-element-billing-details-2025.md"
+tags: [stripe, payment-element, billing-details, address-collection, fields, if_required, never, auto]
+---
+
+## Summary
+
+Reference guide for the `fields.billingDetails` option on the Payment Element. Three modes control how billing details (address, name, email) are collected.
+
+## The Three Modes
+
+| Mode | Behavior | Trade-off |
+| --- | --- | --- |
+| `auto` (default) | Stripe decides per payment method based on friction vs auth rate | Best balance |
+| `never` | Field hidden for all payment methods; **must** pass value manually at confirm time | Requires manual injection at confirm |
+| `if_required` | Collect only fields strictly required per payment method | Higher network fees (IC+ pricing); potential auth rate impact |
+
+Can be set globally (all billing fields) or per-field: `address`, `name`, `email`.
+
+## `never` Pattern
+
+```js
+// Create — hide address
+elements.create('payment', { fields: { billingDetails: { address: 'never' } } });
+
+// Confirm — must manually supply hidden fields
+stripe.confirmPayment({
+  payment_method: {
+    billing_details: {
+      address: { line1: '123 Main Street', city: 'Anytown', country: 'US', postal_code: '12345' }
+    }
+  }
+});
+```
+
+**Critical**: failing to pass hidden fields at confirm time will break payment methods that require them.
+
+### September 2026 Endive Stripe.js required billing details
+
+In Endive Stripe.js, Elements with Checkout Sessions must supply any required billing field whose collection is disabled with `fields.billingDetails` set to `never`. If required data is still missing at `checkout.confirm()`, Stripe.js throws an integration error. Optional fields such as `address.line2` are exempt. Previous Stripe.js major versions retain the earlier behavior. Leave fields you do not collect as `auto`, so the Element can collect them when required. Use the global `never` setting only if your integration supplies all applicable details (changelog raw lines 9–25).
+
+- **Name and address.** Use `updateBillingAddress()`, the `billingAddress` confirmation option, or the Billing Address Element.
+- **Automatic tax.** With Payment Element billing-address collection disabled, Stripe directs you to supply the tax address through the Address Element or `updateBillingAddress()`, and to omit `billingAddress` at confirmation. See [[source-stripe-checkout-collect-taxes#Address Collection for Tax|address collection for tax]].
+- **Email.** Use `updateEmail()` before confirming, or supply `email` to `checkout.confirm()`.
+- **Phone.** Enable `phone_number_collection.enabled` on the Checkout Session, call `updatePhoneNumber()`, or pass `phoneNumber` to `checkout.confirm()`.
+
+The capture gives no exact error code or exhaustive required-fields matrix. This browser change applies to the Checkout Sessions SDK. The standalone `stripe.confirmPayment()` example above follows its own path. See [[source-stripe-collect-addresses#API Path Differences|address collection API paths]] (changelog raw lines 27–44).
+
+- [[source-stripe-js-custom-checkout-create-payment-element]] — November 2026 Stripe guide — Create a Payment Element.
+
+## `if_required` Pattern
+
+```js
+elements.create('payment', { fields: { billingDetails: { address: 'if_required' } } });
+```
+
+Reduces friction but may increase network fees (IC+ pricing plans) and affect authorization rates.
+
+## Address Element Integration
+
+For full billing address collection, use the Address Element in billing mode alongside the Payment Element — billing details attach automatically at confirmation.
+
+## Related Pages
+
+- [[source-stripe-payment-element]] — primary Payment Element source
+- [[stripe-address-element]] — Address Element for full billing address collection
+
+## Raw Sources
+
+- [[raw/stripe-changelog-endive-2026-09-30-strict-billing-details-validation-2026-11-07|September 30, 2026 Endive Stripe.js billing details validation changelog]]
+- [[stripe-payment-element-billing-details-2025]] — verbatim billing details control guide

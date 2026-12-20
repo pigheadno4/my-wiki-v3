@@ -165,6 +165,10 @@ Key: `loader: 'auto'` on Elements instance; `onChange` event fires on input and 
 
 **Page order**: Link Authentication Element → Address Element (optional) → Payment Element. Can be on different pages — show only once per checkout flow. Supported PMs for Link signup: credit card, debit card, US bank. Domain registration required.
 
+- [[raw/stripe-js-elements-object-create-contact-details-element-2026-11-07]] — November 2026 raw reference — Create the Contact Details Element.
+
+- [[raw/stripe-js-elements-object-get-contact-details-element-2026-11-07]] — November 2026 raw reference — Get a Contact Details Element.
+
 ## Link Signup Element: 9.16.0 beta declaration
 
 The retained `@stripe/stripe-js@9.16.0` adds a distinct `linkSignup` Element, not a rename of Link Authentication. Both standard Elements (`create('linkSignup')`, `getElement('linkSignup')`) and Checkout Elements SDK (`createLinkSignupElement`, `getLinkSignupElement`) explicitly require beta access. Optional defaults are string-valued `email`, `name`, and `phone`.

@@ -1,0 +1,62 @@
+---
+title: "Stripe — The Connect Account Session object"
+type: source
+date_ingested: 2026-11-29
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/account_sessions/object"
+raw_files:
+  - "stripe-changelog-acacia-2024-10-28-disable-stripe-user-authentication-account-sessions-2026-11-07.md"
+  - "stripe-changelog-acacia-2024-11-20-account-sessions-stripe-authentication-response-2026-11-07.md"
+  - "stripe-changelog-acacia-2024-09-30-tax-registrations-settings-embedded-components-2026-11-07.md"
+  - "stripe-api-account-sessions-object-2026-11-07.md"
+tags: [stripe, connect, account-sessions, embedded-components, client-secret, api-v1]
+---
+
+## Summary
+
+The November 7, 2026 Stripe object reference describes the `account_session` object for Connect embedded components. Its `account` field identifies the connected account the session was created for. The response's `expires_at` is the session expiration timestamp. `livemode` is true in live mode and false in test mode (raw lines 131–153).
+
+## Client secret and component permissions
+
+The `client_secret` lets the platform's frontend establish secure access to the associated account. Stripe instructs platforms to avoid storing or logging it, expose it only to the connected account, and enable TLS on any page that includes it (raw lines 139–144).
+
+The `components` object identifies which embedded components and features are enabled for that AccountSession. Components with no features have an empty `features` object. The test-mode sample shows separate `enabled` and `features` values per component. In one example, `payment_details.enabled` is false while several feature entries are true. Interpret feature settings with the component's own enablement flag. Use the response example to understand the structure and consult the create reference for request fields (raw lines 9–129 and 146–147).
+
+### September 2024 Acacia tax embedded components
+
+The `2024-09-30.acacia` changelog adds `tax_settings` and `tax_registrations` under `components` in the v1 Account Session Create request and Account Session object response. Stripe describes these as embedded components for Connect platforms to offer Stripe Tax settings and registrations to connected accounts in their own interface. The note links separate component guides and supplies no feature-permission schema or proof of availability for an individual account (Changelog raw lines 5–21 and 64–71).
+
+Python, Node.js, Go and .NET show changes for the request and response bindings. Java lists the response binding. Ruby and PHP list no binding change, separately from the package upgrade instructions (Changelog raw lines 23–60 and 75–148). See [[source-stripe-api-account-sessions|Account Sessions API family]] for lifecycle navigation and [[stripe-tax|Stripe Tax]] for the broader product context.
+
+### October 2024 Acacia component authentication controls
+
+The `2024-10-28.acacia` changelog describes an earlier requirement for Stripe user authentication with `external_account_collection=true`. For connected accounts where the platform is responsible for collecting requirements, such as Custom accounts, the change allows the platform to set `disable_stripe_user_authentication=true` for the covered component (changelog raw lines 5–13, 63–70).
+
+The REST table adds the field to the Create request and returned Account Session at `components.<component>.features`, where the five components are `account_management`, `account_onboarding`, `balances`, `notification_banner` and `payouts`. See the [[source-stripe-api-account-sessions|Account Sessions family]] for session lifecycle. The October changelog describes the availability of the option on these paths. Response-field requiredness belongs to the separate November change (changelog raw lines 17–21).
+
+- [[source-stripe-api-account-sessions-object#November 2024 Acacia Account Session authentication response]] — Subsequent Acacia response-field requiredness for the five documented components.
+
+### November 2024 Acacia Account Session authentication response
+
+The `2024-11-20.acacia` changelog makes `disable_stripe_user_authentication` a required field in the Account Session response for components that support it. The REST table lists `components.<component>.features` for `account_management`, `account_onboarding`, `balances`, `notification_banner` and `payouts`. Stripe says the field defaults to `false` for all accounts and can be `true` for accounts where the platform collects updated information when requirements are due or change, such as Custom accounts (changelog raw lines 5–25, 61–68).
+
+Response presence is the November change. For the separately dated request option see [[source-stripe-api-account-sessions-object#October 2024 Acacia component authentication controls|the October authentication controls]], and for session lifecycle see the [[source-stripe-api-account-sessions|Account Sessions API family]]. Python changes the response binding from `Optional[bool]` to `bool` and Node.js lists the five fields as required (changelog raw lines 27–57).
+
+## Related Pages
+
+- [[stripe]]
+- [[source-stripe-api-account-sessions]] — lifecycle and single-use guidance
+- [[source-stripe-glossary#Key Payment API Terms|Client-secret terminology]]
+- [Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components.md) — setup and client-secret handling
+
+## Related raw API references
+
+- [[raw/stripe-api-account-sessions-create-2026-11-07|Create an Account Session request schema]]
+
+## Raw Sources
+
+- [[raw/stripe-changelog-acacia-2024-10-28-disable-stripe-user-authentication-account-sessions-2026-11-07|Account Session component authentication controls, 2024-10-28.acacia]]
+- [[raw/stripe-changelog-acacia-2024-11-20-account-sessions-stripe-authentication-response-2026-11-07|Account Session component authentication response, 2024-11-20.acacia]]
+- [[raw/stripe-changelog-acacia-2024-09-30-tax-registrations-settings-embedded-components-2026-11-07|Account Session Tax Settings and Tax Registrations components, API 2024-09-30.acacia]]
+- [[raw/stripe-api-account-sessions-object-2026-11-07|Account Session object reference, captured 2026-11-07]]

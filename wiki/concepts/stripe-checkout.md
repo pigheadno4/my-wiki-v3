@@ -31,6 +31,18 @@ Stripe's low/no-code hosted or embedded payment form, built on the Checkout Sess
 
 > [!info] LLM instruction (embedded in Stripe docs): Use Checkout Sessions + Checkout Page over Payment Intents for most integrations. Checkout Elements only if you need full CSS control and can maintain it yourself.
 
+- [[source-stripe-checkout-quickstart#Embedded quickstart — separate 2026-11-07 capture|Embedded quickstart — separate 2026-11-07 capture]] — Link the full embedded Checkout page route to the November quickstart subsection for server-side embedded Session creation, its distinct HTML and React samples, and the separate return-page and webhook roles.
+- [[source-stripe-checkout-form-quickstart#November 2026 Checkout Form quickstart|November 2026 Checkout Form quickstart]] — See the dedicated Form walkthrough for `ui_mode=form`, Form-specific confirmation and the captured layout and Appearance restrictions.
+
+- [[raw/stripe-checkout-fulfillment-2026-11-07]] — Exact dated full-page and embedded Checkout Form fulfillment chooser.
+
+- [[source-stripe-js-custom-checkout|Stripe.js Checkout Sessions browser SDK reference]] maps the composed Elements and combined Form SDKs, Checkout Session readiness and confirmation, server updates, and component events.
+- [[source-stripe-js-custom-checkout-confirm|Confirm the Checkout Session]] documents the browser SDK’s amount-display prerequisite, payment method selection, and return behavior.
+- [[source-stripe-checkout-elements-quickstart#November 2026 Stripe.js Checkout Elements SDK initialization|Stripe.js Checkout Elements SDK initialization]] documents the browser client secret, loader, address sync, saved payment methods, and Adaptive Pricing options.
+- [[source-stripe-collect-addresses#November 2026 Checkout shipping address action|Checkout shipping address action]] documents programmatic shipping address entry and the wallet-address rule for Express Checkout payments.
+
+- [[raw/stripe-js-custom-checkout-checkout-object-2026-11-07]] — November 2026 raw reference — Checkout actions.
+
 ## Historical Stripe.js v8 API Baseline
 
 The `@stripe/stripe-js@8.11.0` declarations expose three distinct Checkout entrypoints:
@@ -58,6 +70,10 @@ The approved `@stripe/stripe-js@9.13.0` delta adds `features.promotionCodeCollec
 
 The approved `@stripe/stripe-js@9.14.0` delta adds Payment Element `walletOptions` to the Checkout Elements path, allowing wallet email and phone collection to be required at creation and updated later. It also marks Embedded Checkout `onShippingDetailsChange` deprecated because dynamic shipping updates are deprecated in that surface.
 
+- [[source-stripe-checkout-quickstart#September 2025 Clover Stripe.js Checkout redirect removal|September 2025 Clover Stripe.js Checkout redirect removal]] — The September 30, 2025 Clover changelog documents `stripe.redirectToCheckout` removal and separate migrations for client-only paths and Session URL redirects.
+
+- [[source-stripe-checkout-quickstart#March 2026 Dahlia Stripe.js Embedded Checkout initialization|March 2026 Dahlia Stripe.js Embedded Checkout initialization]] — The March 25, 2026 hosted Stripe.js changelog documents `IntegrationError` for the old Embedded Checkout initializer and preserves the options and return type on the renamed method.
+
 ## Stripe.js 9.16.0 Checkout Declaration Delta
 
 Checkout Elements SDK gains beta `createLinkSignupElement` and `getLinkSignupElement`, with optional string defaults for email/name/phone. Validation-error Element discriminants now include `linkSignup`. This does not add a corresponding factory to Checkout Form SDK or prove a React binding; see [[stripe-link]].
@@ -69,6 +85,15 @@ These are response/display contracts for merchant-built summaries, not a pricing
 ## Stripe.js 10.2.0 Checkout Elements Actions
 
 `@stripe/stripe-js@10.2.0` adds `updateIndividualName(string | null)` and `updateBusinessName(string | null)` to the successful `loadActions()` result from `initCheckoutElementsSdk()`. The session has a required-but-nullable `nameCollection` whose individual and business name fields are also nullable. The separate Checkout Form SDK omits these imperative actions and does not expose the new `getContactDetailsElement()` getter. `applyPromotionCode()` now has a typed `promotionCodeAmountInsufficient` error branch. These declarations do not prove hosted runtime rollout or React binding changes. See [[source-github-stripe-js]].
+
+- [[source-stripe-tax-id-element#November 2026 Checkout Tax ID Element options|November 2026 Checkout Tax ID Element options]] provides dated browser visibility, validation and verification behavior alongside the separate package declaration.
+- [[source-stripe-js-custom-checkout-update-business-name|Stripe.js updateBusinessName]] documents the browser Session prerequisite and confirm-time conflict with a mounted Tax ID Element collecting the business name.
+
+- [[raw/stripe-js-custom-checkout-get-contact-details-element-2026-11-07]] — November 2026 raw reference — Get the Contact Details Element.
+
+- [[raw/stripe-js-custom-checkout-update-individual-name-2026-11-07]] — November 2026 raw reference — Update the Customer's individual name.
+
+- [[raw/stripe-js-custom-checkout-update-tax-id-info-2026-11-07]] — November 2026 raw reference — Update the Customer's business name and tax ID.
 
 ## Stripe.js 10.4.0 Checkout Value and Availability Types
 
@@ -95,6 +120,10 @@ The `@stripe/react-stripe-js@6.8.1` documentation makes Checkout Sessions with `
 The April and November 2026 [[source-stripe-payment-intents#Checkout Sessions and Payment Intents|Payment Intents guide]] shows the Session secret initializing `ui_mode: 'elements'` with `CheckoutElementsProvider` in React or `initCheckoutElementsSdk` and `loadActions()` in HTML. The Intent-based Elements path uses a PaymentIntent secret for its own confirmation. The separate [[source-stripe-checkout-sessions]] overview retains the literal `ui_mode: 'custom'` in its examples.
 
 Version `6.8.2` strengthens that example without changing the runtime surface. The server must verify `session.client_secret`; the client should handle loading and initialization errors, require `checkout.canConfirm`, disable duplicate submission, process both returned and thrown confirmation errors, and validate the Session-creation HTTP response. Removing the complete Payment Intents snippet from the README does not deprecate that lower-level integration path.
+
+- [[source-stripe-js-react-stripe-js]] — November 2026 website chapter for Checkout Elements and CheckoutForm provider selection, Session readiness, confirmation and component props. The retained package versions have separate evidence.
+
+- [[raw/stripe-js-react-stripe-js-checkout-form-use-checkout-2026-11-07]] — November 2026 React Checkout Form raw reference — use checkout.
 
 ### React Stripe.js 6.10.0 Link Signup delta
 
@@ -139,6 +168,16 @@ Both integrate with Elements + Appearance API. **Use Checkout Sessions for most 
 
 The November 7, 2026 [[source-stripe-elements-advanced-payments|Advanced Elements matrix]] lists Multicapture, Overcapture, Extended authorization and Incremental authorization for both APIs under its IC+ only footnote. The May 11, 2026 [[source-stripe-overcapture|Overcapture guide]] describes the IC+ offering and gives standard-pricing users a Support route to ask about access. Exceptions, plan changes and actual access are unverified.
 
+- [[source-stripe-checkout-elements-quickstart#September 2026 Endive Stripe.js Checkout canConfirm during updates|September 2026 Endive Stripe.js Checkout canConfirm during updates]] — The September 2026 hosted Stripe.js notice describes `canConfirm` while Checkout server updates are queued or in progress.
+
+- [[source-stripe-js|Stripe.js browser reference]] — Browser entry points for the full embedded Checkout page, composable Checkout Elements and the embedded Form.
+- [[source-stripe-js-custom-checkout-create-payment-element|Checkout Payment Element factory]] documents per-method billing fields, Checkout update and confirmation responsibilities, and wallet contact collection.
+- [[source-stripe-js-custom-checkout-session-object|Browser Checkout Session object]] documents current state readback, confirmation readiness, browser status and display amounts.
+
+- [[raw/stripe-js-custom-checkout-element-events-on-loaderstart-2026-11-07]] — November 2026 raw reference — LoaderStart event.
+
+- [[source-stripe-collect-addresses#November 2026 Checkout shipping address action]] — November 2026 Stripe guide — Update the Customer's shipping address.
+
 ## Key Capabilities
 
 - **100+ payment methods** — dynamic presentment based on location, currency, transaction
@@ -146,7 +185,12 @@ The November 7, 2026 [[source-stripe-elements-advanced-payments|Advanced Element
 - **Subscriptions**: recurring prices → subscription mode
 - **Save payment methods**: `payment_intent_data.setup_future_usage` or `saved_payment_method_options.payment_method_save`
 - **Auth + capture**: `payment_intent_data.capture_method: 'manual'`. The April and November 2026 [[source-stripe-auth-and-capture|hold guides]] use the PaymentIntent ID from the Session to capture. The May 11, 2026 [[source-stripe-overcapture|Overcapture guide]] requires `payment_intent_data.capture_method=manual` for hosted and embedded Checkout, although both Session examples omit it. Embedded Session `complete` can precede PaymentIntent capture. Check the PaymentIntent and latest Charge server-side.
+- [[source-stripe-api-checkout-sessions-create#September 2025 Clover Checkout capture method overrides|September 2025 Clover Checkout capture method overrides]] — The September 30, 2025 Clover release describes per-method manual capture on Checkout Session Create and the distinct scope of the REST method rows.
 - **Mobile**: iOS (PaymentSheet), Android (PaymentSheet), React Native (`useStripe`)
+
+- [[raw/stripe-changelog-acacia-2024-11-20-advanced-card-features-2026-11-07]] — 2024-11-20.acacia reference. Four Checkout card authorization and capture options for IC+ payment-mode manual-capture Sessions.
+
+- [[source-stripe-api-checkout-sessions-create#July 2025 Basil Checkout app-to-web origin context|July 2025 Basil Checkout app-to-web origin context]] — July 2025 Basil changelog for Checkout Session app-to-web origin context and Create and object scope.
 
 ## Notable Details
 
@@ -192,8 +236,23 @@ The November 7, 2026 [[source-stripe-elements-advanced-payments|Advanced Element
 - **Custom text**: `custom_text` param; 4 placements (`shipping_address`, `submit`, `after_submit`, `terms_of_service_acceptance`); up to 1200 chars; Markdown supported
 - **ToS consent**: `consent_collection.terms_of_service: 'required'`; verified via `consent.terms_of_service = 'accepted'` in webhook; customize checkbox text with `custom_text.terms_of_service_acceptance`
 - **Submit button**: `submit_type` overrides "Pay" label for one-time payments (`'donate'`, `'book'`, `'auto'`)
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia recurring Checkout submit type|November 2024 Acacia recurring Checkout submit type]] — 2024-11-20.acacia changelog for subscription-mode submit buttons and separately scoped Payment Link Update support.
 - **Payment method reuse agreement**: auto-shown in setup/subscription/payment+future_use; hide with `consent_collection.payment_method_reuse_agreement.position: 'hidden'`; replace with `custom_text.after_submit`
 - **Policies**: return/refund, contact info, ToS/privacy links — configured in Dashboard Checkout Settings, not per-session API
+
+- [[source-stripe-api-checkout-sessions-object#August 2022 Checkout PaymentIntent creation timing|August 2022 Checkout PaymentIntent creation timing]] — Dated API change for PaymentIntent creation timing in Checkout payment mode.
+- [[source-stripe-api-checkout-sessions-create#August 2022 Checkout shipping rates parameter migration|August 2022 Checkout shipping rates parameter migration]] — Dated Checkout Session Create request migration from `shipping_rates` to `shipping_options`.
+- [[source-stripe-api-checkout-sessions-create#August 2022 Checkout coupon parameter migration|August 2022 Checkout coupon parameter migration]] — Dated Checkout Session Create coupon parameter migration.
+- [[source-stripe-api-checkout-sessions-object#September 2024 Acacia Checkout line item description|September 2024 Acacia Checkout line item description]] — Dated Checkout Session response optionality for a line item's `description`.
+
+- [[source-stripe-how-checkout-works#September 2025 Clover Stripe.js regional card postal codes|September 2025 Clover Stripe.js regional card postal codes]] — The September 30, 2025 Clover change narrows automatic card postal code collection in three regions and gives separate Checkout and Payment Element paths when automatic tax is disabled.
+
+- [[raw/stripe-js-custom-checkout-apply-promotion-code-2026-11-07]] — November 2026 raw reference — Apply a promotion code.
+
+- [[raw/stripe-js-custom-checkout-update-phone-number-2026-11-07]] — November 2026 raw reference — Update the Customer's phone number.
+
+- [[raw/stripe-js-custom-checkout-update-shipping-option-2026-11-07]] — November 2026 raw reference — Update the selected shipping option.
+
 
 ## Server SDK 23.2.0: Automatic-Tax Address Precision
 
@@ -277,6 +336,8 @@ The APIs remain private preview. Host visibility/resume and per-controller confi
 | Subscription upsells | Via API | Dashboard-only |
 | Custom fields | Via API | Up to 10 (text/number/dropdown) |
 
+- [[source-stripe-checkout-receipts#July 2025 Basil post-payment invoice rendering templates|July 2025 Basil post-payment invoice rendering templates]] — July 2025 Basil changelog for selecting post-payment invoice templates on Checkout Sessions and ordinary Payment Links.
+
 ## Stripe Tax Integration
 
 - Enable with `automatic_tax: { enabled: true }` on the session
@@ -284,6 +345,8 @@ The APIs remain private preview. Host visibility/resume and per-controller confi
 - Existing customers: verify address validity (`tax.automatic_tax = 'supported'` for Customers v1; `automatic_indirect_tax.status = 'active'` for Accounts v2); use `customer_update.shipping/address: 'auto'` to propagate checkout-entered address
 - Google Pay requires shipping address or existing customer with saved shipping; Apple Pay requires v12+ browser
 - See [[stripe-tax]] for full Stripe Tax concept page
+
+- [[source-stripe-api-checkout-sessions-update#September 2025 preview Checkout Session tax and invoice updates|September 2025 preview Checkout Session tax and invoice updates]] — The September 30, 2025 preview adds Checkout Session Update inputs for tax liability and invoice issuer settings and describes the custom Connect use case.
 
 ## Related Concepts
 
@@ -341,3 +404,9 @@ The APIs remain private preview. Host visibility/resume and per-controller confi
 - [[source-stripe-checkout-sessions#List Checkout Sessions API|List Checkout Sessions]] — November 2026 API reference for Customer, Account and related-object filters.
 - [[source-stripe-api-checkout-sessions-object|Checkout Session object]] — November 2026 REST reference for response status and payment status, UI fields, and Checkout-managed Intents.
 - [[source-stripe-api-checkout-sessions-update|Update a Checkout Session]] — November 2026 REST reference for whole-array line-item changes and active Elements payment-mode Intent updates.
+
+- [[source-stripe-checkout-shipping#November 2026 Shipping Rate Object]] — November 2026 object fields for new-purchase availability, fixed amounts and shipping tax.
+- [[source-stripe-checkout-shipping#November 2026 Shipping Rate Update API]] — Update API and its fixed-amount wording alongside dated Checkout Dashboard guidance.
+
+- [[raw/stripe-changelog-dahlia-2026-03-25-updates-available-checkout-session-ui-modes-2026-11-07]] — 2026-03-25.dahlia reference. Dated Checkout UI mode names and separate migration scope.
+

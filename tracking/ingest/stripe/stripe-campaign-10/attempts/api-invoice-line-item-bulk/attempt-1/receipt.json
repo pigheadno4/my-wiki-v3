@@ -1,0 +1,72 @@
+{
+  "job_id": "api-invoice-line-item-bulk",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-line-item/bulk",
+  "raw_path": "raw/stripe-api-invoice-line-item-bulk-2026-11-07.md",
+  "raw_sha256": "a2d3054ba9595a1e9c283d8bf5aca1a558cb400561418a69a651007d395c53af",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 111
+    },
+    {
+      "start": 112,
+      "end": 222
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This is only possible when an invoice is still a draft.",
+      "location": "raw/stripe-api-invoice-line-item-bulk-2026-11-07.md:7"
+    },
+    {
+      "text": "curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}}/add_lines",
+      "location": "raw/stripe-api-invoice-line-item-bulk-2026-11-07.md:25"
+    },
+    {
+      "text": "-d \"lines[1][invoice_item]={{INVOICEITEM_ID}}\"",
+      "location": "raw/stripe-api-invoice-line-item-bulk-2026-11-07.md:30"
+    },
+    {
+      "text": "The updated invoice with newly added line items is returned upon success.",
+      "location": "raw/stripe-api-invoice-line-item-bulk-2026-11-07.md:222"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe topics through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 658–662 and 695–699 plus bulk invoice search",
+      "finding": "Provides draft invoice source and concept routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 46–74",
+      "finding": "Explains draft additions and pending items without batch mutation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 56–83",
+      "finding": "Distinguishes draft and pending items; does not cover direct multi-line mutation."
+    }
+  ],
+  "findings": [
+    "The authenticated POST adds multiple lines only to an existing draft invoice. Invoice ID and lines are required; invoice_metadata is optional.",
+    "The versioned example includes an inline amount/description and an existing Invoice Item reference. Success returns the updated invoice; otherwise the call raises an error."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing wiki describes single invoice-item creation. A reviewed addition for the batch operation should distinguish its draft state and two illustrative line-input paths.",
+  "proposed_routing": "Use Adding items to invoices in source-stripe-subscriptions-invoices.md and route from Working with the draft window in the concept.",
+  "uncertainties": [
+    "The response example's lines.url points to an upcoming invoice route. It does not change the POST target.",
+    "Nested line parameters and errors are linked, and the capture does not establish batch size, atomicity, or specific errors."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/invoice-line-item/bulk documents adding multiple lines to a draft invoice only (raw lines 5-7) via secret-key POST /v1/invoices/{id}/add_lines (shown API version 2026-10-28.endive, raw lines 22-31). Example setup creates a Customer, Invoice, Price and Invoice Item. The request combines an amount/description line and an existing Invoice Item reference (raw lines 9-30). Invoice id and lines are required, and invoice_metadata is optional (raw lines 209-218). Success returns an updated invoice with new lines; otherwise the call raises an error (raw lines 220-222). The sample is test-mode and draft (raw line 169 and raw lines 191-197). Its upcoming lines URL (raw line 167) does not change the POST target. No endpoint batch size, error code, atomicity, or executed payment is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoice-line-item/bulk. The Stripe index links Stripe Subscription Invoices, whose Adding items to invoices section explains one-item creation and pending-vs-draft targeting. Extend this route with the draft-only batch POST and required lines, retaining the explicit line fields versus existing item example (raw line 7, raw lines 24-30 and raw lines 209-215). Keep the shown API version and updated-invoice/error behavior (raw line 27 and raw lines 220-222). The nested lines and errors links are navigation for unread details. The upcoming lines sample URL at raw line 167 is illustrative and does not establish retrieval or preview behavior. Preserve gaps on batch size and partial failures."
+  }
+}

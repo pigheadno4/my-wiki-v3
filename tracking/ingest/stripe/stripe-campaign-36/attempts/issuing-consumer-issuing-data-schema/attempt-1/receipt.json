@@ -1,0 +1,78 @@
+{
+  "job_id": "issuing-consumer-issuing-data-schema",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/consumer-issuing/data-schema",
+  "raw_path": "raw/stripe-issuing-consumer-issuing-data-schema-2026-11-07.md",
+  "raw_sha256": "3330c528bd941658735daae2cd88c2b7e87f0f21fd8805686bde0c771d8e0992",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 160
+    },
+    {
+      "start": 161,
+      "end": 220
+    }
+  ],
+  "quotes": [
+    {
+      "text": "An Issuing FundingObligation represents how much money a platform owes to Stripe, and the status of repayment.",
+      "location": "raw/stripe-issuing-consumer-issuing-data-schema-2026-11-07.md:16"
+    },
+    {
+      "text": "When the grace period for fulfilling this obligation ends. After this time passes and the obligation isn’t paid, authorizations start to decline.",
+      "location": "raw/stripe-issuing-consumer-issuing-data-schema-2026-11-07.md:33"
+    },
+    {
+      "text": "The credit policy archive contains a full historical record of all states a credit policy has taken.",
+      "location": "raw/stripe-issuing-consumer-issuing-data-schema-2026-11-07.md:85"
+    },
+    {
+      "text": "The ID of the object responsible for the ledger entry.",
+      "location": "raw/stripe-issuing-consumer-issuing-data-schema-2026-11-07.md:125"
+    },
+    {
+      "text": "ID of the balance transaction describing the reversal of the balance due to repayment failure.",
+      "location": "raw/stripe-issuing-consumer-issuing-data-schema-2026-11-07.md:161"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes and Companies, lines 5–23",
+      "finding": "The root catalog routes Stripe product documentation to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Issuing query link at 5389 and Sigma queries and data schemas at 5405–5410",
+      "finding": "Existing analytical index includes generic Issuing data, with space for the Consumer Credit schema."
+    },
+    {
+      "path": "wiki/sources/source-stripe-data-query-issuing-data.md",
+      "scope": "November 2026 Stripe Issuing data queries and Issuing table joins, lines 12–20",
+      "finding": "The source lists cards, cardholders, authorization and transaction analytics, whereas the Consumer Credit guide supplies obligations, repayments, underwriting and statements."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions and Funding, lines 52–85 and 125–127",
+      "finding": "Existing product routes distinguish authorization lifecycle and funding instructions from dated analytical tables."
+    }
+  ],
+  "findings": [
+    "The guide distinguishes platform FundingObligations owed to Stripe, consumer statements and repayments, and Stripe Data Pipeline processing metadata from Sigma.",
+    "Funding due time yields past_due; unpaid beyond the grace period causes authorizations to begin declining. Credit period and transaction window visibility depend on connected, platform or reserve scope.",
+    "The policy archive is historical; its credit_policy_id connects to the current policy. Upcoming changes are timed to 00:00 UTC. Ledger source_id/source_type identify the source object.",
+    "Repayment allocation and failure reversal links have distinct columns. A reversed timestamp is present but reversed is not listed as repayment status. Underwriting has application and proactive origins with the deadline qualified to application initiation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The consumer program’s analytical table names, debt attribution, policy history, ledger foreign keys, reversal readback and coverage limitations provide distinct durable retrieval value.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-consumer-issuing-data-schema.md under wiki/stripe-index.md#Sigma queries and data schemas or #api/issuing, with reciprocal links from wiki/sources/source-stripe-data-query-issuing-data.md#November 2026 Stripe Issuing data queries and wiki/concepts/stripe-issuing.md#Funding.",
+  "uncertainties": [
+    "This is a dated analytic schema with newest schema available in the Sigma Dashboard. It supplies no executed query, current account-specific access, warehouse latency result or REST payload/version equivalence.",
+    "Raw listed enums must stay separate from operational status descriptions and event triggers. In particular the repayment reversal timestamp does not add a reversed enum."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/consumer-issuing/data-schema documents a dated Consumer Credit Issuing schema in Sigma and Stripe Data Pipeline. issuing_funding_obligations measures platform debt to Stripe, distinct from statements for consumer debt. Due time makes it past_due and remaining unpaid beyond the grace period causes authorizations to start declining. batch_timestamp is Data Pipeline processing metadata absent from Sigma, and credit and transaction period fields have connected-account, platform and reserve qualifications (raw lines 9-40). connected_accounts represents consumers in this program. Current credit policies and their archive have separate tables, with history linked by credit_policy_id and upcoming changes effective at 00:00 UTC (raw lines 42-110). Credit-ledger entries carry source_id and source_type across authorizations, adjustments, repayments, disputes and transactions. Adjustments have separate reason keys (raw lines 112-142). Repayments show allocations to fees, interest and principal with distinct balance-transaction and failure-reversal links. The reversal timestamp appears without a reversed repayment status enum in that table (raw lines 144-168). Underwriting records distinguish incoming applications from proactive decisions and scope the stated 30-day deadline to application-initiated underwriting. Statements capture end-of-period balances, UTC midnight boundary and due-day fields, minimum and PDF (raw lines 170-220). This is analytical schema evidence without proof of runtime access, exact current warehouse tables or REST types.",
+    "Q2": "https://docs.stripe.com/issuing/consumer-issuing/data-schema is source_required. Add a dated source under wiki/stripe-index.md#Sigma queries and data schemas or #api/issuing, and cross-link wiki/sources/source-stripe-data-query-issuing-data.md#November 2026 Stripe Issuing data queries plus wiki/concepts/stripe-issuing.md#Funding. Existing Issuing analytics cover transaction and authorization joins, while this guide adds Consumer Credit debt attribution, connected-policy history, ledger source attribution, reversal readback and underwriting/statement schemas (raw lines 11-40, raw lines 49-110, raw lines 112-220). The primary’s product-specific tables are factual snapshot evidence. The API and workflow headings linked beside the tables navigate distinct contracts, with archive explicitly marked as having no applicable API reference (raw lines 80-85, raw lines 112-131, raw lines 144-147, raw lines 170-204). Preserve Data Pipeline versus Sigma metadata, connected/platform/reserve distinctions, and field names/enum limits without deriving general runtime behavior (raw lines 26-40, raw lines 160-168)."
+  }
+}

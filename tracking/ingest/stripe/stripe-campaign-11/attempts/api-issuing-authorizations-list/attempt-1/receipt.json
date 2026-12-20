@@ -1,0 +1,79 @@
+{
+  "job_id": "api-issuing-authorizations-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/authorizations/list",
+  "raw_path": "raw/stripe-api-issuing-authorizations-list-2026-11-07.md",
+  "raw_sha256": "562f676d75cf647a0332c8b88a0d9ce974b37c1ce767268058f33073e377c547",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 130
+    },
+    {
+      "start": 131,
+      "end": 202
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The objects are sorted in descending order by creation date, with the most recently created object appearing first.",
+      "location": "raw/stripe-api-issuing-authorizations-list-2026-11-07.md:7"
+    },
+    {
+      "text": "One of `pending`, `closed`, or `reversed`.",
+      "location": "raw/stripe-api-issuing-authorizations-list-2026-11-07.md:186"
+    },
+    {
+      "text": "The authorization was expired without capture.",
+      "location": "raw/stripe-api-issuing-authorizations-list-2026-11-07.md:192"
+    },
+    {
+      "text": "The authorization was created and is awaiting approval or was approved and is awaiting",
+      "location": "raw/stripe-api-issuing-authorizations-list-2026-11-07.md:195"
+    },
+    {
+      "text": "If no more authorizations are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-issuing-authorizations-list-2026-11-07.md:202"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 521–527 and 869–885",
+      "finding": "Routes to Radar for Issuing, which does not provide historic authorization selection filters."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 12–28",
+      "finding": "Describes preapproval decision scoring, not Authorization query or state interpretation."
+    },
+    {
+      "path": "raw/stripe-api-issuing-authorizations-2026-11-07.md",
+      "scope": "Fully read lines 1–70",
+      "finding": "Family overview gives the list link, purchase Authorization identity and events; it does not specify status filter scope."
+    }
+  ],
+  "findings": [
+    "Issuing authorizations can be listed newest first, filtered by card, cardholder, creation range or status and paginated by cursors.",
+    "Closed may denote decline or capture; pending can indicate waiting for approval or approved awaiting capture. The status summary lists pending/closed/reversed while the detailed enum adds expired."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A status-based Issuing reconciliation can incorrectly equate closed with captured or hard-code an incomplete status filter. The separate family reference and Radar guide do not answer those questions.",
+  "proposed_routing": "Index the Issuing Authorization list source with a link from the Issuing Authorization family and separate Radar scoring context. Route exact request-validation confirmation to endpoint-specific authority.",
+  "uncertainties": [
+    "The capture does not reconcile expired's presence in enum detail against its omission from the summary. It gives no live response or detailed error behavior. Example revision is local."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/issuing/authorizations/list documents a newest-first list of Issuing Authorizations and illustrates GET /v1/issuing/authorizations with 2026-10-28.endive (raw lines 5-16). Optional card, cardholder, created and status filters and cursor pagination are listed, with limit from 1 to 100, default 10 (raw lines 165-186). Closed may be declined or captured; pending may await approval or already be approved awaiting capture. Reversed is merchant reversal. The summary omits expired, while the enum explicitly lists expiration without capture (raw lines 185-198). Separate Authorization objects populate data, empty when no more are available (raw lines 200-202). The test example shows a closed, unapproved authorization with no transactions (raw lines 114-160), not a production outcome. Exact filter enforcement, especially expired, remains unresolved.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/authorizations/list. The provider's Radar for Issuing source concerns scoring and the separate family raw only signposts listing. The type and state filters and closed-versus-captured ambiguity are factual (raw lines 165-198), and the discrepancy about expired affects filter implementations. Index the list reference under Issuing Authorizations, preserving the versioned test fixture (raw lines 11-16, raw lines 114-160), unspecified exact errors and the two status wordings. The created and capture links are navigation (raw line 173, raw line 189, raw line 195)."
+  }
+}

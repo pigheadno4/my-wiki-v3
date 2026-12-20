@@ -2,9 +2,13 @@
 title: "Stripe: ACH Direct Debit"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-06
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/ach-direct-debit"
 raw_files:
+  - "stripe-financial-connections-request-alternative-verification-method-2026-11-07.md"
+  - "stripe-changelog-clover-2026-02-25-us-bank-account-payments-transaction-purpose-2026-11-07.md"
+  - "stripe-changelog-acacia-2024-09-30-financial-connections-filters-2026-11-07.md"
   - "stripe-payments-ach-direct-debit-2026-11-07.md"
   - "stripe-ach-direct-debit-2025.md"
 tags: [stripe, ach, us-bank-account, bank-debit, mandates, disputes, refunds, financial-connections, connect]
@@ -21,11 +25,39 @@ ACH Direct Debit is a reusable, delayed-notification, nonguaranteed debit from a
 - **Captured product support:** The page lists full-page Checkout, Payment Links, embedded Checkout, Payment Element, Billing, Invoicing, Radar and Connect, with Checkout Sessions and Payment Intents/Setup Intents API paths. It marks Express Checkout Element, in-app payments, Managed Payments, Customer Portal and Terminal unsupported in this capture (new raw lines 340–362). This does not establish a particular account's entitlement.
 - **Comparison:** Instant Bank Payments is a separate Link-only route with instant confirmation and Stripe-guaranteed bank-initiated returns; ACH Direct Debit can take up to four business days to acknowledge success or failure (new raw lines 9, 22–27).
 
+### February 2026 Clover ACH transaction purpose
+
+The February 25, 2026 Clover release adds optional `payment_method_options.us_bank_account.transaction_purpose` for ACH debits. Accepted values are `goods`, `services`, `other`, and `unspecified`. The API parameter defaults to `unspecified` when omitted. The Impact prose names PaymentIntent Create and Update, and the REST change table also lists Confirm and the returned [[source-stripe-api-payment-intents-object#Overview|PaymentIntent object]] (changelog raw lines 9–23).
+
+Stripe says accurate purpose information can help address ACH network requirements for certain e-commerce purchases and that specifying it might be unnecessary. The release does not define a transaction-level compliance test. Go and .NET list narrower bindings than the REST table. The direct REST upgrade specifies `Stripe-Version: 2026-02-25.clover`. See [[stripe-ach-direct-debit#Nacha Compliance (effective 2026-03-20)|ACH classification guidance]] and [[stripe-index#Stripe API changelog navigation|release navigation]] (changelog raw lines 13–15 and 55–76).
+
 ## Timing and verification
 
 - Standard settlement is T+4 business days from payment creation, with a 21:00 US/Eastern cutoff. Faster T+2 uses a 14:00 US/Eastern cutoff and is available only to eligible US users; eligibility and activation are checked in Payment method settings. Settlement means funds become available in the Stripe balance; bank payout then follows the account's payout schedule (new raw lines 29–40). The `expected_debit_date` is an estimate, and temporary Financial Connections account numbers may delay initial settlement (new raw lines 33–35).
 - The bank account must be verified before use. Financial Connections can link an account; manual entry may use hosted microdeposit verification. The customer has 10 days to verify microdeposits, after which the PaymentIntent or SetupIntent needs new payment-method details (new raw lines 330–338). Neither verification nor provisional access guarantees the subsequent debit.
 - ACH transactions can fail during processing; a rare late bank failure can occur even after a PaymentIntent reaches `succeeded`. Stripe describes specific failure reasons and a fee in that situation (new raw lines 312–328).
+
+- [[source-stripe-api-errors#September 2025 Clover Financial Connections payment method errors]] — 2025-09-30.clover reference. Dated PaymentMethod validation codes for Financial Connections.
+
+- [[source-stripe-invoicing-ach-direct-debit#November 2026 invoicing with ACH Direct Debit]] — Hosted invoice collection with ACH Direct Debit, timing and verification scope.
+
+### September 2024 Acacia Financial Connections payment-method filters
+
+The `2024-09-30.acacia` changelog adds opt-in Financial Connections filtering for `checking` and `savings` accounts in payment-method collection. The change has no impact unless adopted. The REST table adds `filters` under `us_bank_account.financial_connections` in the relevant payment method options (Changelog raw lines 5–21 and 63–70).
+
+| REST surface | Coverage in the change table |
+| --- | --- |
+| Checkout Session | Object response |
+| Invoice and Subscription | Create and Update requests, plus object responses. The path uses `payment_settings.payment_method_options`. |
+| PaymentIntent and SetupIntent | Create, Update and Confirm requests, plus object responses. The path uses `payment_method_options`. |
+
+The Ruby and PHP Changes sections mark those SDK bindings unaffected. In the Python table, the Subscription Create and Modify binding labels link to SetupIntent Create and Update URLs. Use the REST row above for the listed Subscription routes and the SDK rows for binding navigation (Changelog raw lines 21, 23–35 and 37–59). For the separate standalone Session filter and its wider account subcategories, see [[source-stripe-api-financial-connections-sessions-create#September 2024 Acacia standalone Session subcategory filters|Financial Connections Session Create]] (Changelog raw lines 151–153).
+
+### November 2026 ACH alternative verification methods
+
+The November 7 alternative-verification guide recommends instant Financial Connections verification and describes manual account and routing number entry with microdeposits as a fallback. One or two small deposits can take 1–2 business days to appear. The customer then checks the account and confirms the amounts to verify it (raw lines 9–25).
+
+In some cases, an existing external verification workflow can use a third-party service. The merchant then has sole responsibility for collecting, storing and managing ACH mandates, complying with Nacha requirements, and protecting the account data it collects. The merchant must still provide Stripe accurate and complete mandate information. The capture gives no specific eligibility criteria, third-party provider list or mandate submission format (raw lines 9–11 and 27–31).
 
 ## Mandates and blocked accounts
 
@@ -68,5 +100,9 @@ The 2026-05-02 capture includes sandbox transaction-email addressing, manually e
 
 ## Raw Sources
 
+- [[raw/stripe-financial-connections-request-alternative-verification-method-2026-11-07|November 2026 capture]]
+
+- [[raw/stripe-changelog-clover-2026-02-25-us-bank-account-payments-transaction-purpose-2026-11-07|February 25, 2026 Clover ACH transaction purpose changelog]]
+- [[raw/stripe-changelog-acacia-2024-09-30-financial-connections-filters-2026-11-07|Acacia Financial Connections account filters in payment APIs, API 2024-09-30.acacia]]
 - [[raw/stripe-payments-ach-direct-debit-2026-11-07|2026-11-07 ACH Direct Debit capture]]
 - [[raw/stripe-ach-direct-debit-2025|2026-05-02 earlier ACH Direct Debit capture]]

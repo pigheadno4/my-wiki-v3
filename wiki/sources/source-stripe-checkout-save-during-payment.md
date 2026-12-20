@@ -43,7 +43,7 @@ stripe.checkout.sessions.create({
 })
 ```
 
-Saved PM: available for off-session charging. Won't prefill in Checkout. Recommend using `custom_text` to disclose saved PM terms.
+Saved PM: available for off-session charging. Checkout does not prefill it. Recommend using `custom_text` to disclose saved PM terms.
 
 ## Path 2: `saved_payment_method_options`
 
@@ -60,6 +60,8 @@ stripe.checkout.sessions.create({
 ```
 
 Displays optional checkbox. Customer consent → `allow_redisplay: 'always'` → prefills at next checkout. No `setup_future_usage` needed.
+
+- [[raw/stripe-changelog-basil-2025-05-28-checkout-payment-method-remove-2026-11-07]] — 2025-05-28.basil reference. Checkout Session Create save-option payment_method_remove.
 
 ## Accounts v2
 

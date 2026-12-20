@@ -1,0 +1,70 @@
+{
+  "job_id": "capital-refills",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/capital/refills",
+  "raw_path": "raw/stripe-capital-refills-2026-11-07.md",
+  "raw_sha256": "48213ef7ee47d376b692a7d2aed8a7fbe7a06704a6561e26738204f18913f53c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 118
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe evaluates Capital connected accounts with active financing for refill financing eligibility on a daily basis.",
+      "location": "raw/stripe-capital-refills-2026-11-07.md:19"
+    },
+    {
+      "text": "If there’s no discount, `previous_financing_fee_discount_amount` remains `null` even after the previous financing is fully repaid.",
+      "location": "raw/stripe-capital-refills-2026-11-07.md:29"
+    },
+    {
+      "text": "When a stacked refill is accepted and paid out, the original financing remains active.",
+      "location": "raw/stripe-capital-refills-2026-11-07.md:104"
+    },
+    {
+      "text": "After that is fully repaid, we begin withholding towards the new financing.",
+      "location": "raw/stripe-capital-refills-2026-11-07.md:108"
+    },
+    {
+      "text": "That event is sent later, when the original financing is actually fully repaid.",
+      "location": "raw/stripe-capital-refills-2026-11-07.md:112"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 859–863",
+      "finding": "Indexes Capital object, mark delivered and summary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-connect-financing-object.md",
+      "scope": "lines 14–24, 31–36",
+      "finding": "Has product-type/status context and only a raw refills pointer."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-financing-summary-object.md",
+      "scope": "lines 12–24",
+      "finding": "Has connected-account reporting and its separate accepted meaning."
+    }
+  ],
+  "findings": [
+    "The guide differentiates approved payoff refills in US/AU/CA from GB/FR/DE stacked refills and documents payload fields for offer discovery and financing fee discounts."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The raw pointer does not expose consequential differences in original-balance closure, withholding order and fully-repaid event timing.",
+  "proposed_routing": "Add a Capital Refills source in the Stripe Capital section and cross-link the Financing Offer object and Financing Summary.",
+  "uncertainties": [
+    "No numeric substantial-repayment threshold, partner matrix or specific account approval is established. The malformed payout sentence should be read with the precise discount-null conditions from line 29."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/capital/refills describes additional offers after substantial repayment, evaluated daily for eligible connected accounts with active financing. API/webhook examples require an API integration. The created event identifies product_type=refill. Use approved messaging according to product_type and offered_terms.campaign_type, and the existing application Account Link. The connected account may set an amount up to the maximum. An available percentage discount applies to the remaining premium and appears as previous_financing_fee_discount_rate. The accepted event conveys chosen amounts, with previous_financing_fee_discount_amount null until prior financing is fully repaid and the amount set, or still null when no discount applies. The accepted example uses api_version 2022-02-28 (raw lines 9-67). Approved US, AU and CA refills first close the original balance and pay the difference. Monitor paid_out and retrieve the financing summary or reporting page (raw lines 9-11, 69-96). In the described GB, FR and DE stacked flow, the original remains active at refill payout, the newer withholding rate goes to the original first, and the original fully_repaid event occurs only on actual payoff. Created retains product_type=refill and offers remain listable/retrievable (raw lines 98-114). Eligibility thresholds, partner coverage and actual funding are not established.",
+    "Q2": "https://docs.stripe.com/capital/refills warrants source_required beside wiki/sources/source-stripe-api-capital-connect-financing-object.md in the Stripe Capital index. The existing raw pointer and status labels do not expose the country and partner-qualified withholding and event ordering. Preserve approved payoff-versus-stacked behavior and the unchanged creation event (raw lines 9-11, 69-114). Application and API routes are navigation. Keep the optional discount and exact null rule, distinguish offer accepted from any actual payout and scope api_version 2022-02-28 to the sample (raw lines 21-69)."
+  }
+}

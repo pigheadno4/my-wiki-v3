@@ -1,0 +1,71 @@
+{
+  "job_id": "api-sources-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/sources/create",
+  "raw_path": "raw/stripe-api-sources-create-2026-11-07.md",
+  "raw_sha256": "142a26f10c3085b02a4a3b33cca950365637ce01d8697916afd78617287b2144",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 127
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Required for `single_use` sources. Not supported for `receiver` type sources",
+      "location": "raw/stripe-api-sources-create-2026-11-07.md:71"
+    },
+    {
+      "text": "Must be set when the original source is not a `Source`",
+      "location": "raw/stripe-api-sources-create-2026-11-07.md:77"
+    },
+    {
+      "text": "Required if the source is authenticated by a redirect",
+      "location": "raw/stripe-api-sources-create-2026-11-07.md:105"
+    },
+    {
+      "text": "When passed, token properties will override source parameters.",
+      "location": "raw/stripe-api-sources-create-2026-11-07.md:114"
+    },
+    {
+      "text": "Required unless `customer` and `original_source` are specified",
+      "location": "raw/stripe-api-sources-create-2026-11-07.md:117"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 24 and Sources search",
+      "finding": "Indexes Legacy APIs and dated Sources migration guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 39–46, 124–144 and 185–203",
+      "finding": "Documents the new-integration restriction, migration, and historical Source lifecycle and flows, without the exact Create gates."
+    }
+  ],
+  "findings": [
+    "Create applies conditional type, original-source customer, amount and flow prerequisites. A supplied token overrides source parameters.",
+    "Single-use needs amount, receiver does not support it, redirect requires redirect parameters, and transactional credit needs source_order before charging. Incompatible usage produces an error.",
+    "The Endive ACH Credit Transfer example is a reusable non-live pending receiver Source. It does not show funding or charge success."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The legacy guide classifies Sources by flow and use, but does not expose the exact conditional request and clone gates needed to assess existing integrations.",
+  "proposed_routing": "Add a dated legacy Create Source section under Sources API Concepts. Keep the historical removal and migration guidance adjacent.",
+  "uncertainties": [
+    "The capture does not resolve overlapping amount conditions for unsupported type/usage combinations, the full per-method eligibility matrix, shutdown timing or current account availability."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/sources/create documents POST /v1/sources. The type is required unless both customer and original_source are supplied. A non-Source original funding object such as a Card requires its Customer. A supplied token overrides Source parameters (raw lines 12-17, raw lines 76-77, and raw lines 95-120). Amount is required for single_use and unsupported for receiver type; the flow is usually inferred unless multiple flows are supported. receiver parameters apply only to receiver flow, redirect parameters are required for redirect flow, and transactional credit Source types need source_order before charging. Incompatible usage causes an error (raw lines 70-87 and raw lines 101-127). The Stripe-Version 2026-10-28.endive example returns a test-mode reusable ACH Credit Transfer Source in pending receiver flow. It establishes no funding or collection (raw lines 11-18 and raw lines 36-65).",
+    "Q2": "https://docs.stripe.com/api/sources/create is source_required inside Legacy APIs. The historical Source guide explains migration, flow and usage, but this capture supplies exact input gates, cloned-source exception, token precedence, and incompatible-usage error (raw lines 70-82 and raw lines 101-127). Keep nested method/redirect details and the cloning guide as navigation, and retain the historical no-new-integration scope already stated in the wiki. The Stripe-Version 2026-10-28.endive non-live example does not establish ongoing eligibility, shutdown dates, or successful payment (raw lines 11-18 and raw lines 36-65)."
+  }
+}

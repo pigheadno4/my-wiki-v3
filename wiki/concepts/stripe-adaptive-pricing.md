@@ -24,6 +24,8 @@ In the 2026-11-07 Checkout Sessions/Elements guide, Stripe says Adaptive Pricing
 - **Elements (Checkout Sessions API)**: Dashboard OR `adaptive_pricing.enabled` per session; **additionally requires** `adaptivePricing: { allowed: true }` in `initCheckoutElementsSdk` options to mark the integration as ready
 - Disabling doesn't affect already-converted sessions or active local-currency subscriptions
 
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia Adaptive Pricing override|November 2024 Acacia Adaptive Pricing override]] — 2024-11-20.acacia changelog for the per-Checkout Session Dashboard override and its REST scope.
+
 ## Pricing
 
 | | Cost |
@@ -49,6 +51,10 @@ The 2026-11-07 Checkout Sessions/Elements guide lists 26 methods that require lo
 
 The April and November Elements guides say in their display sections that the API Checkout Session remains in integration currency with localized customer context under `presentment_details`, while their testing sections say the Checkout Session's `currency`, `payment_method_types` and `amount_total` reflect local currency when local presentment is possible (April raw lines 39, 180; November raw lines 38, 203). The client Elements Session can contain localized amounts. These API Checkout Session statements conflict in the captures; do not assert an unconditional currency or amount value. See [[source-stripe-adaptive-pricing-elements]].
 
+- [[source-stripe-adaptive-pricing#September 2025 Clover Checkout currency conversion removal|September 2025 Clover Checkout currency conversion removal]] — The September 30, 2025 Clover note removes `currency_conversion` and routes Adaptive Pricing reporting by Checkout Session creation date, with differing wording for March 30.
+
+- [[source-stripe-adaptive-pricing#March 2026 Dahlia Adaptive Pricing Subscription currency|March 2026 Dahlia Adaptive Pricing Subscription currency]] — March 2026 Dahlia documents the customer-chosen `presentment_currency` on an Adaptive Pricing Subscription.
+
 ## Testing
 
 Pass `customer_email: 'test+location_XX@example.com'` on session create (replace `XX` with ISO country code, e.g. `FR` for France). For Payment Links, use `prefilled_email` URL parameter.
@@ -70,3 +76,6 @@ Refund in integration currency → Stripe automatically refunds customer in thei
 - [[source-stripe-adaptive-pricing]] — Full reference: 150+ countries, 20 local PMs, presentment_details, testing, restrictions, pricing, refunds
 - [[source-stripe-adaptive-pricing-elements]] — April and November 2026 Checkout Sessions/Elements guide: separate client `adaptivePricing.allowed` and Session/Dashboard enablement, 26 named local methods, conditional India support, selector troubleshooting, unresolved API Checkout Session currency wording, and dated April-only custom-amount restriction.
 - [[source-stripe-manual-currency-prices]] — manually fixed Price currency_options on Checkout Sessions override Adaptive Pricing for those currencies; November 2026 adds a customer-configured Account testing option
+
+- [[raw/stripe-connect-currencies-adaptive-pricing-2026-11-07]] — Exact Connect Adaptive Pricing variant selector.
+

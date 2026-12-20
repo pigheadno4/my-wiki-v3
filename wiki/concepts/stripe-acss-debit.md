@@ -84,6 +84,8 @@ Truncated to 15 alphanumeric chars. Dynamic override via `statement_descriptor` 
 
 **Microdeposit verification**: 2 deposits (1–2 days, `ACCTVERIFY` descriptor); hosted page via `next_action.verify_with_microdeposits.hosted_verification_url`; or custom: `stripe.verifyMicrodepositsForPayment(clientSecret, { amounts: [32, 45] })`. 3-attempt limit, 10-day timeout → `requires_payment_method`.
 
+- [[source-stripe-api-payment-intents-verify-microdeposits]] — November 2026 PaymentIntent verification API, with an ACSS fixture. The ACSS guide supplies its workflow and limits.
+
 ## Billing Retries
 
 The May 2, 2026 guide labeled Billing Retries a private preview. The November 7, 2026 guide omits that phase label and describes optional automatic Direct Debit retries for failed PAD payments caused by insufficient funds: at most one retry within 30 days of the original attempt, without a debit failure fee for a Stripe-initiated automatic retry. The omission does not establish general availability or account enablement. See [[source-stripe-acss-debit]] (https://docs.stripe.com/payments/acss-debit; old raw/stripe-acss-debit-2025.md:269-271; new raw/stripe-payments-acss-debit-2026-11-07.md:258-264).

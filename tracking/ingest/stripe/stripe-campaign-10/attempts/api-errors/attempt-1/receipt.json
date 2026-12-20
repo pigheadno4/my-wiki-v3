@@ -1,0 +1,77 @@
+{
+  "job_id": "api-errors",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/errors",
+  "raw_path": "raw/stripe-api-errors-2026-11-07.md",
+  "raw_sha256": "2fdacf051b73d86fbee67d3b9fa082db24c400d284d41082e691c729d7b3a36d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    },
+    {
+      "start": 49,
+      "end": 88
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The request couldn’t be completed due to a failure in a dependency external to Stripe.",
+      "location": "raw/stripe-api-errors-2026-11-07.md:24"
+    },
+    {
+      "text": "We recommend an exponential backoff of your requests.",
+      "location": "raw/stripe-api-errors-2026-11-07.md:25"
+    },
+    {
+      "text": "Idempotency errors occur when an `Idempotency-Key` is re-used on a request that does not match the first request’s API endpoint and parameters.",
+      "location": "raw/stripe-api-errors-2026-11-07.md:32"
+    },
+    {
+      "text": "This field is only populated for invoice-related errors.",
+      "location": "raw/stripe-api-errors-2026-11-07.md:71"
+    },
+    {
+      "text": "A URL to the request log entry in your dashboard.",
+      "location": "raw/stripe-api-errors-2026-11-07.md:74"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 491–496 and 818–834",
+      "finding": "Routes API authentication and API versions, and separate payments decline sources. No general error-object contract entry found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-authentication.md",
+      "scope": "Lines 14–32",
+      "finding": "Documents authentication and key scope, which supports navigating authentication versus permission failures without a general error taxonomy."
+    },
+    {
+      "path": "wiki/sources/source-stripe-decline-codes.md",
+      "scope": "Lines 13–32",
+      "finding": "Preserves distinctions between payment and issuer decline codes and separately names API error code. It does not provide the broader HTTP or error-object contract."
+    }
+  ],
+  "findings": [
+    "The API error reference distinguishes HTTP outcomes and underlying error-object fields, including 401 for no valid key, 403 for permissions, 424 for an external dependency and 429 with recommended exponential backoff.",
+    "The returned type lists api_error, card_error, idempotency_error and invalid_request_error. Idempotency errors concern key reuse on a mismatched endpoint or parameters.",
+    "The error payload separates code, card issuer decline/advice and network-specific fields; optional request-log URL and related resources provide diagnostics. payment_method_type is only populated for invoice-related errors."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed payment-decline and authentication pages cover important subsets but not the API-wide response contract. Readers need a source for selecting 424 versus Stripe server errors, 401 versus 403, 429 backoff scope, the idempotency mismatch boundary and available structured diagnostic fields.",
+  "proposed_routing": "Add a dated API Errors entry in the Stripe index API foundations area alongside authentication and versions, with cross-links to the payment decline sources and locators for status summary, type taxonomy and attributes.",
+  "uncertainties": [
+    "No endpoint-specific error mapping, exact backoff strategy, retry safety for mutations or success of a downstream payment is established.",
+    "Linked decline, object, and error-handling guides supply navigation in this capture. No related raw was treated as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/errors documents 2xx success, 4xx request errors and 5xx Stripe server errors (raw lines 7-13). Its HTTP table distinguishes 401 with no valid key, 403 with inadequate key permission, 409 request conflict, 424 external dependency failure and 429 excessive request rate with recommended exponential backoff (raw lines 15-26). The four listed error types include idempotency_error for reusing a key on a mismatched endpoint or parameters (raw lines 28-33 and raw lines 82-88). Nullable code, card and network decline/advice fields, human-readable message and resource/request-log fields serve different purposes. payment_method_type is only populated for invoice-related errors (raw lines 35-80). The capture does not define endpoint-specific retry safety or let an HTTP outcome establish eventual payment execution.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/errors. wiki/index.md → wiki/stripe-index.md reaches payment decline sources and API authentication and versioning, but those do not answer the general HTTP/error payload contract, especially external dependency versus server failure and invoice-only field scope (raw lines 17-33 and raw lines 64-83). Those descriptions are factual API reference evidence, as are the nullable advice/code distinctions and 429 recommendation (raw line 25 and raw lines 37-62). Add a dated API Errors route and preserve the issuer-provided and nullable qualifiers. Error-code, object and decline-guide links are navigation through this capture, and endpoint-specific rules or runtime payment outcome remain outside its scope."
+  }
+}

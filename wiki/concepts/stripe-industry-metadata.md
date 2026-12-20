@@ -46,6 +46,10 @@ Can be passed at create, update, confirm, or capture. **Immutable after capture.
 - **Cards**: only the first entry (`[0]`) in each array reaches card networks — create separate PaymentIntents per booking
 - **Klarna**: all array entries are processed
 
+- [[source-stripe-industry-metadata#November 2025 preview industry fields for cards and Klarna|November 2025 preview industry fields for cards and Klarna]] — See the historical preview fields, scope of the persistence repair, and the separate Klarna option path.
+
+- [[source-stripe-industry-metadata#July 2026 preview industry metadata tax item rename|July 2026 preview industry metadata tax item rename]] — Three industry verticals move from `taxes` to `tax_items`, with the July preview rejection boundary and distinct REST and Go coverage.
+
 ## Required Fields Summary
 
 | | Car Rental | Lodging | Flight |

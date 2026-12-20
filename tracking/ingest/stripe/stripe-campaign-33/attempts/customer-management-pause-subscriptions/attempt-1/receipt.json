@@ -1,0 +1,76 @@
+{
+  "job_id": "customer-management-pause-subscriptions",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/customer-management/pause-subscriptions",
+  "raw_path": "raw/stripe-customer-management-pause-subscriptions-2026-11-07.md",
+  "raw_sha256": "0d7aed2294299762818153f333b08a6f1005bb27037b9802276334ad1a95b3f2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 112
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Customers can pause subscriptions only in the redesigned customer portal.",
+      "location": "raw/stripe-customer-management-pause-subscriptions-2026-11-07.md:9"
+    },
+    {
+      "text": "Customers can pause each subscription once every 12 months.",
+      "location": "raw/stripe-customer-management-pause-subscriptions-2026-11-07.md:26"
+    },
+    {
+      "text": "You can offer up to five unique durations, and each duration can be up to three years long.",
+      "location": "raw/stripe-customer-management-pause-subscriptions-2026-11-07.md:47"
+    },
+    {
+      "text": "The subscription stays `paused` until the resumption payment succeeds, even after the resume date.",
+      "location": "raw/stripe-customer-management-pause-subscriptions-2026-11-07.md:81"
+    },
+    {
+      "text": "create a portal session with the `subscription_pause`",
+      "location": "raw/stripe-customer-management-pause-subscriptions-2026-11-07.md:100"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23, PSP Indexes and Companies",
+      "finding": "The root catalog routes Stripe documentation through the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 662, 683, 705, 1029–1031 and 1936",
+      "finding": "Routes true pause, payment collection pause, portal configurations and schedules distinctly."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-pause.md",
+      "scope": "lines 12–25, 59 and 94–103",
+      "finding": "Acknowledges Portal self-pause and the prior display-only May wording, but explicitly lacks the configuration guide details."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-subscriptions-pause-schedules.md",
+      "scope": "lines 12–40, Dates and resume defaults and Action statuses",
+      "finding": "General API schedule, payment-dependent resume and status mechanics, without Portal eligibility and presentation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customer-portal-configurations-create.md",
+      "scope": "lines 19–21 and 65–78",
+      "finding": "Routes general Portal feature configuration, sessions and related operations."
+    }
+  ],
+  "findings": [
+    "Redesigned Portal self-pause has its own eligibility, schedule, configuration and event contract.",
+    "The Portal schedules the transition, and access follows the actual subscription pause/resume events. Prior invoices remain collectible."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing true pause and schedule notes do not establish the Portal-specific configuration, eligibility, self-service state or deep link.",
+  "proposed_routing": "Add a dated Portal self-pause section to wiki/sources/source-stripe-subscriptions-pause.md or create wiki/sources/source-stripe-customer-management-pause-subscriptions.md, indexed alongside True Pause and linked from wiki/concepts/stripe-subscriptions-pause.md#Pause API and wiki/sources/source-stripe-api-customer-portal-configurations-create.md#Overview.",
+  "uncertainties": [
+    "The capture shows no live eligibility determination, payment or access outcome. The event table calls the pre-pause subscription active, but eligibility includes past_due and customer-facing prose says existing status is retained until pause."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/customer-management/pause-subscriptions describes redesigned Customer Portal self-pause, a real paused state stopping new invoices and billing-period advancement while the platform manages service access. It requires flexible billing, charge_automatically, active or past_due, no active trial offer, cancellation schedule or attached subscription schedule, and no pause in the prior 12 months in live mode. Sandbox can repeat (raw lines 5-28, 102-112). Enable features.subscription_pause.enabled and configure duration.interval_options on Portal Configuration Create/Update, or use Dashboard. The default is one month, with up to five unique options lasting at most three years each (raw lines 30-59). The Portal creates a Subscription Schedule whose pause begins at period end. Customers can remove the planned pause before it starts, then resume early or cancel while paused without plan changes. Scheduled resume uses duration, billing_cycle_anchor=resume_at, resume_on_payment_success and create_prorations. Trust actual status over resume date if the payment has not succeeded. Existing invoices remain collectible (raw lines 62-83). Verify webhook signatures and distinguish schedule notifications from actual customer.subscription.paused and resumed access changes. The event table describes the pre-pause case as active, while prior status can also be past_due per eligibility and current status persists before the pause. Portal Session flow type subscription_pause deep-links to the flow (raw lines 21, 66-68, 85-100). The sandbox steps are instructions, not observed account behavior.",
+    "Q2": "Select source_required for https://docs.stripe.com/customer-management/pause-subscriptions. Existing true-pause and schedule pages explain general mechanics; add the dated Portal surface to the True Pause source and #Pause API concept section, with the Create Configuration #Overview route. This primary supplies the redesigned Portal and live recurrence gates, feature settings, period-end chosen duration, service-event timing and a session deep-link type (raw lines 9-28, 30-59, 62-100). Links to general True Pause, pause_collection, schedules and testing describe independent scopes (raw lines 11-13, 24-28, 70-81, 98-107). Preserve the live-only reset, currently paused versus scheduled distinction, older display-only discussion as historical, existing invoice collection, actual status/payment gate, and lack of observed rollout or payment outcome (raw lines 26, 66-96, 102-112)."
+  }
+}

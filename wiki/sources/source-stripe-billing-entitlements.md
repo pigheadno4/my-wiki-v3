@@ -2,9 +2,13 @@
 title: "Stripe Billing — Entitlements"
 type: source
 date_ingested: 2026-11-08
+date_updated: 2026-12-01
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/entitlements"
 raw_files:
+  - "stripe-api-product-feature-list-2026-11-07.md"
+  - "stripe-api-entitlements-feature-object-2026-11-07.md"
+  - "stripe-api-entitlements-feature-updates-2026-11-07.md"
   - "stripe-billing-entitlements-2026.md"
 tags: [stripe, billing, entitlements, subscriptions, feature-flags, provisioning]
 ---
@@ -19,6 +23,10 @@ As documented in Stripe's 2026-05-13 Dashboard and API guide, Stripe Entitlement
 - **Product-feature attachment**: a feature can be attached to multiple products. When a customer subscribes to a product, they gain entitlements to all attached features.
 - **Active entitlement**: an `entitlements.active_entitlement` object that is live as long as the customer maintains an active subscription for the corresponding product.
 
+- [[raw/stripe-api-product-feature-2026-11-07]] — Product Feature attachment and its List, Attach, and Remove operations.
+
+- [[raw/stripe-api-product-feature-object-2026-11-07]] — ProductFeature object fields for the individual Product-to-Feature attachment.
+
 ## Billing period lag
 
 In the 2026-05-13 Dashboard and API guide, existing subscriptions pick up product-feature mapping changes at the **start of the next billing period**, not immediately.
@@ -30,6 +38,8 @@ In the 2026-05-13 Dashboard and API guide, existing subscriptions pick up produc
 3. Listen for `entitlements.active_entitlement_summary.updated` webhook to drive provisioning:
    - **Grant access**: feature appears in `entitlements.data`
    - **Revoke access**: reconcile against the complete active-entitlement list before disabling a feature absent from `entitlements.data` when the summary may be truncated (up to 10 entries); use `entitlements.url` to fetch all pages for a customer with more than 10 active entitlements. Absence from a capped summary alone is not proof of revocation.
+
+- [[raw/stripe-api-product-feature-attach-2026-11-07]] — Attach a feature to a Product using `entitlement_feature`.
 
 ## Webhook: `entitlements.active_entitlement_summary.updated`
 
@@ -56,6 +66,28 @@ The following management limits come from the 2026-05-13 Dashboard variant.
 | Remove from product | Detaches feature; existing subscribers unaffected until next billing period |
 | Archive feature | Irreversible: archived features cannot be edited, attached to new products, or unarchived. Existing product attachments still create entitlements; the archived lookup key can be reused. |
 
+- [[raw/stripe-api-product-feature-remove-2026-11-07]] — Remove the Product Feature attachment by Product ID and attachment ID.
+
+### Feature object and list visibility
+
+The separate [2026-11-07 Feature object API reference](https://docs.stripe.com/api/entitlements/feature/object) defines `entitlements.feature`. Its caller-provided, unique `lookup_key` and internal-use `name` each accept up to 80 characters. The fixture shows an active test-mode Feature (Object API lines 9–19, 23–44).
+
+The Object reference says inactive Features cannot be attached to new Products and are omitted from the Features list endpoint (Object API lines 29–30). The same-date [[raw/stripe-api-entitlements-feature-list-2026-11-07|List Features reference]] documents an optional `archived` filter by archive status (List API lines 41–42). Its `2026-10-28.endive` example omits the filter and shows one active test-mode Feature (List API lines 9–37). The captures do not resolve the relation between inactive and archived Features, default list coverage, direct retrieval of inactive Features, or effects on existing attachments. The separate 2026-05-13 Dashboard archive guidance above remains the source for existing attachments.
+
+### Update or deactivate a Feature API
+
+The separate [2026-11-07 Feature Update API reference](https://docs.stripe.com/api/entitlements/feature/updates) documents `POST /v1/entitlements/features/:id` with a required Feature ID. It lists `metadata`, `name`, and `active` as optional inputs and returns the updated Feature. The API describes deactivation as permanent. `name` is internal-facing and limited to 80 characters. The `2026-10-28.endive` test fixture changes metadata and returns an active Feature, without demonstrating deactivation (Update API lines 5–15, 18–32, 34–52).
+
+Update and the [[raw/stripe-api-entitlements-feature-object-2026-11-07|Feature object reference]] say inactive Features cannot be attached to new Products and are omitted by the Features list endpoint (Update API lines 39–40, Object API lines 29–30). The same-date [[raw/stripe-api-entitlements-feature-list-2026-11-07|List Features reference]] documents an optional `archived` filter and illustrates a single active row with that filter omitted (List API lines 9–37, 41–42). The captures do not resolve the relationship between inactive and archived or default list coverage. The 2026-05-13 Dashboard guidance above separately describes existing attachments.
+
+The [[raw/stripe-api-entitlements-feature-2026-11-07|Features API family]] gives separate routes for Create, List, and Update at lines 7–19.
+
+### List Features attached to a Product API
+
+The [2026-11-07 Product Feature List reference](https://docs.stripe.com/api/product-feature/list) documents `GET /v1/products/{id}/features` with a required Product ID. Use `starting_after` or `ending_before` to page through the collection. `limit` ranges from 1 to 100 and defaults to 10 (lines 16–23 and 50–66).
+
+The `2026-10-28.endive` example shows a non-live `product_feature` attachment containing an `entitlements.feature` object, with distinct IDs for the attachment and the Feature. Its prerequisite shows only Product creation. The attached row in the response illustrates response shape without establishing that Product creation attaches a Feature (lines 9–14 and 25–48). This endpoint enumerates a Product’s feature attachments. The customer-scoped provisioning lookup is described separately in [[#Polling API]].
+
 ## Related pages
 
 - [[stripe-entitlements]] — concept page
@@ -68,4 +100,7 @@ The following management limits come from the 2026-05-13 Dashboard variant.
 
 ## Raw Sources
 
+- [[raw/stripe-api-product-feature-list-2026-11-07|November List Product Features API, 2026-11-07]]
+- [[raw/stripe-api-entitlements-feature-object-2026-11-07|2026-11-07 Entitlements Feature object API reference]]
+- [[raw/stripe-api-entitlements-feature-updates-2026-11-07|2026-11-07 Update an Entitlements Feature API reference]]
 - [[raw/stripe-billing-entitlements-2026|2026-05-13 Entitlements guide]] — fully captured Dashboard and API variants behind the dated summary above.

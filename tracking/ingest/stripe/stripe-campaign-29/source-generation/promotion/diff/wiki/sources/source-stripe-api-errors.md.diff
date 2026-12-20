@@ -1,0 +1,46 @@
+--- wiki/sources/source-stripe-api-errors.md
++++ wiki/sources/source-stripe-api-errors.md
+@@ -2,10 +2,12 @@
+ title: "Stripe — REST API Errors"
+ type: source
+ date_ingested: 2026-11-30
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/errors"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-08-26-adds-payment-method-error-codes-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-failed-tax-calculation-error-2026-11-07.md"
+   - "stripe-changelog-clover-2025-09-30-financial-connections-payment-method-error-codes-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md"
+   - "stripe-changelog-2022-11-15-adds-decline-codes-paymentintent-paymentmethod-2026-11-07.md"
+@@ -74,6 +76,20 @@
+ 
+ The REST table adds both codes to `StripeError`, Invoice `last_finalization_error`, PaymentIntent `last_payment_error`, SetupAttempt `setup_error`, and SetupIntent `last_setup_error`. These are schema locations. The prose describes the trigger for the PaymentMethod creation path above. Ruby, Java, and .NET are marked unaffected in Changes. The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The release gives no HTTP status, example payload, retry interval, retry ceiling, or subsequent success guarantee. See [[source-stripe-ach-direct-debit#Timing and verification|ACH verification]] for the separate product timing guidance.
+ 
++### August 2026 Dahlia payment method error codes
++
++The August 26, 2026 Dahlia changelog adds `authentication_failure`, `expired_payment_method`, `incorrect_postal_code`, and `payment_method_restricted`. The first three cover failures across payment method types, countries and regions beyond the earlier object-specific authentication errors, `expired_card`, and `incorrect_zip`. `payment_method_restricted` identifies issuer or platform restrictions, such as restrictions after a card is reported lost or stolen. The release removes no existing codes and requires no immediate action. (Changelog raw lines 9–24.)
++
++The REST table adds the codes to `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `SetupAttempt.setup_error`, `SetupIntent.last_setup_error`, `StripeError`, and `Terminal.Reader.action.api_error`. The Ruby, Java and .NET change sections list no binding changes. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. The listed schemas give no per-method trigger, HTTP status, retry rule or sample response. See [[source-stripe-decline-codes|decline-code reference]] for separately documented outcomes. (Changelog raw lines 28–79.)
++
++### September 2026 Endive failed Tax Calculation error
++
++The September 30, 2026 Endive changelog adds `failed_tax_calculation` and a new message when automatic tax cannot complete. Add the code to existing automatic-tax error handling. Stripe directs callers who encounter it to contact Stripe Support. The prose names Tax Calculation Create and Preview, Invoice Finalize, Pay and Retrieve, and Subscription Create and Update (changelog raw lines 9–25).
++
++The REST table separately lists the code on `StripeError`, `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `QuotePreviewInvoice.last_finalization_error`, `SetupAttempt.setup_error`, `SetupIntent.last_setup_error` and `Terminal.Reader.action.api_error`. The table gives schema locations without mapping individual operations to those locations (raw lines 29–33).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 73–80). The note gives no literal message, HTTP status, underlying failure cause, or retry rule. See [[source-stripe-api-tax-calculations-create#Limits and tax date|Tax Calculation Create]] for the separate operation reference.
++
+ ### Request IDs
+ 
+ The [2026-11-07 Request IDs reference](https://docs.stripe.com/api/request_ids) says each API request has a request identifier. Find it in the `Request-Id` response header or in the URL of its individual Dashboard request log. Stripe asks for the identifier when contacting Support about a specific request (lines 14–16).
+@@ -94,6 +110,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-08-26-adds-payment-method-error-codes-2026-11-07|August 26, 2026 Dahlia payment method error codes changelog]]
++- [[raw/stripe-changelog-endive-2026-09-30-failed-tax-calculation-error-2026-11-07|September 2026 Endive failed Tax Calculation error]]
+ - [[raw/stripe-changelog-clover-2025-09-30-financial-connections-payment-method-error-codes-2026-11-07|September 30, 2025 Clover Financial Connections payment method errors changelog]]
+ - [[raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07|Network advice and decline codes, 2024-12-18.acacia]]
+ - [[raw/stripe-changelog-2022-11-15-adds-decline-codes-paymentintent-paymentmethod-2026-11-07|PaymentIntent and PaymentMethod decline codes, API 2022-11-15]]

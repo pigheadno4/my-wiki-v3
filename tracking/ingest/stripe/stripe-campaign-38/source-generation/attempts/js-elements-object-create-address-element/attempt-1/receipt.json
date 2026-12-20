@@ -1,0 +1,51 @@
+{
+  "job_id": "js-elements-object-create-address-element",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Address Element\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-17\noriginal_format: webpage\nraw_files:\n  - \"stripe-js-elements-object-create-address-element-2026-11-07.md\"\n  - \"stripe-address-element-2025.md\"\ntags: [stripe, elements, address-element, shipping, billing, autocomplete, link, appearance-api]\n---\n\n## Summary\n\nThe Address Element is a Stripe embeddable UI component for collecting complete billing or shipping addresses. It integrates seamlessly with the Payment Element and Express Checkout Element — when all elements share the same `Elements` instance, Stripe automatically routes address data into the correct PaymentIntent fields.\n\n## Key Takeaways\n\n- **Two modes**: `shipping` (collects shipping address + optional reuse as billing) and `billing` (billing only)\n- **Automatic PaymentIntent routing**: shipping mode → `shipping` field; billing mode → `billing_details`\n- **Works with both APIs**: Checkout Sessions API and Payment Intents API\n- **236 regional address formats** supported, including right-to-left formats\n- **Autocomplete**: 26 countries; uses Stripe's Google Maps key when paired with Payment Element; requires your own key standalone\n- **Link autofill**: returning Link customers get shipping info autofilled on authentication\n\n## Modes\n\n### Shipping Mode\n\n```js\nconst addressElement = elements.create('address', { mode: 'shipping' });\n```\n\n- Collects shipping address\n- Offers customer the option to use it as billing address too\n- Shipping address → `PaymentIntent.shipping`; if billing opted in → also `PaymentIntent.payment_method_data.billing_details`\n\n### Billing Mode\n\n```js\nconst addressElement = elements.create('address', { mode: 'billing' });\n```\n\n- Collects billing address only\n- → `PaymentIntent.payment_method_data.billing_details`\n\n## Combining with Other Elements\n\nAll elements must be created from the **same `Elements` instance** for automatic data combining to work:\n\n```js\nconst elements = stripe.elements({ clientSecret });\nconst addressElement = elements.create('address', { mode: 'shipping' });\nconst paymentElement = elements.create('payment', { layout: 'accordion' });\n// Both mount separately; Stripe combines on confirmPayment\n```\n\nOptions for collecting both shipping and billing:\n1. Use two Address Elements (one per mode)\n2. Use Address Element in shipping mode + Payment Element (which collects minimal billing details itself)\n\nValidation runs automatically on PaymentIntent/SetupIntent confirmation; field errors display inline.\n\n## Autocomplete\n\nSupported countries (26): AU, BE, BR, CA, CH, DE, ES, FR, GB, IE, IN, IT, JP, MX, MY, NL, NO, NZ, PH, PL, RU, SE, SG, TR, US, ZA\n\n- **With Payment Element**: autocomplete enabled automatically via Stripe's Google Maps API key (no config)\n- **Standalone**: must pass your own Google Maps Places Library key via `autocomplete.apiKey` option\n- Usage requires compliance with Google Maps Platform Acceptable Use Policy\n\n## Link Autofill\n\nWhen `linkAuthentication`, `address`, and `payment` elements all share the same `Elements` instance, returning Link customers get shipping info autofilled on authentication.\n\n![Address Element with Link autofill](../raw/assets/stripe-address-element-link-with-elements.png)\n\n## Options Reference\n\n| Option | Description |\n| --- | --- |\n| `mode` | `'shipping'` or `'billing'` — required |\n| `fields.phone` | Enable phone number collection |\n| `autocomplete` | Enable address autocomplete; `autocomplete.apiKey` for standalone use |\n| `contacts` | Enable saved contacts for address selection |\n\n### November 2026 ordinary Elements Address factory\n\nThe November 7 browser reference documents `elements.create('address', options)` in an ordinary [[source-stripe-js-elements-object|Elements group]]. A group can have one Address Element per mode. Configure the shipping/billing synchronization checkbox on the group when using both modes. The archive describes automatic address passing during PaymentIntent or SetupIntent confirmation with the Payment Element and Contact Details Element for shipping mode, and with the Payment Element for billing mode. The [[source-stripe-js-custom-checkout#Checkout Elements factories and readback|Checkout SDK billing and shipping factories and readback]] are separate entry points. See raw lines 5–25.\n\n- **Autocomplete.** In supported countries, the default `automatic` mode can use Stripe's Google Maps key when the Payment Element is mounted in the same group in a single-page application or when the Address Element is in an active Link session. Set `autocomplete.mode: 'disabled'` to turn it off. Set `'google_maps_api'` with `autocomplete.apiKey` to supply a fallback key used only when Stripe's key is unavailable. The capture conditions use on Google's Acceptable Use Policy. See raw lines 26–45.\n- **Countries, contacts and defaults.** A single allowed country hides the country selector. PO boxes are valid by default and can be disallowed. The first supplied contact is selected by default. A CustomerSession supplies saved billing addresses instead of the `contacts` array. See raw lines 46–60.\n- **Field prerequisites.** Supplying a contact phone number, prefilling a phone number, or setting `validation.phone.required: 'always'` requires `fields.phone: 'always'`. Supplying either split-name default requires `display.name: 'split'`. See raw lines 75–121.\n\n## Appearance\n\nUses the Appearance API for theming. Example — flat theme with custom text color:\n\n```js\nconst appearance = { theme: 'flat', variables: { colorPrimaryText: '#262626' } };\nconst elements = stripe.elements({ clientSecret, appearance });\n```\n\n![Address Element appearance example](../raw/assets/stripe-address-element-appearance-example.png)\n\nFull theme/variable list in Appearance API docs (Checkout Sessions or Advanced integration).\n\n## Related Pages\n\n- [[stripe-address-element]] — concept page\n- [[stripe-elements]] — parent Elements framework\n- [[stripe-express-checkout-element]] — works with Address Element automatically\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-js-elements-object-create-address-element-2026-11-07|Ordinary Elements Address factory (2026-11-07)]]\n- [[stripe-address-element-2025]] — verbatim Stripe docs webpage\n",
+  "quotes": [
+    {
+      "text": "You can create multiple Address Elements, one of each mode, in a single Elements instance.",
+      "location": "raw/stripe-js-elements-object-create-address-element-2026-11-07.md:16"
+    },
+    {
+      "text": "When `shipping` mode is used with the Payment Element and Contact Details Element",
+      "location": "raw/stripe-js-elements-object-create-address-element-2026-11-07.md:23"
+    },
+    {
+      "text": "It will only be used when Stripe provided Google Maps API key is not available.",
+      "location": "raw/stripe-js-elements-object-create-address-element-2026-11-07.md:39"
+    },
+    {
+      "text": "Address Element will ignore contacts",
+      "location": "raw/stripe-js-elements-object-create-address-element-2026-11-07.md:59"
+    },
+    {
+      "text": "option must be set to `always` if this property is specified.",
+      "location": "raw/stripe-js-elements-object-create-address-element-2026-11-07.md:114"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "js-elements-object-create-address-element-source-link",
+        "target_path": "wiki/concepts/stripe-address-element.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Key Options",
+        "proposed_markdown": "For ordinary `elements.create('address', options)`, see the [[source-stripe-address-element#November 2026 ordinary Elements Address factory|November 2026 browser factory reference]].",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-js-elements-object-create-address-element-2026-11-07.md",
+  "raw_sha256": "4dfe537b5fc59f558ab7d1f552bfe40639c5ca92c43c062050fe7c3be38314af",
+  "status": "candidate_ready"
+}

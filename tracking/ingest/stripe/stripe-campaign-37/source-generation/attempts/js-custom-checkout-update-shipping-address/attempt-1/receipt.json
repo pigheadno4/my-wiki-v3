@@ -1,0 +1,55 @@
+{
+  "job_id": "js-custom-checkout-update-shipping-address",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Collect Physical Addresses and Phone Numbers\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-17\noriginal_format: webpage\nraw_files:\n  - \"stripe-js-custom-checkout-update-shipping-address-2026-11-07.md\"\n  - \"stripe-changelog-endive-2026-09-30-skip-format-validation-empty-optional-address-fields-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-03-25-address-element-getvalue-and-change-event-formatting-2026-11-07.md\"\n  - \"stripe-collect-addresses-2025.md\"\ntags: [stripe, address-element, address-collection, checkout-sessions, payment-intents, autocomplete, billing, shipping, phone, sync]\n---\n\n## Summary\n\nFull integration guide for the Address Element across both API paths. The Checkout Sessions path uses separate `createBillingAddressElement()` / `createShippingAddressElement()` methods on the checkout instance. The Payment Intents path uses a single `elements.create('address', { mode })`. Both paths support autocomplete, prefill, and validation.\n\n## API Path Differences\n\n| | Checkout Sessions | Payment Intents |\n| --- | --- | --- |\n| Create billing element | `checkout.createBillingAddressElement()` | `elements.create('address', { mode: 'billing' })` |\n| Create shipping element | `checkout.createShippingAddressElement()` | `elements.create('address', { mode: 'shipping' })` |\n| React billing | `<BillingAddressElement>` from `@stripe/react-stripe-js/checkout` | `<AddressElement options={{mode: 'billing'}}>` |\n| React shipping | `<ShippingAddressElement>` from `@stripe/react-stripe-js/checkout` | `<AddressElement options={{mode: 'shipping'}}>` |\n| Sync checkbox | `syncAddressCheckbox` option | N/A |\n| Programmatic prefill | `actions.updateBillingAddress()` / `actions.updateShippingAddress()` | `defaultValues` option on create |\n| Retrieve value | `checkout.on('change', event)` | `addressElement.on('change')` + `addressElement.getValue()` |\n\n- [[source-stripe-payment-element-billing-details#September 2026 Endive Stripe.js required billing details]] — 2026-09-30.endive Stripe.js release. Dated hosted Checkout confirmation billing-details validation.\n\n### March 2026 Dahlia Stripe.js address value formats\n\nThe March 25, 2026 Dahlia Stripe.js changelog changes the Address Element `state` output. Previously, `getValue()` and the billing or shipping address change event returned `state` in a format matching the user’s browser locale. `getValue()` now defaults to Latin characters, and the address change event always returns Latin-formatted `state` (changelog raw lines 9–13).\n\nTo request browser-localized `state`, call `getValue({format: 'localized'})`. You can call it from an address change callback to read the localized value while the event itself still carries Latin-formatted `state`. The note covers `state` and supplies no npm version or backend address-format contract. See [[stripe-address-element#Retrieving Address Value (Payment Intents Path)|Address Element value retrieval]] (changelog raw lines 13–19).\n\n## Checkout Sessions-Specific Features\n\n### Sync Address Checkbox\n\nWhen using both billing and shipping elements, show a checkbox to let customers sync them:\n\n```js\ncheckout = stripe.initCheckoutElementsSdk({\n  clientSecret,\n  elementsOptions: { syncAddressCheckbox: 'shipping' } // 'billing' | 'shipping' | 'none'\n});\n```\n\nDefault is `'billing'` (checkbox appears on billing element). Set `'shipping'` to show on shipping element. Set `'none'` to hide.\n\n### Programmatic Prefill\n\n```js\nactions.updateBillingAddress({ name: 'Jenny Rosen', address: { line1: '27 Fredrick Ave', city: 'Brothers', state: 'OR', postal_code: '97712', country: 'US' } });\n```\n\n#### November 2026 Checkout shipping address action\n\nThe [[source-stripe-js-custom-checkout#Customer and cart updates|Checkout Elements SDK]] exposes `actions.updateShippingAddress(shippingAddress: nullable object)` to update the customer's shipping address. The object lists `name` and nested `address` fields for two-letter `country`, `line1`, `line2`, `city`, `postal_code`, and `state`. The browser reference leaves the effect of null and the response shape unspecified (2026-11-07 shipping action raw lines 5–28).\n\nFor payments through the [[stripe-express-checkout-element|Express Checkout Element]], Stripe takes the shipping address directly from the wallet and ignores the value supplied by this action. The rule is specific to Express Checkout payments in this [[stripe-checkout#3 Hosting Modes|Checkout Sessions integration]] (shipping action raw lines 5–9).\n\n### Validation\n\nConfirmed automatically when the Checkout Session is confirmed.\n\n### September 2026 Endive Stripe.js optional Checkout address validation\n\nThe September 30, 2026 Endive Stripe.js change skips format validation for an empty address field that is optional for the customer's country in Elements with Checkout Sessions. For example, a blank postal code no longer blocks confirmation where a postal code is optional. Stripe.js still checks the format of a value the customer supplies. Earlier Stripe.js major versions retain the stricter empty-field behavior (changelog raw lines 9–17).\n\nWhen your integration requires a value that Stripe treats as optional, Stripe directs you to collect and validate it in your own form before confirming the Checkout Session. The capture gives no complete country matrix or whitespace rule. The change is scoped to the Checkout browser integration. Required checkout data, the standalone Payment Intents path, and server REST validation have separate contracts (changelog raw lines 9–17).\n\n## Payment Intents-Specific Features\n\n### Retrieve Address with `getValue()`\n\n```js\nconst { complete, value } = await addressElement.getValue();\nif (complete) { /* use value.address */ }\n```\n\nUseful for multi-page flows: retrieve address before navigating to next step, then manually update PaymentIntent or Customer object.\n\n### Multi-Page Flow\n\nIn multi-page flows, manually update the PaymentIntent or Customer with address details from `change` event or `getValue()` before moving to the next step.\n\n### Additional Options\n\n```js\nelements.create('address', {\n  mode: 'shipping',\n  allowedCountries: ['US'],\n  blockPoBox: true,          // reject PO boxes\n  fields: { phone: 'always' },\n  validation: { phone: { required: 'never' } },\n});\n```\n\n### Autocomplete with Own Google Maps Key\n\nWhen Stripe's auto-provided key isn't available (not paired with Payment Element or Link session):\n\n```js\nelements.create('address', {\n  mode: 'shipping',\n  autocomplete: { mode: 'google_maps_api', apiKey: 'YOUR_KEY' },\n});\n```\n\nCSP requirement: add `https://maps.googleapis.com` to `connect-src` and `script-src` directives.\n\n### Validation\n\n`stripe.confirmPayment()` / `stripe.confirmSetup()` automatically validates Address Element. For multi-page: call `getValue()` to trigger inline field validation errors.\n\n## Related Pages\n\n- [[stripe-address-element]] — concept page\n- [[source-stripe-address-element]] — Address Element overview source\n\n## Raw Sources\n\n- [[raw/stripe-js-custom-checkout-update-shipping-address-2026-11-07|Checkout updateShippingAddress (2026-11-07)]]\n- [[raw/stripe-changelog-endive-2026-09-30-skip-format-validation-empty-optional-address-fields-2026-11-07|September 30, 2026 Endive Stripe.js optional Checkout address validation changelog]]\n- [[raw/stripe-changelog-dahlia-2026-03-25-address-element-getvalue-and-change-event-formatting-2026-11-07|March 25, 2026 Dahlia Stripe.js Address Element state formatting changelog]]\n- [[stripe-collect-addresses-2025]] — verbatim integration guide (both API paths)\n",
+  "quotes": [
+    {
+      "text": "`actions.updateShippingAddress(shippingAddress: nullable object)`",
+      "location": "raw/stripe-js-custom-checkout-update-shipping-address-2026-11-07.md:7"
+    },
+    {
+      "text": "the shipping address is collected directly from the wallet",
+      "location": "raw/stripe-js-custom-checkout-update-shipping-address-2026-11-07.md:9"
+    },
+    {
+      "text": "Two-letter country code",
+      "location": "raw/stripe-js-custom-checkout-update-shipping-address-2026-11-07.md:18"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "js-custom-checkout-update-shipping-address-checkout-source",
+        "target_path": "wiki/concepts/stripe-checkout.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "3 Hosting Modes",
+        "proposed_markdown": "- [[source-stripe-collect-addresses#November 2026 Checkout shipping address action|Checkout shipping address action]] documents programmatic shipping address entry and the wallet-address rule for Express Checkout payments.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "js-custom-checkout-update-shipping-address-express-checkout-source",
+        "target_path": "wiki/concepts/stripe-express-checkout-element.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Checkout Sessions Path (2026-04-21 guide)",
+        "proposed_markdown": "- [[source-stripe-collect-addresses#November 2026 Checkout shipping address action|Checkout shipping address action]] documents that Express Checkout obtains shipping from the wallet instead of the address supplied by the Checkout action.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-js-custom-checkout-update-shipping-address-2026-11-07.md",
+  "raw_sha256": "7c1ad6d3a90f1b6518e5a0c5342f3be0b72d9133877967f734b74b2bcbfa67b6",
+  "status": "candidate_ready"
+}

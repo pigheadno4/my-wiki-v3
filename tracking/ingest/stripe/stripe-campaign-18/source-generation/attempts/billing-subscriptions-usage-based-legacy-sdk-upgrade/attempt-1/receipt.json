@@ -1,0 +1,52 @@
+{
+  "job_id": "billing-subscriptions-usage-based-legacy-sdk-upgrade",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Upgrade the SDK While Keeping Legacy Usage Records\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/sdk-upgrade\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07.md\"\ntags: [stripe, billing, usage-records, api-versioning, sdk]\n---\n\n## Temporary SDK upgrade workaround\n\nThe November 7, 2026 [[stripe|Stripe]] guide shows how to upgrade an SDK while retaining legacy metered billing. This path keeps Subscriptions in **classic billing mode**. The SDK must support `RawRequest`, and the legacy Price must use `recurring.usage_type=metered` without `recurring.meter`. The guide scopes the workaround to legacy UsageRecords and meter-less metered Prices after the Basil SDK deprecation. It uses a pre-Basil version on each affected request and does not migrate usage to Billing Meters (raw lines 5–16).\n\n## Versioned request routes\n\nAll six language examples use **`2025-02-24.acacia`** for the affected call. Python and Ruby show a `stripe_version` option, Node.js uses `apiVersion`, Go and Java set the `Stripe-Version` header through request options, and PHP passes `stripe_version` in its request options. The guide does not provide a minimum SDK release matrix or a date through which the workaround will continue (raw lines 28–111, 121–196, 206–302 and 312–393).\n\n| Operation | Request and purpose |\n| --- | --- |\n| Report legacy usage | `POST /v1/subscription_items/{id}/usage_records`. The workaround guide lists `quantity`, `timestamp` and `action` (`set` or `increment`); its examples explicitly send `increment`. |\n| Read summarized usage | `GET /v1/subscription_items/{id}/usage_record_summaries`. Retrieves aggregated usage for the Subscription Item over a billing period. |\n| Create a Subscription | `POST /v1/subscriptions` with the legacy Price. The examples include `payment_behavior=default_incomplete` and saving the default method on the Subscription. |\n| Update a Subscription | `POST /v1/subscriptions/{id}` to add or swap a legacy metered item. |\n\nThe guide says legacy-price Subscription creation and update are blocked on Basil and later unless the individual request is pinned to a pre-Basil version. The examples show request structure without proving live execution, account eligibility or a particular error response (raw lines 18–26, 113–119, 198–219 and 304–322).\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Ingestion Methods]] — distinguish legacy reporting from Billing Meters.\n- [[source-stripe-api-versioning#Release cadence and client defaults]] — request-level Stripe API versioning.\n- [[source-stripe-billing-subscriptions-usage-based-legacy-recording-usage]] — legacy timestamps and aggregation actions.\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — separate migration to Billing Meters.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Your subscriptions remain in classic billing mode.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07.md:11"
+    },
+    {
+      "text": "Your SDK version must support `RawRequest`.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07.md:15"
+    },
+    {
+      "text": "Required parameters: `quantity`, `timestamp`, `action` (`set` or `increment`)",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07.md:26"
+    },
+    {
+      "text": "apiVersion: '2025-02-24.acacia'",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07.md:52"
+    },
+    {
+      "text": "This request is blocked on Basil and later without a pinned API version.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07.md:310"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-usage-based-legacy-sdk-upgrade-rawrequest-route",
+        "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+        "anchor": "## Ingestion Methods",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade]] — Temporary classic-mode maintenance for legacy Usage Records. Requires SDK `RawRequest` support and illustrates an Acacia pin on each affected request.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07.md",
+  "raw_sha256": "b4a878d8c3028a43d5a9e276db496f1a923ae6a80cd3186d83a1bb820e671866",
+  "status": "candidate_ready"
+}

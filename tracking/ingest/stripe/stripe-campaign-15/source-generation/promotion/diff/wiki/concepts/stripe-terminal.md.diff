@@ -1,0 +1,87 @@
+--- wiki/concepts/stripe-terminal.md
++++ wiki/concepts/stripe-terminal.md
+@@ -47,6 +47,8 @@
+ | **Third-party POS** | Integrate Terminal into existing third-party POS, hardware, and commerce stacks | No code |
+ | **Gateway** | Combine Stripe with gateway-supported POS systems, third-party hardware, gift cards | No code |
+ 
++- [[raw/stripe-api-terminal-readers-2026-11-07]] — Terminal Reader endpoint and action-event map. Individual operations document their exact contracts.
++
+ ## SDKs
+ 
+ | SDK | Platform | Version | Notes |
+@@ -124,6 +126,8 @@
+ - **Smart reader apps** — deploy Android POS apps directly to Stripe smart readers
+ - **Connect-compatible** — integrates with Stripe Connect for platform use cases
+ 
++- [[source-stripe-api-terminal-readers-print-content]] — Reader print_content API and the documented scope discrepancy.
++
+ ## Encryption Tiers
+ 
+ | Tier | Description | Cost |
+@@ -141,6 +145,10 @@
+ - The November 2026 guide lists 32 countries for eligible Dashboard self-service returns, down from 33 in May. Gibraltar remains in the shipping table. The returns flow requires original packaging and accessories within 30 days and refunds shipping fees on the first initiated return. Use **Contact support** on the Dashboard order when self-service is unavailable.
+ - Hardware Orders API (preview): programmatic ordering via SKUs + shipping methods; country-specific, query dynamically
+ - See [[stripe-terminal-hardware-orders]] for full ordering, returns, and API details
++
++- [[source-stripe-api-terminal-readers-object|November 2026 Terminal Reader object]] — latest action, last-report timestamp, and the network status caveat.
++
++- [[raw/stripe-api-terminal-readers-list-2026-11-07]] — Dated List Readers API and filters. Dashboard monitoring and SDK discovery have separate scope.
+ 
+ ## S700/S710 Accessories
+ 
+@@ -168,6 +176,17 @@
+ - **Collect NFC tapped data** — the 2026-05-01 private-preview guide lists Stripe Reader S700/S710 and Stripe M2, documents offline NFC UID reads with the UID returned directly to the app, and excludes card payments. See [[source-stripe-terminal-collect-nfc-data]].
+ - **Apps on Devices** — Android POS on a smart reader or a separate POS paired with a consumer-facing app over TCP/IP. Standard Stripe API uploads are capped at 200 MB. November 2026 documents a 300 MB private preview by request. See [[stripe-terminal-apps-on-devices]] for device, DevKit, storage and Connect requirements.
+ - **Send receipts** — Stripe emails a prebuilt receipt at live capture when `receipt_email` is set. After checkout, update the PaymentIntent’s `receipt_email` to trigger one. For test-key payments, view or manually send receipts in the Dashboard. Custom EMV receipts require `application_preferred_name`, `dedicated_file_name`, and `account_type` (optional in the US). See [[source-stripe-terminal-receipts]].
++
++- [[source-stripe-api-terminal-readers-print-content|November 2026 Print Content API]] — embedded image printing, request constraints, and the conflicting request example.
++- [[stripe-terminal-gift-cards]] — Terminal Reader actions for gift-card activation, balance inquiry, reload, and cashout.
++
++- [[source-stripe-api-terminal-readers-activate-gift-card]] — Terminal Reader gift-card activation API.
++
++- [[source-stripe-api-terminal-readers-cashout-gift-card]] — Terminal Reader gift-card cashout API, separate from eftpos cash out.
++
++- [[source-stripe-api-terminal-readers-check-gift-card-balance]] — Terminal Reader gift-card balance check API.
++
++- [[source-stripe-api-terminal-readers-reload-gift-card]] — Terminal Reader gift-card reload API.
+ 
+ ## Global Availability
+ 
+@@ -272,6 +291,9 @@
+ - UK: SCA may require card insertion for some issuers → `offline_pin_required` decline
+ - Canada & Finland: many cards are offline PIN only → Tap to Pay cannot fulfill; recommend alternate method
+ 
++- [[source-stripe-terminal-tap-to-pay#November 2026 Create Terminal Onboarding Link API]] — iPhone onboarding redirect, required link inputs, and optional account selection.
++- [[source-stripe-api-terminal-onboarding-link-object|November 2026 Terminal Onboarding Link object]] — Apple link type, nullable account field, and the user redirect.
++
+ ### Smart reader network architecture (S700/S710, WisePOS E)
+ 
+ Smart reader firmware communicates **directly with Stripe**. Your POS app connects to the reader via:
+@@ -387,6 +409,14 @@
+ 
+ See [[source-stripe-terminal-locations-and-zones]] for the May 2026 functional guide and November Dashboard/API navigation.
+ 
++The November 2026 Connection Token object limits Location scoping to internet-connected readers. See [[source-stripe-terminal-locations-and-zones#November 2026 Terminal Connection Token Object]].
++
++- [[source-stripe-terminal-locations-and-zones#November 2026 Create Terminal Location API]] — Create inputs and the optional Location-wide configuration ID.
++
++- [[raw/stripe-api-terminal-locations-update-2026-11-07]] — Update a Terminal Location. Locations and Zones covers the dated country workflow and Configurations covers overrides.
++
++- [[raw/stripe-api-terminal-locations-retrieve-2026-11-07]] — Terminal Location retrieval reference by Location ID.
++
+ ## Development Workflow
+ 
+ 1. **Simulated reader** — no hardware required; verify full integration
+@@ -442,6 +472,12 @@
+ - Authenticate the `/connection_token` endpoint — the secret grants access to all your readers
+ - **Never cache** — the SDK manages the lifecycle
+ - Pass `location` ID to scope reader access
++
++- [[source-stripe-terminal-locations-and-zones#November 2026 Terminal Connection Token Object]] — The November object reference limits Location scoping to internet-connected readers.
++
++- [[raw/stripe-api-terminal-connection-tokens-create-2026-11-07]] — ConnectionToken Create REST and location scope.
++
++- [[raw/stripe-api-terminal-connection-tokens-2026-11-07]] — ConnectionToken API family and operation map.
+ 
+ ### JavaScript SDK loading
+ 

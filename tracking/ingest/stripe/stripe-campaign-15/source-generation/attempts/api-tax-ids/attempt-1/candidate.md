@@ -1,0 +1,38 @@
+---
+title: "November 2026 Tax IDs API Family"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/tax_ids"
+raw_files:
+  - "stripe-api-tax-ids-2026-11-07.md"
+tags: [stripe, tax, billing, api]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] Tax IDs reference says a Customer or account can have one or multiple tax IDs. Customer and account tax IDs appear on their related invoices and credit notes (raw line 52).
+
+## Customer-nested and top-level routes
+
+| Operation | Customer-nested | Top-level |
+| --- | --- | --- |
+| Create | `POST /v1/customers/{customer_id}/tax_ids` | `POST /v1/tax_ids` |
+| Retrieve | `GET /v1/customers/{customer_id}/tax_ids/{tax_id}` | `GET /v1/tax_ids/{tax_id}` |
+| List | `GET /v1/customers/{customer_id}/tax_ids` | `GET /v1/tax_ids` |
+| Delete | `DELETE /v1/customers/{customer_id}/tax_ids/{tax_id}` | `DELETE /v1/tax_ids/{tax_id}` |
+
+The family map gives methods and paths. Use the individual operation references for their inputs, ownership and errors (raw lines 7–39).
+
+## Customer events
+
+The reference lists `customer.tax_id.created` when a tax ID is created for a Customer, `customer.tax_id.deleted` when one is deleted from a Customer, and `customer.tax_id.updated` when a Customer’s tax ID is updated. The map lists no update operation. The [[source-stripe-billing-customer-tax-ids#Key takeaways|Billing Customer Tax IDs guide]] separately covers verification and the event routes for v1 Customers and customer-configured Accounts (raw lines 41–54).
+
+## Related Pages
+
+- [[stripe-tax]] — Stripe Tax and billing context.
+- [[source-stripe-billing-customer-tax-ids]] — customer ID management, display, and dated verification guidance.
+
+## Raw Sources
+
+- [[raw/stripe-api-tax-ids-2026-11-07|Tax IDs API family, captured 2026-11-07]]

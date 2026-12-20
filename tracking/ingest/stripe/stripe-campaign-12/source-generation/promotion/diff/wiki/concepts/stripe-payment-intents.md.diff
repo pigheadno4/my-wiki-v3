@@ -1,0 +1,57 @@
+--- wiki/concepts/stripe-payment-intents.md
++++ wiki/concepts/stripe-payment-intents.md
+@@ -49,12 +49,18 @@
+ 
+ Check the resulting Intent state. Confirmation can leave customer action pending, and setup success differs from a completed payment.
+ 
++- [[source-stripe-api-payment-intents-confirm]] — November 2026 Confirm API reference for automatic and manual confirmation, next actions and request precedence.
++
+ ## Core Flow
+ 
+ 1. **Server**: `stripe.paymentIntents.create({ amount, currency, automatic_payment_methods: { enabled: true } })` → returns `client_secret`
+ 2. **Client**: initialize `Elements` provider with `clientSecret`
+ 3. **Client**: `stripe.confirmPayment({ elements, confirmParams: { return_url } })` — redirects for bank auth; immediate error for card declines
+ 4. **Return page**: In the dated Stripe.js quickstart, Stripe.js appends `payment_intent_client_secret` for `stripe.retrievePaymentIntent` and status messaging. Use verified server events for fulfillment. Keep the secret out of logs and merchant-built URLs.
++
++- [[source-stripe-payment-intents#Create a PaymentIntent API]] — November 2026 Create API reference for combined confirmation, method scope and Customer or Account ownership.
++- [[source-stripe-payment-intents#Retrieve a PaymentIntent API]] — November 2026 Retrieve API scope for secret-key reads and the restricted publishable-key response.
++- [[source-stripe-payment-intents#Update a PaymentIntent API]] — November 2026 Update API reference for changing method or amount and when to reconfirm.
+ 
+ ## Client Setup (React)
+ 
+@@ -82,10 +88,19 @@
+ | `requires_confirmation` | Awaiting confirmation |
+ | `requires_action` | 3DS or redirect needed |
+ | `processing` | Processing (e.g., bank debit) |
++| `requires_capture` | An uncaptured PaymentIntent is ready for capture. See [[source-stripe-api-payment-intents-capture]]. |
+ | `succeeded` | Payment complete |
+ | `canceled` | Canceled |
+ 
+ When reading an associated Charge, use the November 2026 [[source-stripe-api-charges-object#Authorization, capture, refunds and balance|Charge object reference]] for its own fields. Charge `paid: true` can also indicate successful authorization for later capture. `captured` and `amount_captured` carry separate capture information.
++
++- [[source-stripe-api-payment-intents-cancel]] — November 2026 Cancel API reference for eligible states, repeat-cancel errors and the Checkout-linked `requires_capture` exception.
++
++For manual confirmation, completing a required customer action returns the intent to `requires_confirmation` for explicit server reconfirmation. The November API reference documents a variable confirmation limit that can cancel the intent. [[source-stripe-api-payment-intents-confirm]]
++
++The November 2026 [[source-stripe-api-payment-intents-object|PaymentIntent object reference]] says that any later update clears `last_payment_error`. `latest_charge` remains null until confirmation is attempted. Use the intent status for its outcome, and the Charge or Payment Record references to inspect those separate resources.
++
++- [[source-stripe-api-payment-intents-verify-microdeposits]] — November 2026 PaymentIntent verification endpoint and input formats.
+ 
+ ## Webhook Events
+ 
+@@ -96,6 +111,8 @@
+ - `payment_intent.payment_failed` — notify customer
+ 
+ **Delayed notification payment methods** (9 methods — funds not immediate): Bacs Direct Debit, Bank transfers, Boleto, Canadian pre-authorized debits, Konbini, OXXO, Pay by Bank, SEPA Direct Debit, ACH Direct Debit. For these, delay fulfillment until `payment_intent.succeeded` fires (may be days after `processing`).
++
++- [[raw/stripe-api-payment-intents-2026-11-07]] — Payment Intents API family and event list. See the separate capture and bank-transfer guides for method-specific outcomes.
+ 
+ ## Stripe Tax Integration
+ 
+@@ -168,3 +185,6 @@
+ - [[source-stripe-api-charges-list|List Charges]] — November 2026 API reference for listing Charges created by a PaymentIntent ID and interpreting empty lists.
+ - [[source-stripe-legacy-apis#Update a Charge API|Update a Charge API]] — November 2026 endpoint reference for Charge-level receipt email and conditional field updates.
+ - [[source-stripe-api-confirmation-tokens-test-create|Create a Test ConfirmationToken]] — November 2026 server-side test-mode helper for integration tests.
++
++- [[source-stripe-api-payment-intents-list]] — November 2026 List API reference for Customer and customer-account filters, creation time and cursors.
++- [[source-stripe-api-payment-intents-object]] — November 2026 object reference for compatible methods, Customer and Account fields, diagnostics and related Charge and Payment Record IDs.

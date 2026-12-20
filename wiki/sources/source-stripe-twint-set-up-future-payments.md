@@ -16,6 +16,8 @@ The May 3, 2026 guide shows how to save a TWINT payment method for later off-ses
 
 The May examples associate the method with a customer-configured Accounts v2 Account (`customer_account`) or Customers v1 Customer (`customer`). The guide describes Accounts v2 as generally available for Connect users and in public preview for others, with a preview API version required for enrolled users.
 
+- [[source-stripe-twint#May 2026 Dahlia recurring TWINT API support]] — 2026-05-27.dahlia reference. Dated TWINT mandate and recurring API scope.
+
 ## May setup paths
 
 - **Checkout.** Create a Checkout Session in `setup` mode for TWINT and the customer's ID. Direct the customer to the Session URL to authorize. Retrieve the SetupIntent from `checkout.session.completed` or retrieve the Session server-side with `setup_intent` expanded using the Session ID from the `success_url` template. The SetupIntent exposes the PaymentMethod ID. These are retrieval paths. Verify mandate authorization independently of browser return.

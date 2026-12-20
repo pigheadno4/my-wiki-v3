@@ -1,0 +1,85 @@
+{
+  "job_id": "connect-oauth-reference",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/oauth-reference",
+  "raw_path": "raw/stripe-connect-oauth-reference-2026-11-07.md",
+  "raw_sha256": "33854d64343c05a1dd35529fb2924aa429222e44f2b59cdeb4dde15270235ff1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 120
+    },
+    {
+      "start": 121,
+      "end": 239
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the live mode `redirect_uri` must use a secure HTTPS connection.",
+      "location": "raw/stripe-connect-oauth-reference-2026-11-07.md:50"
+    },
+    {
+      "text": "This can only be used once and expires in 5 minutes.",
+      "location": "raw/stripe-connect-oauth-reference-2026-11-07.md:92"
+    },
+    {
+      "text": "Consuming an authorization code more than once revokes the account connection.",
+      "location": "raw/stripe-connect-oauth-reference-2026-11-07.md:139"
+    },
+    {
+      "text": "Use the `Stripe-Account` [header]",
+      "location": "raw/stripe-connect-oauth-reference-2026-11-07.md:155"
+    },
+    {
+      "text": "permanently resets all platform controls on the account, such as payout timing, even if the account reconnects later.",
+      "location": "raw/stripe-connect-oauth-reference-2026-11-07.md:239"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider entry, line 7",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Authentication and legacy Accounts v1 entries, lines 830–843",
+      "finding": "Indexes adjacent authorities; separate Connect OAuth method lookup would complement them."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-authentication.md",
+      "scope": "Connected-account request context",
+      "finding": "Routes platform keys and connected account IDs; lacks the OAuth authorization and revocation lifecycle."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts.md",
+      "scope": "November 2026 Accounts v1 legacy Connect guide",
+      "finding": "Routes Standard versus Express/Custom and the extension OAuth setting."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-reject.md",
+      "scope": "Dashboard and reversal routes",
+      "finding": "Separate action when controlled account cannot deauthorize."
+    }
+  ],
+  "findings": [
+    "Authorize uses an exact preconfigured redirect, live HTTPS, scope and optional returned state. Prefill is limited to new accounts.",
+    "Authorization codes have five-minute one-use constraints and a duplicate consumption revokes the connection.",
+    "Token response prefers the platform key plus connected account context for later calls and marks OAuth token and Stripe publishable key fields deprecated.",
+    "Deauthorize applies to Standard accounts, removes platform access, and needs matching connection mode. Dashboard removal permanently resets platform controls.",
+    "Token authentication prose says client_secret POST parameter while curl uses Basic Auth. Refresh prose allows live/test key choice but invalid_grant table lists a mode mismatch with the refresh token."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture uniquely provides Connect OAuth method contracts, redirect and scope errors, destructive replay and removal effects, and token migration boundaries beyond general request authentication.",
+  "proposed_routing": "Create a dated Connect OAuth reference linked from wiki/sources/source-stripe-api-authentication.md#Connected-account request context and wiki/sources/source-stripe-api-accounts.md#November 2026 Accounts v1 legacy Connect guide, under the Connect account/authentication routes in wiki/stripe-index.md.",
+  "uncertainties": [
+    "The scope row calls read_only the default but explicitly restricts specifying it to extensions. Do not infer how an omitted scope behaves for Standard platform eligibility.",
+    "Token endpoint credential prose and cURL use different representations. Refresh-mode behavior differs in prose and invalid_grant table.",
+    "No observed connection, token exchange, replay or revocation result."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/oauth-reference — The November 7 reference documents Connect OAuth authorize, token, and deauthorize. Since June 2021 a read_write platform cannot connect an account controlled by another platform, while extensions are exempt from that change. Standard account data created by a platform is visible on the account and can be visible to other connected platforms. GET authorize uses code, client_id, optional echoed state, and an exact configured redirect with live HTTPS; omission uses the first configured URI. Prefill is new-account only. The scope row calls read_only default and explicitly limits specifying it to extensions. Success returns a one-use code with five-minute expiry. The error prose says no browser redirect except access_denied (raw lines 9-15, raw lines 19-54 and raw lines 86-114). POST token exchanges with a same-mode key and is non-idempotent: consuming a code repeatedly revokes the connection. Refresh permits equal or narrower scope, revokes existing access tokens of the same scope and mode, and has a wording conflict between the live/test choice and the invalid_grant mismatch list. The prose calls the key client_secret while curl sets Basic authentication. The response's access_token, stripe_publishable_key, and refresh_token are deprecated, with platform-key connected-account context routed separately (raw lines 116-177). POST deauthorize is Standard-only, requires client_id and stripe_user_id with matching key mode, and removes platform but not account-holder access. Dashboard removal also permanently resets platform controls even after reconnection. A controlled-account error directs to rejection (raw lines 181-239).",
+    "Q2": "https://docs.stripe.com/connect/oauth-reference — Use source_required for the authorize, token, and deauthorize lifecycle. Route a dated reference from wiki/sources/source-stripe-api-authentication.md#Connected-account request context and wiki/sources/source-stripe-api-accounts.md#November 2026 Accounts v1 legacy Connect guide. Current links cover general authentication or account types, leaving OAuth scope/redirect failures, non-idempotent code exchange and permanent platform-control reset as retrieval gaps (raw lines 38-52, raw lines 86-114, raw lines 116-177 and raw lines 181-239). Keep the scope and refresh-mode wording qualifications and the token request prose versus cURL separately dated. The external OAuth settings, Standard platform change notice, connected-account authentication and Reject API links are navigation to independent authorities (raw lines 13-15, raw lines 29-30, raw lines 155-157 and raw line 231)."
+  }
+}

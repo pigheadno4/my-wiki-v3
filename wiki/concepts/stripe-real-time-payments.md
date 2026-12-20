@@ -80,6 +80,12 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 **Connect**. The May 6, 2026 PayTo overview lists direct charges, destination charges, and separate charges and transfers. Both dated overviews say the platform requests `payto_payments` for connected accounts using Express or a non-Stripe-hosted Dashboard. The November 7, 2026 overview says that for destination charges the statement uses the platform identity when `on_behalf_of` is omitted and the connected-account identity when it is set.
 
+- [[source-stripe-billing-subscriptions-payto-hosted-checkout]] — Future bank authorization and mandate amount in hosted subscription Checkout, plus separate sandbox PaymentIntent and mandate states.
+
+The dated [[source-stripe-billing-subscriptions-payto-setup-intents]] shows a specific mandate-authorized subscription flow with `usage=off_session` on SetupIntent and `off_session=true` on Subscription create. The [[source-stripe-payto#Product support and off-session qualification|separate November PayTo profile]] marks off-session payments unsupported, so the example leaves general eligibility unresolved.
+
+- [[source-stripe-payto#December 2025 Clover PayTo API support|December 2025 Clover PayTo API support]] — The dated release documents the Australian buyer and business scope and the Accounts v1 capability and payment schema coverage.
+
 ## Pay by Bank (UK/Europe) Details
 
 **Open banking availability**. The November overview lists UK, Finland and Ireland bank accounts as generally available and Belgium, France and Germany in private preview. May listed France, Germany and Ireland in private preview. Merchant eligibility is separate, with 35 Stripe account locations in both overviews. UK accounts use GBP and listed European accounts use EUR.
@@ -129,6 +135,8 @@ Real-time payment methods let customers directly transfer money from their bank 
 **Save/recurring (May 6, 2026 guide).** With customer permission and a mandate, save UPI through hosted Checkout setup mode, a Direct API SetupIntent confirmed with `stripe.confirmUpiSetup()`, or a UPI PaymentIntent confirmed with `setup_future_usage: 'off_session'` to initiate payment and save. The Direct API samples show a billing name and Indian address, including `line2`, without specifying requiredness for each field. For a later PaymentIntent, reuse the PaymentMethod ID and set `off_session: true` when the customer is outside checkout. On-session payments still redirect to the UPI app. The optional manual flow uses `upi_handle_redirect_or_display_qr_code` when the PaymentIntent requires action. Detach emits `mandate.updated` and `payment_method.detached`. See [[source-stripe-upi-set-up-future-payments]].
 
 **UPI AutoPay (May and November 2026 guides)**: The customer authorizes setup with a UPI PIN. Stripe handles the initial charge window of up to five minutes. A SetupIntent debits and immediately refunds the customer to avoid AFA on the intended later charge. The guides attribute to RBI a requirement that customers receive an SMS or app notice with the exact amount and cancellation option at least 24 hours before each recurring charge. After merchant confirmation of the recurring PaymentIntent, Stripe sends the notice and waits at least 24 hours before attempting the charge. Sending alone leaves delivery and compliance unverified. The default and automatic charge maximum are 15,000 INR. `amount_type` defaults to `maximum`, and expiration defaults to 10 years from creation, with a 40-year scheme maximum from now. For a customer-initiated Adaptive Pricing subscription, automatic creation uses a supported selected currency. Explicit Checkout Session mandate parameters take precedence. See [[source-stripe-upi-autopay]].
+
+- [[source-stripe-upi-autopay#July 2025 preview UPI mandates on Invoices and Subscriptions|July 2025 preview UPI mandates on Invoices and Subscriptions]] — July 2025 Preview changelog for UPI mandate options and method selection on Invoice and Subscription.
 
 ## PromptPay Details
 

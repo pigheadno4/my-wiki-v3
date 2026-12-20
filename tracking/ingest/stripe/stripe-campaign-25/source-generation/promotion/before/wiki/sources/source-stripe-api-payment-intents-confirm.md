@@ -1,0 +1,42 @@
+---
+title: "Stripe — Confirm a PaymentIntent"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/payment_intents/confirm"
+raw_files:
+  - "stripe-api-payment-intents-confirm-2026-11-07.md"
+tags: [stripe, api-v1, payment-intents, confirmation, authentication]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_intents/{id}/confirm`. It attempts payment on an existing [[stripe-payment-intents|PaymentIntent]] with its current or supplied payment method. Required customer steps set `requires_action` and give `next_action`. Failure returns the intent to `requires_payment_method` or cancels it at a variable confirmation limit. Success yields `succeeded` or `requires_capture` with manual capture. The reference gives no fixed retry count (raw lines 5–17 and 98–101).
+
+## Automatic and manual confirmation
+
+- With automatic confirmation, the client SDK can attempt payment with the client secret. Once the client completes required actions, no additional confirmation is required.
+- With manual confirmation, use a secret key for each attempt. After required actions complete, the intent returns to `requires_confirmation`. The server explicitly reconfirms it to initiate the next attempt.
+- A publishable-key request requires the `client_secret`. Set `use_stripe_sdk=true` when confirming on the server and using a supported client SDK to handle next actions. `error_on_requires_action=true` fails an attempt that transitions to `requires_action` (raw lines 11–17, 421–430 and 659–660).
+
+- [[source-stripe-api-tokens-create-cvc-update]] — Create a single-use CVC Update Token through the documented manual-confirmation route.
+
+## Request scope
+
+`amount_to_confirm` defaults to `amount`. The parameter prose labels `capture_method=automatic_async` the default; manual capture is limited to supporting methods. Explicit request values take precedence over duplicate ConfirmationToken properties. `allowed_payment_method_types` defines the input allowlist, from which Stripe returns compatible response `payment_method_types` based on Intent parameters. `excluded_payment_method_types` is a separate input (raw lines 103–105 and 403–434).
+
+A Customer-attached payment method must match the Intent Customer. For a supplied Customer, `setup_future_usage` supports attachment after confirmation and required actions. For non-wallet `card_present`, Stripe creates and attaches a `generated_card` instead. Once set, a publishable-key request can only change `setup_future_usage` from `on_session` to `off_session`. See the raw for off-session use, return URLs and Radar configuration (raw lines 612–660).
+
+The `2026-10-28.endive` request fixture uses a card and return URL. The non-live response shows `succeeded` and `capture_method=automatic`. Those fixture values do not change the documented default or establish account eligibility (raw lines 19–96 and 409–419).
+
+- [[source-stripe-wechat-pay-accept-payment#March 2025 Basil WeChat Pay client timing]] — 2025-03-31.basil reference. WeChat Pay client optionality before confirmation and separate confirmation prose.
+
+## Related
+
+- [[source-stripe-migrate-basic-card-integration]] — Dated migration and customer-action handling.
+- [[source-stripe-secure-remote-commerce]] — Legacy Click to Pay payload comparison. This capture lists `amount_to_confirm` and omits top-level `amount` and `currency` from its parameter list. Acceptance of the legacy inputs remains unresolved.
+- [[source-stripe-radar-multiprocessor]] — Separate Radar evaluation and processor-stage scope.
+
+## Raw Sources
+
+- [[raw/stripe-api-payment-intents-confirm-2026-11-07|Confirm a PaymentIntent API, captured 2026-11-07]]

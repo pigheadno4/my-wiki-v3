@@ -1,0 +1,24 @@
+---
+title: "Stripe Billing Retention"
+type: concept
+category: technology
+tags: [stripe, billing, retention]
+---
+
+## Retention rules
+
+Retention rules present targeted offers in the Customer Portal cancellation flow. Enabling them disables the legacy retention coupon setting. A specific-price rule takes priority over the all-prices default. Within a rule, the first branch whose conditions all match determines the offer. See [[source-stripe-billing-retention-rules]].
+
+- [[source-stripe-billing-retention-migrate-from-managed-operations]] — Billing retention migrate from managed operations.
+
+- [[source-stripe-billing-retention-performance]] — Billing retention performance.
+
+## Migration and performance
+
+Stripe’s November 2026 guide schedules deprecation of Managed Operations retention settings for January 1, 2027 and directs users to migrate messages, surveys and discount offers beforehand. See [[source-stripe-billing-retention-migrate-from-managed-operations]] for the destination of each setting.
+
+Retention performance limits voluntary churn to Customer Portal cancellations. Product or price filters change the churn-rate unit to subscription items. The save rate counts one decision per subscription with a provisional seven-day window, while the retention funnel counts visits. See [[source-stripe-billing-retention-performance]].
+
+## Sources
+
+- [[source-stripe-billing-retention-rules]] — November 2026 Dashboard guide to rule precedence, targeting and offers.

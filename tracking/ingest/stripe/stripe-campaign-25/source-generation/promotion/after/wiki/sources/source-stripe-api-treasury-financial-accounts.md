@@ -1,0 +1,68 @@
+---
+title: "November 2026 Treasury Financial Accounts API"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/treasury/financial_accounts"
+raw_files:
+  - "stripe-changelog-basil-2025-08-27-financial-account-display-name-2026-11-07.md"
+  - "stripe-changelog-acacia-2025-01-27-multi-fa-2026-11-07.md"
+  - "stripe-api-treasury-financial-accounts-2026-11-07.md"
+tags: [stripe, treasury, financial-accounts, api-reference]
+---
+
+## Treasury v1 and v2 scope
+
+Stripe's November reference classifies these FinancialAccounts as legacy Treasury for platforms v1. It says they lack many v2 features and directs new integrations to the [v2 Financial Accounts reference](https://docs.stripe.com/api/v2/money-management/financial-accounts.md). The capture gives no discontinuation date or migration steps for existing v1 integrations. (Raw line 25.)
+
+A FinancialAccount holds money separately from the Payments balance. FinancialAccounts serve as sources and destinations for Treasury for platforms money movement APIs. (Raw line 27.)
+
+### August 2025 preview Money Management FinancialAccount display name
+
+The August 27, 2025 preview changelog adds `display_name` on the [[stripe-money-management-v2|Money Management v2]] FinancialAccount Create request and object. The Stripe Dashboard and embedded components use it to label the account. The direct header is `Stripe-Version: 2025-08-27.preview`. This versioned v2 field has a separate scope from the Treasury v1 `nickname` entry below. The note supplies no Update or rename request, validation, or stable API rollout information. (Changelog raw lines 9–21 and 67–74.)
+
+PHP lists an object binding only. The other SDK tables list the object and Create-linked types. (Changelog raw lines 23–63.)
+
+## Financial Account operations
+
+| Operation | Treasury v1 endpoint |
+| --- | --- |
+| Create | `POST /v1/treasury/financial_accounts` |
+| Update | `POST /v1/treasury/financial_accounts/{id}` |
+| Retrieve | `GET /v1/treasury/financial_accounts/{id}` |
+| List | `GET /v1/treasury/financial_accounts` |
+
+The endpoints route to their individual v1 references. (Raw lines 7–23.)
+
+- [[raw/stripe-changelog-basil-2025-06-30-financial-accounts-status-filter-2026-11-07]] — 2025-06-30.basil reference. Treasury v1 FinancialAccount List open and closed status filter.
+
+### January 2025 Acacia multiple Treasury Financial Accounts
+
+Stripe announced general availability of multiple FinancialAccounts per business in `2025-01-27.acacia` for accounts that had Treasury for platforms enabled. The announcement links Treasury v1 and gives no numeric account limit or closure prerequisites. Browse the release through the [[source-stripe-api-changelog|Stripe API Changelog]]. (Changelog raw lines 5–17.)
+
+| Treasury v1 surface | January 2025 REST change |
+| --- | --- |
+| [[source-stripe-api-treasury-financial-accounts-object\|FinancialAccount]] | Adds a `close` operation and `is_default` and `nickname` on the FinancialAccount resource. |
+| [[source-stripe-api-treasury-outbound-transfers-create\|OutboundTransfer Create]] | Adds the request field `destination_payment_method_data`. |
+| [[source-stripe-api-treasury-outbound-transfers-object\|OutboundTransfer Object]] | Adds `destination_payment_method_details.financial_account` and changes `destination_payment_method_details.type` from the single literal `us_bank_account` to an enum with `financial_account` and `us_bank_account`. |
+| [[source-stripe-api-treasury-received-credits-object\|ReceivedCredit Object]] and [[source-stripe-api-treasury-received-credits\|Received Credits API]] | Adds `linked_flows.source_flow_details.outbound_transfer` and adds `outbound_transfer` to the response field `linked_flows.source_flow_details.type` and separately to the List filter `linked_flows.source_flow_type`. |
+
+The REST rows identify which operation or object changed at the January release. For the Treasury v1 operation references and version boundary, see [[stripe-treasury-financial-accounts#Financial Account operations|Treasury Financial Account operations]]. (Changelog raw lines 13–32.)
+
+## Related Pages
+
+- [[stripe|Stripe]]
+- [[stripe-treasury-financial-accounts#Overview|Treasury Financial Accounts]]
+- [[source-stripe-api-treasury-financial-accounts-create|Create a Treasury FinancialAccount]]
+- [[source-stripe-api-treasury-financial-accounts-object|Treasury FinancialAccount Object]]
+- [[source-stripe-api-treasury-financial-accounts-update|Update a Treasury FinancialAccount]]
+- [[source-stripe-api-treasury-financial-account-features|Financial Account Features API]]
+- [[stripe-treasury-money-movement|Treasury money movement]]
+- [[stripe-financial-account-disclosures|React Financial Account disclosures]]
+
+## Raw Sources
+
+- [[raw/stripe-changelog-basil-2025-08-27-financial-account-display-name-2026-11-07|August 27, 2025 preview Money Management FinancialAccount display name changelog]]
+- [[raw/stripe-changelog-acacia-2025-01-27-multi-fa-2026-11-07|January 2025 Acacia multiple Treasury Financial Accounts changelog]]
+- [[raw/stripe-api-treasury-financial-accounts-2026-11-07|November 2026 Treasury Financial Accounts API family reference]]

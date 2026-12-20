@@ -1,0 +1,52 @@
+{
+  "job_id": "data-query-issuing-data",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Query card issuing data\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/query-issuing-data\"\nraw_files:\n  - \"stripe-data-query-issuing-data-2026-11-07.md\"\ntags: [stripe, sigma, data-pipeline, issuing, connect]\n---\n\n## November 2026 Stripe Issuing data queries\n\nThe November 7 [[stripe]] guide covers [[stripe-issuing|Issuing]] authorizations, transactions, cards and cardholders in Sigma and Data Pipeline. For Connect, look for the `connected_account_` prefix, such as `connected_account_issuing_authorizations`. The captured analytical schema omits authorization `request_history` and Card and Cardholder `spending_controls`. See raw lines 5–19 and 100–111.\n\n### Issuing table joins\n\n- Join authorizations to cards via `card_id`. Join transactions to authorizations via `authorization_id`, which can be empty for force captures and some refunds. Transactions also link to cards and cardholders via their IDs. To find a card's holder, join on `cardholder_id` (raw lines 15–19, 42–50 and 100–111).\n- Join `issuing_transactions.balance_transaction_id` to `balance_transactions.id` for ledger information. The monthly fee example joins onward to `balance_transaction_fee_details`. The inner joins can omit transactions without matching detail, and multiple detail rows in a group can multiply the transaction amount in the sum (raw lines 44–50 and 77–98).\n- Object metadata has a separate `_metadata` table. The example builds a dictionary with `map_agg` from `issuing_transactions_metadata`, joins via `issuing_transaction_id` and keeps transactions with a non-null `my_label` value (raw lines 133–165).\n\n### SQL fixture limitations\n\nThe authorization query emits monthly approved and total counts. Its displayed table is split by approval state. The over-capture example considers only captures with matching authorizations and tests `-1 * it.amount > ia.amount`; the displayed 1,450 authorized and 1,050 captured row fails that predicate. The active-cardholder example applies `LIMIT 3` with no ordering, so the query cannot establish which rows are most recent. See raw lines 22–40, 53–75 and 114–131.\n\n## Related Pages\n\n- [[source-stripe-data-query-connect-data#Find connected-account transactions by charge flow|Connect analytical tables and charge flows]]\n- [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Issuing Authorization API request history]]\n- [[source-stripe-api-issuing-transactions-object#Links and optional fields|Issuing Transaction API links and optional fields]]\n\n## Raw Sources\n\n- [[raw/stripe-data-query-issuing-data-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "`connected_account_issuing_authorizations`",
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:11"
+    },
+    {
+      "text": "The [request history](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-request_history) field isn’t currently available.",
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:15"
+    },
+    {
+      "text": "The `authorization_id` column on an Issuing transaction can be empty",
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:48"
+    },
+    {
+      "text": "-1 * it.amount > ia.amount",
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:66"
+    },
+    {
+      "text": "map_agg(key, value) metadata_dictionary",
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:143"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "data-query-issuing-data-analytics",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-data-query-issuing-data#November 2026 Stripe Issuing data queries]] — November 2026 Sigma and Data Pipeline table joins, Connect prefixes, absent analytical fields and SQL fixture limits.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-data-query-issuing-data-2026-11-07.md",
+  "raw_sha256": "86f90e70e441ce6a6f0408a46e0279e8fa090779a715b0707f6d64e8c217cef5",
+  "status": "candidate_ready"
+}

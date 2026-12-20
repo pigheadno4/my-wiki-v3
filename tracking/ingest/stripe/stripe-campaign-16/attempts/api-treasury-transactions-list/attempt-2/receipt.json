@@ -1,0 +1,72 @@
+{
+  "job_id": "api-treasury-transactions-list",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/treasury/transactions/list",
+  "raw_path": "raw/stripe-api-treasury-transactions-list-2026-11-07.md",
+  "raw_sha256": "88993c25717c80cc27708700f3deaed5c96c70286c2d2d6b9f948ae27a5970e0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 96
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns objects associated with this FinancialAccount.",
+      "location": "raw/stripe-api-treasury-transactions-list-2026-11-07.md:56"
+    },
+    {
+      "text": "The results are in reverse chronological order by `created` or `posted_at`. The default is `created`.",
+      "location": "raw/stripe-api-treasury-transactions-list-2026-11-07.md:68"
+    },
+    {
+      "text": "Only return Transactions that have the given status: `open`, `posted`, or `void`.",
+      "location": "raw/stripe-api-treasury-transactions-list-2026-11-07.md:80"
+    },
+    {
+      "text": "When using this filter, `status=posted` and `order_by=posted_at` must also be specified.",
+      "location": "raw/stripe-api-treasury-transactions-list-2026-11-07.md:92"
+    },
+    {
+      "text": "If no more Transactions are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-treasury-transactions-list-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Postman source at line 642; Financial Reporting concept at line 1379",
+      "finding": "Treasury catalog navigation and separate reporting routes."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Endpoint groups, lines 29–33",
+      "finding": "Names Treasury Transactions without list rules."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Report Types and Report Runs, lines 14–20",
+      "finding": "Financial report generation is a distinct surface."
+    }
+  ],
+  "findings": [
+    "List requires a FinancialAccount ID and defaults to reverse chronological creation order.",
+    "A posted-at transition filter requires both status=posted and order_by=posted_at. Independent creation interval and status filters are documented.",
+    "Cursor paging uses 1–100, default 10. The example is an open, non-live transfer."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The posted-at filter has mandatory companion selectors important to reconciliation, absent from the existing catalog.",
+  "proposed_routing": "Add a dated Treasury List Transactions source under the provider’s Treasury Transactions route and cross-link the Transaction object.",
+  "uncertainties": [
+    "Nested time filter shapes are linked; sorting behavior for null posted timestamps, exact errors, permissions and live balance movement are unspecified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/transactions/list lists Transactions for a required `financial_account` via GET `/v1/treasury/transactions`. The `2026-10-28.endive` example shows a non-live, open Treasury Transaction associated with an outbound transfer (raw lines 5-17, raw lines 21-51, raw lines 53-56). Optional creation-interval and status filters are separate from ordering. `open` is the initial state and changes sub-balances while leaving current balance unaffected until posting. `posted` means funds entered or left the account and current balance changed. `void` means the Transaction never impacted the balance (raw lines 79-89). `order_by` sorts newest-first on `created` by default or on `posted_at`. Using `status_transitions.posted_at` requires both `status=posted` and `order_by=posted_at` (raw lines 58-92). The optional `ending_before` and `starting_after` cursors identify pagination positions. The separate `limit` ranges from 1 to 100, default 10, and `data` is empty at exhaustion (raw lines 61-65, raw lines 76-77, raw lines 94-96). The capture does not specify exact errors or sorting behavior for null posted times.",
+    "Q2": "https://docs.stripe.com/api/treasury/transactions/list should receive `source_required` in a proposed Treasury Transactions source group. The indexed Stripe Postman collection names Treasury Transactions today and is the existing catalog route. Stripe Financial Reporting covers report definitions and runs separately. The required FinancialAccount and companion fields for filtering posted timestamps are durable and concrete (raw lines 53-74, raw lines 79-92). Treat the nested time-filter tabs as navigation and keep the non-live open fixture separate from posted or live results (raw lines 21-51)."
+  }
+}

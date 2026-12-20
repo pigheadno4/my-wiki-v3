@@ -1,0 +1,40 @@
+--- wiki/sources/source-stripe-subscriptions-coupons.md
++++ wiki/sources/source-stripe-subscriptions-coupons.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/coupons"
+ raw_files:
++  - "stripe-changelog-clover-2025-09-30-polymorphic-coupon-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-deprecate-singular-coupon-promotion-code-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-restrict-coupon-duration-2026-11-07.md"
+   - "stripe-api-promotion-codes-create-2026-11-07.md"
+@@ -94,6 +95,12 @@
+ 
+ See [[source-stripe-checkout-discounts|Checkout discounts]] for applying the resulting code in Checkout.
+ 
++### September 2025 Clover promotion code coupon migration
++
++The September 30, 2025 Clover release replaces the top-level `coupon` with the polymorphic `promotion` hash on [[#Create a promotion code API|Promotion Code Create]] and the Promotion Code object. Use `promotion.coupon` for the Coupon reference and specify `promotion.type=coupon`. Retrieving a Promotion Code does not auto-expand `promotion.coupon`.
++
++The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The note gives no obsolete-input error response or example of another supported promotion type. The List `coupon` filter below and Checkout discount application are separate operations. The related [[source-stripe-api-discounts-object|Discount object]] has its own Coupon response shape.
++
+ ### List promotion codes API
+ 
+ The [2026-11-07 Promotion Code List reference](https://docs.stripe.com/api/promotion_codes/list) documents `GET /v1/promotion_codes`. To resolve entered text, the `code` filter matches case-insensitively. Other selectors include `active`, `coupon`, and `created`. Filtering by `customer` returns only codes restricted to that Customer, and filtering by `customer_account` returns only codes restricted to the account representing the customer. A recipient filter therefore excludes unrestricted codes. The reference leaves multiple-selector behavior unspecified (lines 52–70).
+@@ -117,6 +124,8 @@
+ The May capture renders coupon, subscription, and Checkout examples in Node SDK form (old lines 56–66, 112–189, 423–465). November renders corresponding examples in curl (new lines 70–76, 126–170, 403–421). The rendering change is not evidence of Node SDK deprecation.
+ 
+ - [[raw/stripe-changelog-2015-03-24-coupons-no-longer-apply-negative-invoice-items-2026-11-07]] — 2015-03-24 historical Stripe API note. By default, coupons no longer apply to invoice items with negative amounts.
++
++- [[source-stripe-api-discounts-object#September 2025 Clover Discount source migration]] — 2025-09-30.clover reference. Discount source hash and coupon expansion migration.
+ 
+ ### March 2025 Basil stackable discount migration
+ 
+@@ -173,6 +182,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-clover-2025-09-30-polymorphic-coupon-2026-11-07|September 30, 2025 Clover promotion code coupon migration changelog]]
+ - [[raw/stripe-changelog-basil-2025-03-31-deprecate-singular-coupon-promotion-code-2026-11-07|March 31, 2025 Basil stackable discount changelog]]
+ - [[raw/stripe-changelog-basil-2025-03-31-restrict-coupon-duration-2026-11-07|March 31, 2025 Basil coupon duration restriction changelog]]
+ - [[raw/stripe-api-promotion-codes-create-2026-11-07|November Create a promotion code API, 2026-11-07]]

@@ -1,0 +1,67 @@
+--- wiki/sources/source-stripe-payment-intents.md
++++ wiki/sources/source-stripe-payment-intents.md
+@@ -2,9 +2,11 @@
+ title: "Stripe PaymentIntents and SetupIntents Lifecycle"
+ type: source
+ date_ingested: 2026-04-19
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-duplicate-reference-validation-for-india-pending-mandates-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07.md"
+   - "stripe-changelog-clover-2025-11-17-card-present-capture-method-2026-11-07.md"
+   - "stripe-changelog-basil-2025-08-27-cs-add-excluded-payment-method-types-pi-2026-11-07.md"
+@@ -101,6 +103,8 @@
+ 
+ - [[source-stripe-payment-intents#May 2026 Dahlia destination payment description and metadata]] — 2026-05-27.dahlia reference. Dated destination payment description and metadata across named surfaces.
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent and SetupIntent payment method types migration.
++
+ ### Dated implementation changes
+ 
+ November uses cURL in place of some Node examples and Ruby/ERB in place of the Express/Handlebars client-secret examples. It changes quickstart navigation and adds a lifecycle link. The sandbox aside in the November implementation and lifecycle guides is separate tooling guidance. It describes a help invocation as provisioning, while the separate November CLI reference documents logged-out provisioning through the create operation with an email or Git identity and seven-day expiry, and a Dashboard management path for logged-in users. Provisioning by help invocation is unverified.
+@@ -126,6 +130,12 @@
+ The May 27, 2026 Dahlia release documents `transfer_data.payment_data` on PaymentIntent Create for setting the destination payment’s `description` and `metadata` independently of the Transfer. Description allows up to 5,000 characters and each metadata value up to 500. Stripe describes the addition as backward compatible and useful for reconciliation and support.
+ 
+ The REST table groups `description`, `metadata` and `payment_data` under `transfer_data` for PaymentIntent Create, Update and object readback. The `description` row also names Charge Create under `transfer_data`. The `metadata` and `payment_data` row names only the PaymentIntent surfaces, so the broader prose leaves the exact Charge nesting and metadata support unspecified. The note also leaves mutation of an already-created destination payment and clearing behavior unspecified. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`. See [[#Descriptor and metadata boundaries|ordinary PaymentIntent metadata scope]] and [[stripe-connect-transfers#Transfers|the separate Transfer resource]].
++
++#### September 2026 Endive India pending mandate duplicate references
++
++The September 30, 2026 Endive changelog extends duplicate-reference validation for India recurring card mandates. Creating or confirming a PaymentIntent or SetupIntent with a reference already associated with a pending mandate returns `resource_already_exists`. Previously, the validation only rejected references associated with an active mandate, so a duplicate request could succeed while the earlier mandate was still pending. Use a unique reference for each distinct mandate (changelog raw lines 9–17).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 21–28). The note leaves the exact request path, uniqueness namespace, inactive-mandate reuse, HTTP status, and synchronization and retry behavior unspecified. See [[source-stripe-api-mandates-object#Payment permission and status|Mandate status]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
+ ## Lifecycle and cancellation
+ 
+@@ -209,6 +219,20 @@
+ 
+ - [[source-stripe-api-setup-intents-list]] — List SetupIntents and distinguish Customer setup from in-context account money movement.
+ 
++### September 2026 preview card-on-file usage indicators
++
++The September 30, 2026 preview adds two options under `payment_method_options.card`. Use `setup_credential_usage` to declare the intended use when saving a card with a SetupIntent or a PaymentIntent that uses `setup_future_usage`. Use `stored_credential_usage` to declare the usage type when subsequently charging the saved card off-session. Stripe says the resulting Charge returns that latter value (changelog raw lines 9–12).
++
++| REST fields | Named requests and readback |
++| --- | --- |
++| `setup_credential_usage` and `stored_credential_usage` | PaymentIntent Create, Update and Confirm, plus the PaymentIntent object under `payment_method_options.card`. The matrix also lists both on the [[source-stripe-api-charges-object\|Charge]] object under `payment_method_details.card`. |
++| `setup_credential_usage` | SetupIntent Create, Update and Confirm, plus the [[source-stripe-api-setup-intents-object\|SetupIntent object]] under `payment_method_options.card`. |
++| `stored_credential_usage` | [[source-stripe-api-payment-record-object\|Payment Record]] and [[source-stripe-api-payment-attempt-record-object\|Payment Attempt Record]] objects under `payment_method_details.card`. |
++
++The [[source-stripe-api-payment-record-object#December 2025 Clover Payment Record card details|December 2025 Clover changelog]] names `stored_credential_usage` in the card fields described as previously available on Charge and already lists it on both Payment Record and Payment Attempt Record (December changelog raw lines 18–22 and 30). The September REST table lists that readback as Added again (September changelog raw line 32). The captures leave the reason for the repeated listing and first availability unresolved.
++
++The matrix specifies the named surfaces (raw lines 26–32). The Go and .NET tables link fewer named request operations, leaving support for omitted rows unresolved (raw lines 74–88). Stripe uses the indicators as an input when representing a transaction to card networks and says integrations are unaffected unless they adopt the options. The note gives no accepted values, defaults, validation rules, per-network mapping, or compliance or authorization outcome. The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.preview` (raw lines 16–22 and 90–99). See the separate consent and authentication guidance in [[stripe-saved-payment-methods#Off-Session Charging|Off-Session Charging]].
++
+ ### November 2026 SetupIntent Create API
+ 
+ The [November 7 Create reference](https://docs.stripe.com/api/setup_intents/create) documents `POST /v1/setup_intents`. Attach a PaymentMethod and [[source-stripe-api-setup-intents-confirm|confirm]] to collect any required permissions for future use. `confirm=true` attempts confirmation during creation and defaults to `false`. Explicit request values override overlapping ConfirmationToken values. `mandate_data` and `return_url` require `confirm=true`. Use `use_stripe_sdk=true` when confirming server-side and handling next actions with Stripe.js, iOS or Android (raw lines 5–9, 370–376, 573–574, 596–597 and 613–618).
+@@ -269,6 +293,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07|September 2026 preview card-on-file usage indicators]]
++- [[raw/stripe-changelog-endive-2026-09-30-duplicate-reference-validation-for-india-pending-mandates-2026-11-07|September 2026 Endive India pending mandate duplicate references]]
+ - [[raw/stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07|May 2026 destination payment description and metadata changelog]]
+ - [[raw/stripe-changelog-clover-2025-11-17-card-present-capture-method-2026-11-07|November 17, 2025 Clover card-present PaymentIntent capture options changelog]]
+ - [[raw/stripe-changelog-basil-2025-08-27-cs-add-excluded-payment-method-types-pi-2026-11-07|August 27, 2025 Basil PaymentIntent payment method exclusions changelog]]

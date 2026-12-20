@@ -1,0 +1,31 @@
+--- wiki/sources/source-stripe-checkout-collect-taxes.md
++++ wiki/sources/source-stripe-checkout-collect-taxes.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/advanced/tax"
+ raw_files:
++  - "stripe-changelog-clover-2025-11-17-payment-intents-tax-support-2026-11-07.md"
+   - "stripe-changelog-basil-2025-05-28-rename-async-workflows-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-09-30-requiring-customer-tax-id-checkout-session-paymentlink-2026-11-07.md"
+   - "stripe-api-tax-transactions-create-from-calculation-2026-11-07.md"
+@@ -110,6 +111,12 @@
+ 
+ The REST table adds `hooks` and removes `async_workflows` on the PaymentIntent object and on Capture, Confirm, Create, Decrement Authorization, Increment Authorization, and Update requests. The PHP rows list the object alone and the Go rows omit Create. These bindings have their own scopes. The changelog gives no nested `hooks` schema or transaction-recording guarantees. For separately dated response changes, see [[source-stripe-api-tax-associations-object#May 2025 preview Tax Association transaction attempts|Tax Association transaction attempts]]. The custom Tax API flow below describes explicit calculation and transaction recording. (May raw lines 19–26, 42–47, 63–68, and 167–169.)
+ 
++## November 2025 Clover automatic PaymentIntent tax commitment
++
++The November 17, 2025 Clover changelog describes automatic tax transaction commitment at PaymentIntent capture in the integrated Stripe Tax flow. The release identifies `hooks.inputs.tax.calculation` on the [[source-stripe-api-payment-intents-object#Confirmation, capture and ownership|PaymentIntent object]] for automatic tax calculation during payment processing. It announces the [[source-stripe-api-tax-associations-object#Overview|Tax Association resource]] and [[source-stripe-api-tax-associations-find#Overview|Find Tax Association]] for this Clover release. A previously manual webhook-driven integration can migrate to automatic commitment. The May preview rename above and the explicit custom Tax API recording below have their own scopes. The changelog does not define commit-failure, partial-capture, duplicate or retry behavior. (November changelog lines 9–21.)
++
++The REST change table has an unnamed field cell, a repeated Tax Association object link and separate labels for the PaymentIntent object plus [[source-stripe-api-payment-intents-capture|Capture]], Confirm, Create, Increment Authorization and Update. These resource and operation links do not define the same hook input schema on every operation or imply tax commitment during each one. The Go table lacks a separate Update-linked binding. The direct REST upgrade uses `Stripe-Version: 2025-11-17.clover`. See [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]]. (Lines 25–82.)
++
+ ## Payment Intents Path: Tax choices and custom Tax API (April 21, 2026)
+ 
+ The older guide distinguishes a Payment Intents tax integration, where Stripe handles tax transactions and flat-amount refund reversals automatically, from the custom Tax API for line-item reversal control, multiple processors, or control over transaction recording. The calculations, recording and reversal examples below describe the **custom Tax API** option; they do not describe every Payment Intents tax integration. Stripe Tax calculation requires tax registrations in applicable jurisdictions.
+@@ -208,6 +215,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-clover-2025-11-17-payment-intents-tax-support-2026-11-07|November 17, 2025 Clover automatic PaymentIntent tax commitment changelog]]
+ - [[raw/stripe-changelog-basil-2025-05-28-rename-async-workflows-2026-11-07|May 28, 2025 PaymentIntent tax linking preview migration changelog]]
+ - [[raw/stripe-changelog-acacia-2024-09-30-requiring-customer-tax-id-checkout-session-paymentlink-2026-11-07|Required customer tax ID collection on Checkout Sessions and Payment Links, API 2024-09-30.acacia]]
+ - [[raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07|Create Tax Transaction from Calculation API, captured 2026-11-07]]

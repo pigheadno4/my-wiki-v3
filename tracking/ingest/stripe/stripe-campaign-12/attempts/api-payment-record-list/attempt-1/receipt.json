@@ -1,0 +1,71 @@
+{
+  "job_id": "api-payment-record-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-record/list",
+  "raw_path": "raw/stripe-api-payment-record-list-2026-11-07.md",
+  "raw_sha256": "14f0f1093d1b403bdce3153d7679ae00167499f3800be47953f7bd898ede6ae4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 96
+    }
+  ],
+  "quotes": [
+    {
+      "text": "List all the Payment Records for a given merchant.",
+      "location": "raw/stripe-api-payment-record-list-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-payment-record-list-2026-11-07.md:14"
+    },
+    {
+      "text": "\"has_more\": true,",
+      "location": "raw/stripe-api-payment-record-list-2026-11-07.md:24"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-payment-record-list-2026-11-07.md:89"
+    },
+    {
+      "text": "A dictionary with a data property that contains an array of Payment Records.",
+      "location": "raw/stripe-api-payment-record-list-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 20",
+      "finding": "Indexes the existing Payment Records source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 44-59",
+      "finding": "Covers lookup of one Payment Record and list/retrieve routes for attempts, but does not give merchant-wide Payment Record enumeration with creation-time filters."
+    }
+  ],
+  "findings": [
+    "The secret-key GET lists Payment Records for a given merchant with optional created_after and created_before, object-ID pagination cursors and a page limit.",
+    "Default page limit is 10 with a range of 1-100. The sample at 2026-10-28.endive requests two and illustrates has_more=true with one live-mode record in data.",
+    "Merchant Payment Records and per-record Payment Attempt Records have separate listing scopes."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing source covers fetching a chosen Payment Record and listing attempts by record. The direct merchant-wide record query and date filters create a distinct retrieval operation.",
+  "proposed_routing": "Add the dated Payment Record list contract and raw link alongside the read operations in wiki/sources/source-stripe-payment-records.md.",
+  "uncertainties": [
+    "No order guarantee, extra filter support, endpoint-specific errors, cross-account access or snapshot consistency is specified. A live-mode example is not a verified live API response."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-record/list describes merchant-scoped Payment Record listing and shows a secret-key GET to /v1/payment_records with Stripe-Version 2026-10-28.endive and limit=2 (raw lines 5-16). Optional created_after and created_before constrain record creation to after and before Unix timestamps. ending_before and starting_after use object IDs for preceding and following pages. limit is 1-100 and defaults to 10 (raw lines 77-92). The return contains a data array of Payment Records (raw lines 94-96). The fixture shows a live-mode record with a latest_payment_attempt_record pointer and has_more=true (raw lines 20-54). The capture gives no explicit ordering, snapshot or failure contract.",
+    "Q2": "https://docs.stripe.com/api/payment-record/list should be source_required for wiki/sources/source-stripe-payment-records.md under Retrieve records, attempts and entries. The existing section explains a single-record lookup and enumerating attempts for a known Payment Record. The merchant-wide Payment Record endpoint, creation-time filters and cursor parameters are distinct factual evidence (raw lines 5-16 and 77-96). The example's url and has_more show list navigation (raw lines 22-24). Preserve the Payment Record versus attempt distinction and the gaps for ordering, cross-account scope and endpoint-specific errors, and avoid using the illustrative processor and guaranteed fields as evidence of a real payment or settlement."
+  }
+}

@@ -20,6 +20,8 @@ The November 7, 2026 [[stripe|Stripe]] guide describes evidence for identity, ad
 - For the Dashboard workflow, use **Settings → Business → Account status** to locate the request and upload the document. Do not email verification documents. After a rejection, review the reason in the Dashboard and re-upload a corrected document. Contact Stripe Support if the problem persists, the listed documents are unavailable, or the right document is unclear.
 - Raw line 17 separately addresses an API submission when required information is on the reverse side and says to send that image in `document_back`. The Dashboard section says Stripe accepts documents through the Dashboard only (raw lines 894–903). The capture leaves the scopes of these two instructions unresolved and supplies no general API upload workflow.
 
+- [[source-stripe-connect-additional-verifications#November 2026 Connect additional verification]] — Dated supplemental verification requirements for connected accounts.
+
 ## Cross-border verification
 
 Where a country has no listed or acceptable address documents, the guide accepts a utility bill or bank statement issued in the past six months. It lists separate exceptions for US people added to non-US accounts, China-based owners or directors, Singapore-based Stripe accounts, and Turkey-based account representatives. See raw lines 72–86 for the document and role in each exception.

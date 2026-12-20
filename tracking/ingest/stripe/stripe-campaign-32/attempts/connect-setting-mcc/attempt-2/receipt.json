@@ -1,0 +1,73 @@
+{
+  "job_id": "connect-setting-mcc",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/setting-mcc",
+  "raw_path": "raw/stripe-connect-setting-mcc-2026-11-07.md",
+  "raw_sha256": "0ab875099fc37c5f038d5955f0a8248769a554912268d4ac09bcf1ec18392bf7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Each Stripe account has exactly one MCC.",
+      "location": "raw/stripe-connect-setting-mcc-2026-11-07.md:11"
+    },
+    {
+      "text": "you can choose to set them manually for `Accounts` that your platform controls.",
+      "location": "raw/stripe-connect-setting-mcc-2026-11-07.md:13"
+    },
+    {
+      "text": "The platform can’t change the new MCC, and attempting to do so returns an error.",
+      "location": "raw/stripe-connect-setting-mcc-2026-11-07.md:15"
+    },
+    {
+      "text": "we use the platform’s MCC or Stripe’s default MCC (`5734` Computer Software Stores).",
+      "location": "raw/stripe-connect-setting-mcc-2026-11-07.md:21"
+    },
+    {
+      "text": "You must contact Stripe to use a restricted MCC.",
+      "location": "raw/stripe-connect-setting-mcc-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 839, 1638, 4352 and 4420",
+      "finding": "Indexes v1/v2 update APIs and connected-account config and verification. The specific MCC lifecycle is a retrieval gap."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts-update.md",
+      "scope": "Update a configured Account; Configuration and identity constraints",
+      "finding": "Existing v2 update/include and field-state rules do not explain MCC assignment, review, event and lock."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "Onboarding and field restrictions",
+      "finding": "Separate v1 account update and onboarding restrictions, not the paired version-specific MCC details."
+    }
+  ],
+  "findings": [
+    "Each account has one MCC; read v2 merchant config `mcc` or v1 business profile `mcc`. Stripe sets automatically or a controlling platform can set manually subject to Stripe verification (raw lines 9–19, 23–25).",
+    "Automatic determination typically uses industry, then might use website, then falls back to platform MCC or Stripe default 5734. On review Stripe might correct an inaccurate MCC using the documented v1/v2 event. The platform cannot change the new value and attempts error (raw lines 13–25).",
+    "The v2 update example uses `2026-10-28.preview` and includes the merchant configuration in the response, while v1 uses the business profile input. Restricted MCC use requires contacting Stripe. No actual list entries follow its list heading (raw lines 27–55)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This capture adds durable cross-version MCC single-value, assignment fallback, review transition and post-review lock behavior absent from generic account update summaries.",
+  "proposed_routing": "Propose dated November 2026 Connect merchant category codes in source-stripe-connect-setting-mcc, indexed at wiki/stripe-index.md#Connect verification and onboarding with cross-links to wiki/sources/source-stripe-api-v2-core-accounts-update.md#Update a configured Account and wiki/sources/source-stripe-api-accounts-update.md#Onboarding and field restrictions.",
+  "uncertainties": [
+    "The capture ends after announcing a supported MCC list; no actual list, restricted-code inventory, returned error code or accepted update result is present (raw lines 15, 27–55).",
+    "Stripe might review and correct inaccuracies. The documented non-editability applies after that correction, not every MCC (raw lines 13–15)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/setting-mcc, the November 7 guide says each Stripe account has exactly one MCC, available at `configuration.merchant.mcc` in Accounts v2 or `business_profile.mcc` in v1. Stripe normally assigns it from listed industry, might use the account website if needed, and falls back to the platform MCC or Stripe’s default `5734` if those fail. The MCC is set during onboarding for connected accounts where Stripe collects updated information for due or changed requirements, or that use Stripe-hosted onboarding (raw line 19). A platform can set it manually when creating or updating an account it controls, with Stripe verifying fit. If Stripe reviews and changes an inaccurate MCC, regardless of whether Stripe or the platform originally set it, it sends `v2.core.account[configuration.merchant].updated` in v2 or `account.updated` in v1. A subsequent platform attempt to change the newly assigned MCC errors (raw lines 9-25). The v2 update example uses `2026-10-28.preview` and requests inclusion of `configuration.merchant`; the v1 example posts `business_profile[mcc]`. Restricted codes require contacting Stripe. The announced code list and the exact return error are absent, and the examples provide no observed response (raw lines 27-55).",
+    "Q2": "For https://docs.stripe.com/connect/setting-mcc, select source_required and index a dated source-stripe-connect-setting-mcc section at wiki/stripe-index.md#Connect verification and onboarding, with routes from wiki/sources/source-stripe-api-v2-core-accounts-update.md#Update a configured Account and wiki/sources/source-stripe-api-accounts-update.md#Onboarding and field restrictions. The single-value assignment, fallback and controller scope, review event and post-correction change error are component facts missing from the general update summaries (raw lines 9-25). Industry examples and cURL are illustrative and the hosted onboarding and external MCC explanation are navigation (raw lines 9-19, raw lines 27-51). Preserve the v1/v2 field and webhook differences, v2 example preview version, Stripe discretion to review or change, and restricted-code contact requirement. The announced but omitted list supplies no roster evidence (raw lines 53-55)."
+  }
+}

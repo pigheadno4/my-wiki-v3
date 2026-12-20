@@ -21,9 +21,11 @@ The May 11 and November 7, 2026 guides explain how to identify the transactions 
 - **Manual payouts** — the merchant controls timing and amount and reconciles the payout against its own transaction history.
 - **`payout.reconciliation_completed` webhook** — one way to obtain the payout ID for reconciliation.
 
+- [[source-stripe-data-query-transactions#November 2026 Stripe transactional data queries]] — Balance ledger SQL, transaction joins and automatic payout reconciliation scope.
+
 ## API Flow
 
-The Node.js request examples come from the May guide. The November guide shows the same list and expansion parameters in cURL.
+The Node.js request examples come from the May guide. The November guide shows the same list and expansion parameters in cURL. See [[source-stripe-api-payouts-object]] for the `reconciliation_status=completed` condition for listing components of a standard automatic payout.
 
 1. Get the payout ID (`po_xxx`) from `payout.reconciliation_completed`, the List Payouts API, or your database. Retrieving that Payout returns properties such as amount, currency, and status. Use the Balance Transactions list for its component entries.
 2. List BalanceTransactions with the automatic payout's ID in the `payout` filter. The default is up to 10 results. Set `limit` to change the page size, and use Stripe's auto-pagination to retrieve every page when reconciling the full payout. See the [November List Balance Transactions API reference](../../raw/stripe-api-balance-transactions-list-2026-11-07.md#L60-L70).
@@ -34,6 +36,8 @@ The Node.js request examples come from the May guide. The November guide shows t
    ```js
    stripe.balanceTransactions.list({ payout: 'po_xxx', expand: ['data.source'] })
    ```
+
+- [[source-stripe-api-expanding-objects#November 2026 response expansion use cases]] — Response expansion use cases, including payouts and source-object access.
 
 ## BalanceTransaction `type` Values
 
@@ -47,6 +51,12 @@ Identifies the underlying object, such as `ch_xxx` for a Charge or `re_xxx` for 
 
 - [[stripe-payouts]] — payout reconciliation concept
 - [[source-stripe-payouts]] — payout overview
+
+- [[source-stripe-api-reporting-report-run]] — Financial Reporting API Report Runs and result files. Payout reconciliation still uses its documented balance-transaction flow.
+
+- [[source-stripe-api-account-sessions-object#November 2026 Connect embedded payout reconciliation report]] — Embedded payout reconciliation report, capability and Account Session permission.
+
+- [[source-stripe-get-started-account-add-funds#November 2026 adding funds to a Stripe balance]] — Merchant balance funding, eligibility and distinction from Connect funding.
 
 ## Raw Sources
 

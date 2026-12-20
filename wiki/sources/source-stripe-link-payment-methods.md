@@ -35,6 +35,14 @@ Both US funding guides describe Dashboard payments as either `type=link` or `typ
 
 The November US funding guide places `funding_source_group` on the Charge, at `payment_method_details.link.funding_source_group` for standalone Link or `payment_method_details.card.wallet.link.funding_source_group` for a card-specific integration. This identifies the funding group. Pix and UPI share a code. See May lines 14–16, November US funding lines 27–38, and November general overview lines 88–90.
 
+- [[raw/stripe-changelog-dahlia-2026-08-26-adds-funding-source-group-property-for-link-payments-2026-11-07]] — 2026-08-26.dahlia reference. Dated Link Charge funding source group readback.
+
+- [[raw/stripe-changelog-dahlia-2026-08-26-adds-funding-source-group-property-to-link-wallet-payments-on-card-charges-2026-11-07]] — 2026-08-26.dahlia reference. Dated Link wallet funding source group on card Charges.
+
+- [[source-stripe-api-payment-record-object#September 2026 Endive Link card wallet details on Payment Records]] — 2026-09-30.endive reference. Dated Link wallet details on card payment records.
+
+- [[source-stripe-api-payment-record-object#September 2026 Endive Link funding source groups on Payment Records]] — 2026-09-30.endive reference. Dated Link funding source group on Payment Record response resources.
+
 ## Customer experience and settings
 
 For new customers, Link uses the supplied email and detected location to show eligible methods. Customers choose their method, sign up and authenticate. The guides describe immediate payment confirmation and saving the method for future use across Link-enabled merchants. Returning customers can be recognized using email, phone or browser cookie. A one-time passcode authenticates the Link session, followed by autofill of saved payment and shipping details. The separate November funding guide also documents the Dashboard **Save customer information** default selection. See May lines 34–50 and November US funding lines 56–77.

@@ -2,10 +2,11 @@
 title: "Stripe: Alipay Payments"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-15
+date_updated: 2026-12-02
 canonical_url: "https://docs.stripe.com/payments/alipay"
 original_format: webpage
 raw_files:
+  - "stripe-changelog-dahlia-2026-07-29-alipay-support-for-invoices-and-subscriptions-with-sendinvoice-collection-2026-11-07.md"
   - "stripe-payments-alipay-2026-11-07.md"
   - "stripe-alipay-2025.md"
 tags: [stripe, wallets, alipay, china, cny, multi-currency, connect, recurring]
@@ -32,6 +33,14 @@ For standard one-time payments, the November matrix supports full-page and embed
 
 The “In-app payments” exclusion refers to Mobile Payment Element (PaymentSheet). The page separately allows custom iOS, Android and React Native Alipay integrations; the [[source-stripe-alipay-accept-payment]] guide owns their platform-specific URL schemes, SDK behavior and state handling.
 
+### July 2026 Dahlia Alipay send_invoice support
+
+The July 29, 2026 Dahlia changelog adds `alipay` to `payment_settings.payment_method_types` on Invoices and Subscriptions with `collection_method=send_invoice`. Stripe directs integrations to update that field for existing invoices or subscriptions that should accept Alipay. The REST table lists Create and Update and the returned object for each resource. Direct REST upgrade uses `Stripe-Version: 2026-07-29.dahlia` (changelog raw lines 9–21 and 63–70).
+
+Python and Node.js list all six REST surfaces; Java lists the four inputs and PHP and Go list the two object bindings. Ruby and .NET are marked unaffected in the SDK change sections (changelog raw lines 23–59).
+
+This configures collection by sending an invoice. The release supplies no automatic charge, mandate or saved-method entitlement, account eligibility or payment outcome. The separately captured private-preview qualification above concerns recurring and saved-method use. See [[source-stripe-api-invoices-object#Payments and line collections|Invoice payment settings]], [[source-stripe-api-subscriptions-object#Payment defaults and related objects|Subscription payment settings]] and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].
+
 ## Customer flow, refunds and disputes
 
 On mobile the customer continues in the Alipay app or mobile website; on desktop they sign in or scan a QR code in the app. They review the amount and exchange rate and authorize within **five minutes**. The page describes a merchant return after success, but arriving at a return page alone is not proof of success or settlement.
@@ -56,5 +65,6 @@ Destination charges and separate charges and transfers are supported. Connected 
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-dahlia-2026-07-29-alipay-support-for-invoices-and-subscriptions-with-sendinvoice-collection-2026-11-07|July 2026 Dahlia Alipay send_invoice support changelog]]
 - [[raw/stripe-payments-alipay-2026-11-07]] — full webpage capture fetched 2026-11-07 (214 lines).
 - [[raw/stripe-alipay-2025]] — earlier webpage capture fetched 2026-05-07 (170 lines); fixed `*webhook*` ×1.

@@ -1,0 +1,79 @@
+{
+  "job_id": "api-credit-notes-lines",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/credit_notes/lines",
+  "raw_path": "raw/stripe-api-credit-notes-lines-2026-11-07.md",
+  "raw_sha256": "273efd1d8b0863fe9c320fdb3f5c7cc4db2ff1291b5113875c6f397d604cb557",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When retrieving a credit note, you’ll get a **lines** property containing the first handful of those items.",
+      "location": "raw/stripe-api-credit-notes-lines-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -G https://api.stripe.com/v1/credit_notes/{{CREDIT_NOTE_ID}}/lines",
+      "location": "raw/stripe-api-credit-notes-lines-2026-11-07.md:23"
+    },
+    {
+      "text": "\"object\": \"credit_note_line_item\",",
+      "location": "raw/stripe-api-credit-notes-lines-2026-11-07.md:44"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-credit-notes-lines-2026-11-07.md:73"
+    },
+    {
+      "text": "Returns a list of [line_item objects](https://docs.stripe.com/api/credit_notes/lines.md#credit_note_line_item_object).",
+      "location": "raw/stripe-api-credit-notes-lines-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Root routes Stripe-specific source/concept discovery through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 658–662, 681–686, and 695–698 plus credit-note entry search",
+      "finding": "Routes invoice lifecycle and a tax guide with a credit-note refund example. No specific Credit Note line retrieval wiki route surfaced."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 44–59 and 74–85",
+      "finding": "Draft invoice line modification and invoice voiding do not answer how to retrieve credit-note line items."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-taxes-collect.md",
+      "scope": "lines 16–22",
+      "finding": "The tax workflow summarizes credit-note creation/refund and preview purposes without the existing-credit-note pagination endpoint."
+    },
+    {
+      "path": "raw/stripe-api-credit-notes-preview-lines-2026-11-07.md",
+      "scope": "full lines 1–218 read and pinned in the prior lane assignment",
+      "finding": "The separate preview-lines GET targets /v1/credit_notes/preview/lines and takes an invoice rather than an existing credit-note ID. This is not a substitute for the existing-note overflow route."
+    }
+  ],
+  "findings": [
+    "A retrieved credit note embeds the first few line items. Full pagination uses GET /v1/credit_notes/{credit_note_id}/lines.",
+    "The example creates customer, invoice and credit note objects, then authenticates the GET with Stripe-Version 2026-10-28.endive. Required id refers to the existing credit note.",
+    "ending_before and starting_after support paging and limit is 1–100, default 10.",
+    "Returns says list of line-item objects, while the example contains an inner list in outer data and uses different Credit Note IDs in its outer and inner URLs. Treat the precise sample shape as unresolved."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Use a reviewed Credit Notes API summary to expose the overflow behavior and the distinct existing-note vs preview routes, and to flag the documented-list/sample-wrapper discrepancy that matters when implementing pagination and parsing.",
+  "proposed_routing": "Route from Stripe index through a Credit Notes API summary adjacent to Billing invoice and tax refund guidance. Give existing-note overflow a locator separate from preview overflow.",
+  "uncertainties": [
+    "The capture does not resolve whether the actual response ever uses the nested list shape. No endpoint-specific errors or runtime request outcomes were verified.",
+    "The prerequisites describe setting up documentation sample objects; the GET is a retrieval operation and does not demonstrate credit-note creation or issuance."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/credit_notes/lines says a retrieved credit note embeds the first few lines and the dedicated URL supplies the full paginated list (raw lines 5-7). The example creates a Customer, Invoice, and Credit Note in preparation, then makes an authenticated GET /v1/credit_notes/{credit_note_id}/lines with Stripe-Version 2026-10-28.endive (raw lines 9-27). The credit-note ID is required. ending_before and starting_after page backward and forward, and limit is 1–100 with a default of 10 (raw lines 64-76). The Returns section names a list of line items (raw lines 78-80). The sample places a nested list in outer data with a different ID in its nested URL, and the nested data contains a credit_note_line_item (raw lines 31-56). The capture does not resolve this shape discrepancy, document failed requests or show a state transition caused by the GET.",
+    "Q2": "Classify https://docs.stripe.com/api/credit_notes/lines source_required as evidence for a reviewed Credit Notes API route. The Stripe index's Stripe Subscription Invoices and Billing tax collection routes cover draft invoice items and preview/refund workflows, but a reader needs to distinguish “how to fetch all lines of an existing credit note” from “how to fetch preview lines.” The former uses an existing credit-note ID and surfaces embedded-list overflow (raw line 7 and raw lines 22-26); the pin for the latter shows a separate invoice-based endpoint. Preserve the example API version (raw line 25) and the sample-wrapper/Returns distinction (raw lines 31-56 and raw lines 78-80), so a summary does not guarantee the sample's nested response. The line-item object link at raw line 80 is navigation and its target schema was not used as separate evidence."
+  }
+}

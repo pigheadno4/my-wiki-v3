@@ -1,0 +1,36 @@
+{
+  "job_id": "changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm",
+  "attempt": 1,
+  "raw_sha256": "b4922bd259a0fc195266731725590c7925775f85c7b0a25bb013375912445e35",
+  "source_page": "---\ntitle: \"Stripe Terminal: Additional Payment Methods (QR Code)\"\ntype: source\ndate_ingested: 2026-04-24\ndate_updated: 2026-12-02\noriginal_format: webpage\nraw_files:\n  - \"stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07.md\"\n  - \"stripe-terminal-additional-payment-methods-2025.md\"\ntags: [stripe, terminal, in-person, wechat-pay, affirm, paynow, qr-code, payment-methods, capture]\n---\n\n## Stripe Terminal: Additional Payment Methods (QR Code)\n\nGuide for accepting WeChat Pay, Affirm, and PayNow via QR code on Terminal smart readers.\n\n## Key Takeaways\n\n### Supported methods and readers\n\n- **Methods**: WeChat Pay (not in Japan), Affirm, PayNow\n- **Readers**: Smart readers + Tap to Pay on Android — QR displayed on reader screen\n- **Tap to Pay on iPhone**: app must handle QR display itself\n- **Simulated reader NOT supported** — physical reader required for QR payment testing\n- **No offline support** — active network required for all QR transactions\n\n### Capture support\n\n| Method | Manual capture |\n| --- | --- |\n| `card_present` | ✓ |\n| `affirm` | ✓ |\n| `wechat_pay` | ✗ (automatic only) |\n| `paynow` | ✗ (automatic only) |\n\n**Hybrid pattern** (broadest compatibility): `capture_method: automatic` + `payment_method_options.card_present.capture_method: manual`\n\n### QR payment flow\n\n1. Create PI with non-card method types in `payment_method_types`\n2. Process PI → reader shows QR code\n3. Customer scans QR → completes payment on their device\n4. Reader updates (usually within seconds); PI moves to final state\n5. Listen to `payment_intent.succeeded`/`payment_intent.payment_failed` webhooks\n\n**QR payments are asynchronous** — PI stays in `requires_action` after customer scans. Stripe sends `terminal.reader.action_succeeded` webhook when payment completes.\n\n#### May 2025 Terminal WeChat Pay and Affirm preview\n\nThe `2025-05-28.preview` release describes in-person WeChat Pay and Affirm payments on Terminal smart readers and support for setting a return URL in non-card server-driven flows. Its REST table adds `location` and `reader` under both `payment_method_details.affirm` and `payment_method_details.wechat_pay` on Charge, PaymentAttemptRecord, and PaymentRecord. Those are returned payment-detail fields. (May raw lines 7–21.)\n\nThe REST table adds `confirm_config` to Reader Confirm PaymentIntent and `action.confirm_payment_intent` on the returned Reader. It separately adds `return_url` to Reader Process PaymentIntent `process_config` and to `action.process_payment_intent.process_config` on the Reader. See [[source-stripe-api-terminal-readers-object#Reader action and Location|Terminal Reader actions and Location]]. The preview note describes the available setting and leaves method-specific requirement, redirect outcome, and account access unspecified. The upgrade header was `Stripe-Version: 2025-05-28.preview`. (May raw lines 22–23 and 77–86.)\n\n### Affirm: `return_url` required\n\nAffirm needs a `return_url` to redirect after authentication/cancellation. If not provided, customer sees Stripe's generic landing page.\n\n### Free reader while QR pending\n\nIf QR takes too long (customer switched to app): call `cancel_action` to reset the reader. PI stays in `requires_action`; customer can still complete; reconcile via `payment_intent.succeeded`/`payment_intent.payment_failed` webhooks.\n\n### US restriction\n\nWhen deploying readers with **only** non-card payment methods in the US: **cart display not supported** at this time.\n\n### Testing\n\nScan QR code with mobile phone in sandbox → URL goes to Stripe-hosted test payment page (or Affirm sandbox if enrolled; use SSN last 4: `0000` or `5678` for Affirm testing).\n\n## Relevant Wiki Pages\n\n- [[stripe]] — Stripe company overview\n- [[stripe-terminal]] — Stripe Terminal concept page\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07|May 28, 2025 Terminal WeChat Pay and Affirm preview changelog]]\n- [[stripe-terminal-additional-payment-methods-2025]] — verbatim additional payment methods guide (921 lines; all 5 platforms)\n",
+  "quotes": [
+    {
+      "text": "You can also specify a `return_url` for non-card payments in Terminal server-driven integrations.",
+      "location": "raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07.md:9"
+    },
+    {
+      "text": "`location`, `reader` | Added | [Charge.payment_method_details.affirm]",
+      "location": "raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07.md:21"
+    },
+    {
+      "text": "`confirm_config` | Added | [Terminal.Reader#confirm_payment_intent]",
+      "location": "raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07.md:22"
+    },
+    {
+      "text": "`return_url` | Added | [Terminal.Reader#process_payment_intent.process_config]",
+      "location": "raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07.md:23"
+    },
+    {
+      "text": "`Stripe-Version: 2025-05-28.preview`",
+      "location": "raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07.md:83"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07.md",
+  "status": "candidate_ready"
+}

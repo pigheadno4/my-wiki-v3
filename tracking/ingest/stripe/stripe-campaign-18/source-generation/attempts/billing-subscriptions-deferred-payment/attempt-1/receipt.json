@@ -1,0 +1,49 @@
+{
+  "job_id": "billing-subscriptions-deferred-payment",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Set Up Payment Methods for Subscriptions with No Initial Payment\"\ntype: source\ndate_ingested: 2026-05-12\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-deferred-payment-2026-11-07.md\"\n  - \"stripe-subscriptions-setup-intents-2026.md\"\ntags: [stripe, subscriptions, setup-intent, free-trial, off-session, authentication, authorization]\n---\n\n## Summary\n\nSetupIntents for subscriptions that don't require an initial payment (free trials, usage-based, coupons, credit balances). Covers auto-creation, failure handling, and the critical cancellation footgun.\n\n## When SetupIntents Are Auto-Created\n\nStripe auto-creates a SetupIntent when a subscription has no initial payment. `subscription.pending_setup_intent` is `null` when auth + authorization succeed or aren't required.\n\n- [[source-stripe-api-setup-intents-object]] — Generic SetupIntent object fields. The subscription flow remains separate.\n\n## Critical: SetupIntent Doesn't Auto-Cancel\n\n`pending_setup_intent` does **not** cancel when the subscription ends. Must manually cancel on `customer.subscription.deleted` event.\n\nThe two guide captures say to cancel manually **if needed** after this event. See [[#November 2026 deferred subscription payment]] for both dated authorities.\n\n## Two Failure Modes\n\n| Failure | SetupIntent status | Handle by |\n| --- | --- | --- |\n| Authentication | `requires_action` | `stripe.confirmCardSetup(client_secret)` |\n| Authorization | `requires_payment_method` | Collect new payment method |\n\n```js\nconst { client_secret, status } = subscription.pending_setup_intent;\n\nif (status === 'requires_action') {\n  await stripe.confirmCardSetup(client_secret);\n} else if (status === 'requires_payment_method') {\n  // Collect new payment method\n}\n```\n\n## November 2026 deferred subscription payment\n\nThe [November 7, 2026 deferred-payment guide](https://docs.stripe.com/billing/subscriptions/deferred-payment) covers subscriptions with no initial payment, such as free trials, usage-based charges, coupons or applied customer credits. Stripe automatically creates a SetupIntent for collection, authentication and authorization without charging the first invoice. If the necessary steps succeed or are unnecessary, `subscription.pending_setup_intent` is `null`. Successful setup prepares for the first non-zero off-session payment without guaranteeing its result (November raw lines 7–25).\n\n- **Authentication failure** sets `requires_action`. While the customer is on-session, expand `pending_setup_intent` and use its client secret with `stripe.confirmCardSetup`. After authentication, authorization runs if required. The field clears if required authorization succeeds or authorization is unnecessary (November raw lines 31–56).\n- **Authorization failure** sets `requires_payment_method`. Collect a replacement and update the Customer’s or Subscription’s default payment method. The sample only marks the branch where the new method is collected (November raw lines 58–83).\n\nThe May and November captures are at distinct URLs and both qualify manual cancellation as **if needed** after `customer.subscription.deleted`. A Subscription ending leaves a pending SetupIntent outside automatic cancellation, but neither capture specifies every manual cleanup condition. Treat the older summary’s unconditional instruction as overly broad. The two captures establish the same cleanup wording (May raw line 26 and November raw line 27). See [[source-stripe-subscriptions-webhooks#Key takeaways]] for the event route and [[stripe-setup-intents#Lifecycle and confirmation]] for SetupIntent lifecycle context.\n\n## Related Pages\n\n- [[stripe-subscriptions]] — concept page (updated with SetupIntent for zero-payment subs)\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-deferred-payment-2026-11-07|November 2026 deferred subscription payment guide (83 lines)]]\n- [[stripe-subscriptions-setup-intents-2026]] — verbatim guide (82 lines, 2 SVG diagrams downloaded)\n",
+  "quotes": [
+    {
+      "text": "Stripe automatically creates SetupIntents for subscriptions that don’t require an initial payment.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:25"
+    },
+    {
+      "text": "manually [cancel a subscription SetupIntent](https://docs.stripe.com/api/setup_intents/cancel.md) if needed.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:27"
+    },
+    {
+      "text": "if (status === \"requires_action\") {",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:44"
+    },
+    {
+      "text": "`pending_setup_intent` is updated to `null` upon completion.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:56"
+    },
+    {
+      "text": "then update the default payment method for your customer or the subscription.",
+      "location": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md:63"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-deferred-payment-conditional-cleanup-route",
+        "target_path": "wiki/concepts/stripe-setup-intents.md",
+        "anchor": "## Related routes",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-subscriptions-setup-intents#November 2026 deferred subscription payment]] — No-initial-payment subscriptions can create a SetupIntent automatically. A pending SetupIntent doesn’t cancel automatically when the Subscription ends. Handle `customer.subscription.deleted` and cancel manually if needed.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-deferred-payment-2026-11-07.md",
+  "raw_sha256": "32269dc1cd4e4eb8c97a5f7dc6afcbe688fd9ffec274785093a298c0234abc66",
+  "status": "candidate_ready"
+}

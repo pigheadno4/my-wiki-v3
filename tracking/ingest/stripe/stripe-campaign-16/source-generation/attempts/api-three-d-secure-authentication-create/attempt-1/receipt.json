@@ -1,0 +1,52 @@
+{
+  "job_id": "api-three-d-secure-authentication-create",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Docs — Standalone 3DS\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/3d-secure/standalone-3d-secure\"\nraw_files:\n  - \"stripe-api-three-d-secure-authentication-create-2026-11-07.md\"\n  - \"stripe-api-three-d-secure-authentication-cancel-2026-11-07.md\"\n  - \"stripe-payments-3d-secure-standalone-3d-secure-2026-11-07.md\"\n  - \"stripe-standalone-3ds-2025.md\"\ntags: [stripe, 3d-secure, standalone-3ds, interchange-plus, authentication, cryptogram, psp, connect]\n---\n\n## Summary\n\nStripe's standalone 3DS API runs EMV 3D Secure authentication separately from payment authorization. A merchant can authenticate through Stripe and then submit the authentication output in a separate authorization request through Stripe's result-import route or another payment service provider. Authentication success and a cryptogram alone do not prove payment authorization, capture, settlement, issuer approval, or liability shift.\n\n## Features in the 2026-11-07 Capture\n\n- **Request control:** request frictionless, challenge, or data-share-only flows, or supply a 3DS reason such as liability shift, processing cost, or regulatory compliance for Stripe's flow selection. These are documented request modes, not a guarantee that every issuer or transaction takes a requested path.\n- **Issuer output:** the authentication result, Electronic Commerce Indicator (ECI), Directory Server (DS) Transaction ID, and cryptogram are available for authorization logic and performance analysis.\n- **Complex scenarios:** parameters address recurring payments, installments, and card-on-file setups. 3DS Requestor Initiated (3RI) authentication can reference a previous authentication to obtain a new cryptogram for a later authorization when the cardholder is absent, such as travel booking or split shipments.\n- **Non-payment use:** authentication for account verification, card enrollment, or identity confirmation without an associated payment amount.\n- **Connect:** a platform can run standalone 3DS on behalf of connected accounts.\n\n## Authentication Sequence and Payment Boundary\n\nThe 2026-11-07 guide describes creating a 3DS Authentication object with amount, currency, card details, and device browser information; optionally collecting device fingerprint data through an iframe or Stripe.js if the issuer supports it; submitting through the network Directory Server and issuer Access Control Server; presenting an issuer challenge if required, with a completion webhook; and retrieving the outcome. On authentication success, the returned cryptogram, ECI, and DS Transaction ID are available. A separate payment authorization request can then carry the cryptogram, either through Stripe's 3DS result-import path or another PSP. The older 2026-05-08 capture also distinguishes authentication output from later payment authorization. Neither capture documents an executed authorization or payment outcome for any transaction.\n\n- [[raw/stripe-api-three-d-secure-authentication-2026-11-07]] — Standalone 3DS Authentication endpoint and event map, including challenge-start, error and failed events.\n\n### November 2026 Cancel Standalone 3DS Authentication API\n\nThe [November 7 Cancel reference](https://docs.stripe.com/api/three-d-secure/authentication/cancel) documents `POST /v1/three_d_secure/authentications/{id}/cancel`. An Authentication can be canceled in `requires_submission` or `requires_challenge`. Supply the Authentication ID, with optional metadata. A successful call returns the 3DS Authentication. A non-cancelable state returns an error (Cancel raw lines 5–15 and 59–69).\n\nThe `2026-10-28.endive` fixture shows a non-live Authentication with both `status` and `outcome` set to `canceled`. The response concerns cancellation of the Authentication. Payment authorization, cancellation and refunds are separate operations (Cancel raw lines 45–57).\n\n### November 2026 Create Standalone 3DS Authentication API\n\nThe [November 7 Create reference](https://docs.stripe.com/api/three-d-secure/authentication/create) documents `POST /v1/three_d_secure/authentications`. Supply `channel` and `message_category`. Payment authentication requires a nonnegative integer `amount` in the smallest currency unit and a supported lowercase `currency`. Non-payment authentication disallows `amount`. If you supply `acquirer_details`, also supply `directory_server` (Create raw lines 81–107).\n\nSupply either `payment_method` or `payment_method_data`. Choose at most one of `reason` and `flow_preference`. Selecting `liability_shift` prioritizes that objective, while the network decides whether it applies. The reference says the regulatory compliance reason applies even if you leave it unselected (Create raw lines 124–165).\n\n| `submit` | When Stripe submits the Authentication |\n| --- | --- |\n| `always` | Immediately, skipping fingerprinting |\n| `if_fingerprinting_not_supported` | Immediately only if fingerprinting is unavailable |\n| `never` (default) | Creates the object in `requires_submission` |\n\nThe `2026-10-28.endive` example omits `submit` and illustrates a non-live Authentication with a fingerprinting URL and `status=requires_submission`. Create returns a 3DS Authentication. The example provides no issuer decision or payment outcome (Create raw lines 11–79 and 170–186).\n\n## Networks, Geography, and Protocol\n\nThe 2026-11-07 page lists Visa, Mastercard, American Express, Discover, and Cartes Bancaires. It describes availability in countries where Stripe supports card payments except Malaysia and Thailand, and Stripe protocol support through version 2.3.1. This geographic statement and protocol ceiling do not establish a particular account's entitlement, network/issuer path, transaction eligibility, or support for every mode on every protocol version.\n\n## Pricing Qualification\n\nThe 2026-05-08 capture said standalone 3DS was available to businesses on Interchange Plus pricing. It did **not** state that Interchange Plus was the exclusive tier. The 2026-11-07 capture omits pricing eligibility altogether. Current pricing-tier and account-specific eligibility cannot be resolved from these two captures; the omission is not evidence that the earlier condition was removed.\n\n## Related Pages\n\n- [[stripe-3d-secure]] — 3D Secure concept, including a distinct result-import topic\n- [[stripe]] — Stripe company page\n- [Import 3D Secure results with Stripe](https://docs.stripe.com/payments/payment-intents/three-d-secure-import) — linked authorization path; its separate availability rules were not assessed in this update\n\n## Raw Sources\n\n- [[raw/stripe-api-three-d-secure-authentication-create-2026-11-07|Create Standalone 3DS Authentication API, captured 2026-11-07]]\n- [[raw/stripe-api-three-d-secure-authentication-cancel-2026-11-07|Cancel Standalone 3DS Authentication API, captured 2026-11-07]]\n- [[raw/stripe-payments-3d-secure-standalone-3d-secure-2026-11-07|2026-11-07 standalone 3DS guide]] — feature modes, workflow, output, networks, geography, and protocol version\n- [[raw/stripe-standalone-3ds-2025|2026-05-08 standalone 3DS overview]] — dated Interchange Plus availability and authentication/authorization distinction\n",
+  "quotes": [
+    {
+      "text": "You can’t include this parameter if `message_category` is `non_payment_authentication`",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:101"
+    },
+    {
+      "text": "Required if acquirer_details is provided",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:106"
+    },
+    {
+      "text": "This is mutually exclusive with the `payment_method` parameter.",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:141"
+    },
+    {
+      "text": "This parameter is exclusive with `flow_preference`.",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:146"
+    },
+    {
+      "text": "This parameter defaults to `never`.",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:171"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-three-d-secure-authentication-create-standalone-create",
+        "target_path": "wiki/concepts/stripe-3d-secure.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Standalone 3DS",
+        "proposed_markdown": "- [[source-stripe-standalone-3ds#November 2026 Create Standalone 3DS Authentication API]] — conditional request inputs and submission modes.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md",
+  "raw_sha256": "09e224eda603c9036669da75d4275ec15fbcb3b7b9a60d41a592590d37ef8a00",
+  "status": "candidate_ready"
+}

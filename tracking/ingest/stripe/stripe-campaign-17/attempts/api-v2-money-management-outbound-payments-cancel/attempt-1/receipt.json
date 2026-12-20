@@ -1,0 +1,77 @@
+{
+  "job_id": "api-v2-money-management-outbound-payments-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/money-management/outbound-payments/cancel",
+  "raw_path": "raw/stripe-api-v2-money-management-outbound-payments-cancel-2026-11-07.md",
+  "raw_sha256": "4b6bdac796a451cc7201c5384c9faabba33cb8afe53e2e744af46902c4c24710",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 36
+    },
+    {
+      "start": 37,
+      "end": 73
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only processing OutboundPayments can be canceled.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-cancel-2026-11-07.md:14"
+    },
+    {
+      "text": "\"status\": \"canceled\"",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-cancel-2026-11-07.md:48"
+    },
+    {
+      "text": "outbound_payment_already_canceled",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-cancel-2026-11-07.md:70"
+    },
+    {
+      "text": "An idempotent retry occurred with different request parameters.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-cancel-2026-11-07.md:73"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1439–1449 and 1561–1564",
+      "finding": "Indexes Treasury Money Movement and its v1 Outbound Payments family, including v1 Cancel."
+    },
+    {
+      "path": "wiki/concepts/stripe-treasury-money-movement.md",
+      "scope": "Lines 28–37",
+      "finding": "Routes v1 cancellation and the family recommendation to use v2 for new integrations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-outbound-payments-cancel.md",
+      "scope": "Lines 12–24",
+      "finding": "Describes v1 Cancel at a different path without the specific state gate or coded errors."
+    }
+  ],
+  "findings": [
+    "POST /v2/money_management/outbound_payments/{id}/cancel operates on processing OutboundPayments only. The example uses an ID in the URL, bearer authentication and Endive with no shown body.",
+    "Returns a v2 Outbound Payment. The non-live fixture shows canceled status, cancelable false and populated canceled_at.",
+    "Errors include 400 already-canceled and not-cancelable codes, 404 not_found and 409 idempotency_error for differently parameterized retries."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing cancel guidance applies to the v1 Treasury path and gives no exact predicate or error codes. The v2 gate and diagnostics answer a durable implementation question.",
+  "proposed_routing": "Add a v2 Outbound Payments Cancel API route under Stripe Treasury Money Movement → Outbound Payments, alongside the explicitly scoped v1 route.",
+  "uncertainties": [
+    "The capture states processing as necessary and lists a separate not-cancelable error. It does not establish that processing is sufficient, or give the full timing or rail-related eligibility rule.",
+    "The sample is non-live and gives no actual funds return, receipt delivery, notification or arrival result."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/money-management/outbound-payments/cancel documents `POST /v2/money_management/outbound_payments/{id}/cancel`. Only `processing` OutboundPayments can be canceled. The example passes the ID in the path and uses a bearer secret-key placeholder with `Stripe-Version: 2026-10-28.endive`, with no shown body. It returns a v2 Outbound Payment. The non-live specimen shows `status: canceled`, `cancelable: false` and a `status_transitions.canceled_at` timestamp. The error table distinguishes 400 `outbound_payment_already_canceled` from 400 `outbound_payment_not_cancelable` and adds 404 `not_found` and 409 `idempotency_error` for a retry with different request parameters. The page does not give a complete within-processing eligibility rule, cancel timing, or evidence of actual funds return (raw lines 5-14, 19-22, 45-58, 62-73).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/v2/money-management/outbound-payments/cancel under Stripe Treasury Money Movement → Outbound Payments. The existing v1 Cancel reference uses a distinct endpoint and leaves its state and exact error codes unspecified. The v2 operation's processing gate, distinct error codes and canceled response are factual, and the linked Outbound Payment schema is navigation. Keep the version and test fixture scope, the separate noncancelability error and the absence of a documented full eligibility or funds outcome rule. Do not carry the v2 predicate into the v1 route (raw lines 5-14, 45-58, 62-73)."
+  }
+}

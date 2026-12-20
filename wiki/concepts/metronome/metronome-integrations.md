@@ -57,6 +57,10 @@ The custom-field key creation reference says product custom-field values can be 
 
 For the Indian-card mandate flow, Stripe owns SetupIntent confirmation, mandate creation, status changes, and `invoice.payment_action_required`. Metronome's role is limited to storing and returning a contract custom-field value, mapping it to Stripe's invoice `default_mandate`, attempting attachment on invoices sent to Stripe, and surfacing payment failures through its normal failure path. Metronome does not expose a mandate-management API or manage lifecycle events; the integrator must wait for active status and replace or update the Stripe mandate before retrying when necessary.
 
+- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration#Invoicing and integration patterns]] — Stripe-side Metronome migration design, with the native invoice integration as a separate setup authority.
+
+- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up#Stripe connection and customer billing handoff]] — Stripe-side account connection and customer billing handoff during usage-based migration.
+
 ## Stripe Tax boundary
 
 Metronome creates and maps the Stripe invoice, while Stripe Tax calculates and applies tax when Stripe finalizes it. Metronome supplies the linked Stripe customer and a line-item product mapping; Stripe uses the customer address for jurisdiction and the Stripe product tax code for classification. Leaving the invoice as a draft defers automatic tax until manual finalization.

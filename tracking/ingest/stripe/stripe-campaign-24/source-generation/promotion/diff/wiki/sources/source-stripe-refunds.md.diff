@@ -1,0 +1,50 @@
+--- wiki/sources/source-stripe-refunds.md
++++ wiki/sources/source-stripe-refunds.md
+@@ -6,6 +6,8 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/refunds"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow-2026-11-07.md"
++  - "stripe-changelog-basil-2025-05-28-paypal-refund-network-decline-code-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-10-28-refund-webhook-update-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-11-20-refunds-network-decline-code-2026-11-07.md"
+   - "stripe-changelog-2019-05-16-renames-platform-payments-capability-card-payments-2026-11-07.md"
+@@ -115,6 +117,10 @@
+ 
+ The `2024-11-20.acacia` changelog adds a financial partner's `network_decline_code` for failed BLIK and Swish refunds. The REST table places it at `destination_details.blik.network_decline_code` and `destination_details.swish.network_decline_code` on the [[source-stripe-api-refunds-object|Refund object]]. Use it as a failure diagnostic alongside the general Refund fields discussed above. This release gives no code dictionary, retry rule or broader method coverage (changelog raw lines 5–21, 63–70).
+ 
++### May 2025 Basil PayPal refund network decline code
++
++The `2025-05-28.basil` release adds `destination_details.paypal.network_decline_code` on the Refund object to help diagnose why PayPal declined a refund. This is a PayPal-specific response field within the general failed-refund flow. The release defines no code dictionary or retry behavior. Its direct REST upgrade used `Stripe-Version: 2025-05-28.basil`. See [[source-stripe-paypal#Refunds, disputes and reporting|PayPal refunds, disputes and reporting]] for the product guide and the separate Acacia subsection above for BLIK and Swish. (May raw lines 7–21 and 63–72.)
++
+ ## Cancel a Refund
+ 
+ - The Dashboard is the only supported channel for card-refund cancellation. Only some card refunds qualify, during a short window before the refund reaches the customer. Processed charge reversals are ineligible.
+@@ -127,6 +133,18 @@
+ ## Cancel a PaymentIntent
+ 
+ For an uncaptured `requires_capture` charge, cancel the PaymentIntent. The guide lists `requires_payment_method`, `requires_capture`, `requires_confirmation`, `requires_action` and `processing` (US Bank Account only) as eligible API statuses. A succeeded PaymentIntent is ineligible. Dashboard payment cancellation applies to uncaptured payments or debit payments that have yet to be posted to the bank.
++
++### March 2025 Basil partial capture and cancellation refund changes
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil`. Partial capture and manual or automated payment cancellation no longer create a linked `Refund` object for the reversal. The reversal object therefore no longer appears in the payment’s refund list, Charge responses, webhook payloads or Dashboard. This scope concerns partial capture and cancellation. The separate [[#November 2026 Create Refund API|explicit Refund operation]] has its own contract (changelog raw lines 9–33, 110–117).
++
++- For an expired authorization, PaymentIntent `cancellation_reason` changes from `automatic` to `expired`. Payment cancellation now reports Charge `amount_captured=0` instead of `nil` and no longer reports `refunded=true` due to the cancellation. Neither partial capture nor cancellation updates `amount_refunded` under this change (changelog raw lines 35–43, 61–66).
++- Partial capture produces one balance transaction showing the amount captured in place of the authorized amount. The release removes the separate transaction for the reversed amount and fees (changelog raw lines 45–48).
++- These flows stop sending `charge.refunded` and `charge.refund.updated`; Stripe retains `charge.expired`, `charge.captured` and `payment_intent.canceled` for their respective flows. An applicable Radar payment review closes with reason `canceled` in place of `refunded` on payment cancellation (changelog raw lines 50–66).
++
++The separate November 7, 2026 [[source-stripe-api-payment-intents-cancel|PaymentIntent Cancel reference]] says remaining `amount_capturable` is automatically refunded for a canceled `requires_capture` PaymentIntent. This describes the money effect. It does not establish that a linked Refund object is created. Its request enum lists only `duplicate`, `fraudulent`, `requested_by_customer` and `abandoned`. The March `expired` reason describes an authorization-expiration outcome (Cancel raw lines 5–11, 90–105).
++
++See the [[source-stripe-api-charges-object#Authorization, capture, refunds and balance|Charge object]], [[source-stripe-api-payment-intents-capture|Capture API]], [[source-stripe-api-balance-transactions-object|Balance Transaction object]], [[source-stripe-api-events-types#Trigger distinctions|Event taxonomy]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
+ ## Connect Behavior
+ 
+@@ -161,6 +179,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow-2026-11-07|March 31, 2025 Basil partial capture and cancellation changelog]]
++- [[raw/stripe-changelog-basil-2025-05-28-paypal-refund-network-decline-code-2026-11-07|May 28, 2025 Basil PayPal refund network decline code changelog]]
+ - [[raw/stripe-changelog-acacia-2024-10-28-refund-webhook-update-2026-11-07|Refund event coverage, 2024-10-28.acacia]]
+ - [[raw/stripe-changelog-acacia-2024-11-20-refunds-network-decline-code-2026-11-07|Swish and BLIK Refund network decline codes, 2024-11-20.acacia]]
+ - [[raw/stripe-changelog-2019-05-16-renames-platform-payments-capability-card-payments-2026-11-07|May 16, 2019 failed bank-pull refund visibility change, captured November 7, 2026]]

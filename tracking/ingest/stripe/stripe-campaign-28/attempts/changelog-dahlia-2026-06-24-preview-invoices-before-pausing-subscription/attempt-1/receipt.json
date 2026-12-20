@@ -1,0 +1,76 @@
+{
+  "job_id": "changelog-dahlia-2026-06-24-preview-invoices-before-pausing-subscription",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-06-24/preview-invoices-before-pausing-subscription",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-06-24-preview-invoices-before-pausing-subscription-2026-11-07.md",
+  "raw_sha256": "801f57c76d39b336d044993b96bc627c6e77844ec7ed204a59b0f474e3c284a2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 46
+    },
+    {
+      "start": 47,
+      "end": 103
+    },
+    {
+      "start": 104,
+      "end": 156
+    }
+  ],
+  "quotes": [
+    {
+      "text": "without modifying the actual subscription",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-preview-invoices-before-pausing-subscription-2026-11-07.md:9"
+    },
+    {
+      "text": "`pending_invoice_item` returns a 404 error.",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-preview-invoices-before-pausing-subscription-2026-11-07.md:11"
+    },
+    {
+      "text": "If pausing wouldn’t create debits or credits, the endpoint returns a 404 error.",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-preview-invoices-before-pausing-subscription-2026-11-07.md:12"
+    },
+    {
+      "text": "`Stripe-Version: 2026-06-24.preview`",
+      "location": "raw/stripe-changelog-dahlia-2026-06-24-preview-invoices-before-pausing-subscription-2026-11-07.md:74"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 659, 680, 702 and 1062",
+      "finding": "Routes to true pause, separate collection pause and invoice preview API."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pause.md",
+      "scope": "Lines 43-69",
+      "finding": "Existing Pause behavior and billing already documents non-mutating preview and both 404 gates, with separate mutation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-create-preview.md",
+      "scope": "Lines 14-20 and 48-56",
+      "finding": "General preview API route and separate nonpersistent invoice and resume context."
+    }
+  ],
+  "findings": [
+    "June preview adds `subscription_details.pause` to Invoice Create Preview, returning a preview invoice and projected pause state without changing the real subscription.",
+    "An invoice preview requires `invoicing_behavior=invoice` and billable effects from `bill_for`. Using `pending_invoice_item` or having no credits/debits yields 404."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The true pause source already exposes the non-mutating behavior and both prerequisites. The raw label can identify the exact June version and request path without a parallel procedure.",
+  "proposed_routing": "Add a `2026-06-24.preview` raw reference at `wiki/sources/source-stripe-subscriptions-pause.md#Pause behavior and billing` and use `wiki/sources/source-stripe-api-invoices-create-preview.md#Overview` for the general operation.",
+  "uncertainties": [
+    "The preview response does not prove the subscription was paused, an invoice persisted, or amounts will match later.",
+    "The changelog provides no complete projected-state shape, exact error code beyond HTTP 404, or access eligibility."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/changelog/dahlia/2026-06-24/preview-invoices-before-pausing-subscription, Stripe adds `subscription_details.pause` on Invoice Create Preview. It returns a preview invoice and projected subscription state after the pause without changing the actual subscription. Producing an invoice requires `invoicing_behavior=invoice` and `bill_for` settings that produce amounts from unused licensed time or outstanding metered usage. `pending_invoice_item` returns 404, and so does a pause that produces no credits or debits (raw lines 7-24). The direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (raw lines 68-77). The release gives no complete state schema, error payload or account eligibility.",
+    "Q2": "For https://docs.stripe.com/changelog/dahlia/2026-06-24/preview-invoices-before-pausing-subscription, choose raw_reference at `wiki/sources/source-stripe-subscriptions-pause.md#Pause behavior and billing`, where both prerequisites and the non-mutating behavior are already retrievable. Preserve the dated request path and June Preview header (raw lines 7-24 and raw lines 68-77). The linked guide and schema provide navigation to detailed input contracts. Keep the 404 cases scoped to invoice preview and distinguish its projected invoice and subscription state from a later Pause mutation, persistent invoice, or actual charge."
+  }
+}

@@ -1,0 +1,61 @@
+--- wiki/sources/source-stripe-api-charges-object.md
++++ wiki/sources/source-stripe-api-charges-object.md
+@@ -2,10 +2,14 @@
+ title: "Stripe API: Charge Object"
+ type: source
+ date_ingested: 2026-11-30
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/charges/object"
+ raw_files:
++  - "stripe-changelog-acacia-2024-12-18-charge-display-network-transaction-id-2026-11-07.md"
++  - "stripe-changelog-acacia-2024-12-18-charge-pm-details-2026-11-07.md"
++  - "stripe-changelog-acacia-2025-01-27-charge-outcome-advice-code-2026-11-07.md"
++  - "stripe-changelog-acacia-2025-01-27-paypal-country-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-09-30-buyer-id-blik-2026-11-07.md"
+   - "stripe-api-charges-object-2026-11-07.md"
+ tags: [stripe, charges, payment-intents, refunds, connect]
+@@ -59,6 +63,12 @@
+ 
+ - [[raw/stripe-changelog-2022-11-15-deprecates-charges-auto-expand-2026-11-07]] — 2022-11-15 reference. Historical Charge refund automatic expansion.
+ 
++### January 2025 Acacia Charge outcome and error advice codes
++
++The `2025-01-27.acacia` changelog adds an enumerated `advice_code` to `Charge.outcome` to help integrations decide how to proceed after an unsuccessful transaction. The REST table also adds `advice_code` to `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `SetupAttempt.setup_error`, `SetupIntent.last_setup_error` and `StripeError` (changelog raw lines 5–22, 71–78).
++
++See [[source-stripe-api-errors#Declines and diagnostic fields|REST API Errors]] for separately documented error fields and the [[source-stripe-api-errors#December 2024 Acacia network advice and decline codes|December network-code change]] for the two network fields. Python and PHP list different binding surfaces. The January note does not enumerate advice values or give a retry schedule or field-population guarantee (changelog raw lines 24–67).
++
+ ## Detail locators
+ 
+ - Connect application fees, behalf-of account, transfer references and grouping appear on raw lines 112–119, 166–167, 211–212 and 229–236.
+@@ -78,7 +88,29 @@
+ 
+ Python, Java, Node.js, Go and .NET list binding additions. Ruby and PHP list no binding change, with package upgrade instructions given separately (Changelog raw lines 19–55 and 70–143). See [[source-stripe-blik#Customer payment and eligibility|BLIK payment and eligibility]] for the separate payment flow.
+ 
++### December 2024 Acacia Charge network transaction ID
++
++The `2024-12-18.acacia` changelog adds `network_transaction_id` to Charge to match a Stripe transaction to its card-network identifier. The Impact section says successful Visa, Mastercard, Amex, Discover and Cartes Bancaires transactions have the identifier. Declined transactions and card validations omit the property. Successful transactions for other card brands return it as `null` (changelog raw lines 5–21, 65–72).
++
++The property link in the prose points to the `interac_present` detail anchor, while the REST table names Charge without a nested path. This release note leaves the exact common JSON location for all named brands unresolved. See the [[source-stripe-api-changelog#Named release families and preview companions|API changelog]] for version navigation.
++
++### December 2024 Acacia Amazon Pay and Revolut Pay funding details
++
++The `2024-12-18.acacia` changelog adds `funding` to `Charge.payment_method_details.amazon_pay` and `.revolut_pay`. The Impact section scopes the underlying card details to payments funded with a card. Stripe points to Dashboard **Events and logs** or the [[source-stripe-api-payment-intents-object#State and diagnostics|expanded `latest_charge` on the PaymentIntent]] to view them (changelog raw lines 5–21, 63–70).
++
++The added field belongs to Charge payment-method details. The note does not specify its nested card field list or details for other funding sources (changelog raw lines 9–21).
++
++### January 2025 Acacia PayPal buyer country
++
++The `2025-01-27.acacia` changelog adds PayPal buyer country to the returned Charge `payment_method_details.paypal.country` and [[source-stripe-api-payment-methods-object#Overview|PaymentMethod]] `paypal.country`. PayPal supplies it where supported at authorization or settlement. The merchant cannot set or mutate it. Stripe describes reading it from a customer’s PayPal PaymentMethod or a transaction paid with PayPal. (Changelog raw lines 5–19 and 67–76.)
++
++The REST change table additionally lists ConfirmationToken `payment_method_preview.paypal.country`; the overview’s retrieval examples are limited to PaymentMethod and Charge. The note gives no universal availability or guarantee of which lifecycle moment supplies the value. See the [[source-stripe-paypal-accept-payment|PayPal acceptance guide]] for the payment flow and the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]] for release navigation. (Changelog raw lines 14–27.)
++
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-acacia-2024-12-18-charge-display-network-transaction-id-2026-11-07|Charge network transaction ID, 2024-12-18.acacia]]
++- [[raw/stripe-changelog-acacia-2024-12-18-charge-pm-details-2026-11-07|Amazon Pay and Revolut Pay Charge funding details, 2024-12-18.acacia]]
++- [[raw/stripe-changelog-acacia-2025-01-27-charge-outcome-advice-code-2026-11-07|Charge outcome and error advice codes, 2025-01-27.acacia]]
++- [[raw/stripe-changelog-acacia-2025-01-27-paypal-country-2026-11-07|January 2025 Acacia PayPal buyer country changelog]]
+ - [[raw/stripe-changelog-acacia-2024-09-30-buyer-id-blik-2026-11-07|BLIK payer identifier on Charge, API 2024-09-30.acacia]]
+ - [[raw/stripe-api-charges-object-2026-11-07|Charge object reference, 2026-11-07]]

@@ -1,0 +1,74 @@
+--- wiki/sources/source-stripe-api-accounts-object.md
++++ wiki/sources/source-stripe-api-accounts-object.md
+@@ -6,6 +6,9 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/accounts/object"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-address-validation-cmra-registered-agents-accounts-v2-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-platform-rejection-reasons-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-shows-errors-for-eventually-due-requirements-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-07-29-accounts-v1-address-fields-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements-2026-11-07.md"
+   - "stripe-changelog-clover-2025-10-29-representative-declaration-2026-11-07.md"
+@@ -62,6 +65,8 @@
+ 
+ - [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.
+ 
++- [[source-stripe-sepa-debit#September 2026 Endive SEPA Debit Accounts settings]] — September Endive documents shared Creditor ID readback and Accounts v1 Create settings.
++
+ ## Requirements and field visibility
+ 
+ `details_submitted` tracks whether account details were submitted. Accounts with Stripe Dashboard access, including Standard accounts, cannot receive payouts before it is true. The guide directs accounts with false to an onboarding flow. `requirements` and `future_requirements` describe current and upcoming information to collect, verify or review and when it is due. Some requirements need a form or challenge through the Stripe Interface (raw lines 209–210, 218–219 and 233–234).
+@@ -147,6 +152,18 @@
+ The `2024-11-20.acacia` changelog changes the Accounts v1 response fields `requirements.disabled_reason` and `future_requirements.disabled_reason` from string to enum. Stripe describes a finite set of existing reasons and explicitly says this release adds no new reasons (changelog raw lines 5–24, 62–69).
+ 
+ The Python binding table gives the release's literal values. The Node.js and Go tables list enum typing for both fields. Use those SDK rows for their respective type definitions. This is separate from the `requirements.errors[].code` changes above (changelog raw lines 26–58).
++
++### September 2026 Endive platform account rejection reasons
++
++The September 30, 2026 Endive release changes `requirements.disabled_reason` and `future_requirements.disabled_reason` on the v1 Account object for platform-initiated rejections. Update matching logic to handle the new reasons (changelog raw lines 9–21).
++
++| Earlier platform-rejection value | Endive platform-rejection value |
++| --- | --- |
++| `rejected.fraud` | `rejected.platform_fraud` |
++| `rejected.terms_of_service` | `rejected.platform_terms_of_service` |
++| `rejected.other` | `rejected.platform_other` |
++
++The REST change table also lists `account.updated`. The SDK Changes sections are marked unaffected. The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` and separately direct users to upgrade webhook endpoint versions (raw lines 25–72). This mapping is for rejections initiated by a platform. The note gives no complete Stripe-originated reason list, event payload or delivery timing, or backfill behavior. See the [separate fraud-reason changelog](https://docs.stripe.com/changelog/endive/2026-09-30/updated-reject-reason-codes.md) for navigation.
+ 
+ ### December 2024 Acacia optional business profile response fields
+ 
+@@ -242,6 +259,23 @@
+ The July 29, 2026 preview allows validation and verification errors for `eventually_due` requirements in both `requirements.errors` and `future_requirements.errors` on Account, Person and Capability. `account.updated`, `person.updated` and `capability.updated` can include these errors in their corresponding object payloads. Stripe describes this as breaking because those arrays previously reported errors only for currently or past-due requirements. Consumers should handle errors whose `requirement` also appears in `eventually_due`. The error’s presence alone does not make the requirement currently due. (Changelog raw lines 9–29.)
+ 
+ The SDK change sections list no binding changes. The direct REST pin is `Stripe-Version: 2026-07-29.preview`. The capture gives no new error codes, example payload, deadlines, backfill or delivery timing. See [[source-stripe-api-persons-object#Requirements and verification|Person requirements]] and [[source-stripe-api-capabilities-object#Overview|Capability object]]. (Changelog raw lines 9–70.)
++
++### September 2026 Endive Accounts address diagnostics
++
++The September 30, 2026 Endive release adds two requirement error codes for address validation. Stripe warns that strict enum matching may fail on the new values (changelog raw lines 9–22).
++
++- `invalid_address_cmra_address` identifies a Commercial Mail Receiving Agency (CMRA) or virtual mailbox address. The account holder must update the address.
++- `invalid_address_registered_agent_address` identifies a registered agent address. The account holder can update the address or upload proof of address.
++
++The REST table lists both `requirements.errors[].code` and `future_requirements.errors[].code` for v1 Account, BankAccount, Capability and Person. The BankAccount links use customer bank account references. The [[source-stripe-api-v2-core-accounts-object#Requirements and examples|Accounts v2]] paths have an extra level: `requirements.entries[].errors[].code` and `future_requirements.entries[].errors[].code`. Python, PHP and Node.js list the full set, Go lists v1 BankAccount and v2 Account bindings, and Ruby, Java and .NET are marked unaffected (raw lines 22–66).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 70–77). The release leaves address detection, applicable jurisdictions, proof-document criteria and verification outcomes unspecified. See [address validation for commercial compliance](https://docs.stripe.com/issuing/commercial-compliance/address-validation.md) for the separate integration guide.
++
++### September 2026 Endive eventually due requirement errors
++
++The September 30, 2026 stable Endive changelog says validation and verification errors for `eventually_due` requirements can appear in `requirements.errors` and `future_requirements.errors` on Account, [[source-stripe-api-persons-object#Requirements and verification|Person]], and [[source-stripe-api-capabilities-object#Overview|Capability]]. The arrays previously reported errors only for currently or past-due requirements. Handle an error whose `requirement` also appears in `eventually_due`. The visibility change does not set an immediate deadline. The REST table lists all six object paths and the changed `account.updated`, `capability.updated`, and `person.updated` events (Endive changelog raw lines 9–29).
++
++All seven SDK change sections mark their binding unaffected. Direct REST uses `Stripe-Version: 2026-09-30.endive` and the upgrade separately addresses webhook endpoint versions. Keep the [[#July 2026 preview eventually due requirement errors|July preview]] scoped to its own version. The stable capture gives no new error codes, example event body, deadline or backfill rules, delivery timing, or event ordering (Endive changelog raw lines 31–68).
+ 
+ ## February 2019 Account field refactor
+ 
+@@ -275,6 +309,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-address-validation-cmra-registered-agents-accounts-v2-2026-11-07|September 2026 Endive Accounts address diagnostics]]
++- [[raw/stripe-changelog-endive-2026-09-30-platform-rejection-reasons-2026-11-07|September 2026 Endive platform account rejection reasons]]
++- [[raw/stripe-changelog-endive-2026-09-30-shows-errors-for-eventually-due-requirements-2026-11-07|September 30, 2026 Endive eventually due requirement errors changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-07-29-accounts-v1-address-fields-2026-11-07|July 2026 Dahlia Singapore Accounts v1 company addresses changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-07-29-shows-errors-for-eventually-due-requirements-2026-11-07|July 29, 2026 preview eventually due requirement errors changelog]]
+ - [[raw/stripe-changelog-clover-2025-10-29-representative-declaration-2026-11-07|October 29, 2025 Clover Accounts v1 representative declaration changelog]]

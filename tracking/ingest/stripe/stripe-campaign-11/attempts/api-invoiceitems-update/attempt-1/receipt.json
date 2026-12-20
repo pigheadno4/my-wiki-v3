@@ -1,0 +1,76 @@
+{
+  "job_id": "api-invoiceitems-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoiceitems/update",
+  "raw_path": "raw/stripe-api-invoiceitems-update-2026-11-07.md",
+  "raw_sha256": "8ec304f7cc4bf5dd10eba8df148ab02207dbd4fa6a93859c79bf326f74e66eab",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 122
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updating an invoice item is only possible before the invoice it’s attached to is closed.",
+      "location": "raw/stripe-api-invoiceitems-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Cannot be set to true for prorations.",
+      "location": "raw/stripe-api-invoiceitems-update-2026-11-07.md:78"
+    },
+    {
+      "text": "Item discounts are applied before invoice discounts.",
+      "location": "raw/stripe-api-invoiceitems-update-2026-11-07.md:81"
+    },
+    {
+      "text": "Setting invoicing rules is not supported.",
+      "location": "raw/stripe-api-invoiceitems-update-2026-11-07.md:84"
+    },
+    {
+      "text": "This field will be deprecated in favor of `quantity_decimal` in a future version.",
+      "location": "raw/stripe-api-invoiceitems-update-2026-11-07.md:99"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe topics to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "matches at lines 641, 660, 697 and 1019",
+      "finding": "Routes Subscription Invoices, prorations and the separate Invoice Line Item object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 26–33, 76–83 and 94–101",
+      "finding": "Covers the finalized-invoice editing preview, invoice-line update, and Invoice Item creation. It does not define the direct Invoice Item update endpoint."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 64–69 and 83–86",
+      "finding": "Routes invoice-line mutations and retrieval, without the direct Invoice Item path."
+    }
+  ],
+  "findings": [
+    "Invoice Item update changes existing item by ID before attached invoice closure. The Endive curl sample changes only metadata on a non-live item with invoice=null.",
+    "Negative amount applies customer credit; negative decimal unit amount reduces invoice amount due. Integer quantity has a future deprecation note; nonnegative decimal quantity and decimal unit amount accept up to twelve places.",
+    "Prorations cannot be made discountable; item discounts apply before invoice discounts. Empty string removes specified discounts, rules or rates, but setting invoicing rules is not supported. Revenue Recognition period use is conditional; tax fields carry defaults/immutability constraints."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A reader needs the distinct Invoice Item mutation path and its timing/financial/field restrictions. The current draft Invoice Line Item path covers a different object and response surface.",
+  "proposed_routing": "Add a reviewed update subsection linked from Adding items to invoices in source-stripe-subscriptions-invoices.md and cross-link the existing Update a single draft invoice line item subsection.",
+  "uncertainties": [
+    "The endpoint prose uses before the attached invoice is closed. Do not recast a finalized-invoice editing preview as eligibility for this endpoint. Exact field combinations and detailed errors are unresolved."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/invoiceitems/update says an invoice item on an upcoming invoice may be updated only before its attached invoice is closed. The authenticated POST /v1/invoiceitems/{id} example uses 2026-10-28.endive and changes metadata; its non-live object is not attached to an invoice (raw line 7, raw lines 20-27 and raw lines 31-46). ID is required. A negative amount applies customer credit, while negative unit_amount_decimal reduces amount_due, with decimal unit amount multiplied by quantity (raw lines 68-75 and raw lines 117-118). Item discounts apply before invoice discounts. Prorations cannot be discountable. Invoicing rules can be removed with empty string but cannot be set (raw lines 77-84). Period can affect recognition/deferral when Revenue Recognition is enabled; integer quantity is slated for future deprecation in favor of decimal quantity; inclusive/exclusive tax behavior is immutable once set and specific tax rates override invoice defaults (raw lines 89-115). Success returns the updated Invoice Item, otherwise the call raises an error (raw lines 120-122). Exact error codes, input combinations and runtime outcomes are not shown.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoiceitems/update. The Stripe index's subscription invoice route already covers creating Invoice Items and mutating Invoice Line Items. It does not explain which endpoint updates an existing Invoice Item by its own ID or the closure, credit, discount, and rule-removal boundaries (raw line 7, raw lines 23-26 and raw lines 68-84). Route a reviewed addition from Adding items to invoices and cross-link the separate draft line update. Retain the version shown, test metadata example, tax and future quantity qualifications (raw lines 42-46 and raw lines 98-115). Query links are navigation for nested details. The distinct finalized-invoice editing preview does not establish an exception or a verified post-close outcome."
+  }
+}

@@ -2,10 +2,11 @@
 title: "Stripe Docs — WeChat Pay payments"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/wechat-pay"
 raw_files:
+  - "stripe-changelog-basil-2025-05-28-setup-intents-wechat-pay-2026-11-07.md"
   - "stripe-payments-wechat-pay-2026-11-07.md"
   - "stripe-wechat-pay-2025.md"
 tags: [stripe, wechat-pay, wallets, china, digital-wallet]
@@ -28,6 +29,12 @@ The November method guide recommends full-page Checkout and Checkout Sessions. I
 On desktop the customer scans the QR code and authorizes in WeChat. Checkout stays on the QR screen and the authorization window is two hours from payment-request creation. On expiry the customer starts another attempt. In a supported native integration the merchant app opens WeChat Pay, and the customer returns to the merchant app after authorization. Stripe-hosted instructions show success and amount paid after a successful payment. In a custom or native flow the merchant's server confirms `PaymentIntent.status` is `succeeded` before showing success. Application return, payment confirmation and payout have separate meanings. See November lines 183–203.
 
 The May method overview lists no recurring payment support (May lines 33–36). The November general capabilities and API lists exclude recurring payments, SetupIntents, `setup_future_usage` and off-session payments. The same guide describes an independently requested private preview for off-session-only recurring payments and another private preview for mini-program payments. The [November cross-method matrix](https://docs.stripe.com/payments/payment-methods/payment-method-support) lists private preview for Subscriptions with `send_invoice`, SetupIntents and future usage, and its redirect cell says Yes. May's matrix lists supported Subscriptions with `send_invoice`, unsupported SetupIntents and future usage, and a redirect cell of No. The May product matrix lists Terminal N/A, while the November matrix lists Terminal outside Japan, the boundary already documented in both method overviews. These matrix labels describe dated product and API scope. The QR and native flows above supply the method-specific behavior. See November lines 73–74, 118–177 and [[source-stripe-payment-method-support]].
+
+### May 2025 Basil WeChat Pay SetupIntent support
+
+The `2025-05-28.basil` changelog announced WeChat Pay as a SetupIntent option for off-session recurring payments. Its REST row adds `payment_method_options.wechat_pay` to SetupIntent Create, Confirm, and Update requests and to the SetupIntent object. The PHP section lists no binding change, while the Go and .NET rows list narrower sets of surfaces than REST. The direct REST upgrade header was `Stripe-Version: 2025-05-28.basil`. See [[source-stripe-api-setup-intents-object#Ownership and payment method setup|SetupIntent ownership and payment method setup]] for the resource route. (May raw lines 7–21, 35–61, and 63–72.)
+
+The November 2026 method matrix marks general SetupIntents, `setup_future_usage`, and off-session payments unsupported and excludes Checkout setup and subscription modes. Its recurring-payments section separately describes off-session-only use in private preview with early access by request. The dated May schema and the November availability guidance answer different questions. This evidence leaves account eligibility, the availability timeline, and the outcome of a specific setup unresolved. (November raw lines 73–74, 118–133 and 171–177.)
 
 ## Refunds and disputes
 
@@ -58,5 +65,6 @@ The buyer-visible registered merchant name and linked bank or card statement can
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-05-28-setup-intents-wechat-pay-2026-11-07|May 28, 2025 Basil WeChat Pay SetupIntent support changelog]]
 - [[raw/stripe-payments-wechat-pay-2026-11-07|November 7, 2026 WeChat Pay payments]] — Full method overview
 - [[raw/stripe-wechat-pay-2025|May 8, 2026 WeChat Pay payments]] — Earlier full method overview

@@ -1,0 +1,66 @@
+--- wiki/sources/source-stripe-payouts.md
++++ wiki/sources/source-stripe-payouts.md
+@@ -2,10 +2,12 @@
+ title: "Stripe — Receive Payouts"
+ type: source
+ date_ingested: 2026-05-11
+-date_updated: 2026-11-22
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payouts"
+ raw_files:
++  - "stripe-api-payouts-cancel-2026-11-07.md"
++  - "stripe-api-payouts-reverse-2026-11-07.md"
+   - "stripe-payouts-2026-11-07.md"
+   - "stripe-payouts-2026.md"
+ tags: [stripe, payouts, bank-account, payout-schedule, settlement, currencies, instant-payouts]
+@@ -24,6 +26,8 @@
+ The schedule controls when funds are sent. Settlement timing controls when the balance becomes available after payment confirmation or capture, the transaction time in Stripe’s T+X notation. The country table gives initial settlement timing for the first payout and a default for later payouts. Account risk criteria can prevent a switch to the published default. The May Japan row instead describes weekly payouts covering payments processed up to four business days earlier. The November Japan row gives seven calendar days initially and four business days by default, separate from the schedule options.
+ 
+ A Connect platform’s `delay_days` follows the connected account country’s business-day or calendar-day rule, with business-day exceptions for Brazil Pix, Boleto, debit and prepaid payouts, and Singapore PayNow. See November lines 1097–1187 for the timing rules and country table. The separate payment-method table adds USD Bank Transfers at five business days and retains standard ACH Debit at four business days. Eligible US merchants can use two-business-day ACH settlement from payment creation. Eligible Instant Payouts have a separate route and usually arrive within 30 minutes.
++
++- [[source-stripe-api-payouts-create]] — Create a Payout from the available balance. The API distinguishes standard and instant transport.
+ 
+ ## Same-day manual payouts
+ 
+@@ -57,12 +61,40 @@
+ 
+ Test payouts simulate outcomes without bank processing. Both guides document test-only debit-card fixtures and November adds country-specific bank fixtures for success, named failures and some Instant Payouts ineligibility cases. Use these with test API keys. A live-mode connected account cannot accept fixture numbers in Dashboard. See November lines 1292–2974.
+ 
++## Cancel a pending payout
++
++The November 7, 2026 [Cancel Payout API reference](https://docs.stripe.com/api/payouts/cancel) documents `POST /v1/payouts/{id}/cancel` with a required payout ID. A previously created payout can be canceled while `pending`, but automatic Stripe payouts are ineligible. Stripe returns the funds to your available balance. Success returns the payout, and attempts on an already canceled or otherwise non-cancelable payout return an error (raw lines 5–7, 18–22 and 54–61).
++
++The `2026-10-28.endive` example shows a non-live payout with `automatic=false` and `status=canceled` (raw lines 9–52). See the separate [Reverse a payout API](https://docs.stripe.com/api/payouts/reverse.md) for reversal.
++
++- [[source-stripe-payouts#Reverse an eligible payout]] — Separate reversal operation and its connected-account and signatory requirements.
++
++## Reverse an eligible payout
++
++The November 7, 2026 [Reverse Payout API reference](https://docs.stripe.com/api/payouts/reverse) documents `POST /v1/payouts/{id}/reverse`. Reversal debits the destination bank account. The capture limits it to connected-account payouts to US and Canadian bank accounts. By requesting a reversal, you confirm that the authorized signatory for the selected bank account authorizes the debit and no other authorization is required. For a pending manual payout, use [[#Cancel a pending payout|the separate Cancel API]] (raw lines 5–9 and 20–24).
++
++Supply the required payout ID. Metadata is optional. Success returns the reversing payout object. The endpoint errors on an already reversed or ineligible payout (raw lines 56–66).
++
++The `2026-10-28.endive` example returns a non-live reversing payout with a negative amount, an `original_payout` reference, and `status=pending`. It does not demonstrate completion of the bank debit (raw lines 11–54).
++
+ ## Related Pages
+ 
+ - [[stripe-payouts]] — payout lifecycle, schedule and related reporting guides
+ - [[stripe]] — Stripe company page
+ 
++- [[raw/stripe-api-payouts-2026-11-07]] — Payouts v1 API overview and separate payout event links.
++
++- [[raw/stripe-api-payouts-list-2026-11-07]] — List payouts by expected arrival, creation date, destination or status.
++
++- [[raw/stripe-api-payouts-retrieve-2026-11-07]] — Retrieve a payout using `GET /v1/payouts/{id}`.
++
++- [[raw/stripe-api-payouts-update-2026-11-07]] — Update payout metadata using `POST /v1/payouts/{id}`.
++
++- [[source-stripe-api-metadata]] — Separate v1 API metadata conventions.
++
+ ## Raw Sources
+ 
++- [[raw/stripe-api-payouts-cancel-2026-11-07|Cancel a payout API, 2026-11-07]]
++- [[raw/stripe-api-payouts-reverse-2026-11-07|Reverse a payout API, 2026-11-07]]
+ - [[raw/stripe-payouts-2026-11-07|November 7, 2026 Receive payouts guide]]
+ - [[raw/stripe-payouts-2026|May 11, 2026 Receive payouts guide]]

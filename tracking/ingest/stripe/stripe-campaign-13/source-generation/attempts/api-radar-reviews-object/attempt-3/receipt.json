@@ -1,0 +1,36 @@
+{
+  "job_id": "api-radar-reviews-object",
+  "attempt": 3,
+  "source_page": "---\ntitle: \"Stripe — Review Payments (Radar)\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-api-radar-reviews-object-2026-11-07.md\"\n  - \"stripe-radar-reviews-2026.md\"\ntags: [stripe, radar, reviews, fraud, smart-refunds, review-queue, fraud-teams]\n---\n\n## Summary\n\nRadar for Fraud Teams manual review queue: examine elevated-risk payments, Smart Refunds recommendations, and assignment workflow. Webhooks: `review.opened` / `review.closed`.\n\n## Payment Method Support for Review\n\nMost Radar-supported PMs. **Cannot review**: ACH Direct Debit, SEPA Direct Debit.\n\n## Review Queue\n\nTwo views:\n- **List view**: risk level, customer name, payment method, amount/date/time\n- **Detailed view**: risk insights (why Radar scored as it did), related payments (same email/IP/card); `J`/`K` keyboard navigation\n\nPayments in review are typically already processed (unless capture-later flow).\n\n## Smart Refunds (Fraud Teams)\n\nPost-completion fraud protection — recommends refunds based on EFW/dispute likelihood:\n\n| Confidence | Chance of EFW or dispute |\n| --- | --- |\n| Very high | 72% |\n| High | 60% |\n| Medium | 40% |\n| Low | 30% |\n| Very low | 15% |\n\n## Actions\n\n| Action | Effect |\n| --- | --- |\n| Approve | Close review; no payment change |\n| Refund | Refund without fraud report (permanent) |\n| Refund and report fraud | Refund + adds email + card fingerprint to block lists |\n\nDisputed payment → review auto-closed.\n\n## Review Assignments\n\nSelf-assign to avoid duplicate work. Filter by owned/unassigned. Can't assign to other team members.\n\n## Radar Review object API\n\nThe [2026-11-07 Review object reference](https://docs.stripe.com/api/radar/reviews/object) says `open: true` means the review needs action. `opened_reason` describes why it opened (`rule` or `manual`). `closed_reason` is null until closure. The combined `reason` describes why the review is currently open or closed. See lines 42–52 and 66–79 for the closure reason values, including `payment_never_settled`, `redacted`, and `acknowledged`.\n\nThe separate [2026-11-07 Reviews API family](https://docs.stripe.com/api/radar/reviews) lists five values for the closed Review object’s `reason` field in its `review.closed` section: `approved`, `disputed`, `refunded`, `refunded_as_fraud`, and `canceled` (family lines 23–24). The broader object enums do not establish whether the other closure reasons emit that event.\n\n`charge` and `payment_intent` are separately nullable and expandable. The non-live example shows an open Review with a PaymentIntent and a null Charge. `ip_address_location` approximates the payment location and attempts to identify the nearest population center. It should not be used as an address. Nullable `refund_signals` may indicate that the review should be prioritized and a refund considered (lines 9–26, 39–40, 57–61 and 75–85).\n\n## Webhooks\n\n- `review.opened` — payment added to review queue\n- `review.closed` — review closed (includes `reason`)\n\n## Best Practices\n\n- Add metadata for context (Google Maps links to shipping address, order info)\n- Don't add review bottleneck if no natural fulfillment delay\n- Use risk insights + related payments for informed decisions\n- Collect reviewer insights → translate into custom Radar rules\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with review queue)\n- [[source-stripe-radar-risk-evaluation]] — risk levels that trigger review\n- [[source-stripe-radar-risk-settings]] — risk controls that auto-place elevated payments in review\n\n## Raw Sources\n\n- [[raw/stripe-api-radar-reviews-object-2026-11-07|November Radar Review object, 2026-11-07]]\n- [[stripe-radar-reviews-2026]] — verbatim review payments guide (3 screenshots)\n",
+  "quotes": [
+    {
+      "text": "The reason the review was closed, or null if it has not yet been closed.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:43"
+    },
+    {
+      "text": "it should not be used to determine a specific address.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:61"
+    },
+    {
+      "text": "If `true`, the review needs action.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:67"
+    },
+    {
+      "text": "The reason the review is currently open or closed.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:79"
+    },
+    {
+      "text": "Signals to indicate that the review should be prioritized and a payment refund should be considered.",
+      "location": "raw/stripe-api-radar-reviews-object-2026-11-07.md:82"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-radar-reviews-object-2026-11-07.md",
+  "raw_sha256": "fcca23a6d4de47ac44cd70d26e7b29b3ad48237c60eb77505caa726ed50165bf",
+  "status": "candidate_ready"
+}

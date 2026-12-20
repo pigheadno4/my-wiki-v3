@@ -1,0 +1,52 @@
+{
+  "job_id": "changelog-dahlia-2026-05-27-scalapay-payments",
+  "attempt": 1,
+  "raw_sha256": "63703f794c292bc0e930390233708a8ad2ba55b3f03986643b61033cd0aca7a6",
+  "source_page": "---\ntitle: \"Stripe: Scalapay Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/scalapay\"\nraw_files:\n  - \"stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md\"\n  - \"stripe-payments-scalapay-2026-11-07.md\"\n  - \"stripe-scalapay-2025.md\"\ntags: [stripe, bnpl, scalapay, buy-now-pay-later, consumer, installments, europe, eur]\n---\n\n## Overview\n\nThe November 7, 2026 guide describes Scalapay as single-use B2C buy now, pay later in three or four installments. At checkout the customer selects Scalapay, follows the hosted redirect, chooses a plan and authorizes the payment. At the depicted payment-complete step the customer sees confirmation and returns, and Stripe immediately reports success or failure. Verify the completed payment before fulfillment. After success, expand the PaymentIntent’s `latest_charge` and read `latest_charge.payment_method_details.scalapay.transaction_id` for the customer’s Scalapay support reference. The guide separately lists the standard payout schedule. See November lines 9–14 and 240–260.\n\n## November eligibility and limits\n\n- **Buyers.** AT, BE, DE, ES, FI, FR, IT, NL and PT. The matrix shows EUR presentment for domestic and cross-border payments.\n- **Stripe accounts.** AT, AU, BE, CA, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, IE, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SG, SI, SK and US. Compared with May's 28-country account list, November adds CY, EE, HR, LI, LV and MT and omits HU.\n- **Access and Connect.** The guide labels access “Instant provisional access” and lists merchants and Connect platforms or marketplaces. A connected account accepting Scalapay must have `scalapay_payments` enabled. The business still has to meet the category and risk requirements.\n- **Amount.** The November transaction rows specify EUR 5.00–4,999.99. Country plan rows display EUR 5–5,000, while the explicit eligibility maximum is EUR 4,999.99. The method’s introductory wording refers to country currencies, and its payment support matrix specifies EUR presentment.\n- **Categories.** The November method guide lists prohibited categories in addition to Stripe's restrictions. Examples include automotive dealers, financial services, telecommunications and digital goods, and gambling. An unlisted activity can still be ineligible for risk reasons.\n\nMay labeled buyer location EU and listed EUR for its 28 Stripe account locations. The separate May acceptance guide lists IT, FR, ES, DE, NL, BE, IE and FI for its Checkout compatibility. Those eight business locations belong to that integration and capture date. See November lines 18–62 and 68–127, May lines 12–18, 52–83 and 115–170, and [[source-stripe-scalapay-accept-payment]].\n\n## Integration and capture\n\nNovember recommends full-page Checkout and Checkout Sessions. It also lists Payment Links, embedded checkout, Payment Element, in-app payments, Connect and PaymentIntents. It excludes recurring, Checkout subscription and setup, Express Checkout Element, PaymentIntents with `setup_future_usage` and SetupIntents. The dedicated guide distinguishes Dashboard-managed display from manual integration. See November lines 129–143 and 206–238 and 262–266.\n\nNovember lists manual and partial capture and excludes multicapture, overcapture and the extended, flexible extended, incremental, decremental and re-authorization modes shown in its table. The separate May PaymentIntents acceptance example leaves successful authorization in `requires_capture` until explicit capture and documents automatic cancellation with `payment_intent.canceled` after seven days if uncaptured. Use that dated guide for the capture window and check the payment outcome separately from browser return. See November lines 129–143 and May acceptance lines 1094–1103 and 1122–1138.\n\nThe May method overview marks Connect No, while its aggregate BNPL product matrix marks Supported. The November aggregate matrix and dedicated method both mark Connect supported, with the dedicated capability requirement above. The aggregate matrices change the Mobile Payment Element cell from May Unsupported to November Supported. The dedicated November in-app label and the versioned Android PaymentSheet 23.18.0 announcement cover separate surfaces, with SDK implementation and specific account enablement outside the scope of those labels. Scalapay has no row in either aggregate BNPL API table. See [[source-stripe-bnpl-overview]] and [[stripe-bnpl#Android SDK `23.18.0` Evidence|Android SDK evidence]].\n\n### May 2026 Dahlia Scalapay API support\n\nThe May 27, 2026 Dahlia release describes Scalapay as single-use buy now, pay later for European customers, with a redirect and authorization for each transaction and three or four monthly installments. It names PaymentIntents, Checkout Sessions and Payment Links. The REST table lists no dedicated Payment Link parameter change. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`.\n\nThe REST table adds `scalapay_payments` to Account Create and Update capability requests and Account object readback. The separate `scalapay` rows cover selected payment-method options, data and type enums, exclusions, payment-method configuration and payment/refund detail fields. See the changelog raw lines 21–30 for exact requests and response objects and lines 32–99 for SDK bindings. The SetupIntent schema entries leave saved, recurring, and off-session product support unestablished. The November product restrictions remain documented above. See [[source-stripe-scalapay-accept-payment#May integration paths|Scalapay integration paths]] and [[stripe-bnpl#Scalapay Details]].\n\n## Refunds and disputes\n\nFull and partial refunds can be requested through Dashboard or API within 90 days of the original payment. The guides describe asynchronous processing of about five minutes. A full refund cancels the buyer's unpaid installments and returns amounts already paid. A partial refund adjusts the installment plan for the reduced total. Check the Refund object's `succeeded` or `failed` status and final `refund.updated` or `refund.failed` event. Failure returns the amount to the Stripe balance, and the merchant must issue the refund another way. See November lines 145–167 and May lines 151–158.\n\nThe November guide allows one full dispute per payment within 210 calendar days of purchase. Stripe immediately holds the disputed amount and notifies the merchant by email, Dashboard and `charge.dispute.created` webhook. The deadline is seven calendar days from dispute creation. Submit evidence once through the Dashboard or Disputes API. Scalapay states it issues a final decision within 30 calendar days of creation. A merchant win restores the held amount to the Stripe balance. A customer win makes the balance charge permanent. The May guide gave 12 calendar days for evidence and described category approval at Scalapay's discretion. See November lines 169–204 and May lines 121–149.\n\n## Related Pages\n\n- [[stripe-bnpl]] — BNPL product and API matrix context\n- [[source-stripe-scalapay-accept-payment]] — Dated integration variants and PaymentIntent manual capture\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07|May 2026 Scalapay payments changelog]]\n- [[raw/stripe-payments-scalapay-2026-11-07|November 7, 2026 Scalapay payments]] — Full method guide\n- [[raw/stripe-scalapay-2025|May 6, 2026 Scalapay payments]] — Earlier full guide, including the original video URL\n",
+  "quotes": [
+    {
+      "text": "a redirect-based payment method that allows customers to pay in 3 or 4 monthly installments.",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md:9"
+    },
+    {
+      "text": "You can use Scalapay with [PaymentIntents]",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md:11"
+    },
+    {
+      "text": "Scalapay is a single-use payment method",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md:15"
+    },
+    {
+      "text": "| `scalapay_payments` | Added |",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md:25"
+    },
+    {
+      "text": "Stripe-Version: 2026-05-27.dahlia",
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md:107"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-dahlia-2026-05-27-scalapay-payments-reciprocal",
+        "target_path": "wiki/concepts/stripe-bnpl.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Scalapay Details",
+        "proposed_markdown": "- [[source-stripe-scalapay#May 2026 Dahlia Scalapay API support|May 2026 Dahlia Scalapay API support]] — May 2026 Dahlia documents single-use Scalapay on the named payment surfaces and the distinct Account capability and REST method rows.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md",
+  "status": "candidate_ready"
+}

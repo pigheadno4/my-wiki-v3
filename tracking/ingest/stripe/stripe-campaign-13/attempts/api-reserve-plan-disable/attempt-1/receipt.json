@@ -1,0 +1,76 @@
+{
+  "job_id": "api-reserve-plan-disable",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/plan/disable",
+  "raw_path": "raw/stripe-api-reserve-plan-disable-2026-11-07.md",
+  "raw_sha256": "2c6fdd1550025e85f9266bdce5fc889061f45503483e4213263e0c0d77bd2511",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 51
+    }
+  ],
+  "quotes": [
+    {
+      "text": "transitioning it to a `disabled` state.",
+      "location": "raw/stripe-api-reserve-plan-disable-2026-11-07.md:7"
+    },
+    {
+      "text": "All associated ReserveHolds release asynchronously.",
+      "location": "raw/stripe-api-reserve-plan-disable-2026-11-07.md:9"
+    },
+    {
+      "text": "a disabled ReservePlan cannot be re-enabled.",
+      "location": "raw/stripe-api-reserve-plan-disable-2026-11-07.md:11"
+    },
+    {
+      "text": "\"status\": \"disabling\"",
+      "location": "raw/stripe-api-reserve-plan-disable-2026-11-07.md:39"
+    },
+    {
+      "text": "Returns the updated ReservePlan object.",
+      "location": "raw/stripe-api-reserve-plan-disable-2026-11-07.md:51"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 537-541 and 553-558",
+      "finding": "Routes connected-account reserves and separate payout minimums."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "lines 44-53",
+      "finding": "Names setting reserves but no disable lifecycle."
+    },
+    {
+      "path": "raw/stripe-api-reserve-plan-2026-11-07.md",
+      "scope": "full capture, lines 1-43, read for neighboring Create",
+      "finding": "Indexes exact disable operation and describes the reserve.plan.disabled event."
+    },
+    {
+      "path": "raw/stripe-api-reserve-plan-object-2026-11-07.md",
+      "scope": "full capture, lines 1-113, read as neighboring primary",
+      "finding": "Says final disabled status releases associated funds but does not enumerate disabling."
+    }
+  ],
+  "findings": [
+    "POST /v1/reserve/plans/:id/disable requires a plan ID and returns the updated plan. Disable targets the disabled state, releases all associated ReserveHolds asynchronously and is irreversible.",
+    "The Endive connected-account example shows a test-mode plan with status=disabling and disabled_at=null immediately in the response example. The object capture lists disabled but does not list disabling."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Irreversibility, asynchronous release and the intermediate example are consequential state-management evidence and not covered by the existing Radar or payout routes.",
+  "proposed_routing": "Add a Disable API subsection linked from the Reserve Plans family and object. Cross-link Hold and Release objects for verification without implying specific synchronization or timing.",
+  "uncertainties": [
+    "The leaf gives no starting-state requirement, error schema, idempotency, release order or timing. It does not reconcile disabling with the object enum or specify when each release is reflected."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/plan/disable documents an irreversible POST /v1/reserve/plans/:id/disable that targets disabled status and releases associated ReserveHolds asynchronously (raw lines 5-20). It requires the plan ID and returns the updated plan (raw lines 44-51). The Endive connected-account response fixture is non-live and displays disabling with disabled_at=null (raw lines 16-19 and 24-42). This does not demonstrate completed release, error or retry behavior, eligibility or timing.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/reserve/plan/disable. Radar for Platforms lists reserves but does not answer whether disabling can be undone or when holds release. Add the factual irreversible operation and asynchronous release under Reserve Plans (raw lines 5-11), linking the family path for navigation and the object for state semantics. Preserve the example-only status=disabling and disabled_at=null (raw lines 24-42) and the fact that companion object prose enumerates disabled but not disabling."
+  }
+}

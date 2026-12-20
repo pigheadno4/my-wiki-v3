@@ -1,0 +1,85 @@
+{
+  "job_id": "issuing-purchases-disputes-provisional-credits",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/issuing/purchases/disputes/provisional-credits",
+  "raw_path": "raw/stripe-issuing-purchases-disputes-provisional-credits-2026-11-07.md",
+  "raw_sha256": "7a69bdf65256cb047442cd27134bf7f6d6eb51c69661eef91cd4af160ce72b4d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 59
+    }
+  ],
+  "quotes": [
+    {
+      "text": "applies only to eligible UK and EU Issuing users in unauthorized or fraud dispute flows.",
+      "location": "raw/stripe-issuing-purchases-disputes-provisional-credits-2026-11-07.md:11"
+    },
+    {
+      "text": "We don’t issue this credit if we have reasonable grounds to suspect fraud by the Stripe account user.",
+      "location": "raw/stripe-issuing-purchases-disputes-provisional-credits-2026-11-07.md:41"
+    },
+    {
+      "text": "The credit goes to the account holder’s Issuing balance and can be spent immediately, even while the dispute is ongoing.",
+      "location": "raw/stripe-issuing-purchases-disputes-provisional-credits-2026-11-07.md:43"
+    },
+    {
+      "text": "If you win the dispute, we issue a new credit to your account for the amount recovered.",
+      "location": "raw/stripe-issuing-purchases-disputes-provisional-credits-2026-11-07.md:45"
+    },
+    {
+      "text": "Find credits with a `type` of `issuing_dispute_provisional_credit` and clawbacks with a `type` of `issuing_dispute_provisional_credit_reversal`.",
+      "location": "raw/stripe-issuing-purchases-disputes-provisional-credits-2026-11-07.md:57"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–8",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing around lines 1568–1592 and Endive entry at line 4835",
+      "finding": "Catalogs generic Disputes and a dated BalanceTransaction enum change."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Disputes lines 177–192",
+      "finding": "Routes submission, outcomes, consumer guidance and settlement, with no dedicated eligible UK and EU flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-disputes.md",
+      "scope": "Event triggers lines 25–36",
+      "finding": "Names funds reinstatement and rescission as general funds events, not a unique provisional posting signal."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-transactions-object.md",
+      "scope": "September 2026 Endive Issuing dispute provisional credit transaction types, lines 69–73",
+      "finding": "Documents provisional type additions and existing won-dispute final credit type without precise eligibility and timing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-consumer-compliance.md",
+      "scope": "Dispute intake and reporting lines 24–26",
+      "finding": "Separately describes Consumer Credit and Debit or Prepaid duties and credits."
+    }
+  ],
+  "findings": [
+    "The guide scopes its full-amount, automatically issued provisional credit to eligible UK and EU unauthorized or fraud dispute flows and excludes reasonable suspicion of fraud by the Stripe account user.",
+    "The connected account in a platform flow and the account in direct use receive immediately spendable Issuing balance credit. At resolution Stripe recovers it and separately credits a won dispute's recovered amount. Negative balances require top-up, with Connect Reserves in the connected-account case.",
+    "An inability to submit to the network still requires an unauthorized-transaction determination and reimbursement by the end of the next business day if unauthorized. The diagram anchors the credit to submission, while the requirement prose refers to account-holder notification. Preserve both without collapsing clocks.",
+    "The guide names general funds webhooks as real-time routes and exact BalanceTransaction.type and Balance report reporting_category literals for distinguishing provisional entries and reversals."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide adds region, eligibility, amount, timing, recipient, investigation and clawback boundaries and Balance Report categories. The exact Endive API enum and generic dispute event pages do not by themselves describe the combined workflow.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-purchases-disputes-provisional-credits.md. Link wiki/concepts/stripe-issuing.md#Disputes, wiki/stripe-index.md#api/issuing, wiki/sources/source-stripe-api-issuing-disputes.md#Event triggers and wiki/sources/source-stripe-api-balance-transactions-object.md#September 2026 Endive Issuing dispute provisional credit transaction types.",
+  "uncertainties": [
+    "The November capture states Stripe’s description of regulation and practice for eligible UK and EU users, without resolving individual eligibility or current legal obligations.",
+    "The diagram depicts one business day from submission and the narrative describes a next-business-day reimbursement requirement after notification. The capture does not reconcile those clocks for every path.",
+    "The named funds webhooks are general funds-movement events. The guide's identification routes are not proof of a unique event or ordering per dispute."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/purchases/disputes/provisional-credits scopes its flow to eligible UK and EU Issuing unauthorized or fraud disputes (raw line 11). Stripe attributes next-business-day reimbursement to notification under the stated regulations and describes automatic credit for the full disputed amount by the next business day unless Stripe reasonably suspects its account user of fraud. The diagram depicts credit within one business day of submission. Stripe applies the automatic provisional credit to the platform’s connected account or to the Direct user’s account. Stripe credits that account holder’s Issuing balance, where the funds are immediately spendable during investigation. At resolution, Stripe claws back the temporary credit from its recipient and separately credits the recovered amount if the dispute is won. A negative balance requires top-up, with Connect Reserves mentioned for connected accounts. If network submission is impossible, Stripe still determines whether the transaction was unauthorized and reimburses by the end of the next business day if it was (raw lines 15-49). Real-time routes are issuing_dispute.funds_reinstated and issuing_dispute.funds_rescinded. Historical BalanceTransaction type and no-code reporting_category use issuing_dispute_provisional_credit or issuing_dispute_provisional_credit_reversal (raw lines 51-59). It provides neither a precise eligibility checklist nor a reconciliation of all timing triggers and webhook sequences.",
+    "Q2": "https://docs.stripe.com/issuing/purchases/disputes/provisional-credits merits source_required at wiki/sources/source-stripe-issuing-purchases-disputes-provisional-credits.md. Add retrieval from the Issuing concept's Disputes section and index, with the separate dispute event and Endive BalanceTransaction sections as comparators. Existing API material supplies general events and dated type values but omits the UK and EU eligibility, full-amount credit, program-specific recipient, next-business-day scope, clawback versus recovered credit, and non-submittable path (raw lines 9-49). Preserve the separate date triggers and the distinct role of webhooks, API type and reporting_category (raw lines 26-29, raw lines 39-49, raw lines 51-59). Linked Connect reserves, webhook setup and reports remain navigation."
+  }
+}

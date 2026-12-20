@@ -1,0 +1,88 @@
+{
+  "job_id": "api-crypto-onramp-quotes-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/crypto/onramp_quotes/object",
+  "raw_path": "raw/stripe-api-crypto-onramp-quotes-object-2026-11-07.md",
+  "raw_sha256": "2151fa9fdbb250ffa72db9f88d1928d8f57a7920ccd660282b82306f15b57bf9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    },
+    {
+      "start": 81,
+      "end": 155
+    },
+    {
+      "start": 156,
+      "end": 231
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A list of destination cryptocurrency networks we can generate quotes for current as of `created`. We currently support: `{ethereum, solana, polygon, bitcoin}`",
+      "location": "raw/stripe-api-crypto-onramp-quotes-object-2026-11-07.md:188"
+    },
+    {
+      "text": "\"base_network\": [",
+      "location": "raw/stripe-api-crypto-onramp-quotes-object-2026-11-07.md:38"
+    },
+    {
+      "text": "The payment method intended to be used in the purchase",
+      "location": "raw/stripe-api-crypto-onramp-quotes-object-2026-11-07.md:194"
+    },
+    {
+      "text": "The time at which this quote was created (when the prices in `quotes` are applicable)",
+      "location": "raw/stripe-api-crypto-onramp-quotes-object-2026-11-07.md:206"
+    },
+    {
+      "text": "`instant` (default): crypto is delivered when payment is confirmed `standard`: crypto is delivered when payment settles",
+      "location": "raw/stripe-api-crypto-onramp-quotes-object-2026-11-07.md:209"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–13",
+      "finding": "Root PSP catalog directs Stripe queries to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 584–597 and 710–714",
+      "finding": "Provider routes to the fiat-to-crypto concept and overview/setup/hosted/headless guides. The relevant onramp segment has no dedicated quote object entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Lines 8–38 and 60–78",
+      "finding": "Quotes API names currency/network response, fee split and basic filters; the nearby delivery section foregrounds instant delivery. It does not route quote-object consumers to the documented standard settlement option or the response-schema discrepancy."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-setup.md",
+      "scope": "Lines 13–42",
+      "finding": "Quotes, events and errors describes estimated conversions, request constraints and quote fees. Session and UI behavior distinguishes payment completion from delivered crypto. Neither section covers the quote object's settlement_speed field or its inconsistent network evidence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp.md",
+      "scope": "Lines 13–43",
+      "finding": "Overview separates dates and preview/access context across the onramp integration modes. It is a contextual route for access, not the quote object contract."
+    }
+  ],
+  "findings": [
+    "The test-mode example groups quotes by destination network and contains per-quote destination amount/currency/network, two monetary fee fields and source total; its top level exposes rate time and fiat source amount/currency.",
+    "The object describes a nullable intended purchase payment method (ACH, credit card, debit card) and nullable settlement_speed. The prose of the latter documents default instant delivery upon payment confirmation and standard delivery upon settlement.",
+    "The listed destination networks and the test example have different scope. The example also contains Avalanche, Base (base_network group with base value) and Stellar, so the two cannot be presented as a single confirmed support list.",
+    "The destination-network prose refers to `created` while the example and attribute list expose `rate_fetched_at`; no analysis of expiry or canonical timestamp aliasing follows from this text."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing quote guidance covers estimated conversions, filters and fees. The response-level timing distinction provides a separate integration answer about payment confirmation versus settlement, and the network example/prose discrepancy can mislead consumers using the object as an allowlist. Both deserve a clearly discoverable, dated object summary linked to the existing Quotes API section.",
+  "proposed_routing": "Add a dedicated dated Crypto Onramp Quote object source route under the Stripe API catalog with a link from wiki/concepts/stripe-crypto-onramp.md under Quotes API. Cross-link wiki/sources/source-stripe-crypto-onramp-embedded-setup.md under Quotes, events and errors for estimated-quote requests and fees and keep OnrampSession status separate.",
+  "uncertainties": [
+    "The object page does not name an API revision, provide a quote expiry window or describe how purchase settlement speed is selected, configured or made available to an account.",
+    "The example lists more networks than the attribute prose and uses base_network as a group key while the quote uses base. This capture does not settle current support or network/asset/account eligibility.",
+    "The prose for destination networks references `created`, but the documented time field is `rate_fetched_at`. The linked destination-network subfield documentation was not used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/crypto/onramp_quotes/object defines the Crypto Onramp Quote response object. The test-mode JSON shows groups of destination-network quotes with amounts, currencies, networks, split network/transaction fees and source totals (raw lines 9-177, especially raw lines 13-24). The live/test flag characterizes the object environment (raw lines 190-191). The intended purchase payment method is nullable and lists ACH, credit card and debit card (raw lines 193-203). The quote time is described under rate_fetched_at, and the nullable settlement_speed field distinguishes default instant delivery at payment confirmation from standard delivery at payment settlement (raw lines 205-215). The source amount is intended fiat amount and source_currency is a fiat enum (raw lines 217-231). The network attribute prose names Ethereum, Solana, Polygon and Bitcoin and refers to created, while the example also has Avalanche, Base and Stellar and shows rate_fetched_at (raw lines 13-61, raw lines 147-175, raw lines 187-188, raw lines 205-206). The capture has no named API revision, request contract, quote expiry or proof of availability or fulfillment.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/crypto/onramp_quotes/object. The root/provider route reaches wiki/concepts/stripe-crypto-onramp.md under Quotes API and wiki/sources/source-stripe-crypto-onramp-embedded-setup.md under Quotes, events and errors for request filters, estimates and fees. The response's factual delivery timing distinction (raw lines 208-215) and the divergence between documented network scope and test example (raw lines 13-61, raw lines 147-175, raw lines 187-191) merit a dated quote-object route linked from that concept. The URL on raw line 187 is navigation to details beyond the capture. Preserve the intended-payment scope of the nullable enum (raw lines 193-203), rate_fetched_at versus created wording (raw lines 187-188, raw lines 205-206), example scope and the lack of a confirmed support list, expiry, current account eligibility or actual wallet delivery."
+  }
+}

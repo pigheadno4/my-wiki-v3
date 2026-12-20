@@ -1,0 +1,83 @@
+{
+  "job_id": "connect-saas-tasks-enable-in-context-selling-on-ai-agents",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/saas/tasks/enable-in-context-selling-on-ai-agents",
+  "raw_path": "raw/stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents-2026-11-07.md",
+  "raw_sha256": "6297c3d81cf88a514278a45643f81d3617b9db4bac26238100b15496aa043075",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 1075
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents-2026-11-07.md:9",
+      "text": "Agentic commerce for platforms is available to businesses in the US and requires waitlist approval."
+    },
+    {
+      "location": "raw/stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents-2026-11-07.md:45",
+      "text": "Stripe supports direct charges and destination charges with the `on_behalf_of` parameter."
+    },
+    {
+      "location": "raw/stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents-2026-11-07.md:73",
+      "text": "any product not included in the uploaded file is permanently deleted from that connected account’s catalog in Stripe."
+    },
+    {
+      "location": "raw/stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents-2026-11-07.md:995",
+      "text": "`sale_price_effective_date` is required when you set a `sale_price`."
+    },
+    {
+      "location": "raw/stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents-2026-11-07.md:1012",
+      "text": "A timeout on this hook causes Stripe to fall back to your feed data and continue the checkout."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 599-613, 712-715, 821-827 and Connect charges, transfers and payouts at lines 4433-4450",
+      "finding": "Routes to seller, retail checkout, catalog and Connect charge material, with no dedicated SaaS agent channel workflow at those locations."
+    },
+    {
+      "path": "wiki/concepts/stripe-agentic-commerce.md",
+      "scope": "Overview; How It Works; Catalog Feed API (v2); Order Fulfillment; Optional Hooks; Manual Capture, lines 8-59",
+      "finding": "Covers retail availability and existing seller-level workflow and explicitly separates Stripe-managed retail from seller-hosted checkout preview."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks.md",
+      "scope": "Optional hooks in Stripe-managed checkout, lines 16-20",
+      "finding": "Covers role-scoped approval, 424, customization, and price/availability contracts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-for-sellers.md",
+      "scope": "Catalog Feed Upload (v2 API); Order Fulfillment, lines 15-40",
+      "finding": "Existing seller route covers ingestion state progression and preview expanded order retrieval."
+    },
+    {
+      "path": "wiki/sources/source-stripe-agentic-commerce-product-feed.md",
+      "scope": "Feed processing; November product fields and pricing differences, lines 17-29",
+      "finding": "Indexed specification summary documents destructive replacement and reports an optional sale date window in the November specification, exposing a wording difference with this SaaS capture."
+    }
+  ],
+  "findings": [
+    "The November guide establishes a US waitlist-approved SaaS setup, charge and seller roles, and agent-specific connected-account opt-in and approval.",
+    "Catalog uploads are per connected account, asynchronous and unordered, with destructive replace and preview API lifecycle and permissions. Hooks have distinct decline/fallback behavior, and the guide separates preview order readback and private-preview Agreements.",
+    "Raw line 995 requires the sale price date window in this workflow. The existing November catalog specification summary describes it as optional. The Node finalize sample's pluralized field name differs from the formal request schema."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing retail and seller routes cover general checkout, import and hooks, while the SaaS platform guide adds waitlist/channel and charge roles, connected-account API ownership, inventory failure semantics and preview scopes requiring separately retrievable evidence.",
+  "proposed_routing": "Add a dated SaaS platform workflow under wiki/concepts/stripe-agentic-commerce.md at How It Works and Optional Hooks, with navigation in wiki/stripe-index.md at Connect charges, transfers and payouts. Cross-route existing retail hooks and catalog specification at their named headings.",
+  "uncertainties": [
+    "No live platform approval, agent acceptance, observed payment, hook execution, or Agreement event delivery is demonstrated.",
+    "Preserve the sale-window wording difference against the existing indexed catalog specification and verify both authorities before unifying it. The Node finalize sample uses `line_items_details` where the formal type uses `line_item_details`."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/saas/tasks/enable-in-context-selling-on-ai-agents — The November 7, 2026 guide limits agentic commerce for platforms to US businesses with waitlist approval. Dashboard setup includes platform Stripe Profile, charge type, agents and seller settings. Stripe creates checkout using direct charges or destination charges with `on_behalf_of`, with the connected account as seller in either case. Sellers review terms and enable agents, which must accept Stripe's approval request. Embedded settings, full Dashboard and Express Dashboard are separate management routes (raw lines 9-47 and raw lines 325-417). Catalog CSVs are per connected account. `upsert` leaves omitted products unchanged and `delete=true` removes one, while `replace` permanently removes omitted products. Upload tasks are independent and asynchronous, so completion order can differ from submission order. In the `2026-10-28.preview` example a restricted key needs Product Catalog Imports write permission or gets 403. A 4 GB maximum and five-minute presigned upload URL apply. File receipt moves `awaiting_upload` to `processing`. The terminal outcomes are `succeeded`, `succeeded_with_errors` for row issues and `failed` for import failure, with webhook `related_object.id` or object polling and a short-lived rejected-row file (raw lines 49-165). Stripe Tax or a custom checkout hook can calculate taxes. Application fees default to none, and the guide calls for a fee if the platform pays Stripe, via finalize or pricing tool (raw lines 167-323). Fulfillment events are `checkout.session.completed` and `payment_intent.succeeded`; direct-charge Sessions belong to the connected account and destination-charge Sessions to the platform. The expansion example uses `2025-12-15.preview`, with GTIN, MPN and agent details separately marked private preview. Sandbox blueprint is simulation. Automatic capture is default and manual capture requires enabling the setting then capturing the PaymentIntent (raw lines 419-523). A finalize approval hook returns approve/decline and can set Connect fee details. Its four-second timeout declines payment. Finalize and customize non-2xx responses yield agent-facing 424 and possible retries, so the endpoint must be idempotent. Customization can set tax and shipping; when enabled a nonempty payment-method list sets seller-declared types with downstream eligibility filtering, and omission or empty uses the active/default configuration (raw lines 525-819). The price/availability hook returns SKU, merchant matching request context, and conditional availability/price. Its four-second timeout falls back to feed data and continues checkout; hook price can override the feed (raw lines 821-877 and raw lines 992-1014). Agreement events and the `2025-12-19-17.internal` retrieval example are private preview (raw lines 932-954). Incremental inventory and pricing and per-account promotions use upsert, and existing PaymentIntent-linked refund/dispute flows are described. Catalog exports can lag up to 15 minutes and report runs can succeed or fail (raw lines 956-1075). The capture contains examples and documented behavior without a live transaction or actual hook delivery.",
+    "Q2": "https://docs.stripe.com/connect/saas/tasks/enable-in-context-selling-on-ai-agents — Use source_required. Route the dated Connect platform workflow through How It Works and Optional Hooks in wiki/concepts/stripe-agentic-commerce.md and through Connect charges, transfers and payouts in wiki/stripe-index.md. In wiki/sources/source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks.md, Optional hooks in Stripe-managed checkout is existing retrieval for general hook schemas. In wiki/sources/source-stripe-agentic-commerce-product-feed.md use Feed processing and November product fields and pricing differences for established feed and date-window context. Distinct SaaS facts are US approval, connected-account seller, direct versus destination with `on_behalf_of`, agent approval and opt-in (raw lines 9-47 and raw lines 325-331), connected-account preview imports (raw lines 86-159), and differentiated timeout results (raw line 529 and raw line 1012). Keep the SaaS scope separate from the broader retail availability already discussed in Overview. Preserve the narrower preview headers, Agreement scope and per-account retrieval subject (raw lines 451-505 and raw lines 932-954). Record raw line 995's required date-window wording beside the existing November specification summary's optional-window wording without resolving their applicability here. The Node example uses `line_items_details`, while the formal finalize schema uses `line_item_details` (raw line 287 and raw line 567). External API, Dashboard and catalog specification links are navigation here. The examples do not verify rollout, payment completion, hook delivery or a working deployment."
+  }
+}

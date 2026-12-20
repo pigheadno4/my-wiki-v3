@@ -1,0 +1,36 @@
+{
+  "job_id": "api-radar-reviews-approve",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Review Payments (Radar)\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-api-radar-reviews-approve-2026-11-07.md\"\n  - \"stripe-radar-reviews-2026.md\"\ntags: [stripe, radar, reviews, fraud, smart-refunds, review-queue, fraud-teams]\n---\n\n## Summary\n\nRadar for Fraud Teams manual review queue: examine elevated-risk payments, Smart Refunds recommendations, and assignment workflow. Webhooks: `review.opened` / `review.closed`.\n\n## Payment Method Support for Review\n\nMost Radar-supported PMs. **Cannot review**: ACH Direct Debit, SEPA Direct Debit.\n\n## Review Queue\n\nTwo views:\n- **List view**: risk level, customer name, payment method, amount/date/time\n- **Detailed view**: risk insights (why Radar scored as it did), related payments (same email/IP/card); `J`/`K` keyboard navigation\n\nPayments in review are typically already processed (unless capture-later flow).\n\n## Smart Refunds (Fraud Teams)\n\nPost-completion fraud protection — recommends refunds based on EFW/dispute likelihood:\n\n| Confidence | Chance of EFW or dispute |\n| --- | --- |\n| Very high | 72% |\n| High | 60% |\n| Medium | 40% |\n| Low | 30% |\n| Very low | 15% |\n\n## Actions\n\n| Action | Effect |\n| --- | --- |\n| Approve | Close review; no payment change |\n| Refund | Refund without fraud report (permanent) |\n| Refund and report fraud | Refund + adds email + card fingerprint to block lists |\n\nDisputed payment → review auto-closed.\n\n### Approve a Radar review API\n\nThe [2026-11-07 Approve reference](https://docs.stripe.com/api/radar/reviews/approve) documents `POST /v1/reviews/{id}/approve` with a required Review ID. Its prose says approval closes the review and removes it from the review list. The documented return is the approved Review object (lines 5–7, 11–15 and 38–45).\n\n> [!warning] Contradiction\n> The non-live `2026-10-28.endive` response shows `open: true`, `closed_reason: null`, and `reason: rule`. It does not demonstrate the closure described in the same capture’s prose (lines 7 and 19–36).\n\nSee [[source-stripe-radar-reviews-auth-capture|Review and capture]] for the separate capture workflow and [[#Webhooks]] for review event navigation.\n\n## Review Assignments\n\nSelf-assign to avoid duplicate work. Filter by owned/unassigned. Can't assign to other team members.\n\n## Webhooks\n\n- `review.opened` — payment added to review queue\n- `review.closed` — review closed (includes `reason`)\n\n## Best Practices\n\n- Add metadata for context (Google Maps links to shipping address, order info)\n- Don't add review bottleneck if no natural fulfillment delay\n- Use risk insights + related payments for informed decisions\n- Collect reviewer insights → translate into custom Radar rules\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with review queue)\n- [[source-stripe-radar-risk-evaluation]] — risk levels that trigger review\n- [[source-stripe-radar-risk-settings]] — risk controls that auto-place elevated payments in review\n\n## Raw Sources\n\n- [[raw/stripe-api-radar-reviews-approve-2026-11-07|November Approve a Radar review API, 2026-11-07]]\n- [[stripe-radar-reviews-2026]] — verbatim review payments guide (3 screenshots)\n",
+  "quotes": [
+    {
+      "text": "Approves a `Review` object, closing it and removing it from the list of reviews.",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:14"
+    },
+    {
+      "text": "\"closed_reason\": null",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:25"
+    },
+    {
+      "text": "\"open\": true",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:30"
+    },
+    {
+      "text": "Returns the approved `Review` object.",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:45"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-radar-reviews-approve-2026-11-07.md",
+  "raw_sha256": "6f681f4b69364ef6d55a6e868d6e4d9945451c54adc2cc2f89911c6676b7d32f",
+  "status": "candidate_ready"
+}

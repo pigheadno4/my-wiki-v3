@@ -1,0 +1,72 @@
+{
+  "job_id": "api-issuing-cardholders-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cardholders/object",
+  "raw_path": "raw/stripe-api-issuing-cardholders-object-2026-11-07.md",
+  "raw_sha256": "d7c1e892615e7ceed310e3ed928010b8ed01cab6336c08794d9293e0839bbed4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 120
+    }
+  ],
+  "quotes": [
+    {
+      "text": "\"disabled_reason\": \"requirements.past_due\"",
+      "location": "raw/stripe-api-issuing-cardholders-object-2026-11-07.md:32"
+    },
+    {
+      "text": "This is required for all cardholders who will be creating EU cards.",
+      "location": "raw/stripe-api-issuing-cardholders-object-2026-11-07.md:84"
+    },
+    {
+      "text": "authorizations might still be blocked.",
+      "location": "raw/stripe-api-issuing-cardholders-object-2026-11-07.md:105"
+    },
+    {
+      "text": "This status is non-reversible.",
+      "location": "raw/stripe-api-issuing-cardholders-object-2026-11-07.md:108"
+    },
+    {
+      "text": "Individual cardholders must accept Authorized User Terms prior to activating their card.",
+      "location": "raw/stripe-api-issuing-cardholders-object-2026-11-07.md:120"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 505, 524",
+      "finding": "Routes to cardholder disputes and Issuing Radar authorization evaluation, but has no exact Issuing Cardholder object route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 11-24",
+      "finding": "Covers issuer-side fraud scores and decisioning, rather than Cardholder status, eligibility or attribute contracts."
+    }
+  ],
+  "findings": [
+    "Raw lines 51-99 document the `issuing.cardholder` payload, nullable type-specific information, name printed on cards, EU-card phone requirement, language choices and their effects on 3D Secure and OTP messages, verification requirements, and spending controls spanning a cardholder’s cards.",
+    "Raw lines 101-120 distinguish platform activation from possible identity-based authorizations blocking, irreversible `blocked` with `cardholder_blocked`, and `inactive` with `cardholder_inactive`. Type depends on use case; Celtic Spend Card individual cardholders must accept Authorized User Terms before activating their card.",
+    "Raw lines 9-49 show a test-mode individual with `status=active`, `individual=null`, and `requirements.disabled_reason=requirements.past_due`. The fixture illustrates coexistence of fields without proving an authorization result or that the listed requirements apply to all individuals."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Radar reference covers a separate authorization score object, leaving the Cardholder contract and its terminal status, verification and card-program qualifications unserved.",
+  "proposed_routing": "Create `wiki/sources/source-stripe-api-issuing-cardholders-object.md` and link it from `wiki/stripe-index.md` under the relevant Stripe Issuing/API sources. Route readers to field query and guide links for further detail.",
+  "uncertainties": [
+    "The capture gives no request route/version, nested query variant contracts, mutation policy beyond irreversibility of `blocked`, geographic program eligibility beyond the stated EU phone rule, or live authorization evidence.",
+    "Keep the Celtic Spend Cards condition attached to Terms acceptance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/cardholders/object defines `issuing.cardholder` and its billing, contact, verification and across-card spending-control attributes. Name is printed on cards, phone is required for EU card creation despite nullable object shape, and `de`, `en`, `es`, `fr`, or `it` in preference order affects 3D Secure and OTP language (raw lines 51-99). `active` is platform permission for authorizations, subject to identity verification; `blocked` declines all attached-card authorizations with `cardholder_blocked` and is irreversible; `inactive` declines with `cardholder_inactive`. `company` can be unavailable for individual-only cases, and Celtic Spend Card individual cardholders must accept Authorized User Terms before card activation (raw lines 101-120). The test fixture combines `active` with past-due requirements and null individual details (raw lines 9-49), without demonstrating approval, the requirements of every program, or an actual transition. The capture gives top-level fields and variant links, without update requests, a version header, or complete nested contracts.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/issuing/cardholders/object. The Stripe index routes to Radar Issuing authorization fraud scoring, which does not cover this object's status, requirements, locale effects, or program-specific eligibility. Add an exact Cardholder object source. Raw lines 51-120 are factual attribute and behavior evidence, while query and guide URLs route to additional detail. Preserve the test-fixture scope at raw lines 9-49, identity verification limits despite active status, separate decline reasons and irreversibility, conditional EU phone and Celtic terms requirements, and the missing nested or mutation contracts."
+  }
+}

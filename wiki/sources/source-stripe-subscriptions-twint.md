@@ -13,6 +13,8 @@ tags: [stripe, billing, subscriptions, twint, checkout, setup-intents, mandate, 
 
 The May 13, 2026 guide describes three TWINT subscription examples: Stripe-hosted Checkout, Setup Intents API, and Subscriptions API. The November 7 capture of the same canonical URL contains only an index linking those three variants. It establishes their navigation targets, not a current change in TWINT requirements, eligibility, currency, QR presentation, or payment outcomes. This page preserves the May flows as dated examples; the linked variant bodies were not captured in November.
 
+- [[source-stripe-twint#May 2026 Dahlia recurring TWINT API support]] — 2026-05-27.dahlia reference. Dated TWINT mandate and recurring API scope.
+
 ## May 2026 example: Stripe-hosted Checkout
 
 The Checkout example creates a server-side Session with `mode=subscription`, `payment_method_types=["card","twint"]`, a recurring price, and a success URL, then redirects the customer to the Session URL (May raw lines 34–70). It says the customer authorizes future use of their TWINT account. In the guide's test-mode instructions, accepting the redirect-page mandate moves a **SetupIntent** from `requires_action` to `succeeded`; declining moves it to `requires_payment_method` (May raw lines 73–75). Neither transition alone proves a paid first invoice or an active subscription.

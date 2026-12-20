@@ -1,0 +1,94 @@
+{
+  "job_id": "api-issuing-transactions-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/transactions/list",
+  "raw_path": "raw/stripe-api-issuing-transactions-list-2026-11-07.md",
+  "raw_sha256": "d0ed41f43b45f65f71c0e670f3cdb003d1c6f6b4938b1b6daad2e87efc40df80",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 51
+    },
+    {
+      "start": 52,
+      "end": 92
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The objects are sorted in descending order by creation date, with the most recently created object appearing first.",
+      "location": "raw/stripe-api-issuing-transactions-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return transactions that belong to the given cardholder.",
+      "location": "raw/stripe-api-issuing-transactions-list-2026-11-07.md:67"
+    },
+    {
+      "text": "Not all captures will be linked to an authorization",
+      "location": "raw/stripe-api-issuing-transactions-list-2026-11-07.md:85"
+    },
+    {
+      "text": "`amount` will be positive for refunds and negative for refund reversals (very rare).",
+      "location": "raw/stripe-api-issuing-transactions-list-2026-11-07.md:88"
+    },
+    {
+      "text": "If no more transactions are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-issuing-transactions-list-2026-11-07.md:92"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Links the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 520–528 and 549–553",
+      "finding": "Routes Radar for Issuing and payout reconciliation as separate areas; no exact Issuing Transactions list route found."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Lines 193–197",
+      "finding": "Radar for Issuing explains pre-authorization scoring and does not cover posted captures/refunds."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–28",
+      "finding": "Authorization evaluation context is distinct from transaction inventory."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "Lines 11–39",
+      "finding": "Payout reconciliation uses a different Balance Transactions API and does not give Cardholder-scoped Issuing transaction listing."
+    },
+    {
+      "path": "raw/stripe-api-issuing-transactions-2026-11-07.md",
+      "scope": "Lines 1–46 (complete)",
+      "finding": "Routes this exact collection GET and defines Issuing Transactions as movements associated with issued-card use."
+    },
+    {
+      "path": "raw/stripe-api-issuing-transactions-object-2026-11-07.md",
+      "scope": "Lines 1–116 (complete in 1–60 and 61–116)",
+      "finding": "Repeats the signed amounts, optional links and reversal exception, adding nullable references and small-currency-unit scope."
+    }
+  ],
+  "findings": [
+    "GET /v1/issuing/transactions lists Issuing Transactions newest first. The secret-key versioned Endive example specifies limit=3.",
+    "Optional card, Cardholder, created interval and type filters narrow the list. Optional before/after ID cursors and limit 1–100 (default 10) control pages. Data is empty when exhausted.",
+    "Capture is an acquirer capture with negative amount and may be unlinked from authorization. Refund is acquirer initiated, normally positive, but rare refund reversals are negative and original capture links can be absent.",
+    "Illustrative result is a non-live capture with an Authorization and Balance Transaction reference. Group the durable signed/link interpretation under the object reference, and use this leaf for query details."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The family reference gives the exact list route and the object page repeats the consequential sign and linkage semantics. The leaf adds ordinary filters/pagination and a non-live fixture. A searchable locator can answer inventory queries by Cardholder and type without duplicating the object behavior.",
+  "proposed_routing": "Use a grouped Issuing Transactions API entry under Stripe provider index to link this List raw and the separate object for signed amounts, reversals and nullable references. Keep authorizations and payout Balance Transactions as distinct contextual routes.",
+  "uncertainties": [
+    "The capture does not define exact error responses, permissions, filter combinations, date-bound details behind the link or a minimum API version.",
+    "The sample and list do not establish settled funds, actual refund outcome or a complete inventory from one page.",
+    "The read operation does not cause a capture, refund or reversal."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/transactions/list documents newest-first GET /v1/issuing/transactions, with a secret-key Stripe-Version 2026-10-28.endive request example (raw lines 5-16). Optional card, cardholder, created and type filters narrow the collection. Before/after object IDs navigate pages, and limit is 1–100, default 10 (raw lines 61-88). A capture is negative and can lack an Authorization link; a refund can lack an original capture link, is normally positive, and is negative for a rare refund reversal (raw lines 81-88). The list returns up to limit separate objects in data, empty when exhausted; the example is a non-live capture with Authorization and Balance Transaction references (raw lines 20-41, raw lines 53-59, raw lines 90-92). The capture does not define errors, permissions, mutation/state rules or real account activity. The Issuing family/object routes provide transaction context distinct from Stripe Payouts reconciliation.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/issuing/transactions/list. Follow wiki/index.md → wiki/stripe-index.md. Add a List Issuing Transactions locator under a grouped Issuing Transactions API source between the family index’s exact GET and the object definition. The actionable incremental details are filters, paging and response shape (raw lines 61-92); the exact sign and missing-link exceptions also appear in the separately read object reference. The created-field expansion and transaction guide links are navigation beyond the inline meanings (raw lines 69-70, raw lines 81-88). Preserve Endive/test example scope and avoid treating one list page, all negative entries, or a missing reference as proof of complete inventory or a specific live outcome (raw lines 12-16, raw lines 23-41, raw lines 81-92)."
+  }
+}

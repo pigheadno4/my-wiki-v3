@@ -20,6 +20,8 @@ Configure the portal independently in sandbox and live mode for the actions cust
 
 A product catalog is required when customers can upgrade, downgrade, or change subscription quantities; invoicing-only portal use does not require one. Product names and descriptions are editable in Dashboard and API, while quantity restrictions are editable in Dashboard. Price amount, currency, and billing interval are fixed when the price is created. In the Stripe Tax context, letting customers add or update tax IDs in the portal is optional. Portal preview and testing are limited to a sandbox and require Dashboard edit permission.
 
+- [[source-stripe-api-customer-portal-sessions-create]] — Session-level return, visibility and branding scope.
+
 ## Portal session and return
 
 When a customer wants to manage a subscription, the server creates a `stripe.billingPortal.sessions.create` session using that customer's Stripe customer ID and a `return_url`, then returns the session URL to the app. The app calls its server and opens that URL in Safari. Configure universal links with an `apple-app-site-association` file and Associated Domains entitlement, and serve a fallback page at the return URL in case the link does not open the app. The sample's `cus_...` placeholder and comment to replace customer lookup logic do not implement or prove user authentication or authorization.

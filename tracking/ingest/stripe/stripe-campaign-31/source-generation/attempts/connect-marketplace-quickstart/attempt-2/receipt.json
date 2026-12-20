@@ -1,0 +1,51 @@
+{
+  "job_id": "connect-marketplace-quickstart",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"November 2026 Connect Marketplace quickstart\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/quickstart\"\nraw_files:\n  - \"stripe-connect-marketplace-quickstart-2026-11-07.md\"\ntags: [stripe, connect, marketplace, checkout]\n---\n\n## November 2026 Connect Marketplace quickstart\n\nThis [[stripe|Stripe]] Connect capture illustrates a hosted Checkout marketplace flow. The platform creates connected recipients, maintains the seller-linked catalog on its own account, and routes funds to the connected account from Checkout.\n\n### Recipient account and hosted onboarding\n\nThe v2 Account examples request Express Dashboard with application fee and loss collectors, a US company identity fixture, and Recipient `stripe_balance.stripe_transfers`. Creating the Account returns an ID in the examples. A request for the capability does not establish that it is active. [lines 161–196](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L161-L196).\n\nThe v2 Account Link samples pass `use_case.account_onboarding.configurations=['recipient']`. Their effective request API versions are unspecified. The separate [[source-stripe-api-v2-core-account-links-create#September 2026 Endive Account Link configurations removal|September Endive changelog]] says Create requests with `configurations` in either use case fail on `2026-09-30.endive` or later, and that Stripe determines which configurations require onboarding. The older-shaped samples do not establish compatibility with that release. [lines 197–215](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L197-L215).\n\nThe guide says the onboarding return shows that the account entered and exited the flow. Outstanding requirements and requested capability status need their own check. It describes refreshing for expired or previously visited links, loss of platform access to the account, or account rejection. The refresh handler creates a new onboarding link and redirects to it. The examples use placeholder URLs. [lines 2257–2289](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L2257-L2289).\n\n### Platform catalog and Checkout variants\n\n- The main examples create Product and Price on the platform and typically put `stripeAccount` metadata on both. Active Price search uses that metadata and expands `data.product`. [lines 123–156](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L123-L156), [lines 217–226](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L217-L226). The Ruby creation snippet writes `stripe_account` on both, but its search uses `stripeAccount`. [lines 341–363](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L341-L363), [lines 439–448](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L439-L448). The Next.js snippet writes seller metadata on Product and omits it from Price creation, although its search filters Price metadata. [lines 1998–2042](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L1998-L2042). These are differences between captured examples.\n- The introduction specifies one-time hosted payments. [line 11](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L11). The main Node and Go examples determine `payment` or `subscription` from Price type. The snippets show destination under `payment_intent_data.transfer_data` for payment and `subscription_data.transfer_data` for subscription. The hard-coded application fee value of 123 belongs to those examples and corresponding language fixtures. [lines 244–283](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L244-L283), [lines 903–958](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L903-L958).\n- The separate Next.js excerpt passes an existing `mode` value, adds the destination and fee 123 under `payment_intent_data` when `accountId` exists, and otherwise submits with no such routing in that excerpt. It shows no parallel `subscription_data` branch. [lines 2055–2083](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L2055-L2083). The main flow redirects to the hosted `session.url`. These request examples show no confirmed recurring checkout result.\n\n### Payment result and fulfillment\n\nThe sample done pages display a success message and use or read a Session ID from the URL. That display establishes no payment or fulfillment outcome. [lines 26–43](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L26-L43). The guide instructs obtaining a webhook endpoint secret. [lines 2327–2339](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L2327-L2339). Several snapshot-handler fixtures include an unsigned fallback and placeholder fulfillment handlers for `checkout.session.completed` and `checkout.session.async_payment_failed`. [lines 711–753](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L711-L753). The separate Ruby thin example checks the literal `v2.account.created` and illustrates fetching the related object and event. [lines 542–566](../../raw/stripe-connect-marketplace-quickstart-2026-11-07.md#L542-L566). Its example does not establish the supported event catalog or verified delivery.\n\nThe separate [[source-stripe-checkout-fulfillment#Key Takeaways|Checkout fulfillment guide]] illustrates verifying signatures against the raw payload with the endpoint secret, checking the retrieved Session's `payment_status` and fulfilling idempotently by Session ID. [Fulfillment signature workflow, lines 101–129](../../raw/stripe-checkout-fulfillment-2025.md#L101-L129). Delayed methods can succeed after session completion and have a separate `checkout.session.async_payment_succeeded` event. The quickstart's examples do not demonstrate that fulfillment pattern or verify a live payment.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Related routes]]\n- [[source-stripe-connect-charges#November 2026 Connect charge types]]\n- [[source-stripe-api-v2-core-account-links-create#September 2026 Endive Account Link configurations removal]]\n- [[source-stripe-checkout-fulfillment#Key Takeaways]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-quickstart-2026-11-07|Marketplace quickstart]]\n",
+  "quotes": [
+    {
+      "text": "Use this working code sample to integrate Stripe Hosted Checkout for one-time payments with Stripe Connect.",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:11"
+    },
+    {
+      "text": "configurations: ['recipient']",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:206"
+    },
+    {
+      "text": "const mode = priceType === 'recurring' ? 'subscription' : 'payment';",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:251"
+    },
+    {
+      "text": "It only means that they entered and exited the flow properly.",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:2263"
+    },
+    {
+      "text": "Create a `/webhook` endpoint and obtain your webhook secret key",
+      "location": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md:2329"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-marketplace-quickstart-marketplace-route",
+        "target_path": "wiki/concepts/stripe-connect-transfers.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related routes",
+        "proposed_markdown": "- [[source-stripe-connect-marketplace-quickstart#November 2026 Connect Marketplace quickstart|Marketplace quickstart]] — Recipient onboarding, seller-linked platform catalog and hosted destination Checkout examples.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-marketplace-quickstart-2026-11-07.md",
+  "raw_sha256": "43017eba376aebfd6a084cbb525b45f5a0915439d0e5bd61293f902e11d18f1d",
+  "status": "candidate_ready"
+}

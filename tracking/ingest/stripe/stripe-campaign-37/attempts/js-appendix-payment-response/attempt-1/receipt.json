@@ -1,0 +1,77 @@
+{
+  "job_id": "js-appendix-payment-response",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/js/appendix/payment_response",
+  "raw_path": "raw/stripe-js-appendix-payment-response-2026-11-07.md",
+  "raw_sha256": "66f9bb910fc03b8994c55ad264c64b6fd33cc22c2c0905892a919e2aaacc3135",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`complete(status) => void` is a Stripe.js provided function.",
+      "location": "raw/stripe-js-appendix-payment-response-2026-11-07.md:22"
+    },
+    {
+      "text": "Note that you must must call `complete` within 30 seconds.",
+      "location": "raw/stripe-js-appendix-payment-response-2026-11-07.md:24"
+    },
+    {
+      "text": "Browsers may re-show the payment interface, or simply show a message and close.",
+      "location": "raw/stripe-js-appendix-payment-response-2026-11-07.md:31"
+    },
+    {
+      "text": "Only populated when `requestShipping` is `true`",
+      "location": "raw/stripe-js-appendix-payment-response-2026-11-07.md:56"
+    },
+    {
+      "text": "The unique name of the wallet the customer chose to authorize payment.",
+      "location": "raw/stripe-js-appendix-payment-response-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23",
+      "finding": "Stripe provider catalog is the source route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "historical migration source line 78, historical Link line 480 and Endive runtime note line 4767",
+      "finding": "Catalog provides Payment Request Button migration and cutoff, but no direct lower-level PaymentResponse contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-express-checkout-element.md",
+      "scope": "Payment Request Button migration and separately retained lower-level declaration lines 205–237",
+      "finding": "Existing routes distinguish historical runtime cutoff and React removal from lower-level Payment Request events."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "Payment Request Button migration lines 226–229 and historical callback line 333",
+      "finding": "Existing capture shows callback after processing, but no 30-second limit, event payload discrimination, or payer/shipping conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-request-button-link.md",
+      "scope": "runtime cutoff line 16–21",
+      "finding": "Documents older Stripe.js version scope for Button, separate from appendix’s lower-level object contract."
+    }
+  ],
+  "findings": [
+    "PaymentResponse is a Stripe.js lower-level PaymentRequest event payload with event-specific Token, PaymentMethod or Source and an explicit complete callback within 30 seconds.",
+    "Calling complete reports processing status to the browser UI. Browser behavior on fail or invalid payer/shipping codes can vary; callback does not prove payment success or fulfillment.",
+    "Payer fields require explicit requests; shipping fields require requestShipping plus at least one option. The recipient phone can differ from payer phone, and sortingCode/dependentLocality are absent on Apple platforms."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing migration and legacy paths describe calling completion and the Button’s version cutoff, while this standalone appendix supplies the lower-level deadline, event discrimination and conditional data retrieval contract for legacy support.",
+  "proposed_routing": "Propose the historical browser appendix source wiki/sources/source-stripe-js-appendix-payment-response.md through wiki/concepts/stripe-express-checkout-element.md#Migrating from Payment Request Button Element and the legacy API source. Keep the browser object distinct from Express Checkout events and the versioned Button cutoffs.",
+  "uncertainties": [
+    "This leaf does not establish package-version compatibility, per-browser rendering, observed payment or consequences of missing the documented deadline beyond the requirement to call it."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/appendix/payment_response describes Stripe.js PaymentResponse as a PaymentRequest callback payload. token, paymentMethod, and source are present for their corresponding token, paymentmethod, and source listeners (raw lines 5-19). Once the supplied payment data has been processed, call complete(status) within 30 seconds. success tells the browser it can dismiss the interface; fail can re-show it or close after a message. Invalid name, phone, email and shipping-address variants are fail equivalents that let the browser show a more specific message (raw lines 21-39). Payer name, email and phone require their explicit request flags. Final shippingAddress and shippingOption require requestShipping=true and at least one available shipping option. Recipient and payer phone can differ, and sortingCode and dependentLocality are absent on Apple platforms. walletName records the selected wallet (raw lines 41-83). The callback is a browser notification; no PaymentIntent success, settlement, missed-deadline outcome or Stripe.js package floor is shown.",
+    "Q2": "https://docs.stripe.com/js/appendix/payment_response is source_required as a dated lower-level browser reference in the Express Checkout concept’s migration section. Existing legacy guidance supplies a historical completion pattern and a versioned Payment Request Button cutoff; this appendix independently adds the callback deadline, browser status semantics and conditional fields (raw lines 21-39, raw lines 41-83). Linked event registration, backend object schemas and PaymentRequest setup are navigation for separate contracts (raw lines 7-19, raw lines 41-56). Preserve end-user-browser variability and the distinction among lower-level PaymentRequest, older Button Element, React wrapper and replacement Express Checkout. Do not use the documented completion status as proof of payment or infer hosted package availability."
+  }
+}

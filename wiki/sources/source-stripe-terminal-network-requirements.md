@@ -31,6 +31,8 @@ Network requirements for mobile readers and smart readers, plus troubleshooting 
 - DHCP: readers must retain same IP for at least one full workday
 - Session length: minimum one full workday (including idle sessions)
 
+- [[source-stripe-ips]] — Dated Stripe domain and address reference for API DNS, additive Terminal allowlisting and webhook origin.
+
 ### SDK + smart reader (separate POS device) additional requirements
 
 - Reader and POS device must be on the **same local network**

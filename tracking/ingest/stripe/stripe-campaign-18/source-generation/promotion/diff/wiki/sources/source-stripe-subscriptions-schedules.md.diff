@@ -1,0 +1,40 @@
+--- wiki/sources/source-stripe-subscriptions-schedules.md
++++ wiki/sources/source-stripe-subscriptions-schedules.md
+@@ -110,6 +110,10 @@
+ 
+ Pass all current and future phases on an update; past phases are response-only. Re-send previously configured parameters that must remain: omitted values are unset for the existing phase. An active-phase update also updates the underlying subscription. The 10-phase limit counts current and future phases, not past phases.
+ 
++- [[source-stripe-billing-subscriptions-pause-schedules]] — Billing subscriptions pause schedules.
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — November Usage Records-to-Meters transition example with Subscription Schedules.
++
+ ### November 2026 Subscription Schedule Update API
+ 
+ The [November 7 Update reference](https://docs.stripe.com/api/subscription_schedules/update) documents `POST /v1/subscription_schedules/{id}` with a required schedule ID and returns the updated schedule on success. Adjacent phases share their end and start boundaries. The endpoint says past phases can be omitted (raw lines 5–7, 22–27, 101–105 and 125–142).
+@@ -119,6 +123,8 @@
+ For billing changes to the current phase, top-level `proration_behavior` defaults to `create_prorations`, leaving applicable items for the next invoice. `always_invoice` creates an invoice immediately for any prorations, and `none` creates no prorations. The phase-entry setting has a separate scope (raw lines 128–138). See [[#Two proration behavior settings]].
+ 
+ `end_behavior` prose defines default `release` as preserving the underlying Subscription and `cancel` as ending it. The enum also lists `none` and `renew` without explaining them. Both the fixture's prerequisite Create and its `2026-10-28.endive` secret-key Update request supply `end_behavior=release`. The non-live response shows a `not_started` schedule with no associated Subscription, leaving a change in end behavior and actual release unverified (raw lines 17–18, 22–27, 60–99 and 107–117).
++
++- [[source-stripe-billing-subscriptions-pause-schedules#Action statuses and resumption invoices]] — Exact November schedule-based immediate resume guide and outcome boundaries.
+ 
+ ## Direct subscription updates on schedule-attached subscriptions
+ 
+@@ -137,6 +143,8 @@
+ 7. **Installments** — use `iterations` and a suitable `end_behavior`; the May and November guides illustrate one-off `price_data` amounts.
+ 8. **Keep billing after a final phase** — the Dashboard examples set the last phase to **Forever**. A finite Dashboard final end date cancels the subscription at that date. For fixed-duration release without canceling the subscription, the November guide uses the API with `end_behavior=release`.
+ 
++- [[source-stripe-billing-subscriptions-sales-led-billing#Quote, negotiate and deploy a deal]] — November sales-led workflow with an adjusted schedule after agreement.
++
+ ### November 2026 Subscription Schedule Create API
+ 
+ The [November 7 Create reference](https://docs.stripe.com/api/subscription_schedules/create) documents `POST /v1/subscription_schedules` and returns a schedule on success. Each customer can have up to 500 active or scheduled subscriptions. The reference lists optional `customer` and `customer_account` identifiers. `start_date` accepts `now` or a Unix timestamp for a past or future start. Adjacent phases share a boundary, and `pause_schedules` supports one entry for pause and optional resume settings (raw lines 5–7, 20–31, 107–119 and 139–150).
+@@ -152,6 +160,8 @@
+ The API can preview an existing schedule with an invoice preview using its schedule ID, or preview proposed phases through `schedule_details.phases`. Preview is prospective and does not establish invoice finalization or payment. Dashboard paths in the November capture include create, edit, preview, and cancel; release is shown through the API. Dashboard availability for every account or editor variant is not established by this capture.
+ 
+ The May capture's Node.js snippets remain dated examples; the November capture mainly uses curl and includes a Ruby downgrade example. The sample-language change does not establish SDK deprecation.
++
++- [[source-stripe-billing-subscriptions-pause-schedules#Replace, edit, preview or remove]] — Exact schedule pause update and preview workflow.
+ 
+ ## Related pages
+ 

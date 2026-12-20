@@ -1,0 +1,77 @@
+{
+  "job_id": "api-treasury-debit-reversals-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/debit_reversals/list",
+  "raw_path": "raw/stripe-api-treasury-debit-reversals-list-2026-11-07.md",
+  "raw_sha256": "c69b75e52ad4e7e3ad0cd19b6a09d6458a793b0bc7c0d27c26ef1b55b70e373d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    }
+  ],
+  "quotes": [
+    {
+      "text": "- `financial_account` (string, required)",
+      "location": "raw/stripe-api-treasury-debit-reversals-list-2026-11-07.md:52"
+    },
+    {
+      "text": "Only return DebitReversals for the ReceivedDebit ID.",
+      "location": "raw/stripe-api-treasury-debit-reversals-list-2026-11-07.md:62"
+    },
+    {
+      "text": "DebitReversal was lost, and no Transactions will be created.",
+      "location": "raw/stripe-api-treasury-debit-reversals-list-2026-11-07.md:68"
+    },
+    {
+      "text": "DebitReversal was won, and a crediting Transaction will be created.",
+      "location": "raw/stripe-api-treasury-debit-reversals-list-2026-11-07.md:71"
+    },
+    {
+      "text": "(Currently not supported).",
+      "location": "raw/stripe-api-treasury-debit-reversals-list-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 642 plus Treasury/debit reversal search",
+      "finding": "Indexes the Postman collection without a specific debit reversal List route."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "lines 29–33",
+      "finding": "Lists Treasury DebitReversals endpoint group without selectors."
+    },
+    {
+      "path": "raw/stripe-api-treasury-debit-reversals-2026-11-07.md",
+      "scope": "lines 1–23, SHA-256 cfd15567720ed2ee0af0fbdfc8609e322911a051aed49ea1c162599db96a00b1",
+      "finding": "Maps the List method at lines 17–19 and gives legacy v1 and eligibility scope at lines 21–23."
+    },
+    {
+      "path": "raw/stripe-api-treasury-debit-reversals-object-2026-11-07.md",
+      "scope": "lines 1–88, SHA-256 d2a0d619808556b3f44786485b7f0e113e91a4ab2a7e8bbe971c569e41a95bf2",
+      "finding": "Object status enum at lines 72–82 differs from List filter wording."
+    }
+  ],
+  "findings": [
+    "GET /v1/treasury/debit_reversals requires financial_account; optional criteria are received_debit, resolution, status, cursor and limit.",
+    "List resolution is lost with no Transactions or won with a crediting Transaction. Its status filter lists canceled (currently unsupported), completed, and processing. The object status enum separately documents failed, processing and succeeded."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The operational reconciliation filters and list/object status vocabulary discrepancy need a searchable entry. The family map and Postman collection only expose the endpoint.",
+  "proposed_routing": "Add a List filter and status-qualification entry to the proposed legacy Treasury Debit Reversals group in wiki/stripe-index.md.",
+  "uncertainties": [
+    "The captures do not resolve whether or how the List and object status vocabularies map at runtime, or define the exact response when using canceled.",
+    "The list capture does not specify ordering or exact endpoint errors."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/debit_reversals/list documents legacy v1 GET /v1/treasury/debit_reversals with financial_account required and 2026-10-28.endive in the example (raw lines 11-17 and raw lines 50-53). Optional received_debit, resolution, status, object-ID cursors, and limit 1-100 default 10 are documented (raw lines 55-86). Resolution lost creates no Transactions and won creates a crediting Transaction. List status values are processing, completed and canceled, with canceled marked unsupported (raw lines 64-86). Results are up to limit objects or empty on exhaustion (raw line 90). The companion object capture lists failed, processing and succeeded. The raw leaves do not reconcile the two enums, give exact errors, or specify ordering.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/treasury/debit_reversals/list. Summarize under the proposed Treasury Debit Reversals source in wiki/stripe-index.md. The Postman route names the family; the v1 family map at raw/stripe-api-treasury-debit-reversals-2026-11-07.md lines 17-23 navigates to List and marks scope legacy. Filter by original ReceivedDebit, interpret won/lost credit outcomes, and preserve the canceled-support caveat verbatim (raw lines 61-86). Keep List's completed distinct from the companion object’s documented failed/succeeded enum unless further evidence supports a mapping."
+  }
+}

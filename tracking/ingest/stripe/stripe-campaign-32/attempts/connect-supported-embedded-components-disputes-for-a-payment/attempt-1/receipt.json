@@ -1,0 +1,72 @@
+{
+  "job_id": "connect-supported-embedded-components-disputes-for-a-payment",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/supported-embedded-components/disputes-for-a-payment",
+  "raw_path": "raw/stripe-connect-supported-embedded-components-disputes-for-a-payment-2026-11-07.md",
+  "raw_sha256": "47e1b3ac993321f9395cb42bf387c58ad221d10d578da718b7faa0a97891986d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 104
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This feature defaults to the value of `dispute_management`",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-for-a-payment-2026-11-07.md:11"
+    },
+    {
+      "text": "If there aren’t any disputes associated with the payment, the component renders nothing.",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-for-a-payment-2026-11-07.md:15"
+    },
+    {
+      "text": "components[payment_disputes][enabled]=true",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-for-a-payment-2026-11-07.md:29"
+    },
+    {
+      "text": "Refunding a destination charge through the  component automatically reverses its associated transfer.",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-for-a-payment-2026-11-07.md:82"
+    },
+    {
+      "text": "Refunding any type of charge in the component doesn’t refund application fees",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-for-a-payment-2026-11-07.md:84"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 3102,3892,4440",
+      "finding": "Indexes dated Account Session features and November Connect disputes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-sessions-object.md",
+      "scope": "lines 79–89",
+      "finding": "Basil and Dahlia Account Session feature surfaces."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-disputes.md",
+      "scope": "lines 16–26",
+      "finding": "Separate API fees and reversal lifecycle."
+    }
+  ],
+  "findings": [
+    "The inline component shows disputes for one connected-account payment and renders nothing when there are none or no payment ID.",
+    "Smart Disputes inherits the manual management feature by default but can be disabled independently while preserving manual handling. Express settings are separate.",
+    "Destination on-behalf-of actions depend on nested features and correctly scoped charge IDs. Automatic refund reversal differs from platform dispute recovery."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing release notes and Connect dispute mechanics lack November component mounting, ID scope and rendering, UI-action consequences and exact feature dependencies in one route.",
+  "proposed_routing": "Add a dated subsection to wiki/sources/source-stripe-api-account-sessions-object.md#Client secret and component permissions and cross-link wiki/sources/source-stripe-connect-disputes.md#Transfer reversal timing and destination workflows.",
+  "uncertainties": [
+    "The capture’s HTML callback signature declares a total and its React row lists no arg. It gives the indirect-charge ID method without saying that it bypasses render eligibility. No observed UI, refund, submission or transfer."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/supported-embedded-components/disputes-for-a-payment The November 7, 2026 Connect component shows reason, status, amount and date for disputes on a particular payment. Enable manual evidence submission and acceptance with `dispute_management`. `smart_disputes_management` requires it, defaults to its value and can be set false to leave manual management available. If enabled, Stripe can respond to eligible unhandled disputes near timeout. Express Dashboard has a separate setting. This component renders nothing without disputes, and multiple disputes on one payment must each be handled. The Custom demo and live authentication example are separately scoped (raw lines 5-21). Create an Account Session with `components[payment_disputes][enabled]=true` and scoped features, initialize ConnectJS, mount `payment-disputes`, and set the connected-account payment/Charge/PaymentIntent ID. Missing ID also renders nothing. The HTML callback documents `total`; the React row types the callback without a parameter. For indirect charges the guide directs readers from PaymentIntent `latest_charge` through expanded `transfer.destination_payment` to the connected-account charge, while the rendering rule favors direct charges and says destination and separate charges render nothing by default. Enable `destination_on_behalf_of_charge_management` for destination charges carrying `on_behalf_of` (raw lines 21-69). With applicable refund/dispute permissions, that special case can refund, submit or update evidence, counter, or accept. Component destination refunds automatically reverse the transfer. Application fees are not refunded when refunding any charge type here. For destination disputes, Stripe debits platform amount and fee regardless of `on_behalf_of`. The guide says listen for `charge.dispute.created`, reverse immediately if accepting, or wait and reverse only on loss if challenging. Reversing early and then winning can lead to blocked repayment due to platform funds or cross-border rules. A negative-balance bank debit depends on `debit_negative_balances=true` (raw lines 71-104). There is no observed dispute resolution or money movement.",
+    "Q2": "https://docs.stripe.com/connect/supported-embedded-components/disputes-for-a-payment Recommend `source_required` as a dated subsection under `wiki/sources/source-stripe-api-account-sessions-object.md#Client secret and component permissions` with Raw Sources and links to the Basil and Dahlia embedded disputes headings (lines 79-89) and `wiki/sources/source-stripe-connect-disputes.md#Transfer reversal timing and destination workflows` (lines 22-26). The existing routes cover versioned schema and the platform dispute lifecycle. The primary adds the screen contract, scoped payment ID, no-content behavior, exact feature preset/dependency, and action-specific refund/reversal economics (raw lines 9-104). Referenced API, permission and settings pages provide navigation for omitted details. Preserve the dated demo authentication caveat, separate Express switch, individual-dispute handling, React/HTML signature difference, eligible destination `on_behalf_of` exception and no inference that an indirect-charge ID automatically makes the component render. Keep automatic refund reversal separate from dispute reversal guidance (raw lines 11-21,47-69,71-104)."
+  }
+}

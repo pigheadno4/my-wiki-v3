@@ -1,0 +1,77 @@
+{
+  "job_id": "data-api",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/data/api",
+  "raw_path": "raw/stripe-data-api-2026-11-07.md",
+  "raw_sha256": "896e249cca8638ee2d08904014e5fe8bd2e10e206e3f8b6038f53f30849b06e7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 138
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-data-api-2026-11-07.md:17",
+      "text": "The Queries and Reports API uses one dataset: `analytical`."
+    },
+    {
+      "location": "raw/stripe-data-api-2026-11-07.md:61",
+      "text": "Creating a query run or report run is a read of your data."
+    },
+    {
+      "location": "raw/stripe-data-api-2026-11-07.md:89",
+      "text": "The URL expires after 5 minutes."
+    },
+    {
+      "location": "raw/stripe-data-api-2026-11-07.md:104",
+      "text": "`v2.data.query_run.succeeded` and `v2.data.query_run.failed`"
+    },
+    {
+      "location": "raw/stripe-data-api-2026-11-07.md:113",
+      "text": "Omit `Stripe-Context` to run across every direct account in the organization."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe documentation S27, lines 4238-4242; api/reporting, lines 1335-1341",
+      "finding": "Routes to an April preview of Query Runs and the v1 reporting endpoints."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-reporting-query-runs.md",
+      "scope": "April 2026 preview Reporting Query Runs API v2; Result URLs and events, lines 12-27",
+      "finding": "The April source lists `v2.data.reporting.query_run.*` and leaves exact result retention and URL refresh unaddressed."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Report Runs; Result files and events, lines 27-36",
+      "finding": "Existing concept documents v1 report parameters and event/run status scope."
+    },
+    {
+      "path": "raw/stripe-data-api-reports-2026-11-07.md",
+      "scope": "Full numbered lines 1-306, same lane; Create a ReportRun, line 100, and Understand cached runs, lines 177-194",
+      "finding": "Operation guide documents cached ReportRun create response returning an existing run that may already be succeeded."
+    }
+  ],
+  "findings": [
+    "This general Data API guide provides the shared analytical dataset, access map, separate restricted-key Read capabilities, versioned calls, async lifecycle, organization handling, limits and MCP tool mappings.",
+    "The April Query Runs changelog uses different event names. The dedicated Report Runs capture qualifies the overview's running-create description with cached reuse."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This overview contains decision-bearing permissions and resource/organization design and resolves the navigation gap between Query Runs, Reports, schemas and Search.",
+  "proposed_routing": "Use Related routes in wiki/concepts/stripe-financial-reporting.md and Related Pages in wiki/sources/source-stripe-api-v2-reporting-query-runs.md, with a distinct dated v2 Data API route near api/reporting in wiki/stripe-index.md.",
+  "uncertainties": [
+    "The capture establishes no actual access, run or webhook receipt. The April and November event names have separate versioned scopes and cannot establish an exact rename date.",
+    "The overview describes a new running job; the dated ReportRun guide separately documents reuse that can already be succeeded. Halt polling based on observed terminal state."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/api — The November 7, 2026 Queries and Reports API guide documents one `analytical` dataset shared with Stripe's schema browser and Sigma. A Schema describes a table, Report is a named parameterized template, QueryRun takes `query.sql`, and ReportRun takes a report name or ID plus parameters. A fresh asynchronous run returns an ID and running status before results. The page routes resource search and schema browsing separately (raw lines 5-46). The server request uses a restricted key and `Stripe-Version`, shown as `2026-10-28.preview`. `data_queries_read` covers schema and QueryRun tasks and `data_reports_read` covers report and ReportRun tasks. Creating either run uses Read access (raw lines 48-80). On success retrieve the CSV result link, which expires after five minutes and can be refreshed by run retrieval. Result files last 90 days, are limited to 5 GB and can be zipped. Inline results use `result.inline`, default 100 up to 1,000, holding the limit constant when paging. The guide names `stripe_analytics` and `stripe_reports` as MCP routes to their respective v2 create endpoints. It names separate `v2.data.query_run` and `v2.data.report_run` succeeded/failed events, directs webhook signature verification, and says to retrieve the same QueryRun after a success or failure event to read `result` or `status_details`. The Webhooks section lists `query_run_invalid_sql`, `file_size_above_limit`, and `internal_error` as QueryRun failure codes (raw lines 82-107). An org key without `Stripe-Context` runs across direct accounts with an account column for queries; set context for one account. Some report templates allow concatenated or aggregated granularity. Live rates are 10 QueryRun and five ReportRun creates per second, and 100/50 running respectively per account or org; sandbox rates are one create per second and 10 running for each. Queries over 90 minutes fail with `resource_limit_exceeded`. Global limits can cause 429 within the tenant limit (raw lines 109-130). No actual execution or webhook receipt is shown.",
+    "Q2": "https://docs.stripe.com/data/api — Use source_required under a distinct v2 Data API route near api/reporting in wiki/stripe-index.md, and link from Related routes in wiki/concepts/stripe-financial-reporting.md and Related Pages in wiki/sources/source-stripe-api-v2-reporting-query-runs.md. The guide adds separate Read permissions, query/report lifecycle, downloadable/inline results and organization/limit semantics, while linked resources provide endpoint navigation (raw lines 36-70, raw lines 82-116 and raw lines 118-138). Preserve the November event family as printed (raw lines 100-107), separately from the April preview Query Runs source’s `v2.data.reporting.query_run.*`, without inferring an exact migration. The general create prose describes running (raw line 80); the separate Reports v2 body documents reused successful runs at raw/stripe-data-api-reports-2026-11-07.md:100 and :177-194. Distinguish five-minute URLs, result retention and actual execution evidence."
+  }
+}

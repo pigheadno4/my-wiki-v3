@@ -89,6 +89,8 @@ try {
 
 In 22.6.0, JSON response-body timeouts become `StripeConnectionError`; other body-read failures and invalid JSON remain `StripeAPIError`. Body-read failures terminate that call rather than entering a new SDK retry loop. Fetch keeps its timeout through JSON body consumption but releases it on streaming handoff; Node stream consumers can now receive an `ETIMEDOUT` TypeError instead of an `ECONNRESET` error on a stalled body. These are transport-specific boundaries, not a universal wall-clock deadline.
 
+- [[source-stripe-api-idempotent-requests]] — November 2026 REST reference for API v1 keyed replay and the server's execution boundary.
+
 ## Webhook Verification
 
 ```js
@@ -100,6 +102,12 @@ const event = await stripe.webhooks.constructEventAsync(rawBody, sig, secret);
 Requires raw (unparsed) request body — Express needs `express.raw()` middleware. Default clock skew tolerance: 300 seconds.
 
 V2 event notifications use `parseEventNotification()` or `parseEventNotificationAsync()`. These verify the signature and attach helpers for fetching the full event and related object; they are distinct from V1 webhook events handled by `constructEvent()`.
+
+- [[source-stripe-api-events-types]] — Public v1 snapshot trigger and object taxonomy. SDK parsing and thin notifications have separate contracts.
+
+- [[source-stripe-api-v2-core-accounts-event-types]] — Accounts v2 thin event names and resource triggers.
+
+- [[source-stripe-api-v2-core-events-list]] — List v2 Events for follow-up retrieval and delivery workflows.
 
 ### Previously Verified Events in 22.5.0
 
@@ -154,6 +162,10 @@ for await (const item of stripe.paymentIntents.list().autoPagingEach()) { ... }
 const all = await stripe.paymentIntents.list().autoPagingToArray({ limit: 10000 });
 ```
 
+- [[source-stripe-api-pagination-auto]] — November 2026 website reference for SDK List auto-pagination patterns, with package compatibility covered separately.
+
+- [[source-stripe-api-pagination]] — Dated REST pagination contract. SDK auto-pagination has its own scope.
+
 ## Key PaymentIntent Methods
 
 `create`, `retrieve`, `update`, `list`, `confirm`, `capture`, `cancel`, `incrementAuthorization`, `applyCustomerBalance`, `verifyMicrodeposits`, `search`
@@ -167,6 +179,10 @@ const all = await stripe.paymentIntents.list().autoPagingToArray({ limit: 10000 
 Stripe Node types always follow the latest API shape retained by that SDK release. Minor releases can add response enum values or otherwise weaken TypeScript exhaustiveness without a runtime-breaking API change, so minor upgrades still require a TypeScript check. Major SDK updates correspond to backwards-incompatible Stripe API changes; validated older-version knowledge remains in the cumulative source history.
 
 22.6.0 adds discriminated-union V2 coercion: a missing/non-string discriminator on a non-null request object throws; a recognized variant enables int64/decimal conversion; an unknown string passes through. Response coercion is in-place and tolerates missing/unknown discriminators. This is not complete schema validation and cannot recover precision already lost in a JavaScript number. Its generated types also make PaymentIntent/SetupIntent response allowlists required but nullable, extend open enums, and remove `OtherString` from WebhookEndpoint create/update `enabled_events`. Recheck typed mocks and exhaustive switches. Source: [[source-github-stripe-node]].
+
+- [[source-stripe-api-versions#Open and closed enums]] — 2026-11-07 REST reference for open response-enum fallback and request validation, alongside package-specific TypeScript guidance.
+
+The November API Versioning reference places the request-version pin cutover at Node v12 and describes the account default on v11 and earlier. An initialization or per-request API version override can make TypeScript types inaccurate. See [[source-stripe-api-versioning#Release cadence and client defaults]].
 
 ## Sources
 

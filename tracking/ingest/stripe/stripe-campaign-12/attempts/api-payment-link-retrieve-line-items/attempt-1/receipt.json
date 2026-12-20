@@ -1,0 +1,67 @@
+{
+  "job_id": "api-payment-link-retrieve-line-items",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-link/retrieve-line-items",
+  "raw_path": "raw/stripe-api-payment-link-retrieve-line-items-2026-11-07.md",
+  "raw_sha256": "3e323a93f22fd15f7db08b12f360bf1488c6d9d1eb93657c82ddc0f274e149ce",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 86
+    }
+  ],
+  "quotes": [
+    {
+      "text": "There is also a URL where you can retrieve the full (paginated) list of line items.",
+      "location": "raw/stripe-api-payment-link-retrieve-line-items-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-payment-link-retrieve-line-items-2026-11-07.md:23"
+    },
+    {
+      "text": "\"recurring\": null,",
+      "location": "raw/stripe-api-payment-link-retrieve-line-items-2026-11-07.md:54"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-payment-link-retrieve-line-items-2026-11-07.md:79"
+    },
+    {
+      "text": "If no more line items are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-payment-link-retrieve-line-items-2026-11-07.md:86"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 30 and 1113",
+      "finding": "Indexes the Payment Links source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-links.md",
+      "scope": "lines 49-60",
+      "finding": "Documents creation-time line_items and the shareable Payment Link url. The scoped wiki search found no direct /line_items list route."
+    }
+  ],
+  "findings": [
+    "An includable property on Payment Link retrieval contains the first few items. Use a separate GET to enumerate the full list in pages.",
+    "The list is scoped by a required Payment Link ID and supports item-ID cursors and limits 1-100, default 10.",
+    "The sample response is a test-mode one-time T-shirt item, while the sample setup created a monthly Gold Plan Price."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing source teaches how to create line items and retrieve the shareable link URL. It lacks evidence for reading all configured items versus the partial includable property.",
+  "proposed_routing": "Add a compact read/retrieval note and dated raw link to wiki/sources/source-stripe-payment-links.md near creation and sharing.",
+  "uncertainties": [
+    "The capture does not quantify the number embedded in the includable property, specify cursor ordering or endpoint-specific errors, or explain the example setup/fixture mismatch. A configured line item is not a completed purchase."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-link/retrieve-line-items describes a partial includable line_items property on Payment Link retrieval and a separate paginated endpoint for the full list (raw lines 5-7). For the example, create a monthly Price and a Payment Link, then make a secret-key GET to /v1/payment_links/{id}/line_items with Stripe-Version 2026-10-28.endive (raw lines 9-24). The Payment Link ID is required. Use ending_before for the previous page or starting_after for the next, using item IDs. The limit is 1-100, default 10 (raw lines 70-82). data contains separate Line Item objects up to the page limit and is empty when no more items are available (raw lines 84-86). The sample has a test-mode one-time T-shirt item and has_more=false (raw lines 28-66), which does not match the setup's recurring Gold Plan. The number included in the parent property and endpoint-specific errors are unspecified.",
+    "Q2": "https://docs.stripe.com/api/payment-link/retrieve-line-items should be source_required for a small addition to wiki/sources/source-stripe-payment-links.md. The current source covers input line_items and sharing the hosted URL. The captured distinction between partial inclusion and full paginated retrieval, along with the versioned GET and cursor contract, supports a separate API read route (raw lines 5-7, 18-24 and 70-86). The returned url identifies a listing endpoint, and its path differs from a customer-facing link (raw lines 64-66). Keep the exact embedded-count and error gaps, and treat the unrelated test fixture as an illustration without purchase or settlement evidence."
+  }
+}

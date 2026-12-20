@@ -1,0 +1,47 @@
+---
+title: "Stripe API: Charge Object"
+type: source
+date_ingested: 2026-11-30
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/charges/object"
+raw_files:
+  - "stripe-api-charges-object-2026-11-07.md"
+tags: [stripe, charges, payment-intents, refunds, connect]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe]] API reference documents the `charge` object. Its nullable `payment_intent` field identifies the associated PaymentIntent when one exists. Charge `status` can be `succeeded`, `pending` or `failed` (raw lines 95–104, 172–182 and 222–227). See [[stripe-payment-intents]] for the associated Intent and [[source-stripe-legacy-apis|Stripe Legacy APIs]] for the migration and Charge-reader routes.
+
+## Authorization, capture, refunds and balance
+
+- `paid: true` can mean successful authorization for later capture as well as a successful charge. For a Charge created without capture, `captured` shows whether it has since been captured. The intended `amount`, `amount_captured` and `amount_refunded` are separate minor-unit fields. Partial capture or refund can yield a smaller captured or refunded amount (raw lines 103–110, 130–131 and 172–173).
+- `refunded` becomes true for a full refund and stays false for a partial refund. Request the refund list with `expand`. The nullable Charge `balance_transaction` describes the Charge's account-balance impact excluding refunds and disputes. `failure_balance_transaction` describes a reversal due to payment failure (raw lines 121–122, 148–149 and 199–203). See [[stripe-refunds]].
+
+> [!warning] Contradiction
+> The [November Charge object reference](../../raw/stripe-api-charges-object-2026-11-07.md#L202) describes `refunds` as an includable field omitted by default. The [November Refunds List description](../../raw/stripe-api-refunds-list-2026-11-07.md#L7) says the 10 most recent refunds are always available by default on a Charge. The captured descriptions conflict and leave default response behavior unresolved. See [[source-stripe-refunds#November 2026 List Refunds API]].
+
+- Nullable `failure_code`, `failure_message` and `outcome` cover failure or acceptance diagnostics (raw lines 151–155 and 169–170). See [[stripe-declines]] for interpretation.
+
+- [[source-stripe-api-refunds-object]] — Refund object semantics and the dedicated API routes for refund enumeration.
+
+- [[raw/stripe-changelog-2013-02-13-disputes-tracked-stripe-fee-field-fee-total-2026-11-07]] — 2013-02-13 historical Stripe API change. Disputes on charges are now tracked through the stripe_fee field and included in the fee total.
+
+- [[raw/stripe-changelog-2014-06-17-invoices-include-refunds-sublist-refunds-field-2026-11-07]] — 2014-06-17 historical Stripe API change. Charges now include a sublist of refunds through the refunds field.
+
+- [[raw/stripe-changelog-2012-11-07-2026-11-07]] — Historical 2012-11-07 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-06-17-2026-11-07]] — Historical 2014-06-17 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2012-11-07-renames-disputed-field-charges-dispute-2026-11-07]] — The November Charge capture lists a `disputed` boolean (raw lines 145–146). This historical 2012 note names a `disputed` to `dispute` change (raw lines 9–13).
+
+- [[source-stripe-disputes-api#Dispute object API reference]] — Separate November Dispute object reference.
+
+## Detail locators
+
+- Connect application fees, behalf-of account, transfer references and grouping appear on raw lines 112–119, 166–167, 211–212 and 229–236.
+- The test-mode card example shows a captured, successful Charge with no associated PaymentIntent (raw lines 9–93).
+
+## Raw Sources
+
+- [[raw/stripe-api-charges-object-2026-11-07|Charge object reference, 2026-11-07]]

@@ -1,0 +1,73 @@
+{
+  "job_id": "issuing-controls-issuer-app-authentications",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/issuer-app-authentications",
+  "raw_path": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md",
+  "raw_sha256": "0a091d51b349446770fa2983d78c9da1ae33d18347d63d8cd14c66364fc5ccac",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 72
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Issuer-app authentication is available only for US Issuing users.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:18"
+    },
+    {
+      "text": "Using this endpoint allows for your application to recover from lost notifications.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:27"
+    },
+    {
+      "text": "Otherwise, the flow ends and the authorization flow doesn’t occur.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:31"
+    },
+    {
+      "text": "The cardholder must authenticate directly.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:33"
+    },
+    {
+      "text": "The authentication amount itself doesn’t impact your account’s transaction volume or balance.",
+      "location": "raw/stripe-issuing-controls-issuer-app-authentications-2026-11-07.md:61"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–8",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "3DS concept entry line 824 and Issuing concept entry lines 5627–5633",
+      "finding": "Separate acquiring 3DS and Issuing concept routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions lines 52–68",
+      "finding": "Describes Issuing Authorization and money movement with no issuer-app Authentication control flow."
+    },
+    {
+      "path": "wiki/concepts/stripe-3d-secure.md",
+      "scope": "Definition and SCA Readiness lines 8–29",
+      "finding": "Separates 3DS authentication from authorization, but points principally to merchant-side Payment and Setup Intents and standalone 3DS."
+    }
+  ],
+  "findings": [
+    "The capture separates the 3DS challenge from later authorization, with Stripe default OTP email/phone or past-transaction prompt. Custom issuer-app challenge is limited to eligible US Issuing users and may require enrollment. See raw lines 9-18.",
+    "Stripe emits issuing_authentication.requires_api_approval. The application notifies the cardholder, retrieves by event data.object.id or lists pending card authentications with status requires_api_approval as missed-push recovery, lets the cardholder directly complete the challenge, and approves or declines via Authentication APIs. Approved Authentication permits normal authorization; failed stops it. See raw lines 20-33.",
+    "The user application owns the two-factor SCA using factors from distinct domains. Suggested display fields are merchant_amount, merchant_currency and merchant_data. Authentication amount is provisional and has no impact on account volume/balance. Canceled or abandoned challenges have failed/canceled and the guide says issuing_authentication.updated is sent; decline endpoint produces failed/rejected. See raw lines 35-72."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "US issuer-side custom 3DS eligibility, lost-notification recovery, status transitions and direct cardholder challenge obligations are separate from the acquiring authentication and Issuing Authorization routes.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-controls-issuer-app-authentications.md under the Stripe Issuing catalog. Cross-link wiki/concepts/stripe-issuing.md#Authorizations and transactions and wiki/concepts/stripe-3d-secure.md, with explicit issuer-app versus merchant-side wording.",
+  "uncertainties": [
+    "The cancellation link literal label is issuing_authentication.updated but its target fragment is issuing_authentication.requires_api_approval. Preserve this as a guide link discrepancy rather than inferring that the events are equivalent or interchangeable.",
+    "Eligibility/enrollment, actual webhook delivery and challenge deadline are not independently confirmed. App approval of Authentication allows the next authorization stage without establishing an approval of that authorization."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/issuer-app-authentications describes online Issuing 3DS, with cardholder challenge before any subsequent authorization. Stripe's default uses an email/SMS OTP or a past-transaction challenge. Custom issuer-app authentication is limited to eligible US Issuing users and may require enrollment (raw lines 9-18). After issuing_authentication.requires_api_approval, the application pushes a notification and retrieves the Authentication by webhook data.object.id or lists pending authentications for the card using status=requires_api_approval to recover from lost pushes. The cardholder completes the challenge directly in the app. The application backend calls the Authentication approve or decline endpoint, producing approved or failed. Only successful authentication reaches ordinary authorization. No on-behalf challenge approval is documented as permitted (raw lines 20-33). The user application owns two-factor SCA using elements from distinct domains. The guide suggests displaying merchant_amount, merchant_currency and merchant_data. Authentication amount remains provisional and does not affect account volume or balance. A decline-API failure carries rejected; cancellation or abandonment carries canceled and the guide names issuing_authentication.updated (raw lines 35-72). The guide does not establish actual eligibility, challenge deadline, authorization approval or delivery success.",
+    "Q2": "https://docs.stripe.com/issuing/controls/issuer-app-authentications warrants source_required for eligible US issuer-app ownership, missed-push recovery, Authentication decisions and termination before Authorization. Add wiki/sources/source-stripe-issuing-controls-issuer-app-authentications.md and link from the Stripe Issuing and Stripe 3D Secure concepts (raw lines 18-33, raw lines 35-72). The existing Authorization route starts at a different phase; acquiring 3DS and generic SCA routes do not describe this issuer-app API flow. Preserve the US/enrollment scope, direct cardholder action, provisional amount, failed reason split and the cancellation event label-versus-target-fragment mismatch (raw line 18, raw lines 33-41, raw lines 61-72). Linked API and Stripe Support pages are pointers outside this primary capture."
+  }
+}

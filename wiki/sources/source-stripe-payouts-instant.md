@@ -49,6 +49,8 @@ await stripe.payouts.create({
 });
 ```
 
+- [[source-stripe-api-payouts-create]] — Payout Create API method and source-type fields.
+
 ## Payout Methods by Country
 
 Both dated Dashboard guides group eligible external destinations as follows.
@@ -74,6 +76,10 @@ US USD 0.50–9,999, CA CAD 0.60–9,999, GB GBP 0.40–9,999, Euro Area EUR 0.4
 - [[stripe-payouts]] — Payouts concept and options comparison
 - [[source-stripe-payouts-next-day]] — Next-Day Settlement is automatic and charges a monthly percentage of the previous month's accelerated charges. The November Next-Day guide gives no rate. Instant Payouts are on demand with a fee per payout.
 - [Instant Payouts for Connect](https://docs.stripe.com/connect/instant-payouts) — separate guidance for marketplaces and platforms
+
+- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts]] — Dated platform Instant Payouts route and availability scope.
+
+- [[source-stripe-dashboard-mobile#November 2026 Stripe Dashboard mobile app]] — Stripe Dashboard mobile workflows and platform availability.
 
 ## Raw Sources
 

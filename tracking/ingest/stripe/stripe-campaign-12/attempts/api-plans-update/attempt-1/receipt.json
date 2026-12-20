@@ -1,0 +1,81 @@
+{
+  "job_id": "api-plans-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/plans/update",
+  "raw_path": "raw/stripe-api-plans-update-2026-11-07.md",
+  "raw_sha256": "f9d9344561d0b14e51180705b8a95e5eeab8523b02ef5a3eeec5ed86f2da9c27",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 39
+    },
+    {
+      "start": 40,
+      "end": 76
+    }
+  ],
+  "quotes": [
+    {
+      "text": "By design, you cannot change a plan’s ID, amount, currency, or billing cycle.",
+      "location": "raw/stripe-api-plans-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Whether the plan is currently available for new subscriptions.",
+      "location": "raw/stripe-api-plans-update-2026-11-07.md:60"
+    },
+    {
+      "text": "This cannot be changed once it has been used in a subscription or subscription schedule.",
+      "location": "raw/stripe-api-plans-update-2026-11-07.md:69"
+    },
+    {
+      "text": "Default number of trial days when subscribing a customer to this plan",
+      "location": "raw/stripe-api-plans-update-2026-11-07.md:72"
+    },
+    {
+      "text": "The updated plan object is returned upon success.",
+      "location": "raw/stripe-api-plans-update-2026-11-07.md:76"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root Stripe provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16-22",
+      "finding": "Routes current product and price catalog models but no standalone Plan Update summary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "lines 15-39",
+      "finding": "Describes Product and Price modeling and changing a Price amount by creating a replacement. It does not specify Plan Product reassignment rules."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 263-272",
+      "finding": "Links trials, schedules and subscription updates to their respective sources."
+    },
+    {
+      "path": "raw/stripe-api-plans-2026-11-07.md",
+      "scope": "full capture, lines 1-46",
+      "finding": "Indexes legacy Plan operations and directs new modeling toward the backward-compatible Prices API, without stating a shutdown."
+    }
+  ],
+  "findings": [
+    "POST /v1/plans/:id sets supplied parameters while leaving omitted parameters unchanged. Plan ID, amount, currency and billing cycle are immutable in this operation.",
+    "active controls availability for new subscriptions. product reassignment is prohibited after use in a subscription or subscription schedule. trial_period_days gives default trial days when the subscriber uses trial_from_plan=true.",
+    "Optional metadata has per-key and all-key empty-value deletion behavior, and nickname is hidden from customers. Success returns the updated Plan; otherwise the call raises an error. The Endive fixture updates metadata on an active, test-mode monthly USD Plan."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The older Plan API needs a precise route for immutable billing terms and Product reassignment becoming unavailable after use, which the Products and Prices wiki source does not answer. The Plan update semantics also bound availability and trial questions for legacy integrations.",
+  "proposed_routing": "Add a dated Plan Update API subsection or source link in the Product and Price lifecycle route, with a Plan family link and subscription trial cross-reference. Keep endpoint compatibility context distinct from current Price editing rules.",
+  "uncertainties": [
+    "The capture does not specify error codes/status, effects on existing subscriptions when changing active, or any resulting trial change for existing subscribers. The related Prices recommendation does not state a Plans retirement date."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/plans/update documents POST /v1/plans/:id, requiring a Plan ID and changing supplied values while preserving omitted values. By design it cannot change Plan ID, amount, currency or billing cycle (raw lines 5-7, 18-25 and 54-57). active determines availability for new subscriptions, metadata supports empty-value unsets, and nickname is hidden. Product association cannot change after use in a subscription or subscription schedule. trial_period_days supplies a default when subscribing with trial_from_plan=true (raw lines 59-72). The Endive sample returns an active monthly test Plan with updated metadata. Success returns the updated object, otherwise an error is raised (raw lines 20-52 and 74-76). Error codes and effects on existing contracts are not specified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/plans/update through the indexed Products and Prices lifecycle with a clearly scoped Plan Update entry. The page directly documents immutable Plan fields, Product reassignment restrictions and the conditional default trial (raw line 7 and raw lines 59-76). The broader Plans family and the link for trial_from_plan are navigation to compatibility and subscription context. Preserve the Plan versus Price surface, the new-subscription qualification for active and the test fixture's version scope (raw lines 20-52), without extrapolating existing-subscription effects or assuming retirement."
+  }
+}

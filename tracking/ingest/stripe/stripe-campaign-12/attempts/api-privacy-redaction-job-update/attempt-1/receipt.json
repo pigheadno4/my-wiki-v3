@@ -1,0 +1,73 @@
+{
+  "job_id": "api-privacy-redaction-job-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/privacy/redaction-job/update",
+  "raw_path": "raw/stripe-api-privacy-redaction-job-update-2026-11-07.md",
+  "raw_sha256": "44f50f2f0a47a8e5c8c561ce196ea436d640e10c6ab60ef3b5051571d9a83411",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates the properties of a redaction job without running or canceling the job.",
+      "location": "raw/stripe-api-privacy-redaction-job-update-2026-11-07.md:7"
+    },
+    {
+      "text": "If the job to update is in a `failed` status, it will not automatically start to validate.",
+      "location": "raw/stripe-api-privacy-redaction-job-update-2026-11-07.md:9"
+    },
+    {
+      "text": "Once you applied all of the changes, use the validate API to start validation again.",
+      "location": "raw/stripe-api-privacy-redaction-job-update-2026-11-07.md:9"
+    },
+    {
+      "text": "Returns the RedactionJob object with the updated changes.",
+      "location": "raw/stripe-api-privacy-redaction-job-update-2026-11-07.md:49"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Provider routing goes through the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1003–1014 and privacy/redact search",
+      "finding": "Indexes Identity Session Redact, without a Privacy Redaction Job lifecycle route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "lines 12–24",
+      "finding": "Covers a separate Identity API and its redaction flow, which cannot establish job update prerequisites."
+    },
+    {
+      "path": "raw/stripe-api-privacy-redaction-job-2026-11-07.md",
+      "scope": "complete, lines 1–37; SHA-256 1f84e84cdbfb3e4308cc0406d0550f036591c5503f6303684bc8c90b7cae48b6",
+      "finding": "The same-date overview maps update and validate as different endpoints."
+    },
+    {
+      "path": "raw/stripe-api-privacy-redaction-job-validate-2026-11-07.md",
+      "scope": "complete, lines 1–41; SHA-256 50eae10227a6f163656bbcc6b3497ffd4bd3d9909637774c6dbc16d106d1cd1c",
+      "finding": "The validate child states explicit failed-job eligibility and resulting validating to ready or failed transition."
+    }
+  ],
+  "findings": [
+    "POST /v1/privacy/redaction_jobs/{id} changes properties without running or canceling the job. For a failed job an update does not automatically restart validation; call validate after applying changes.",
+    "A string ID is required and the optional validation_behavior defaults to error. error generates a validation error for every ineligible object and requires all errors resolved before run. fix attempts automatic repairs only where possible; remaining blockers need resolution.",
+    "The versioned request sets validation_behavior=error, but the example response shows fix and status failed. The return clause says the changed RedactionJob is returned; the example mismatch leaves the sample effect unverified."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The missing Privacy Redaction Jobs route needs an operation-specific failed-job workflow. The explicit update/revalidate dependency and limits on automatic repairs can prevent incorrectly assuming an update restarts processing.",
+  "proposed_routing": "Add an Update and revalidate failed jobs subsection to a grouped Privacy Redaction Jobs source under the Stripe API reference. Give separate raw attribution to update and validate and cross-link the distinct Identity source only where helpful.",
+  "uncertainties": [
+    "The page does not document all eligible source states, exact errors, permission requirements or the reason for the example validation_behavior mismatch. The example live flag does not establish mode restrictions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/privacy/redaction-job/update documents POST /v1/privacy/redaction_jobs/{id}, which changes job properties without running or canceling it. A failed job does not restart validation automatically after update. Call the validate endpoint after applying all changes (raw lines 5-17). A string ID is required. The optional validation_behavior defaults to error; every ineligible object then generates a validation error that must be resolved before run. fix attempts repairs where possible and leaves unfixable errors for resolution (raw lines 33-45). The return contract is the changed RedactionJob (raw line 49). The 2026-10-28.endive request sets error but the failed job shown returns fix, so the sample does not verify the requested change (raw lines 14-17, raw lines 22-30). The capture gives no exact errors or complete state or permission restrictions.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/privacy/redaction-job/update. The Stripe index links Identity VerificationSession redaction, which uses a different resource. Route this update/revalidate dependency in a grouped Privacy Redaction Jobs source and cross-link the separate Validate operation. The update-only scope, failed-job validation boundary and error/fix rules are factual (raw lines 7-9, raw lines 33-49). Give the validate capture independent attribution when explaining its resulting states. Preserve the request/response validation_behavior mismatch, versioned live fixture scope and absence of exact failure or permission behavior (raw lines 13-30, raw line 49)."
+  }
+}

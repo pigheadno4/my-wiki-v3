@@ -27,6 +27,10 @@ For the documented migration, first update to Basil, then use `@stripe/stripe-js
 
 The captured Clover HTML/JS example demonstrates `const checkout = stripe.initCheckout({ clientSecret })` followed by `await checkout.loadActions()`; it is version-scoped example code, not evidence that the same entrypoint exists in later package declarations.
 
+- [[source-stripe-save-during-payment-elements#September 2025 Clover Stripe.js saved payment method defaults]] — 2025-09-30.clover Stripe.js release. Dated Checkout Session save and redisplay triggers and explicit browser opt-out.
+
+- [[raw/stripe-changelog-clover-2025-09-30-update-init-checkout-synchronous-2026-11-07]] — 2025-09-30.clover Stripe.js release. Dated synchronous initCheckout and loadActions migration.
+
 ## Basil migration history
 
 The guide says to update to `custom_checkout_beta_6` before Basil. It specifies `@stripe/stripe-js >= 7.0.0`, `@stripe/react-stripe-js >= 3.6.0`, and backend API version at least `2025-03-31.basil`, with beta headers removed. For script-tag integrations still on `v3` or `acacia`, it directs a versioned `basil` Stripe.js URL.
@@ -37,6 +41,10 @@ The guide says to update to `custom_checkout_beta_6` before Basil. It specifies 
 - `discountAmounts.percentOff` is added for display.
 
 The April capture's illustrative “Before” backend header is `2026-03-25.dahlia; custom_checkout_beta=v1`; the November capture uses `2026-10-28.endive; custom_checkout_beta=v1`. Both show `2025-03-31.basil` in “After.” This sample change is not a new required upgrade step or proof of Endive beta compatibility.
+
+- [[source-stripe-api-checkout-sessions-create#March 2025 Basil Checkout custom UI mode]] — 2025-03-31.basil reference. Historical Checkout Session Create and object custom ui_mode value.
+
+- [[raw/stripe-changelog-basil-2025-03-31-add-init-checkout-2026-11-07]] — 2025-03-31.basil reference. Historical Stripe.js initCheckout for Elements with Checkout Sessions.
 
 ## Beta version history
 

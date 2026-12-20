@@ -1,0 +1,77 @@
+{
+  "job_id": "api-radar-reviews-approve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/radar/reviews/approve",
+  "raw_path": "raw/stripe-api-radar-reviews-approve-2026-11-07.md",
+  "raw_sha256": "6f681f4b69364ef6d55a6e868d6e4d9945451c54adc2cc2f89911c6676b7d32f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    }
+  ],
+  "quotes": [
+    {
+      "text": "closing it and removing it from the list of reviews.",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:7"
+    },
+    {
+      "text": "\"closed_reason\": null",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:25"
+    },
+    {
+      "text": "\"open\": true",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:30"
+    },
+    {
+      "text": "Returns the approved `Review` object.",
+      "location": "raw/stripe-api-radar-reviews-approve-2026-11-07.md:45"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe through provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 525-531 and Radar concept entry at 727",
+      "finding": "Routes review actions and approval/capture separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-reviews.md",
+      "scope": "lines 39-56",
+      "finding": "Explains approval closes review without payment change."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-reviews-auth-capture.md",
+      "scope": "lines 18-38",
+      "finding": "Explains separate capture and how review.closed with reason approved supports later conditional capture."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "lines 62-73",
+      "finding": "Routes queue workflow and separates review approval from payment capture."
+    },
+    {
+      "path": "raw/stripe-api-radar-reviews-2026-11-07.md",
+      "scope": "full capture, lines 1-31",
+      "finding": "Indexes approve and list open, and documents reason values for review.closed."
+    }
+  ],
+  "findings": [
+    "POST /v1/reviews/:id/approve requires a Review ID and returns the approved Review. Approval closes and removes it from the review list according to the prose.",
+    "The Endive test fixture instead shows open=true, closed_reason=null and reason=rule. It does not evidence successful approval. The wiki review guide treats payment capture as a separate action."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The main wiki already has closure and separate capture guidance. A cited update can expose the exact approval endpoint and response fixture disagreement where an integrator would otherwise rely on contradictory response fields.",
+  "proposed_routing": "Add a short November API approval clause under Actions in the existing Radar Reviews source. Link the auth-and-capture route and v1 Reviews family for independent capture and closure-event context.",
+  "uncertainties": [
+    "Starting-state requirements, retries, error payload and actual returned fields on success remain unspecified. The fixture is not proof of closing or payment authorization or capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/radar/reviews/approve documents POST /v1/reviews/:id/approve, requiring the Review ID and returning an approved Review. Approval closes it and removes it from the reviews list (raw lines 5-15 and 38-45). The 2026-10-28.endive test response shows open=true, closed_reason=null and reason=rule, conflicting with the described closure (raw lines 19-36). The capture does not establish the actual returned closure fields, eligible starting states or error behavior. Approval and payment capture are separate in the existing workflow.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/radar/reviews/approve as a cited update to the indexed Radar Reviews Actions section. The wiki already explains approval's closure effect and separate capture. Add the factual POST and approved-object declaration (raw lines 5-15 and 38-45), flag the mismatched test response (raw lines 19-36) and link the API family for navigation. Preserve the distinction between a closed Review, capture eligibility and payment success."
+  }
+}

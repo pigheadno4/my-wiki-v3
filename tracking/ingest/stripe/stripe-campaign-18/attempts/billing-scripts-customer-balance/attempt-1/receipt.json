@@ -1,0 +1,80 @@
+{
+  "job_id": "billing-scripts-customer-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/scripts/customer-balance",
+  "raw_path": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md",
+  "raw_sha256": "4270259b7745e4ab6abc76b4c6a2179327a7569328d28e3772eb3e8be53e23eb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 120
+    },
+    {
+      "start": 121,
+      "end": 230
+    },
+    {
+      "start": 231,
+      "end": 321
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe defaults to standard functionality for the operation that caused the failure.",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:21"
+    },
+    {
+      "text": "The customer balance extension only runs for subscription invoices.",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:67"
+    },
+    {
+      "text": "if you activate a customer balance application script on your account and the invoice contains line items with",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:68"
+    },
+    {
+      "text": "Your script only needs to return how much balance to apply.",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:273"
+    },
+    {
+      "text": "Negative applications are allowed only on positive invoices and can’t exceed the invoice amount.",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:307"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Customer Balance source and concept lines 310 and 757",
+      "finding": "Existing invoice-balance route distinguishes cash and invoice ledgers but does not cover subscription scripting."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "Definition and Invoice Balance lines 8–16 and 59–65",
+      "finding": "Covers default invoice balance behavior and sign conventions separate from cash."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "Summary, invoice balance map and object rules at lines 22, 32 and 99",
+      "finding": "Covers standard finalization and adjustment routes without hook, validation or tiered-price interaction."
+    }
+  ],
+  "findings": [
+    "computeAppliedCustomerBalance reads invoice total and invoice balance and returns amount/currency to apply on subscription invoices only. Positive applies debit, negative credit and zero no balance. Stripe handles the corresponding ledger adjustment.",
+    "Return amount and matching invoice currency on every invocation; debit cannot exceed available debit. Negative application only with positive invoice and magnitude at most invoice amount. Invalid result, exception or timeout falls back to standard behavior for the operation.",
+    "If the script is active and invoice has tiered items, two linked line update routes return 4xx. Threshold sample applies a full invoice credit below threshold and full balance at/above. Intro prose says exceeds while code uses at or above. Currency guidance covers invoice, balance and threshold; sample compares only threshold/invoice."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The script-only validation and high-impact tiered line update failure plus invoice-versus-cash scope warrant retrieval beyond the standard customer balance guide.",
+  "proposed_routing": "Add a Billing customer balance script source under the provider index, linked from Customer Balance's Invoice Balance and Subscription Invoices. Preserve the tiered update links, example and fallback scope.",
+  "uncertainties": [
+    "No exact update 4xx code, run-time results, script entitlement or deploy configuration documented. Threshold example and linked authored scripts do not establish universal threshold or cross-currency behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/scripts/customer-balance documents computeAppliedCustomerBalance for subscription invoices only. It reads invoice total and current balance and returns appliedCustomerBalance amount/currency, with positive debit, negative credit and zero no application. Stripe handles the corresponding balance adjustment (raw lines 7-11, raw lines 181-235 and raw lines 257-273). Output currency must match invoice, debit is capped by available debit, and a negative application is allowed only on a positive invoice and capped by invoice amount. Invalid result, exception or timeout falls back to standard operation behavior (raw line 21 and raw lines 300-307). With the script active and tiered line items on the invoice, Invoice Line Items Update and Bulk Update return 4xx (raw lines 65-68). The sample branches below versus at/above threshold, without live execution or exact 4xx codes (raw lines 121-179).",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/scripts/customer-balance. The Stripe Customer Balance concept/source covers the ordinary invoice ledger and separates cash balance. This script adds factual subscription-only scope, custom application validation and tiered-item update errors (raw lines 65-68 and raw lines 257-307). Add a Billing Scripts route linked from Invoice Balance and Subscription Invoices. Preserve the sample's at-or-above threshold versus introductory exceeds wording, and the narrower currency comparison in code than in implementation guidance (raw line 72 and raw lines 103-149). Links to authored scripts and deployment are navigation (raw lines 36-63)."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "job_id": "api-payouts-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payouts/list",
+  "raw_path": "raw/stripe-api-payouts-list-2026-11-07.md",
+  "raw_sha256": "0f4c07d908381e6da41e266d5bce2806988f5d9f7ccd973708be99173caddb22",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    },
+    {
+      "start": 41,
+      "end": 80
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the most recently created payouts appearing first.",
+      "location": "raw/stripe-api-payouts-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return payouts that are expected to arrive during the given date interval.",
+      "location": "raw/stripe-api-payouts-list-2026-11-07.md:58"
+    },
+    {
+      "text": "only return payouts sent to this external account.",
+      "location": "raw/stripe-api-payouts-list-2026-11-07.md:64"
+    },
+    {
+      "text": "`pending`, `paid`, `failed`, or `canceled`.",
+      "location": "raw/stripe-api-payouts-list-2026-11-07.md:76"
+    },
+    {
+      "text": "If no other payouts are available, the resulting array is empty.",
+      "location": "raw/stripe-api-payouts-list-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 549–555 and 725–727 with endpoint search",
+      "finding": "Indexes Payouts and reconciliation routes. No dedicated List all payouts reference surfaced."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 8–24 and 89–104",
+      "finding": "Explains payout timing and separately routes Balance Transactions reconciliation, with no equivalent list query contract."
+    }
+  ],
+  "findings": [
+    "GET `/v1/payouts` lists existing payouts sent to third-party bank accounts or that Stripe sent to the reader. It sorts by newest creation first.",
+    "The list filters expected arrival versus creation intervals separately and supports an external destination and documented payout status filters.",
+    "Object ID cursors select previous or next page, limit is 1–100 with a default of 10, exhaustion yields empty data.",
+    "The dated first-page example contains a pending standard non-live bank payout."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "A dated endpoint entry under the existing Payouts concept is sufficient for the bounded listing contract and its useful date and state filters.",
+  "proposed_routing": "Index the dated payout list raw on the Payouts API reference route with separate expected-arrival, creation-date, destination and status labels. Link reconciliation as adjacent context.",
+  "uncertainties": [
+    "The capture does not give date filter subkeys, tie-break ordering, or error details.",
+    "An expected arrival filter or a pending fixture does not establish arrival or eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payouts/list documents `GET /v1/payouts` to list payouts sent to third-party bank accounts or payouts Stripe sent to the reader, newest-created first (raw lines 5-16). Optional `arrival_date` filters the expected arrival interval, `created` filters creation time, `destination` selects an external account, and `status` lists `pending`, `paid`, `failed` or `canceled` as filters (raw lines 55-64, raw lines 75-76). Object ID `ending_before` navigates to the previous page and `starting_after` to the next. `limit` is 1–100, defaults to 10, and `data` is empty when no more payouts are available (raw lines 66-80). The test-mode fixture shows `has_more: false` and a pending standard bank payout. The capture does not define validation errors or date-filter subkeys (raw lines 18-53, raw lines 55-80).",
+    "Q2": "Recommend `raw_reference` for https://docs.stripe.com/api/payouts/list under Stripe Payouts. The Payouts concept describes timing and separately routes Balance Transactions reconciliation. This capture supplies factual history ordering, date and destination filters, status values and cursors for payout objects. Keep expected arrival separate from actual receipt and the listed filter values separate from any full lifecycle enum. The dated test fixture is illustrative, and the query links are navigation for date-filter details beyond the top-level description (raw lines 7-16, raw lines 24-49, raw lines 55-80)."
+  }
+}

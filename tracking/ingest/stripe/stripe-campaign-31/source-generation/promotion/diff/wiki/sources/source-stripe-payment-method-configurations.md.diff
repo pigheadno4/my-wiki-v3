@@ -1,0 +1,66 @@
+--- wiki/sources/source-stripe-payment-method-configurations.md
++++ wiki/sources/source-stripe-payment-method-configurations.md
+@@ -2,10 +2,12 @@
+ title: "Stripe Docs — Payment method configurations"
+ type: source
+ date_ingested: 2026-05-08
+-date_updated: 2026-12-01
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: https://docs.stripe.com/payments/payment-method-configurations
+ raw_files:
++  - "stripe-connect-manage-payment-methods-2026-11-07.md"
++  - "stripe-connect-multiple-payment-method-configurations-2026-11-07.md"
+   - "stripe-api-payment-method-configurations-2026-11-07.md"
+   - "stripe-api-payment-method-configurations-create-2026-11-07.md"
+   - "stripe-api-payment-method-configurations-update-2026-11-07.md"
+@@ -66,6 +68,40 @@
+ 
+ - [[source-stripe-api-payment-method-configurations-object]] — Payment Method Configuration object and Connect parent/child meanings.
+ 
++- [[source-stripe-payment-method-configurations#November 2026 Connect payment method management]] — Dated managing payment methods for connected accounts.
++
++- [[source-stripe-payment-method-configurations#November 2026 Connect multiple payment method configurations]] — Dated Connect account preferences and Checkout payment method configuration.
++
++#### November 2026 Connect multiple payment method configurations
++
++With dynamic payment methods, a platform can choose different active Dashboard parent configurations for connected-account checkout scenarios. Each parent has an associated child on each connected account. The guide uses `is_default` to identify the fallback when no configuration ID is supplied.
++
++**Parent defaults.** On and Off defaults allow a connected account with the appropriate access to change its preference. Blocked turns the method off for connected accounts and prevents connected owners from enabling it. The platform can override a block for an individual connected account. Full Dashboard users can edit permitted preferences in their child configuration. The platform can also build an API-backed interface for account owners.
++
++**Child readback and write.** Read using the child ID and connected-account context. In this guide, `available` combines an active capability with an effective on preference. The `display_preference.preference` field is writable. `overridable` and effective `value` are read-only. A preference of `none` means the owner has not changed the default, while `on` or `off` records an owner choice. The response and configurability are limited to methods relevant to the connected account’s country.
++
++The example read uses an ID-addressed path and includes `Stripe-Account`, while its sample response is list-shaped. The update example writes Affirm’s preference and omits the account header shown in the read. These fixtures do not establish a working request or its response shape for the shown context. See [child read and update examples, lines 44–154](../../raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md#L44-L154).
++
++**Checkout selection.** Pass the parent ID and Stripe resolves the corresponding child. The examples show Checkout Session and PaymentIntent fields on the server, with `Stripe-Account` in the PaymentIntent fixture, and a separate deferred Payment Element example. The deferred JavaScript snippet literally prints `payment_method_configuration`. The general guidance in [[#Apply a configuration|Apply a configuration]] separately uses `paymentMethodConfiguration` for the deferred Web Payment Element, so keep the spellings scoped to their examples. The guide says Apple Pay, Google Pay and Link depend on card enablement in this flow. It supplies no wallet defaults or observed rendering. See [checkout and card-dependent methods, lines 158–200](../../raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md#L158-L200).
++
++See [[source-stripe-api-payment-method-configurations-object#Child links and payment methods|Payment Method Configuration object]] and [[stripe-payment-method-configurations#Use a Configuration at Checkout|configuration use at checkout]].
++
++### November 2026 Connect payment method management
++
++The November Connect guide assigns payment method settings to the connected account for direct charges and indirect charges with `on_behalf_of`. Platform settings apply to other indirect charges and the platform's own payments. In each group the default configuration applies if the payment specifies no other configuration.
++
++**Defaults and overrides.** Use the Dashboard to create and manage platform defaults for connected accounts and review changes in the confirmation dialog. The API can override supported settings for individual accounts. **On by default** and **Off by default** change accounts that inherit the setting and preserve explicit choices. **Blocked** prevents a connected account from turning the method on. Certain methods require per-account activation. Where country defaults are supported, changing the main default also sets all country defaults.
++
++Self-management is enabled per configuration for connected accounts with the full Dashboard or the embedded Payment method settings component. For accounts without self-management, the platform can clear **Inherit from platform settings** on the account. If a method requires the connected account to activate it, the platform cannot select **Enabled** there. A method with a corresponding capability that is not enabled by default also requires a capability request.
++
++**Eligibility and capability state.** The Dashboard distinguishes missing information, ineligible, eligible and enabled. Factors include capability requirements, account role, country, MCC and fraud restrictions. Account-list exports exclude accounts with no payment activity in the past 90 days unless they are less than 30 days old. An enabled account with an associated capability can display the capability status instead.
++
++The opening says manually specified payment methods must be enabled. The eligibility table separately says an **Eligible** account that has not enabled the method can accept it when explicitly included on a transaction. These captured statements do not establish a universal rule for explicit inclusion.
++
++**Capability requests.** Setting a method on by default triggers requests for existing eligible accounts that need the capability and have fulfilled its requirements. Automatic requests on new accounts apply only if the method adds no new requirements. Activation can take time. A request with unmet requirements can restrict the account. The Accounts v2 examples use Merchant capability fields and `2026-10-28.preview`. The Accounts v1 examples use the capability list and update endpoints.
++
++See [[source-stripe-payment-method-connect-support#Activation and descriptors|Connect method activation and descriptors]].
++
+ ## Checkout wallet guidance
+ 
+ The May Checkout section gives Apple Pay enabled and Google Pay disabled as defaults. It says Stripe filters Google Pay if automatic tax is enabled without collecting a shipping address, and specifies that Stripe-hosted Checkout pages need no integration changes to enable either wallet. It says Stripe handles those wallet payments the same way as other card payments. These are dated Checkout statements. Newly created Dashboard configurations start with methods disabled as described above (May lines 148–154 and 29–46).
+@@ -91,6 +127,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-connect-manage-payment-methods-2026-11-07|Manage payment methods for connected accounts]]
++- [[raw/stripe-connect-multiple-payment-method-configurations-2026-11-07|Multiple payment method configurations for connected accounts]]
+ - [[raw/stripe-api-payment-method-configurations-2026-11-07|Payment Method Configurations API overview, 2026-11-07]]
+ - [[raw/stripe-api-payment-method-configurations-create-2026-11-07|Create a Payment Method Configuration API, 2026-11-07]]
+ - [[raw/stripe-api-payment-method-configurations-update-2026-11-07|Update a Payment Method Configuration API, 2026-11-07]]

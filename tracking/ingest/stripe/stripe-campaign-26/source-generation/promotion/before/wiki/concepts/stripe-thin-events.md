@@ -1,0 +1,30 @@
+---
+title: "Stripe Thin Events"
+type: concept
+category: technology
+tags: [stripe, thin-events, event-notifications, api-v2]
+---
+
+## Overview
+
+The [[source-stripe-api-v2-core-events-event-types|November public thin-event catalog]] identifies event types and trigger conditions. [[stripe-event-destinations|Event Destinations]] covers delivery configuration, while the [[source-stripe-api-events-types|v1 snapshot catalog]] covers a separate event payload format.
+
+## Payload and retrieval
+
+The [[source-stripe-api-v2-core-events-event-types|November public thin event type catalog]] lists v1 and v2 resource events. A thin notification has an unversioned payload. Stripe directs processors to fetch the versioned event or the resource's current state.
+
+The v2 Event object exposes nullable authentication `context` for fetching the event or related resource, nullable `related_object` for referencing that resource, and nullable `snapshot_event` for thin events with a corresponding snapshot Event ID. See [[source-stripe-api-v2-core-events-object#Event envelope and references]].
+
+The v2 Event by-ID route retrieves an Event created in the last 30 days. Its documented error is the generic 404 `not_found`. See [[source-stripe-api-v2-core-events-retrieve#Retrieve a recent Event by ID]].
+
+## Event API and taxonomy
+
+- The [[source-stripe-api-v2-core-events|Core Events API v2 family]] maps List, Retrieve and destination Ping. It documents a 30-day Retrieve Event access window.
+
+The v2 Events List looks back up to 30 days and supports a creation range, primary object lookup and up to 20 specific event types. The Endive meter example returns a v2 Event envelope for a v1 Billing Meter event type. See [[source-stripe-api-v2-core-events-list#List and filter events]].
+
+## Account and money-management events
+
+- [[source-stripe-api-v2-core-events-event-types#Trigger and family locators]] — Exact Account configuration and Money Management v2 event families, trigger descriptions and raw locators.
+
+- [[source-stripe-api-v2-core-accounts-event-types]] — The narrower Accounts v2 thin-event reference and its configuration-related event names.

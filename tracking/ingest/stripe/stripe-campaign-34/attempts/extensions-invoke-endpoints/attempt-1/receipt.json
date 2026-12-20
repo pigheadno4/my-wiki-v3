@@ -1,0 +1,77 @@
+{
+  "job_id": "extensions-invoke-endpoints",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/extensions/invoke-endpoints",
+  "raw_path": "raw/stripe-extensions-invoke-endpoints-2026-11-07.md",
+  "raw_sha256": "5e1de2c7b62ee338794fd727cd042d0d218c6ac1688e904256e693b9f374157d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 304
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-extensions-invoke-endpoints-2026-11-07.md:29",
+      "text": "To use the endpoint with live mode accounts, use `live` instead of `managed_sandbox`."
+    },
+    {
+      "location": "raw/stripe-extensions-invoke-endpoints-2026-11-07.md:104",
+      "text": "`endpointFetch` throws an error for non-2xx responses and network failures."
+    },
+    {
+      "location": "raw/stripe-extensions-invoke-endpoints-2026-11-07.md:108",
+      "text": "Stripe immediately makes at most one additional delivery attempt"
+    },
+    {
+      "location": "raw/stripe-extensions-invoke-endpoints-2026-11-07.md:120",
+      "text": "All delivery attempts for a single `endpointFetch` call share a total budget of about 11 seconds"
+    },
+    {
+      "location": "raw/stripe-extensions-invoke-endpoints-2026-11-07.md:166",
+      "text": "The endpoint fetch test helper requires `@stripe/extensibility-test-helpers` version 1.3.0 or later."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Extensions and plugins",
+      "finding": "Legacy listings do not route to a dated script HTTP contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-node-sdk.md",
+      "scope": "Runtime Additions in 22.5.0",
+      "finding": "Covers SDK transport defaults and Stripe API-only target in a separate client runtime scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-apps-installs-object.md",
+      "scope": "Granted access and pending authorization",
+      "finding": "Documents install-level endpoint URL authorization, distinct from script invocation and delivery."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-apps-secret-store-secret-resource.md",
+      "scope": "Secret Store scope and app isolation",
+      "finding": "Documents app-bound persistence and UI/backend scope. This guide documents script manifest injection."
+    }
+  ],
+  "findings": [
+    "Declared custom_http endpoint shape, target environment, arguments, response and auth injection.",
+    "Independent attempt, call and script timeout budgets, conditional retry eligibility and test double behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing routes document app install authorization, Secret Store and a distinct Node SDK adapter. The capture contributes direct managed script-fetch invocation, delivery and test semantics.",
+  "proposed_routing": "Add a dated managed endpoint invocation source in wiki/stripe-index.md#Extensions and plugins and link to Stripe Apps and separate Node SDK coverage.",
+  "uncertainties": [
+    "The capture provides approximate attempt and call budgets. Retry is conditional and no exactly-once delivery or executed network result is shown.",
+    "Mock status mappings and matching behavior are test-helper evidence. Extension support depends on its separate extension-point spec."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/extensions/invoke-endpoints — The November 7, 2026 guide requires an extension point that supports HTTP requests. Declare an `endpoints` entry beside `methods` in `stripe-app.yaml`, with a `custom_http` ID and URL under `managed_sandbox` or `live`. Await `endpointFetch` from async `execute` with declared ID, appended path and GET/POST/PUT/DELETE/PATCH. JSON-stringified body and additional headers are optional. The successful result has `ok`, 2xx `status` and optional string `body`. The workflow example separates dynamic `request.customInput` schema from static config (raw lines 9-60, raw lines 62-100). Non-2xx and network failures throw. Stripe can immediately attempt one extra delivery for 5xx or incomplete/no response if time remains. No retry applies to 4xx, including 429, or success. Approximate limits are 10 seconds per attempt and 11 seconds shared by the call, with 30 seconds for the script including waits (raw lines 102-121). Create a secret on the account running the script. Manifest auth uses `secret_name` for `bearer_token`, or that name plus `header_name` for `header` (raw lines 123-155). `withEndpointFetchMock` requires test helpers ≥1.3.0. Stubs are first-match with AND across provided fields, omitted fields match anything, mandatory stubs must be called and optional stubs can be skipped. Non-2xx stubs throw same-shaped mock errors and the guide lists status mappings such as 429 to `EXT_RATE_LIMIT` and 408/504 to `EXT_TIMEOUT` (raw lines 158-297). It supplies no executed delivery result or guaranteed second attempt.",
+    "Q2": "https://docs.stripe.com/extensions/invoke-endpoints — Use `source_required` in `wiki/stripe-index.md#Extensions and plugins`. Cross-link `wiki/sources/source-stripe-api-apps-installs-object.md#Granted access and pending authorization` for installer endpoint permissions and `wiki/sources/source-stripe-api-apps-secret-store-secret-resource.md#Secret Store scope and app isolation` for Secret Store. The script guide adds `custom_http` environments, authentication injection, execution limits, retry exclusions and test helper contracts (raw lines 9-60, raw lines 102-166, raw lines 200-297). Keep this managed delivery retry separate from `wiki/concepts/stripe-node-sdk.md#Runtime Additions in 22.5.0`, whose configured SDK retry default and Stripe API target have another scope, and from any workflow/action-level retries. Preserve approximate budgets and absent guarantee of a second attempt. Extension-point and monitoring links navigate to separate facts (raw line 9, raw lines 299-304)."
+  }
+}

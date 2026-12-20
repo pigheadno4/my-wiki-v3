@@ -2,8 +2,10 @@
 title: "Stripe Checkout: Email Receipts and Paid Invoices"
 type: source
 date_ingested: 2026-04-20
+date_updated: 2026-12-02
 original_format: webpage
 raw_files:
+  - "stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07.md"
   - "stripe-checkout-receipts-2025.md"
 tags: [stripe, checkout, receipts, invoices, invoice-creation, email, localization]
 ---
@@ -52,6 +54,14 @@ stripe.checkout.sessions.create({
 
 `invoice_data` fields: `description`, `metadata`, `account_tax_ids`, `custom_fields`, `rendering_options`, `footer`.
 
+- [[source-stripe-api-invoice-rendering-template-object]] — Separate Invoice rendering template object and versioning.
+
+### July 2025 Basil post-payment invoice rendering templates
+
+The July 30, 2025 Basil changelog adds `invoice_creation.invoice_data.rendering_options.template` for applying an [[source-stripe-api-invoice-rendering-template-object|Invoice Rendering Template]] to a post-payment invoice. The REST row lists [[source-stripe-api-checkout-sessions-create|Checkout Session Create]], [[source-stripe-api-payment-link-create#Line items, currency and fees|ordinary Payment Link Create]] and [[source-stripe-payment-links#Update an existing Payment Link|Payment Link Update]] as request paths. It also lists the Checkout Session and Payment Link objects for readback. The direct header is `Stripe-Version: 2025-07-30.basil`. The note gives no template precedence, value validation or issuance fixture. (Changelog raw lines 7–21 and 63–72.)
+
+Ruby, Python, Java and Node.js list changes for all three request and both object bindings. Go and .NET list the object and Create-linked bindings, with no separate Update binding row. PHP lists no binding change, separately from its upgrade instructions. (Changelog raw lines 23–61 and 98–105.)
+
 ## Localization Priority
 
 1. `Account.defaults.locales` (Accounts v2) or `Customer.preferred_locales` (Customers v1)
@@ -65,4 +75,5 @@ stripe.checkout.sessions.create({
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07|July 30, 2025 Basil post-payment invoice rendering templates changelog]]
 - [[stripe-checkout-receipts-2025]] — Email receipts: automatic setup, branding, custom text, paid invoice creation, invoice_data, delayed PMs, localization (3 CDN images)

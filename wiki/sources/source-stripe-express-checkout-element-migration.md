@@ -125,6 +125,10 @@ The later capture at this canonical URL is a navigation index. It links a Checko
 
 - [[raw/stripe-elements-express-checkout-element-migration-2026-11-07|2026-11-07 variant index]] — navigation to the two API variants only.
 
+- [[raw/stripe-js-appendix-payment-item-object-2026-11-07]] — November 2026 raw reference — The PaymentItem object.
+
+- [[raw/stripe-js-appendix-shipping-option-2026-11-07]] — November 2026 raw reference — The ShippingOption object.
+
 ## Related Pages
 
 - [[stripe-express-checkout-element]] — concept page

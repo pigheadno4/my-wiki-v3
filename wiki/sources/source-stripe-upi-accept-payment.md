@@ -22,6 +22,8 @@ The May 6, 2026 acceptance guide covers three surfaces for UPI in India: Checkou
 
 The May Checkout and Checkout Sessions Elements tests use a QR code that opens a Stripe-hosted test page with authorize or expire choices. The May Payment Intents Elements branch ends at the instruction to use test API keys. A separate May guide documents Direct API setup and charge-and-save flows under [[source-stripe-upi-set-up-future-payments]].
 
+- [[source-stripe-upi#March 2026 Dahlia UPI payment method API support]] — 2026-03-25.dahlia reference. Dated UPI schema and next-action routes for one-time and recurring payments.
+
 ## Detail locators
 
 | Topic | May raw lines |
@@ -41,6 +43,8 @@ The May Checkout and Checkout Sessions Elements tests use a QR code that opens a
 ## Related raw API references
 
 - [[raw/stripe-payments-upi-accept-a-payment-2026-11-07|November 7, 2026 variant selector]] — Navigation for Checkout and both Elements APIs.
+
+- [[raw/stripe-js-payment-intents-confirm-upi-payment-2026-11-07]] — November 2026 raw reference — Confirm a UPI payment.
 
 ## Raw Sources
 

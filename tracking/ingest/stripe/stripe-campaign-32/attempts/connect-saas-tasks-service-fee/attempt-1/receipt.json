@@ -1,0 +1,82 @@
+{
+  "job_id": "connect-saas-tasks-service-fee",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/saas/tasks/service-fee",
+  "raw_path": "raw/stripe-connect-saas-tasks-service-fee-2026-11-07.md",
+  "raw_sha256": "0f74876cef2d155c11fef16e4f6057dc2ad4b8fa2f1e6de118ed0d17f1a8dc9b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 361
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-connect-saas-tasks-service-fee-2026-11-07.md:43",
+      "text": "It must have both the `merchant` and `customer` configurations."
+    },
+    {
+      "location": "raw/stripe-connect-saas-tasks-service-fee-2026-11-07.md:45",
+      "text": "Its available balance must have sufficient funds to make a full payment."
+    },
+    {
+      "location": "raw/stripe-connect-saas-tasks-service-fee-2026-11-07.md:96",
+      "text": "Embedded Checkout doesn’t support"
+    },
+    {
+      "location": "raw/stripe-connect-saas-tasks-service-fee-2026-11-07.md:334",
+      "text": "The Subscription status remains `incomplete` for the current invoice."
+    },
+    {
+      "location": "raw/stripe-connect-saas-tasks-service-fee-2026-11-07.md:342",
+      "text": "the second retry happens on the next Sunday following the first retry."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 237 and 770, and Connect platforms and marketplaces at lines 4465-4472",
+      "finding": "Routes to balance payments and the Connect Billing source."
+    },
+    {
+      "path": "wiki/concepts/stripe-balance-pay.md",
+      "scope": "Definition; Failure Handling; Required Consent, lines 8-43",
+      "finding": "Already describes payout coordination, retry timing and consent, but does not capture the SaaS task's Checkout boundary and explicit failure-state combination."
+    },
+    {
+      "path": "wiki/sources/source-stripe-balance-pay.md",
+      "scope": "Key Details, lines 15-41",
+      "finding": "Existing May payment method route covers balance eligibility, retry schedule, permission and settlement conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Overview; Interoperability and events, lines 14-16 and 32-34",
+      "finding": "Documents Account `customer_account` use on supported endpoints and separately scoped Accounts v2 availability."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-fulfillment.md",
+      "scope": "Delayed vs Immediate Payment Methods, lines 89-94",
+      "finding": "Documents that session completion can precede payment success for delayed methods."
+    }
+  ],
+  "findings": [
+    "This SaaS capture supplies a distinct versioned integration for recurring fees from a connected account's available Stripe balance, plus an embedded payment page flow that excludes balance funding.",
+    "The guide adds role/configuration, failure status and invoice lifecycle details to existing retry guidance. Its return-page shorthand describes `complete` as payment success, while the existing fulfillment guide documents delayed payment scope. The client and server sample status URLs differ."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing routes cover the debit method and timing, while the combined SaaS integration, explicit embedded Checkout boundary and documented failure-state sequence are decision-bearing.",
+  "proposed_routing": "Use wiki/sources/source-stripe-balance-pay.md under Key Details and wiki/concepts/stripe-balance-pay.md under Failure Handling, and link from wiki/stripe-index.md under Connect platforms and marketplaces. Cross-route Accounts v2 customer identity and Checkout fulfillment at their existing headings.",
+  "uncertainties": [
+    "The capture provides no observed balance debit, invoice transition, retry or live payment. It does not reconcile status of a complete Session with delayed settlement in other flows.",
+    "The client example fetches `/session-status` but the server sample registers `/session_status`."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/saas/tasks/service-fee — The November 7, 2026 SaaS task creates a recurring Product/Price and keeps its Price ID, with a separate Price for each billing currency (raw lines 9-37). A balance-paid subscription requires merchant and customer configurations, active merchant `card_payments` and enough available funds for the full payment. The `2025-04-30.preview` custom flow confirms an off-session SetupIntent using the `customer_account` and explicit `stripe_balance`, then creates a Subscription with the Account, attached default payment method and recurring Price, again selecting `stripe_balance` (raw lines 39-90). Embedded Checkout is a distinct subscription purchase flow and cannot take Stripe balance directly. Its preview request uses `mode=subscription`, `ui_mode=embedded_page`, `customer_account`, a Price and a return URL containing `{CHECKOUT_SESSION_ID}`. Web and React examples use a server-created Session secret. Return follows a payment attempt regardless of outcome; the guide's example displays success on `complete` and remounts on `open` (raw lines 92-126, raw lines 162-249 and raw lines 251-300). With insufficient available balance the full charge fails. The guide suggests coordinating payouts, temporarily using manual payouts or retaining a minimum balance. It documents `invoice.payment_failed`, PaymentIntent `requires_action`, Subscription `incomplete` for the current invoice, and further invoices in `draft` (raw lines 302-335). If enabled, the insufficient-funds retry schedule makes a first retry at least 24 hours later and, if needed, a second the following Sunday. For manual retry set payouts to manual, wait for inflows, check the available balance, retry the invoice using `stripe_balance` once fully funded, and restore payouts after success. A different invoice payment method is an alternative (raw lines 337-357). No runtime transition or successful debit is shown.",
+    "Q2": "https://docs.stripe.com/connect/saas/tasks/service-fee — Use source_required through Key Details in wiki/sources/source-stripe-balance-pay.md, Failure Handling in wiki/concepts/stripe-balance-pay.md, and Connect platforms and marketplaces in wiki/stripe-index.md. Existing sources cover retry timing, consent, and scheduling, while this capture adds both Account configurations plus capability and enough available funds, `2025-04-30.preview` SetupIntent/Subscription inputs, the Embedded Checkout funding exclusion, and the documented failure-state sequence (raw lines 39-117 and raw lines 329-357). Preserve the distinct Accounts v2 availability scope under Overview in wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md and the distinct consent route already in the balance-pay sources. Treat the SaaS return example's `complete`/`open` mappings as scoped display guidance and use Delayed vs Immediate Payment Methods in wiki/sources/source-stripe-checkout-fulfillment.md for the existing `payment_status` and asynchronous payment warning. The sample client requests `/session-status` and its server registers `/session_status` (raw lines 269-299). Linked product, payment, Balance Settings and payout instructions are navigation to other authorities. Retain the documented fee-collection/debit and Checkout paths and their evidence boundaries."
+  }
+}

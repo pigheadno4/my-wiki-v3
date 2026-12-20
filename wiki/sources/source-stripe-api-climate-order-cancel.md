@@ -22,6 +22,8 @@ The November 7, 2026 [[stripe]] reference documents `POST /v1/climate/orders/{id
 
 The captures give different timing and amount rules for these triggers. They leave precedence unresolved where the API and guide wording overlap.
 
+- [[source-stripe-api-climate-order#November 2026 Climate Orders webhook events]] — Dated Climate Orders delivery, product and cancellation event guidance.
+
 ## Raw Sources
 
 - [[raw/stripe-api-climate-order-cancel-2026-11-07|Cancel a Climate Order API, 2026-11-07]]

@@ -47,6 +47,8 @@ Must comply *before* requesting access or capability stays `pending`:
 
 **Saved TWINT return URL (May 2026)**. The guides make `return_url` optional for reuse when TWINT was previously set up via a SetupIntent or a PaymentIntent with `setup_future_usage`. See [[source-stripe-twint-save-during-payment]] and [[source-stripe-twint-set-up-future-payments]].
 
+- [[source-stripe-twint-save-during-payment#October 2025 Clover TWINT Checkout reuse override|October 2025 Clover TWINT Checkout reuse override]] — October 2025 Clover per-method TWINT Checkout reuse override and its distinct API scope.
+
 ## Sources
 
 - [[source-stripe-twint]] — May and November overviews covering eligibility, hosted authorization, mandate lifecycle, refunds, disputes, and Connect.

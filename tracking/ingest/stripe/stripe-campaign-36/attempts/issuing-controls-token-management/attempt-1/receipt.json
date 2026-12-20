@@ -1,0 +1,81 @@
+{
+  "job_id": "issuing-controls-token-management",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/token-management",
+  "raw_path": "raw/stripe-issuing-controls-token-management-2026-11-07.md",
+  "raw_sha256": "d805954e9fde93974a136a119a2a187461d1b4a0c4f55bc4a4af4896ba9f2c3c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 306
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The Tokens API doesn’t allow for the outright rejection of a tokenization request at the point of creation, but you can deactivate or suspend tokens shortly after creation.",
+      "location": "raw/stripe-issuing-controls-token-management-2026-11-07.md:46"
+    },
+    {
+      "text": "Stripe also migrates tokens between card replacements if the original card isn’t canceled first.",
+      "location": "raw/stripe-issuing-controls-token-management-2026-11-07.md:104"
+    },
+    {
+      "text": "Merchant tokens are tied to the specific business (token requestor in the card network) that originates them and can’t be used at other businesses.",
+      "location": "raw/stripe-issuing-controls-token-management-2026-11-07.md:110"
+    },
+    {
+      "text": "If you need access to `network_data` beyond the initial 24-hour availability period, you must",
+      "location": "raw/stripe-issuing-controls-token-management-2026-11-07.md:128"
+    },
+    {
+      "text": "this token isn’t used for subsequent test authorizations.",
+      "location": "raw/stripe-issuing-controls-token-management-2026-11-07.md:134"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider routes",
+      "finding": "Directs Stripe documentation navigation to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing token operations and Stripe Issuing concept",
+      "finding": "Catalogs token family, object and status update references."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Wallet tokens",
+      "finding": "Routes to Tokens API and time-limited object fields, without the guide's provisioning and program-level control sequence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-tokens-object.md",
+      "scope": "Network data and field names, Usage status",
+      "finding": "The object reference says network_data is available only in the first 24 hours from creation on Retrieve or Update. It identifies availability and fields rather than the guide's access policy caveat."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-tokens-update.md",
+      "scope": "Target states",
+      "finding": "Endpoint target state table and separate non-live suspended token fixture."
+    }
+  ],
+  "findings": [
+    "Wallet and merchant tokens have separate origins and usage scope, with a merchant-token boundary and Authorization/Transaction token readback.",
+    "Provisioning outcomes distinguish requested pending authentication, active, and rejected without a created event. Wallet providers and networks can halt the request independently.",
+    "Risk controls operate after token creation. Issuer-versus-cardholder suspension ownership, terminal deletion, and card replacement ordering govern lifecycle.",
+    "The documentation qualifies sensitive network_data retrieval by permission, endpoint and age. The access policy sentence does not establish an override outcome or a List expansion.",
+    "The test-authorization token is incomplete and does not carry across subsequent test authorizations. Example IDs and dates are illustrative."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide contributes provisioning and actor-dependent lifecycle policy and access boundaries that the API family, object and update references do not provide together.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-controls-token-management.md under wiki/stripe-index.md#api/issuing and link wiki/concepts/stripe-issuing.md#Wallet tokens and wiki/sources/source-stripe-api-issuing-tokens-object.md#Network data and field names and the Update Target states section.",
+  "uncertainties": [
+    "The object reference says first 24 hours only, while the guide says configure restricted-key access policies if access is needed beyond that initial period. It does not show successful access after 24 hours or a List response with network_data.",
+    "The suspicious merchant example shows different IDs across the event and retrieve snippets, so it does not establish a verified sequence for one token.",
+    "The state prose uses 'suspended cards' in a token paragraph, while its state diagram describes token actor transitions. Retain the token scope and do not infer a Card operation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/token-management distinguishes wallet and merchant token creation with the issuer's interest in originator, device and risk indicators (raw lines 9-36). Stripe can approve, require an additional wallet OTP with requested status, or reject. Stripe approval emits issuing_token.created, additional verification emits created and later updated when active, while rejection does not emit created. Wallet providers or networks can halt independently. The Tokens API does not directly reject a creation request, but can suspend or deactivate afterward (raw lines 38-66). The token lifecycle distinguishes requested, active, suspended and immutable deleted. Cardholders cannot reverse an issuer's suspension; the actor diagram permits cardholder reactivation for self-suspension. The guide says token states sync with Card and Cardholder states and tokens migrate after replacement when the original card is not canceled first (raw lines 83-104). Merchant tokens stay with the originating merchant and lack a top-level wallet_provider field. Authorization and Transaction resources give an expandable token reference when used, with wallet/provider hints and possible Mastercard token requestor name (raw lines 106-116). Sensitive network_data is expandable on Retrieve and Update only, requires an appropriate restricted key and is initially available within 24 hours from created. The guide names roles for token read, write and network-data read and instructs configuring access policies for needs beyond that time, without showing successful access afterward (raw lines 118-128). Test-mode authorization tokens populated through wallet are incomplete, omit network_data, and are not used in later test authorizations (raw lines 130-134). The capture illustrates event-driven verification, suspicious merchant token deletion and location checks. It does not establish live outcomes from sample IDs, and the merchant example combines different IDs (raw lines 140-233, raw lines 235-306).",
+    "Q2": "https://docs.stripe.com/issuing/controls/token-management is source_required in wiki/stripe-index.md#api/issuing, with reciprocal navigation from wiki/concepts/stripe-issuing.md#Wallet tokens and the existing Issuing Token Object network-data and Update status references. The narrower references cover operations and field availability. This guide adds the actor and event lifecycle, post-creation control boundary, replacement order, merchant scope, key permission separation and test token limits (raw lines 38-66, raw lines 83-134). Preserve the difference between strict first-24-hour API object wording and the guide’s access policy instruction. The latter provides neither confirmed access after 24 hours nor expansion via List. Separate illustrative and sometimes mismatched IDs from documented transitions (raw lines 118-134, raw lines 235-302). Linked digital-wallet provisioning and other object routes remain navigation (raw lines 112-116, raw lines 130-134)."
+  }
+}

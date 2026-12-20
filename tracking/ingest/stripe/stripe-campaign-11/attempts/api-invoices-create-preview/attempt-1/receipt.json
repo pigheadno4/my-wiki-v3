@@ -1,0 +1,81 @@
+{
+  "job_id": "api-invoices-create-preview",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/create_preview",
+  "raw_path": "raw/stripe-api-invoices-create-preview-2026-11-07.md",
+  "raw_sha256": "ecc8f892f4d48ac8e78be7d2dd148b70dae140a4a1a9682d86a72def54caf770",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 121
+    },
+    {
+      "start": 122,
+      "end": 181
+    }
+  ],
+  "quotes": [
+    {
+      "text": "consider line items where `parent.subscription_item_details.proration` is `true`.",
+      "location": "raw/stripe-api-invoices-create-preview-2026-11-07.md:11"
+    },
+    {
+      "text": "the upcoming invoice will not show up in invoice listing calls, and you cannot use the API to pay or edit the invoice.",
+      "location": "raw/stripe-api-invoices-create-preview-2026-11-07.md:13"
+    },
+    {
+      "text": "Exchange rates may vary between the time of the preview and the time of the actual invoice creation.",
+      "location": "raw/stripe-api-invoices-create-preview-2026-11-07.md:15"
+    },
+    {
+      "text": "Prorations, subscription cancellations, trials, and pauses are not supported with recurring estimates.",
+      "location": "raw/stripe-api-invoices-create-preview-2026-11-07.md:165"
+    },
+    {
+      "text": "Cannot be used with subscription or subscription fields.",
+      "location": "raw/stripe-api-invoices-create-preview-2026-11-07.md:168"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 638–642, 658–662 and 694–700",
+      "finding": "Routes to Stripe invoices and proration guidance."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 146–157",
+      "finding": "Preview upcoming invoice introduces the concept and inputs, without the recurring-estimate boundary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "Lines 64–79",
+      "finding": "Preview section discusses aligning timestamps, uses its own parameter naming, and distinguishes the sample preview status from payment. It remains the separate guide route."
+    }
+  ],
+  "findings": [
+    "Creates an upcoming invoice preview for a subscription or schedule, including pending charges and discounts and possible changes/prorations. A preview cannot be paid, edited or found in invoice lists; exchange rates can change.",
+    "Default next includes one-time and recurring items. Recurring uses recurring subscription items, taxes and repeating/forever coupons, requires subscription or subscription_details.items and excludes prorations, cancellations, trials and pauses.",
+    "Schedule and subscription parameters are scoped separately. Automatic tax identity prose differs across adjacent parameter entries. The sample shows a draft-like preview object without establishing a persistent invoice."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing wiki explains previewing proposed subscription changes, but not the choices and exclusions for recurring estimate mode, the non-pay/edit/list boundary, schedule incompatibilities or the automatic-tax wording variance.",
+  "proposed_routing": "Add the exact API reference as a source or section linked from Stripe Subscription Invoices under Preview upcoming invoice. Retain the separate Subscription Prorations route for actual update timestamp guidance.",
+  "uncertainties": [
+    "The primary says subscription_details.proration_date in its actual-update guidance; this capture does not establish the actual update endpoint body schema. The customer_account entry alone among the adjacent passages names it as eligible automatic-tax input.",
+    "The example revision is not a feature minimum. No exact error codes, persisted invoice or fixed conversion rate are established."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/invoices/create_preview documents previewing pending subscription or schedule charges and changes, including proration. It recommends identifying prorated lines by parent.subscription_item_details.proration and describes aligning the date with the eventual update; it does not provide the Subscription update schema. The preview is uncreated and cannot be paid, edited or listed; exchange rates can vary (raw lines 5-15). The versioned test request is POST /v1/invoices/create_preview (raw lines 24-31). Next is default; recurring estimates exclude prorations, cancellations, trials and pauses, require subscription or subscription_details.items, and include recurring subscription items, taxes and repeating/forever coupons (raw lines 156-165). Schedule and subscription fields are mutually scoped; discount inheritance can be suppressed with an empty value and invoice_items is capped at 250 (raw lines 144-148, raw lines 167-181). Automatic tax needs a qualifying identity or context, but only the customer_account entry expressly includes that field among these passages (raw lines 129-142). Valid customer information yields an invoice-shaped preview or an error otherwise; exact error details and live outcomes remain unverified (raw lines 179-181).",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/create_preview. The indexed Subscription Invoices preview section and Prorations guide cover use cases and timing context but leave recurring-versus-next mode restrictions, nonpayable preview and schedule/automatic-tax details unresolved (raw lines 7-15, raw lines 129-142, raw lines 156-181). Add the API route from Preview upcoming invoice. Keep the request revision and draft-looking response illustrative (raw lines 26-37, raw lines 89-114), retain the parameter wording qualifications, and treat currency, child-schema and error links as navigation (raw line 15, raw lines 129-151, raw line 181)."
+  }
+}

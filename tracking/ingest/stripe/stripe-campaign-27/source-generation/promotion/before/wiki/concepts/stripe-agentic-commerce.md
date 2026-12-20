@@ -1,0 +1,133 @@
+---
+title: "Stripe Agentic Commerce Suite"
+type: concept
+category: technology
+tags: [stripe, agentic-commerce, ai-agents, product-catalog, v2-api, catalog-feed]
+---
+
+## Overview
+
+Stripe's **Agentic Commerce Suite (ACS)** lets sellers make products discoverable and accept payments across AI chat agents with a single integration. Uses v2 API namespace.
+
+The November 7, 2026 [Stripe-managed retail checkout guide](https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/checkout) documents availability in the US, Canada, and select European countries. The same guide marks handling every checkout event through seller-hosted hooks as US private preview. See [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout]] for the workflow and scope.
+
+> [!warning] Contradiction in availability scope
+> Earlier ACS summaries used an undifferentiated US-only label. The November 7, 2026 retail guides give different availability for Stripe-managed checkout and the US private preview for sellers handling the full checkout lifecycle. See [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout]] and [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks]].
+
+## How It Works
+
+1. **Catalog feed**: upload product data (CSV/TSV) via v2 `ProductCatalogImport` API → Stripe indexes products for AI agents
+2. **AI agent discovers products**: agents query Stripe's indexed catalog
+3. **Agent-initiated checkout**: Stripe handles the checkout flow; seller listens to `checkout.session.completed`
+
+The November 7, 2026 retail guide describes four independently usable stages: catalog, checkout, payments, and orders. Its examples include a Stripe catalog with checkout and payments outside Stripe, and a seller-run UCP checkout with the Stripe Payments handler. See [[source-stripe-agentic-commerce-sellers-use-cases-retail-how-it-works]] for the default roles and seller options.
+
+A seller running its own UCP checkout can advertise the Stripe Payments handler and accept a card SPT on checkout completion. The seller confirms a Stripe PaymentIntent with that token. See the November 7, 2026 [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp|seller-run UCP checkout guide]] for prerequisites and the seller-side contract.
+
+## Catalog Feed API (v2)
+
+```js
+stripe.v2.commerce.productCatalog.imports.create({ feed_type, mode: 'upsert' })
+```
+
+**Feed types**:
+
+- `product` — full catalog (recommend daily)
+- `inventory` — incremental stock updates
+- `pricing` — incremental price updates
+
+**Import flow**: create → presigned URL → `PUT` CSV (max 4 GB) → poll until terminal state (`succeeded`/`succeeded_with_errors`/`failed`)
+
+**v2 webhooks**: `v2.commerce.product_catalog.imports.succeeded/succeeded_with_errors/failed` — retrieve full object via `related_object.url`
+
+## Order Fulfillment
+
+Listen to `checkout.session.completed`. Expand with `Stripe-Version: 2025-12-15.preview` to get all line items, taxes, and payment details in one call. SKU at `LineItems.Data[].price.external_reference`.
+
+## Optional Hooks
+
+**Order approval hook**: Stripe calls your endpoint before confirming payment; 4-second timeout; must be idempotent (424 on error, agents may retry); returns `approved`/`declined`.
+
+**Checkout customization hook**: dynamic tax rates + shipping options returned to Stripe before checkout; same idempotency requirement.
+
+The November 7, 2026 retail guide marks order approval, checkout customization, and the product price and availability hook as Frontier. Handling every checkout event through seller-hosted endpoints is a separate US-only private preview. See [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks]] for the request and response contracts and their payment boundaries.
+
+## Manual Capture
+
+Set in Dashboard; capture via `POST /v1/payment_intents/:id/capture` with `Stripe-Version: 2025-09-30.preview`.
+
+Stripe's November 7, 2026 managed retail orders guide describes immediate capture by default, a Dashboard setting for manual capture, and capture through the PaymentIntent endpoint. It also routes successful-checkout cancellations to the seller's refund flow. See [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-orders]] for order operations.
+
+## Custom Integration (Third-Party Processors)
+
+For merchants using third-party processors, ACS uses a **reverse API** pattern — Stripe calls YOUR backend.
+
+The November 7, 2026 guide scopes the full seller-hosted checkout lifecycle to US private preview. The four hooks below describe the earlier custom integration guide. See [[source-stripe-agentic-commerce-custom-integration]] and [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks]].
+
+1. `POST /agentic/checkouts` — create checkout, return line items + fulfillment options + totals
+2. `POST /agentic/checkouts/:id` — update checkout (shipping selection, address change); set `ready_for_payment`
+3. `POST /agentic/checkouts/:id/confirm` — receive SPT + risk details; resolve SPT → charge via your processor → record payment
+4. `GET /agentic/checkouts/:id` — return current checkout state
+
+**Shared Payment Token (SPT)**: resolve via `POST /v1/shared_payment/granted_tokens/:id/resolve` → `agentic_token` or `dpan` credentials (number, exp, cryptogram, ECI). Stripe may use Mastercard Agent Pay or Visa Intelligent Commerce tokens.
+
+**Record payment**: `POST /v1/payment_records/report_payment` with SPT ID, amount, outcome (`guaranteed`), `processor_details[type]=custom`.
+
+**Checkout status enum**: `incomplete` | `ready_for_payment` | `requires_escalation` | `processing` | `completed` | `canceled`
+
+## Agent-Side Integration (For AI Interfaces)
+
+ACS also enables AI interfaces (agents) to embed commerce. Two modes:
+
+- **Embedded** (full): Delegated Checkout API manages full checkout; Stripe handles routing, auth, retries, SPT creation
+- **Redirect** (feed-only): ingest seller product catalogs via SFTP, handle checkout independently
+
+**OCA (Orchestrated Commerce Agreement)**: required bilateral connection; only seller initiates; agent confirms via `POST /v2/orchestrated_commerce/agreements/:id/confirm`; v2 webhooks: `created`, `partially_confirmed`, `confirmed`, `terminated`
+
+**SFTP product feed**: Stripe delivers seller catalogs to agent's SFTP server; `disable_checkout: true` = discovery only; SSH keys rotated every 365 days
+
+**RequestedSession lifecycle**: Create → update fulfillment address → select shipping → collect PaymentMethod → confirm (with RadarSession or raw risk signals)
+
+**424 retry**: Stripe returns 424 if seller API fails — retry transient errors
+
+**Next actions**: `shared_payment.issued_token.requires_action` for Klarna/Affirm/3DS — provide `return_url` at confirm
+
+**MPF warning**: agents with end-to-end checkout may have marketplace facilitator tax obligations
+
+- [[source-stripe-agentic-commerce-agents-webmcp]] — November 2026 experimental browser WebMCP guide for Stripe payment UIs, runtime discovery and user confirmation.
+
+## MCP App Monetization
+
+Stripe also supports adding checkout to **MCP apps** (Model Context Protocol hosts like ChatGPT and Claude) for one-time purchases, subscriptions, tips, and donations.
+
+Two modes:
+
+- **Redirect** (public): prebuilt Checkout page in new tab; 40+ payment methods, subscriptions, 3DS, promo codes, tax — all integrated
+- **Instant Checkout** (OpenAI private beta): stays in chat; cards/Apple Pay/Google Pay/Link only; no subscriptions/3DS/saved payment methods natively
+
+See [[source-stripe-mcp-monetize]] for the full feature comparison.
+
+**Redirect integration**: register `buy-products` MCP tool → `stripe.checkout.sessions.create()` → return URL; client calls `app.openLink()`. Fulfillment via `checkout.session.completed` webhook.
+
+**Instant Checkout integration**: requires Stripe profile + Network ID; client calls `window.openai.requestCheckout()` with SPT payment provider; `complete_checkout` MCP tool receives SPT → `stripe.paymentIntents.create({ shared_payment_granted_token: spt, confirm: true })`. Use `payment_mode: "test"` for sandbox.
+
+- [[source-stripe-agentic-commerce-monetize-mcp]] — November 2026 experimental MCP server guide for one-time MPP payments on a separate HTTP endpoint and merchant browser fallback.
+
+## Relationship to Other Products
+
+- [[agentic-commerce]] — industry-wide agentic commerce concept (PayPal Store Sync/Agent Ready, ACP protocol)
+- [[stripe-off-session-payments]] — off-session payments API (related: recurring payments infrastructure)
+
+## Sources
+
+- [[source-stripe-agentic-commerce-for-sellers]] — seller integration guide: catalog feed upload, order fulfillment, hooks, manual capture
+- [[source-stripe-agentic-commerce-custom-integration]] — custom integration (third-party processors): reverse API hooks, SPT resolve, payment recording
+- [[source-stripe-mcp-monetize]] — MCP app monetization: Redirect vs Instant Checkout (OpenAI private beta) comparison
+- [[source-stripe-mcp-accept-payment]] — MCP accept payment: full Redirect + Instant Checkout integration code, SPT + PaymentIntent, testing checklist
+- [[source-stripe-agentic-commerce-for-agents]] — Agent integration: OCA lifecycle, SFTP feed, RequestedSession, payment methods, next actions, mobile, MPF warning
+
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet]] — November 2026 product guide for Link Agent Wallet payments, financial insights and Link API authorization.
+
+- [[source-stripe-agentic-commerce-sellers-use-cases-booking]] — November 2026 seller guide for agent booking interfaces, payment handlers and safe completion retries.
+
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-catalog]] — November 2026 seller guide for catalog export, price and availability checks, and promotions.

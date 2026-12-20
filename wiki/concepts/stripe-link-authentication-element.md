@@ -9,6 +9,8 @@ tags: [stripe, elements, link, link-authentication-element, autofill, email, app
 
 Contact Details Element, previously Link Authentication Element, collects an email address and starts Link authentication from one field. In the dated standard Elements flow, a recognized Link email triggers a one-time code to the customer’s phone. Successful authentication allows Stripe to display saved addresses and payment methods. See [[source-stripe-elements-link]].
 
+- [[raw/stripe-js-element-contact-details-element-2026-11-07]] — November 2026 raw reference — The Contact Details Element.
+
 ## How It Works
 
 1. Customer types their email into the Link Authentication Element

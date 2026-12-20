@@ -1,0 +1,71 @@
+{
+  "job_id": "data-connect-analytical-data-payments",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/connect-analytical-data/payments",
+  "raw_path": "raw/stripe-data-connect-analytical-data-payments-2026-11-07.md",
+  "raw_sha256": "58c4657eb9d3162985c35530fc2131967a3c13207a95063c882e8542821f1a51",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 337
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-data-connect-analytical-data-payments-2026-11-07.md:19",
+      "text": "One row per `charge_id` and `currency`"
+    },
+    {
+      "location": "raw/stripe-data-connect-analytical-data-payments-2026-11-07.md:22",
+      "text": "Approximately T-3 days"
+    },
+    {
+      "location": "raw/stripe-data-connect-analytical-data-payments-2026-11-07.md:60",
+      "text": "`connected_account_merchant_id` identifies the first connected account."
+    },
+    {
+      "location": "raw/stripe-data-connect-analytical-data-payments-2026-11-07.md:63",
+      "text": "Refund, dispute, reversal, and fee fields are negative."
+    },
+    {
+      "location": "raw/stripe-data-connect-analytical-data-payments-2026-11-07.md:319",
+      "text": "The latest schema doesn’t expose `platform_merchant_id`"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/sigma, lines 1383-1386; Connect tax reporting, lines 4550-4561; financial reporting concept at line 4730",
+      "finding": "Indexes scheduled query operations and monthly reporting, without this table at these headings."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-margin-reports.md",
+      "scope": "Timing and in-scope activity; Pick the reporting level, lines 18-36",
+      "finding": "Documents live Dashboard report coverage and differences between transaction and aggregate reports. This differs from the analytical charge table."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Report Types; Report Runs, lines 14-29",
+      "finding": "Distinguishes defined Report Types and Report Runs and routes to the Connect Margin Reports."
+    }
+  ],
+  "findings": [
+    "The dated `connect_payments` reference specifies charge-currency current cumulative grain, first-account attribution for multi-recipient flows, signed monetary semantics, allocations, freshness and reconciliation keys."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "No existing indexed route documents the table's grain, timing, attribution and valid reconciliation scope. Dashboard reports use distinct inclusion and timing semantics.",
+  "proposed_routing": "Add dated Connect analytical payments navigation near Report Types in wiki/concepts/stripe-financial-reporting.md, cross-linked under Pick the reporting level in wiki/sources/source-stripe-connect-margin-reports.md and from the adjacent reporting navigation in wiki/stripe-index.md.",
+  "uncertainties": [
+    "No actual query result, freshness SLA, balance-transaction ledger equivalence or exact cross-dataset parity is shown.",
+    "The payment-method sample aggregates settlement-currency amounts without grouping currency, even though the declared grain includes currency. Its mixed-currency output should not be read as a normalized total."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/connect-analytical-data/payments — The November 7, 2026 guide documents `connect_payments` as a wide current-cumulative-state table, one row per `charge_id` and `currency`, across Connect flows, account types and fee-payer configurations. It covers January 2024 onward in the capture, with daily cadence and approximately T-3 freshness (raw lines 5-22). Multicaptures collapse to one charge row; when separate charges and transfers have multiple recipients, `connected_account_merchant_id` identifies the first account, and connected-account standalone charges get a single row. The base amounts are settlement-currency major units. Refunds, disputes, reversals and fees are negative, and cross-currency settlement amounts may differ from the original charge amount (raw lines 55-68). Identity/capture columns and cumulative transfer/refund/dispute/reversal fields are separate from platform earnings, network costs and Stripe fees. The schema includes amount, denomination and USD variants where listed, plus proportional non-transaction allocations by global, country and payment-method scope and transaction margin (raw lines 70-289). The monthly reconciliation example groups rows by account and month with country and currency. Join to the financial summary within the current platform on connected account, activity month and currency, because this schema lacks `platform_merchant_id`. Platform activity unattributed to a charge can cause differences. The payment-method example aggregates amount and margin without a currency grouping (raw lines 291-337). The capture describes query examples without observed results.",
+    "Q2": "https://docs.stripe.com/data/connect-analytical-data/payments — Use source_required and route the dated table from Report Types in wiki/concepts/stripe-financial-reporting.md, Pick the reporting level in wiki/sources/source-stripe-connect-margin-reports.md and the existing reporting index. Existing Dashboard Margin Reports cover monthly downloads with different charge scope and non-transaction activity. The analytical guide provides the table's grain, first-account attribution, signed current state and fee allocations (raw lines 15-22, raw lines 55-64 and raw lines 259-289), as well as actual reconciliation key guidance (raw lines 317-337). Keep current cumulative rows separate from event-level ledgers and distinguish row counts from unique charge counts where currency differs. Preserve currency when using unnormalized measures; the grouping in the payment-method example omits currency (raw lines 293-315). The merchants/financial-summary and analytical overview links are navigation from the primary capture (raw line 9, raw line 26 and raw line 68). No platform-specific access, query execution or totals parity is established."
+  }
+}

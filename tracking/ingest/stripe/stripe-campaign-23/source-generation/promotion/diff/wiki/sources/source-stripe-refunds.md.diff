@@ -1,0 +1,49 @@
+--- wiki/sources/source-stripe-refunds.md
++++ wiki/sources/source-stripe-refunds.md
+@@ -2,10 +2,12 @@
+ title: "Stripe — Refund and Cancel Payments"
+ type: source
+ date_ingested: 2026-05-11
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/refunds"
+ raw_files:
++  - "stripe-changelog-acacia-2024-10-28-refund-webhook-update-2026-11-07.md"
++  - "stripe-changelog-acacia-2024-11-20-refunds-network-decline-code-2026-11-07.md"
+   - "stripe-changelog-2019-05-16-renames-platform-payments-capability-card-payments-2026-11-07.md"
+   - "stripe-api-refunds-create-2026-11-07.md"
+   - "stripe-api-refunds-list-2026-11-07.md"
+@@ -109,6 +111,10 @@
+ 
+ A failed Refund has state `failed`, `failure_reason` and `failure_balance_transaction`. Stripe sends `refund.failed`. Stripe credits funds the bank returns back to the Stripe balance, or the platform's Stripe balance for Connect destination charges. Both captures give up to 30 days from the post date in failure handling and up to 30 days from requesting the refund in tracing.
+ 
++### November 2024 Acacia refund network decline codes
++
++The `2024-11-20.acacia` changelog adds a financial partner's `network_decline_code` for failed BLIK and Swish refunds. The REST table places it at `destination_details.blik.network_decline_code` and `destination_details.swish.network_decline_code` on the [[source-stripe-api-refunds-object|Refund object]]. Use it as a failure diagnostic alongside the general Refund fields discussed above. This release gives no code dictionary, retry rule or broader method coverage (changelog raw lines 5–21, 63–70).
++
+ ## Cancel a Refund
+ 
+ - The Dashboard is the only supported channel for card-refund cancellation. Only some card refunds qualify, during a short window before the refund reaches the customer. Processed charge reversals are ineligible.
+@@ -137,6 +143,12 @@
+ 
+ `refund.created`, `refund.updated` (may include a tracing reference such as ARN), `refund.failed`, `charge.refunded`, `charge.dispute.funds_reinstated` and `review.closed`. See **Refund events** in either raw capture for specifics and deprecated events.
+ 
++### October 2024 Acacia refund webhook coverage
++
++The `2024-10-28.acacia` changelog extends `refund.created`, `refund.updated` and `refund.failed` to all refund types. The note says these events were previously sent only for refunds without a corresponding charge. It directs integrations to `refund.created` for refund details and the refund ID without an additional API call. It describes `charge.refunded` separately as the earlier charge-level signal (changelog raw lines 5–21, 71–78).
++
++The REST table adds the three values to `Event.type` and to `enabled_events[]` on Webhook Endpoint Create and Update. SDK change tables cover different lists of these surfaces. See the [[source-stripe-api-events-types#Trigger distinctions|v1 event taxonomy]] for event descriptions. The release note gives no delivery order or duplicate-handling rules (changelog raw lines 25–67).
++
+ ## Related Pages
+ 
+ - [[stripe-refunds]] — Stripe Refunds concept
+@@ -149,6 +161,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-acacia-2024-10-28-refund-webhook-update-2026-11-07|Refund event coverage, 2024-10-28.acacia]]
++- [[raw/stripe-changelog-acacia-2024-11-20-refunds-network-decline-code-2026-11-07|Swish and BLIK Refund network decline codes, 2024-11-20.acacia]]
+ - [[raw/stripe-changelog-2019-05-16-renames-platform-payments-capability-card-payments-2026-11-07|May 16, 2019 failed bank-pull refund visibility change, captured November 7, 2026]]
+ - [[raw/stripe-api-refunds-create-2026-11-07|November Create a refund API, 2026-11-07]]
+ - [[raw/stripe-api-refunds-list-2026-11-07|November List all refunds API, 2026-11-07]]

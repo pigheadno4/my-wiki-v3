@@ -1,0 +1,62 @@
+{
+  "job_id": "connect-funds-segregation",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"November 2026 Connect funds segregation\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/funds-segregation\"\nraw_files:\n  - \"stripe-connect-funds-segregation-2026-11-07.md\"\ntags: [stripe, connect, transfers, preview]\n---\n\n## November 2026 Connect funds segregation\n\nThis [[stripe|Stripe]] Connect guide documents private-preview funds segregation for separate charges and transfers. It places captured proceeds in an allocated holding state on the platform account. Platform automatic payouts, unrelated refunds and chargebacks, Stripe fees and other payments-balance debits do not draw from that allocation. The Dashboard might combine allocated and other funds without identifying the allocation.\n\n### Eligibility and fee timing\n\n- The capture lists BE, CH, DE, DK, ES, FR, GB, NL, SE and US. The platform must be responsible for connected-account negative balances. Relevant requests require `allocated_funds_preview=v1` and, when using a Stripe SDK, the private-preview release with the `alpha` or `a` suffix. The create, retrieve, transfer and balance-transfer cURL fixtures show `Stripe-Version: 2026-10-28.preview; allocated_funds_preview=v1`.\n- The guide allows Visa, Mastercard, Discover, American Express and Swish. It excludes `automatic_payment_methods`, `on_behalf_of`, overcapture, multicapture, incremental authorization and cross-border payouts to connected accounts under a recipient service agreement.\n- When enabled, Stripe treats all transaction fees on the platform as standalone, including for transactions without allocated funds. The guide says this changes the timing of transaction-fee debits while preserving rates and amounts.\n\n### Capture and transfer\n\nCreate a PaymentIntent with `allocated_funds[enabled]=true`. Allocation occurs at successful capture and availability still depends on settlement timing. A unique `transfer_group` tracks the flow. Expand `latest_charge.allocated_funds.balance` to distinguish available and pending funds for that charge.\n\nSet `source_transaction` to the associated Charge ID and `destination` to the connected account ID. Multiple transfers can use the same allocation within the original payment amount. Optional `application_fee_amount` moves its amount from the allocation directly to the platform payments balance.\n\n### Refunds, disputes and reversals\n\nRefunds and disputes draw first from the associated payment’s remaining allocation, with any shortfall drawn from the platform balance. Dispute fees always debit the platform balance. A transfer reversal restores an allocation if the payment was originally allocated. With `refund_application_fee=true`, Stripe also debits that fee from the platform payments balance and returns it to the allocation.\n\nReversed funds involved in a dispute stay allocated regardless of the outcome. A win permits transfer back to the connected account. After a loss the guide also describes contacting Stripe to request that it unallocate the funds into the platform balance. The guide requires the preview header for relevant operations, while the reversal cURL fixture omits it. The fixture supplies no evidence of a successful request without the header.\n\n### Move allocation to the platform payments balance\n\nThe opening restriction describes transfers to connected accounts. A separate Balance Transfer operation moves funds from a charge’s `allocated_funds` into the platform `payments` balance in the charge’s settlement currency. The guide gives clearing an allocation left by a late reversal and collecting a platform fee later as use cases for that separate operation.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Transfers]]\n- [[stripe-connect-transfers#Transfer Reversals]]\n- [[source-stripe-connect-charges#Settlement and payment methods]]\n- [[source-stripe-connect-charges#Refunds and disputes]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-funds-segregation-2026-11-07|Funds segregation for separate charges and transfers]]\n",
+  "quotes": [
+    {
+      "text": "Your platform must be responsible for negative balances on connected accounts.",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:39"
+    },
+    {
+      "text": "You must include the preview header `allocated_funds_preview=v1`",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:40"
+    },
+    {
+      "text": "At payment capture, Stripe allocates the funds.",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:55"
+    },
+    {
+      "text": "Refunds and disputes for payments with allocated funds draw from those allocated funds before using funds from your platform account balance.",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:151"
+    },
+    {
+      "text": "Transfer reversals always move funds into an allocated state if the payment was originally allocated.",
+      "location": "raw/stripe-connect-funds-segregation-2026-11-07.md:169"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-funds-segregation-transfers-route",
+        "target_path": "wiki/concepts/stripe-connect-transfers.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Transfers",
+        "proposed_markdown": "- [[source-stripe-connect-funds-segregation#Capture and transfer|Funds segregation]] — November 2026 private-preview allocation, settlement and charge-linked transfers.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "connect-funds-segregation-reversals-route",
+        "target_path": "wiki/concepts/stripe-connect-transfers.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Transfer Reversals",
+        "proposed_markdown": "- [[source-stripe-connect-funds-segregation#Refunds, disputes and reversals|Reversing allocated transfers]] — Preview refund and dispute funding order and restoration to the original allocation.",
+        "quote_indexes": [
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-funds-segregation-2026-11-07.md",
+  "raw_sha256": "b05877d5c4bbaaa411047085841e209b4f34a32caf162c7f9bd86ea38fd9161a",
+  "status": "candidate_ready"
+}

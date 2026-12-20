@@ -1,0 +1,75 @@
+{
+  "job_id": "connect-account-balances",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/account-balances",
+  "raw_path": "raw/stripe-connect-account-balances-2026-11-07.md",
+  "raw_sha256": "f023a8a978cc13b6997b8ccad3ab8d54048460020e2b1b5c55fcb993de4fd3d7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 52
+    },
+    {
+      "start": 53,
+      "end": 111
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe doesn’t automatically retry failures.",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:24"
+    },
+    {
+      "text": "specify `defaults` in the `include` parameter.",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:47"
+    },
+    {
+      "text": "when the account’s Stripe balance becomes positive.",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:52"
+    },
+    {
+      "text": "for an additional 3 business days.",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:74"
+    },
+    {
+      "text": "`connect_collection_transfer`",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 793 and 4180",
+      "finding": "Routes to Balance object and Connect transfers."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-balance-object.md",
+      "scope": "Lines 21–40, Other balance fields",
+      "finding": "Existing reserve-field retrieval with separate risk-reserve and prefunding surfaces."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "Transfers and Related routes",
+      "finding": "Existing transfer and reversal navigation."
+    }
+  ],
+  "findings": [
+    "Connect separates platform and connected pending/available balances and requires explicit retries for failed transfers in the stated example.",
+    "Guide maps liability readback by API generation and describes payout suspension, debit and reserve lifecycle including collection transfer."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing balance and transfer routes lack a durable operator guide for responsibility, restrictions and reserve timing and reconciliation.",
+  "proposed_routing": "Add a dedicated Connect account balances source linked from wiki/sources/source-stripe-api-balance-balance-object.md#Other balance fields and wiki/concepts/stripe-connect-transfers.md#Transfers.",
+  "uncertainties": [
+    "Preserve the approximate account/country availability, bank eligibility and debit-card limitation. The page uses both 180 days and more than 180 days, so it does not pin an exact threshold instant. Country holding periods are guide statements with their own scope."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/account-balances, platform and connected accounts have separate pending and available balances. Retrieve the connected balance in that account's context. Failed inter-account transfers are not retried automatically after funding, so explicitly attempt the transfer again (raw lines 9-34). Refunds and chargebacks debit the charged account. Check Accounts v1 controller.losses.payments or Accounts v2 defaults.responsibilities.losses_collector with include=defaults. Stripe or application identifies who covers losses. Payouts resume after a negative balance becomes positive (raw lines 36-52). With the stated conditions debit_negative_balances can trigger bank debits even during manual payouts, but debit cards cannot correct the balance (raw lines 54-70). For platform-responsible deficits Stripe reserves platform available funds, may hold a reserve three additional business days after a withdrawal posts, records holds/releases as reserve_transaction, and can zero a long-standing deficit through connect_collection_transfer around the 180-day boundary. Use the platform balance context to inspect reserves (raw lines 72-86). The guide uses both 180 days and more than 180 days and does not establish the exact boundary instant or account-specific eligibility.",
+    "Q2": "For https://docs.stripe.com/connect/account-balances, use source_required for a dated operations guide linked from wiki/sources/source-stripe-api-balance-balance-object.md#Other balance fields and wiki/concepts/stripe-connect-transfers.md#Transfers. The factual gap covers explicit retry, loss responsibility readback, payout and external debit conditions, and reserve holding, release and collection entries (raw lines 20-52, raw lines 54-86). The charge-type and auto-debit FAQ links provide navigation (raw line 68, raw lines 107-111). Keep reserve lifecycle separate from the guide's country holding periods (raw lines 88-105), and preserve the country, account-role and 180-day wording limits."
+  }
+}

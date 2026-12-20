@@ -1,0 +1,51 @@
+--- wiki/sources/source-stripe-disputes-responding.md
++++ wiki/sources/source-stripe-disputes-responding.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Respond to Disputes"
+ type: source
+ date_ingested: 2026-11-09
+-date_updated: 2026-12-03
++date_updated: 2026-12-06
+ original_format: webpage
+ canonical_url: https://docs.stripe.com/disputes/responding
+ raw_files:
++  - "stripe-disputes-api-mastercard-compliance-2026-11-07.md"
+   - "stripe-changelog-endive-2026-09-30-submit-evidence-to-appeal-dispute-decision-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-06-24-mastercard-compliance-disputes-2026-11-07.md"
+   - "stripe-disputes-responding-2026-11-07.md"
+@@ -46,6 +47,17 @@
+ - To contest, submit evidence with `evidence.enhanced_evidence.mastercard_compliance.fee_acknowledged=true`. The response field `evidence_details.enhanced_eligibility.mastercard_compliance.status` has the documented values `requires_fee_acknowledgement` and `fee_acknowledged`. Stripe says the status changes to `fee_acknowledged` after acknowledgement and evidence submission. Stripe collects the network fee asynchronously and returns it if the merchant wins.
+ 
+ The REST table adds the Update evidence branch, returned evidence and eligibility branches, and the `mastercard_compliance` eligibility enum on the Dispute object. Direct REST upgrade uses `Stripe-Version: 2026-06-24.dahlia`. Acknowledgement is distinct from fee collection and outcome. The release supplies no fee amount, exact collection timing, error for missing acknowledgement or event contract (changelog raw lines 11–29 and 91–98). The November guide above separately describes fee amounts and Dashboard context. See [[source-stripe-disputes-api#Dispute object API reference|Dispute object]] for the versioned API reference route.
++
++### November 2026 Mastercard compliance disputes API
++
++The November 7 Mastercard API guide describes issuer-filed pre-compliance and possible escalation to a full compliance case. Its [[source-stripe-disputes-api#Dispute object API reference|Dispute object]] identification prose lists any of `payment_method_details.case_type=compliance`, `enhanced_eligibility_types` containing `mastercard_compliance`, or `reason=noncompliant`. The sample has all three, with `case_type` nested under `card` and `brand=mastercard` (November raw lines 9–38).
++
++> [!warning] Identification wording differs by capture
++> The [[#June 2026 Dahlia Mastercard compliance dispute API|June 24 Dahlia release]] lists `mastercard_compliance` eligibility or both compliance case type and noncompliant reason. It advises automatic evidence submitters to check the network-specific eligibility type. Keep the generic indicators in the guide's Mastercard scope. The sample does not establish that a generic field by itself identifies the card network (June raw lines 9–17; November raw lines 15–38).
++
++- [[source-stripe-api-disputes-close#Overview|Close the dispute]] to acknowledge the loss and avoid this Mastercard network fee. Closing is irreversible (November raw lines 40–46).
++- To contest, use [[source-stripe-disputes-api#Stage or submit dispute evidence|Dispute Update]] and set `evidence.enhanced_evidence.mastercard_compliance.fee_acknowledged=true` when submitting evidence. Without acknowledgement, Stripe returns an error and does not submit the evidence. The response status at `evidence_details.enhanced_eligibility.mastercard_compliance.status` changes to `fee_acknowledged`. This records acknowledgement (November raw lines 48–98).
++- The network fee is 500 USD or local equivalent in addition to applicable Stripe dispute fees. Stripe says it withdraws the fee from the balance asynchronously after submission, typically within 1–2 days, and refunds it if the business wins. The guide gives no refund schedule. The [test card, PaymentMethod and token](../../raw/stripe-disputes-api-mastercard-compliance-2026-11-07.md#L100-L112) illustrate creation of a test dispute, the missing-acknowledgement error and simulated win/loss results (November raw lines 9–13, 48–54 and 100–112).
+ 
+ ## Fraudulent Disputes: CE 3.0 and Liability Shift
+ 
+@@ -98,6 +110,8 @@
+ 
+ Direct REST uses `Stripe-Version: 2026-09-30.preview`. The release gives no full eligibility criteria, exact deadline field, validation error, fee treatment, or appeal outcome. See [[#Submit Evidence in the Dashboard|the separately documented initial evidence process]] for its own scope (preview raw lines 9–31 and 103–112).
+ 
++- [[source-stripe-disputes-arbitration#November 2026 Stripe dispute arbitration]] — Dated arbitration eligibility, escalation and outcome scope.
++
+ ## Related Pages
+ 
+ - [[disputes]] — dispute concept and response context
+@@ -108,6 +122,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-disputes-api-mastercard-compliance-2026-11-07|November 2026 capture]]
++
+ - [[raw/stripe-changelog-endive-2026-09-30-submit-evidence-to-appeal-dispute-decision-2026-11-07|September 30, 2026 preview dispute appeal evidence changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-06-24-mastercard-compliance-disputes-2026-11-07|June 2026 Dahlia Mastercard compliance dispute API changelog]]
+ - [[raw/stripe-disputes-responding-2026-11-07|Stripe respond to disputes, 2026-11-07 capture]] — includes Mastercard compliance section

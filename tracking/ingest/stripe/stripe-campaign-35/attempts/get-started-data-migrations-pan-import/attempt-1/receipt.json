@@ -1,0 +1,93 @@
+{
+  "job_id": "get-started-data-migrations-pan-import",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/data-migrations/pan-import",
+  "raw_path": "raw/stripe-get-started-data-migrations-pan-import-2026-11-07.md",
+  "raw_sha256": "938dd274f3ecf97b04f02715149d6b2a38b64b56b7a3af693bca4a17bf99f545",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 155
+    },
+    {
+      "start": 156,
+      "end": 220
+    },
+    {
+      "start": 221,
+      "end": 285
+    },
+    {
+      "start": 286,
+      "end": 360
+    },
+    {
+      "start": 361,
+      "end": 441
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Imported payment methods must be attached to a",
+      "location": "raw/stripe-get-started-data-migrations-pan-import-2026-11-07.md:45"
+    },
+    {
+      "text": "Never send sensitive credit card details or customer information directly to Stripe.",
+      "location": "raw/stripe-get-started-data-migrations-pan-import-2026-11-07.md:66"
+    },
+    {
+      "text": "all data uploaded to Stripe’s SFTP server must be encrypted with the Stripe public PGP key.",
+      "location": "raw/stripe-get-started-data-migrations-pan-import-2026-11-07.md:81"
+    },
+    {
+      "text": "After your explicit approval, Stripe executes the import",
+      "location": "raw/stripe-get-started-data-migrations-pan-import-2026-11-07.md:317"
+    },
+    {
+      "text": "Parse the mapping file that Stripe returns after the import",
+      "location": "raw/stripe-get-started-data-migrations-pan-import-2026-11-07.md:325"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Additional Stripe documentation, lines 924–937 and 986–995",
+      "finding": "Lists the Connect migration separately and has no PAN import source in this route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-migrate-to-stripe.md",
+      "scope": "November 2026 Connect migration to Stripe and Verify capabilities and remediate, lines 12–28",
+      "finding": "Calls for PAN import after connected accounts are created and explicitly leaves PAN import specification to another source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-migration.md",
+      "scope": "Summary through Three Migration Stages, lines 11–24",
+      "finding": "Positions PAN import and PAN copy before the separate subscription migration."
+    }
+  ],
+  "findings": [
+    "The external-processor or custom-solution workflow differs from Stripe-to-Stripe self-serve copy and subscription import. The merchant may start new payments on Stripe during migration and must coordinate old subscription cancellation with new activation to avoid double billing (raw lines 9-33).",
+    "The support-mediated import needs an account, mapping decision and signed-in intake. Stripe issues dedicated SFTP credentials via the former processor’s public PGP key or split phone/email delivery; files require Stripe PGP encryption and CSV identifiers preserved verbatim (raw lines 35-81, raw lines 283-309).",
+    "Stripe validates the uploaded data, seeks explicit merchant approval, then delivers a CSV or JSON ID map. Mapping object types vary with the payment method and requested import, and the merchant updates integration storage before switching existing payments (raw lines 311-401)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing Connect and Billing sources refer to PAN import as a separate step. Neither provides the import authority, transfer and approval controls, object mapping, or post-import cutover and temporary decline guidance.",
+  "proposed_routing": "Add wiki/sources/source-stripe-get-started-data-migrations-pan-import.md under wiki/stripe-index.md#Additional Stripe documentation, with a reciprocal near wiki/sources/source-stripe-connect-migrate-to-stripe.md#November 2026 Connect migration to Stripe and wiki/sources/source-stripe-subscriptions-migration.md#Three Migration Stages.",
+  "uncertainties": [
+    "Valid-data processing and Bacs timing are typical guidance and independent of the former processor’s export or a specific cutover.",
+    "The static November key and mapping examples are archived documentation, with no claim of current key applicability, actual import acceptance or successful charges. The guide’s DTA wording is Stripe’s process description, not a legal determination for an individual arrangement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/data-migrations/pan-import documents support-mediated migration of customers and saved payment details from a prior processor or custom solution. It separates Stripe-to-Stripe copying and subscriptions. Keep existing charging at the prior processor during migration while taking new payments on Stripe if ready, and cancel prior subscriptions when the Stripe subscriptions become active to avoid duplicate billing (raw lines 9-33). Import methods attach to a Customer. Default creation can be replaced by mapping old IDs to existing Customers and an inclusion CSV can limit imported IDs. Request the prior processor’s export and submit Stripe intake while signed in. Stripe says it follows up by email within three business days and bars direct transmission of sensitive data (raw lines 35-66). Stripe creates dedicated SFTP and supplies credentials through the prior processor’s public PGP key or split SMS and email. Upload only data encrypted with Stripe’s public PGP key. Input is CSV with identifiers and leading zeros preserved. The guide covers cards, ACH, Bacs, SEPA and PADs, and excludes CVC, missing upstream data and billing records (raw lines 68-83, raw lines 283-309). Stripe validates the data, may ask for two customer IDs’ last-four checks and requires explicit approval before import. It returns a CSV or JSON old-to-new ID map. Update storage before cutover. Card objects can be imported as PaymentMethods if requested. The guide warns that a new merchant identifier can temporarily increase declines and recommends ramping volume (raw lines 311-359, raw lines 361-409). Standard processing is 10 business days after valid data, large data can take longer and Bacs adds sponsor approval with 4–6 weeks typical end to end. The prior processor’s export can take days to months. The guide also describes a separately qualified export to a PCI-compliant recipient processor (raw line 33, raw lines 411-435). No individual timeline, current key status, completed import or charge outcome is established.",
+    "Q2": "https://docs.stripe.com/get-started/data-migrations/pan-import merits source_required. Add a dated PAN import workflow under wiki/stripe-index.md#Additional Stripe documentation and link from wiki/sources/source-stripe-connect-migrate-to-stripe.md#November 2026 Connect migration to Stripe and wiki/sources/source-stripe-subscriptions-migration.md#Three Migration Stages. Existing entries point to the process as an adjacent stage but leave the import artifact, SFTP and encryption controls, validation/approval and cutover gap (raw lines 25-33, raw lines 43-81, raw lines 299-325 and raw lines 403-435). Keep the file-format, Stripe-to-Stripe and subscription links as navigation to separate procedures. Preserve payment-method-specific mapping, explicit approval and no direct transfer of sensitive data, and distinguish the old processor’s export window, Stripe processing estimates after valid data, and Bacs sponsor approval (raw lines 13-19, raw lines 54-81, raw lines 311-325, raw lines 359-413)."
+  }
+}

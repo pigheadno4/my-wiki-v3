@@ -1,0 +1,70 @@
+{
+  "job_id": "custom-objects-events",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/custom-objects/events",
+  "raw_path": "raw/stripe-custom-objects-events-2026-11-07.md",
+  "raw_sha256": "df692fcd8ed09c4c1d0dcb94eb8acdcf5a7cd58ec43bfd657a98e5dc881d77fb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-custom-objects-events-2026-11-07.md:13",
+      "text": "named with the object’s singular API name:"
+    },
+    {
+      "location": "raw/stripe-custom-objects-events-2026-11-07.md:27",
+      "text": "This permission is separate from **Object Records** access"
+    },
+    {
+      "location": "raw/stripe-custom-objects-events-2026-11-07.md:45",
+      "text": "you can’t receive custom object events from other accounts."
+    },
+    {
+      "location": "raw/stripe-custom-objects-events-2026-11-07.md:49",
+      "text": "doesn’t include the record’s fields or what changed."
+    },
+    {
+      "location": "raw/stripe-custom-objects-events-2026-11-07.md:75",
+      "text": "retrieving it after a deleted event returns a `not_found` error."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Core Event Destinations API (v2), lines 1692-1699; Concepts, lines 4757-4762",
+      "finding": "Routes to event destinations and generic thin events."
+    },
+    {
+      "path": "wiki/concepts/stripe-thin-events.md",
+      "scope": "Payload and retrieval; Event API and taxonomy, lines 12-28",
+      "finding": "Existing generic thin-event retrieval and catalog scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-event-destinations-create.md",
+      "scope": "Choose transport, payload, and event scope; Request the signing secret at creation, lines 12-28",
+      "finding": "Documents the general destination setup, source options, and one-time secret."
+    }
+  ],
+  "findings": [
+    "Custom object record events define dynamic singular naming, private-preview destination/source restrictions, thin retrieval and explicit deletion/404 semantics."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "General destination and thin event pages do not capture the custom resource naming, version request and immediate deletion restrictions.",
+  "proposed_routing": "Link a dated custom-object events guide under Payload and retrieval in wiki/concepts/stripe-thin-events.md and under Core Event Destinations API (v2) in wiki/stripe-index.md. Cross-route from Choose transport, payload, and event scope in the Create source.",
+  "uncertainties": [
+    "The capture shows no successful delivery, event ordering or recovery of a deleted record. Other transport examples and workflow steps are separate linked resources."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/custom-objects/events — The November 7, 2026 guide documents created, updated and deleted thin events for custom object records. Types use `v2.extend.objects.<singular_name>.<action>` even when API paths use a plural resource name (raw lines 5-21). Configure API destinations for webhook or EventBridge, list enabled events, and use the separate restricted key Write permission for Webhook Endpoints, Event Destinations. The `2026-10-28.preview` webhook fixture scopes `events_from` to `@self` and requests the signing secret at creation. Store it securely because it cannot be retrieved again. In this private preview Workbench cannot select custom object types and events cannot be received from other accounts (raw lines 23-45). The thin payload identifies the record without field values or changes. Retrieve its current state using `related_object.url` and `Stripe-Custom-Object-Versions`. You can also retrieve the event or list events by record ID. Deletion removes the record immediately, and retrieving it after the deleted event returns `not_found`; let dependent processing finish before deleting (raw lines 47-75). No delivery, timing or recovery outcome is shown.",
+    "Q2": "https://docs.stripe.com/custom-objects/events — Use source_required under Payload and retrieval in wiki/concepts/stripe-thin-events.md and Core Event Destinations API (v2) in wiki/stripe-index.md, with Choose transport, payload, and event scope and Request the signing secret at creation in wiki/sources/source-stripe-api-v2-core-event-destinations-create.md. Those sources give generic scope. This capture adds dynamic singular names, exact `@self` example and restrictions overriding any assumption that generalized cross-account scope is available for custom objects (raw lines 11-45). Preserve versioned current-state lookup, no before/after fields in this payload and the immediate deletion `not_found` boundary (raw lines 47-75). Linked signing, workflow, transport and versioning guides are navigation. The fixture does not establish observed delivery or access."
+  }
+}

@@ -7,20 +7,26 @@ tags: [stripe, ios, swift, billing, subscriptions, entitlements, buy-button, cus
 
 ## Overview
 
-BillingSDK for iOS (`github.com/stripe-samples/billing-ios-sdk`) is a **private preview** higher-level SDK for managing subscription lifecycle on iOS. It wraps Customer Sessions, buy buttons, entitlement checking, and customer portal into a single unified interface — distinct from the lower-level `stripe-ios` SDK.
+The May 2026 BillingSDK for iOS guide describes a higher-level SDK for managing the subscription lifecycle on iOS. It packages Customer Sessions, buy buttons, entitlement checks and the customer portal, and describes `stripe-ios` separately.
+
+The private-preview access and `stripe-samples/billing-ios-sdk` package guidance reflect the May 2026 guide. The November capture directs Swift Package Manager to `stripe/billing-ios-sdk` and requires Stripe API version `2026-08-26.dahlia` or later. The omission of preview access leaves availability open. See [[source-stripe-billing-ios-sdk#November 2026 BillingSDK for iOS guidance]].
 
 ## Requirements
 
 - iOS 15.0+, macOS 12.0+, Xcode 15.0+
-- Stripe account with private preview access
+- The May guide requires Stripe account access to the private preview.
 - Backend server to create Customer Sessions
+
+- [[source-stripe-billing-ios-sdk#November 2026 BillingSDK for iOS guidance]] — November guide with its API version floor and Swift package repository.
 
 ## Installation
 
-SPM via Xcode → File → Add Package Dependencies:
+The May guide points to this repository in Xcode’s Swift Package Manager.
 ```
 https://github.com/stripe-samples/billing-ios-sdk
 ```
+
+- [[source-stripe-billing-ios-sdk#November 2026 BillingSDK for iOS guidance]] — November guide with its API version floor and Swift package repository.
 
 ## Architecture
 
@@ -102,8 +108,10 @@ portal.redirectToCustomerPortal()         // opens browser
 | Entitlement checking | Built-in | Not included |
 | Customer portal | Built-in | Separate integration |
 | Auth model | Customer Sessions | STPAPIClient direct |
-| Status | Private preview | GA (v25+) |
+| Status in the May guide | Private preview | GA (v25+) |
 
 ## Sources
 
-- [[source-stripe-billing-ios-sdk]] — Stripe docs: BillingSDK for iOS integration guide (private preview)
+- [[source-stripe-billing-ios-sdk]] — May BillingSDK for iOS guide lists private preview. See the [[source-stripe-billing-ios-sdk#November 2026 BillingSDK for iOS guidance|November usage guide]] for the dated November guidance.
+
+- [[source-stripe-billing-ios-sdk#November 2026 BillingSDK for iOS guidance]] — November prerequisites and the distinction among unauthenticated Buy Buttons, an empty active-entitlements result without a session, and an authenticated-only portal.

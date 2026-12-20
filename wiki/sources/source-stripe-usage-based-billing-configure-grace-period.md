@@ -23,6 +23,8 @@ The November guide says subscription-cycle invoices and subscription-schedule ph
 
 Stripe may accept usage reported **after** the grace period and show it in meter summaries, yet does not add it to the finalized **or next** invoice (new raw line 11). Meter acceptance and summary visibility are distinct from invoice allocation and payment.
 
+- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — Separate migration guide and early-invoice or grace-period considerations.
+
 ## Default and rule configuration
 
 The Dashboard path is Invoice settings → Invoice finalization grace period. The account default is 1 hour; setting a delay longer than the service period is discouraged, including a 24-hour-or-longer delay for daily service. Rules can target subscription-cycle invoices, invoices with a metered price, or both conditions. Rules have an order and the account default is last. When several rules match a multi-product invoice, Stripe applies the more conservative, longer grace period; the guide gives a 72-hour metered product plus 1-hour simple product example (new raw lines 19–46; old raw lines 16–43).

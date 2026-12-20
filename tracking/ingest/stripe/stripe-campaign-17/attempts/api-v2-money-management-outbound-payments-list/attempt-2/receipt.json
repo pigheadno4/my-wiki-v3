@@ -1,0 +1,67 @@
+{
+  "job_id": "api-v2-money-management-outbound-payments-list",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/v2/money-management/outbound-payments/list",
+  "raw_path": "raw/stripe-api-v2-money-management-outbound-payments-list-2026-11-07.md",
+  "raw_sha256": "fabd4f4865a102acee72a40a5189e552b0cc8e9d4b7e4f2bb02477989c016391",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 155
+    }
+  ],
+  "quotes": [
+    {
+      "text": "-d \"status[0]=canceled\"",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-list-2026-11-07.md:15"
+    },
+    {
+      "text": "\"status\": \"processing\",",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-list-2026-11-07.md:91"
+    },
+    {
+      "text": "The page token to use to retrieve the page being requested.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-list-2026-11-07.md:114"
+    },
+    {
+      "text": "If there are no more pages, the value is null.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-list-2026-11-07.md:145"
+    },
+    {
+      "text": "| 400 | invalid_filters | Error returned when filter parameters in the request are invalid. |",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-list-2026-11-07.md:154"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1439–1453",
+      "finding": "Indexes legacy Treasury v1 Outbound Payments including its different list route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-outbound-payments.md",
+      "scope": "lines 14–25",
+      "finding": "Points new builds to v2 and indexes the legacy List endpoint separately."
+    }
+  ],
+  "findings": [
+    "API v2 List accepts optional creation time, recipient, multiple statuses, limit and page token; response documents nullable next and previous URLs and 400 invalid filter and page-token errors.",
+    "The example requests canceled only but shows canceled and processing records. The documented filter and fixture are inconsistent. No unsupported no-op filter behavior follows from that sample.",
+    "The status parameter descriptions say processing holds funds with a pending Transaction while they remain part of current balance. Posted means the funds have left and the underlying Transaction posts. Cancellation before posting or failure to confirm voids the pending Transaction. Return after failure to arrive uses a second posted Transaction on the same flow (raw lines 121-135)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The v2 pagination and filter contract differs from the existing v1 raw route, and the status fixture conflict could mislead list consumers without an explicit note.",
+  "proposed_routing": "Add an API v2 Outbound Payments List subsection in wiki/stripe-index.md with a cross-link from the v1 family.",
+  "uncertainties": [
+    "The capture does not reconcile the status-filter mismatch, describe sorting/default limit, or establish live results. The example shows a canceled payment with arrival data; this remains a fixture and does not prove arrival."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/money-management/outbound-payments/list documents GET /v2/money_management/outbound_payments with bearer secret placeholder and Stripe-Version 2026-10-28.endive (raw lines 7-16). Optional created, limit, page, recipient and array-valued status filter parameters are listed (raw lines 105-135). The status parameter descriptions say processing holds funds with a pending Transaction while they remain part of current balance. Posted means the funds have left and the underlying Transaction posts. Cancellation before posting or failure to confirm voids the pending Transaction. Return after failure to arrive uses a second posted Transaction on the same flow (raw lines 121-135). Responses contain data and nullable next and previous pagination URLs. Invalid filters and page tokens are both 400 with distinct codes (raw lines 137-155). The example requests canceled only but returns canceled and processing test records (raw line 15, raw lines 49-61 and raw lines 88-99). Whether the discrepancy is a fixture error or another condition is unresolved. Sorting and a default limit are unstated.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/v2/money-management/outbound-payments/list. Add the List contract under the API v2 Outbound Payments group. The existing Treasury v1 source links its List separately and navigates to v2 for new builds. The recipient and array-valued status filters, page token and URL/error contract are factual (raw lines 105-155). Preserve the sample mismatch (raw line 15, raw line 51 and raw line 91) and avoid treating the test response as evidence that runtime status filtering behaves differently."
+  }
+}

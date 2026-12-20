@@ -19,6 +19,8 @@ Bancontact is Belgium's dominant online payment method. Customers pay using a Ba
 - **Refunds**: The 2026-11-07 overview allows full or partial refund submission within 730 days/two years; the 2026-05-03 overview said 180 days. Submission is not completion: check the Refund status or final events. See [[source-stripe-bancontact]].
 - **Invoicing**: The May overview called it invite-only; the November matrix lists Invoicing with `send_invoice` collection only and does not resolve account-specific eligibility. Express Checkout Element is unsupported.
 
+- [[source-stripe-bancontact#September 2026 Endive Bancontact Checkout off-session reuse|September 2026 Endive Checkout scope]] — Later recurring payments use the generated SEPA Direct Debit method.
+
 ## Payment Flows
 
 **Web/card flow**: checkout → redirect to Bancontact site → enter credentials → immediate confirmation → optional return to merchant site.
@@ -34,6 +36,8 @@ Bancontact is Belgium's dominant online payment method. Customers pay using a Ba
 **iOS**: `STPPaymentMethodBancontactParams` + name in billing details + `STPPaymentHandler.confirmPayment()`.
 
 **Android**: `PaymentMethodCreateParams.createBancontact(billingDetails)` + `PaymentLauncher.confirm()`.
+
+- [[source-stripe-bancontact#September 2026 Endive Bancontact Checkout off-session reuse|September 2026 Endive Bancontact Checkout off-session reuse]] — The September 2026 Endive note documents the Checkout Session inputs and the generation of a reusable SEPA Direct Debit payment method after a completed Bancontact payment.
 
 ## Sources
 

@@ -1,0 +1,85 @@
+{
+  "job_id": "api-subscriptions-resume",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscriptions/resume",
+  "raw_path": "raw/stripe-api-subscriptions-resume-2026-11-07.md",
+  "raw_sha256": "2ef592d83ec67ac4d66f33111aafde529d86dcd858e585af8aaed5ef3900c312",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 136
+    },
+    {
+      "start": 137,
+      "end": 204
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Resume is only available for subscriptions that use `charge_automatically` collection.",
+      "location": "raw/stripe-api-subscriptions-resume-2026-11-07.md:7"
+    },
+    {
+      "text": "If the payment attempt fails, the subscription becomes `past_due`.",
+      "location": "raw/stripe-api-subscriptions-resume-2026-11-07.md:182"
+    },
+    {
+      "text": "within 1 year of its creation",
+      "location": "raw/stripe-api-subscriptions-resume-2026-11-07.md:185"
+    },
+    {
+      "text": "When the `billing_cycle_anchor` is set to `now` (default value), no prorations are generated.",
+      "location": "raw/stripe-api-subscriptions-resume-2026-11-07.md:188"
+    },
+    {
+      "text": "prorations will be calculated as though the subscription was resumed at the given time.",
+      "location": "raw/stripe-api-subscriptions-resume-2026-11-07.md:200"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe to its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 656-662, 678-682 and 700-705",
+      "finding": "Indexes true pause and collection pause separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pause.md",
+      "scope": "lines 28-32 and 57-72",
+      "finding": "Covers existing resume branches and attributes pending-update expiry wording to the resume request, while the REST success-branch rule measures invoice voiding from invoice creation."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-pause.md",
+      "scope": "lines 61-85",
+      "finding": "Routes true resume, status and invoice branches and keeps the sample headers dated."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pause-payment.md",
+      "scope": "lines 46-53",
+      "finding": "Payment collection resumes through the distinct pause_collection setting, outside this endpoint."
+    }
+  ],
+  "findings": [
+    "POST /v1/subscriptions/:id/resume initiates resumption of a paused charge_automatically subscription. If no resumption invoice is generated, active is immediate. If an invoice is generated, Stripe immediately finalizes it. Paid or marked uncollectible leads to active; manually voided leaves paused.",
+    "Default resume_on_payment_attempt finalizes an invoice without attempting payment on resume. A separate pay succeeds to active and fails to past_due. If no payment attempt in 23 hours, Stripe voids and the subscription stays paused. resume_on_payment_success attempts immediately, succeeds to active and stays paused on failure; a manual pay can follow and the unpaid invoice is voided after one year from invoice creation.",
+    "Billing anchor now is default and yields no prorations. With unchanged, proration behavior defaults create_prorations, with always_invoice and none options. A proration_date can align the calculation with a preview. The Endive test example requests now and displays active, without establishing the invoice payment branch."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The true pause guide already explains the main branches. A dated API update should add anchor/proration request contract and preserve the exact basis of the one-year REST invoice voiding rule instead of collapsing it into the guide’s pending-update clock.",
+  "proposed_routing": "Add the dated REST contract to Resume behavior under source-stripe-subscriptions-pause.md and link the concept, Invoice Pay and preview routes. Clarify timing nouns and keep collection pause separate.",
+  "uncertainties": [
+    "The general introduction's 23-hour statement should not replace the parameter-specific one-year success branch. The capture does not reconcile clocks for pending-update expiration and invoice voiding, prove the example's invoice was paid or specify exact error/permission behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscriptions/resume documents POST /v1/subscriptions/:id/resume for a paused charge_automatically subscription, returning the Subscription. No resumption invoice means immediate active. A generated invoice is finalized immediately, with paid or marked uncollectible yielding active and manual voiding leaving paused (raw lines 5-16 and 202-204). Under default resume_on_payment_attempt, Stripe waits for external payment initiation through Pay invoice, success yields active, failure yields past_due, and no attempt within 23 hours leads to invoice void and continued pause. Under resume_on_payment_success, Stripe attempts payment immediately, failure leaves paused, and Stripe voids if unpaid after one year from invoice creation, with manual pay available (raw lines 174-185). Anchor now defaults and produces no proration; unchanged uses selected proration behavior and optional preview-aligned date (raw lines 175-176 and 187-200). The Endive sample shows a test active subscription without verifying invoice payment (raw lines 12-16, 121-126 and 155-170).",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/subscriptions/resume linked under the indexed true-pause Resume behavior section. Existing wiki branches already explain paid, paused and past_due outcomes. Add the factual dated API defaults, exact branch-specific invoice voiding rule and anchor/proration options (raw lines 174-200). Keep the existing guide’s pending-update expiration wording distinct from this reference’s one-year invoice-creation clock. Links to Pay invoice, billing cycles and preview provide navigation. Preserve the Endive fixture scope (raw lines 12-16 and 155-170), and route pause_collection resumption separately."
+  }
+}

@@ -22,11 +22,15 @@ The 2026-05-06 full guide documents Sunbit (`sunbit`) as a single-use payment me
 - **iOS and Android.** The May iOS example configures an app return URL and forwards its callback to the SDK for automatic webview dismissal. The May Android Kotlin example uses `PaymentLauncher` and a payment-result callback without an explicit `return_url` argument. Its surrounding text uses iOS-style terminology, so consult the dated sample for the Android path.
 - **Test and live redirects.** The May web examples let a tester choose approval or decline on the sandbox page. The live path redirects to Sunbit.
 
+- [[raw/stripe-js-payment-intents-confirm-sunbit-payment-2026-11-07]] — November 2026 raw reference — Confirm a Sunbit payment.
+
 ### API version and manual capture
 
 The May PaymentIntent REST samples use a writable `payment_method_types` array. The separate [2026-08-26.preview changelog](https://docs.stripe.com/changelog/dahlia/2026-08-26/removes-payment-method-types-parameter-from-payment-intents-setup-intents) documents removal of this input on affected PaymentIntent and SetupIntent endpoints. Checkout Session and Stripe.js Elements options have separate API scopes.
 
 The acceptance captures supply no manual-capture rule. The May Sunbit profile says manual capture is unsupported. The 2026-11-07 Sunbit profile marks it supported, and the same-date [BNPL API matrix](https://docs.stripe.com/payments/buy-now-pay-later#api-support) marks Sunbit manual capture unsupported. Capture behavior by route, API version, and account remains unresolved. See [[source-stripe-sunbit]] for the method profile.
+
+- [[source-stripe-sunbit#June 2026 Dahlia Sunbit manual capture]] — 2026-06-24.dahlia reference. Dated Sunbit PaymentIntent manual capture and separate Checkout guidance.
 
 ## Detail locators
 

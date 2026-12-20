@@ -2,10 +2,13 @@
 title: "Stripe: Billie Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-15
+date_updated: 2026-12-03
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/billie"
 raw_files:
+  - "stripe-changelog-dahlia-2026-08-26-billie-support-for-invoices-and-subscriptions-2026-11-07.md"
+  - "stripe-changelog-endive-2026-09-30-reference-and-company-details-billie-2026-11-07.md"
+  - "stripe-changelog-basil-2025-03-31-add-billie-2026-11-07.md"
   - "stripe-payments-billie-2026-11-07.md"
   - "stripe-billie-2025.md"
 tags: [stripe, bnpl, billie, buy-now-pay-later, b2b, europe, connect, disputes]
@@ -36,9 +39,43 @@ The November Billie-specific matrix marks Checkout full page and embedded form, 
 
 The May get-started section recommended `line_items` data for approval rates through early Payments line items access (old raw lines 86-103). Its absence from this November overview does not show that advice or the integration feature was removed.
 
+- [[raw/stripe-changelog-basil-2025-04-30-billie-capture-method-option-2026-11-07]] — 2025-04-30.basil reference. Billie-specific PaymentIntent capture_method scope.
+
+- [[raw/stripe-changelog-endive-2026-09-30-adds-reference-and-company-details-payment-method-options-for-billie-2026-11-07]] — 2026-09-30.preview reference. Dated preview Billie reference and company details options.
+
+### March 2025 Basil Billie API support
+
+The `2025-03-31.basil` changelog introduces Billie as a single-use B2B buy now, pay later payment method. The launch note names Austria, France, Germany, the Netherlands, Sweden and the UK for merchant locations, and says those merchants can accept Billie payments from buyers across the EU. That is the dated launch statement. The later eligibility and domestic/cross-border product descriptions are recorded separately above. (Changelog raw lines 5–13 and 112–119.)
+
+The REST tables add `billie` to Checkout Session Create and Payment Link Create, Update and Object `payment_method_types`. They also list `Charge.payment_method_details`, ConfirmationToken payment-method preview and Test Create data, PaymentIntent Create/Confirm/Update payment-method data, PaymentMethod Create/Object and List-related type surfaces, and PaymentMethodConfiguration Create/Update/Object. SetupIntent Create, Update and Confirm gain schema rows for `payment_method_data.billie` and its `type` enum. The changelog describes a single-use launch and gives no reusable SetupIntent flow. Keep those schema rows distinct from the later eligibility matrix and its SetupIntent, reuse and recurring-payment restrictions. (Changelog raw lines 17–30.)
+
+The [[raw/stripe-changelog-basil-2025-03-31-add-billie-2026-11-07|binding-specific change tables]] list the affected fields for Python, PHP, Java, Node.js, Go and .NET. The Ruby Changes section reports no binding change. SDK upgrade guidance is separate (changelog raw lines 32–108).
+
+For Connect, the exact Accounts v1 Create/Update/Object capability is `billie_payments`. See [[#Connect and identifier|Connect and identifier]] for the separate activation and transaction identifier evidence. The [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]] provides release navigation. (Changelog raw line 21.)
+
+### August 2026 Dahlia Billie send_invoice support
+
+The August 26, 2026 Dahlia changelog adds `billie` to `payment_settings.payment_method_types` on Invoice and Subscription Create and Update when `collection_method=send_invoice`. Customers can pay with Billie on the Hosted Invoice page of the customer portal. Billie is unsupported for these resources with `charge_automatically`. This release specifies the Hosted Invoice route for both resources and leaves standalone Customer Portal, Checkout subscription mode and `setup_future_usage` to their separate evidence above. (Changelog raw lines 9–21.)
+
+The REST table lists both request and response enums. PHP and Go list the object bindings, Java lists Create and Update, and the Ruby and .NET change sections report no SDK change. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. The note gives no account-specific eligibility, error response or resulting payment or webhook sequence. See [Configure payment methods for invoices](https://docs.stripe.com/invoicing/payment-methods) for separate enablement guidance. (Changelog raw lines 13–70.)
+
+### September 2026 Endive Billie reference and company details
+
+The September 30, 2026 Endive release adds two optional Billie options. `reference` is a caller-supplied string identifying the transaction. `company_details` contains `registered_name`, `registration_type`, `registration_number`, `vat`, and `registered_address`. Stripe says providing the data can improve authorization rates and gives no measured result (changelog raw lines 9–20).
+
+| Resource | Billie options in the REST table |
+| --- | --- |
+| PaymentIntent | `company_details` and `reference` under `payment_method_options.billie` on Create, Confirm and Update and the returned object. |
+| Invoice | Both fields under `payment_settings.payment_method_options.billie` on Create and Update and the returned object. |
+| Subscription | `company_details` only under `payment_settings.payment_method_options.billie` on Create and Update and the returned object. `reference` is unsupported. |
+
+The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 24–29 and 82–89). The changelog leaves validation, required subfields and response population unspecified. The Subscription schema row gives no automatic recurring payment authorization. For the separate post-success `transaction_id`, see [[#Connect and identifier]]. See [[stripe-bnpl#Billie Details|Billie payment scope]].
+
 ## Connect and identifier
 
 Both captures require `billie_payments` capability `active` on the platform and on connected accounts enabled for Billie. Direct charges derive the descriptor from the connected account; destination and separate-charge-and-transfer payments use the platform unless `on_behalf_of` selects the connected account (new raw lines 178-198; old raw lines 156-176). After a Billie **payment succeeds**, expanding `latest_charge` on the PaymentIntent yields `latest_charge.payment_method_details.billie.transaction_id` for Billie support (new raw lines 218-220); it is not a request-time or authorization-return identifier.
+
+- [[source-stripe-billie#March 2025 Basil Billie API support]] — Historical Accounts v1 capability and single-use release scope.
 
 ## Detail locators
 
@@ -48,5 +85,8 @@ Both captures require `billie_payments` capability `active` on the platform and 
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-dahlia-2026-08-26-billie-support-for-invoices-and-subscriptions-2026-11-07|August 26, 2026 Dahlia Billie send_invoice support changelog]]
+- [[raw/stripe-changelog-endive-2026-09-30-reference-and-company-details-billie-2026-11-07|September 2026 Endive Billie reference and company details]]
+- [[raw/stripe-changelog-basil-2025-03-31-add-billie-2026-11-07|March 2025 Basil Billie API support changelog]]
 - [[raw/stripe-payments-billie-2026-11-07|Billie overview — 2026-11-07 full capture]]
 - [[raw/stripe-billie-2025|Billie overview — 2026-05-06 full capture (historical filename)]]

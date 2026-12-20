@@ -1,0 +1,80 @@
+{
+  "job_id": "changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/endive/2026-09-30/clear-invoicing-rules-on-invoice-items",
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07.md",
+  "raw_sha256": "c2eb4ed0cd43c020b4a391f4da21aa0a6def90122394a6b18ae77c0ce84576a5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 52
+    },
+    {
+      "start": 53,
+      "end": 103
+    },
+    {
+      "start": 104,
+      "end": 167
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Setting `invoicing_rules` to any non-empty value isn’t supported.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07.md:9"
+    },
+    {
+      "text": "After you clear the rules, the property returns an empty array.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07.md:11"
+    },
+    {
+      "text": "attempting to clear rules on an attached item returns a `400` error",
+      "location": "raw/stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07.md:15"
+    },
+    {
+      "text": "Stripe-Version: 2026-09-30.endive",
+      "location": "raw/stripe-changelog-endive-2026-09-30-clear-invoicing-rules-on-invoice-items-2026-11-07.md:73"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Links the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 660, 1055, 1796, 3891",
+      "finding": "Indexes Invoice Item source, credit deferral and separately scoped frozen fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 187-193",
+      "finding": "Existing Update operation describes empty-string clear and the general update window."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-subscriptions-credit-proration-deferral.md",
+      "scope": "lines 24-34",
+      "finding": "Shows pending unattached requirement and empty array under the separate credit workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoiceitems-object.md",
+      "scope": "lines 25-35",
+      "finding": "Reports returned eligibility rules and separate frozen-field scope."
+    }
+  ],
+  "findings": [
+    "Invoice Item Update accepts empty string only to clear all rules, and successful readback reports an empty array. The pending item becomes immediately eligible for invoicing.",
+    "Already attached items return HTTP 400 when clearing. This restriction is narrower than the general before-invoice-closed Update window."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dated release ties the exact HTTP 400 to already attached items, which disambiguates the general update window even though existing guide entries already cover most successful-flow behavior.",
+  "proposed_routing": "Add September 2026 Endive Invoice Item invoicing rules clearing under [[source-stripe-subscriptions-invoices#Update an Invoice Item]], with [[source-stripe-billing-subscriptions-credit-proration-deferral#Inspect or release the credit]] and [[source-stripe-api-invoiceitems-object#Eligibility and frozen fields]] navigation.",
+  "uncertainties": [
+    "No exact error code/body, partial clearing or rule-creation contract on Update, automatic invoice creation, or collection outcome is established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/endive/2026-09-30/clear-invoicing-rules-on-invoice-items says Invoice Item Update accepts invoicing_rules=\"\" to clear every existing rule on a pending unattached item and rejects nonempty assignment as unsupported. The returned property is [], and the item immediately becomes eligible for invoicing. Attempting to clear after attachment returns HTTP 400. This can release credit proration items using defer_until_credited_items_resolved (raw lines 9-15). The REST row lists InvoiceItem Update and the direct version is Stripe-Version: 2026-09-30.endive (raw lines 19-23 and raw line 73). No exact error code, invoice creation timing or collection outcome is shown.",
+    "Q2": "https://docs.stripe.com/changelog/endive/2026-09-30/clear-invoicing-rules-on-invoice-items merits source_required in Subscription Invoices → Update an Invoice Item, beside existing empty-string support. The existing credit guide says the item must remain unattached, while the dated change identifies the exact HTTP 400 and narrows the general invoice-closure rule for this field (raw lines 9-23 and raw line 73). Reference and credit workflow links are navigation (raw lines 9-15 and raw lines 159-167). Preserve clear-only request versus [] response and eligibility versus actual invoice creation."
+  }
+}

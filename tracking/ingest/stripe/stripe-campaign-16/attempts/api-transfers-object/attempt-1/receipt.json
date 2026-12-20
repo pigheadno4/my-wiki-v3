@@ -1,0 +1,71 @@
+{
+  "job_id": "api-transfers-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/transfers/object",
+  "raw_path": "raw/stripe-api-transfers-object-2026-11-07.md",
+  "raw_sha256": "47d96aec6c60a4e0435837f0c85bb669260430d1c912f46c4025f7a2516b66e6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 88
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Amount in the smallest currency unit reversed (can be less than the amount attribute on the transfer if a partial reversal was issued).",
+      "location": "raw/stripe-api-transfers-object-2026-11-07.md:49"
+    },
+    {
+      "text": "Balance transaction that describes the impact of this transfer on your account balance.",
+      "location": "raw/stripe-api-transfers-object-2026-11-07.md:52"
+    },
+    {
+      "text": "If the destination is a Stripe account, this will be the ID of the payment that the destination account received for the transfer.",
+      "location": "raw/stripe-api-transfers-object-2026-11-07.md:67"
+    },
+    {
+      "text": "If the transfer is only partially reversed, this attribute will still be false.",
+      "location": "raw/stripe-api-transfers-object-2026-11-07.md:79"
+    },
+    {
+      "text": "If null, the transfer was funded from the available balance.",
+      "location": "raw/stripe-api-transfers-object-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 158–163 and 638–644; transfer/Connect route search",
+      "finding": "Indexes Terminal Connect and Postman coverage without a dedicated Transfer object contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-connect.md",
+      "scope": "lines 50–57",
+      "finding": "Describes Terminal separate charges and transfers with tracking group and optional source charge."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "lines 29–33",
+      "finding": "Names Transfers among endpoint groups without documenting its object fields."
+    }
+  ],
+  "findings": [
+    "The Transfer object differentiates full reversal (reversed true), partial reversal (reversed false and amount_reversed can be less than amount) and reversal history.",
+    "The object correlates a balance transaction, destination Stripe account and payment at the destination, and a funding charge if source_transaction exists; source_transaction null means available-balance funding."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A Connect Transfer object route is warranted for partial-reversal interpretation, funding provenance, and destination/source reconciliation. Current Terminal and collection routes do not expose these object semantics.",
+  "proposed_routing": "Add a Connect Transfers object entry under api/transfers in wiki/stripe-index.md, with a related route from the existing Terminal Connect source.",
+  "uncertainties": [
+    "This object reference does not specify when a transfer can be created or reversed, eligibility, or payout settlement. The test example is illustrative."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/transfers/object defines the transfer resource and amount and amount_reversed in smallest currency units. A partial reversal can reverse less than amount and leaves reversed false, while reversals lists applied reversals (raw lines 42-52 and raw lines 75-79). The balance transaction records impact on the current account and destination and destination_payment correlate the Stripe account and the payment it received (raw lines 51-52 and raw lines 63-67). A non-null source_transaction identifies the funding charge, and null means available-balance funding. source_type identifies the source balance and transfer_group groups related transactions (raw lines 81-88). The test example shows an unreversed transfer with null source_transaction (raw lines 9-34). Exact reversal conditions and payout outcomes are outside the capture.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/transfers/object. Add a Connect Transfer object source indexed in wiki/stripe-index.md. The current Terminal Connect source describes grouping and charge-linked creation at lines 50-57. The Postman route simply lists the API group. Full versus partial reversal, source-charge versus available-balance funding and destination-payment correlation are substantive object semantics (raw lines 48-52, raw lines 63-67 and raw lines 75-88). The separate charges and transfers link supplies navigation. Preserve the distinction between a reversal flag and a reversal amount, and the absence of payout settlement guarantees."
+  }
+}

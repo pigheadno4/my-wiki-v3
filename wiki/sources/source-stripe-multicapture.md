@@ -41,6 +41,8 @@ The May sample uses `open` for remounting and `complete` for return-page messagi
 
 See May raw lines 137–222 and 293–308. For the separate May beta-to-GA migration, see [[source-stripe-flexible-features-migration#Multicapture|the multicapture migration guide]]. Its preconfirmation request, example `Stripe-Version` header, HTTP 400 when attempting the full remaining amount with `final_capture: false`, non-final event change and GA release without a refund object are dated to that migration context.
 
+- [[source-stripe-api-payment-intents-capture]] — Capture API parameter reference for final_capture.
+
 ## Webhooks
 
 | Event | When |

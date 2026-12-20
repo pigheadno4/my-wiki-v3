@@ -1,0 +1,84 @@
+--- wiki/sources/source-stripe-subscriptions-schedules.md
++++ wiki/sources/source-stripe-subscriptions-schedules.md
+@@ -2,10 +2,13 @@
+ title: "Stripe Subscription Schedules"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ canonical_url: https://docs.stripe.com/billing/subscriptions/subscription-schedules
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-dahlia-2026-05-27-invoice-items-discount-eligibility-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-07-29-invoice-description-footer-and-custom-fields-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-07-29-subscription-schedule-phases-trial-property-2026-11-07.md"
+   - "stripe-changelog-basil-2025-08-27-add-invoice-items-metadata-and-period-2026-11-07.md"
+   - "stripe-changelog-basil-2025-08-27-remove-schedule-phase-iterations-2026-11-07.md"
+   - "stripe-changelog-clover-2025-09-30-billing-cycle-anchor-resets-during-phase-computation-2026-11-07.md"
+@@ -131,6 +134,16 @@
+ 
+ The REST row adds `metadata` and `period` to `add_invoice_items[]` on Subscription Create and Update, to `phases[].add_invoice_items[]` on Schedule Create, Update and the Schedule object, and to `schedule_details.phases[].add_invoice_items[]` in [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]]. That last entry is a prospective input. The direct header is `Stripe-Version: 2025-08-27.basil`. Go and .NET list preview, object and Create-linked bindings without dedicated Update rows. PHP lists no binding change. (Changelog raw lines 17–29 and 31–80.)
+ 
++### May 2026 Dahlia add-on invoice item discount eligibility
++
++The May 27, 2026 Dahlia release adds optional `discountable` to each named add-on invoice item. Omitting it keeps the item eligible for discounts. Set `discountable=false` to exclude that item. The REST table lists the input at these locations:
++
++- Subscription Create and Update: `add_invoice_items[].discountable`.
++- Subscription Schedule Create and Update: `phases[].add_invoice_items[].discountable`.
++- [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]]: `schedule_details.phases[].add_invoice_items[].discountable`.
++
++The Subscription Schedule object separately returns `phases[].add_invoice_items[].discountable`. The preview entry concerns a prospective request. The changelog leaves proration treatment, discount allocation and invoice issuance unspecified. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`. See [[source-stripe-subscriptions-invoices#Adding items to invoices|adding items to invoices]] for the related item routes.
++
+ ### August 2025 preview schedule iterations removal
+ 
+ The August 27, 2025 preview changelog removes `iterations` as a phase-length request parameter from [[#November 2026 Subscription Schedule Create API|Schedule Create]] and [[#November 2026 Subscription Schedule Update API|Schedule Update]] at `phases[]`, and from [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]] at `schedule_details.phases[]`. Stripe directs Create and Update callers to use `duration`. The direct API upgrade uses `Stripe-Version: 2025-08-27.preview`. This follows the separate July Basil addition and deprecation described above.
+@@ -142,6 +155,12 @@
+ Beginning with the September 30, 2025 Clover change, [[#November 2026 Subscription Schedule Create API|creating a Schedule]] without an explicit phase `end_date` takes changes to `billing_cycle_anchor` into account when computing that date. The previous calculation used only `interval`, `interval_count`, and the previous phase’s `end_date`. An integration relying on computed dates can therefore see different values for a newly created schedule when the end date is omitted. Existing schedules are outside the change’s stated scope.
+ 
+ The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The note supplies no exact revised formula, rounding rule, worked phase dates, or error behavior. See [[source-stripe-subscriptions-billing-cycle|the billing-cycle guide]] for the separate Subscription anchor rules.
++
++### July 2026 Dahlia subscription schedule phase trial
++
++The July 29, 2026 Dahlia changelog adds `SubscriptionSchedule.phases[].trial` in the REST response. The Boolean indicates a full trial phase, during which the customer is not charged. Separately, the prose says [[source-stripe-subscriptions-schedules#Updating schedules|Schedule Update]] now accepts `trial=true` with `trial_end` when `trial_end` equals the phase’s end date. Previously the pair was treated as mutually exclusive and caused an error. The new condition lets integrations read and write back these fields together in that case. (Changelog raw lines 9–23.)
++
++Direct REST uses `Stripe-Version: 2026-07-29.dahlia`. The note gives no specific mismatch error, behavior for `trial=false`, separate Create allowance or observed invoice or payment outcome. See [[stripe-subscriptions-schedules#Phase configuration|Phase configuration]]. (Changelog raw lines 9–23 and 69–78.)
+ 
+ ## Two proration behavior settings
+ 
+@@ -160,6 +179,17 @@
+ 
+ - [[source-stripe-usage-based-billing-thresholds-setup#May 2025 Basil billing thresholds restoration]] — 2025-05-28.basil reference. Billing threshold restoration and distinct legacy usage retirement.
+ 
++### July 2026 Dahlia invoice customization and schedule phases
++
++The July 29, 2026 Dahlia changelog adds `description`, `footer` and `custom_fields` for generated invoices. Stripe says these settings apply automatically to invoices generated by the schedule or quote. Purchase order numbers and project codes are examples. The change concerns the resulting invoice’s presentation. See [[source-stripe-api-quotes-create#Overview|Quote Create]] for the Quote’s separately documented template and [[stripe-billing-quotes#Resulting billing objects|resulting billing objects]] for the Quote flow (changelog raw lines 9–15).
++
++| Resource | Create and Update inputs and returned object branches |
++| --- | --- |
++| Quote | `invoice_settings` |
++| Subscription Schedule | `default_settings.invoice_settings` and `phases[].invoice_settings` |
++
++The REST and seven SDK tables list those inputs and readback branches. Direct REST upgrade uses `Stripe-Version: 2026-07-29.dahlia`. The changelog leaves field-by-field merging between Schedule defaults and phases, clearing, previously generated invoices and rendering limits unspecified. The [[source-stripe-subscriptions-invoices#June 2026 Dahlia subscription invoice descriptions, footers and custom fields|June Subscription release]] covers the separate Subscription resource. See [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]] (changelog raw lines 19–76).
++
+ ## Phase metadata rules
+ 
+ - A non-empty phase metadata value adds or updates the key on the subscription when that phase begins.
+@@ -167,6 +197,8 @@
+ - Direct edits to subscription metadata do not update the current phase metadata.
+ 
+ ## Updating schedules
++
++- [[source-stripe-subscriptions-schedules#July 2026 Dahlia subscription schedule phase trial]] — Dated Schedule Update condition for combining `trial=true` and `trial_end`.
+ 
+ Pass all current and future phases on an update; past phases are response-only. Re-send previously configured parameters that must remain: omitted values are unset for the existing phase. An active-phase update also updates the underlying subscription. The 10-phase limit counts current and future phases, not past phases.
+ 
+@@ -239,6 +271,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-05-27-invoice-items-discount-eligibility-2026-11-07|May 2026 add-on invoice item discount eligibility changelog]]
++- [[raw/stripe-changelog-dahlia-2026-07-29-invoice-description-footer-and-custom-fields-2026-11-07|July 2026 Dahlia Subscription Schedule and Quote invoice customization changelog]]
++- [[raw/stripe-changelog-dahlia-2026-07-29-subscription-schedule-phases-trial-property-2026-11-07|July 29, 2026 Dahlia subscription schedule phase trial changelog]]
+ - [[raw/stripe-changelog-basil-2025-08-27-add-invoice-items-metadata-and-period-2026-11-07|August 27, 2025 Basil schedule invoice item metadata and period changelog]]
+ - [[raw/stripe-changelog-basil-2025-08-27-remove-schedule-phase-iterations-2026-11-07|August 27, 2025 preview schedule iterations removal changelog]]
+ - [[raw/stripe-changelog-clover-2025-09-30-billing-cycle-anchor-resets-during-phase-computation-2026-11-07|September 30, 2025 Clover schedule phase end computation changelog]]

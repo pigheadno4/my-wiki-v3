@@ -28,7 +28,7 @@ Stripe's "true pause" (`POST /v1/subscriptions/:id/pause`) halts both service de
 - `billing_mode=classic`
 - Active subscription-level free trial configured with `trial_end` or `trial_period_days`; November expressly exempts item-level trial offers
 - Status: `unpaid`, `paused`, `incomplete`, `incomplete_expired`, or `canceled`
-- Attached subscription schedule or active billing schedule; the November guide describes schedule-based pause or release, and clearing billing schedules respectively
+- Attached subscription schedule or active billing schedule; the November guide describes schedule-based pause or release, and clearing billing schedules respectively. See [[source-stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure#Invoice and schedule effects]] for the separate account-level Revenue Recovery route. If automatic pause takes effect for an eligible subscription with an attached schedule, the captured guide says Stripe replaces the schedule’s pause entries while retaining its phases.
 
 > [!warning] Contradiction
 > The May 13 capture broadly excluded active trial offers, listed attached cadences, and said schedules or cadences could not be attached while paused. The November 7 guide expressly exempts item-level trial offers and does not repeat the cadence or reverse-attachment statements. Omission alone does not prove those historical restrictions were removed. See [[source-stripe-subscriptions-pause]] and its dated raw captures.
@@ -46,6 +46,8 @@ Key parameters:
 - `bill_for[unused_time_from][type]` — credit proration for unused licensed time
 - `bill_for[outstanding_usage_through][type]` — debit for metered usage in current period
 - `invoicing_behavior` — `pending_invoice_item` (accumulate) or immediate invoice
+  - The November Pause API says `invoicing_behavior=invoice` generates an invoice only if pausing creates invoice items (raw lines 198–199).
+- [[source-stripe-subscriptions-pause#November 2026 Subscription Pause API]] — Pause mutation and its immediate-invoice condition.
 
 Effects:
 - Status → `paused` immediately
@@ -54,7 +56,7 @@ Effects:
 
 **Coupon behavior**: pause does NOT extend coupon duration — coupon retains original validity.
 
-**Customer portal**: The November guide says merchants can let customers pause their own subscriptions through a configured customer portal. The May capture described a display-only portal; configuration details are in a linked guide not reviewed here.
+**Customer portal**: The May 13, 2026 capture described a display-only portal. The separately reviewed November 7 guide documents configured self-pause for eligible subscriptions in the redesigned Customer Portal. The portal schedules the pause at period end. For service access, use the actual `customer.subscription.paused` and `customer.subscription.resumed` events, with scheduled resumption subject to successful payment. See [[source-stripe-subscriptions-pause#November 2026 Customer Portal subscription self-pause]].
 
 ## Resume API
 
@@ -81,7 +83,13 @@ Key parameters: `billing_cycle_anchor`, `proration_behavior`
 | Invoice voided before payment | Stays `paused` |
 | Pending update expires | Default `resume_on_payment_attempt`: 23 hours; `resume_on_payment_success`: 1 year. Stripe voids the invoice and leaves the subscription paused. |
 
+The November pause guide dates pending-update expiry from the resume request (guide raw lines 168 and 188). The separate Resume API describes invoice voiding after 23 hours with no payment attempt in the default branch, and after one year from invoice creation without successful payment in the success branch (Resume raw lines 182 and 185).
+
+- [[source-stripe-subscriptions-pause#November 2026 Subscription Resume API]] — Resume API, payment branches, invoice voiding and billing anchor.
+
 With default `resume_on_payment_attempt`, the resume request does not attempt payment; use `POST /v1/invoices/:id/pay`. With `resume_on_payment_success`, Stripe attempts payment when a default payment method or sufficient cash balance is available; otherwise it returns an error. Failed payment on this branch leaves the subscription paused and invoice retries may occur unless disabled. Inspect `status` and `pending_update` even after HTTP 200. See [[source-stripe-subscriptions-pause]] for the dated May and November evidence.
+
+- [[source-stripe-billing-subscriptions-pause-schedules#Dates and resume defaults]] — For schedule-attached flexible, automatic-collection subscriptions, the scheduled resume default is `resume_on_payment_success`. See its separate action-status and invoice recovery rules.
 
 ## Webhooks
 
@@ -116,3 +124,6 @@ Pre-pause invoices: still retried unless manually voided.
 
 - [[source-stripe-subscriptions-pause]] — May and November 2026 Stripe pause guide captures: flexible billing, pause billing, eligibility, portal and resume payment branches
 - [[source-stripe-subscriptions-pause-payment]] — May/November 2026 `pause_collection` guide: three invoice behaviors, Dashboard/API pause and resume, optional `resumes_at`, schedule phase boundary, and separate draft-invoice collection
+
+- [[source-stripe-billing-subscriptions-pause-schedules]] — Billing subscriptions pause schedules.
+

@@ -1,0 +1,32 @@
+---
+title: "November 2026 Stripe Apple App Store Financial Report Connector"
+type: source
+date_ingested: 2026-12-06
+original_format: webpage
+canonical_url: "https://docs.stripe.com/data/import-external-data/connectors/apple-app-store"
+raw_files:
+  - "stripe-data-import-external-data-connectors-apple-app-store-2026-11-07.md"
+tags: [stripe, data-management, apple-app-store, revenue-recognition]
+---
+
+## November 2026 Apple App Store financial report connector
+
+The November 7, 2026 [[stripe|Stripe]] guide describes importing Apple App Store financial reports daily for Stripe Revenue Recognition. It lists an active Apple Developer account with App Store Connect administrator access, Stripe Dashboard administrator access and a sale of at least one auto-renewable subscription, including an introductory-price subscription. The guide also calls for the requisite permissions, notices and consents. At least one payment or financial report must already appear in Apple's **Payments and Financial Reports** before setting up the connector. [Purpose and prerequisites](../../raw/stripe-data-import-external-data-connectors-apple-app-store-2026-11-07.md#L5-L21) · [Apple report requirement](../../raw/stripe-data-import-external-data-connectors-apple-app-store-2026-11-07.md#L34-L39)
+
+### Set up the connector
+
+Create an App Store Connect API key with the **Finance** role and store the one-time `.p8` download securely. Collect the Key ID and Issuer ID from App Store Connect and the Vendor Number from Payments and Financial Reports. In Stripe, open **Data management > Connectors** or **Revenue recognition > Data import**, add **Apple App Store**, and supply the `.p8` and the three identifiers. [Finance API key and identifiers](../../raw/stripe-data-import-external-data-connectors-apple-app-store-2026-11-07.md#L23-L39) · [Stripe connector setup](../../raw/stripe-data-import-external-data-connectors-apple-app-store-2026-11-07.md#L41-L49)
+
+### Monitor sync and maintain Apple agreement status
+
+The guide says Stripe fetches data once a day after establishing the connection. Data management shows the connection status and latest sync and lets you rename, reauthenticate or delete the connection. Stripe says syncing stops if the Apple Developer Agreement expires or the latest version is unaccepted. It sends notice to the business's primary email and directs administrators to accept or renew in App Store Connect. [Connection and agreement requirements](../../raw/stripe-data-import-external-data-connectors-apple-app-store-2026-11-07.md#L51-L62)
+
+## Related Pages
+
+- [[source-stripe-data-import-external-data-connectors-google-play#November 2026 Google Play Store external data connector|Google Play Store external data connector]]
+- [[source-stripe-data-import-external-data-connectors-s3#November 2026 Data Management inbound Amazon S3 connector|Data Management inbound Amazon S3 connector]]
+- [[stripe-financial-reporting#Related routes|Stripe financial reporting routes]]
+
+## Raw Sources
+
+- [[raw/stripe-data-import-external-data-connectors-apple-app-store-2026-11-07|November 7, 2026 Stripe Apple App Store financial report connector]]

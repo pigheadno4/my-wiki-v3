@@ -1,0 +1,52 @@
+{
+  "job_id": "changelog-basil-2025-04-30-fx-quote-api",
+  "attempt": 1,
+  "raw_sha256": "a07523b14c0f6743b32e6893f28e53f227e38c8b72618f766a6548b6a8c2db0a",
+  "source_page": "---\ntitle: \"Enable Currency Conversion Using the FX Quotes API\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-02\ncanonical_url: \"https://docs.stripe.com/payments/custom/localize-prices/fx-quotes-api\"\noriginal_format: webpage\nraw_files:\n  - \"stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07.md\"\n  - \"stripe-payments-custom-localize-prices-fx-quotes-api-2026-11-07.md\"\n  - \"stripe-fx-quotes-api-2025.md\"\ntags: [stripe, fx-quotes, currency-conversion, localization, payment-intents, exchange-rate, preview]\n---\n\n## Summary\n\n[[stripe]] offers the FX Quotes API as a **preview** service to retrieve live exchange-rate information or extended rate quotes for currency pairs. A merchant can use `exchange_rate` to pass the Stripe FX fee into a localized price or `base_rate` to absorb it, then attach an eligible quote ID to a PaymentIntent or Transfer for supported usage. A quote is not an FX transaction offer, permanent lock guarantee, completed payment or settlement. It may be withdrawn or invalidated. The feature is limited by access, MCC, currency pair, region, usage type and lock duration.\n\n## Access, examples and terms\n\nRequest access through Stripe's form; certain MCCs are unsupported. Use must relate to commercial goods and services sold on Stripe; selective use of extended quotes only when favorable is prohibited. Stripe may change supported currencies without notice. The page's **Ruby beta SDK example** uses `stripe 14.0.0-beta.1` and `2025-07-30.preview`; the **direct secret-key curl example** instead sends `Stripe-Version: 2025-03-31.preview`. These are separate documented examples, not proof that either version is interchangeable across interfaces or that the beta SDK is required for direct curl. Secret-key operations belong on a server.\n\nThe quote request example uses `POST /v1/fx_quotes` with `to_currency`, `from_currencies[]` and `lock_duration`. The returned `fx_quote` identity has `rates[currency].exchange_rate`, `rate_details.base_rate`, `fx_fee_rate`, `duration_premium`, `lock_expires_at`, `lock_status`, and a usage type. The US-merchant example divides 100 USD by EUR→USD `exchange_rate` 1.06053 to show 94.29 EUR with FX fee passed to the customer, or by `base_rate` 1.08295 to show 92.34 EUR while absorbing it. Cross-border payment-method fees can also apply separately.\n\n### April 2025 FX Quote API preview\n\nThe April 30, 2025 announcement says the FX Quote API exposes Stripe’s then-current rates across the 135+ currencies Stripe supported and can extend a rate for 5 minutes, 1 hour, or 24 hours. It describes attaching an extended quote to a PaymentIntent or Transfer to use the quoted rate. This is the announcement’s currency scope. See the guide below for its lock and product details.\n\nThe REST table for `2025-04-30.preview` adds the `FxQuote` resource and its Create, List, and Retrieve endpoints. It lists `fx_quote` on PaymentIntent Create, Update, and Confirm requests and on the PaymentIntent object, and on the Transfer Create request and Transfer object. The PHP `fx_quote` row lists only the two objects. The REST table lists `fx_quote.expired` as an `Event.type` value and separately as a value accepted in `enabled_events` when creating or updating a webhook endpoint. The repeated `Event.type` row adds no second named event.\n\nThe release’s direct REST upgrade used `Stripe-Version: 2025-04-30.preview`. It separately directed SDK users to their corresponding versions, with beta versions in the SDK upgrade sections, and called for a webhook endpoint API version upgrade and integration testing. The guide examples above pin their own API versions.\n\n## Locks, fees and usage\n\n| `lock_duration` | Group 1 fee | Group 2 fee |\n| --- | --- | --- |\n| `none` | no extended-rate fee; current live informational quote | no extended-rate fee |\n| `five_minutes` | 0.07% | 0.12% |\n| `hour` | 0.10% | 0.15% |\n| `day` | 0.20% | 0.30% |\n\nA pair involving a Group 2 currency uses the Group 2 premium; same-group pairs use that group's premium. **INR is Group 1 in both captures**, alongside USD, EUR, GBP and others. BRL, CNY, KRW, MXN and PLN are Group 2 examples. The older source summary mistakenly put INR in Group 2. The table is a fee-group list, not proof that a given merchant may lock a given pair.\n\nUse a locked quote before `lock_expires_at`; significant rate movement can invalidate it sooner and change `lock_status` to `expired`. `fx_quote.expired` covers natural expiry **or** significant drift. Attaching an expired quote to a PaymentIntent or Transfer returns HTTP 400 with `payment_intent_fx_quote_invalid` or `transfers_fx_quote_invalid`, respectively; create a new quote and update prices. A mid-market fallback applies in some non-card payment methods taking more than 24 hours when an extended quote expires or becomes unusable; it is not a general lock guarantee. Disputes and refunds use the **current** exchange rate, not the former locked rate.\n\n### Example inconsistency and minor units\n\nThe UK/US sample prose asks for `hour` but its curl quote request sends `lock_duration=day`. It says 125 USD, while the PaymentIntent request sends `amount=125`, which is **125 minor units**, not 125 USD for a two-decimal currency. Stripe API `amount` requires integer minor units; convert and round for the target currency, including zero-decimal currencies, before using an example. The sample PaymentIntent attaches `fx_quote=fxq_...` but does not prove creation, confirmation or settlement.\n\n## Preview availability by region and usage (2026-11-07)\n\nThe earlier **2026-04-21** capture listed 33 countries in one flat preview list. The newer capture uses the following region/usage/duration matrix; `EU` is an aggregate row and does not alone prove withdrawal of individual EU countries from the older list. A listed preview region is not merchant-specific approval. `none` informational quotes are available for a usage type wherever a lock for that usage type is listed.\n\n| Region | Payment locks | Transfer locks |\n| --- | --- | --- |\n| AU | five minutes, hour | five minutes, hour |\n| BR | five minutes, hour | unsupported |\n| CA | five minutes, hour, day | five minutes, hour |\n| EU | five minutes, hour, day | five minutes, hour |\n| GI | five minutes, hour, day | five minutes, hour |\n| HK | five minutes, hour | five minutes, hour |\n| IN | five minutes, hour | unsupported |\n| JP | five minutes, hour | unsupported |\n| MY | five minutes, hour | unsupported |\n| MX | five minutes, hour | five minutes, hour |\n| NZ | five minutes, hour | five minutes, hour |\n| NO | five minutes, hour, day | five minutes, hour |\n| SG | five minutes, hour | five minutes, hour |\n| CH | five minutes, hour, day | five minutes, hour |\n| TH | five minutes, hour | unsupported |\n| AE | five minutes, hour | five minutes, hour |\n| GB | five minutes, hour, day | five minutes, hour |\n| US | five minutes, hour, day | five minutes, hour |\n\nThe November wording says the two fee groups cover currencies **supported by the API**, while the earlier page described currencies **supported for locking**; their lists and fees otherwise match. This wording change does not by itself establish account-specific presentment or payment acceptance.\n\n## Related\n\n- [[stripe]] — Stripe company page.\n- [[stripe-fx-quotes-api]] — concept overview.\n- [[source-stripe-checkout-local-currency]] — local-currency options.\n- [[stripe-adaptive-pricing]] — automatic localization alternative.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07|April 30, 2025 FX Quote API preview changelog]]\n- [[raw/stripe-payments-custom-localize-prices-fx-quotes-api-2026-11-07]] — full webpage capture fetched 2026-11-07 (229 lines).\n- [[raw/stripe-fx-quotes-api-2025]] — earlier full webpage capture fetched 2026-04-21 (229 lines); filename's year is not the fetch date.\n",
+  "quotes": [
+    {
+      "text": "Extend a given rate for 5 minutes, 1 hour, or 24 hours.",
+      "location": "raw/stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07.md:11"
+    },
+    {
+      "text": "`create`, `list`, `retrieve`",
+      "location": "raw/stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07.md:28"
+    },
+    {
+      "text": "`fx_quote` | Added | [PaymentIntent#confirm]",
+      "location": "raw/stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07.md:32"
+    },
+    {
+      "text": "`fx_quote.expired` | Added | [WebhookEndpoint#create.enabled_events]",
+      "location": "raw/stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07.md:37"
+    },
+    {
+      "text": "`Stripe-Version: 2025-04-30.preview`",
+      "location": "raw/stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07.md:174"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-basil-2025-04-30-fx-quote-api-reciprocal",
+        "target_path": "wiki/concepts/stripe-fx-quotes-api.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Definition",
+        "proposed_markdown": "- [[source-stripe-fx-quotes-api#April 2025 FX Quote API preview|April 2025 FX Quote API preview]] — See the April 2025 FX Quote API preview for its original REST operations, version header, and expiry event registration.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07.md",
+  "status": "candidate_ready"
+}

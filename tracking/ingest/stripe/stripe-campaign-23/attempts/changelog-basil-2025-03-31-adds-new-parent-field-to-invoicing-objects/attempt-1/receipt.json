@@ -1,0 +1,76 @@
+{
+  "job_id": "changelog-basil-2025-03-31-adds-new-parent-field-to-invoicing-objects",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-03-31/adds-new-parent-field-to-invoicing-objects",
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-adds-new-parent-field-to-invoicing-objects-2026-11-07.md",
+  "raw_sha256": "e2180bc472ab47f1684728ef11510ac5654d239bace8f523fda5438e3d81cdb1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 207
+    }
+  ],
+  "quotes": [
+    {
+      "text": "It replaces top level fields that we previously used to reference these objects.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-adds-new-parent-field-to-invoicing-objects-2026-11-07.md:9"
+    },
+    {
+      "text": "`invoice.parent.subscription_details.subscription` (verify `invoice.parent.type` is `subscription_details`)",
+      "location": "raw/stripe-changelog-basil-2025-03-31-adds-new-parent-field-to-invoicing-objects-2026-11-07.md:23"
+    },
+    {
+      "text": "`invoiceitem.parent.subscription_details.subscription` (verify `invoiceitem.parent.type` is `subscription_details`)",
+      "location": "raw/stripe-changelog-basil-2025-03-31-adds-new-parent-field-to-invoicing-objects-2026-11-07.md:31"
+    },
+    {
+      "text": "`line_item.parent.subscription_item_details.subscription_item` (verify `line_item.parent.type` is `subscription_item_details`)",
+      "location": "raw/stripe-changelog-basil-2025-03-31-adds-new-parent-field-to-invoicing-objects-2026-11-07.md:36"
+    },
+    {
+      "text": "`Stripe-Version: 2025-03-31.basil`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-adds-new-parent-field-to-invoicing-objects-2026-11-07.md:118"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1032-1033, 1053, 1062",
+      "finding": "Indexes the three separate object references that need coordinated migration lookup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "lines 15-35, 65-69",
+      "finding": "Has prior version field migration and current line collection context. It does not document the March Basil parent conversion."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoiceitems-object.md",
+      "scope": "lines 12-26",
+      "finding": "Describes the separate Invoice Item source and has no equivalent type-guarded migration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-line-item-object.md",
+      "scope": "lines 12-14, 36-38",
+      "finding": "Describes nullable parent and the Invoice Item parent fixture, without documenting the versioned subscription-item path."
+    }
+  ],
+  "findings": [
+    "Basil 2025-03-31 adds parent to Invoice, Invoice Item and Invoice Line Item as a provenance field and replaces former top-level fields.",
+    "The concrete replacements for the two subscription fields and one subscription item field have different parent.type requirements. The prose says deprecated while the REST table shows removed."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Three resource-specific migration maps and discriminator checks fill an actionable gap for callers that read removed top-level fields.",
+  "proposed_routing": "Add a dated March 2025 Basil parent migration section in wiki/sources/source-stripe-api-invoices-object.md, with direct cross-links from wiki/sources/source-stripe-api-invoiceitems-object.md and wiki/sources/source-stripe-api-invoice-line-item-object.md.",
+  "uncertainties": [
+    "The note does not enumerate all parent variants or exact nested replacements for every old field. It provides no response examples, historical replay rules or failure behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-03-31/adds-new-parent-field-to-invoicing-objects documents the breaking 2025-03-31.basil addition of parent to Invoice, Invoice Item and Invoice Line Item to describe the object that generated each. The prose calls prior fields deprecated, and the REST table marks the relevant old top-level fields Removed. Invoice loses quote, subscription, subscription_details and subscription_proration_date. Invoice Item loses subscription and subscription_item. Invoice Line Item loses invoice_item, proration, proration_details, subscription, subscription_item and type (raw lines 9-15, raw lines 45-52). The illustrated reads use invoice.parent.subscription_details.subscription or invoiceitem.parent.subscription_details.subscription when the corresponding parent.type is subscription_details, and line_item.parent.subscription_item_details.subscription_item when parent.type is subscription_item_details (raw lines 17-41). Ruby reports no SDK impact while the named counterparts show field changes. The upgrade section gives version, SDK and webhook instructions (raw lines 54-207). It leaves the full variant schema and runtime examples open.",
+    "Q2": "https://docs.stripe.com/changelog/basil/2025-03-31/adds-new-parent-field-to-invoicing-objects merits source_required for the breaking provenance-field migration and the resource-specific discriminator checks (raw lines 9-52). Add a dated migration section in wiki/sources/source-stripe-api-invoices-object.md with direct links from wiki/sources/source-stripe-api-invoiceitems-object.md and wiki/sources/source-stripe-api-invoice-line-item-object.md. The current Line Item route already describes its nullable parent but leaves old-to-new paths unresolved. Preserve the 2025-03-31.basil scope (raw line 118), deprecation prose versus Removed REST rows, and explicit type guards. Resource and related-change links serve navigation (raw lines 45-52, raw lines 202-207). Avoid extrapolating unshown nested paths or replay behavior."
+  }
+}

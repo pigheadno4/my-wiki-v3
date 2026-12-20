@@ -1,0 +1,70 @@
+{
+  "job_id": "billing-contracts-automatic-collection",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/contracts/automatic-collection",
+  "raw_path": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md",
+  "raw_sha256": "b5f4429c14c68ccdb5cdc5cdb99b42676e3d50ba84f0863fa35e9f3054eaf19a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 124
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The contract-level default payment method takes precedence over the customer’s.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:15"
+    },
+    {
+      "text": "Stripe never rolls back an activation or an update after a payment failure.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:58"
+    },
+    {
+      "text": "Stripe uses this order: `unpaid`, `blocked`, `past_due`, then `current`.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:73"
+    },
+    {
+      "text": "Exhausting payment retries doesn’t make the contract `unpaid` before that deadline.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:77"
+    },
+    {
+      "text": "Invoices created while the contract was `unpaid` keep `auto_advance=false` and stay in draft.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:110"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Contract and collection-method lookup including line 661",
+      "finding": "Indexes standard Billing collection but no equivalent contract recovery route surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-collection-method.md",
+      "scope": "lines 13–41",
+      "finding": "Standard invoices/subscriptions collection paths and configurable subscription settings have a separate scope."
+    }
+  ],
+  "findings": [
+    "Contracts private preview separates lifecycle status from collection status, and considers processing and authentication-pending invoices in automatic-collection recovery.",
+    "Nonconfigurable 15-day and 30-day unpaid clocks use different anchors. After recovery, existing unpaid-era drafts do not auto-advance."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Contract-specific payment prerequisites, independent active/unpaid states and recovery deadlines materially differ from ordinary invoice and subscription guidance.",
+  "proposed_routing": "Add an automatic-collection section under Billing Contracts and link it from the standard collection-method guide with separate scope.",
+  "uncertainties": [
+    "No private-preview eligibility, automatic provisioning or actual successful collection is evidenced."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/contracts/automatic-collection describes private-preview Contracts using `charge_automatically` in a `2026-10-28.preview` example. Attach the method to the customer. The contract default takes precedence over customer invoice settings; a mandate-requiring card as effective default or `time_until_due` with automatic charging yields a validation error (raw lines 9-26). Activation finalizes a first invoice when applicable and can remain active through processing or failure. Failed invoices do not roll back activation or immediate updates, and provisioning stays with the integration (raw lines 58-64). Collection status is separate and prioritizes unpaid, blocked, past due, then current. A failed finalization can make it `blocked`. Find the draft invoice, check `last_finalization_error`, fix the issue and then finalize or delete the invoice. Invoices awaiting a first attempt can be `current`, and a temporary payment error can also leave the contract `current` before the deadline (raw lines 66-80). For automatic collection, declined, processing or authentication-pending makes it past due, with unresolved payment becoming unpaid 15 days from finalization regardless of retries. For send_invoice, the due date starts the 30-day unpaid clock. Both deadlines are fixed. Paying, voiding or marking an invoice uncollectible stops that invoice from holding the contract `past_due` or `unpaid`. Others can remain outstanding, and a return to `current` does not prove they were all paid (raw lines 66-80). Monitor contract and invoice events, and use invoice checks and hosted recovery where needed (raw lines 82-104). Recurring invoices created while unpaid remain draft with `auto_advance=false` even after recovery; new invoices resume normal advancement (raw lines 106-110). The capture does not prove account access or payment success.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/billing/contracts/automatic-collection. Stripe index’s collection-method source describes standard invoices/subscriptions, so transferring its configurable subscription recovery terms to Contracts would be misleading. This capture supplies factual private-preview rules for payment-method precedence, activation and collection status, deadlines and draft behavior (raw lines 13-17, raw lines 58-80 and raw lines 106-110). Link under Billing Contracts, keeping recovery and access policy with the integration and preserving the difference between current status and actual invoice payment (raw lines 89-104). Linked method, sandbox and test clock pages are navigation, and the example does not establish live availability (raw lines 23-56 and raw lines 112-124)."
+  }
+}

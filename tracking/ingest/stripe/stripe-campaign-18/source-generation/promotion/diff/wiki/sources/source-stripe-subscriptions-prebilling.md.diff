@@ -1,0 +1,20 @@
+--- wiki/sources/source-stripe-subscriptions-prebilling.md
++++ wiki/sources/source-stripe-subscriptions-prebilling.md
+@@ -28,6 +28,8 @@
+ - `billing_schedules[]` defines which items are prebilled and through what end date. `applies_to[]` targets specific price IDs. Omit it to cover applicable licensed-price items that cycle before the end date. Metered usage items are excluded and cannot be selected by `applies_to[price]`.
+ - The November API examples distinguish Accounts v2 `customer_account` from Customers v1 `customer`; both use flexible billing. Dashboard creation selects all items, while the API can target selected items.
+ 
++- [[source-stripe-subscriptions-trial-offers#Trial state, renewal and payment method]] — Trial Offer renewal guide. The missing-payment-method override applies when prebilling extends past trial end.
++
+ ## `bill_until` and end date
+ 
+ `bill_until.type` accepts `duration` with `interval` and `interval_count`, or a `timestamp` Unix end date. The November capture describes the duration as measured from the **current date** (for example, two months); it does not give complete arithmetic for an already-running off-anchor or mixed-interval subscription.
+@@ -48,6 +50,8 @@
+ 
+ For the November early-renewal example, update on the desired early billing date with `bill_until` at the upcoming period end and `always_invoice`. Its early-cancellation-fee example updates through the committed term with `always_invoice`, then cancels after a successful update using `prorate=false`; it illustrates invoice generation/finalization, not legal fee entitlement or successful collection. `invoice.created` and `invoice.finalized` differ from `invoice.payment_succeeded` and `invoice.payment_failed`; the example grants access to prepaid periods on payment success.
+ 
++- [[source-stripe-billing-subscriptions-sales-led-billing#Prebilling example]] — Dated private-preview prebilling example within the sales-led workflow.
++
+ ## Limitations and dated uncertainty
+ 
+ - Subscription schedules and schedule-backed subscriptions are incompatible with prebilling. Expired `billing_schedules` entries remain; clear them with an empty value before later creating a subscription schedule.

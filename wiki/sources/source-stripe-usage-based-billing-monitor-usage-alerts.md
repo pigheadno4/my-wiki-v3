@@ -31,6 +31,8 @@ Hub page for UBB monitoring. Introduces two mechanisms — usage alerts (notify 
 - Per-package tiered pricing not supported
 - Invoiced amount may slightly exceed threshold (not triggered at exact moment)
 
+- [[raw/stripe-billing-subscriptions-usage-based-monitor-2026-11-07]] — Monitor usage with alerts.
+
 ## Raw Sources
 
 - [[stripe-usage-based-billing-monitor-usage-alerts-2025]] — verbatim webpage content (38 lines, hub page)

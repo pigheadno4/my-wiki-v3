@@ -53,3 +53,6 @@ The May mobile and legacy Elements guides allow an optional descriptor of up to 
 ## Related raw API references
 
 - [[raw/stripe-payments-p24-accept-a-payment-2026-11-07|2026-11-07 navigation index]] — Checkout, Elements, iOS, Android, and React Native variant links
+
+- [[raw/stripe-js-payment-intents-confirm-p24-payment-2026-11-07]] — November 2026 raw reference — Confirm a Przelewy24 payment.
+

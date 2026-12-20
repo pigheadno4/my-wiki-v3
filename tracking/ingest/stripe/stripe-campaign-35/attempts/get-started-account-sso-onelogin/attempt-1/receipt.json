@@ -1,0 +1,79 @@
+{
+  "job_id": "get-started-account-sso-onelogin",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/account/sso/onelogin",
+  "raw_path": "raw/stripe-get-started-account-sso-onelogin-2026-11-07.md",
+  "raw_sha256": "0a32e63e493b903644a0ed1df7b08ee0a41d13e00bb88fdb03e5fc18cfed686a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 108
+    },
+    {
+      "start": 109,
+      "end": 159
+    },
+    {
+      "start": 160,
+      "end": 212
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The only available Stripe app is for password-based authentication.",
+      "location": "raw/stripe-get-started-account-sso-onelogin-2026-11-07.md:39"
+    },
+    {
+      "text": "**SAML Test Connector (IdP w/ attr w/ sign response)**",
+      "location": "raw/stripe-get-started-account-sso-onelogin-2026-11-07.md:42"
+    },
+    {
+      "text": "set the **Signature Algorithm** to `SHA-256`.",
+      "location": "raw/stripe-get-started-account-sso-onelogin-2026-11-07.md:49"
+    },
+    {
+      "text": "Existing role assignments carry over when you switch.",
+      "location": "raw/stripe-get-started-account-sso-onelogin-2026-11-07.md:112"
+    },
+    {
+      "text": "You can’t revoke access for the owner of a Stripe account.",
+      "location": "raw/stripe-get-started-account-sso-onelogin-2026-11-07.md:208"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1037–1047",
+      "finding": "The additional documentation lists the account guide and distinct Entra ID and Google Workspace paths."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-sso.md",
+      "scope": "November 2026 Stripe account single sign-on, Provisioning and removal and Related Pages, lines 12–32",
+      "finding": "Covers account SSO authority and generic lifecycle, naming OneLogin but omitting its connector and setup."
+    }
+  ],
+  "findings": [
+    "The November guide uses the generic OneLogin SAML Test Connector rather than the password-based Stripe app, with exact configuration, SHA-256 and identity-provider metadata mapping (raw lines 37-50, raw lines 126-153).",
+    "Role migration into Dashboard preserves assignments. The reverse change while SSO is Required can lock users out. Active revocation with account role none has an owner exception; passive revocation depends on Required enforcement (raw lines 110-124, raw lines 193-212)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "General and other-provider SSO guides do not establish the OneLogin connector risk, exact endpoints, provider metadata and parameter mapping.",
+  "proposed_routing": "Add wiki/sources/source-stripe-get-started-account-sso-onelogin.md under wiki/stripe-index.md#Additional Stripe documentation and link from wiki/sources/source-stripe-get-started-account-sso.md#Related Pages.",
+  "uncertainties": [
+    "OneLogin connector availability is a dated observation. The capture gives no validation run, session termination timing or role precedence.",
+    "The mapping field starts with an abbreviated Stripe-Role- example but the later assertion includes an account suffix. The IdP-initiated subsection references service-provider initiation; do not infer universal IdP compatibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/sso/onelogin documents verifying each business email domain and retaining its Stripe DNS TXT entry. Verification can take at least 24 hours in some cases. In the November capture the OneLogin Stripe app is password-based, so use SAML Test Connector (IdP w/ attr w/ sign response), dashboard.stripe.com/saml/metadata as HTTPS Audience, dashboard.stripe.com/login/saml/consume as HTTPS Recipient/Validator/Consumer and SHA-256 signatures (raw lines 21-50). The OneLogin roles use a SAML parameter per account and semicolons for multiple roles. The prose abbreviates Stripe-Role- and the revocation fixture includes the account suffix. Role changes become visible on next sign-in with the updated assertion (raw line 11, raw lines 52-107, raw lines 197-208). Dashboard assignment is an alternative that carries over existing roles. SCIM synchronization can support groups. Switching back under Required mode can lock out users, including admins, with missing or bad role claims (raw lines 110-124). In Stripe use OneLogin's Issuer URL, SAML 2.0 Endpoint (HTTP), and X.509 certificate, then test before choosing Off, Optional or Required (raw lines 126-163). The guide covers Stripe sign-in and a scoped SSO URL. A SAML role none actively revokes access for the account except for its owner, while preventing IdP authentication is the separate passive route in Required mode (raw lines 165-212). No current connector or successful session behavior is established.",
+    "Q2": "https://docs.stripe.com/get-started/account/sso/onelogin warrants source_required. Place wiki/sources/source-stripe-get-started-account-sso-onelogin.md in wiki/stripe-index.md#Additional Stripe documentation, and cross-link wiki/sources/source-stripe-get-started-account-sso.md#Related Pages. The account overview covers SAML/SCIM, but this capture provides connector selection, exact endpoint and provider mappings, account-scoped role assignment and mode limits (raw lines 37-61, raw lines 95-124, raw lines 126-163, raw lines 193-212). Treat organization, role inventory and troubleshooting links as navigational. Retain dated connector status, the abbreviated mapping wording and the owner exception scoped to the active revocation section. Keep the IdP-initiated subsection’s reference to service-provider support without extrapolating an unconditional compatibility guarantee (raw lines 95-99, raw lines 175-191, raw lines 197-212)."
+  }
+}

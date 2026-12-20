@@ -2,10 +2,12 @@
 title: "Stripe Terminal: Save Directly Without Charging"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/features/saving-payment-details/save-directly"
 raw_files:
+  - "stripe-changelog-basil-2025-03-31-terminal-mobile-wallets-setup-intents-error-code-2026-11-07.md"
+  - "stripe-api-terminal-readers-process-setup-intent-2026-11-07.md"
   - "stripe-terminal-save-directly-2025.md"
 tags: [stripe, stripe-terminal, saved-payment-methods, generated-card, setup-intents, allow-redisplay, compliance]
 ---
@@ -35,6 +37,14 @@ The 2026-05-01 [[stripe]] Terminal guide describes saving details from a present
 
 The platform sections of the 2026-05-01 guide contain their respective cancellation examples. For separately documented iOS and Android SDK 6.0.0 consent and model migrations, see [[stripe-terminal-save-payment-details]].
 
+### November 2026 Terminal Process SetupIntent API
+
+The [November 7 Reader reference](https://docs.stripe.com/api/terminal/readers/process_setup_intent) documents `POST /v1/terminal/readers/{id}/process_setup_intent` to initiate a SetupIntent on a Reader. The Reader ID, SetupIntent ID, and `allow_redisplay` are required. `allow_redisplay` controls saved-method display in a checkout. `always` allows display across checkout flows and `limited` restricts it. The reference describes `unspecified` as the value for payment methods whose redisplay setting was never set, while the request still requires the field. Follow the consent workflow described above (Process SetupIntent raw lines 5–7 and 58–76).
+
+Optional `process_config` supplies setup-specific overrides such as MOTO and customer cancellation. The `2026-10-28.endive` sample uses `allow_redisplay=always` and illustrates an updated, non-live simulated Reader with `action.type=process_setup_intent` and `action.status=in_progress`. The returned Reader does not demonstrate a completed setup (Process SetupIntent raw lines 9–56 and 78–83).
+
+- [[raw/stripe-changelog-acacia-2024-09-30-terminal-remove-customer-consent-require-allow-redisplay-2026-11-07]] — Acacia Terminal consent and allow_redisplay migration.
+
 ## Retrieving the generated_card
 
 After successful setup, the SetupIntent status is `succeeded`. Check `SetupAttempt.payment_method_details.card_present.generated_card` for the reusable `card` PaymentMethod. The value can be empty for unsupported methods. The `card_present` PaymentMethod in `SetupIntent.payment_method` represents the physically presented instrument and cannot be charged online.
@@ -47,6 +57,12 @@ Attach an available `generated_card` to the Customer before reuse. It attaches a
 - Pass `off_session=true` at PaymentIntent confirmation for a saved mobile wallet charge.
 - If the customer is present in the checkout flow, use Apple Pay or Google Pay to prompt for payment method presentment.
 
+### March 2025 Basil Terminal mobile wallet setup error
+
+The March 31 release pins `Stripe-Version: 2025-03-31.basil`. It adds `setup_intent_mobile_wallet_unsupported` when setup confirmation fails because the presented payment method is a mobile wallet. The release describes the failure as a SetupAttempt confirmation in its opening and as a SetupIntent confirmation in its impact text (changelog raw lines 9–13, 61–68).
+
+The REST enum row lists `SetupAttempt.setup_error.code`, `SetupIntent.last_setup_error.code`, `PaymentIntent.last_payment_error.code`, `Invoice.last_finalization_error.code` and `StripeError.code`. The row lists schema locations without establishing the same runtime failure on every listed object. SDK binding coverage is separate (changelog raw lines 17–57). The note gives no brand or Reader eligibility, example error response or retry rule. The successful saved-wallet reuse path above has its own scope. See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+
 ## See Also
 
 - [[stripe-terminal-save-payment-details]] — concept page
@@ -54,6 +70,8 @@ Attach an available `generated_card` to the Customer before reuse. It attaches a
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-03-31-terminal-mobile-wallets-setup-intents-error-code-2026-11-07|March 31, 2025 Basil mobile wallet setup error changelog]]
+- [[raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07|Terminal Process SetupIntent API, captured 2026-11-07]]
 - [[raw/stripe-terminal-save-directly-2025|Stripe Terminal integration guide captured 2026-05-01]] — five platform bodies
 
 ## Related raw API references

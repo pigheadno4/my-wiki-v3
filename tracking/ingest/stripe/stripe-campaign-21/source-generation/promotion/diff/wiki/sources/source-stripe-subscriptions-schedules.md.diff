@@ -1,0 +1,71 @@
+--- wiki/sources/source-stripe-subscriptions-schedules.md
++++ wiki/sources/source-stripe-subscriptions-schedules.md
+@@ -6,6 +6,7 @@
+ canonical_url: https://docs.stripe.com/billing/subscriptions/subscription-schedules
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-2019-10-17-updates-subscription-renewal-properties-2026-11-07.md"
+   - "stripe-api-subscription-schedules-2026-11-07.md"
+   - "stripe-api-subscription-schedules-cancel-2026-11-07.md"
+   - "stripe-api-subscription-schedules-create-2026-11-07.md"
+@@ -74,6 +75,14 @@
+ 
+ For `end_behavior`, the prose defines `release` as the default that keeps the underlying Subscription running and `cancel` as ending it. The enum also lists `none` and `renew` without defining their effects. The empty JSON fixture provides no example populated object or evidence of accepting either value on writes (raw lines 5–11 and 48–58).
+ 
++- [[source-stripe-subscriptions-schedules#October 2019 Subscription Schedule renewal behavior]] — Separate October 2019 readback and renewal behavior for legacy schedules.
++
++### October 2019 Subscription Schedule renewal behavior
++
++The [October 17, 2019 changelog note](https://docs.stripe.com/changelog/2019-10-17/updates-subscription-renewal-properties), captured November 7, 2026, renames `renewal_behavior` to `end_behavior` and removes `renewal_interval` (raw lines 9–12). Reading under the described version returns `end_behavior=cancel` for a schedule previously written with `renewal_behavior=none`. A schedule previously set to `renewal_behavior=renew` still reads back `end_behavior=renew` under that version. This legacy `renew` state is read-only. The note says callers can no longer set `end_behavior=renew` or update `renewal_interval` (raw lines 14–18).
++
++The REST matrix links later `2024-06-20` references and separately shows a type comparison under the old `SubscriptionSchedule.renewal_behavior` name. The REST upgrade header uses `Stripe-Version: 2019-10-17` (raw lines 22–32 and 101–108). The dated readback rule addresses historical schedules. See the [[#November 2026 Subscription Schedule Object|November Schedule Object]], [[#November 2026 Subscription Schedule Create API|Create]] and [[#November 2026 Subscription Schedule Update API|Update]] passages for their enum and write-evidence scope. See [[stripe-subscriptions-schedules#Key behaviors|Subscription Schedule behaviors]] and the [[source-stripe-api-changelog#Historical release references|Stripe API Changelog archive]] for related navigation.
++
+ ### November 2026 Subscription Schedule Release API
+ 
+ The [November 7 Release reference](https://docs.stripe.com/api/subscription_schedules/release) documents `POST /v1/subscription_schedules/{id}/release` for `not_started` or `active` schedules. Release stops scheduling phases immediately and keeps an existing Subscription in place. If there is a managed Subscription, the schedule's `subscription` property is removed and its ID is set on `released_subscription` (raw lines 5–7 and 20–26).
+@@ -87,6 +96,10 @@
+ - `trial_end` can end before the phase end or at the phase end.
+ - A phase can configure items, discounts, quantities, billing cycle anchor, taxes, and metadata, subject to the particular API or Dashboard path.
+ 
++- [[raw/stripe-changelog-2019-11-05-nests-subscription-schedule-settings-2026-11-07]] — 2019-11-05 archived Stripe API reference. Subscription Schedule settings nesting.
++
++- [[raw/stripe-changelog-2020-08-27-renames-phases-attributes-subscription-schedules-2026-11-07]] — 2020-08-27 archived Stripe API reference. Subscription Schedule phase attribute renames.
++
+ ## Two proration behavior settings
+ 
+ | Setting | Scope | Values |
+@@ -94,6 +107,8 @@
+ | Top-level `proration_behavior` | A schedule update affecting the current phase | `create_prorations` (default), `none`, `always_invoice` |
+ | Per-phase `proration_behavior` | Proration when entering that phase | Same three values |
+ 
++- [[raw/stripe-changelog-2020-08-27-deprecates-prorate-parameters-subscriptions-2026-11-07]] — 2020-08-27 archived Stripe API reference. Subscription and schedule proration-parameter migration.
++
+ ## Phase attribute inheritance and tax
+ 
+ Five attributes can be set at both `default_settings` and phase level: `automatic_tax`, `billing_thresholds`, `collection_method`, `default_payment_method`, and `invoice_settings`. A phase value overrides the schedule default; absent both, customer or account defaults apply.
+@@ -125,6 +140,8 @@
+ `end_behavior` prose defines default `release` as preserving the underlying Subscription and `cancel` as ending it. The enum also lists `none` and `renew` without explaining them. Both the fixture's prerequisite Create and its `2026-10-28.endive` secret-key Update request supply `end_behavior=release`. The non-live response shows a `not_started` schedule with no associated Subscription, leaving a change in end behavior and actual release unverified (raw lines 17–18, 22–27, 60–99 and 107–117).
+ 
+ - [[source-stripe-billing-subscriptions-pause-schedules#Action statuses and resumption invoices]] — Exact November schedule-based immediate resume guide and outcome boundaries.
++
++- [[source-stripe-subscriptions-schedules#October 2019 Subscription Schedule renewal behavior]] — Separate October 2019 readback and renewal behavior for legacy schedules.
+ 
+ ## Direct subscription updates on schedule-attached subscriptions
+ 
+@@ -155,6 +172,8 @@
+ 
+ The `2026-10-28.endive` fixture requests a one-month phase. The test-mode `not_started` response instead shows phase boundaries `1787130418` and `1818666418`, 365 days apart, and no Subscription. This example does not establish the resulting duration for the request (raw lines 20–31, 64–78 and 90–105).
+ 
++- [[source-stripe-subscriptions-schedules#October 2019 Subscription Schedule renewal behavior]] — Separate October 2019 readback and renewal behavior for legacy schedules.
++
+ ## Preview and Dashboard boundaries
+ 
+ The API can preview an existing schedule with an invoice preview using its schedule ID, or preview proposed phases through `schedule_details.phases`. Preview is prospective and does not establish invoice finalization or payment. Dashboard paths in the November capture include create, edit, preview, and cancel; release is shown through the API. Dashboard availability for every account or editor variant is not established by this capture.
+@@ -172,6 +191,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-2019-10-17-updates-subscription-renewal-properties-2026-11-07|October 17, 2019 Subscription Schedule renewal change, captured November 7, 2026]]
+ - [[raw/stripe-api-subscription-schedules-2026-11-07|Subscription Schedules API family, captured 2026-11-07]]
+ - [[raw/stripe-api-subscription-schedules-cancel-2026-11-07|Cancel a Subscription Schedule API, captured 2026-11-07]]
+ - [[raw/stripe-api-subscription-schedules-create-2026-11-07|Create a Subscription Schedule API, captured 2026-11-07]]

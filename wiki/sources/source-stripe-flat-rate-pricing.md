@@ -20,7 +20,7 @@ The May 12 and November 7, 2026 [[stripe]] guides describe flat-rate [[stripe-su
 Create a named Product in the Product catalog and optionally add a description. Add a recurring flat-rate Price for each offered interval and save the Product with its Prices.
 
 > [!note] Product and Price edits
-> Both flat-rate captures describe an edit cutoff at subscription creation within the Dashboard setup steps. The separate [[source-stripe-products-prices#Product and Price lifecycle|catalog management guide]] describes editing existing Products in the Dashboard or through the API. Its April and November editions list `metadata`, `nickname`, and `active` in the generic post-creation Price note. Both editions separately describe adding currencies to an existing Price in the Dashboard and illustrate updating `lookup_key` through the API. These documents leave a universal subscription-time edit cutoff unresolved.
+> Both flat-rate captures describe an edit cutoff at subscription creation within the Dashboard setup steps. The separate [[source-stripe-products-prices#Product and Price lifecycle|catalog management guide]] describes editing existing Products in the Dashboard or through the API. Its April and November editions list `metadata`, `nickname`, and `active` in the generic post-creation Price note. Both editions separately describe adding currencies to an existing Price in the Dashboard and illustrate updating `lookup_key` through the API. These documents leave a universal subscription-time edit cutoff unresolved. See [[source-stripe-products-prices#Update a Price API]] for the dated REST Price update contract and its omitted-field qualification.
 
 ## Key API Pattern
 

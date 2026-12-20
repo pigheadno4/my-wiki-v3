@@ -1,0 +1,93 @@
+{
+  "job_id": "api-crypto-onramp-quotes-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/crypto/onramp_quotes/retrieve",
+  "raw_path": "raw/stripe-api-crypto-onramp-quotes-retrieve-2026-11-07.md",
+  "raw_sha256": "050f103fa9951783b79ff38cb7ce4f00b4d06747ce6d0c6b7edda832acb1bd2a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 210
+    },
+    {
+      "start": 211,
+      "end": 302
+    }
+  ],
+  "quotes": [
+    {
+      "text": "curl https://api.stripe.com/v1/crypto/onramp_quotes",
+      "location": "raw/stripe-api-crypto-onramp-quotes-retrieve-2026-11-07.md:14"
+    },
+    {
+      "text": "When specifying this field, you must also set a single value for `destination_currencies` and a single value for `destination_networks`",
+      "location": "raw/stripe-api-crypto-onramp-quotes-retrieve-2026-11-07.md:194"
+    },
+    {
+      "text": "`instant` (default): crypto is delivered when payment is confirmed `standard`: crypto is delivered when payment settles",
+      "location": "raw/stripe-api-crypto-onramp-quotes-retrieve-2026-11-07.md:273"
+    },
+    {
+      "text": "We only support `usd` currently.",
+      "location": "raw/stripe-api-crypto-onramp-quotes-retrieve-2026-11-07.md:285"
+    },
+    {
+      "text": "A string representation of the total fiat amount you need to onramp, inclusive of fees.",
+      "location": "raw/stripe-api-crypto-onramp-quotes-retrieve-2026-11-07.md:298"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The PSP catalog routes to wiki/stripe-index.md."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 582–599 and 706–718",
+      "finding": "Lines 588–595 route the onramp guides, line 592 the embedded setup guide, and line 713 the onramp concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Lines 40–79 and 244–260",
+      "finding": "Quotes API at lines 64–66 summarizes the operation and fees but uses the slash-form path; the session and quote sections are distinct."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded.md",
+      "scope": "Lines 1–31 (complete)",
+      "finding": "Embedded overview mentions real-time widget quotes but lacks this retrieval endpoint contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-setup.md",
+      "scope": "Lines 1–63 (complete)",
+      "finding": "Lines 29–33 and 44–52 route estimated conversion, fee semantics and fixed destination rules, use the slash-form path, and distinguish quote details from session-creation errors."
+    },
+    {
+      "path": "raw/stripe-api-crypto-onramp-quotes-2026-11-07.md",
+      "scope": "Lines 1–15 (complete)",
+      "finding": "The API family introduction links GET /v1/crypto/onramp_quotes to the primary capture and describes displaying estimated quotes before the widget."
+    }
+  ],
+  "findings": [
+    "The Nov 7 API reference shows the underscore-form endpoint in a secret-key curl request with API version 2026-10-28.endive. The family index identifies it as GET. Both existing wiki quote sections use the slash form.",
+    "The documented fixed amount fields are mutually exclusive. A destination amount requires one destination currency and one destination network. A null filter fans out to the supported selections of the other dimension.",
+    "Optional settlement_speed defaults to instant on payment confirmation. Standard delivers on payment settlement. The separate optional source_total_amount is fee-inclusive.",
+    "The test response demonstrates network-grouped quotes, fee components, source total and a rate timestamp. The parameter description says only USD is currently supported while the enum lists additional fiat currencies. Destination prose lists and enum lists also differ."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current quote routes use a different URL path and omit the quote request's settlement timing and source-currency inconsistency. A consumer looking up the versioned request can select the slash-form path from the wiki. The endpoint reference supplies corroborated API path evidence, documents settlement speed and records a material documentation discrepancy that the embedded guide route does not carry.",
+  "proposed_routing": "Use wiki/concepts/stripe-crypto-onramp.md under Quotes API and wiki/sources/source-stripe-crypto-onramp-embedded-setup.md under Quotes, events and errors. Link a dated endpoint-specific source or add the pinned reference to the existing source so the slash/underscore discrepancy is explicit. Preserve the embedded guide’s estimates and scope alongside the endpoint reference.",
+  "uncertainties": [
+    "The captures do not establish whether the slash-form endpoint is an alias or why the guide and API reference give different paths.",
+    "The fiat support claim and enum do not resolve actual accepted currencies, networks, country coverage or account eligibility. The short destination lists are not exhaustive evidence against the enums.",
+    "The example API version and test response do not establish required version, live quote pricing, quote validity window, failure responses, session transitions or successful fulfillment. The capture does not explain how source_total_amount combines with the other amount fields."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/crypto/onramp_quotes/retrieve documents retrieving CryptoOnrampQuotes (raw lines 5-9, raw lines 300-302). The example calls /v1/crypto/onramp_quotes with a secret key and Stripe-Version 2026-10-28.endive (raw lines 11-17). Optional source_amount and destination_amount are mutually exclusive, and setting destination_amount requires exactly one destination currency and one destination network (raw lines 193-194, raw lines 281-282). Leaving either filter null expands that dimension according to the other filter (raw lines 196-197, raw lines 231-232). Optional settlement_speed is instant by default, with delivery on payment confirmation, or standard, with delivery on settlement (raw lines 272-279). Optional source_total_amount includes fees (raw lines 297-298). The supplied test example illustrates network-grouped destination amounts, network and transaction fees, per-quote source totals and a rate timestamp (raw lines 19-48, raw lines 184-189). The prose states USD-only while the enum includes other fiat currencies, and the shortened destination lists differ from their enums (raw lines 196-270, raw lines 284-295). The capture gives no specific failure response, quote validity window, live eligibility or onramp session transition. Use the Stripe onramp concept's Quotes API section and the embedded setup guide for surrounding estimated quote context.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/crypto/onramp_quotes/retrieve. Start at wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-crypto-onramp.md, Quotes API, and wiki/sources/source-stripe-crypto-onramp-embedded-setup.md, Quotes, events and errors. Those routes already explain estimated conversion and fixed destination filters but publish the slash-form path, whereas the November example uses /v1/crypto/onramp_quotes (raw lines 11-17), also named as GET by the API family index. A retrieval entry must keep the path discrepancy visible and capture the endpoint-specific instant/standard timing, fee-inclusive source total and USD wording/enum discrepancy (raw lines 272-298). The related embedded-guide link is navigation (raw line 9). Preserve example API version and test-mode scope (raw lines 14-16, raw lines 184-187), and leave path aliasing, live currency/account acceptance, quote errors and fulfillment unverified."
+  }
+}

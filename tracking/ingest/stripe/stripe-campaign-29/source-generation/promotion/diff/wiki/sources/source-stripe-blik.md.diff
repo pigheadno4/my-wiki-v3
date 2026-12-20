@@ -1,0 +1,46 @@
+--- wiki/sources/source-stripe-blik.md
++++ wiki/sources/source-stripe-blik.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: BLIK Payments"
+ type: source
+ date_ingested: 2026-05-03
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/blik"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-blik-recurring-off-session-payments-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07.md"
+   - "stripe-payments-blik-2026-11-07.md"
+   - "stripe-blik-2025.md"
+@@ -44,6 +45,22 @@
+ 
+ The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The release leaves full mandate inputs, bank and account enablement, exact variant coverage, and charge outcomes unspecified. See [[source-stripe-api-checkout-sessions-create#Session mode and payment methods|Checkout Session Create]], [[source-stripe-api-subscriptions-create|Subscription Create]], [[source-stripe-api-invoices-create|Invoice Create]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
++### September 2026 Endive BLIK recurring off-session payments
++
++The September 30, 2026 Endive changelog describes recurring off-session BLIK in Poland through a customer mandate created with PaymentIntents or SetupIntents. Both `blik_payments` and `blik_recurring_payments` must be active. For Accounts v2, request the recurring capability under `configuration.merchant.capabilities` and monitor requirements and merchant capability status updates. For an existing one-time integration the note describes passing `mandate_data.customer_acceptance` to create a mandate. It also describes the BLIK `mandate_options` and `setup_future_usage=off_session` options (changelog raw lines 9–35).
++
++| REST surface | September changes |
++| --- | --- |
++| Accounts v1 and v2 | `blik_recurring_payments` on Create, Update and object, under merchant capabilities in v2. The v2 requirements and future-requirements capability restrictions and merchant capability status event also list the value. |
++| PaymentIntent | `payment_method_options.blik.mandate_options` and the `setup_future_usage` expansion from `none` to `none` or `off_session` on Create, Update, Confirm and object. |
++| SetupIntent and Checkout Session | `payment_method_options.blik` on SetupIntent Create, Update, Confirm and object and Checkout Session Create. |
++| Mandate and SetupAttempt | `payment_method_details.blik` on both objects. |
++| Subscription and Invoice | `payment_settings.payment_method_options.blik` and `payment_settings.payment_method_types` value `blik` on Create, Update and object. |
++
++The prose also names BLIK `mandate_options` for SetupIntents and Checkout Sessions, Checkout `setup_intent_data` and `subscription_data` paths, Mandate `expires_at` and `type`, and automatic collection descriptions for Subscriptions, Invoices, Customers and Quotes. These details are separate from the narrower explicit REST rows (raw lines 18–23 and 39–54). The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 167–174).
++
++The capture leaves the full nested option schema, eligible banks, individual account activation and charge outcomes unspecified. See [[source-stripe-blik-set-up-payment|BLIK setup]], [[source-stripe-blik-save-during-payment|saving during a payment]], and [[#April 2026 preview BLIK recurring Billing payments|the separate April Billing preview]].
++
+ ## Refunds and disputes
+ 
+ Full and partial refunds are supported, but a BLIK refund must be submitted within **730 days** of payment. Refunds are asynchronous, cannot be canceled, and can take up to **120 minutes** depending on the bank. Check the Refund `status` or verified `refund.updated`/`refund.failed` event for final state. On failure, the amount returns to the merchant's Stripe balance, and the page says to refund the customer another way. Submission is not proof of refund completion. The May 3 capture stated only that refunds could be immediate or take hours; retain that as dated wording. Manual, partial, multi-, and over-capture are unsupported in the November capabilities table.
+@@ -56,6 +73,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-blik-recurring-off-session-payments-2026-11-07|September 2026 Endive BLIK recurring off-session payments]]
+ - [[raw/stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07|April 2026 preview BLIK recurring Billing payments changelog]]
+ - [[raw/stripe-payments-blik-2026-11-07|BLIK overview — November 7, 2026 full capture]]
+ - [[raw/stripe-blik-2025|BLIK overview — May 3, 2026 capture; filename retains 2025 suffix]]

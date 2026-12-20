@@ -1,0 +1,72 @@
+{
+  "job_id": "api-setup-intents-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/setup_intents/list",
+  "raw_path": "raw/stripe-api-setup-intents-list-2026-11-07.md",
+  "raw_sha256": "36c281109fa4cac5bf54ffd5d8ac9a32901c9f4b6125a94148ff5188d0649404",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 92
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If present, the SetupIntent’s payment method will be attached to the in-context Stripe Account.",
+      "location": "raw/stripe-api-setup-intents-list-2026-11-07.md:65"
+    },
+    {
+      "text": "It cannot be set to true when setting up a PaymentMethod for a Customer",
+      "location": "raw/stripe-api-setup-intents-list-2026-11-07.md:67"
+    },
+    {
+      "text": "Only return SetupIntents for the customer specified by this customer ID.",
+      "location": "raw/stripe-api-setup-intents-list-2026-11-07.md:73"
+    },
+    {
+      "text": "Only return SetupIntents for the account specified by this customer ID.",
+      "location": "raw/stripe-api-setup-intents-list-2026-11-07.md:76"
+    },
+    {
+      "text": "Only return SetupIntents that associate with the specified payment method.",
+      "location": "raw/stripe-api-setup-intents-list-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "matching lines 23, 98, 564 and 737",
+      "finding": "Indexes general SetupIntent lifecycle, save guidance and server variant."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 115–123",
+      "finding": "Describes saving customer credentials and intended usage; does not give the list filter split or account-own money movement wording."
+    },
+    {
+      "path": "raw/stripe-api-setup-intents-2026-11-07.md",
+      "scope": "complete, lines 1–62; SHA-256 4e9bf0eb36c1fdcfcc0942b342f3dfa94ac62cf8c8a04814a57bc98977d43619",
+      "finding": "Nominates List GET and discusses purpose/Customer attachment after successful setup. It gives no attach_to_self list behavior."
+    }
+  ],
+  "findings": [
+    "GET /v1/setup_intents lists objects using optional created, customer, customer_account and payment_method selectors and standard ID cursors. Limit is 1–100 default 10; empty data means exhausted.",
+    "The parameter table includes attach_to_self as optional and describes attachment to the in-context account for its own money movement, with Customer setup exclusion. The wording describes setup and does not establish an attachment or even exact filter behavior on this GET.",
+    "The customer_account entry identifies an account but prose calls the value a customer ID; do not imply interchanging account and Customer identifiers."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A scoped list entry is warranted because its account-self parameter is accompanied by mutation-oriented prose and the customer_account description is ambiguous. Distinguishing those from clearly documented filters prevents misusing a read path.",
+  "proposed_routing": "Add List SetupIntents under the SetupIntents API and cross-link the combined Intents source. Call out in-context account money-movement versus Customer setup scope and the exact ambiguities.",
+  "uncertainties": [
+    "The capture does not verify that attach_to_self mutates anything when listing or exactly how it filters. customer_account accepted ID form beyond its wording, parameter combinations and exact errors are unspecified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/setup_intents/list documents GET /v1/setup_intents with creation-date, Customer, customer_account and PaymentMethod-related selectors and standard cursor pagination. Limit is 1–100, default 10; results are SetupIntent objects and empty data means no more results (raw lines 11-16, raw lines 69-92). It lists attach_to_self as optional and describes attachment to the in-context account only for its own money movement, with true forbidden for Customer setup (raw lines 64-67). This setup language does not state a list-filter rule or show mutation on the GET. The customer_account wording mentions an account but says customer ID (raw lines 72-76). The endive test example shows requires_payment_method; exact errors and selector combinations are unspecified (raw lines 11-16, raw lines 38-56).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/setup_intents/list. Add an endpoint-specific list reference and summary under the setup portion of the indexed combined Intents source. The family already links the GET, but existing saving guidance does not distinguish the list filters from the own-money-movement setup wording. Clearly documented filters and limits are factual, while the created query tab supplies navigation. Preserve the unresolved meaning of attach_to_self on the list and the customer_account identifier wording (raw lines 62-85), with test fixture scope and no evidence of actual attachment, permission or success (raw lines 11-16, raw lines 38-56)."
+  }
+}

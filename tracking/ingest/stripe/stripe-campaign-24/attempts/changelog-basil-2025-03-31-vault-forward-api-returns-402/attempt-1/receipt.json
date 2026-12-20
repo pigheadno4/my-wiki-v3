@@ -1,0 +1,66 @@
+{
+  "job_id": "changelog-basil-2025-03-31-vault-forward-api-returns-402",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-03-31/vault-forward-api-returns-402",
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-vault-forward-api-returns-402-2026-11-07.md",
+  "raw_sha256": "786cc0c9ff947f01e9be611cd577c2ce541c64d45ce661cdbc8321ae9b0f40e6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 61
+    },
+    {
+      "start": 62,
+      "end": 120
+    }
+  ],
+  "quotes": [
+    {
+      "text": "returns a `402` error instead of `502` and `504` errors for specific scenarios.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-vault-forward-api-returns-402-2026-11-07.md:9"
+    },
+    {
+      "text": "before Stripe establishes a connection with the upstream, allowing for safe retries.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-vault-forward-api-returns-402-2026-11-07.md:17"
+    },
+    {
+      "text": "Stripe continues returning `502` or `504` errors for all other upstream errors.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-vault-forward-api-returns-402-2026-11-07.md:17"
+    },
+    {
+      "text": "`Stripe-Version: 2025-03-31.basil`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-vault-forward-api-returns-402-2026-11-07.md:25"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 569 and 722",
+      "finding": "Indexes Vault and Forward sources and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-vault-and-forward.md",
+      "scope": "Lines 21–25 and 40–48",
+      "finding": "Existing guide scope distinguishes Stripe and destination responses and general idempotency, without the dated preconnection `402` rule."
+    }
+  ],
+  "findings": [
+    "March Basil changes Vault and Forward to return 402 for a timeout before Stripe connects to the upstream destination. Other upstream errors still return 502 or 504 (raw lines 5-17, raw line 25).",
+    "Stripe describes the preconnection timeout case as safe to retry and directs integrations expecting only the old statuses to handle 402 (raw lines 11-17)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The present error discussion lacks the safe-retry boundary and revised Stripe HTTP status, important to production retry handling.",
+  "proposed_routing": "Add March 2025 upstream timeout behavior to wiki/sources/source-stripe-vault-and-forward.md → Forwarding response and payment outcomes.",
+  "uncertainties": [
+    "The note does not give a retry key contract, timeout duration, payload, or a retry rule for other HTTP 402 responses, downstream results, or 502/504 failures."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-03-31/vault-forward-api-returns-402 documents `2025-03-31.basil` returning HTTP `402` in Vault and Forward where a request times out before Stripe establishes a connection to the upstream destination. The previous behavior used `502` or `504` for upstream errors regardless of connection, and those statuses continue for other upstream errors. Stripe says the described preconnection timeout can safely be retried and integrations expecting only `502` or `504` should also handle `402` (raw lines 5-17, raw line 25). The note does not specify the error payload, timeout duration, idempotency key handling or safe retry rules for other failures (raw lines 7-17).",
+    "Q2": "Use `source_required` at `wiki/sources/source-stripe-vault-and-forward.md` → Forwarding response and payment outcomes. https://docs.stripe.com/changelog/basil/2025-03-31/vault-forward-api-returns-402 fills the existing retry and error lookup gap by distinguishing a Stripe HTTP response for preconnection timeout from other upstream failures (raw lines 5-17, raw line 25). Upgrade and other release links are navigation (raw lines 19-120). Preserve the exact version and safe-retry condition, the continued `502`/`504` path, and the distinction from destination response status or payment result. The note supplies no general `402` retry behavior or key-management contract (raw lines 7-17)."
+  }
+}

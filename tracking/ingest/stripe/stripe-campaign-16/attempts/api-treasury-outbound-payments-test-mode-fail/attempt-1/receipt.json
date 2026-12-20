@@ -1,0 +1,66 @@
+{
+  "job_id": "api-treasury-outbound-payments-test-mode-fail",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/outbound_payments/test_mode_fail",
+  "raw_path": "raw/stripe-api-treasury-outbound-payments-test-mode-fail-2026-11-07.md",
+  "raw_sha256": "c46bd4e2f16dff0f4c91c95b0cad457d974e1a377a9ad9a72e2cda147afde823",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 63
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Transitions a test mode created OutboundPayment to the `failed` status.",
+      "location": "raw/stripe-api-treasury-outbound-payments-test-mode-fail-2026-11-07.md:7"
+    },
+    {
+      "text": "The OutboundPayment must already be in the `processing` state.",
+      "location": "raw/stripe-api-treasury-outbound-payments-test-mode-fail-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-treasury-outbound-payments-test-mode-fail-2026-11-07.md:14"
+    },
+    {
+      "text": "\"failed_at\": 1680716010",
+      "location": "raw/stripe-api-treasury-outbound-payments-test-mode-fail-2026-11-07.md:47"
+    },
+    {
+      "text": "Returns an error if the OutboundPayment has already been failed or cannot be failed.",
+      "location": "raw/stripe-api-treasury-outbound-payments-test-mode-fail-2026-11-07.md:63"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Two-Party Approvals at line 798 and targeted failure-helper search",
+      "finding": "Existing approvals entry is adjacent to outbound payment creation without the test-helper route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-account-approvals.md",
+      "scope": "Rule and reviewer scope, lines 16–21",
+      "finding": "Covers certain creation approvals and leaves the separate simulation actions uncovered."
+    }
+  ],
+  "findings": [
+    "Test helper POST fail requires a test mode OutboundPayment already processing, takes its ID and returns the failed object. An already-failed or otherwise ineligible object yields an error.",
+    "Endive sample shows non-live failed status, failed_at, other transition timestamps null and a Transaction ID."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "This narrow state simulation belongs with the OutboundPayment object and test helpers and gives no production failure behavior.",
+  "proposed_routing": "Add the pinned raw as the fail-helper route under Treasury OutboundPayment lifecycle in wiki/stripe-index.md, separate from the existing creation-governance route.",
+  "uncertainties": [
+    "No production failure causes, error codes or ledger behavior are documented. A returned Transaction field in the fixture does not describe transaction posting."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/outbound_payments/test_mode_fail simulates failure for a test-mode-created OutboundPayment already processing (raw line 7). POST requires the ID and returns the failed object, or errors for an already failed or otherwise nonfailable object (raw lines 11-15 and raw lines 56-63). The Stripe-Version: 2026-10-28.endive example shows a test payment with failed_at set and posted/returned/canceled timestamps null (raw lines 38-54). No live failure, ledger or error-code contract appears.",
+    "Q2": "Use raw_reference for https://docs.stripe.com/api/treasury/outbound_payments/test_mode_fail. The provider index's Two-Party Approvals source is adjacent creation governance; place the exact endpoint capture under Treasury OutboundPayment test helpers. Preserve the processing prerequisite, repeat-fail error and test-only scope (raw line 7 and raw lines 56-63) and treat the response as an example (raw lines 38-54)."
+  }
+}

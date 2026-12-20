@@ -1,0 +1,70 @@
+{
+  "job_id": "global-payouts-send-money-link",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/global-payouts/send-money/link",
+  "raw_path": "raw/stripe-global-payouts-send-money-link-2026-11-07.md",
+  "raw_sha256": "c8470408b4e1795ac9a7afa4d8ebd5d8ddce0419f7b6c2e283757eab4956ef93",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 166
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-global-payouts-send-money-link-2026-11-07.md:9",
+      "text": "USD payouts to Link are currently available to select businesses and countries."
+    },
+    {
+      "location": "raw/stripe-global-payouts-send-money-link-2026-11-07.md:76",
+      "text": "Set `allowed_connection_types` to `link` and `requested_access` to `payout_methods`."
+    },
+    {
+      "location": "raw/stripe-global-payouts-send-money-link-2026-11-07.md:111",
+      "text": "connection.granted_access.includes('payout_methods')"
+    },
+    {
+      "location": "raw/stripe-global-payouts-send-money-link-2026-11-07.md:126",
+      "text": "The Stripe-Context header in this request must be the recipient’s Account ID."
+    },
+    {
+      "location": "raw/stripe-global-payouts-send-money-link-2026-11-07.md:137",
+      "text": "don’t set `to.currency` or `to.payout_method_options`."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Money Management Outbound Payments API (v2)",
+      "finding": "Generic operation coverage without the Link onboarding path."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-money-management-outbound-payments-create.md",
+      "scope": "Required request objects and destination defaults",
+      "finding": "Generic request scope, separate from Link target-specific rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-stablecoin-payouts.md",
+      "scope": "November 2026 Connect stablecoin payouts; Connected-account transfer and wallet payout",
+      "finding": "Distinct Connect wallet/Transfers route and approved population."
+    }
+  ],
+  "findings": [
+    "Link stablecoin payout preview, consented Connection Session, automatically provisioned payout method and destination limitations."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This is a distinct Link wallet destination flow that existing Connect and Money Management sources do not cover.",
+  "proposed_routing": "Add dated Link payout route under wiki/stripe-index.md#Money Management Outbound Payments API (v2) with a separate cross-link to Connect stablecoin payouts.",
+  "uncertainties": [
+    "Instant language describes receipt into Link. It does not prove external bank/wallet settlement, complete country access, preview approval or exact token/network."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/global-payouts/send-money/link — The November 7, 2026 guide describes preview USD payouts credited as USD stablecoins in Link for select businesses and countries. Live uses a restricted key. Create or retrieve a recipient-configured Accounts v2 Account and request `configuration.recipient.capabilities.link`. Create the recipient's Connection Session with `allowed_connection_types` containing `link` and `requested_access` containing `payout_methods` (raw lines 5-90). Pass the session client secret to `stripe.initLinkConnection()` in the front end. The example stops on error and only continues after a connection grants `payout_methods`; closing the webview can leave setup incomplete. Link onboards new users with name, date of birth and address (raw lines 93-120). On completion Stripe creates `type: link` payout method. List it on the server with recipient Account ID in `Stripe-Context`; use its ID as `to.payout_method` for PayoutIntent and omit `to.currency` and `to.payout_method_options`. The alternate OutboundPayment route uses the same method ID. The requests use `2026-10-28.preview` (raw line 40, raw line 81, raw lines 122-162). Instant language applies to Link receipt, with local bank or crypto wallet withdrawal separate. The archive has no full eligibility roster or observed settlement (raw lines 164-166).",
+    "Q2": "https://docs.stripe.com/global-payouts/send-money/link — Use `source_required` under `wiki/stripe-index.md#Money Management Outbound Payments API (v2)`. Cross-link `wiki/sources/source-stripe-api-v2-money-management-outbound-payments-create.md#Required request objects and destination defaults` and distinguish `wiki/sources/source-stripe-connect-stablecoin-payouts.md#Connected-account transfer and wallet payout`. This guide adds the `link` capability, Connection Session grant check, recipient context and Link payout target rules (raw lines 33-116, raw lines 122-162). Preserve the preview scope and the distinction between credit in Link and withdrawal. Registration, generic key setup and detailed Intent handling links are navigation (raw lines 9-20, raw line 31, raw lines 160-162)."
+  }
+}

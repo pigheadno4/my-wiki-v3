@@ -25,12 +25,18 @@ Trace IDs are banking partner identifiers for tracking missing or delayed payout
 | `supported` | Available in `trace_id.value` |
 | `unsupported` | Country unsupported or retrieval failed |
 
+- [[raw/stripe-changelog-acacia-2024-11-20-payout-trace-id-api-2026-11-07]] — 2024-11-20.acacia reference. Historical payout trace_id lookup and distinct retrieval status.
+
 ## Access Methods
 
 - **Dashboard**: Payout → Details section
 - **API**: `payout.trace_id.value` + `.status` via `stripe.payouts.retrieve('po_xxx')`
 - **Sigma**: `transfers` table — `trace_id_status`, `trace_id` columns
 - **Payout Reconciliation Report**
+
+- [[raw/stripe-changelog-acacia-2024-11-20-payout-trace-id-api-2026-11-07]] — 2024-11-20.acacia reference. Historical payout trace_id lookup and distinct retrieval status.
+
+- [[source-stripe-api-payouts-object#December 2024 Acacia payout trace ID requiredness]] — 2024-12-18.acacia reference. Payout trace_id response requiredness and separate bank trace availability.
 
 ## Unsupported Countries
 

@@ -31,6 +31,8 @@ The reference also lists `approval_required` for pending permissions, Content Se
 
 The result includes a `data` array of up to `limit` install objects and the sample envelope shows `has_more`. The guide says the array is empty if no more app installs are available (raw lines 19–63 and 115–117).
 
+- [[source-stripe-api-apps-installs#September 2026 Endive Apps Install API]] — 2026-09-30.endive reference. Dated App Install operations, filters and events.
+
 ## Related Pages
 
 - [[stripe]]

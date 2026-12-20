@@ -1,0 +1,76 @@
+{
+  "job_id": "data-access-data-in-warehouse",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/access-data-in-warehouse",
+  "raw_path": "raw/stripe-data-access-data-in-warehouse-2026-11-07.md",
+  "raw_sha256": "9ce12bfcefd99736fca22d1c675da1b54d3fba09af80398dfaab1c3885846966",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    },
+    {
+      "start": 58,
+      "end": 114
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe doesn’t offer Data Pipeline services to customers, businesses, or users in India",
+      "location": "raw/stripe-data-access-data-in-warehouse-2026-11-07.md:18"
+    },
+    {
+      "text": "After you accept the data share, you can access your core Stripe data",
+      "location": "raw/stripe-data-access-data-in-warehouse-2026-11-07.md:28"
+    },
+    {
+      "text": "Every table has a `merchant_id` column",
+      "location": "raw/stripe-data-access-data-in-warehouse-2026-11-07.md:47"
+    },
+    {
+      "text": "your data share stops immediately for that account.",
+      "location": "raw/stripe-data-access-data-in-warehouse-2026-11-07.md:58"
+    },
+    {
+      "text": "Data Pipeline updates some tables on different schedules based on the availability of new data.",
+      "location": "raw/stripe-data-access-data-in-warehouse-2026-11-07.md:98"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 484-485 and 4730",
+      "finding": "Existing Sync Engine history and Financial Reporting concept are distinct routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "lines 38-57",
+      "finding": "Related routes cover adjacent Reports and Query Runs but omit Data Pipeline destination, tenancy and availability scope."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-sync-engine.md",
+      "scope": "lines 13-25 and 71-77",
+      "finding": "Separate experimental Postgres connector evidence."
+    }
+  ],
+  "findings": [
+    "Warehouse data shares and Parquet uploads to supported cloud storage have separate setup/freshness descriptions. India is excluded, and data product availability varies (raw lines 9-36, 94-98).",
+    "Mode and account partitioning use schema names and merchant_id. Sandbox subsection uses shorter schema wording. Organizations support account-level addition, removal and group lifecycle with role-gated creation (raw lines 38-58, 100-108).",
+    "Complete-load cadence does not prove every dataset/table refreshes at that cadence (raw lines 24-36, 94-98)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact managed destination, freshness, tenancy, and regional operation boundaries are not covered by existing Stripe reporting and Postgres connector routes.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-data-access-data-in-warehouse.md linked from wiki/concepts/stripe-financial-reporting.md ## Related routes and a Stripe index Data Pipeline reporting entry.",
+  "uncertainties": [
+    "The warehouse table says STRIPE_TESTMODE whereas the sandbox text says TESTMODE. Preserve both as written. Exact dataset schedules and effects on previously exported data are not described (raw lines 40-47, 51-58, 94-108)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/access-data-in-warehouse describes managed Data Pipeline export to Snowflake, Redshift, Databricks or BigQuery via a share, or to Google Cloud Storage, Azure Blob Storage or S3 as Parquet. India is excluded. The guide says core warehouse data can be accessed within 12 hours after share acceptance and describes full loads every three hours after the initial load for both destination types. Dataset availability varies by region and some tables follow different schedules (raw lines 9-36, 94-98). The warehouse schema table shows `STRIPE` for live and `STRIPE_TESTMODE` for sandbox, with `merchant_id` for per-account filtering. The sandbox section abbreviates the name as `TESTMODE` and says sandbox testing does not affect the free trial. Organization-level Super Administrators, Administrators and Data Engineers can create pipelines. Organizations can add an account to an existing warehouse without extra verification, unsubscribe accounts or delete the setup. Removing an account stops its share immediately (raw lines 38-58, 100-108). The example joins internal order data to `balance_transactions.id`; it establishes no access to additional dataset or account-specific outputs, nor retention or deletion of already exported data after removal (raw lines 58-98).",
+    "Q2": "Use source_required for https://docs.stripe.com/data/access-data-in-warehouse. Create a dated Data Pipeline overview source and link under `Related routes` in `wiki/concepts/stripe-financial-reporting.md` and a Stripe index reporting entry. Existing reporting and experimental Sync Engine pages leave a gap for managed destination, multi-account and lifecycle evidence. The warehouse/share and storage/Parquet distinction, per-merchant filtering and share stop are factual statements (raw lines 18-58). The destination, freshness, dataset and sandbox links route to separate detailed guides (raw lines 94-114). Preserve the India and region limits, schedules versus table-specific freshness, exact `STRIPE_TESTMODE` versus `TESTMODE` wording and the lack of already-exported-data semantics (raw lines 18-47, 58, 94-108)."
+  }
+}

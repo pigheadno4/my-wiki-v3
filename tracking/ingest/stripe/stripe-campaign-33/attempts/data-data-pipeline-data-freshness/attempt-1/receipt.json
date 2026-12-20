@@ -1,0 +1,75 @@
+{
+  "job_id": "data-data-pipeline-data-freshness",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/data-pipeline/data-freshness",
+  "raw_path": "raw/stripe-data-data-pipeline-data-freshness-2026-11-07.md",
+  "raw_sha256": "63dc69411afb03336295130122a277fbebe7ad89ac71a44efea982b907a2f29a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 58
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-data-data-pipeline-data-freshness-2026-11-07.md:15",
+      "text": "How frequently Stripe shares data to your destination."
+    },
+    {
+      "location": "raw/stripe-data-data-pipeline-data-freshness-2026-11-07.md:16",
+      "text": "50% of the time, data is available within this duration from event creation."
+    },
+    {
+      "location": "raw/stripe-data-data-pipeline-data-freshness-2026-11-07.md:26",
+      "text": "The last time the data landed in your destination."
+    },
+    {
+      "location": "raw/stripe-data-data-pipeline-data-freshness-2026-11-07.md:27",
+      "text": "All API-backed data until this timestamp is included in the exported snapshot."
+    },
+    {
+      "location": "raw/stripe-data-data-pipeline-data-freshness-2026-11-07.md:32",
+      "text": "viewing the date in the **LOADED** column."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Concepts, lines 4728-4736",
+      "finding": "Indexes Financial Reporting and Sigma Scheduled Query Runs, without this pipeline freshness guide at that heading."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Result files and events; Related routes, lines 32-44",
+      "finding": "Existing report-run scope, separate from Data Pipeline warehousing and load markers."
+    },
+    {
+      "path": "wiki/concepts/stripe-sigma-scheduled-query-runs.md",
+      "scope": "Overview, lines 8-10",
+      "finding": "Existing Sigma `data_load_time` concerns a scheduled job data snapshot."
+    },
+    {
+      "path": "raw/stripe-data-access-data-in-warehouse-cloud-storage-file-organization-2026-11-07.md",
+      "scope": "Full numbered lines 1-287, same lane; raw 13-15, 136-138 and 249-287 cover clock and marker scopes",
+      "finding": "Separate cloud-storage guide specifies API-backed timing and gives a derived group range and marker mapping."
+    }
+  ],
+  "findings": [
+    "The Data Pipeline guide defines delivery cadence and event-to-availability percentiles, separates last landing from covered data and next sync, and demonstrates a table-local load marker. Its dataset freshness headings have no rows."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The per-table warehouse watermark and operational definitions fill a gap left by the Report Runs, Sigma and cloud-storage marker routes.",
+  "proposed_routing": "Add dated Data Pipeline freshness near reporting in wiki/stripe-index.md and link from Related routes in wiki/concepts/stripe-financial-reporting.md alongside the cloud-storage file organization route.",
+  "uncertainties": [
+    "No numerical per-dataset matrix is present under the ending headings. The example does not demonstrate account delivery or assert an SLA."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/data-pipeline/data-freshness — The November 7, 2026 guide distinguishes cadence (destination sharing frequency), expected max event-to-availability delay, and P50/P90 event-to-availability durations. Arrival depends on customer data size and dataset. The three-hour example batches a 00:01 UTC record at 03:00 and typically makes it available by 06:00, or about six hours from creation (raw lines 5-20). Dashboard Data landed is the last destination arrival; Data as of bounds included API-backed snapshot data with different behavior for derived datasets; Next sync start time is when the next load begins (raw lines 22-28). The shared `data_load_times` table exposes the per-table `LOADED` value. The sample checks `balance_transactions` with `datediff(day, created, data_load_times.loaded) <= 7`, anchored to the table's processing update (raw lines 30-52). API-backed and derived freshness headings end the capture without rows (raw lines 54-58). No account-specific timing or observed export is demonstrated.",
+    "Q2": "https://docs.stripe.com/data/data-pipeline/data-freshness — Use source_required under Related routes in wiki/concepts/stripe-financial-reporting.md and near the reporting entry in wiki/stripe-index.md. The existing Report Run result fields and Sigma snapshot value describe separate data paths. This guide adds cadence, freshness percentiles, Dashboard timestamp semantics and warehouse table-level load readback (raw lines 13-52). Keep event age distinct from time since landing and preserve the API-backed versus derived qualification. Do not infer a dataset-by-dataset matrix from the empty headings (raw lines 54-58). The separately fully read cloud file organization guide supplies different completion markers and timing ranges, not missing rows in this capture. The SQL and screenshot illustrate intended use without data or delivery evidence."
+  }
+}

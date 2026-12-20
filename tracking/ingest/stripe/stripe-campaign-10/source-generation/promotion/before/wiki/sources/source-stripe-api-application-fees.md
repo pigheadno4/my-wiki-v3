@@ -1,0 +1,35 @@
+---
+title: "Stripe — Connect Application Fees API overview"
+type: source
+date_ingested: 2026-11-29
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/application_fees"
+raw_files:
+  - "stripe-api-application-fees-2026-11-07.md"
+tags: [stripe, connect, application-fees, refunds, api-v1, webhooks]
+---
+
+## Summary
+
+The November 7, 2026 Stripe overview says that when a Connect platform collects its own transaction fee on a charge made for a user, Stripe creates an Application Fee object in the platform's account. This object represents the fee the platform collects and has its own retrieval and refund routes. Stripe's processing fees are a separate concept (raw lines 19–27).
+
+## Endpoints and events
+
+The overview lists `GET /v1/application_fees/{id}` to retrieve a fee and `GET /v1/application_fees` to list fees (raw lines 7–15). It documents `application_fee.created` when an application fee is created on a charge. `application_fee.refunded` covers an application fee refunded through a charge refund or directly through fee refunds, including partial refunds. The event description is scoped to situations where the application fee is refunded (raw lines 17–25).
+
+## Related Pages
+
+- [[stripe]]
+- [[stripe-refunds#Connect|Connect charge refunds]]
+- [Collecting application fees](https://docs.stripe.com/connect/direct-charges.md#collect-fees)
+
+## Related raw API references
+
+- [[raw/stripe-api-application-fees-object-2026-11-07|Application Fee object]]
+- [[raw/stripe-api-application-fees-retrieve-2026-11-07|Retrieve an application fee]]
+- [[raw/stripe-api-application-fees-list-2026-11-07|List application fees]]
+- [[raw/stripe-api-fee-refunds-2026-11-07|Fee Refunds API family]]
+
+## Raw Sources
+
+- [[raw/stripe-api-application-fees-2026-11-07|Application Fees API overview, captured 2026-11-07]]

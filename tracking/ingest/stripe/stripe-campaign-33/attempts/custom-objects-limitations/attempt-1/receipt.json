@@ -1,0 +1,68 @@
+{
+  "job_id": "custom-objects-limitations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/custom-objects/limitations",
+  "raw_path": "raw/stripe-custom-objects-limitations-2026-11-07.md",
+  "raw_sha256": "5d11e83d036a48cc5a162ca02f275f58dbf86c2014978de50a4fc1d87e7c043c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    }
+  ],
+  "quotes": [
+    {
+      "text": "These limits apply during private preview. You can’t request increases.",
+      "location": "raw/stripe-custom-objects-limitations-2026-11-07.md:13"
+    },
+    {
+      "text": "Creating a record doesn’t support idempotency keys.",
+      "location": "raw/stripe-custom-objects-limitations-2026-11-07.md:33"
+    },
+    {
+      "text": "Published versions can’t be retired.",
+      "location": "raw/stripe-custom-objects-limitations-2026-11-07.md:34"
+    },
+    {
+      "text": "A failed upload can leave a version unfinished or published in only some modes.",
+      "location": "raw/stripe-custom-objects-limitations-2026-11-07.md:43"
+    },
+    {
+      "text": "Records aren’t available in Stripe Sigma or Stripe Data Pipeline.",
+      "location": "raw/stripe-custom-objects-limitations-2026-11-07.md:31"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 484–487 and 4689–4691",
+      "finding": "The indexed Stripe Apps material is a concept and a retained repository sample, with no current Custom Objects preview quota and limitations route."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Definition and Application Model, lines 8–18; Evidence Boundaries, lines 42–50",
+      "finding": "Describes app distribution, permissions and mock example limits, without defining custom-object behavior."
+    }
+  ],
+  "findings": [
+    "The November private-preview guide gives fixed quotas and explicit account, permission, sensitive-data and export limits.",
+    "It documents duplicate risk after ambiguous creates, retained removed-field values, dangling references and partial/versioned upload failure behavior.",
+    "Search, Dashboard list and endpoint activation delays are different. Workflows and UI local development have separate 403 restrictions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture is a direct source for consequential preview limits, data and retry behavior, dependency ordering and partial failure that are absent from standard Apps routes.",
+  "proposed_routing": "Add a dated Custom Objects limits and limitations source under wiki/stripe-index.md and link from wiki/concepts/stripe-apps.md#Application Model for the relationship with installed private apps.",
+  "uncertainties": [
+    "These fixed limits and integration constraints are scoped to the captured private preview. The guide does not establish account activation, future quotas, or a general transaction or uniqueness guarantee.",
+    "The search indexing note is separate from the Dashboard saved-view caveat and from endpoint publication in each mode."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/custom-objects/limitations The November 7 Custom Objects guide states fixed private-preview quotas: 50 definitions/account, 100 fields/definition, 150 million rows/definition, 1 MiB request size with `invalid_request_json_body` above it, and 1,000 `fields` entries counting nested reference properties and array items. Names and descriptions have separate caps, including UTF-16 for display names, and an endpoint's rate limit is shared across definitions (raw lines 5-24). Use a private app installed in your own account. The guide excludes connected-account read/create, organization-level shared definitions and public apps. Native Dashboard pages are read-only, with single-record writes through API or generated SDK and no bulk operations, imports, Sigma or Data Pipeline. Permissions are account-wide, cannot be assigned in custom roles and all fields are indexed, so avoid sensitive data (raw lines 26-32). Create lacks idempotency keys, so failed/uncertain retries can duplicate records. Store your own reconciliation identifier; search-before-create cannot prove uniqueness. Published versions cannot be retired; removing an optional field leaves stored values until cleared through a version declaring it or by deleting records. References are not validated or updated on target deletion. Search can lag up to ten seconds, return recently deleted records, and only indexes/returns the first 1,024 characters, so retrieve by ID for current/full state (raw lines 33-36). Upload a referenced new definition before its dependent, using an optional later-added reference for mutual links. Omit the definition version on initial upload. If an accepted upload fails, restore the latest published version and upload again, with possible unfinished or partial-mode publication. Sandbox installed-app testing avoids local UI 403 and legacy test-mode Dashboard limits. Endpoint activation and Dashboard lists can lag minutes; re-update a record if search remains stale. Manual workflow runs with custom-object steps return 403, event starts are unaffected, and a deletion-triggered run is blocked when the record cannot be retrieved. Dashboard monetary filters take minor units despite major-unit display; saved views using removed fields may error or ignore those settings (raw lines 38-48). These are dated private-preview constraints, not evidence of access or results for a specific app.",
+    "Q2": "https://docs.stripe.com/custom-objects/limitations Use source_required. Add a dated limits and failure-recovery route under wiki/stripe-index.md and wiki/concepts/stripe-apps.md#Application Model. Existing manifest and mock examples do not cover Custom Objects quotas, permissions, data retention, reference behavior, create retry risk, or partial-mode upload. The field schema, search and versioning URLs are navigational references. Preserve private-preview date and account boundaries, sensitive-data constraints and the distinction between search consistency, Dashboard delay and version-publication delay. Keep manual and event-triggered workflows separate and do not generalize creation idempotency or the Dashboard saved-view behavior beyond this surface (raw lines 9-24, raw lines 26-36, raw lines 42-48)."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "job_id": "api-plans-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/plans/list",
+  "raw_path": "raw/stripe-api-plans-list-2026-11-07.md",
+  "raw_sha256": "f16b2b559341655c3f66259c62567e32f34de07cfe057ccb8fc3e92bdc9b3777",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 72
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of your plans.",
+      "location": "raw/stripe-api-plans-list-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-plans-list-2026-11-07.md:14"
+    },
+    {
+      "text": "pass `false` to list all inactive plans",
+      "location": "raw/stripe-api-plans-list-2026-11-07.md:53"
+    },
+    {
+      "text": "Only return plans for the given product.",
+      "location": "raw/stripe-api-plans-list-2026-11-07.md:65"
+    },
+    {
+      "text": "If no more plans are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-plans-list-2026-11-07.md:72"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 611 and 626",
+      "finding": "Indexes the modern Billing overview and legacy-pricing migration guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 30-40",
+      "finding": "Catalogs Product, Price and Subscription without a Plan list operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-migration-api.md",
+      "scope": "lines 22-25",
+      "finding": "Describes legacy pricing via inline price_data and identity mapping, without plan inventory retrieval."
+    }
+  ],
+  "findings": [
+    "The dated API enumerates Plan objects via GET /v1/plans with optional active, created and product filters.",
+    "The object-ID cursors support forward and backward pages. The page size range is 1-100, default 10. data is empty when the list has no more plans.",
+    "The example uses 2026-10-28.endive with a secret key and returns one test-mode Plan via livemode=false, with active=true and has_more=false."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing Billing and migration pages lack a route for discovering account Plan IDs and filtering older Plan inventory by activity, creation and Product.",
+  "proposed_routing": "Route a concise Plan list section through the Billing overview, in a shared legacy Plans API source if adjacent Plans endpoints are accepted.",
+  "uncertainties": [
+    "The capture gives no sorting guarantee, nested created operators, explicit endpoint-specific errors, or account/version migration entitlement. The test-mode object is illustrative."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/plans/list returns a list of Plan objects. The example issues a secret-key GET /v1/plans with Stripe-Version 2026-10-28.endive and limit=3. The illustrated response has one test-mode Plan and has_more=false (raw lines 5-15 and 20-45). Optional active filters either state, including false for inactive plans; created filters object creation using Unix time or a dictionary; product limits the list to a Product ID (raw lines 50-56 and 64-65). ending_before and starting_after use object IDs for previous and next pages, with limit 1-100 and default 10 (raw lines 58-68). data contains up to limit distinct Plan objects, with an empty array when exhausted (raw lines 70-72). No sort guarantee, exact errors or nested creation operators appear in this leaf.",
+    "Q2": "https://docs.stripe.com/api/plans/list is source_required because the current Billing and migration routes cannot answer how to enumerate Plan IDs by Product or find inactive Plan objects. The direct endpoint, filters, cursors and return form are factual (raw lines 5-15 and 50-72). The linked created details are navigation to additional filter options. A compact list section routed from wiki/sources/source-stripe-billing-apis.md should preserve mode versus active-state separation in the fixture (raw lines 27-37) and keep ordering, error and Plan-to-Price migration questions open."
+  }
+}

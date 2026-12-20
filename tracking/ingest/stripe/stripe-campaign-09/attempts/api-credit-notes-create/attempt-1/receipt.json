@@ -1,0 +1,83 @@
+{
+  "job_id": "api-credit-notes-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/credit_notes/create",
+  "raw_path": "raw/stripe-api-credit-notes-create-2026-11-07.md",
+  "raw_sha256": "efb35862052b15e7f6173338bb67d59313e475b5ff5c9bbe66e9269934cc5a14",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 79
+    },
+    {
+      "start": 80,
+      "end": 158
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A credit note will first reduce the invoice’s `amount_remaining` (and `amount_due`), but not below zero.",
+      "location": "raw/stripe-api-credit-notes-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The sum of refunds, customer balance credits, and outside of Stripe credits must equal the `post_payment_amount`.",
+      "location": "raw/stripe-api-credit-notes-create-2026-11-07.md:13"
+    },
+    {
+      "text": "the credit note API subtracts those refund amounts from the maximum creditable amount.",
+      "location": "raw/stripe-api-credit-notes-create-2026-11-07.md:17"
+    },
+    {
+      "text": "-d invoice={{INVOICE_ID}}",
+      "location": "raw/stripe-api-credit-notes-create-2026-11-07.md:34"
+    },
+    {
+      "text": "One of `amount`, `lines`, or `shipping_cost` must be provided.",
+      "location": "raw/stripe-api-credit-notes-create-2026-11-07.md:103"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 559, 611, 655–666 and 691–699, 723–727",
+      "finding": "Routes Billing API and Subscription Invoices plus Refunds. No credit-note Create route was found in the inspected index."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 45–85",
+      "finding": "Covers draft-line changes and voiding invoices; it does not route adjustments to finalized invoices via credit notes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 52–87",
+      "finding": "Gives draft-item and invoice-finalization context rather than the Create Credit Note input and allocation contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "lines 8–26",
+      "finding": "Describes direct Refund and cancellation flows; it does not cover the creditable ceiling or credit-note allocation."
+    }
+  ],
+  "findings": [
+    "Create issues a credit note for a finalized invoice. It first reduces remaining/due amounts to no less than zero. Excess is post-payment and can allocate to new/linked refunds, next-invoice Customer balance credit, or off-Stripe credit; these allocations must sum to the excess.",
+    "Several credit notes may increment either or both invoice counters depending on remaining balance. Refunds created separately through the Refund API reduce the creditable ceiling; the page distinguishes the invoice amount ceiling from its combined-total paid-amount instruction.",
+    "Invoice ID is required, and the text requires one of amount, lines, or shipping_cost. The test fixture posts only the invoice ID and the prerequisite snippets do not show finalization, so the example does not establish a working exception to either documented requirement.",
+    "The Endive request shows an issued pre-payment-only test note. The effective date can replace the PDF issue date, and credit-note email is default unless email_type is none."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "There is no discoverable direct source for how a finalized-invoice adjustment splits pre/post-payment, validates post-payment allocations and accounts for direct refunds. The misleadingly incomplete fixture warrants exact, dated attachment.",
+  "proposed_routing": "Create a dated Credit Note Create REST summary under Billing/Invoicing in the Stripe index; link from the finalized-invoice adjustment route in wiki/concepts/stripe-subscriptions-invoices.md and from the existing Refunds route for overlapping caps.",
+  "uncertainties": [
+    "The primary sample does not show invoice finalization or any amount/lines/shipping_cost input; this does not settle validity of the setup or an invoice-only request.",
+    "The capture supplies no concrete error schema, live refund outcome or minimum API version. Nested line, refund and shipping bodies are links."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/credit_notes/create documents POST /v1/credit_notes for a finalized invoice. It first reduces amount_remaining and amount_due to a floor of zero, reporting pre_payment_amount. The excess is post_payment_amount, which must equal the sum of new or linked refunds, Customer balance credit applied on next invoice finalization, and outside-Stripe credit (raw lines 5-13). Multiple notes can increase either or both invoice counters based on remaining balance; Refund API refunds reduce the creditable maximum, and Stripe advises a combined total no higher than the paid amount (raw lines 15-17). The parameter list requires invoice and one of amount, lines or shipping_cost (raw lines 97-103, raw lines 120-121 and raw lines 153-154). The 2026-10-28.endive test example posts only the invoice ID with no finalized state shown in prerequisites and illustrates an issued note with pre-payment credit only (raw lines 19-35 and raw lines 75-95). It does not establish an exception, actual issuance or a concrete error response. Effective date and default email behavior are at raw lines 108-118.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/credit_notes/create. The Stripe provider index routes to the Subscription Invoices and Refunds concepts, where draft changes, invoice voiding and direct refunds are documented without this finalized-invoice credit contract. Add a dated endpoint source and an inbound route from the subscription-invoice concept. Preserve allocation and paid/creditable ceilings (raw lines 7-17), conditional input and finalized-invoice fixture discrepancy (raw lines 19-35, raw lines 97-103 and raw lines 147-154), and version/test scope (raw lines 30-35 and raw lines 75-95). The expanded lines, refunds and shipping links (raw line 120, raw line 150 and raw line 153) are navigation for detailed schemas."
+  }
+}

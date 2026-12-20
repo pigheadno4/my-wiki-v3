@@ -39,6 +39,8 @@ Multi-platform integration guide for accepting PayPal payments via Stripe. Cover
 
 **Error codes** (7): `country_code_invalid`, `incorrect_address`, `payment_method_not_available`, `payment_method_provider_decline`, `payment_method_provider_timeout`, `payment_method_unactivated`, `payment_method_unexpected_state`.
 
+- [[source-stripe-api-charges-object#January 2025 Acacia PayPal buyer country]] — 2025-01-27.acacia reference. Read-only PayPal buyer country and separate ConfirmationToken schema row.
+
 ## Integration by Platform
 
 **Checkout**: Add `paypal` to `payment_method_types`. Supports stripe-hosted and embedded_page UI modes.
@@ -50,6 +52,8 @@ Multi-platform integration guide for accepting PayPal payments via Stripe. Cover
 **Android**: `confirmPayPalPayment()` via `PaymentLauncher`. PaymentSheet also supported.
 
 **React Native**: `stripe.confirmPayPalPayment(clientSecret, { returnUrl })`.
+
+- [[raw/stripe-js-payment-intents-confirm-paypal-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayPal payment.
 
 ## Raw Sources
 

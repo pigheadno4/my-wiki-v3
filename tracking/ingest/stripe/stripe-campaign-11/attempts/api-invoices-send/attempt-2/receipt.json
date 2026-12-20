@@ -1,0 +1,83 @@
+{
+  "job_id": "api-invoices-send",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/invoices/send",
+  "raw_path": "raw/stripe-api-invoices-send-2026-11-07.md",
+  "raw_sha256": "15aefecc4d8453890e41ef79cc5d112f4c19f7e505038c1511a7ab5689d25e2d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    },
+    {
+      "start": 67,
+      "end": 132
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When sending invoices that have already been paid, there will be no reference to the payment in the email.",
+      "location": "raw/stripe-api-invoices-send-2026-11-07.md:7"
+    },
+    {
+      "text": "Requests made in test-mode result in no emails being sent, despite sending an `invoice.sent` event.",
+      "location": "raw/stripe-api-invoices-send-2026-11-07.md:9"
+    },
+    {
+      "text": "- `id` (string, required)",
+      "location": "raw/stripe-api-invoices-send-2026-11-07.md:127"
+    },
+    {
+      "text": "Returns the invoice object.",
+      "location": "raw/stripe-api-invoices-send-2026-11-07.md:132"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Provider index root."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 657–662, 950–955 and 1021–1036",
+      "finding": "Gives Billing collection, invoices and v1 events routes, without a clearly indexed manual send scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-collection-method.md",
+      "scope": "Lines 16–30",
+      "finding": "Explains send_invoice collection versus automatic charging, including manual payment and payment window."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 20–33",
+      "finding": "Describes typical scheduled subscription billing and invoice state changes, separate from on-demand sending."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "Lines 19–26",
+      "finding": "Lists separate payment-related event scope, without the test-mode email exception for invoice.sent."
+    },
+    {
+      "path": "raw/stripe-api-invoices-2026-11-07.md",
+      "scope": "Full numbered read, lines 1–126",
+      "finding": "The family lists this manual send path and generally describes invoice.sent as triggered when an invoice email is sent (lines 99–100); the primary explicitly qualifies test mode."
+    }
+  ],
+  "findings": [
+    "Manual send can send outside the subscription schedule. Emails for already-paid invoices do not reference the payment.",
+    "A test-mode call emits invoice.sent without sending an email, qualifying the family event description.",
+    "Endive example is a test zero-total invoice shown paid; the required path ID selects the Invoice and the operation returns an Invoice."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Current invoice sources cover collection settings but lack operation-specific test versus email delivery and paid-email content rules. Treating invoice.sent as delivery proof can invalidate a sandbox notification check.",
+  "proposed_routing": "Add a dated Send an invoice for manual payment entry under the grouped Invoice API, linked from source-stripe-billing-collection-method and the Event Types Invoice scope. Keep manual versus scheduled sending and test event versus actual email distinct.",
+  "uncertainties": [
+    "The example setup creates a Customer and Invoice without a separate Finalize or Pay step. It does not show how the fixture became paid or give a general starting status, collection-method restriction, email recipients, delivery guarantees or exact errors.",
+    "The settings link is navigation. The fixture is a paid, non-live zero-amount Invoice without evidence of live email or funds."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoices/send documents manually sending outside the normal subscription schedule. For an already-paid invoice the email omits any payment reference. Test-mode calls emit invoice.sent but send no email (raw lines 5-9). The snippet first creates a Customer and then an Invoice for that Customer, with no separate Finalize or Pay step shown before the Send call (raw lines 11-18). The authenticated Endive POST /v1/invoices/{INVOICE_ID}/send example uses a required Invoice ID and the return is an Invoice (raw lines 20-26 and raw lines 125-132). The fixture is non-live, send_invoice, zero amount and paid (raw lines 37-53, raw lines 87-90 and raw lines 105-120). The sample does not prove that manual send itself marks invoices paid or that any recipient received email. No exact errors or complete pre-state contract is provided.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/send. wiki/index.md and wiki/stripe-index.md give Billing collection-method, subscription invoice and v1 event routes. Add a dated operation entry for the factual manual schedule override, already-paid email content and test-mode event without email (raw lines 5-9). Surface the latter as a qualification to the general Invoice family event wording, and preserve the required ID and example scope (raw lines 20-26 and raw lines 125-132). The linked subscription settings are navigation. The fixture supplies no live delivery or automatic payment outcome (raw lines 87-90 and raw lines 105-120)."
+  }
+}

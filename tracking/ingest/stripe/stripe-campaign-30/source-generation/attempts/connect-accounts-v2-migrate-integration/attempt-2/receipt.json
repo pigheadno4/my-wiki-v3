@@ -1,0 +1,51 @@
+{
+  "job_id": "connect-accounts-v2-migrate-integration",
+  "attempt": 2,
+  "raw_sha256": "109b29dc2e0674521870edf0dcc9710acf76b90c5a95c58779dc87f718c8535c",
+  "source_page": "---\ntitle: \"November 2026 Connect integration migration to Accounts v2\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/accounts-v2/migrate-integration\"\nraw_files:\n  - \"stripe-connect-accounts-v2-migrate-integration-2026-11-07.md\"\ntags: [stripe, connect, accounts-v2, migration, webhooks]\n---\n\n## November 2026 Connect integration migration to Accounts v2\n\nThe November 7, 2026 guide allows existing Connect platforms to keep Accounts v1 and Customers v1 or transition in stages. It recommends setting up v2-event delivery first, then changing Create, Update and Retrieve calls to Accounts v2. The guide says existing v1 Accounts can use v2 endpoints and that new v1 Accounts might take up to ten minutes before the `v2.core.account.created` readiness event. The separately scoped [[source-stripe-api-v2-core-accounts-retrieve#Identifier and access errors|Retrieve reference]] lists HTTP 400 `v1_account_instead_of_v2_account` and `account_not_yet_compatible_with_v2`. The captures do not resolve when an identifier can be used for each operation (guide raw lines 9–23, 97–114 and Retrieve raw lines 123–131).\n\n### Customer configuration and balance payments\n\nPass a customer-configured Account ID in `customer_account` on eligible customer operations. The guide describes v2 data in a v1 Account response shape on v1 Accounts endpoints, and a v1 Customer shape with both customer and customer-account IDs on v1 Customers endpoints. A v1 Customer ID cannot be used directly in Accounts v2. Move its data into a new customer-configured Account or add `customer` to an existing connected Account as applicable (lines 25–33, 115–128).\n\nThe Account fixtures use `Stripe-Version: 2026-10-28.preview`. Their `include` lists determine response fields and do not control writes. An active merchant `card_payments` capability is required in the documented flow to use `stripe_balance` as a payment method. The SetupIntent example sends `allowed_payment_method_types[]=stripe_balance`, `confirm=true`, and `usage=off_session`, followed by a separate Subscription Create example using `customer_account`. The step labeled Retrieve uses a POST example, and the introduction says an existing subscription is updated while the later sample calls Subscription Create. These sample/prose differences leave method and migration behavior to the exact operation references. The capture does not show payment success (lines 29–95).\n\n### Event formats and scopes\n\nThe guide distinguishes v1 snapshot and v2 thin events. Its v1 mapping depends on configuration: updating Merchant properties can emit `account.updated`, while updating Customer properties can emit `customer.updated`. For the connected-account object itself, v2 events for a v2 Account are **Your account** scoped and v1 events for it are **Connected accounts** scoped. Updates to an existing v1 Account object describing the connected account use **Connected accounts**. Updates to a v1 Customer representing the connected account use **Your account** (lines 130–161).\n\nCustomers of connected accounts paying direct charges use **Connected accounts** for the specified customer events and for direct charges and associated invoice/subscription updates. For indirect charges created on the platform the corresponding rows use **Your account**. Direct charges created on the platform use **Your account**. Workbench uses **Your account** to configure a destination for v2 events from Account objects representing connected accounts. The guide distinguishes configuration- or identity-specific v2 updates from `v2.core.account.updated` for top-level changes (lines 154–187).\n\n### Remaining v1 routes\n\nThe guide reserves connected-account OAuth, recipient service agreements, `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods and certain preview payment methods for Accounts v1. It points to Global Payouts for cross-border payouts (lines 189–204).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-accounts-v2#Accounts and configurations]] — provider and configuration routes.\n- [[stripe-index#Core Accounts API (v2)]] and [[source-stripe-api-v2-core-accounts-retrieve#Identifier and access errors]] — operation references.\n- [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events]] — related interoperability and customer event authority.\n- [[stripe-event-destinations#Testing and events]] — destination and testing scope.\n\n## Raw Sources\n\n- [[raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07|Connect integration migration to Accounts v2, 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "A new v1 `Account` might require up to 10 minutes before you can use it with an Accounts v2 endpoint.",
+      "location": "raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07.md:23"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.preview",
+      "location": "raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07.md:40"
+    },
+    {
+      "text": "This capability must be active in order to use the Stripe balance as a payment method.",
+      "location": "raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07.md:58"
+    },
+    {
+      "text": "you can’t reference v1 `Customers` in the Accounts v2 API.",
+      "location": "raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07.md:128"
+    },
+    {
+      "text": "v2 `Events` use the **Your account** scope, while v1 `Events` use the **Connected accounts** scope",
+      "location": "raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07.md:150"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-accounts-v2-migrate-integration-reciprocal-1",
+        "target_path": "wiki/concepts/stripe-accounts-v2.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Accounts and configurations",
+        "proposed_markdown": "- [[source-stripe-connect-accounts-v2-migrate-integration#November 2026 Connect integration migration to Accounts v2|November 2026 Connect integration migration to Accounts v2]] — See the dated migration guide for staged adoption, v1 Account readiness, configured customer interoperability and the captured Stripe balance payment flow.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07.md",
+  "status": "candidate_ready"
+}

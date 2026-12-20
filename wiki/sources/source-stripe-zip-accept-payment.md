@@ -39,3 +39,6 @@ The separate November [[source-stripe-zip|Zip overview]] lists domestic-only acc
 ## Related raw API references
 
 - [[raw/stripe-payments-zip-accept-a-payment-2026-11-07|November 7, 2026 Zip acceptance variant index]] — navigation to Checkout and Direct API
+
+- [[raw/stripe-js-payment-intents-confirm-zip-payment-2026-11-07]] — November 2026 raw reference — Confirm an Zip payment.
+

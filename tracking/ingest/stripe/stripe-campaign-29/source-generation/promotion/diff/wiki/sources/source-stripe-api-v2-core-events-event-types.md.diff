@@ -1,0 +1,53 @@
+--- wiki/sources/source-stripe-api-v2-core-events-event-types.md
++++ wiki/sources/source-stripe-api-v2-core-events-event-types.md
+@@ -2,10 +2,12 @@
+ title: "November 2026 Public Stripe Thin Event Types"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/v2/core/events/event-types"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-thin-events-for-api-v1-resources-generally-available-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-treasury-transaction-property-for-money-management-transaction-update-events-2026-11-07.md"
+   - "stripe-changelog-clover-2025-11-17-event-generation-failure-alert-2026-11-07.md"
+   - "stripe-changelog-clover-2025-12-15-payout-method-created-event-2026-11-07.md"
+   - "stripe-changelog-basil-2025-07-30-payout-method-updated-webhook-event-2026-11-07.md"
+@@ -19,6 +21,14 @@
+ 
+ > [!warning] Contradiction
+ > The [November API v2 overview](https://docs.stripe.com/api-v2-overview) says some v1 APIs generate thin events in its namespace comparison, then says in Limitations that Stripe generates thin events only with v2 endpoints and resources. This catalog explicitly covers both resource namespaces and lists named `v1.*` thin events. It establishes dated coverage of those entries. The broader overview wording remains inconsistent. The separate public v1 snapshot catalog describes another payload format. (Catalog raw line 7 and lines 11–279. Overview raw lines 25–27 and 212–215.)
++
++### September 2026 Endive thin events for v1 resources
++
++The September 30, 2026 Endive release makes thin events generally available for supported API v1 resources. To migrate a destination, select **Thin** when creating or updating it and subscribe to supported `v1.*` event types. For example, use `v1.customer.created` in place of the snapshot event `customer.created`. Update the handler to retrieve the complete event or the related resource’s latest state (Endive changelog raw lines 5–23).
++
++The notification’s `related_object` identifies the affected resource and API path. Fetch that resource for current state and the complete event for event-specific information. The v2 Event’s `snapshot_event` identifies the corresponding v1 snapshot event when present. When available, `changes` captures before and after values, which the release compares with v1 `previous_attributes`. See [[source-stripe-api-v2-core-events-object#Event envelope and references|Event envelope and references]] and [[stripe-thin-events#Payload and retrieval|thin event payload and retrieval]] (Endive changelog raw lines 9–21).
++
++The REST table adds `snapshot_event` to the v2 Event object and `customer` and `subscription` to `EventsV1InvoiceUpcomingEvent`. Use changelog raw lines 34–97 for the exact added event-class inventory and the November catalog below for its own dotted event types and triggers. Direct REST uses `Stripe-Version: 2026-09-30.endive` for the upgrade. The release establishes coverage for supported events and leaves overall snapshot parity, event-specific field presence, delivery order and retries unspecified. The November overview discrepancy above remains a separately dated documentation issue (Endive changelog raw lines 27–97 and 603–612).
+ 
+ ## Trigger and family locators
+ 
+@@ -41,6 +51,12 @@
+ - [[source-stripe-api-v2-core-events-object#November 2025 preview thin event envelope changes]] — 2025-11-17.preview reference. Dated thin event envelope and reference changes.
+ 
+ - [[source-stripe-usage-based-billing-recording-usage-api#April 2026 preview Billing Meter event value precision]] — 2026-04-22.preview reference. Dated meter event precision and validation error scopes.
++
++### September 2026 preview Treasury transaction pointer on Money Management events
++
++The September 30, 2026 preview adds optional `data.treasury_transaction` on `v2.money_management.transaction.updated`. When present, this value is the corresponding [[stripe-treasury-transactions#Transactions|Treasury Transaction]] ID. Stripe says integrations can use it to correlate the Money Management v2 update with its Treasury counterpart for reconciliation without a separate lookup to establish that link. The REST row names `EventsV2MoneyManagementTransactionUpdatedEvent` (preview raw lines 9–21).
++
++The release leaves the presence rule, full notification payload, current Treasury object contents, delivery behavior, settlement, and effects on other events or API versions unspecified. Direct REST uses `Stripe-Version: 2026-09-30.preview` for the upgrade and the instructions separately address webhook endpoint versions. See [[stripe-money-management-v2#Events and states|Money Management v2 events and states]] and [[stripe-index#Core Events API (v2)|Core Events API v2 navigation]] (preview raw lines 65–74).
+ 
+ ### July 2025 preview Global Payouts payout method update event
+ 
+@@ -74,6 +90,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-thin-events-for-api-v1-resources-generally-available-2026-11-07|September 30, 2026 Endive API v1 thin event general availability changelog]]
++- [[raw/stripe-changelog-endive-2026-09-30-treasury-transaction-property-for-money-management-transaction-update-events-2026-11-07|September 30, 2026 preview Treasury transaction reference on Money Management events changelog]]
+ - [[raw/stripe-changelog-clover-2025-11-17-event-generation-failure-alert-2026-11-07|November 17, 2025 preview event generation failure alert changelog]]
+ - [[raw/stripe-changelog-clover-2025-12-15-payout-method-created-event-2026-11-07|December 15, 2025 preview Payout Method created event changelog]]
+ - [[raw/stripe-changelog-basil-2025-07-30-payout-method-updated-webhook-event-2026-11-07|July 30, 2025 preview Global Payouts payout method update event changelog]]

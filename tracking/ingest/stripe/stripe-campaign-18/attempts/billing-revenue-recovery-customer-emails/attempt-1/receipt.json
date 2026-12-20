@@ -1,0 +1,72 @@
+{
+  "job_id": "billing-revenue-recovery-customer-emails",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/revenue-recovery/customer-emails",
+  "raw_path": "raw/stripe-billing-revenue-recovery-customer-emails-2026-11-07.md",
+  "raw_sha256": "46112954424cccc9eef7d3c5b6aca79ad35e1d3f07a5fae3194ec67ac72ce234",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 112
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe automatically sends an email to your customer after each failed payment.",
+      "location": "raw/stripe-billing-revenue-recovery-customer-emails-2026-11-07.md:36"
+    },
+    {
+      "text": "on the configured schedule.",
+      "location": "raw/stripe-billing-revenue-recovery-customer-emails-2026-11-07.md:42"
+    },
+    {
+      "text": "Stripe doesn’t send renewal reminder emails for subscriptions with a `collection_method` of `send_invoice`.",
+      "location": "raw/stripe-billing-revenue-recovery-customer-emails-2026-11-07.md:54"
+    },
+    {
+      "text": "Stripe doesn’t include a link to the Stripe-hosted page if the subscription is set to manually send an invoice.",
+      "location": "raw/stripe-billing-revenue-recovery-customer-emails-2026-11-07.md:75"
+    },
+    {
+      "text": "The logs are updated daily, and they don’t include emails from the current date.",
+      "location": "raw/stripe-billing-revenue-recovery-customer-emails-2026-11-07.md:99"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 627 and 661 plus revenue-recovery search",
+      "finding": "Indexes collection methods and webhook handling, without this customer email and hosted link contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-collection-method.md",
+      "scope": "lines 15–34",
+      "finding": "Documents the collection split, no-card trial fallback and recurring manual invoice reminder context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "lines 15–26",
+      "finding": "Covers payment-failure events and subscription statuses, a different notification layer."
+    }
+  ],
+  "findings": [
+    "Dashboard config covers failed card payments, send_invoice recurring unpaid reminders, trial expiry, charge_automatically renewal, confirmation including 3DS/Boleto, and expiring default cards.",
+    "Hosted or custom management routes have distinct eligibility. Private hosted recovery page excluded for manually sent invoices and invalidated by specified times/states; update can pay outstanding invoices if applicable.",
+    "Sandbox needs a confirmed address of an eligible team member or controlling platform user. Email logs cover 60 days, update daily and omit current-day email."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Collection method and webhook sources do not expose collector-specific notification routing, hosted link invalidators, sandbox recipient gates or log freshness.",
+  "proposed_routing": "Add an automated customer emails source under Billing Revenue Recovery and cross-link collection-method and Subscription Webhook routes.",
+  "uncertainties": [
+    "Enabled settings and documented triggers do not verify actual delivery or successful recovery. The link invalidator spells `cancelled`; preserve the dated text without treating it as a distinct API enum."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/revenue-recovery/customer-emails documents Dashboard opt-in to subscription recovery emails and branding. Failed card email is sent after each failed attempt when enabled; scheduled unpaid recurring reminders use send_invoice; trial reminder is seven days before end, and auto-charge-only renewal reminders use customer/account/UTC timezone fallback (raw lines 16-58). Confirmation can email hosted links and reminders until confirmation or expiry, and default-card expiry emails send a month ahead (raw lines 60-71). Private hosted links are excluded for manual invoice subscriptions and can become invalid based on trial email age, subscription status, trial/payment-method outcome or renewal-period expiry (raw lines 73-84). Sandbox testing needs a confirmed eligible team/controlling-platform address. Logs cover 60 days with daily updates excluding today (raw lines 86-112). The capture provides no verified delivery or recovery results.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/revenue-recovery/customer-emails. Add a Billing Revenue Recovery email source. The existing collection-method source covers the automatic/manual split and reminders, and the webhook source covers event handling. This capture adds the renewal versus open-invoice audience rules, confirmation retries, hosted-link expiry and test/log constraints (raw lines 32-71 and raw lines 73-112). Dashboard and portal links provide navigation. Preserve scoped hosted-link exclusion, `cancelled` spelling in the dated invalidator, and log lag when interpreting missing email evidence."
+  }
+}

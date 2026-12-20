@@ -1,0 +1,91 @@
+{
+  "job_id": "api-treasury-inbound-transfers-list",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/treasury/inbound_transfers/list",
+  "raw_path": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md",
+  "raw_sha256": "0c40ce4467071c0047227697d3fe1a0e0f14806abd2e33ce79f97d6a1fb36fa1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 35
+    },
+    {
+      "start": 36,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 105
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of InboundTransfers sent from the specified FinancialAccount.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:14"
+    },
+    {
+      "text": "Returns objects associated with this FinancialAccount.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:84"
+    },
+    {
+      "text": "Only return InboundTransfers that have the given status: `processing`, `succeeded`, `failed` or `canceled`.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:96"
+    },
+    {
+      "text": "If no more InboundTransfers are available, the resulting array is empty.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:105"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 530–534 and 1100–1104",
+      "finding": "Indexes the adjacent Treasury Radar and general v1 list-pagination routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination.md",
+      "scope": "Lines 14–28",
+      "finding": "Provides the shared pagination behavior, without resource-specific filters."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-rules-reference.md",
+      "scope": "Lines 28–35",
+      "finding": "Discusses inbound transfers under separate Radar private-preview actions."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Lines 28–33",
+      "finding": "Mentions InboundTransfers in an API group inventory without listing behavior."
+    },
+    {
+      "path": "raw/stripe-api-treasury-inbound-transfers-2026-11-07.md",
+      "scope": "Lines 1–41 through EOF, URL header and SHA-256 matched to campaign manifest",
+      "finding": "Lines 37–39 define legacy v1 as adding funds into the FinancialAccount via a PaymentMethod owned by the account holder, through ACH debit, and direct new builds to v2."
+    }
+  ],
+  "findings": [
+    "GET /v1/treasury/inbound_transfers requires financial_account and optionally accepts status, object-ID cursors and limit between 1 and 100 with default 10.",
+    "The status filter lists processing, succeeded, failed and canceled. The non-live Endive sample shows processing, cancelable true and returned false, with a US bank account origin and no success or failure timestamp.",
+    "List line 7 says sent from the FinancialAccount. The filter selects associated objects, and the separately pinned family defines legacy v1 as funding the FinancialAccount via an owned PaymentMethod and ACH debit."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The family identifies the List endpoint and defines the legacy funds direction. A labelled raw reference with the exact account/status filters and a warning against using the opening line for direction answers the list-specific retrieval need.",
+  "proposed_routing": "Under the Stripe Treasury Inbound Transfers family, label the List reference with its required associated FinancialAccount and optional state filters. Keep the introduction discrepancy and the legacy v1 versus new v2 scope in the family route.",
+  "uncertainties": [
+    "List introduction 'sent from' conflicts with the family's legacy v1 funds-in definition. The latter describes owned PaymentMethod funding via ACH debit and recommends v2 for new builds.",
+    "The list capture omits endpoint-specific errors and explicit ordering. The sample supplies no guarantee of cancelability or settlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/inbound_transfers/list documents GET `/v1/treasury/inbound_transfers`. Required `financial_account` selects associated transfers. Optional `status` accepts `processing`, `succeeded`, `failed` or `canceled`; the object-ID cursors page backward or forward. `limit` accepts 1–100 and defaults to 10. `data` holds up to `limit` objects and is empty when no more remain. The `2026-10-28.endive` secret-key fixture requests `limit=3` and shows one non-live bank-account ACH transfer in `processing`, with `cancelable: true`, `returned: false` and `has_more: false`. The List opening says 'sent from' the FinancialAccount, while the parameter describes association (raw lines 5-16, 21-41, 43-78, 81-105). The separately pinned Inbound Transfers family (raw lines 37-39) defines legacy Treasury v1 funding as money added to the FinancialAccount via an owned PaymentMethod using ACH debit, and directs new integrations to v2. The List page supplies no endpoint-specific error or settlement evidence.",
+    "Q2": "Use `raw_reference` for https://docs.stripe.com/api/treasury/inbound_transfers/list under the Stripe Treasury Inbound Transfers family, with a label for the factual required associated-FinancialAccount filter and optional status filter. General v1 pagination covers cursor mechanics. The family endpoint list supplies navigation, and the family prose gives the applicable legacy direction and new-integration recommendation (family raw lines 37-39). Preserve the List introduction's discrepant 'sent from' wording alongside its association filter, and scope `processing`, `returned: false` and cancelability to the test fixture. Keep failure and ordering details unresolved (List raw lines 7-16, 28-41, 43-75, 81-105)."
+  }
+}

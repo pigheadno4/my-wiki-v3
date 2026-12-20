@@ -1,0 +1,76 @@
+{
+  "job_id": "api-issuing-transactions-object",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/issuing/transactions/object",
+  "raw_path": "raw/stripe-api-issuing-transactions-object-2026-11-07.md",
+  "raw_sha256": "1c2cc9ff130d0b9e5a9535c6ee3e71448faed3f4a782fa0fdf1a20354cc5d134",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 62
+    },
+    {
+      "start": 63,
+      "end": 116
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This amount is in your currency and in the",
+      "location": "raw/stripe-api-issuing-transactions-object-2026-11-07.md:52"
+    },
+    {
+      "text": "It will be different from `amount` if the merchant is taking payment in a different currency.",
+      "location": "raw/stripe-api-issuing-transactions-object-2026-11-07.md:82"
+    },
+    {
+      "text": "`amount` will be negative because funds are moving out of your balance.",
+      "location": "raw/stripe-api-issuing-transactions-object-2026-11-07.md:106"
+    },
+    {
+      "text": "`amount` will be positive for refunds and negative for refund reversals.",
+      "location": "raw/stripe-api-issuing-transactions-object-2026-11-07.md:109"
+    },
+    {
+      "text": "If a network token was not used for this transaction, this field will be null.",
+      "location": "raw/stripe-api-issuing-transactions-object-2026-11-07.md:100"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 521–527 and 827–837",
+      "finding": "Routes to Radar for Issuing and general Balance Transactions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 12–28",
+      "finding": "Documents preauthorization scoring. It does not provide Issuing capture or refund ledger semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-transactions-object.md",
+      "scope": "Lines 14–42",
+      "finding": "Documents the related general Balance Transaction object and Issuing balance type, not Issuing Transaction amounts or nullable relationships."
+    }
+  ],
+  "findings": [
+    "Amount uses the issuing side's currency in minor units; merchant_amount uses merchant currency in minor units and differs for a different merchant currency.",
+    "Captures are negative and need not link to an authorization. Refunds are positive while refund reversals are negative; refund objects need not link to an original capture.",
+    "Authorization and balance-transaction references can be null. A network token is null when unused, and purchase_details is an optional expanded, merchant-provided field."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The object has high retrieval-value reconciliation rules that prevent conflating capture and reversal by amount sign and prevent assuming every capture or refund links to the original event.",
+  "proposed_routing": "Index the Issuing Transaction object in the Stripe API reference and link the general Balance Transaction reconciliation source as a distinct object.",
+  "uncertainties": [
+    "No specific API version, force-capture conditions, complete reversal workflow, merchant data guarantee, or individual production settlement is established. Child schemas and linked guides are separate."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/issuing/transactions/object defines Issuing Transaction amounts in minor units using the issuer-side currency and separate merchant_currency for merchant_amount, which differs when currency differs (raw lines 43-55, raw lines 81-85). Authorization and balance transaction are nullable expandable links (raw lines 57-61). A capture is negative and can lack an authorization, including force capture cases; an acquirer-initiated refund need not link to an original capture, for example when credits are original transactions, and amounts are positive for refunds and negative for refund reversals (raw lines 102-109). Purchase details are optional merchant data requested with expand; token is null if no network token was used (raw lines 96-100). The test fixture illustrates capture and does not prove production behavior (raw lines 9-41). The capture has no named revision, specific force-capture rules, operation errors or proof of settlement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/transactions/object. The indexed Radar for Issuing and Balance Transaction routes cover authorization scoring and accounting context respectively, not Issuing Transaction sign, optional link or currency semantics. A source for that object should preserve factual differences between captures, refunds and reversals (raw lines 102-109), the issuer-balance currency for amount and merchant currency for merchant_amount and nullable associations (raw lines 51-61, raw lines 81-85), and optional data (raw lines 96-100). Link from the provider's API reference, with separate guidance for the force-capture and refund-reversal links (raw line 106, raw line 109). Keep sample mode/version limitations and unresolved settlement and endpoint behavior."
+  }
+}

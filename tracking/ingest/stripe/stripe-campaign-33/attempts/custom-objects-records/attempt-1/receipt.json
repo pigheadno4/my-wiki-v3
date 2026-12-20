@@ -1,0 +1,66 @@
+{
+  "job_id": "custom-objects-records",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/custom-objects/records",
+  "raw_path": "raw/stripe-custom-objects-records-2026-11-07.md",
+  "raw_sha256": "0a03a75cba7c31947a429e618600d0397c38814bf61d790a234ca92ed8672530",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 158
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Every request except delete also names the version of your custom object definitions to use",
+      "location": "raw/stripe-custom-objects-records-2026-11-07.md:24"
+    },
+    {
+      "text": "A list returns 10 records by default.",
+      "location": "raw/stripe-custom-objects-records-2026-11-07.md:77"
+    },
+    {
+      "text": "When you update an array field, the value you send replaces the whole array.",
+      "location": "raw/stripe-custom-objects-records-2026-11-07.md:96"
+    },
+    {
+      "text": "Deleting a record removes it permanently.",
+      "location": "raw/stripe-custom-objects-records-2026-11-07.md:100"
+    },
+    {
+      "text": "the SDK can still retry one time after certain closed-connection errors.",
+      "location": "raw/stripe-custom-objects-records-2026-11-07.md:145"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23, PSP Indexes and Companies",
+      "finding": "The root catalog routes Stripe documentation through the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 869–871 and 1116–1118",
+      "finding": "Routes generic API v2 versioning and v1 idempotency. The catalog search found no exact custom object records source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "lines 29–40 and 59–61, Lists and response shaping and Idempotent replay",
+      "finding": "Generic v2 pagination and replay route, with a specific custom record creation exception gap."
+    }
+  ],
+  "findings": [
+    "Custom Objects record CRUD uses API and definition version headers with a deletion exception.",
+    "Create lacks idempotency keys and can duplicate records on retries, including a residual SDK closed-connection retry when configurable retries are disabled."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "General API v2 pages do not establish Custom Object-specific versioning, writes, permanent deletion or the retry/idempotency exception.",
+  "proposed_routing": "Create wiki/sources/source-stripe-custom-objects-records.md in a Custom Objects group under the Stripe provider index, cross-linked from wiki/sources/source-stripe-api-v2-overview.md#Idempotent replay for the specific exception.",
+  "uncertainties": [
+    "The documentation supplies no actual request results, duplicate reconciliation outcome or observed live preview access."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/custom-objects/records describes record operations below /v2/extend/objects/<plural_name>. CRUD and list are in the API and generated SDK, while search uses the API. Every request needs Stripe-Version 2026-10-28.preview or later; all except delete also require Stripe-Custom-Object-Versions or fail with version_required. Restricted keys need Object Records Read for read/list/search and definitions, or Write to mutate (raw lines 5-24). Create sends fields and returns record metadata, null for empty fields and read reference URLs. List is newest first, defaults to ten up to 100 and uses next_page_url with the same headers. Use search for filtering/sorting (raw lines 26-77). Updates set supplied values, leave omitted fields and clear optional values with null. Undeclared version fields fail even when null; arrays replace wholesale. Delete permanently removes the record, returning ID and type, after which requests see not_found (raw lines 79-105). Generated Node methods have camelCase object names. Create does not support idempotency keys and retries can duplicate a write. maxNetworkRetries=0 disables configurable retry yet one retry can still occur on certain closed connections; track your own field identifier. Datetimes require UTC and exactly three millisecond digits, and write references omit the read URL (raw lines 108-158). The example is illustrative and provides no live result or deduplication guarantee.",
+    "Q2": "Select source_required for https://docs.stripe.com/custom-objects/records. A new Custom Objects Records entry under the provider index should cross-link API v2 #Idempotent replay and its Lists section. The generalized route lacks the record-definition header and specific create behavior, permanent deletion, partial mutation and residual SDK retry risks (raw lines 22-24, 75-100, 108-145). Search, versioning and preview limitation links are navigation for separate contracts (raw lines 19, 24, 75, 145). Preserve the two kinds of versioning, delete's definition-header exception, restricted key scopes, and the residual retry rather than assuming global API v2 replay semantics apply to custom record creation (raw lines 24, 100-105, 115-120, 145)."
+  }
+}

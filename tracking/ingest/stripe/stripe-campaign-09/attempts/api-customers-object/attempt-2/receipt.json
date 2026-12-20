@@ -1,0 +1,87 @@
+{
+  "job_id": "api-customers-object",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/customers/object",
+  "raw_path": "raw/stripe-api-customers-object-2026-11-07.md",
+  "raw_sha256": "94f2f9b810f6f250e1f413fcb65c839d38fc84e1f5e28bd03552a0b1268ef441",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 150
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If negative, the customer has credit to apply to their next invoice. If positive, the customer has an amount owed that’s added to their next invoice.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:52"
+    },
+    {
+      "text": "Paying an invoice or marking it uncollectible via the API will set this field to false. An automatic payment failure or passing the `invoice.due_date` will set this field to `true`.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:77"
+    },
+    {
+      "text": "`delinquent` doesn’t reset to `false`.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:79"
+    },
+    {
+      "text": "If positive in a currency, the customer has a credit to apply to their next invoice denominated in that currency. If negative, the customer has an amount owed that’s added to their next invoice denominated in that currency.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:98"
+    },
+    {
+      "text": "When the account uses account level sequencing, this parameter is ignored in API requests and the field omitted in API responses.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:119"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 310–312, 757 and 800",
+      "finding": "Routes to Customer Balance and Accounts v2 customer modeling. No Customer object route was found in the inspected search."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "lines 8–29 and 49–66",
+      "finding": "Distinguishes cash and invoice balance and shows how to expand cash balance. The invoice-balance paragraph lacks the Customer object fields' opposite sign conventions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "lines 16–36",
+      "finding": "Covers purpose and identity of separate balances without the sign conventions or invoice-state semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "lines 12–30",
+      "finding": "Explains the separate Accounts v2 identity and balance route. It does not offer a Customer-object contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "line 142",
+      "finding": "Mentions invoice credit balance in Credit Grant application order, for a distinct query."
+    }
+  ],
+  "findings": [
+    "The Customer object uses opposite credit/debt signs for default-currency balance versus per-currency invoice_credit_balance. These fields track amounts not yet successfully applied and exclude unpaid invoices; they apply after finalization, with same currency for the map.",
+    "cash_balance is a separately expandable object for real funds and manual/automatic application to PaymentIntents when the source is cash_balance. customer_account is the ID of an Account representing a customer and applies where a v1 API accepts that named parameter.",
+    "delinquent tracks changes on any Customer invoice. Paying or marking an invoice uncollectible via API clears the flag; automatic payment failure or crossing the due date sets it. Dunning uncollectibility does not clear it. Stripe directs latest-subscription-invoice questions to subscription.status.",
+    "Use invoice_settings.default_payment_method for PaymentMethods API instruments, separately from legacy default_source. Account-level invoice sequencing ignores the per-Customer sequence in requests and omits it from responses."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Opposite signs and Customer-level delinquency behavior are consequential Customer object retrieval facts absent in the existing balance and identity summaries.",
+  "proposed_routing": "Create a dated Customer object API summary linked from the Stripe index and the Invoice Balance section of the Customer Balance concept. Link account-specific identity and subscription status to their existing routes.",
+  "uncertainties": [
+    "The test response is illustrative and gives no explicit API version, request validation or account-specific outcome. Nested field links are navigational."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customers/object describes the Customer object and shows a test-mode sample (raw lines 9-38 and raw lines 42-46). Default-currency balance uses negative for credit and positive for amounts owed; the expandable per-currency invoice_credit_balance uses positive for credit and negative for amounts owed. Both track amounts not yet successfully applied, exclude unpaid invoices and apply after finalization, with a same-currency rule for the map (raw lines 51-52 and raw lines 97-98). Cash balance is a separate response object obtained via `expand`. The reference says to apply its funds to PaymentIntents when the source is `cash_balance`, with manual or automatic application as described by `settings[reconciliation_mode]` (raw lines 59-60). The Account ID is for v1 requests accepting customer_account, and PaymentMethods API instruments use invoice_settings.default_payment_method in place of the legacy default_source (raw lines 68-74). Customer delinquency can change from any invoice: automatic payment failure or passing the invoice due date sets it, paying or API marking uncollectible clears it, and dunning uncollectibility does not clear it. The reference routes latest subscription-invoice interpretation to subscription.status (raw lines 76-81). The next invoice sequence is ignored in requests and omitted in responses with account-level sequencing (raw lines 118-119). No explicit version, execution, or linked nested-field contract is given.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customers/object. The Stripe index routes Customer Balance and Accounts v2 customer modeling, but current Customer Balance pages do not distinguish the two invoice field sign conventions or explain why delinquent cannot answer latest subscription invoice questions (raw lines 51-52, raw lines 76-81 and raw lines 97-98). Add a dated object summary and route from the Customer Balance concept, retaining the separate cash balance and Account-ID evidence (raw lines 59-60 and raw lines 68-74). Query-expanded child schemas such as invoice_settings and tax are linked navigation at raw lines 103-104 and raw lines 130-147. Keep the version and execution limits of the test example at raw lines 9-38."
+  }
+}

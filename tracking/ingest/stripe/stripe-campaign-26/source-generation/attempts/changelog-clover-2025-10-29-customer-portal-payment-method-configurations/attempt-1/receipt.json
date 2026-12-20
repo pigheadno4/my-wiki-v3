@@ -1,0 +1,67 @@
+{
+  "job_id": "changelog-clover-2025-10-29-customer-portal-payment-method-configurations",
+  "attempt": 1,
+  "raw_sha256": "474f66f711f3e2a4136a52c5948ab0088e8c2a1b521a9cd55fe14d226637547c",
+  "source_page": "---\ntitle: \"Stripe — Create a Customer Portal Configuration\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/customer_portal/configurations/create\"\nraw_files:\n  - \"stripe-changelog-clover-2025-10-29-customer-portal-payment-method-configurations-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-07-30-customer-portal-subscription-update-quantity-limits-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-09-30-customer-portal-trial-behavior-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-10-28-customer-portal-schedule-downgrades-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-09-30-billing-portal-updates-optional-2026-11-07.md\"\n  - \"stripe-api-customer-portal-configurations-create-2026-11-07.md\"\ntags: [stripe, billing, customer-portal, subscriptions, configuration, api]\n---\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] REST reference documents `POST /v1/billing_portal/configurations` to create a configuration that defines a Portal Session's functionality. The request requires `features`. Optional fields include `business_profile`, `default_return_url`, `login_page`, `metadata`, and `name`. The endpoint returns a portal configuration object (raw lines 5–18, 82–106).\n\n- [[raw/stripe-changelog-acacia-2024-10-28-customer-portal-config-business-profile-2026-11-07]] — 2024-10-28.acacia reference. Customer Portal Configuration Create business_profile optionality.\n\n### September 2024 Acacia Portal subscription update options\n\nIn `2024-09-30.acacia`, the changelog says an integration can omit `features.subscription_update.products` and `features.subscription_update.default_allowed_updates` when `subscription_update.enabled=false`. The REST change table identifies Configuration Create, and the text describes avoiding a missing-parameter error with subscription updates disabled. Its introductory link points to the [[source-stripe-api-customer-portal-configurations-update|Configuration Update]] setting for `enabled`. The note leaves requiredness when updates are enabled and Update endpoint parameter behavior outside this change description (Changelog raw lines 5–24 and 63–70).\n\nThe Python, Java and Node.js change tables describe Create binding optionality. Ruby, PHP, Go and .NET list no binding change. Package upgrade guidance is listed separately (Changelog raw lines 26–59 and 74–147).\n\n### October 2024 Acacia scheduled Portal downgrades\n\nThe `2024-10-28.acacia` changelog describes configuring the Customer Portal to defer a subscription downgrade to the end of the billing cycle through the Dashboard or configuration API. Stripe illustrates the change with a customer moving from a higher-cost plan with allocated credits to a lower-cost plan. The release gives no credit calculation or default schedule (changelog raw lines 5–15, 65–72).\n\nThe REST table adds `features.subscription_update.schedule_at_period_end` to Configuration Create, [[source-stripe-api-customer-portal-configurations-update|Update]] and the [[source-stripe-api-customer-portal-configurations-object|Configuration object]]. SDK change tables describe their own bindings (changelog raw lines 19–61).\n\n- [[source-stripe-api-customer-portal-configurations-object#December 2024 Acacia Portal schedule response requiredness]] — 2024-12-18.acacia reference. Required schedule_at_period_end configuration response field.\n\n### July 2025 Basil Portal quantity adjustment\n\nThe July 30, 2025 Basil changelog adds programmatic control of the quantities customers can modify for each configured subscription-update product across Customer Portal configurations. Before this release, Stripe says quantity adjustment could be configured only through the Dashboard for the default configuration. The REST row adds `features.subscription_update.products[].adjustable_quantity` on Configuration Create, [[source-stripe-api-customer-portal-configurations-update|Update]] and the [[source-stripe-api-customer-portal-configurations-object|Configuration object]]. The direct header is `Stripe-Version: 2025-07-30.basil`. The note does not give defaults, numeric bounds or validation outcomes. (Changelog raw lines 9–21 and 65–72.)\n\nRuby, Python, Java and Node.js list Create, Update and object changes. Go and .NET list the object and Create-linked types. The PHP table lists no binding change, separately from the package upgrade instructions. (Changelog raw lines 23–61 and 98–105.)\n\n### September 2025 Clover Portal trial update behavior\n\nThe September 30, 2025 Clover release adds `features.subscription_update.trial_update_behavior` to Customer Portal Configuration Create, [[source-stripe-api-customer-portal-configurations-update|Update]], and the [[source-stripe-api-customer-portal-configurations-object|Configuration object]]. Stripe says upgrades and downgrades through the Portal previously ended trials. The new setting lets the configuration keep the trial running or end it when such a change is made.\n\nPHP is marked unaffected in the SDK change table. Go and .NET list a resource binding and a parameter binding linked to Create, while the REST table explicitly includes Update as well. The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The release gives no wire enum values, omission default, existing-configuration migration rule, or behavior for subscription changes made outside the Portal.\n\n### October 2025 Clover Portal payment method configuration\n\nThe October 29, 2025 Clover changelog describes displaying different sets of payment methods in the Customer Portal for different customers or payment scenarios. Set `features.payment_method_update.payment_method_configuration` on Portal Configuration Create or [[source-stripe-api-customer-portal-configurations-update#Overview|Configuration Update]]. The REST table lists those two Configuration requests. The direct REST upgrade pins `Stripe-Version: 2025-10-29.clover`. (Changelog raw lines 9–21 and 67–74.)\n\nSee [[source-stripe-api-customer-portal-sessions-create#Overview|Create a Portal Session]] for the separately documented selection of an existing Portal Configuration and its omission default. The October note gives no fallback for the nested payment method configuration, existing-session behavior, or method eligibility rules. See [[stripe-payment-method-configurations#Use Cases|Payment Method Configurations]] and the [[source-stripe-api-changelog#2025-10-29.clover change notes|October Clover release section]].\n\n## Return destination and login\n\n`default_return_url` controls where the customer's portal Return link points. The [per-session return URL](https://docs.stripe.com/api/customer_portal/sessions/create.md#create_portal_session-return_url) can override it when creating a Portal Session. The optional `login_page` configures the hosted login page for this configuration. Raw lines 84–104 give the nested-feature and login links and the remaining optional fields.\n\n## Versioned fixture\n\nThe `2026-10-28.endive` request enables customer updates for email and tax ID and enables invoice history. The response illustrates an active, non-default test configuration with a disabled hosted login page. Its other feature values are sample output (raw lines 11–18, 21–80).\n\n## Related\n\n- [[stripe-subscriptions#Customer Portal]] — customer self-service route\n- [[source-stripe-api-customer-portal-configurations-object]] — configuration response schema\n- [[source-stripe-api-customer-portal-configurations-update]] — update a configuration\n- [[source-stripe-api-customer-portal-sessions-create]] — create a session and specify a return destination\n\n## Raw Sources\n\n- [[raw/stripe-changelog-clover-2025-10-29-customer-portal-payment-method-configurations-2026-11-07|October 29, 2025 Clover Portal payment method configuration changelog]]\n- [[raw/stripe-changelog-basil-2025-07-30-customer-portal-subscription-update-quantity-limits-2026-11-07|July 30, 2025 Basil Customer Portal quantity adjustment changelog]]\n- [[raw/stripe-changelog-clover-2025-09-30-customer-portal-trial-behavior-2026-11-07|September 30, 2025 Clover Portal trial update behavior changelog]]\n- [[raw/stripe-changelog-acacia-2024-10-28-customer-portal-schedule-downgrades-2026-11-07|Customer Portal scheduled downgrades, 2024-10-28.acacia]]\n- [[raw/stripe-changelog-acacia-2024-09-30-billing-portal-updates-optional-2026-11-07|Acacia Portal subscription update fields, API 2024-09-30.acacia]]\n- [[raw/stripe-api-customer-portal-configurations-create-2026-11-07|2026-11-07 Create a portal configuration API reference]]\n",
+  "quotes": [
+    {
+      "text": "specify your own [Payment Method Configurations]",
+      "location": "raw/stripe-changelog-clover-2025-10-29-customer-portal-payment-method-configurations-2026-11-07.md:9"
+    },
+    {
+      "text": "enabling you to display different sets of payment methods depending on the customer or payment scenario.",
+      "location": "raw/stripe-changelog-clover-2025-10-29-customer-portal-payment-method-configurations-2026-11-07.md:13"
+    },
+    {
+      "text": "[BillingPortal.Configuration#create.features.payment_method_update]",
+      "location": "raw/stripe-changelog-clover-2025-10-29-customer-portal-payment-method-configurations-2026-11-07.md:21"
+    },
+    {
+      "text": "[BillingPortal.Configuration#update.features.payment_method_update]",
+      "location": "raw/stripe-changelog-clover-2025-10-29-customer-portal-payment-method-configurations-2026-11-07.md:21"
+    },
+    {
+      "text": "`Stripe-Version: 2025-10-29.clover`",
+      "location": "raw/stripe-changelog-clover-2025-10-29-customer-portal-payment-method-configurations-2026-11-07.md:71"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-clover-2025-10-29-customer-portal-payment-method-configurations-reciprocal",
+        "target_path": "wiki/concepts/stripe-payment-method-configurations.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Use Cases",
+        "proposed_markdown": "- [[source-stripe-api-customer-portal-configurations-create#October 2025 Clover Portal payment method configuration|October 2025 Clover Portal payment method configuration]] — October 2025 Clover route for selecting a payment method configuration through the Customer Portal Configuration.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "changelog-clover-2025-10-29-customer-portal-payment-method-configurations-definition-scope",
+        "target_path": "wiki/concepts/stripe-payment-method-configurations.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Definition",
+        "proposed_markdown": "**Checkout integration scope**: The Payment Element and Checkout paths described on this page use dynamic payment methods. The separately dated [[source-stripe-api-customer-portal-configurations-create#October 2025 Clover Portal payment method configuration|October 2025 Clover Customer Portal path]] selects a payment method configuration on the Portal Configuration.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": [
+          "Replace the unqualified `**Requires**: dynamic payment methods + Payment Element or Checkout.` line. The new note establishes a separate Portal Configuration path. It does not establish how Portal dynamically selects or filters payment methods."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-clover-2025-10-29-customer-portal-payment-method-configurations-2026-11-07.md",
+  "status": "candidate_ready"
+}

@@ -145,3 +145,5 @@ Decision rule:
 - [[source-stripe-paypal-custom-payment-method]] — PayPal as CPM: low-code adapter for Checkout, decision rule (EU→standard PM vs global→CPM adapter)
 - [[source-stripe-subscriptions-third-party]] — May 2026 Billing guide for custom payment methods and PaymentRecords with external processors; November 2026 base capture links two variants only
 - [[source-github-stripe-js]] — `@stripe/stripe-js@9.14.0` embedded Payment Element and beta Express Checkout Custom Payment Method declarations
+
+- [[source-stripe-api-payment-methods-object#Redisplay and custom methods]] — November 2026 object reference for the `custom` type and its Intent boundary.

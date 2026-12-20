@@ -1,0 +1,20 @@
+--- wiki/sources/source-stripe-refunds.md
++++ wiki/sources/source-stripe-refunds.md
+@@ -42,7 +42,7 @@
+ 
+ - A partial `amount` is a positive integer in the smallest currency unit and is capped by the remaining unrefunded Charge amount. Multiple partial refunds can reach the full amount. The call errors for a fully refunded Charge, an amount above the remaining balance, or an invalid identifier. For card payments, the create prose describes returning funds to the original credit or debit card (lines 7–13, 63–64 and 109–111).
+ - `instructions_email` is for refund instructions to the customer on methods without native refund support, such as Konbini or PromptPay. `reason=fraudulent` adds the associated card and email to the Radar block lists (lines 75–78 and 91–96). See [[source-stripe-radar-lists]] and the separate method-specific guides above.
+-- `refund_application_fee` refunds the full application fee for a full Charge refund and a proportional amount for a partial refund. `reverse_transfer` reverses the transfer proportionally. Both are limited to the application that created the Charge (lines 98–104).
++- `refund_application_fee` refunds the full application fee for a full Charge refund and a proportional amount for a partial refund. `reverse_transfer` reverses the transfer proportionally. Both are limited to the application that created the Charge (lines 98–104). See [[raw/stripe-changelog-2013-12-03-application-fee-refunds-proportional-charged-amount-2026-11-07]] for the historical December 2013 proportional application-fee adjustment on a Charge refund with `refund_application_fee=true`.
+ 
+ The `2026-10-28.endive` example creates a Charge for 1099 and requests a refund by Charge ID without supplying `amount`. Its illustrative response shows 1000 and `succeeded`. The mismatch leaves the amount calculation in this fixture unresolved (lines 19–29 and 33–57).
+ 
+@@ -122,6 +122,8 @@
+ 
+ - [[source-stripe-api-fee-refunds-create]] — Separate application fee refund endpoint.
+ 
++- [[raw/stripe-changelog-2013-12-03-application-fee-refunds-proportional-charged-amount-2026-11-07]] — The historical December 2013 proportional application-fee adjustment on a Charge refund with `refund_application_fee=true`.
++
+ ## Key Webhooks
+ 
+ `refund.created`, `refund.updated` (may include a tracing reference such as ARN), `refund.failed`, `charge.refunded`, `charge.dispute.funds_reinstated` and `review.closed`. See **Refund events** in either raw capture for specifics and deprecated events.

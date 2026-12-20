@@ -1,0 +1,107 @@
+{
+  "job_id": "data-query-billing-data",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/query-billing-data",
+  "raw_path": "raw/stripe-data-query-billing-data-2026-11-07.md",
+  "raw_sha256": "11e1d5284ca93380088958d0aeadcfaeda8601a56cdc9352dd7ce7463e08b1ec",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 98
+    },
+    {
+      "start": 99,
+      "end": 198
+    },
+    {
+      "start": 199,
+      "end": 299
+    },
+    {
+      "start": 300,
+      "end": 402
+    },
+    {
+      "start": 403,
+      "end": 503
+    },
+    {
+      "start": 504,
+      "end": 610
+    },
+    {
+      "start": 611,
+      "end": 714
+    },
+    {
+      "start": 715,
+      "end": 821
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the `subscription` column of the  `invoice_line_items` table isn’t always populated.",
+      "location": "raw/stripe-data-query-billing-data-2026-11-07.md:162"
+    },
+    {
+      "text": "it’s not always definitive of the period of service that the customer is being billed for.",
+      "location": "raw/stripe-data-query-billing-data-2026-11-07.md:228"
+    },
+    {
+      "text": "Hourly summaries are available, as indicated by the `value_grouping_window` column.",
+      "location": "raw/stripe-data-query-billing-data-2026-11-07.md:260"
+    },
+    {
+      "text": "Allow all data to settle (48-hours maximum) before consuming this data incrementally.",
+      "location": "raw/stripe-data-query-billing-data-2026-11-07.md:406"
+    },
+    {
+      "text": "trial events are lifecycle markers and contribute 0 to both `mrr_change` and `quantity_change`.",
+      "location": "raw/stripe-data-query-billing-data-2026-11-07.md:427"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Billing Meters lines 916–926, api/sigma at 1383 and scheduled query concept at 4734",
+      "finding": "Indexes related write/read APIs and Sigma scheduling; lacks this cross-table billing query and preview MRR route."
+    },
+    {
+      "path": "wiki/concepts/stripe-sigma-scheduled-query-runs.md",
+      "scope": "Runs and results; Related routes",
+      "finding": "Existing Sigma result execution context; separate from billing dataset definitions and SQL."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Related routes",
+      "finding": "Existing reporting and scheduled-query navigation; no billing SQL dataset contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-billing-meter-event-summary-list.md",
+      "scope": "Query window",
+      "finding": "REST Meter Event Summary window contract is separate from hourly Sigma/Data Pipeline table queries."
+    }
+  ],
+  "findings": [
+    "Billing SQL joins `subscriptions` and `invoices` to Customers, items, products, prices and discounts. Invoice line item source identity is typed; the nullable subscription field does not replace source ID. Invoice date bounds are not necessarily service dates and discounts are aggregated from line items (raw lines 9–228).",
+    "Hourly meter summaries join the meter and filter a window, while invalid-event and payload tables expose event failures, including a not-found example. Usage analytics API is a separate public preview with grouping/filter support (raw lines 230–327).",
+    "The public-preview `subscription_item_change_events_v2_beta` adds trial events, `trial_offer_id` and customer-event classification to existing item-event data. Guide gives 3-hour Sigma and 7-hour Data Pipeline freshness, up to 48-hour settling for incremental runs, and distinct timestamp and delta units (raw lines 394–473).",
+    "Worked monthly SQL classifies customer deltas and aggregates currency conversions and history. It is an example with input assumptions, not a benchmark result or default query (raw lines 475–821)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing scheduling and Billing API sources leave durable gaps in billing table grain and joins, invoice source/date/discount behavior, query-side meter errors and preview MRR/subscriber semantics.",
+  "proposed_routing": "Propose a dated November 2026 Query Billing Data section in source-stripe-data-query-billing-data, indexed from wiki/stripe-index.md#api/sigma and linked from wiki/concepts/stripe-sigma-scheduled-query-runs.md#Related routes and wiki/concepts/stripe-financial-reporting.md#Related routes. Cross-link the separate REST Meter Event Summary Query window.",
+  "uncertainties": [
+    "The examples contain reporting hazards such as a promotion-code description filtered by coupon while the displayed SQL merely limits rows, and an invoice output example that does not match query columns. Treat examples and outputs as unexecuted (raw lines 169–186, 374–392).",
+    "The example counts at customer level and assumes a single active currency for subscriber totals. Preserve minor units, timestamp choice, recent-data revisions and FX normalization. No installed data access, production SLA, proven exact Dashboard parity or execution result (raw lines 394–479, 481–821)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/data/query-billing-data, Stripe’s November 7 guide describes Sigma/Data Pipeline billing datasets. Start from `subscriptions` or `invoices` and join Customers, subscription items, products, prices and tiers as needed. On `invoice_line_items`, `source_type` determines how to interpret `source_id` and the subscription column can be empty for subscription-source lines. Derive discount amounts by aggregating `invoice_line_item_discount_amounts`, and do not assume invoice period timestamps equal the service period (raw lines 9-150, raw lines 152-228). `billing_meters` defines aggregations. Hourly `billing_meter_event_summaries` can be joined and filtered by customer/window; invalid meter events join to payload and expose errors. The separate public-preview Meter Usage Analytics API supports grouping/filtering by meters, dimensions and tenants (raw lines 230-327). The public-preview `subscription_item_change_events_v2_beta` is documented as 3 hours fresh in Sigma and 7 in Data Pipeline, with up to 48 hours to settle for incremental consumption. UTC and local timestamps differ; MRR changes are in minor units by settlement currency. V2 trial markers have zero MRR/quantity, while corresponding active events carry changes. `trial_offer_id` and `customer_change_event_type` are v2-only, and an item-end may be a customer downgrade rather than churn (raw lines 394-473). The monthly example uses windowed customer revenue changes and FX conversion to classify subscriber/MRR changes, with single-active-currency assumptions and illustrative outputs. The capture gives no executed result or exact Dashboard reconciliation proof (raw lines 475-821).",
+    "Q2": "For https://docs.stripe.com/data/query-billing-data, select source_required and index a dated source-stripe-data-query-billing-data section at wiki/stripe-index.md#api/sigma, linked from wiki/concepts/stripe-sigma-scheduled-query-runs.md#Related routes and wiki/concepts/stripe-financial-reporting.md#Related routes. Existing scheduling/report execution and REST event-summary routes are separate. Factual evidence includes registry/table grain, discount aggregation, invoice source/date pitfalls, hourly meter and invalid-event tables, and preview MRR event semantics and freshness (raw lines 9-228, raw lines 230-327, raw lines 394-473). Links to Billing API objects, usage-analytics access and Sigma query templates are navigation. Preserve 3-hour/7-hour freshness versus the 48-hour settling instruction, item versus customer events, time zone and currency/minor units, and the zero-contribution trial marker qualification. Treat SQL output rows as illustrative and keep limitations such as absent promotion query filtering and the worked MRR example's currency assumption (raw lines 374-392, raw lines 630-798)."
+  }
+}

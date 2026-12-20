@@ -17,6 +17,10 @@ Stripe sells pre-certified Terminal readers loaded with its payment applications
 - Volume discounts: contact sales
 - Connect platforms can ship directly to connected account addresses
 
+- [[source-stripe-terminal-order-and-return-readers#November 2026 Connect embedded Terminal hardware order history]] — The separate embedded order-history guide ties visibility to who placed the order. Shipping to the connected account does not change a platform order’s visibility.
+
+- [[source-stripe-connect-supported-embedded-components-terminal-hardware-shop#November 2026 Connect embedded Terminal hardware shop]] — Embedded Terminal hardware shopping, supported access and ordering scope.
+
 ## Order Statuses
 
 | Status | Meaning |
@@ -67,9 +71,39 @@ The 2026-11-07 guide documents `Stripe-Version: 2026-10-28.endive;terminal_hardw
 
 Both guides list six order-state webhooks: `terminal.hardware_order.created`, `.canceled`, `.ready_to_ship`, `.shipped`, `.delivered`, `.undeliverable`. For accounts with Hardware Orders API preview access, the November guide adds `terminal.hardware_order_device.registered` and `terminal.hardware_order_device.registration_failed` after automatic registration attempts. Their `data.object` is a Hardware Order Device, with device ID, serial number and hardware order relationship for correlation.
 
-**Test helpers** (sandbox only): `/v1/test_helpers/terminal/hardware_orders/:id/mark_ready_to_ship`, `/ship`, `/deliver`, `/mark_undeliverable`
+**Test helpers** (sandbox only): `/v1/test_helpers/terminal/hardware_orders/:id/mark_ready_to_ship`, `/ship`, `/deliver`, `/mark_undeliverable`. All four November examples return `livemode: true` despite the sandbox-only paths. The fixtures leave the live-mode discrepancy unresolved.
+
+- [[raw/stripe-api-terminal-hardware-orders-test-mode-deliver-2026-11-07]] — Test helper that simulates Hardware Order delivery.
+
+- [[raw/stripe-api-terminal-hardware-orders-test-mode-mark-undeliverable-2026-11-07]] — Test helper that marks a Hardware Order undeliverable.
+
+- [[raw/stripe-api-terminal-hardware-orders-test-mode-mark-ready-to-ship-2026-11-07]] — Test helper that marks a Hardware Order ready to ship.
+
+- [[raw/stripe-api-terminal-hardware-orders-test-mode-ship-2026-11-07]] — Test helper that simulates Hardware Order shipment.
 
 **Preview version** — Both captured guides pair their API version with beta v5 and mark v1–v3 deprecated. The v4 changelog adds `ready_to_ship` and the preview endpoint. It warns of duplicate shipped events when v3 and v4 webhooks run in the same mode and maps v4 `ready_to_ship` to v3 `shipped`.
+
+- [[source-stripe-terminal-order-and-return-readers#November 2026 Create Terminal Hardware Order API]] — required order fields and the PO number limit and document scope.
+
+A Terminal Hardware Product is a device category. Its SKUs are variants that can differ by shipping country. See [[source-stripe-terminal-order-and-return-readers#November 2026 Terminal Hardware Products API]].
+
+- [[source-stripe-api-terminal-hardware-products-object|November 2026 Terminal Hardware Product object]] — new-order status and cutoff derived from SKU timestamps.
+
+- [[source-stripe-terminal-order-and-return-readers#November 2026 List Terminal Hardware Shipping Methods API]] — required country, optional provider and name filters, and the default availability filter.
+
+- [[source-stripe-terminal-order-and-return-readers#November 2026 Terminal Hardware Shipping Method Object]] — orderability status, cutoff, and estimated delivery window.
+
+- [[source-stripe-terminal-order-and-return-readers#November 2026 List Terminal Hardware SKUs API]] — required country and optional Product, provider, and status filters.
+
+- [[source-stripe-terminal-order-and-return-readers#November 2026 Terminal Hardware SKU Object]] — changing per-SKU maximum and orderability cutoff.
+
+- [[raw/stripe-api-terminal-hardware-orders-2026-11-07]] — Hardware Orders family, operation map and separate test helpers.
+
+- [[raw/stripe-api-terminal-hardware-shipping-methods-2026-11-07]] — Country-specific Terminal Hardware Shipping Methods List and Retrieve operation map. See individual methods for expected delivery fields.
+
+- [[raw/stripe-api-terminal-hardware-orders-list-2026-11-07]] — List Terminal Hardware Orders and use the documented filtering and pagination scope.
+
+- [[raw/stripe-api-terminal-hardware-orders-preview-2026-11-07]] — Preview a Terminal Hardware Order. Exact request fields and fixture breakdown are in the capture.
 
 ## Tax
 
@@ -91,6 +125,12 @@ May API examples use `configurations.list({ is_account_default: true })`, `confi
 See [[source-stripe-terminal-configurations]] for full Dashboard flows and API samples.
 
 **Admin menu passcode.** The May 2026 guide recommends a secure custom five-digit numeric passcode for smart readers and describes location overrides of the account default. Its Dashboard steps say Stripe applies a new passcode within 10 minutes. Super Administrator, Administrator and Terminal Specialist can view and modify passcodes in the Dashboard. Developer can view passcodes. The May Configuration API uses `reader_security[admin_menu_passcode]` on create or update. See [[source-stripe-terminal-admin-menu-passcode]] for the dated toggle and inheritance ambiguity and the November Dashboard/API variant index.
+
+- [[raw/stripe-api-terminal-configuration-2026-11-07]] — Dated Terminal Configurations API methods and details.
+
+- [[raw/stripe-changelog-basil-2025-08-27-terminal-configurable-admin-menu-passcode-2026-11-07]] — 2025-08-27.preview reference. Dated Terminal admin menu passcode configuration preview.
+
+- [[raw/stripe-changelog-clover-2025-09-30-custom-bbpos-wisepad3-splash-screens-2026-11-07]] — 2025-09-30.clover reference. Historical BBPOS WisePad 3 custom splash-screen configuration.
 
 ## Reader Registration
 

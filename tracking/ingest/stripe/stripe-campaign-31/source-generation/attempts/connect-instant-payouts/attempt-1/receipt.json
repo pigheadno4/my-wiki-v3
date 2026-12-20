@@ -1,0 +1,51 @@
+{
+  "job_id": "connect-instant-payouts",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"November 2026 Connect Instant Payouts\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/instant-payouts\"\nraw_files:\n  - \"stripe-connect-instant-payouts-2026-11-07.md\"\ntags: [stripe, connect, payouts]\n---\n\n## November 2026 Connect Instant Payouts\n\nThis [[stripe|Stripe]] guide covers Instant Payouts for Connect platforms and their connected accounts. Completed card charges can fund an Instant Payout immediately. Bank debits such as ACH must settle first. Requests are available 24/7. The guide estimates typical settlement within 30 minutes and allows for bank delays.\n\n### Account and destination eligibility\n\nThe platform needs an active daily-volume limit. This is shared across all connected accounts and resets at midnight US Central Time. Connected accounts need full terms of service and local payout currency. Even when the platform and account are in different regions, both must be in supported locations.\n\nCheck that a connected account has an eligible bank account or debit card. The separate external-account table lists supported destination types by location. It includes debit-card-only rows and a supported-bank-account-only row for HK. US prepaid debit cards are excluded. If the platform is responsible for connected accounts that might not cover negative balances, the guide directs it to enable debit card collection in Stripe-hosted interfaces. List external accounts and look for `instant` in each destination's `available_payout_methods`. Paginate past the default ten when needed. A request to an ineligible destination fails.\n\n### Select the amount and collect fees\n\n- With Application Fees, Stripe collects the application fee and initiates the payout synchronously. Retrieve the connected account’s Balance with `instant_available.net_available` expanded. Use the amount on the entry for the chosen destination as the maximum net of platform fees. Only eligible destinations appear, and the guide says expansion on the platform’s own balance errors. Using the gross amount instead can cause an Application Fee payout to fail.\n- The alternate account-debit path uses the gross `instant_available.amount` for the payout and separately collects the fee through a subsequent Charge API debit. The guide lists same-region and consent conditions, additional cost, and reserves and currency requirements for creating a negative balance. Fee collection can be delayed after a full payout and separately reconciled.\n- Create the payout with `method=instant` and the chosen external account as `destination`. The sample's 2% USD platform pricing and gross-to-net change are illustrative. The dated pricing section separately states Stripe charges the platform 1% and lists currency-dependent per-transaction minimum and maximum amounts. These bounds, the external destination table and account availability list answer different questions. Disclose platform-imposed fees to connected accounts.\n\n### Initiate and manage risk\n\nA platform can initiate manually from the connected account's Dashboard page when an Instant Available balance exists, following the connected account’s instructions and authorization. Use the API or the instant-payouts-promotion, balances or payouts embedded component with the Account Session `instant_payouts` feature for self-service. The capture distinguishes the demo from live use and limits its no-user-authentication production example to Custom accounts without Dashboard access.\n\nLoss-liable platforms bear uncovered negative balances from refunds or disputes on instantly paid funds. The Dashboard eligibility controls are described as private preview. The guide supplies no account-specific limit or observed payout.\n\n## Related Pages\n\n- [[stripe-payouts#Instant Payouts]]\n- [[source-stripe-payouts-instant#Related Pages]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-instant-payouts-2026-11-07|Instant Payouts for Connect]]\n",
+  "quotes": [
+    {
+      "text": "Instant Payouts requires your platform to have an active Instant Payouts daily volume limit",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:22"
+    },
+    {
+      "text": "The property `instant_available.net_available` is the connected account’s instant balance net of platform fees for each instantly available destination.",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:150"
+    },
+    {
+      "text": "Instant payouts to ineligible external accounts will fail",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:218"
+    },
+    {
+      "text": "Daily limits reset at midnight US Central Time (CT).",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:240"
+    },
+    {
+      "text": "Irrespective of your monetization decisions, Stripe charges marketplaces and platforms a 1% fee for all Instant Payouts.",
+      "location": "raw/stripe-connect-instant-payouts-2026-11-07.md:268"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-instant-payouts-route",
+        "target_path": "wiki/concepts/stripe-payouts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Instant Payouts",
+        "proposed_markdown": "- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts|Connect Instant Payouts]] — Platform daily limit, destination eligibility and application-fee net amount.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-instant-payouts-2026-11-07.md",
+  "raw_sha256": "eb2c23098a02c95fb2296e9fd2f1097e2070f5c31a847afb003836a45fdcc210",
+  "status": "candidate_ready"
+}

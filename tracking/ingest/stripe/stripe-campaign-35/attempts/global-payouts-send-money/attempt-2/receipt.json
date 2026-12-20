@@ -1,0 +1,77 @@
+{
+  "job_id": "global-payouts-send-money",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/global-payouts/send-money",
+  "raw_path": "raw/stripe-global-payouts-send-money-2026-11-07.md",
+  "raw_sha256": "fbebcf664b5f6001d50b358b1b9fc18537179f2b79d1efcb91bbd3ae7bb4aa3b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 618
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-global-payouts-send-money-2026-11-07.md:52",
+      "text": "The Payout Intents API is available for senders in the US and the UK."
+    },
+    {
+      "location": "raw/stripe-global-payouts-send-money-2026-11-07.md:150",
+      "text": "You can’t change `confirmation_method` after you create the PayoutIntent."
+    },
+    {
+      "location": "raw/stripe-global-payouts-send-money-2026-11-07.md:235",
+      "text": "Check `status` and `next_action` rather than `match_result` to decide whether to confirm."
+    },
+    {
+      "location": "raw/stripe-global-payouts-send-money-2026-11-07.md:301",
+      "text": "If a scheduled payout fails, create a new PayoutIntent instead of retrying it."
+    },
+    {
+      "location": "raw/stripe-global-payouts-send-money-2026-11-07.md:506",
+      "text": "Stripe doesn’t hold funds for a scheduled payout."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Money Management Outbound Payments API (v2)",
+      "finding": "Existing adjacent v2 object and operation routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-money-management-v2.md",
+      "scope": "Outbound Payments",
+      "finding": "Existing single-attempt state and funds movement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-money-management-outbound-payments-create.md",
+      "scope": "Verification, quotes and approval; Endive example",
+      "finding": "Separate exact API reference and verification IDs and errors."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts.md",
+      "scope": "November 2026 Connect cross-border and Global Payouts comparison",
+      "finding": "Existing product comparison is distinct from this integration."
+    }
+  ],
+  "findings": [
+    "Dashboard sends and UK Confirmation of Payee; differences between PayoutIntent orchestration and direct OutboundPayments.",
+    "Confirmation, FX refresh, recovery, schedule and webhook conditions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "PayoutIntent lifecycle, reusable UK checks and scheduled payout handling fill a retrieval gap beyond existing Outbound Payment endpoints.",
+  "proposed_routing": "Add Global Payouts send-money source adjacent to wiki/stripe-index.md#Money Management Outbound Payments API (v2), with a reciprocal route under wiki/concepts/stripe-money-management-v2.md#Outbound Payments.",
+  "uncertainties": [
+    "The November 7 workflow guide says the latest UK CoP check is used when no ID is passed. The separate same-date endpoint reference describes verification IDs where required and includes a consumed-verification error. Scope and reuse outside the stated UK flow remain unresolved. Preserve Endive and preview header evidence.",
+    "Posted concerns source funds leaving and does not prove receipt. Market eligibility, rule applicability and final settlement are unverified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/global-payouts/send-money — The November 7, 2026 guide describes sending from a Treasury financial account in Dashboard or by API. Dashboard supports recipient and method selection, send- or receive-side amounts for FX, a private 50-character note, optional confirmation mail and finalized FX on review. UK GBP payouts from a UK financial account to a UK bank trigger CoP, and proceeding without a match carries a recovery risk (raw lines 9-44). The recommended Payout Intents API is available to US and UK senders and required for UK cross-border payouts. Live mode requires a restricted key with the listed recipient and Money Management permissions; sandbox secret keys work. Look up available source funds and active recipient capabilities. Create with source FinancialAccount and currency, recipient and amount/currency; payout method, network and confirmation are optional (raw lines 48-125). Automatic is the default and confirmation method is immutable. Manual and regulatory review use `requires_action` with `next_action.type=confirm`. Review estimated fees, FX and applicable CoP fields; confirm to move to `pending`. An expired rate returns `payout_intent_fx_quote_expired`; refresh and re-review (raw lines 150-180). Acknowledge eligible nonmatch results by confirming, refresh after correcting recipient details or cancel. Prior acknowledgements for the same recipient and bank account can be reused until legal name or business type changes; use status and next action for the next decision (raw lines 182-235). Stripe does not retry or reroute automatically. Failed/returned Intents use `handle_failure`; update while pending or requires action, confirm for an unchanged retry, and create a new Intent for a failed scheduled payout. Each retry creates another OutboundPayment. Thin events require signature verification and fetching current state; posted means funds left (raw lines 276-339). Direct OutboundPayments are single attempts. For an OutboundPayment in GBP from a UK financial account to a UK bank account with account number and sort code, complete standalone CoP before creation. A missing completed check returns `outbound_payment_recipient_verification_missing`. A nonmatch can be separately acknowledged. The request may omit the verification ID, in which case the guide says Stripe uses the latest check for the recipient and payout method. A legal name or business type change expires the check (raw lines 354-360, raw lines 393-410). A failed/returned direct attempt returns funds and requires a new attempt (raw lines 341-410, raw lines 425-496). The guide documents ACH payroll markings and optional statement descriptors (raw lines 237-274, raw lines 473-475, raw lines 554-618). Dashboard scheduling requires contacting support for access. API scheduling runs from tomorrow through 180 days, with no reservation. The Intent stays pending until execution begins at 09:00 local on the date, when Stripe creates an OutboundPayment and moves the Intent to processing. Manual confirmation, UK cross-border payments and unacknowledged nonmatching UK CoP results block scheduling. Insufficient funds at execution moves the Intent to `requires_action` with `next_action.handle_failure.failure_reason=insufficient_funds`. Later funding does not retry it. Create a new Intent (raw lines 504-552). Examples use both `2026-10-28.endive` and `.preview`, without a verified delivery result.",
+    "Q2": "https://docs.stripe.com/global-payouts/send-money — Use `source_required` under `wiki/stripe-index.md#Money Management Outbound Payments API (v2)` and cross-link `wiki/concepts/stripe-money-management-v2.md#Outbound Payments`. The dedicated workflow adds PayoutIntent confirmation/recovery, FX refresh, CoP acknowledgement and reuse, restricted live key and schedule constraints (raw lines 48-78, raw lines 150-235, raw lines 276-339, raw lines 504-552). Cross-link `wiki/sources/source-stripe-api-v2-money-management-outbound-payments-create.md#Verification, quotes and approval`. Preserve that the latter describes ID requirements when verification is mandated, whereas this guide documents automatic use of the latest UK CoP result unless an ID is specified, and avoid generalizing its reuse rule outside the documented context (raw lines 354-410). Preserve UK cross-border exclusivity, versioned examples, and the posted/receipt distinction. Recipient creation, market methods and detailed payout management are separate navigation routes (raw lines 66-82, raw line 323, raw lines 496-498)."
+  }
+}

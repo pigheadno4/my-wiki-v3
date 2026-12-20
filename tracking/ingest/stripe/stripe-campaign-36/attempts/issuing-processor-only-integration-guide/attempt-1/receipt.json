@@ -1,0 +1,83 @@
+{
+  "job_id": "issuing-processor-only-integration-guide",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/processor-only-integration-guide",
+  "raw_path": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md",
+  "raw_sha256": "c2945d5fdc3b007dbe4abf80787a2e362046097fc98f7374e12d0e33a703d23b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "you must conduct Know Your Customer (KYC) on cardholders.",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:9"
+    },
+    {
+      "text": "For you to receive updates, the shipping carrier must support tracking.",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:50"
+    },
+    {
+      "text": "By default, cards are inactive when you create them.",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:54"
+    },
+    {
+      "text": "You can’t decline the clearing record, but you can dispute the transaction if needed.",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:73"
+    },
+    {
+      "text": "A transaction doesn’t necessarily need to be associated with an authorization",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:75"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "The provider catalog is the starting point."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing, lines 1558–1574",
+      "finding": "Existing routes enumerate authorization, cardholder and card operations."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards, Authorizations and transactions, and Testing and shipping, lines 14–28, 52–64 and 99–111",
+      "finding": "The concept separates objects, authorization and capture, and routes test shipping. It does not supply the program-specific onboarding and balance workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards.md",
+      "scope": "Card routes and events, lines 18–27",
+      "finding": "The existing route distinguishes card creation/update and documents the card update event."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "Selection and preview scope, lines 20–26",
+      "finding": "The v1 catalog summary routes the synchronous request and spells the creation outcome event issuing_authorization.created, unlike the guide's text."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions.md",
+      "scope": "Overview and Transaction events, lines 12–22",
+      "finding": "The transaction API route spells the event issuing_transaction.created and separates the Authorization object."
+    }
+  ],
+  "findings": [
+    "The program requires cardholder KYC before proceeding and uses each Cardholder ID to create the card with its currency and physical/virtual type. The illustrated shipping-to-activation path depends on carrier tracking availability.",
+    "The guide separates the synchronous decision request, asynchronous authorization outcomes and holds, and clearing transactions and cardholder balance updates. Clearing cannot be declined, and capture may lack an authorization or differ from the authorization amount.",
+    "The integration guide spells its two outcome/capture event names with .create, while existing v1 routes say .created. Do not use the guide's spelling as executable configuration without exact event evidence."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The linked APIs already cover object operations. The processor-only integration adds the KYC gate, tracking-dependent activation sequence, and operating distinction between authorization holds and clearing balance updates, including force, partial and over-capture qualifications.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-processor-only-integration-guide.md under wiki/stripe-index.md#api/issuing. Link wiki/concepts/stripe-issuing.md#Cardholders and cards, #Testing and shipping, and #Authorizations and transactions. Cross-link wiki/sources/source-stripe-api-events-types.md#Selection and preview scope and wiki/sources/source-stripe-api-issuing-transactions.md#Transaction events for event-name context.",
+  "uncertainties": [
+    "The guide does not specify KYC procedures, issuer or jurisdictional obligations, ledger retry or reconciliation mechanics, or a guaranteed program onboarding result.",
+    "The activation example alone includes a Stripe-Account connected-account header. It illustrates one call without establishing account context for all operations. Guide spellings .create conflict with existing v1 routes."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/processor-only-integration-guide establishes that cardholder KYC precedes processor-only integration and that every end customer is represented by a Cardholder. A returned Cardholder ID is passed to card creation along with required currency and physical/virtual type; the US address, USD and physical shipping data are illustrative (raw lines 9-45). Tracking URL or number and issuing_card.updated expose shipping status when the carrier supports tracking. The illustrated physical-card flow updates an otherwise default-inactive Card to active on a delivered status. Its activation command includes a connected-account Stripe-Account header without an account-routing rule for the preceding requests (raw lines 48-61). The synchronous issuing_authorization.request can approve or decline, while the described creation-outcome notification supports reconciliation, edge cases such as a later network decline, and placing a hold on the cardholder balance. The clearing notification carries new transactions for finalized spending and updates cardholder balances. Clearing cannot be declined, but a transaction can be disputed. A force capture may lack a linked authorization; a partial or over capture can differ from the linked amount (raw lines 63-75). The raw text prints issuing_authorization.create and issuing_transaction.create, while the local event and transaction API references spell these names with .created. The capture does not establish correct registration from those guide spellings, detailed KYC steps, webhook delivery ordering, or a tested outcome.",
+    "Q2": "https://docs.stripe.com/issuing/processor-only-integration-guide is source_required for the processor-only KYC prerequisite, carrier-dependent fulfillment-to-activation path and distinct authorization/hold and clearing/balance boundaries (raw line 9, raw lines 48-75). Route under wiki/stripe-index.md#api/issuing and cross-link wiki/concepts/stripe-issuing.md#Cardholders and cards, #Testing and shipping, and #Authorizations and transactions. Preserve the guide's .create spelling conflict alongside wiki/sources/source-stripe-api-events-types.md#Selection and preview scope and wiki/sources/source-stripe-api-issuing-transactions.md#Transaction events (raw lines 65-75). The sample curl values and see-also links for reports, disputes, wallets, 3DS and management are example or navigation only (raw lines 15-45, raw lines 56-61, raw lines 77-83). Keep the cardholder versus card statuses, scope of the connected-account header example, the tracking-carrier dependency, and force/partial/over capture distinctions (raw lines 20-22, raw lines 48-61, raw lines 69-75)."
+  }
+}

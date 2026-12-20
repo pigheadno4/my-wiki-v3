@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-migration-from-beta",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/issuing/migration-from-beta",
+  "raw_path": "raw/stripe-issuing-migration-from-beta-2026-11-07.md",
+  "raw_sha256": "375d431e358de0b9d18e817cd81cc4899fbe002aa22abc8dce848bc3b62cc7c0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 126
+    }
+  ],
+  "quotes": [
+    {
+      "text": "We’ll be discontinuing the beta API on March 1, 2021.",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:11"
+    },
+    {
+      "text": "For renamed parameters, either the legacy or new name can be used but not both.",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:27"
+    },
+    {
+      "text": "Unlike `held_amount`, it won’t drop to zero upon capture.",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:43"
+    },
+    {
+      "text": "Stopped creating a second `Transaction` of type `dispute` to represent a won `Dispute`’s money movement.",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:75"
+    },
+    {
+      "text": "The `issuing.pending` balance has been removed",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:126"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider routes",
+      "finding": "Directs Stripe documentation to its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing resource routes",
+      "finding": "Lists dated operation and schema references without the initial beta-to-GA compatibility timeline."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards, Authorizations and transactions, Disputes and Funding",
+      "finding": "Navigates modern Issuing resources and later changelogs without supplying the beta migration field map."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Overview, Approval and lifecycle status, Pending request and verification history",
+      "finding": "Provides dated modern amounts and the request webhook scope alongside a separate REST fixture qualification."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions-object.md",
+      "scope": "Capture, refund and reversal signs",
+      "finding": "Documents modern transaction signs and distinguishes force captures without documenting the old API type mapping."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-disputes.md",
+      "scope": "API routes and Event triggers",
+      "finding": "The dated API family contains present dispute operations and a funds_reinstated event, so the historical under-development language is not guide to current availability."
+    }
+  ],
+  "findings": [
+    "This November capture reprints a historical, original US Issuing beta transition ending March 1, 2021.",
+    "Compatibility differed for attributes, parameters, and enum values. The guide recommends dual read support and single-name writes.",
+    "Renames and semantic changes affected Authorization hold versus amount, pending request, history reasons and verification data.",
+    "Transaction and Dispute changes moved money movement from a second Issuing transaction to the Dispute balance transaction and event. Other breaking changes affect Cardholder, Card, Settlement and Balance."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Historical production payloads and migration debugging have a unique source for transition compatibility and behavioral changes. The modern source object entries do not recover the retired aliases or 2021 boundary.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-migration-from-beta.md with historical title and date, under wiki/stripe-index.md#api/issuing. Cross-link wiki/concepts/stripe-issuing.md and the dated Authorization, Transaction, Cardholder and Dispute object entries without merging the historical terms into present behavior.",
+  "uncertainties": [
+    "The archival fetch date and the guide’s March 2021 endpoint of compatibility differ. Do not present transition support, beta-to-GA availability or under-development plans as current.",
+    "The historical restriction on 3DS and PIN fields does not resolve current program availability or the scope of modern API fields."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/migration-from-beta describes the historical US Issuing beta transition with beta discontinuation on March 1, 2021. During transition, both read attributes could represent the same value, renamed input parameters were alternatives, and old enum values could continue to read in existing records. It recommended dual-read handling and using the replacement enum on writes (raw lines 9-37). The Authorization changes distinguish held_amount from the total amount that does not zero on capture, and merchant_amount from authorized_amount because reversals can reduce it. Held amounts can be compared via balance transactions. The synchronous-only pending_request hash subsumes old pending fields. Historical request-history reasons are consolidated and 3DS moves to verification_data.three_d_secure with enrollment scope (raw lines 41-67). Transaction types map cash withdrawal to capture and refund reversal to negative refund, and the linked disputed funds move to Dispute balance_transactions with a distinct event. Legacy transaction list filters disappear or are feature-limited (raw lines 69-79, raw lines 107-122). The Cardholder changes remove is_default, require a cardholder at Card creation and rename business_entity to company. For the historical beta migration the guide represents former lost and stolen Card statuses as canceled with optional cancellation_reason (raw line 90). It also renames replacement values and shipping service, adds replaced_by, and removes the retrieve-details endpoint in favor of expanding number/cvc on Retrieve (raw lines 81-105). Issuing pending balance is removed in favor of issuing.available (raw line 126). The 2026 capture is archival evidence about the migration, not evidence of live acceptance of the former API or current feature availability.",
+    "Q2": "https://docs.stripe.com/issuing/migration-from-beta is source_required as a historical source in wiki/stripe-index.md#api/issuing, with a reciprocal route from wiki/concepts/stripe-issuing.md. Existing dated object references cover later contracts, while this guide supplies the prior alias and enum handling, hold versus aggregate amount delta, list filter removal, and migration of dispute funds and event semantics (raw lines 11-37, raw lines 41-79, raw lines 81-126). Preserve the 2021 end of compatibility and separate historical Disputes plans from the existing modern Disputes API and funds event. Linked object references remain navigation for current behavior (raw lines 41-79, raw lines 107-126)."
+  }
+}

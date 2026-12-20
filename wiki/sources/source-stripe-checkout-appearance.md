@@ -25,6 +25,8 @@ The April guide says Dashboard Branding Settings supply Checkout defaults. On it
 
 The embedded example omits `logo` and `icon`; neither the April guide nor the November index establishes a categorical ban or an exhaustive embedded-field list. Verify the relevant current variant and API field support before relying on that omission.
 
+- [[raw/stripe-changelog-clover-2025-09-30-checkout-sessions-branding-settings-2026-11-07]] — 2025-09-30.clover reference. Historical Checkout Session branding settings.
+
 ## Hosted logo and icon precedence
 
 For the April hosted Checkout path, both `logo` and `icon` display the logo on the page and use the icon as favicon. With only `logo`, the Dashboard icon is the favicon. With only `icon`, the icon appears on the page and as favicon (old raw lines 27-35). This precedence is not established for the November variant bodies.

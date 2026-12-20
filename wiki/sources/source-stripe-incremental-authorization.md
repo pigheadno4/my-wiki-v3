@@ -51,6 +51,8 @@ Call `POST /v1/payment_intents/{id}/increment_authorization` on the confirmed, u
 
 A successful increment returns a PaymentIntent with the increased amount. On `card_declined`, the previous authorized amount remains capturable and accompanying updates to fields such as metadata, application fee, transfer data, description, and descriptor are not saved. Capture separately with the PaymentIntent capture endpoint before the **original** authorization expires; increments do not extend its validity period. Neither a feature-availability status nor an increased authorization demonstrates capture, settlement, or funds availability.
 
+- [[raw/stripe-api-payment-intents-increment-authorization-2026-11-07]] — November 2026 Increment Authorization API prerequisites, inputs and response. The Terminal integration is documented separately.
+
 ## SCA and customer disclosure (2026-05-11 guide)
 
 When both business and cardholder are in SCA countries, the May guide says requesting the feature at initial authorization configures the payment method for future off-session use. Initial authorization requires 3DS; later increments are merchant-initiated and may be SCA-exempt, but merchant-initiated transactions do not benefit from the described 3DS liability shift. Disclose saved off-session use during the initial transaction. The guide separately discusses customer agreement, records, estimated-amount notice, and network-rule compliance; these remain dated guidance, not a current legal determination.

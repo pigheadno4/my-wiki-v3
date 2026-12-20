@@ -1,0 +1,82 @@
+{
+  "job_id": "api-crypto-onramp-transaction-limits-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/crypto/onramp_transaction_limits/object",
+  "raw_path": "raw/stripe-api-crypto-onramp-transaction-limits-object-2026-11-07.md",
+  "raw_sha256": "7ee6033595ded06399b039fefcdcb115534c61ab20f765f1f6ef8e8352451396",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 51
+    }
+  ],
+  "quotes": [
+    {
+      "text": "- `object` (string, value is \"crypto.onramp_transaction_limits\")",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-object-2026-11-07.md:39"
+    },
+    {
+      "text": "The ID of the crypto customer.",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-object-2026-11-07.md:43"
+    },
+    {
+      "text": "The remaining onramp limit for the crypto customer, separated by currency, payment method, and settlement speed.",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-object-2026-11-07.md:46"
+    },
+    {
+      "text": "Limits are shown for currencies that correspond to the regions where the customer previously transacted. If the customer has no prior transactions, we return limits for all supported currencies.",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-object-2026-11-07.md:48"
+    },
+    {
+      "text": "If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.",
+      "location": "raw/stripe-api-crypto-onramp-transaction-limits-object-2026-11-07.md:51"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 588–595 and 713",
+      "finding": "Routes onramp and KYC integration without an object route for interpreting remaining limits."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "lines 93–110",
+      "finding": "Discusses KYC-related limits and a checkout error. It does not identify transaction-limit dimensions or currency omissions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "lines 32–43",
+      "finding": "Contains risk-based verification and KYC statuses, which remain separate from the spend-limit object."
+    },
+    {
+      "path": "raw/stripe-api-crypto-onramp-transaction-limits-2026-11-07.md",
+      "scope": "full numbered lines 1–13",
+      "finding": "Routes the retrieval operation and describes remaining amount without the object breakdown."
+    },
+    {
+      "path": "raw/stripe-api-crypto-onramp-transaction-limits-retrieve-2026-11-07.md",
+      "scope": "full numbered lines 1–102",
+      "finding": "Documents lookup inputs and illustrates the same return shape. It lacks a textual currency-history rule."
+    }
+  ],
+  "findings": [
+    "The object reports remaining limits for a CryptoCustomer by currency, payment method and settlement speed.",
+    "Returned currency coverage depends on past transaction regions. With no transactions, the API says it returns limits for all supported currencies. An omitted currency cannot be interpreted as a zero amount from this object alone.",
+    "The JSON specimen uses USD fiat with separate card and bank speed entries and livemode true. Numerical limits are example data; units and reset window are not specified."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing onramp and KYC sources do not answer how to interpret missing currency keys or settlement-speed-specific limits. The retrieval snippet and family alone do not explain the history-dependent scope.",
+  "proposed_routing": "Add a Transaction Limits object section under the Stripe Crypto Onramp API group. Link from the concept beside checkout limits and separately route Retrieve inputs and KYC rules.",
+  "uncertainties": [
+    "The capture does not specify denomination of the numeric limit, cadence/reset window, recalc timing, current region or payment-method eligibility, or a particular customer's limit. It gives no request or minimum version."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/crypto/onramp_transaction_limits/object defines crypto.onramp_transaction_limits and the CryptoCustomer ID. Its limits map describes the remaining amount by currency, payment method and settlement speed. The currency set corresponds to regions of previous transactions; with no transaction history, limits are shown for all supported currencies (raw lines 37-51). The livemode USD fiat specimen separates card instant, bank standard and bank instant entries (raw lines 9-35). The page defines neither the example number units nor reset rules, and the specimen does not establish present availability or any customer's actual limit.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/crypto/onramp_transaction_limits/object. The provider index routes general onramp/KYC and the concept mentions transaction-limit errors, but the object adds the key interpretation for remaining limits and missing currency entries (raw lines 42-48). Route it from the concept beside checkout limits, distinct from KYC and the fully read family/GET inputs. Preserve example-only numeric values and live-mode specimen scope (raw lines 9-35 and raw lines 50-51). No reset timing or account eligibility is established."
+  }
+}

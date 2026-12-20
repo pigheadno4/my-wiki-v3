@@ -1,0 +1,83 @@
+{
+  "job_id": "connect-supported-embedded-components-instant-payouts-promotion",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/supported-embedded-components/instant-payouts-promotion",
+  "raw_path": "raw/stripe-connect-supported-embedded-components-instant-payouts-promotion-2026-11-07.md",
+  "raw_sha256": "efc8d4975ed4d53e5a4c1367b4975c443a6700e5de50be7b122dc68a67195000",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 97
+    }
+  ],
+  "quotes": [
+    {
+      "text": "this component always shows the amount eligible for Instant Payouts.",
+      "location": "raw/stripe-connect-supported-embedded-components-instant-payouts-promotion-2026-11-07.md:17"
+    },
+    {
+      "text": "The component doesn’t render any UI otherwise.",
+      "location": "raw/stripe-connect-supported-embedded-components-instant-payouts-promotion-2026-11-07.md:29"
+    },
+    {
+      "text": "You must configure separate pricing rules for each Instant Payout currency.",
+      "location": "raw/stripe-connect-supported-embedded-components-instant-payouts-promotion-2026-11-07.md:37"
+    },
+    {
+      "text": "This component requires the `instant_payouts` feature to be enabled.",
+      "location": "raw/stripe-connect-supported-embedded-components-instant-payouts-promotion-2026-11-07.md:47"
+    },
+    {
+      "text": "`payoutId` is the ID of the created payout",
+      "location": "raw/stripe-connect-supported-embedded-components-instant-payouts-promotion-2026-11-07.md:90"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 781, 1228, 4403, 4442",
+      "finding": "Routes Account Sessions and the Instant Payouts program under the existing component and payout index topics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-instant-payouts.md",
+      "scope": "Account and destination eligibility; Initiate and manage risk",
+      "finding": "The program guide already links promotion and covers risk and general eligibility. It does not give the exact display cases and callbacks."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-sessions.md",
+      "scope": "Session lifecycle",
+      "finding": "Existing general session lifecycle route for embedding."
+    },
+    {
+      "path": "raw/stripe-connect-platform-pricing-tools-2026-11-07.md",
+      "scope": "Complete numbered read, lines 1–120; SHA-256 97eaf13f3d9b9265937a2924e860b4c128e9851a7de3bd9a8ed82228e04a4cd2",
+      "finding": "The separate pricing scheme guide places its per-currency rule on Stripe-liable connected accounts and requires same-country when the platform bears losses (companion lines 53–62). The promotion lists different prerequisites for its platform-liable render branch."
+    }
+  ],
+  "findings": [
+    "The promotion can show a dynamic per-account message and the eligible instant amount, with a call to action to initiate a payout (raw lines 5–17).",
+    "When Stripe is loss-liable the component needs eligible funds determined by Stripe and enabled=true. When the platform is loss-liable it also needs both parties in supported locations and eligible, per-currency pricing and available funds. No UI appears outside those gates (raw lines 19–43).",
+    "Create the Account Session with `instant_payouts_promotion` and required `instant_payouts` feature. Callbacks report `promotionShown` on load and `payoutId` on initiation (raw lines 45–97)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The main payout program is already covered but the raw gives retrieval-worthy UI visibility conditions and callback distinctions that belong as a dated component-specific subsection of that program.",
+  "proposed_routing": "Propose a dated November 2026 Instant Payouts promotion component section in wiki/sources/source-stripe-connect-instant-payouts.md, indexed at wiki/stripe-index.md#Connect Dashboard and embedded components, and cross-link wiki/sources/source-stripe-api-account-sessions.md#Session lifecycle.",
+  "uncertainties": [
+    "Line 43 says a callback can determine whether the UI renders. The callback type and sample show `promotionShown` as input to a void callback, with no decision return or override demonstrated (raw lines 43, 59–97).",
+    "Payout creation context does not show settlement or recipient receipt. Scope of Custom production auth is limited to the demo note and no runtime eligible-funds outcome is verified (raw lines 11, 23–41, 89–97).",
+    "The separate Platform pricing tool capture puts the per-currency requirement in its Stripe-liable pricing-scheme branch and says platform-liable accounts must be in the same country as the platform for pricing schemes (companion lines 53–62). Preserve this difference with the promotion’s supported-country and per-currency rendering requirements (raw lines 31-43). Their overlap is unresolved, and those display conditions do not establish cross-country pricing eligibility."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/supported-embedded-components/instant-payouts-promotion, the November 7 component displays dynamic promotional content and the eligible amount, and the account can initiate an Instant Payout through its call to action. The preview differs from production, with a no-Stripe-user-authentication example for Custom accounts without Dashboard access (raw lines 5-17). With Accounts v2 `losses_collector=stripe`, rendering needs eligible funds as Stripe determines and `enabled=true`. With `losses_collector=application`, both platform and account must be in supported countries and meet eligibility, the platform needs separate pricing rules for each payout currency, the account needs available funds, and the component must be enabled. If conditions are not met, no UI renders. The platform remains liable for uncovered negative balances from refunds or disputes on its loss-liable path (raw lines 19-43). Enable `instant_payouts_promotion` and its required `instant_payouts` Account Session feature. The optional callbacks report `promotionShown` on load and `payoutId` for the payout initiated in the component. The load callback has a void signature and demonstrates reading visibility. No callback override, settlement success or failure contract is documented (raw lines 45-97). The separate Platform pricing tool capture puts the per-currency requirement in its Stripe-liable pricing-scheme branch and says platform-liable accounts must be in the same country as the platform for pricing schemes (companion lines 53–62). Preserve this difference with the promotion’s supported-country and per-currency rendering requirements (raw lines 31-43). Their overlap is unresolved, and those display conditions do not establish cross-country pricing eligibility.",
+    "Q2": "For https://docs.stripe.com/connect/supported-embedded-components/instant-payouts-promotion, select source_required and add a dated Instant Payouts promotion component section in wiki/sources/source-stripe-connect-instant-payouts.md, linked from wiki/stripe-index.md#Connect Dashboard and embedded components. The existing `Initiate and manage risk` section covers the broader program, while this primary adds factual conditional rendering, per-currency pricing, and initiation callbacks (raw lines 19-97). Link general session setup to wiki/sources/source-stripe-api-account-sessions.md#Session lifecycle. Eligibility and pricing-tool links provide navigation without showing application-specific availability (raw lines 25-43). Preserve the separate loss-liability branches and no-UI behavior, demo versus production account scope, and the callback’s observed `promotionShown` and created payout ID without inferring a programmatic control path or successful payout receipt. The separate Platform pricing tool capture puts the per-currency requirement in its Stripe-liable pricing-scheme branch and says platform-liable accounts must be in the same country as the platform for pricing schemes (companion lines 53–62). Preserve this difference with the promotion’s supported-country and per-currency rendering requirements (raw lines 31-43). Their overlap is unresolved, and those display conditions do not establish cross-country pricing eligibility. General payout eligibility remains a separate route at wiki/sources/source-stripe-connect-instant-payouts.md#Account and destination eligibility."
+  }
+}

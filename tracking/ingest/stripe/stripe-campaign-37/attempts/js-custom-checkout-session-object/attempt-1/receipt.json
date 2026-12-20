@@ -1,0 +1,78 @@
+{
+  "job_id": "js-custom-checkout-session-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/js/custom_checkout/session_object",
+  "raw_path": "raw/stripe-js-custom-checkout-session-object-2026-11-07.md",
+  "raw_sha256": "b32be461bb250c376ae2cf328ad20d6a49ad9ecb2bcf3319021f85de4fdb9093",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 518
+    }
+  ],
+  "quotes": [
+    {
+      "text": "avoid storing",
+      "location": "raw/stripe-js-custom-checkout-session-object-2026-11-07.md:10"
+    },
+    {
+      "text": "it's also `false` when a confirmation is in progress, or an asynchronous update is pending.",
+      "location": "raw/stripe-js-custom-checkout-session-object-2026-11-07.md:41"
+    },
+    {
+      "text": "For sub-cent prices, `unitAmount.minorUnitsAmount` rounds to `0`",
+      "location": "raw/stripe-js-custom-checkout-session-object-2026-11-07.md:132"
+    },
+    {
+      "text": "Payment processing may still be in progress.",
+      "location": "raw/stripe-js-custom-checkout-session-object-2026-11-07.md:410"
+    },
+    {
+      "text": "When true, no payment will be collected immediately.",
+      "location": "raw/stripe-js-custom-checkout-session-object-2026-11-07.md:518"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23",
+      "finding": "Routes Stripe-specific topics to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Checkout quickstart line 68, REST Session Object line 1164, Endive release line 4757 and Checkout concept line 5904",
+      "finding": "Separates directional browser integration, REST schema, hosted release and concepts."
+    },
+    {
+      "path": "wiki/concepts/stripe-checkout.md",
+      "scope": "Stripe.js package deltas and custom checkout route, lines 70–106 and 131–153",
+      "finding": "Dated package declarations and React bindings remain distinct from the client Session object. The existing Endive route covers pending server updates but not the entire read model."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-elements-quickstart.md",
+      "scope": "key takeaways and Endive update lines 17–32",
+      "finding": "Covers confirmation gating, including queued and in-progress updates, without replacing the browser Session object reference."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-checkout-sessions-object.md",
+      "scope": "REST overview and status lines 19–31",
+      "finding": "Covers server object and separate payment_status; does not define the browser status structure or display-only decimal fields."
+    }
+  ],
+  "findings": [
+    "This archived Custom Checkout Session is a mutable browser view. Stripe advises fresh getSession or change subscription rather than retaining a cached object reference.",
+    "canConfirm is false for missing or invalid Checkout/mounted Element inputs, and Endive or later adds confirmation in progress and pending async update. lastPaymentError stores the prior confirmation error message. Browser complete can precede payment; paymentStatus is present only with complete.",
+    "Browser read-model adds display and exact-precision fields, including decimal line unit prices, adaptive currency conversion information, tax address readiness, totals and next-invoice deferral. The page is readback, and is not a client-side price setter or a fulfillment test."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dated release and REST Session object cover only adjacent parts. This separately archived browser leaf supplies lifecycle guidance, exact low-value pricing and display readback, and the client-side readiness/status model needed for custom checkout retrieval.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-js-custom-checkout-session-object.md with a reciprocal route under wiki/concepts/stripe-checkout.md#Checkout Sessions vs Payment Intents (for Elements) and provider index. Cross-link the quickstart's Endive hosted note and the separate REST Session Object, leaving npm and React surfaces version-scoped.",
+  "uncertainties": [
+    "This leaf supplies no exact package/version mapping for the hosted Endive behavior and does not prove rollout or behavior in a particular merchant account.",
+    "The object’s display/status attributes do not show payment execution, fulfillment, or undocumented REST field parity."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/custom_checkout/session_object is the browser-facing view of a customer’s Custom Checkout Session. Because its data changes, Stripe advises invoking getSession for a fresh value or subscribing to change, rather than retaining a reference (raw lines 5-13). canConfirm is false for missing or invalid information that Checkout or mounted Elements collects. In Stripe.js endive and later it is also false during confirmation or pending async updates. The prior confirmation error can be shown from lastPaymentError.message (raw lines 40-41, raw lines 86-89). The line-item view distinguishes integer minorUnitsAmount from unitAmountDecimal, which preserves sub-cent prices that would round to zero, and separately exposes conversion options for Adaptive Pricing and the minor-unit divisor. The recurring readback covers due-next, trial and proration, with saved methods and shipping choices separately represented (raw lines 47-60, raw lines 125-136, raw lines 202-215, raw lines 220-318, raw lines 377-402). A status is open, expired (no further processing), or complete. Complete can still have payment processing under way; only complete exposes paid, unpaid or no_payment_required, with the last covering delayed payment or setup without payment due (raw lines 404-415). Tax readiness can require a billing or shipping address; the order total includes tax, shipping, discounts and signed applied balance, and balanceAppliedToNextInvoice=true postpones collection to the next invoice (raw lines 417-443, raw lines 471-518). The page supplies client-side display and readiness contracts, without an observed payment or package declaration.",
+    "Q2": "https://docs.stripe.com/js/custom_checkout/session_object is source_required for the browser read model alongside the existing Stripe Checkout concept’s Elements path. The Endive quickstart already covers pending-update gating, and the REST Session source explains its own status fields. This leaf adds the fresh-read lifecycle, complete-only status shape, precision and display readback and next-invoice logic (raw lines 5-13, raw lines 125-136, raw lines 404-443, raw lines 471-518). Links to getSession, change, Adaptive Pricing and REST serve as navigation among independently scoped references (raw lines 7-13, raw lines 47-60). Preserve Endive or later qualification for the added readiness gates, avoid treating checkout completion or canConfirm as proof of payment, and keep browser, REST and npm/React contracts separate (raw lines 40-41, raw lines 404-415)."
+  }
+}

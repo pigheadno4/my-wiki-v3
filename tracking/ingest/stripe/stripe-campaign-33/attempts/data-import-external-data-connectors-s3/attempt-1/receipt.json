@@ -1,0 +1,71 @@
+{
+  "job_id": "data-import-external-data-connectors-s3",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/import-external-data/connectors/s3",
+  "raw_path": "raw/stripe-data-import-external-data-connectors-s3-2026-11-07.md",
+  "raw_sha256": "1f3dea1d17d6a9eec1ca8860974b8a558eccf9d3c7110fd496d705790c66785a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 37
+    },
+    {
+      "start": 38,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe skips zero-byte objects and folder markers.",
+      "location": "raw/stripe-data-import-external-data-connectors-s3-2026-11-07.md:33"
+    },
+    {
+      "text": "Poll-size and file-count limits can defer eligible files to a later sync.",
+      "location": "raw/stripe-data-import-external-data-connectors-s3-2026-11-07.md:34"
+    },
+    {
+      "text": "modified in the last 90 days.",
+      "location": "raw/stripe-data-import-external-data-connectors-s3-2026-11-07.md:57"
+    },
+    {
+      "text": "Only objects with a LastModified date later than the last sync are imported for recurring imports.",
+      "location": "raw/stripe-data-import-external-data-connectors-s3-2026-11-07.md:59"
+    },
+    {
+      "text": "Only allow the associated IAM role access to data that you intend to import to Stripe.",
+      "location": "raw/stripe-data-import-external-data-connectors-s3-2026-11-07.md:74"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 4728-4734",
+      "finding": "Financial Reporting and Sigma routes do not cover inbound connectors."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "lines 38-48",
+      "finding": "Related routes contain outbound files/results and query runs."
+    }
+  ],
+  "findings": [
+    "Inbound import supports CSV, TSV, JSON and JSONLINE, with S3 key limits, nonempty up-to-1-GB files and template format matching (raw lines 24-45).",
+    "IAM permission/trust configuration and file preview precede active connection. Initial window is 90 days and default recurring imports use LastModified after last sync (raw lines 47-67).",
+    "Poll limits can defer eligible files, listing lacks server LastModified filter, and the user can monitor, edit, reauthenticate or delete connector (raw lines 31-34, 65-74)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Connector-specific discovery windows, processing boundaries and ongoing lifecycle are consequential for inbound S3 pipelines and absent from existing reporting routes.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-data-import-external-data-connectors-s3.md through wiki/concepts/stripe-financial-reporting.md ## Related routes and a Stripe index Data Management connector entry.",
+  "uncertainties": [
+    "The guide does not supply concrete generated IAM policies, exact poll-size or count limits, state recovery and reprocessing behavior, or observed import (raw lines 31-34, 54-74)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/import-external-data/connectors/s3 documents the inbound S3 connector for Stripe Data Management. It requires an active AWS account and accessible bucket/files and Stripe Dashboard admin. Use nonempty files no larger than 1 GB with S3 keys within 1,024 UTF-8 bytes. Zero-byte files and folder markers are skipped; supported formats are CSV, TSV, JSON and JSONLINE and the format must match the template. Poll-size/file-count limits can defer files (raw lines 9-45). Configure a unique connector name, AWS account, bucket, region and an optional folder. Use the permission and trust policies and IAM role name supplied in Dashboard; file preview validates connection and the template selects the expected format. Activation starts initial import for objects modified in the last 90 days. Recurring imports default to daily, vary by template and use LastModified strictly later than the last sync (raw lines 47-67). The connector dashboard shows status and last sync, supports editing or reauthentication and removal. Restrict IAM to intended data and the guide recommends fewer than 50,000 files because S3 listing cannot filter by LastModified. Exact poll limits and runtime import are unspecified (raw lines 31-34, 65-74).",
+    "Q2": "Use source_required for https://docs.stripe.com/data/import-external-data/connectors/s3. Create a dated S3 inbound connector source linked from `Related routes` in `wiki/concepts/stripe-financial-reporting.md` and a Stripe index Data Management entry. Existing report and results routes do not expose inbound connector activation, 90-day backfill, strict recurring freshness gate, IAM and folder scope or poll deferral (raw lines 24-34, 47-74). AWS console and Support links offer navigation. Preserve format and file bounds, stated listing constraints and below-50,000 operational guidance as distinct from exact unreported poll limits, plus lack of execution evidence (raw lines 31-45, 67-74)."
+  }
+}

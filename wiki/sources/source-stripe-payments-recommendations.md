@@ -41,6 +41,8 @@ The November capture retains the May recommendations and qualifications. The rec
 - [[stripe-authorization-boost]] — related payment optimization concept and reciprocal recommendations route.
 - [[source-stripe-payments-optimization]] — Authorization Boost feature overview, separate from these recommendations.
 
+- [[source-stripe-assistant]] — Separate Dashboard assistant and its Payments analytics question route.
+
 ## Raw Sources
 
 - [[raw/stripe-payments-analytics-recommendations-2026-11-07|November 7, 2026 recommendations guide]] — full 89-line capture.

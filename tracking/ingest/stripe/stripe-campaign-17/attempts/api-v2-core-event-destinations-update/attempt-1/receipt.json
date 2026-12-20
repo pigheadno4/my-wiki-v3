@@ -1,0 +1,75 @@
+{
+  "job_id": "api-v2-core-event-destinations-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/event-destinations/update",
+  "raw_path": "raw/stripe-api-v2-core-event-destinations-update-2026-11-07.md",
+  "raw_sha256": "2a35d754e0c2864a1ea3359831473f8c34d6c504ea2c0393c6e6c988f14cbe9c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    },
+    {
+      "start": 86,
+      "end": 94
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Event scopes are configured when the destination is created.",
+      "location": "raw/stripe-api-v2-core-event-destinations-update-2026-11-07.md:68"
+    },
+    {
+      "text": "Include the normally redacted `webhook_endpoint.url` in the response.",
+      "location": "raw/stripe-api-v2-core-event-destinations-update-2026-11-07.md:71"
+    },
+    {
+      "text": "New delivery target for the webhook endpoint. Live mode requires HTTPS; sandbox mode also supports HTTP.",
+      "location": "raw/stripe-api-v2-core-event-destinations-update-2026-11-07.md:83"
+    },
+    {
+      "text": "| 404 | not_found | The resource wasn’t found. |",
+      "location": "raw/stripe-api-v2-core-event-destinations-update-2026-11-07.md:93"
+    },
+    {
+      "text": "| 409 | idempotency_error | An idempotent retry occurred with different request parameters. |",
+      "location": "raw/stripe-api-v2-core-event-destinations-update-2026-11-07.md:94"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "817–820, 948–954",
+      "finding": "API v2 response shaping and the v1 snapshot Events routes are indexed separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-includable-response-values.md",
+      "scope": "12–20",
+      "finding": "General include behavior is endpoint-specific and the existing worked case is Accounts v2."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "28–34",
+      "finding": "Subscription event delivery and cloud transports lack the destination update contract."
+    }
+  ],
+  "findings": [
+    "The Update endpoint accepts changes to selected delivery events and the endpoint URL while event scopes are configured at creation.",
+    "The normally redacted destination URL can be included by this endpoint's explicit include enum."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This endpoint-specific mutation and visibility contract is absent from broad event delivery and include guidance.",
+  "proposed_routing": "Add a v2 Core Event Destinations Update entry cross-linked to the destination object and existing API v2 include guide.",
+  "uncertainties": [
+    "The response is a non-live disabled fixture and does not prove that update disables a destination or successfully delivers to one. The capture does not specify signing-secret rotation or disclosure."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/event-destinations/update documents `POST /v2/core/event_destinations/{id}` and illustrates bearer auth with `Stripe-Version: 2026-10-28.endive`. The optional inputs include description and name, which do not control routing, metadata, enabled event types, and a replacement webhook delivery target. Event scopes are configured at creation. Live webhook targets require HTTPS, while a sandbox can also use HTTP (raw lines 9-25 and raw lines 62-83). Use `include=webhook_endpoint.url` as an array entry to request the normally redacted URL. The response is an Event Destination, with HTTP 404 `not_found` and 409 `idempotency_error` for retries with different parameters documented (raw lines 70-94). The shown disabled test destination with a null signing secret does not establish a lifecycle transition, secret rotation or live delivery (raw lines 29-60).",
+    "Q2": "https://docs.stripe.com/api/v2/core/event-destinations/update merits source_required under a new v2 Core Event Destinations Update route. Generic v2 include guidance and subscription webhook delivery coverage do not specify the updateable webhook target, creation-scoped event origin, or this endpoint's URL inclusion token. These are factual integration details (raw lines 62-83), while nested schema and object links provide navigation (raw lines 82-87). Preserve the environment restriction, example-scoped disabled status, and generic error boundaries (raw lines 39-60 and raw lines 82-94)."
+  }
+}

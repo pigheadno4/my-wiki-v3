@@ -1,0 +1,85 @@
+{
+  "job_id": "data-api-query-runs",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/api/query-runs",
+  "raw_path": "raw/stripe-data-api-query-runs-2026-11-07.md",
+  "raw_sha256": "d440dfcb13ae97b08dc90c467ced711a2c6f2d12add262348451f817fba185a4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 133
+    },
+    {
+      "start": 134,
+      "end": 211
+    },
+    {
+      "start": 212,
+      "end": 286
+    }
+  ],
+  "quotes": [
+    {
+      "text": "grant **Data** > **Queries** > **Read** (`data_queries_read`)",
+      "location": "raw/stripe-data-api-query-runs-2026-11-07.md:15"
+    },
+    {
+      "text": "The download URL expires after 5 minutes. Retrieve the `QueryRun` again to get a new URL.",
+      "location": "raw/stripe-data-api-query-runs-2026-11-07.md:107"
+    },
+    {
+      "text": "Stripe compares your SQL exactly as submitted and doesn’t normalize it.",
+      "location": "raw/stripe-data-api-query-runs-2026-11-07.md:160"
+    },
+    {
+      "text": "Reusing a run doesn’t emit another `v2.data.query_run.created` event.",
+      "location": "raw/stripe-data-api-query-runs-2026-11-07.md:168"
+    },
+    {
+      "text": "If SQL validation fails before the run starts, no `QueryRun` is created.",
+      "location": "raw/stripe-data-api-query-runs-2026-11-07.md:178"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/sigma lines 1383–1385; historical v2 reporting run entries 3798 and 4242; Sigma concept 4734",
+      "finding": "Existing scheduled v1 and April v2 reporting routes are both distinguishable from this November named object and API."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-reporting-query-runs.md",
+      "scope": "April 2026 preview Reporting Query Runs API v2; Result URLs and events",
+      "finding": "Historical preview names `V2.Data.Reporting.QueryRun`, `qryrun_`, and `v2.data.reporting.query_run.*`. November guide documents different identifiers and preview version. No migration or alias is established by comparing these summaries."
+    },
+    {
+      "path": "wiki/concepts/stripe-sigma-scheduled-query-runs.md",
+      "scope": "Runs and results; Related routes",
+      "finding": "Existing scheduled querying and statuses. Ad-hoc async SQL is a separately scoped route."
+    }
+  ],
+  "findings": [
+    "Ad-hoc v2 QueryRun takes SQL under `query.sql` with query-read permission. It starts running or returns a reusable matched run. The guide examples use `2026-10-28.preview` and object `v2.data.query_run` (raw lines 9–67).",
+    "Retrieve until succeeded, failed or canceled. File URLs expire after five minutes and are refreshed by retrieving again; result and object retention are 90 days after completion. Inline pagination needs a constant limit for a page sequence; cache exactness depends on account/mode, SQL, format, compression, refresh and state/age (raw lines 69–172).",
+    "Separate early invalid SQL HTTP 400/no object from async failure with code/message/query_errors. Result compression, org scopes, quotas and date-specific pricing are documented (raw lines 174–278)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing historical preview and Sigma scheduled routes leave material November gaps in exact identifiers, cache, pagination, retention, failure layers, organization scope and quotas.",
+  "proposed_routing": "Propose a dated November 2026 ad-hoc QueryRun section in source-stripe-data-api-query-runs at wiki/stripe-index.md#api/sigma, linked from wiki/sources/source-stripe-api-v2-reporting-query-runs.md#Result URLs and events and wiki/concepts/stripe-sigma-scheduled-query-runs.md#Related routes.",
+  "uncertainties": [
+    "Existing April preview docs use a different object/event naming and ID prefix. This capture does not demonstrate migration, coexistence or equivalence to that preview or to scheduled Sigma runs (raw lines 35–67, 154–172).",
+    "Retain pricing dates and scope. No pricing amount, actual run performance, cache observation, or real API result shown. Do not assume the status enum is closed or equate URL expiry to result retention (raw lines 19, 69–113, 265–278)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/data/api/query-runs, Stripe’s November 7 guide documents ad-hoc async SQL via `POST /v2/data/query_runs` with `data_queries_read` on a restricted key and SQL under `query.sql`. Examples use `2026-10-28.preview`; the guide says runs are free through January 31, 2027 and usage-based pricing begins February 1 (raw lines 9-67). Create can return `running` or a cached result. Cache requires the same account/org and authorized account set, mode, exact SQL text, format/compression, `refreshed_at`, and a running run or success less than seven days old. Reuse emits no new created event (raw lines 152-168). Poll for `succeeded`, `failed`, or `canceled` while allowing future statuses, or handle signed success/failure events and retrieve. CSV URL expires after five minutes and is regenerated by retrieving again. The run/result expires after 90 days from completion and Retrieve gives 404. Inline retrieval uses `include[0]=result.inline`, default 100/max 1,000 and fixed page size across tokens (raw lines 69-149, raw lines 170-172). Early SQL validation gives HTTP 400 and creates no run. A later failure leaves a failed object with `status_details` including SQL, execution, resource and file-size categories. Narrow or ZIP a result above 5 GB (raw lines 174-224). Omit `Stripe-Context` for organization/direct-account scope with per-row `account`, or supply it for one account. Limits include 10 creations/sec and 100 concurrent live, 1/sec and 10 concurrent sandbox, 100,000 SQL characters and 90 minutes. Global 429 can occur within personal limits; back off. No observed result, live account access or exact usage price is supplied (raw lines 226-278).",
+    "Q2": "For https://docs.stripe.com/data/api/query-runs, select source_required and index dated source-stripe-data-api-query-runs at wiki/stripe-index.md#api/sigma. Link the distinct historical wiki/sources/source-stripe-api-v2-reporting-query-runs.md#Result URLs and events and wiki/concepts/stripe-sigma-scheduled-query-runs.md#Related routes. This primary adds factual asynchronous state, cache, pagination, retention, versioned event and layered failure behavior (raw lines 31-224), org and rate scope (raw lines 226-278), and pricing dates (raw line 19). Schema, reports and Sigma editor links provide adjacent navigation (raw lines 17-29, raw lines 280-286). Preserve five-minute URL versus 90-day result retention, exact cache matching, same-size pagination, account/mode/authorization and global throttling. Keep `v2.data.query_run.*` scoped to this guide and do not infer migration from April reporting-prefixed notices or equivalence to scheduled Sigma events."
+  }
+}

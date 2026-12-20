@@ -22,6 +22,10 @@ The November 7, 2026 [[stripe]] List reference documents `GET /v1/billing/meters
 > [!warning] Returned summary end boundary
 > The November Billing Meter Event Summary object reference describes `end_time` as inclusive in `aggregated_value` and exclusive in the `end_time` attribute (object raw lines 29–33). The exclusive end documented for the List query does not settle the conflicting descriptions of returned summary aggregation.
 
+- [[source-stripe-billing-subscriptions-usage-based-analytics]] — Separate analytical Meter Usage Analytics query guide.
+
+- [[source-stripe-data-query-billing-data#Usage meters and invalid events]] — The Sigma and Data Pipeline guide describes a separate hourly meter-event summary table.
+
 ## Raw Sources
 
 - [[raw/stripe-api-billing-meter-event-summary-list-2026-11-07|List Billing Meter Event Summaries API, 2026-11-07]]

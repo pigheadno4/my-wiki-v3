@@ -1,0 +1,52 @@
+{
+  "job_id": "issuing-settlements",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Direct network settlement and reconciliation\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/settlements\"\nraw_files:\n  - \"stripe-issuing-settlements-2026-11-07.md\"\ntags: [stripe, issuing, settlements, reconciliation, disputes]\n---\n\n## Availability and direct settlement\n\nThe November 7, 2026 [[stripe|Stripe]] [[stripe-issuing#Authorizations and transactions|Issuing]] guide says Stripe normally reconciles and settles for platforms, except where the network requires direct settlement, such as when the issuer uses its own BIN. The network moves funds each business day for cleared transactions since the last cycle. Eligible Issuing platforms can request access through their Stripe account manager or Stripe Support. Stripe provides settlement amounts, constituent transactions and disputes, and fees for the direct-settlement flow. [November guide, lines 9–26](../../raw/stripe-issuing-settlements-2026-11-07.md#L9-L26)\n\n## Settlement lifecycle\n\nAfter receiving the network’s settlement report, Stripe creates a `pending` Settlement and sends `issuing_settlement.created`. Stripe reconciles the file, links the settlement ID on each constituent Transaction with `issuing_transaction.updated`, and sets `transactions_reconciled=true` once it reconciles all transactions in the file. Stripe sends `issuing_settlement.updated` when status changes from `pending` to `complete`. The Dashboard **Settlements** tab shows records and their constituent activity. The guide gives these record, flag and event triggers without a webhook delivery order or funds-movement proof. [November guide, lines 55–63](../../raw/stripe-issuing-settlements-2026-11-07.md#L55-L63)\n\n## List and reconcile components\n\nUse the `settlement` filter on the Issuing Transactions and Dispute Settlement Details list APIs. Stripe gives these relationships for the signed fields:\n\n- `transaction_amount` equals the sum of Issuing Transaction amounts plus the sum of Dispute Settlement Detail amounts for the settlement.\n- `net_total_amount` equals `transaction_amount + other_fees_amount + interchange_fees_amount + network_fees_amount`.\n\nSee [[source-stripe-issuing-dispute-settlement-details#Settlement reconciliation and availability|dispute settlement detail reconciliation]] for the separate detail workflow, and [[source-stripe-api-issuing-settlements-object#May 2026 preview Issuing Settlement Mastercard network|the separately scoped Mastercard preview]]. [List filters and calculations, lines 113–119 and 163–197](../../raw/stripe-issuing-settlements-2026-11-07.md#L113-L197)\n\n## Visa example limits\n\nThe guide maps a sample Visa VSS-110 report into a Settlement. Its Settlement fields satisfy the documented net total relationship, but the displayed transaction and dispute amounts sum to −347,647,577 versus the Settlement’s `transaction_amount` of −347,649,577. The Settlement fixture says `livemode=false`, while the displayed constituent entries say `livemode=true`. The dispute example uses the object label `issuing.dispute_financial`. The capture leaves those differences unresolved. Use the sample for field mapping rather than as a complete reconciled ledger or object schema. [VSS-110 mapping and examples, lines 65–193](../../raw/stripe-issuing-settlements-2026-11-07.md#L65-L193)\n\n## Raw Sources\n\n- [[raw/stripe-issuing-settlements-2026-11-07|November 7, 2026 Issuing settlements guide]]\n",
+  "quotes": [
+    {
+      "text": "unless the network requires you to settle with them directly",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:13"
+    },
+    {
+      "text": "when all transactions have been reconciled, we update the `transactions_reconciled` flag on the settlement to `true`.",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:55"
+    },
+    {
+      "text": "when the settlement `status` switches from `pending` to `complete`.",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:61"
+    },
+    {
+      "text": "The sum of the `amount` fields associated with the transactions and the `amount` field associated with the dispute settlement details is equal to the `transaction_amount` field associated with the settlement object.",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:195"
+    },
+    {
+      "text": "The `net_total_amount` on the Settlement object is equal to the sum of `transaction_amount`, `other_fees_amount`, `interchange_fees_amount` and the `network_fees_amount` fields on the Settlement object.",
+      "location": "raw/stripe-issuing-settlements-2026-11-07.md:197"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-settlements-navigation",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-issuing-settlements]] — November 2026 guide to eligible direct network settlement, transaction reconciliation, settlement events and component totals.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-settlements-2026-11-07.md",
+  "raw_sha256": "84aef0ac3cc5fee8fba597751413353a19792f662791a47cd48d6780d4b68604",
+  "status": "candidate_ready"
+}

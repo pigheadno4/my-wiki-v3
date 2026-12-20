@@ -1,0 +1,410 @@
+---
+title: "Stripe.js browser reference"
+type: source
+date_ingested: 2026-12-17
+date_updated: 2026-12-19
+original_format: webpage
+canonical_url: "https://docs.stripe.com/js"
+raw_files:
+  - "stripe-js-payment-request-can-make-payment-2026-11-07.md"
+  - "stripe-js-payment-request-create-2026-11-07.md"
+  - "stripe-js-elements-object-update-2026-11-07.md"
+  - "stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07.md"
+  - "stripe-js-2026-11-07.md"
+tags: [stripe, stripe-js, elements, checkout-sessions, payment-intents, setup-intents]
+---
+
+## Overview
+
+The 2026-11-07 `/js` capture maps [[stripe|Stripe]]’s browser library across [[stripe-elements|Elements]], [[stripe-checkout|Checkout]], [[stripe-payment-intents|PaymentIntents]] and [[stripe-setup-intents|SetupIntents]]. The locators below refer to the dated capture in Raw Sources. Hosted release behavior, npm loading and declarations, React bindings, and server REST endpoints have distinct scopes. The capture documents interfaces, version qualifiers and examples as archived. It establishes neither current entitlement nor a payment outcome.
+
+## Hosted loader and initialization
+
+Load Stripe.js directly from `js.stripe.com`. Use a publishable key to initialize Stripe, wait for async/deferred script execution before calls, and set `stripeAccount` only for Connect acting on a connected account. The initialization `apiVersion` override is available only in Stripe.js v3. Later releases pin the API version to the Stripe.js release. The capture describes the sandbox assistant as enabled by default for Elements with Checkout Sessions, and for Elements with Payment Intents on Clover or later. The npm module facilitates asynchronous hosted loading. See raw lines 9–80 and [[source-github-stripe-js|Stripe.js npm package evidence]].
+
+- [[raw/stripe-js-including-2026-11-07]] — November 2026 raw reference — Including Stripe.js.
+
+- [[raw/stripe-js-initializing-2026-11-07]] — November 2026 raw reference — Initializing Stripe.js.
+
+## Ordinary Elements
+
+| Surface | Browser behavior and archive locator |
+| --- | --- |
+| With an Intent | `stripe.elements` uses the PaymentIntent or SetupIntent client secret where specified. See lines 88–195. |
+| Without an Intent | Deferred Payment and Express Checkout require `mode` and `currency`, and `amount` in payment or subscription mode. Match relevant options such as future use and capture method to the eventual Intent. Await `elements.submit()` for validation and wallet data before proceeding. Card brand and funding exclusions act as client validation. Amazon Pay and Klarna in Express Checkout use `createConfirmationToken` in place of `createPaymentMethod`, with installments separately constrained. See lines 203–707 and 1183–1189. |
+| Group update and server refresh | Starting in Dahlia, `elements.update()` returns a Promise that resolves once the update applies to all rendered Elements. Listening for `update-end` is an alternative. `fetchUpdates()` reflects associated Intent updates in the Payment Element. The Payment Element’s own `update()` shallow-merges its options. See lines 715–723, 1150–1175 and 1576–1585. See also the [[source-stripe-js#November 2026 Elements group update\|November 2026 group update reference]]. |
+| Input, wallet and lifecycle events | The Payment Element requires application-supplied billing details when required fields are disabled with `never`. Availability events can fire on initial render and later changes. For ordinary Express Checkout, a registered click handler resolves or rejects within one second. A cancel can follow confirmation. The documented shipping-address and rate change events exclude Checkout Sessions integrations. The contact component was formerly Link Authentication. For Element instances, await `ready` before common instance calls. Unmount allows remounting and destroy ends the instance’s lifecycle. See lines 1294–1377, 1857–1875, 2154–2176, 2291–2329, 2388–2453, 2548–2554, 2659–2668 and 3079–3201. |
+| Address, Tax ID and specialized Elements | Ordinary Address Element `getValue()` validates and retrieves values, with the versioned `state` format below. Real-time Tax ID verification requires Tax Complete or Tax Custom and can emit `loaderror` for ineligible accounts. Issuing and other individual Elements have their own factories. See lines 2703–3066. |
+
+- [[raw/stripe-js-element-2026-11-07]] — November 2026 ordinary Element chapter. See lines 1196–1204 for the conditional refund when a cancel handler cancels an order after a payment was created
+
+- [[raw/stripe-js-element-events-2026-11-07]] — November 2026 raw reference — Element events.
+
+- [[raw/stripe-js-element-events-on-blur-2026-11-07]] — November 2026 raw reference — Blur event.
+
+- [[raw/stripe-js-element-events-on-change-2026-11-07]] — November 2026 raw reference — Change event.
+
+- [[raw/stripe-js-element-events-on-click-2026-11-07]] — November 2026 raw reference — Click event.
+
+- [[raw/stripe-js-element-events-on-escape-2026-11-07]] — November 2026 raw reference — Escape event.
+
+- [[raw/stripe-js-element-events-on-focus-2026-11-07]] — November 2026 raw reference — Focus event.
+
+- [[raw/stripe-js-element-events-on-loaderror-2026-11-07]] — November 2026 raw reference — LoadError event.
+
+- [[raw/stripe-js-element-events-on-loaderstart-2026-11-07]] — November 2026 raw reference — LoadStart event.
+
+- [[raw/stripe-js-element-events-on-networkschange-2026-11-07]] — November 2026 raw reference — NetworksChange event.
+
+- [[raw/stripe-js-element-events-on-ready-2026-11-07]] — November 2026 raw reference — Ready event.
+
+- [[raw/stripe-js-element-events-on-update-end-2026-11-07]] — November 2026 raw reference — Update-end event.
+
+- [[raw/stripe-js-element-input-validation-2026-11-07]] — November 2026 raw reference — Input validation.
+
+- [[raw/stripe-js-element-mount-2026-11-07]] — November 2026 raw reference — Mount an Element.
+
+- [[raw/stripe-js-element-other-methods-2026-11-07]] — November 2026 raw reference — Element methods.
+
+- [[raw/stripe-js-element-other-methods-blur-2026-11-07]] — November 2026 raw reference — Blur an Element.
+
+- [[raw/stripe-js-element-other-methods-clear-2026-11-07]] — November 2026 raw reference — Clear an Element's values.
+
+- [[raw/stripe-js-element-other-methods-destroy-2026-11-07]] — November 2026 raw reference — Destroy an Element.
+
+- [[raw/stripe-js-element-other-methods-focus-2026-11-07]] — November 2026 raw reference — Focus an Element.
+
+- [[raw/stripe-js-element-other-methods-unmount-2026-11-07]] — November 2026 raw reference — Unmount an Element.
+
+- [[raw/stripe-js-element-other-methods-update-2026-11-07]] — November 2026 raw reference — Update an Element.
+
+- [[raw/stripe-js-elements-submit-2026-11-07]] — November 2026 raw reference — Submit.
+
+- [[source-stripe-js-elements-object]] — November 2026 Stripe guide — The Elements object.
+
+- [[raw/stripe-js-elements-object-collapse-payment-element-2026-11-07]] — November 2026 raw reference — Collapse a Payment Element.
+
+- [[raw/stripe-js-elements-object-create-2026-11-07]] — November 2026 raw reference — Create an Elements instance.
+
+- [[raw/stripe-js-elements-object-create-contact-details-element-2026-11-07]] — November 2026 raw reference — Create the Contact Details Element.
+
+- [[raw/stripe-js-elements-object-create-element-2026-11-07]] — November 2026 raw reference — Create an Element.
+
+- [[source-stripe-js-elements-object-create-payment-element]] — November 2026 Stripe guide — Create the Payment Element.
+
+- [[raw/stripe-js-elements-object-create-tax-id-element-2026-11-07]] — November 2026 raw reference — Create a Tax ID Element.
+
+- [[raw/stripe-js-elements-object-create-without-intent-2026-11-07]] — November 2026 raw reference — Create an Elements instance without an intent.
+
+- [[raw/stripe-js-elements-object-express-checkout-element-availablepaymentmethodschange-event-2026-11-07]] — November 2026 raw reference — Available payment methods change event.
+
+- [[raw/stripe-js-elements-object-express-checkout-element-cancel-event-2026-11-07]] — November 2026 ordinary Elements cancel event. May follow confirmation. This archived callback guide describes refunding an already-created payment when cancel is used to cancel the order.
+
+- [[raw/stripe-js-elements-object-express-checkout-element-click-event-2026-11-07]] — November 2026 standard Express Checkout click handler. Resolve or reject within one second when handling the event.
+
+- [[raw/stripe-js-elements-object-express-checkout-element-confirm-event-2026-11-07]] — November 2026 raw reference — Confirm event.
+
+- [[source-stripe-express-checkout-element-accept-payment#November 2026 standard Elements shipping address event]] — November 2026 Stripe guide — Shippingaddresschange event.
+
+- [[raw/stripe-js-elements-object-fetch-updates-2026-11-07]] — November 2026 raw reference — Fetch Server Updates.
+
+- [[raw/stripe-js-elements-object-get-contact-details-element-2026-11-07]] — November 2026 raw reference — Get a Contact Details Element.
+
+- [[raw/stripe-js-elements-object-get-element-2026-11-07]] — November 2026 raw reference — Get an Element.
+
+- [[raw/stripe-js-elements-object-get-express-checkout-element-2026-11-07]] — November 2026 raw reference — Get an Express Checkout Element.
+
+- [[raw/stripe-js-elements-object-get-payment-element-2026-11-07]] — November 2026 raw reference — Get a Payment Element.
+
+- [[raw/stripe-js-elements-object-get-value-tax-id-element-2026-11-07]] — November 2026 raw reference — Get value from a Tax ID Element.
+
+- [[raw/stripe-js-elements-object-payment-element-availablepaymentmethodschange-event-2026-11-07]] — November 2026 raw reference — Available payment methods change event.
+
+- [[source-stripe-express-checkout-element#November 2026 ordinary Express Checkout Element update]] — November 2026 Stripe guide — Update an Express Checkout Element.
+
+- [[raw/stripe-js-elements-object-update-payment-element-2026-11-07]] — November 2026 browser reference — Payment Element shallow option merge and separate Intent refresh.
+
+### November 2026 Elements group update
+
+`elements.update(options)` updates supported options on an existing ordinary [[source-stripe-js-elements-object|Elements group]]. In hosted Stripe.js Dahlia onward, the Promise resolves once all rendered Elements have applied the update. `update-end` is the alternative completion signal. This is separate from shallow updates on a Payment Element instance, fetching associated Intent updates with `elements.fetchUpdates()`, and deferred form and wallet collection with `elements.submit()`. See update-reference lines 5–15 and the group locator above.
+
+- **Locale and Intent-related options.** Locale applies to Stripe text. Wallet and browser sheets and merchant labels follow their own language, and postal validation still follows the card's billing country. Use an ancestor's `dir="rtl"` for direction. Match `setupFutureUsage`, `captureMethod` and `onBehalfOf` to their corresponding Intent values where applicable. The update leaf covers `onBehalfOf` for Payment and Express Checkout and bars an update when used with the Card Element. See lines 16–61.
+- **Deferred card installments.** Outside Dashboard payment-method management, `paymentMethodOptions.card.installments.enabled` needs `mode: 'payment'` and explicit `allowedPaymentMethodTypes`. Missing these settings causes an error, manual PaymentMethod creation is incompatible, and the selection UI depends on issuer and country support. See lines 58–61 and 156–166.
+- **Appearance and methods.** Already loaded fonts are ignored. The allowed and excluded lists are separate. Custom methods must be registered in the Dashboard and accept one of `options` or the alias `payment`. See lines 393–401 and 406–432.
+- **CustomerSession replacement wording.** The group reference lists `customerSessionClientSecret` for Payment and Address Elements. Its option prose spells the receiver `element.update()` when describing the removal of previous saved methods and rerendering of the Payment Element. The surrounding group method uses `elements.update(options)`; the spelling difference is part of this archived description. See lines 7–9 and 402–405.
+
+## Checkout browser entry points
+
+| Checkout UI | Browser entry point and archive locator |
+| --- | --- |
+| Full embedded Checkout page | `stripe.createEmbeddedCheckoutPage` exposes mount, unmount and destroy. The capture favors `fetchClientSecret` over the deprecated direct `clientSecret` option. `onComplete` applies to Sessions using `redirect_on_completion: if_required`. See lines 3337–3410. |
+| Composable Checkout Elements | `stripe.initCheckoutElementsSdk` uses a Checkout Session client secret or Promise. The SDK exposes `loadActions` and separate Payment, Billing and Shipping Address, Express Checkout, Contact Details, Tax ID and Currency Selector factories. The save and redisplay options default to `auto` as documented from Clover, following `never` defaults before Clover. See lines 3412–3506, 3582–3604 and 4468–5074. |
+| Single embedded Form | `stripe.initCheckoutFormSdk` uses a Checkout Session client secret or Promise. The SDK’s `createForm` combines payment, address and other UI. The Form lacks Appearance `rules`. Expanded is single-step. Compact is multi-step and labeled private preview. `setView` is compact-only and requires a view with `enabled: true` from the Form change payload. See lines 3508–3580 and 5076–5240. |
+
+The Checkout Session view changes over time. Retrieve it via `getSession` or subscribe to Checkout’s `change` event. `validateElements` checks mounted input without establishing whether the Session can confirm. `canConfirm` is false for missing or invalid required data. On Endive and later it is also false during confirmation or while an asynchronous update is pending. A Checkout Session marked complete can still have payment processing in progress. See lines 3812–3820, 3926–3962, 4325–4336 and 4441–4460.
+
+`actions.confirm` requires reading and displaying `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor`. The capture documents an error when that requirement is missed, default redirects after successful confirmation, the `if_required` alternative and distinct Express Checkout and Form confirmation input events. `actions.runServerUpdate` wraps an async server update and returns an error if the function fails to resolve within 20 seconds. Shipping, billing, email and phone are collected from the wallet for Express Checkout payments, independently of those Checkout update actions. See lines 3633–3714 and 3828–3918. See also [[source-stripe-js-custom-checkout|Stripe.js Checkout chapter]].
+
+- [[raw/stripe-js-embedded-checkout-2026-11-07]] — November 2026 raw reference — Checkout.
+
+- [[raw/stripe-js-embedded-checkout-create-2026-11-07]] — November 2026 raw reference — Create an embedded Checkout instance.
+
+- [[raw/stripe-js-embedded-checkout-destroy-2026-11-07]] — November 2026 raw reference — Destroy embedded Checkout.
+
+- [[raw/stripe-js-embedded-checkout-mount-2026-11-07]] — November 2026 raw reference — Mount embedded Checkout.
+
+- [[raw/stripe-js-embedded-checkout-unmount-2026-11-07]] — November 2026 raw reference — Unmount embedded Checkout.
+
+### Returned address state format
+
+For ordinary Address Element `getValue({format})`, Checkout Billing and Shipping Address Element `getValue({format})`, and Form `getValue({address: {format}})`, `latin` returns `state` in Latin characters and `localized` uses the locale’s native script. When omitted, Clover and earlier use a browser-language heuristic. Dahlia and later default to `latin`. This applies to the returned state field. The Form read applies to billing and shipping addresses after mounting. See lines 2885–2900, 4959–4974, 4994–5009 and 5193–5210.
+
+- [[raw/stripe-js-elements-object-get-value-address-element-2026-11-07]] — November 2026 raw reference — Get value from an Address Element.
+
+## React provider selection
+
+The Checkout module pairs `CheckoutElementsProvider` with `useCheckoutElements` and `CheckoutFormProvider` with `useCheckoutForm`. Those hooks describe loading, error and success, with a Session view and actions upon success. The older `useCheckout` is deprecated in the capture. The ordinary module uses `Elements` with an Intent or its deferred configuration. `useStripe` and `useElements` can return null while loading. `ElementsConsumer` exposes the same instances via a render prop. See lines 5423–5503, 6018–6028, 7543–7599, 8639–8661, 8758–8942 and 9407–9459. See [[source-stripe-react-stripejs|React Stripe.js reference]].
+
+- [[source-stripe-js-react-stripe-js]] — November 2026 Stripe guide — React Stripe.js reference.
+
+- [[raw/stripe-js-react-stripe-js-checkout-form-2026-11-07]] — November 2026 React Checkout Form raw reference — 2026 11 07.
+
+- [[raw/stripe-js-react-stripe-js-checkout-form-checkout-form-2026-11-07]] — November 2026 React Checkout Form raw reference — checkout form.
+
+- [[raw/stripe-js-react-stripe-js-checkout-form-checkout-form-provider-2026-11-07]] — November 2026 React Checkout Form raw reference — checkout form provider.
+
+- [[raw/stripe-js-react-stripe-js-checkout-form-use-checkout-2026-11-07]] — November 2026 React Checkout Form raw reference — use checkout.
+
+- [[raw/stripe-js-react-stripe-js-checkout-form-use-checkout-form-2026-11-07]] — November 2026 React Checkout Form raw reference — use checkout form.
+
+## Direct PaymentIntent and SetupIntent browser methods
+
+| Intent | Browser method family and archive locator |
+| --- | --- |
+| PaymentIntent | `stripe.confirmPayment` uses Element or manual confirmation data, handles required actions and by default redirects after success. The deferred path requires both the Elements instance and client secret. A previously collected ConfirmationToken ID or PaymentMethod ID in the documented parameters is exclusive with Elements. With `if_required` a successful non-redirect method resolves with `{paymentIntent}`. Method-specific confirmation can involve redirects, vouchers, QR codes, mandates, or polling. Locate the applicable requirement by method. The Customer Balance example distinguishes sufficiency, insufficient balance without funding, and insufficient balance with bank instructions. See lines 10805–14074, including 10812–10875 and 11815–11882. |
+| SetupIntent | `stripe.confirmSetup` handles required actions for payment-method setup. The deferred path requires both Elements and the SetupIntent client secret. A previously collected ConfirmationToken is exclusive with Elements. With `if_required` a successful non-redirect method resolves with `{setupIntent}`. Method-specific setup includes card, bank debits and other methods with their own authorization surfaces. See lines 14233–15499, including 14240–14285. |
+| Retrieval, next actions and bank accounts | Browser retrieval uses the matching Intent’s client secret. `handleNextAction` for a server-first flow requires `requires_action`, as does `handleCardAction` for PaymentIntent manual card confirmation. Separate collect-bank-account methods attach a PaymentMethod to the relevant Intent. Only use the corresponding microdeposit verification method in `requires_action` with `next_action.type` equal to `verify_with_microdeposits`. See lines 14076–14231 and 15501–15615. |
+
+- [[source-stripe-js-payment-intents]] — November 2026 Stripe guide — Payment Intents.
+
+- [[raw/stripe-js-payment-intents-collect-bank-account-for-payment-2026-11-07]] — November 2026 raw reference — Collect bank account details for payment.
+
+- [[raw/stripe-js-payment-intents-confirm-acss-debit-payment-2026-11-07]] — November 2026 raw reference — Confirm a Canadian pre-authorized debit payment.
+
+- [[raw/stripe-js-payment-intents-confirm-bancontact-payment-2026-11-07]] — November 2026 raw reference — Confirm a Bancontact payment.
+
+- [[source-stripe-boleto-accept-payment#November 2026 Stripe.js Boleto browser confirmation]] — November 2026 Stripe guide — Confirm a Boleto payment.
+
+- [[raw/stripe-js-payment-intents-confirm-card-payment-2026-11-07]] — November 2026 raw reference — Confirm a card payment.
+
+- [[raw/stripe-js-payment-intents-confirm-fpx-payment-2026-11-07]] — November 2026 raw reference — Confirm an FPX payment.
+
+- [[raw/stripe-js-payment-intents-confirm-giropay-payment-2026-11-07]] — November 2026 raw reference — Confirm a giropay payment.
+
+- [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-11-07]] — November 2026 raw reference — Confirm an iDEAL payment.
+
+- [[raw/stripe-js-payment-intents-confirm-mobilepay-payment-2026-11-07]] — November 2026 raw reference — Confirm a MobilePay payment.
+
+- [[raw/stripe-js-payment-intents-confirm-multibanco-payment-2026-11-07]] — November 2026 raw reference — Confirm a Multibanco payment.
+
+- [[raw/stripe-js-payment-intents-confirm-oxxo-payment-2026-11-07]] — November 2026 raw reference — Confirm an Oxxo payment.
+
+- [[raw/stripe-js-payment-intents-confirm-p24-payment-2026-11-07]] — November 2026 raw reference — Confirm a Przelewy24 payment.
+
+- [[raw/stripe-js-payment-intents-confirm-pay-by-bank-payment-2026-11-07]] — November 2026 raw reference — Confirm a Pay by Bank payment.
+
+- [[raw/stripe-js-payment-intents-confirm-payment-2026-11-07]] — November 2026 raw reference — Confirm a payment.
+
+- [[raw/stripe-js-payment-intents-confirm-paynow-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayNow payment.
+
+- [[raw/stripe-js-payment-intents-confirm-paypal-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayPal payment.
+
+- [[raw/stripe-js-payment-intents-confirm-payto-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayTo payment.
+
+- [[raw/stripe-js-payment-intents-confirm-pix-payment-2026-11-07]] — November 2026 raw reference — Confirm a Pix payment.
+
+- [[raw/stripe-js-payment-intents-confirm-promptpay-payment-2026-11-07]] — November 2026 raw reference — Confirm a PromptPay payment.
+
+- [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-11-07]] — November 2026 raw reference — Confirm a SEPA Debit payment.
+
+- [[raw/stripe-js-payment-intents-confirm-sofort-payment-2026-11-07]] — November 2026 raw reference — Confirm a Sofort payment.
+
+- [[raw/stripe-js-payment-intents-confirm-sunbit-payment-2026-11-07]] — November 2026 raw reference — Confirm a Sunbit payment.
+
+- [[raw/stripe-js-payment-intents-confirm-twint-payment-2026-11-07]] — November 2026 raw reference — Confirm a TWINT payment.
+
+- [[raw/stripe-js-payment-intents-confirm-upi-payment-2026-11-07]] — November 2026 raw reference — Confirm a UPI payment.
+
+- [[raw/stripe-js-payment-intents-confirm-us-bank-account-payment-2026-11-07]] — November 2026 raw reference — Confirm an ACH Direct Debit payment.
+
+- [[raw/stripe-js-payment-intents-confirm-wechat-pay-payment-2026-11-07]] — November 2026 raw reference — Confirm a WeChat Pay payment.
+
+- [[raw/stripe-js-payment-intents-confirm-zip-payment-2026-11-07]] — November 2026 raw reference — Confirm an Zip payment.
+
+- [[raw/stripe-js-payment-intents-create-radar-session-2026-11-07]] — November 2026 raw reference — Create a Radar session.
+
+- [[raw/stripe-js-payment-intents-handle-card-action-2026-11-07]] — November 2026 raw reference — Handle a card action.
+
+- [[raw/stripe-js-payment-intents-handle-next-action-2026-11-07]] — November 2026 raw reference — Handle a next action.
+
+- [[raw/stripe-js-payment-intents-payment-method-2026-11-07]] — November 2026 raw reference — Confirm a PaymentIntent by payment method.
+
+- [[raw/stripe-js-payment-intents-retrieve-payment-intent-2026-11-07]] — November 2026 raw reference — Retrieve a PaymentIntent.
+
+- [[raw/stripe-js-payment-intents-verify-microdeposits-for-payment-2026-11-07]] — November 2026 raw reference — Verify with micro-deposits for payment.
+
+- [[source-stripe-js-setup-intents]] — November 2026 Stripe guide — Setup Intents.
+
+- [[raw/stripe-js-setup-intents-collect-bank-account-for-setup-2026-11-07]] — November 2026 raw reference — Collect bank account details for setup.
+
+- [[raw/stripe-js-setup-intents-confirm-acss-debit-setup-2026-11-07]] — November 2026 raw reference — Confirm a Canadian pre-authorized debit setup.
+
+- [[raw/stripe-js-setup-intents-confirm-au-becs-debit-setup-2026-11-07]] — November 2026 raw reference — Confirm BECS Debit setup.
+
+- [[raw/stripe-js-setup-intents-confirm-bacs-debit-setup-2026-11-07]] — November 2026 raw reference — Confirm Bacs Debit setup.
+
+- [[raw/stripe-js-setup-intents-confirm-blik-setup-2026-11-07]] — November 2026 raw reference — Confirm BLIK setup.
+
+- [[raw/stripe-js-setup-intents-confirm-card-setup-2026-11-07]] — November 2026 raw reference — Confirm card setup.
+
+### November 2026 Customer Balance browser confirmation
+
+`stripe.confirmCustomerBalancePayment(clientSecret, data, options)` confirms a PaymentIntent against [[stripe-customer-balance#Cash Balance|Customer cash balance]]. Use the Intent's client secret. When supplying payment method data, the archive specifies an empty `payment_method.customer_balance` object. Always send `options.handleActions: false` in the documented browser flow. The calling integration displays bank transfer details for a returned next action. See the exact browser leaf, raw lines 7–14 and 25–42.
+
+| Balance and funding at confirmation | PaymentIntent status |
+| --- | --- |
+| Sufficient balance, with any funding setting | `succeeded`. The funding type is ignored. |
+| Insufficient balance, no funding type supplied | `requires_payment_method` |
+| Insufficient balance, funding type supplied | `requires_action` with bank transfer details in `next_action.display_bank_transfer_instructions`. |
+
+The status branches are in raw lines 16–19. An instruction payload describes how to fund the balance. Use the separate [[source-stripe-bank-transfers-accept-payment#May 5 integration detail|bank-transfer integration guide]] for server reconciliation and fulfillment.
+
+Under `data.payment_method_options`, the browser leaf lists `funding_type: 'bank_transfer'` and `bank_transfer`. The nested `bank_transfer.type` values are `us_bank_account`, `eu_bank_account`, `id_bank_account`, `gb_bank_account`, `jp_bank_account`, and `mx_bank_account`. The EU type requires `eu_bank_account.country` (`DE`, `ES`, `FR`, `IE`, or `NL`), and the Indonesian type requires `id_bank_account.bank` (`bca` or `bni`). Optional `requested_address_types` limits the formats returned in `financial_addresses` to requested valid types. The list includes `aba`, `swift`, `sort_code`, `zengin`, `iban`, `spei`, `id_bban` and `sepa`. Without the option the leaf says all valid address types are returned. Its archived browser `_bank_account` literals are scoped separately from the May server examples' `_bank_transfer` literals. See raw lines 44–72.
+
+## PaymentRequest and supporting browser APIs
+
+- **Browser PaymentRequest.** `stripe.paymentRequest()` uses Apple Pay in Safari and the Payment Request browser standard elsewhere as described in the capture. `canMakePayment()` describes wallet readiness or returns null under the documented platform and wallet conditions. `show()` requires a user interaction. `update()` applies while the interface is hidden. If subscribed, each shipping address or option callback must call `updateWith` within 30 seconds. `PaymentResponse.complete` also has a 30-second deadline. The interim address can be redacted, and cancel can arrive after an authorized response. See lines 15617–16030 and 16329–16439, and `UpdateDetails` at 16529–16584.
+- **ConfirmationTokens.** `stripe.createConfirmationToken` transports Payment or Express Checkout Element data for server confirmation of a PaymentIntent or SetupIntent, or for confirmation on a later page. Shipping is unavailable for Elements in setup mode. Attached metadata is saved for server retrieval and omitted from the browser response. See lines 16032–16074 and [[source-stripe-js-confirmation-tokens-create-confirmation-token|Create a ConfirmationToken with Elements]]. See also the [[source-stripe-js-confirmation-tokens|Confirmation Tokens chapter]].
+- **PaymentMethod, Token and Radar.** The type-specific and Elements `createPaymentMethod` forms produce a PaymentMethod for later use. Confirmation often creates a PaymentMethod automatically. `createToken` is listed separately. `createRadarSession` associates browser information and is documented as non-blocking on error. See lines 16076–16154 and 14119–14134.
+- **Identity, Issuing and Financial Connections.** Identity opens a verification modal using a VerificationSession client secret. Issuing uses a card-scoped nonce and matching ephemeral-key card for the documented beta retrieval method, with display through Elements. Financial Connections distinguishes external-account linking from collecting a bank-account token for US Custom Connect payouts. For co-badged cards, custom raw-card network lookup requires raw-card API access. See lines 16156–16289.
+
+- [[raw/stripe-js-financial-connections-2026-11-07]] — November 2026 raw reference — Financial Connections.
+
+- [[raw/stripe-js-identity-modal-2026-11-07]] — November 2026 raw reference — Show verification modal.
+
+- [[raw/stripe-js-payment-intents-create-radar-session-2026-11-07]] — November 2026 raw reference — Create a Radar session.
+
+- [[raw/stripe-js-payment-methods-2026-11-07]] — November 2026 raw reference — Payment Methods.
+
+- [[raw/stripe-js-payment-methods-create-payment-method-2026-11-07]] — November 2026 raw reference — Create a PaymentMethod.
+
+- [[raw/stripe-js-payment-methods-create-payment-method-elements-2026-11-07]] — November 2026 raw reference — Create a PaymentMethod with Elements.
+
+- [[raw/stripe-js-payment-request-2026-11-07]] — November 2026 lower-level PaymentRequest chapter, including the conditional refund when a cancel event is used to cancel the corresponding order after a payment was created (lines 324–332).
+
+- [[raw/stripe-js-payment-request-events-2026-11-07]] — November 2026 raw reference — PaymentRequest events.
+
+- [[raw/stripe-js-payment-request-events-on-cancel-2026-11-07]] — November 2026 raw reference — Cancel event.
+
+- [[raw/stripe-js-payment-request-events-on-paymentmethod-2026-11-07]] — November 2026 raw reference — PaymentMethod event.
+
+- [[raw/stripe-js-payment-request-events-on-shipping-address-change-2026-11-07]] — November 2026 raw reference — Shipping address change event.
+
+- [[raw/stripe-js-payment-request-events-on-shipping-option-change-2026-11-07]] — November 2026 raw reference — Shipping option change event.
+
+- [[raw/stripe-js-payment-request-events-on-source-2026-11-07]] — November 2026 raw reference — Source event.
+
+- [[raw/stripe-js-payment-request-events-on-token-2026-11-07]] — November 2026 raw reference — Token event.
+
+- [[raw/stripe-js-payment-request-show-2026-11-07]] — November 2026 raw reference — Show the payment request interface.
+
+- [[raw/stripe-js-payment-request-update-2026-11-07]] — November 2026 raw reference — Update a PaymentRequest object.
+
+- [[raw/stripe-js-retrieve-card-networks-2026-11-07]] — November 2026 raw reference — Retrieve card networks.
+
+- [[raw/stripe-js-retrieve-card-networks-intro-2026-11-07]] — November 2026 raw reference — Retrieve card networks.
+
+### November 2026 PaymentRequest readiness and custom buttons
+
+The 2026-11-07 `paymentRequest.canMakePayment()` reference describes a Promise resolving to an object identifying enabled wallets ready to pay, or `null` when no wallet is available. Inspect the returned properties when choosing custom-button branding. The archive lists the following supported browser cases, outside which the method resolves to `null` (raw lines 7–24).
+
+- Safari 10.1+ on desktop or mobile, with a saved Apple Pay card, in a Private Browsing window, or when the preference “Allow websites to check if Apple Pay is set up” is disabled.
+- Chrome 61+ on desktop or mobile, with a saved Google Pay card or a card saved in browser autofill.
+
+The return object uses `applePay`, `googlePay` and `link` flags for the corresponding wallet's readiness. The Apple Pay custom button must follow Apple's [Human Interface Guidelines](https://developer.apple.com/apple-pay/web-human-interface-guidelines/) and the Google Pay button Google's [Brand Guidelines](https://developers.google.com/pay/api/web/guides/brand-guidelines). The `link` readiness flag may be true even though the archive explicitly excludes Link from custom button configurations (raw lines 26–38).
+
+These are dated browser and wallet readiness conditions. A readiness result establishes no payment outcome. The lower-level PaymentRequest API has a separate scope from the Web Elements Payment Request Button cutoff and React wrapper removal described in [[stripe-express-checkout-element#Migrating from Payment Request Button Element]] and [[source-stripe-payment-request-button-link#Version and migration]]. The retained Stripe.js and React package evidence has its own version boundaries.
+
+### November 2026 PaymentRequest creation options
+
+The 2026-11-07 `stripe.paymentRequest(options)` method creates a lower-level browser PaymentRequest object. It uses Apple Pay in Safari and otherwise the browser Payment Request standard. Stripe sets `supportedNetworks` dynamically to its most permissive setting for the country and platform. The documented method does not allow a more restrictive override (creation raw lines 7–19).
+
+- `country` is the two-letter country code of the Stripe account, and `currency` is a three-character currency code. `total` is a PaymentItem shown in the browser sheet. `displayItems` are individually displayed and their amounts need not sum to `total` (raw lines 21–34).
+- `requestPayerName: true` collects the customer's name. The guide recommends it because Apple Pay then also collects the billing address for address verification. Other payment methods automatically collect the billing address when available. Email and phone have their corresponding request flags (raw lines 35–46).
+- `requestShipping: true` requires valid `shippingOptions`, either at creation or via the `shippingaddresschange` event's `updateWith` callback. The first shipping option is the default displayed in the browser (raw lines 47–55).
+- `disableWallets` accepts one or more of `applePay`, `googlePay`, `link` and `browserCard` (raw lines 56–59).
+
+The `applePay` configuration passes through recurring, deferred and automatic reload requests. The deferred request pairs `freeCancellationDate` and `freeCancellationDateTimeZone`: supplying either requires the other. `cardFunding` defaults to both credit and debit and accepts `supportsDebit` or `supportsCredit` to restrict the Apple Pay funding type (raw lines 60–110). The business-of-record `onBehalfOf` Stripe account should match the confirming Intent's `on_behalf_of` (raw lines 111–112).
+
+These options describe creation of the underlying object and presentation of the browser sheet. See [[stripe-express-checkout-element#Migrating from Payment Request Button Element]] for the separate Element runtime cutoff and React wrapper migration. The lower-level object lifecycle and callbacks are described above. The creation archive does not specify server-side enforcement of the displayed amount or network choice.
+
+## Browser appendix and legacy boundaries
+
+- Font sources use HTTPS and individual Element styling has named variants and a CSS property list. See lines 16291–16327 and 16441–16527.
+- The browser table records dated desktop and mobile versions. For unlisted browsers it describes TLS 1.2 and Promises as requirements for limited support. Cross-origin isolation is described as unsupported. See lines 16586–16615.
+- The locale table has distinct Elements and Checkout columns. The viewport advice for mobile 3DS specifies `width=device-width`. See lines 16617–16665 and 16676–16684.
+- The historical client aliases and deprecated Sources entries remain in the capture at lines 16686–17091 and 17174–17241. The dated [[source-stripe-legacy-apis#March 2026 Dahlia Stripe.js legacy method removals|March 25, 2026 Dahlia release]] separately records removal of `handleCardPayment`, `confirmPaymentIntent`, `handleFpxPayment`, `handleCardSetup`, `confirmSetupIntent`, `createSource` and `retrieveSource` on that train, where calling them throws. The Sources API deprecation is a separate historical API scope.
+- The React `PaymentRequestButtonElement` entry is deprecated in the capture and directs readers to Express Checkout (lines 17093–17100). The separately dated Endive changelog scopes removal to the Button Element. The lower-level `PaymentRequest` object has its own section above. See [[source-stripe-legacy-apis#Integration Upgrade Map|Payment Request Button timeline]].
+
+- [[raw/stripe-js-deprecated-sources-create-source-data-2026-11-07]] — November 2026 raw reference — Create source.
+
+- [[raw/stripe-js-deprecated-sources-retrieve-source-2026-11-07]] — November 2026 raw reference — Retrieve a Source.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-payment-request-button-element-2026-11-07]] — November 2026 historical React PaymentRequestButtonElement raw reference. Deprecated wrapper props; see the separately dated Endive and React 7 migration references.
+
+## Archive wording to verify at the method level
+
+- The embedded Checkout creation section gives the signature `stripe.createEmbeddedCheckoutPage(options: object)` (lines 3343–3345). The Destroy section uses `checkout.createEmbeddedCheckoutPage` in its prose about creating a new instance (lines 3403–3404). The two receivers are captured as written.
+- In the React `CardCvcElement` introduction, the prose says expiration even though the section describes `cardCvc` options and the next section separately defines `CardExpiryElement`. See lines 10454–10469 and 10520–10535. The payment-confirmation CVC input is identified as `cardCvc` at lines 10937–10942.
+- Checkout Payment Element `paymentMethodOrder` starts with the associated Checkout Session, then switches to PaymentIntent wording in the sentence about ignored values. The option belongs to the Checkout SDK method and its Checkout React component in these sections. See lines 4476–4480, 4590–4596 and 6987–6993.
+- `verifyMicrodepositsForSetup` specifies a SetupIntent condition but names `payment_intent.payment_failed` in its asynchronous failure note and links the payment guide there. Read that as captured wording and use the [[stripe-setup-intents#Lifecycle and confirmation|SetupIntent lifecycle route]] for setup status. See lines 15516–15529.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-card-cvc-element-2026-11-07]] — November 2026 ordinary React CardCvcElement raw reference. Archived introductory wording discrepancy; see the separate CardExpiryElement entry.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-card-expiry-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other card expiry element.
+
+## Related raw API references
+
+- [[raw/stripe-js-appendix-supported-browsers-2026-11-07|Supported browsers appendix]]
+- [[raw/stripe-js-appendix-supported-locales-2026-11-07|Supported locales appendix]]
+- [[raw/stripe-js-appendix-viewport-meta-requirements-2026-11-07|Viewport requirements appendix]]
+
+- [[raw/stripe-js-element-2026-11-07]] — November 2026 ordinary Element chapter. See lines 1196–1204 for the conditional refund when a cancel handler cancels an order after a payment was created
+
+- [[raw/stripe-js-element-address-element-2026-11-07]] — November 2026 raw reference — The Address Element.
+
+- [[raw/stripe-js-element-events-on-blur-2026-11-07]] — November 2026 raw reference — Blur event.
+
+- [[raw/stripe-js-element-events-on-escape-2026-11-07]] — November 2026 raw reference — Escape event.
+
+- [[raw/stripe-js-element-other-element-2026-11-07]] — November 2026 raw reference — Other Elements.
+
+- [[raw/stripe-js-element-other-methods-destroy-2026-11-07]] — November 2026 raw reference — Destroy an Element.
+
+- [[raw/stripe-js-elements-object-create-element-2026-11-07]] — November 2026 raw reference — Create an Element.
+
+- [[raw/stripe-js-elements-object-create-express-checkout-element-2026-11-07]] — November 2026 raw reference — Create the Express Checkout Element.
+
+- [[raw/stripe-js-elements-object-get-element-2026-11-07]] — November 2026 raw reference — Get an Element.
+
+- [[raw/stripe-js-financial-connections-collect-bank-account-token-2026-11-07]] — November 2026 raw reference — Use Financial Connections to collect a bank account Token for payouts.
+
+- [[raw/stripe-js-initializing-2026-11-07]] — November 2026 raw reference — Initializing Stripe.js.
+
+## Raw Sources
+
+- [[raw/stripe-js-payment-request-can-make-payment-2026-11-07|PaymentRequest readiness and custom buttons (2026-11-07)]]
+- [[raw/stripe-js-payment-request-create-2026-11-07|PaymentRequest creation options (2026-11-07)]]
+- [[raw/stripe-js-elements-object-update-2026-11-07|Elements group options update (2026-11-07)]]
+- [[raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07|Stripe.js Customer Balance browser confirmation (2026-11-07)]]
+- [[raw/stripe-js-2026-11-07|Stripe.js browser reference, 2026-11-07]]

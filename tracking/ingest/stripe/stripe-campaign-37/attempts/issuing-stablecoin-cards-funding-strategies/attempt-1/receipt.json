@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-stablecoin-cards-funding-strategies",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/stablecoin-cards/funding-strategies",
+  "raw_path": "raw/stripe-issuing-stablecoin-cards-funding-strategies-2026-11-07.md",
+  "raw_sha256": "bf6e825f0f70b950fbe87b967d19bfa5d8c6e36aa213fbbeaf212257f4c7c24d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Financial account (Private preview)",
+      "location": "raw/stripe-issuing-stablecoin-cards-funding-strategies-2026-11-07.md:15"
+    },
+    {
+      "text": "Onchain. Bridge doesn’t track the wallet balance.",
+      "location": "raw/stripe-issuing-stablecoin-cards-funding-strategies-2026-11-07.md:22"
+    },
+    {
+      "text": "Each wallet can belong to only one cardholder.",
+      "location": "raw/stripe-issuing-stablecoin-cards-funding-strategies-2026-11-07.md:42"
+    },
+    {
+      "text": "Multiple cards and cardholders can share a wallet if they belong to the same business and its connected account.",
+      "location": "raw/stripe-issuing-stablecoin-cards-funding-strategies-2026-11-07.md:43"
+    },
+    {
+      "text": "contact your Stripe account manager to confirm support for a specific stablecoin.",
+      "location": "raw/stripe-issuing-stablecoin-cards-funding-strategies-2026-11-07.md:47"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23",
+      "finding": "Routes Stripe-specific product/funding material through the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Bridge product guides lines 1620–1626 and How Issuing works line 1748",
+      "finding": "Existing references cover onboarding and non-custodial setup, with a conceptual funding overview."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Funding lines 225–248",
+      "finding": "Routes Bridge, non-custodial approval, general Issuing balances and Treasury product scopes separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-how-issuing-works.md",
+      "scope": "funding architecture and setup lines 14–32",
+      "finding": "Includes a raw link to this strategy page and a general Treasury/Bridge overview. It does not cover the side-by-side support, Card v2 parameter and wallet-sharing rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-bridge-stablecoin-cards.md",
+      "scope": "Overview lines 12–14 and Card/wallet setup lines 27–29",
+      "finding": "Provides Card `crypto_wallet` distinctions and funding failure prerequisites for Bridge; does not cover the private-preview Stripe Financial Account Card parameter."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets.md",
+      "scope": "Overview lines 12–14",
+      "finding": "The hold can include reserves and fees, which qualifies the simpler purchase-amount wording in this strategy selector."
+    }
+  ],
+  "findings": [
+    "The matrix gives three materially different custody, wallet access, Card funding selectors and refund destinations, as well as who verifies and tracks balances.",
+    "Bridge wallet and non-custodial programs cover consumer and commercial, while the Financial Account option is commercial and private preview. Privy prebuilt components apply only to Privy wallets in the non-custodial branch.",
+    "Consumer sharing is one cardholder per wallet, not a one-card rule. Commercial sharing requires cards/cardholders of the same business and its connected account."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing implementation guides and the raw link provide separate mechanisms. The cross-program decision table has durable selection facts on actor, custody, release scope, Card parameters, sharing and refund destinations that remain difficult to retrieve through those routes.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-issuing-stablecoin-cards-funding-strategies.md under wiki/concepts/stripe-issuing.md#Funding, and change the existing direct raw navigation in the How Issuing works source to a link to the reviewed strategy entry if coordinator approves.",
+  "uncertainties": [
+    "No specific chain/token support or current private-preview eligibility is established. Confirm support through the separately linked availability guidance and Stripe contact.",
+    "The strategy’s shorthand about amount pulled should be read with the separately retained reserves/fees scope in the non-custodial guide.",
+    "This table supplies no observed debit/refund and gives no timing beyond authorization for wallet pulls and a Financial Account balance draw."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/stablecoin-cards/funding-strategies compares three stablecoin-backed Card funding paths (raw lines 7-26). With a Bridge wallet, Bridge has custody, the integrator controls funds and tracks balances through Bridge APIs, Bridge verifies the customer and pulls at authorization without prior onchain approval, refunds/excess return to the Bridge wallet, and Card creation sets crypto_wallet[type]=bridge_wallet. In the non-custodial branch, the user or integrator on their behalf controls a wallet outside Bridge custody, balances are tracked onchain, Bridge verifies the customer and pulls onchain at authorization after approval granted before the first purchase, refunds/excess return to that wallet, and the Card parameter is crypto_wallet[type]=standard. Privy components are only for Privy wallets. The commercial-only private-preview Financial Account branch uses Stripe APIs and Financial Accounts v2 tracking, Stripe custody for the connected account, Stripe Connect verification, no wallet approval, returns refunds/excess to the connected Financial Account, and uses financial_account_v2. Both wallet branches support consumer and commercial. Consumer wallets are restricted to one cardholder; commercial cards/cardholders can share only inside the same business and connected account (raw lines 38-43). External custodial wallet compatibility and exact supported tokens/chains require separate confirmation, and no live transaction or entitlement is verified (raw line 36, raw lines 45-57).",
+    "Q2": "https://docs.stripe.com/issuing/stablecoin-cards/funding-strategies is source_required from the Issuing concept’s Funding section. How Issuing works already links the capture and describes program architectures, and the Bridge/non-custodial guides document their integration mechanics. This comparison uniquely gives the Card selector, custody and refund routing across all three, consumer/commercial and preview scope, and wallet-sharing constraints (raw lines 13-26, raw lines 38-43). The linked child setup, availability and Privy docs are navigation (raw lines 45-57). Preserve the dated commercial/private-preview Financial Account branch separately from the general Bridge offering and Treasury availability, and qualify the purchase-only shorthand using the separate scope for non-custodial holds and configured reserve or fees (raw line 32)."
+  }
+}

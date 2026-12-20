@@ -39,6 +39,8 @@ The May guide links the [preview API reference](https://docs.stripe.com/api/v2/p
 
 The November companion describes [[stripe-orchestration|Orchestration]] for Off-Session Payments as a separate card-only routing path with access to both previews, an onboarded processor, an active configuration and per-request opt-in. It excludes Connect, raw card data and Smart Retries. A routing rule can name an optional retry processor. See [[source-stripe-off-session-payments-api#Separate Orchestration path|the dated routing scope]].
 
+- [[source-stripe-billing-revenue-recovery-smart-retries]] — Billing revenue recovery smart retries.
+
 ## Sources
 
 - [[source-stripe-off-session-payments-api]] — overview: features, API, compatible APIs, compliance

@@ -1,0 +1,54 @@
+{
+  "job_id": "issuing-funding-post-fund",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe Issuing — Postfund your integration\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/funding/post-fund\"\nraw_files:\n  - \"stripe-issuing-funding-post-fund-2026-11-07.md\"\ntags: [stripe, issuing, postfunding, funding-obligations, reserves]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes postfunding captured Issuing spend for Connect platforms and Direct users. Stripe permits a negative Issuing balance within program limits and the program funds Stripe after capture. Before postfunding, the program must have the ability to send bank wires and post the Stripe-held collateral at the `required_reserve_amount` in its program CreditPolicy. See [[stripe-issuing#Funding]] and the [[source-stripe-issuing-credit-connect-credit-setup|separate connected-account CreditPolicy flow]]. The guide says postfunding leaves the platform’s relationship with connected accounts intact (raw lines 9–32, 254–260).\n\n## Program policy, daily obligations, and payment\n\n- Stripe controls the program CreditPolicy. It defines aggregate exposure beyond prefunded balances across connected accounts or the Direct account, the minimum required reserve, and a one-day credit period. The separate program FundingObligation measures what the platform or Direct user owes Stripe. The morning `issuing_funding_obligation.updated` reports the obligation and the amount owed in `amount_outstanding` (raw lines 26–77).\n- Sum `amount_outstanding` for `unpaid` and `past_due` obligations. Obligations post daily, including weekends and holidays. Weekday obligations are due that day and weekend or holiday obligations mature the next business day. Use each `due_at`. The guide gives 20:00 UTC as the usual deadline. The guide says a missed FundingObligation due date sets `past_due`, emits `issuing_funding_obligation.updated`, and incurs the late payment fee stated in the Stripe contract. It separately says multiple late payments over time can lead to additional penalties, such as a lower card program exposure limit (raw lines 9, 79–120).\n- Available payment paths in the guide are a same-day wire to the Issuing balance, a US Stripe Payments-balance transfer through Dashboard or gated API access, and application of prefunded or excess funds carried forward. Full payment moves the obligation to `paid`. Partial payment updates the amounts while the example remains `unpaid`. These changes use the updated event (raw lines 122–166).\n- For transaction reconciliation, Direct uses `funding_obligation_for_account`. The Connect platform examples send a connected account ID as `Stripe-Account` and use `funding_obligation_for_platform` for a platform obligation or `funding_obligation_for_account` for a known connected account obligation. The sample pin is `2026-10-28.preview` with `issuing_credit_beta=v1`. See [[source-stripe-api-issuing-transactions#Related raw API references|Transaction List navigation]] (postfunding raw lines 168–252).\n\n## Reserve funding, draw, and replenishment\n\n- Use separate [[source-stripe-api-issuing-funding-instructions-create#Inputs and returned instructions|Funding Instructions]] for collateral with `destination_balance=issuing_credit_reserved`. The guide describes wire and ACH credit to that reserve, `topup.succeeded` on receipt, and `issuing_credit_reserved` in Balance API readback (raw lines 254–363).\n- Stripe first draws on the reserve for a past-due program obligation. The updated event and obligation show the amount paid from reserve. A draw too small to cover the outstanding total leaves the obligation `past_due`. See the reserve-to-Issuing `BalanceTransfer` and paired Balance Transaction examples for draw reconciliation (raw lines 365–448).\n- **A draw creates a separate reserve FundingObligation and an `issuing_funding_obligation.created` event. Replenish the reserve using the same reserve FundingInstruction by the replenishment obligation’s `due_at`.** The replenishment paragraph calls the minimum `reserve_amount`, while the setup and decline descriptions use `required_reserve_amount`. The reserve requirement update event is `issuing_credit_policy.updated`. An increase creates a new reserve obligation for the additional requirement. A decrease moves the excess to the Issuing balance (raw lines 258–260, 450–500, 556–576).\n\n## Declines and available spend\n\nThe overdue-reserve section says authorizations begin declining when the reserve obligation is `past_due`. A separate general obligation section describes declines past `grace_period_ends_at` with `request_history.reason=past_due_funding_obligation_to_stripe`. The reserve replenishment decline section describes a grace period, usually 24 hours, following a reserve draw, and shows `insufficient_reserve_balance` for failure to replenish. The latter two examples appear in `issuing_authorization.created` events. The guide leaves the relationship between the reserve-overdue and reserve-grace descriptions unspecified (raw lines 498–500, 509–576).\n\nThe guide computes program available spend as `credit_limit_amount + Issuing balance`, where the balance may be negative. It says live enablement turns on default purchase-limit email notifications at 25% of exposure, with settings in live mode or a sandbox. See the distinct [[source-stripe-issuing-funding-post-fund-with-dynamic-reserves|dynamic reserves guide]] for that program variant (postfunding raw lines 502–507, 578–597).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-funding-post-fund-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "the `amount_outstanding` value represents the amount you owe that day.",
+      "location": "raw/stripe-issuing-funding-post-fund-2026-11-07.md:60"
+    },
+    {
+      "text": "a `FundingObligation` created on a weekend or holiday is due on the next business day.",
+      "location": "raw/stripe-issuing-funding-post-fund-2026-11-07.md:120"
+    },
+    {
+      "text": "You must push this amount to your reserve before you can start postfunding.",
+      "location": "raw/stripe-issuing-funding-post-fund-2026-11-07.md:260"
+    },
+    {
+      "text": "You must replenish your reserve by the `due_at` timestamp on the `FundingObligation`.",
+      "location": "raw/stripe-issuing-funding-post-fund-2026-11-07.md:452"
+    },
+    {
+      "text": "If you continue to spend without replenishing your reserve by the end of your grace period, Stripe declines Issuing authorizations",
+      "location": "raw/stripe-issuing-funding-post-fund-2026-11-07.md:558"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-funding-post-fund-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Funding",
+        "proposed_markdown": "- [[source-stripe-issuing-funding-post-fund]] — November 2026 program postfunding, daily obligations, collateral prerequisite, mandatory reserve replenishment and related declines.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The guide’s reserve-overdue and post-draw grace descriptions are distinct. Use the relevant obligation timestamps."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-funding-post-fund-2026-11-07.md",
+  "raw_sha256": "9e7a71bc916df6a7ef20be32092305e8be7f2b3e14aa1dfb25fcd58dd51729a7",
+  "status": "candidate_ready"
+}

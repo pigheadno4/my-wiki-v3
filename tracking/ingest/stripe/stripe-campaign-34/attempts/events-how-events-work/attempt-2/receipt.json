@@ -1,0 +1,97 @@
+{
+  "job_id": "events-how-events-work",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/events/how-events-work",
+  "raw_path": "raw/stripe-events-how-events-work-2026-11-07.md",
+  "raw_sha256": "2e6efa030289082d1ee0143edcc71791b8f04fd41bf0aa483223f82b3799be01",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 120
+    },
+    {
+      "start": 121,
+      "end": 180
+    },
+    {
+      "start": 181,
+      "end": 240
+    },
+    {
+      "start": 241,
+      "end": 300
+    },
+    {
+      "start": 301,
+      "end": 344
+    }
+  ],
+  "quotes": [
+    {
+      "text": "a maximum of 16 event destinations per livemode or sandbox account",
+      "location": "raw/stripe-events-how-events-work-2026-11-07.md:45"
+    },
+    {
+      "text": "thin event notification payloads are unversioned",
+      "location": "raw/stripe-events-how-events-work-2026-11-07.md:94"
+    },
+    {
+      "text": "Updating `enabled_events` affects future delivery only.",
+      "location": "raw/stripe-events-how-events-work-2026-11-07.md:289"
+    },
+    {
+      "text": "An EventBridge archive can’t recover events that Stripe never delivered to your event bus.",
+      "location": "raw/stripe-events-how-events-work-2026-11-07.md:308"
+    },
+    {
+      "text": "Track [event IDs]",
+      "location": "raw/stripe-events-how-events-work-2026-11-07.md:331"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1803-1810 and 1824-1829",
+      "finding": "Destination and event API families."
+    },
+    {
+      "path": "wiki/concepts/stripe-event-destinations.md",
+      "scope": "lines 8-16 and 30-36",
+      "finding": "Existing destination transports, operations and testing routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-thin-events.md",
+      "scope": "lines 12-30",
+      "finding": "Unversioned thin payload and event retrieval scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-event-destinations.md",
+      "scope": "lines 12-21",
+      "finding": "Lists transports/formats but no compatibility or delivery requirements."
+    }
+  ],
+  "findings": [
+    "The guide compares notification, complete event and latest resource; snapshot API version and payload freshness differ (raw lines 47-94,123-146,192-198,261-267).",
+    "Per-mode destination limits, retrieval permissions and recovery windows apply. Event selection changes only affect future delivery and EventBridge cannot manually replay through Stripe (raw lines 33-45,273-308).",
+    "Live/sandbox retry timing, destination state, lack of ordering, ID-based duplicate detection and webhook authenticity checks govern safe processing (raw lines 310-344)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Distinct delivery, historical recovery, retention, versioning and authenticity guidance exceeds existing family and object retrieval routes.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-events-how-events-work.md, linked from wiki/concepts/stripe-event-destinations.md ## Destinations and delivery and wiki/concepts/stripe-thin-events.md ## Payload and retrieval plus the Stripe index destination heading.",
+  "uncertainties": [
+    "Retention says less than 15 days for attempts/manual resend, while the manual retries section says up to 15 days. Snapshot version prose covers both destination pin and account-at-event defaults without a complete precedence matrix. No transport-by-format matrix or observed delivery (raw lines 261-271,277-285,318-320,333-335)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/events/how-events-work documents asynchronous event generation and delivery with per-destination selection. A destination chooses thin or snapshot, disabling stops sends and re-enabling resumes them. The guide limits an account to 16 destinations per live or sandbox mode and up to three uniquely versioned snapshot destinations different from its default (raw lines 9-45). Thin notifications are unversioned identifiers and metadata; fetch a complete event for `data` and previous values in `changes`, or fetch latest resource separately, both with ordinary API versioning. Snapshot events carry versioned eventually consistent resource state and applicable `previous_attributes`. Statically typed snapshot SDKs need the matching destination version to deserialize, and later account upgrades or newer v1 retrieve calls do not change existing event objects (raw lines 47-94,123-146,192-198,261-271,333-335). Dashboard access needs Administrator or Developer; API retrieval needs a secret key or resource-specific restricted Read. Workbench documents full payload, delivery attempts and manual resend for events less than 15 days old. At 16–30 days, only the full payload is available. Older events have truncated summaries only, within the 13-month Workbench window. The manual retry section separately says up to 15 days (raw lines 277-285, 318-320). The API recovers available full events from the past 30 days. New `enabled_events` entries affect future deliveries only. Query each producing account context separately, using `Stripe-Account` for connected accounts and `Stripe-Context` for organization accounts or other account relationships. Use v1 `type` for snapshots and v2 `types` for thin events (raw lines 287-298). EventBridge cannot manually resend through Stripe and archives cannot recover undelivered events (raw lines 273-308). Live retries use exponential backoff for up to three days, sandbox retries three times over hours, and a disabled/deleted destination at retry suppresses later attempts, with a re-enable-before-retry exception. Ordering is not guaranteed; track event IDs for duplicate deliveries and verify webhook signatures and Stripe IP source (raw lines 310-344). The exact day-15 resend boundary is worded differently by the retention and resend sections and no observed delivery is shown (raw lines 279-285,318-320).",
+    "Q2": "Use source_required for https://docs.stripe.com/events/how-events-work. Create a dated event-delivery and recovery source linked under `Destinations and delivery` in `wiki/concepts/stripe-event-destinations.md`, `Payload and retrieval` in `wiki/concepts/stripe-thin-events.md`, and the provider `Core Event Destinations API (v2)` area. Existing operation references lack this cross-format recovery and retention scope, version/SDK conditions, retry lifecycle and delivery authenticity (raw lines 261-308,314-344). Destination setup links provide navigation (raw lines 11-15,37-41). Preserve exact date and permissions, both day-15 wordings, recipient context and EventBridge constraints, and account-generated event structure versus destination version caveat (raw lines 261-271,273-308,318-335)."
+  }
+}

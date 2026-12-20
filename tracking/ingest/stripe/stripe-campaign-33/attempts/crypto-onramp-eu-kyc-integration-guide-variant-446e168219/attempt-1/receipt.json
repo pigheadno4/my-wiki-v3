@@ -1,0 +1,77 @@
+{
+  "job_id": "crypto-onramp-eu-kyc-integration-guide-variant-446e168219",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=android",
+  "raw_path": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-446e168219-2026-11-07.md",
+  "raw_sha256": "bf553b23d48045809f714ec51ffa63e9bf6999a0ebc7608ff796a3890a46afb5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 662
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`L2` verification (document and selfie) is mandatory for all EU users.",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-446e168219-2026-11-07.md:22"
+    },
+    {
+      "text": "All three",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-446e168219-2026-11-07.md:64"
+    },
+    {
+      "text": "You must call `submitIdentifiers` and have `completed: true` **before** calling `presentCrsCarfDeclaration`.",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-446e168219-2026-11-07.md:311"
+    },
+    {
+      "text": "The challenge is short-lived and single-use, and it’s bound to the authenticated user, the wallet address, and the network.",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-446e168219-2026-11-07.md:414"
+    },
+    {
+      "text": "If the user cancels signing, stop the flow before calling `submitWalletOwnershipSignature`.",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-446e168219-2026-11-07.md:483"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 596–598",
+      "finding": "Routes the onramp integration and KYC documents."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "Overview, lines 15–21; KYC tiers and API boundaries, lines 23–33; Status interpretation, lines 41–43; Related, lines 45–49",
+      "finding": "General KYC summary recognizes EU identifiers and attestation but does not provide the EU Android sequence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-components.md",
+      "scope": "Crypto Consumer Wallet API object, lines 35–37",
+      "finding": "The adjacent consumer-wallet object summary describes the field without a verification procedure."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Embedded Components (Headless) Mode, lines 89–94 and 119–124",
+      "finding": "Concept preserves dated regional uncertainty and links to the object reference."
+    }
+  ],
+  "findings": [
+    "The pinned Android body adds EU-specific resumption, three-part verification criteria, Android coordinator and presenter steps, and bounded L2 rejection recovery.",
+    "The distinct purchase-time Travel Rule workflow uses persistent wallet ownership status and a short-lived user/address/network-bound challenge, with exact signing requirements and error recovery."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing dated KYC and wallet-object summaries do not document the EU Android resumption, required attestation sequence or purchase-time wallet challenge. This is a complete integration guide with actionable mobile and server boundaries.",
+  "proposed_routing": "wiki/stripe-index.md → wiki/sources/source-stripe-crypto-onramp-kyc-integration.md#KYC tiers and API boundaries as the source route for a dated Android EU KYC section, with wiki/sources/source-stripe-crypto-onramp-embedded-components.md#Crypto Consumer Wallet API object as the reciprocal route for wallet status and wiki/concepts/stripe-crypto-onramp.md#Embedded Components (Headless) Mode for discovery.",
+  "uncertainties": [
+    "The November Android variant describes a qualifying EU customer path and an example preview header. It cannot establish live merchant/region access or availability outside the supported networks at launch.",
+    "L2 verification, satisfaction of the EU KYC conditions and verification for a specific destination wallet are different states."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=android The November 7 Android guide assumes a working Embedded Components onramp with Link authentication. For EU users, the back end checks `kyc_region`, `kyc_tiers` and `provided_fields`; EU verification requires verified L2 plus `identifiers` and `attestation`, and the guide uses the missing conditions to choose the next step (raw lines 12-35, raw lines 37-82). The `2026-05-27.preview;crypto_onramp_beta=v2` server example supplies the OAuth header (raw lines 84-94). Android collects name, date of birth and address plus nationalities, birth city and birth country. Use `retrieveMissingIdentifiers` to derive requirements by nationality and residence, including alternatives; use `submitIdentifiers` and require `completed: true` before presenting Stripe terms through the presenter. After attestation, complete the Stripe-hosted document and selfie step. A document rejection is retriable unless the customer exhausted attempts, in which case the guide directs them to Stripe support (raw lines 134-184, raw lines 203-212, raw lines 259-338). Separately, the guide says EU purchases at or above EUR 1,000 require proof of control over the registered destination address and network. Ownership defaults to false until verified and persists for that wallet. Request a short-lived single-use challenge, sign the exact message using the network method, and submit the signature using the challenge ID. EVM-compatible networks and Solana are supported at launch; use a fresh challenge after expiry, restart after an invalid signature, stop on cancellation, and retry a blocked checkout after successful verification (raw lines 362-382, raw lines 412-483). This gives dated Android integration behavior, not proof of current regional or merchant access, or completion of a real purchase.",
+    "Q2": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=android Use source_required. The headings #KYC tiers and API boundaries and #Status interpretation in wiki/sources/source-stripe-crypto-onramp-kyc-integration.md provide the existing route for the Android EU-specific guide. Cross-link wallet ownership via wiki/sources/source-stripe-crypto-onramp-embedded-components.md#Crypto Consumer Wallet API object and the concept #Embedded Components (Headless) Mode. The current wiki EU pointer is navigational; this pinned Android body documents the exact EU three-condition test, ordered SDK handoff, rejection branch and independent purchase-time wallet ownership verification (raw lines 37-82, raw lines 259-338, raw lines 362-483). Keep the Android SDK and dated preview scope, the inclusive EUR threshold and launched network scope, and distinguish verified identity from verified ownership of a particular address/network. The guide does not resolve current account access or regional availability (raw lines 12-24, raw lines 84-94, raw lines 362-378)."
+  }
+}

@@ -1,0 +1,13 @@
+--- wiki/concepts/stripe-customer-balance.md
++++ wiki/concepts/stripe-customer-balance.md
+@@ -46,7 +46,9 @@
+ 
+ Automatic partial funding of an incomplete PI can occur on arrival of funds. Automatic partial invoice payment requires the automatic partial reconciliation setting and the invoice number in the transfer memo. At invoice finalization, existing balance applies only if it fully pays after the configured underpayment threshold; otherwise it remains in cash balance. See [[source-stripe-customer-balance-reconciliation]] for the dated source and manual-payment distinction.
+ 
+-**Manual reconciliation**: A manual-mode customer receives no automatic application. An incomplete or partially funded PI or an open invoice (including overdue) can be funded in the Dashboard; an invoice can be partially funded there. The PI API is `POST /v1/payment_intents/{id}/apply_customer_balance` with `currency` and optional `amount` (defaults to the PI's remaining requested amount).
++**Manual reconciliation**: A manual-mode customer receives no automatic application. An incomplete or partially funded PI or an open invoice (including overdue) can be funded in the Dashboard; an invoice can be partially funded there. The November reconciliation guide shows the PaymentIntent apply-balance call with `currency` in its cURL example.
++
++The November 2026 [[source-stripe-customer-balance-reconciliation#Apply cash balance to a PaymentIntent|endpoint reference]] lists `currency` and `amount` as optional. For an Invoice-created PaymentIntent, it says the full PaymentIntent amount is applied regardless of the supplied `amount`. The Dashboard invoice path has its own partial-funding control.
+ 
+ **Webhook examples**: The November 7, 2026 source uses `customer_cash_balance_transaction.created`, a single transaction object; filter for `type: funded` before considering eligible same-currency PIs and recheck balance after each application. The May 5, 2026 source used `cash_balance.funds_available` with an aggregate CashBalance snapshot, including earlier funds. The newer example does not establish deprecation of the older event. Neither event alone proves an invoice or PI is paid.
+ 

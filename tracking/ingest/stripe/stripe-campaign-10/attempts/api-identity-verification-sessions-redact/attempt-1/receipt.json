@@ -1,0 +1,90 @@
+{
+  "job_id": "api-identity-verification-sessions-redact",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/identity/verification_sessions/redact",
+  "raw_path": "raw/stripe-api-identity-verification-sessions-redact-2026-11-07.md",
+  "raw_sha256": "c6f6e15b3eb1461b9cd94dd9aa010fa3112671ff350a9edf9c0e2ab76e1f6fce",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This will redact the VerificationSession and all objects related to it, including VerificationReports, Events, request logs, etc.",
+      "location": "raw/stripe-api-identity-verification-sessions-redact-2026-11-07.md:7"
+    },
+    {
+      "text": "A VerificationSession object can be redacted when it is in `requires_input` or `verified`",
+      "location": "raw/stripe-api-identity-verification-sessions-redact-2026-11-07.md:9"
+    },
+    {
+      "text": "Redacting a VerificationSession in `requires_action` state will automatically cancel it.",
+      "location": "raw/stripe-api-identity-verification-sessions-redact-2026-11-07.md:9"
+    },
+    {
+      "text": "The redaction process may take up to four days.",
+      "location": "raw/stripe-api-identity-verification-sessions-redact-2026-11-07.md:11"
+    },
+    {
+      "text": "Redaction is irreversible.",
+      "location": "raw/stripe-api-identity-verification-sessions-redact-2026-11-07.md:13"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes provider entries to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 535–542 and 793–798",
+      "finding": "Indexes Radar platform identity context and account verification evidence, without a VerificationSession redaction route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-account-risk-signals.md",
+      "scope": "Lines 34–39",
+      "finding": "Mention of requesting identity verification does not describe redaction or deletion."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acceptable-verification-documents.md",
+      "scope": "Lines 13–21 (read earlier in this lane)",
+      "finding": "Dedicated Account verification documents context, not Stripe Identity deletion scope."
+    },
+    {
+      "path": "raw/stripe-api-identity-verification-sessions-2026-11-07.md",
+      "scope": "Lines 1–57 (complete earlier in this lane)",
+      "finding": "Indexes cancel and redact separately and names events."
+    },
+    {
+      "path": "raw/stripe-api-identity-verification-sessions-object-2026-11-07.md",
+      "scope": "Lines 1–112 (complete earlier in this lane)",
+      "finding": "Session enum at lines 78–91 includes requires_input but no requires_action. Redaction is a separate field at lines 66–67."
+    },
+    {
+      "path": "raw/stripe-identity-verification-sessions-2026-11-07.md",
+      "scope": "Lines 1–242 (complete earlier in this lane); redaction and events rechecked at 143–166, 203–205 and 225–235",
+      "finding": "Explains wait until session processing finishes, repeats requires_action wording, names associated data, and specifies that redacted notification requires explicit webhook subscription."
+    }
+  ],
+  "findings": [
+    "POST /v1/identity/verification_sessions/{id}/redact irreversibly removes personal information from the session and related Stripe objects such as reports, events and request logs. The resource can still be retrieved with placeholders, erased metadata and no update or further use.",
+    "The primary lists requires_input or verified as eligible. It separately names automatic cancellation for requires_action, a name absent from the session object enum; the relationship is unresolved.",
+    "Redaction can take up to four days. Redaction.status progresses from processing to redacted and completion emits identity.verification_session.redacted. The separate guide requires explicit subscription to that event.",
+    "The sample uses a secret key and Endive version, then shows test session status canceled with redaction.status processing. Returning a VerificationSession is not evidence redaction has completed."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed Account- and Radar-identity sources leave irreversible Stripe Identity redaction undiscoverable. This endpoint directly documents which sessions qualify, affected data/resources, a separate completion state and event, and the mismatched state-name wording. A privacy response should distinguish request acceptance, canceled session status and completed redaction.",
+  "proposed_routing": "Add a dedicated Redact VerificationSession entry or subsection under a new Stripe Identity Verification Sessions family source, indexed from the Stripe catalog. Cross-link the Object, cancel endpoint and guide, with a factual completion-event signal and separate explicit-subscription qualification.",
+  "uncertainties": [
+    "The sources do not resolve requires_action versus requires_input for automatic cancellation, and the example does not show every allowed transition.",
+    "The reference does not specify endpoint error codes, minimum API version, which authorization grants redaction, or any actual completion time.",
+    "Scope is collected information in Stripe and the related objects indicated. It does not establish deletion of copies outside Stripe or an event received by a particular integration."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/identity/verification_sessions/redact documents irreversible removal of collected information from a VerificationSession and its related Stripe reports, events and request logs. API objects remain retrievable with personal values replaced, metadata erased, and no further update or use (raw lines 5-13). The page names requires_input and verified as eligible, then uses requires_action for automatic cancellation (raw line 9); the separate object enum does not list requires_action. The required session ID selects the POST, illustrated with a secret key and Stripe-Version 2026-10-28.endive (raw lines 17-30, raw lines 58-65). Redaction can take up to four days: redaction.status is processing until redacted, and completion emits identity.verification_session.redacted (raw line 11). The test fixture has session status canceled while redaction.status is still processing (raw lines 32-56). The capture gives no exact permission or failure code, does not settle the state conflict and does not show completed deletion. The Stripe provider catalog needs a dedicated Identity route distinct from Radar and Account evidence intake.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/identity/verification_sessions/redact. Follow wiki/index.md → wiki/stripe-index.md, then add a Stripe Identity Verification Sessions lifecycle route. Related account-verification and Radar material does not explain irreversible data removal. Preserve supported states and the unresolved requires_action wording (raw lines 7-9), redaction effects and irreversibility (raw lines 7-13), and separate session versus redaction status (raw lines 49-54). The linked lifecycle and guide at raw line 9 and raw line 15 are navigation in this endpoint. The separately read guide explains explicit webhook subscription; event emission alone (raw line 11) is independent of delivery. Preserve sample test scope and Endive pin (raw lines 26-29, raw lines 34-52), and leave permissions, endpoint failures, completion of any specific request and copies outside Stripe unverified."
+  }
+}

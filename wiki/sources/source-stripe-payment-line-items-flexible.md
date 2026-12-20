@@ -24,13 +24,19 @@ Stripe’s May 11 and November 7, 2026 guides describe how merchants supply `amo
 - A partial nonfinal capture can remain `requires_capture`. An explicit `final_capture: true`, or omitting it where it defaults to true, can complete the PaymentIntent.
 - Both guides illustrate closing a partially captured Intent with `amount_to_capture: 0` and `final_capture: true`. This specific final request omits `amount_details` and `line_items`, and its `succeeded` example response retains the first capture’s line items. Read that example alongside the general continuity rule above.
 
+- [[raw/stripe-changelog-basil-2025-07-30-payment-line-items-multicapture-2026-11-07]] — 2025-07-30.preview reference. Dated preview PaymentIntent multicapture field support.
+
 ## Overcapture Rules
 
 Request overcapture using `request_overcapture: 'if_available'` in the card example. When capturing more than the current authorization, set `amount_to_capture` up to `maximum_amount_capturable` and pass updated `amount_details` consistent with the actual capture amount.
 
+- [[raw/stripe-changelog-basil-2025-08-27-payment-line-items-overcapture-2026-11-07]] — 2025-08-27.preview reference. Dated preview PaymentIntent overcapture line-item support.
+
 ## Incremental Authorization Rules
 
 Request incremental authorization using `request_incremental_authorization: 'if_available'` in the card example. Use `increment_authorization` to raise the authorization up to the payment method’s limit and send `amount_details` matching the new total authorized amount. The example remains `requires_capture` with no amount received after the increment.
+
+- [[raw/stripe-changelog-basil-2025-07-30-payment-line-items-increment-authorization-2026-11-07]] — 2025-07-30.preview reference. Preview incremental authorization inputs for amount_details and payment_details.
 
 ## Partial Authorization Rules
 

@@ -35,6 +35,8 @@ POST /payment_intents/:id/capture
 - To finalize an already partially captured Intent without taking more funds, use `amount_to_capture: 0` and `final_capture: true`.
 - The separate May [[source-stripe-flexible-features-migration#Multicapture|beta-to-GA migration guide]] documents HTTP 400 for a non-final capture of the entire remaining amount in its GA flow.
 
+- [[source-stripe-api-payment-intents-capture]] — November 2026 Capture API reference for the `final_capture` flag and capture request contract.
+
 ## Key Webhooks
 
 | Event | Fires |
@@ -48,6 +50,8 @@ The May guide describes `refund.created` for each partial refund separately from
 ## Partial Refunds Limitation
 
 Cannot use `refund_application_fee=true` or `reverse_transfer=true` for partial refunds. Use application fee refund and transfer reversal endpoints manually instead. After using those, further refunds with those flags are blocked.
+
+- [[source-stripe-api-transfer-reversals-create#Create a reversal]] — Connect Transfer Reversal creation and its separate linked refund and platform-balance behavior.
 
 ## Connect
 

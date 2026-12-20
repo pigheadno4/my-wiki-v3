@@ -1,0 +1,78 @@
+{
+  "job_id": "api-promotion-codes-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/promotion_codes/create",
+  "raw_path": "raw/stripe-api-promotion-codes-create-2026-11-07.md",
+  "raw_sha256": "90e5e3bf642f91fe5eae08178fdde328c52e8852c3386aba59005170c5804e7f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    },
+    {
+      "start": 41,
+      "end": 81
+    }
+  ],
+  "quotes": [
+    {
+      "text": "(object, required)",
+      "location": "raw/stripe-api-promotion-codes-create-2026-11-07.md:48"
+    },
+    {
+      "text": "Regardless of case, this code must be unique across all active promotion codes for a specific customer.",
+      "location": "raw/stripe-api-promotion-codes-create-2026-11-07.md:55"
+    },
+    {
+      "text": "If left blank, we will generate one automatically.",
+      "location": "raw/stripe-api-promotion-codes-create-2026-11-07.md:57"
+    },
+    {
+      "text": "then this value cannot be after the coupon’s `redeems_by`.",
+      "location": "raw/stripe-api-promotion-codes-create-2026-11-07.md:68"
+    },
+    {
+      "text": "this value cannot be greater than the coupon’s `max_redemptions`.",
+      "location": "raw/stripe-api-promotion-codes-create-2026-11-07.md:71"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 87–90 and 637–638",
+      "finding": "Indexes Checkout discounts and subscription coupons and promotion codes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "Lines 52–66",
+      "finding": "Already covers case-insensitive uniqueness, coupon ceilings and Customer versus Account routes. Spells coupon expiry `redeem_by`, unlike this capture’s `redeems_by`."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-add-discounts.md",
+      "scope": "Lines 33–38",
+      "finding": "Explains broad and customer-restricted uniqueness cases, request identities and coupon expiry inheritance. Uses `redeem_by` in its separate guide context."
+    }
+  ],
+  "findings": [
+    "POST `/v1/promotion_codes` requires a promotion object and returns a Promotion Code. The 2026-10-28.endive example supplies a nested coupon and generates a code.",
+    "The optional customer-facing `code` is unique regardless of case among active codes for the specific customer. It permits letters, digits and dashes, has a 500-character limit and is generated when blank.",
+    "The API lists optional `customer` and `customer_account` for restriction. Expiration and positive redemption cap are bounded by the coupon where configured.",
+    "The create capture spells the parent coupon expiration attribute `redeems_by`. Existing wiki coupon guides use `redeem_by`; the underlying expiry relationship is clear and the exact spelling differs."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing guides cover redemption rules, while the exact endpoint provides creation request shape, generated string behavior, field constraints and a dated field-name difference worth exposing in the existing route.",
+  "proposed_routing": "Add a dated Create a promotion code API subsection under Stripe Subscription Coupons and Promotion Codes, linked from the Checkout Discounts route.",
+  "uncertainties": [
+    "The capture does not state precedence if both identity inputs are sent or enumerate duplicate-code error responses.",
+    "Preserve the `redeems_by` spelling as captured and the `redeem_by` terminology of wiki coupon guides. This capture does not require a separate caller-provided coupon expiry field."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/promotion_codes/create documents `POST /v1/promotion_codes` with a required `promotion` and a returned Promotion Code. The `2026-10-28.endive` test example uses `promotion[type]=coupon` and `promotion[coupon]` and returns an active non-live code (raw lines 9-44, raw lines 46-49, raw line 81). Optional `code` is case-insensitively unique among active codes for a given customer, allows letters, digits and dashes, and has a maximum length of 500. Stripe generates it when left blank. The listed `customer` and `customer_account` fields restrict who can use the code (raw lines 54-65). If configured on the underlying coupon, expiry bounds `expires_at` and the parent redemption limit bounds the positive `max_redemptions`. This capture spells the coupon expiry attribute `redeems_by` (raw lines 67-71). The capture does not give identity-field precedence, error details, or full nested promotion or restriction schemas (raw lines 46-81).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/promotion_codes/create as a dated Create Promotion Code API subsection within Stripe Subscription Coupons and Promotion Codes. The wiki’s Checkout and Billing guides cover uniqueness cases and coupon limits. The endpoint adds factual required promotion and example field shape, auto-generated code behavior, character and length constraints, and both customer identity fields (raw lines 9-17, raw lines 46-71). Preserve the dated `redeems_by` versus wiki `redeem_by` spelling difference and the optional child limits. Treat nested query links as navigation and avoid inferring combined identity behavior or live redemption from the versioned test fixture (raw lines 19-44, raw lines 61-81)."
+  }
+}

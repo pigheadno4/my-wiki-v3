@@ -2,10 +2,11 @@
 title: "Stripe: Customer Balance Reconciliation"
 type: source
 date_ingested: 2026-05-05
-date_updated: 2026-11-30
+date_updated: 2026-12-01
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/customer-balance/reconciliation"
 raw_files:
+  - "stripe-api-payment-intents-apply-customer-balance-2026-11-07.md"
   - "stripe-api-cash-balance-2026-11-07.md"
   - "stripe-payments-customer-balance-reconciliation-2026-11-07.md"
   - "stripe-customer-balance-reconciliation-2025.md"
@@ -20,6 +21,8 @@ Stripe documents how incoming bank transfer funds in a customer's cash balance a
 
 The default is `automatic` for all customers; the merchant can change the Bank Transfers reconciliation setting and override an individual customer's mode in the Dashboard or Customers API. Set `reconciliation_mode: manual` to override, or `merchant_default` to return to the merchant setting. Automatic reconciliation considers the entire available cash balance in the payment currency, including earlier unreconciled transfers. It considers incomplete PaymentIntents and `open` invoices that are current or became overdue within the last **365 days**. These eligibility and application rules are from the November 7, 2026 capture; the May 5, 2026 capture said **30 days**.
 
+- [[source-stripe-invoicing-bank-transfer#Automatic invoice matching]] — The dated invoice-only guide describes a direct transfer-memo reference match that bypasses the 365-day limit. That guide leaves reference support for JPY unresolved.
+
 For bank transfers in the US, UK, EU, and MX, Stripe applies funds in this order:
 
 1. Match the transfer reference to one invoice number. Reference matching can apply no more than the amount of the triggering transfer.
@@ -32,11 +35,27 @@ The later steps consider remaining available cash balance, including older funds
 
 When funds arrive, automatic reconciliation can partially fund an incomplete PaymentIntent. It applies an incoming transfer as a **partial invoice payment** only when automatic partial reconciliation is enabled and the customer includes the invoice number in the transfer memo. At invoice finalization, existing cash balance is applied only if it can fully pay the invoice after the configured underpayment threshold; otherwise Stripe leaves it unapplied. These automatic invoice conditions do not prohibit manual partial invoice funding in the Dashboard.
 
+- [[raw/stripe-invoicing-automated-collections-2026-11-07]] — Dated navigation to invoice collection and reconciliation guides.
+
+- [[source-stripe-invoicing-automatic-collection#November 2026 one-off invoice recovery]] — Standalone invoice retry settings, communications and collection constraints.
+
+- [[source-stripe-legacy-apis#November 2026 deprecated Sources invoice reconciliation]] — Historical ACH Credit Transfer Sources invoice reconciliation and current guide handoff.
+
+- [[source-stripe-invoicing-no-code-guide#November 2026 no-code Stripe Invoicing]] — No-code invoice setup and separate collection, retries and reconciliation paths.
+
 ## Manual reconciliation and identities
 
 In `manual` mode, Stripe does not automatically apply the cash balance. The Dashboard or API can apply funds to an incomplete or partially funded PaymentIntent or an open invoice, including an overdue open invoice. In the Dashboard, use **Fund from cash balance** on a payment, or **Charge customer** then **Cash Balance** on an invoice; the invoice flow can fund it partially or fully. The payment button does not appear without available cash balance. For a PaymentIntent, the API is `POST /v1/payment_intents/{id}/apply_customer_balance` with `currency` and optional `amount`; omitted `amount` defaults to its remaining requested amount. The page's API example addresses a PaymentIntent, while the described invoice partial-payment control is in the Dashboard.
 
+The November reconciliation guide includes `currency` in its cURL example (guide lines 108–117). The exact endpoint marks `currency` optional. See [[#Apply cash balance to a PaymentIntent]] for that request contract and the separate Invoice-created PaymentIntent rule.
+
 For a customer-configured Account under Accounts v2, manage cash balance settings through the Customers API with the **Account ID** as the path parameter, for example `v1/customers/acct_xxxxx`. The November capture says Accounts v2 is generally available for Connect users and in public preview for other Stripe users; preview participants need to specify a preview version. In the webhook example, expand the event's Customer to obtain its `customer_account` property when an Account ID is needed to retrieve cash balance. Do not substitute the Customer ID for that Account ID.
+
+### Apply cash balance to a PaymentIntent
+
+The November 7, 2026 [Reconcile a customer_balance PaymentIntent API reference](https://docs.stripe.com/api/payment_intents/apply_customer_balance) documents `POST /v1/payment_intents/{id}/apply_customer_balance` for manual reconciliation of a `customer_balance` PaymentIntent. The ID is required. The endpoint marks supported lowercase `currency` as optional. The optional positive `amount` uses the smallest currency unit, with the PaymentIntent amount as its maximum. Omission defaults to the remaining requested amount. For an Invoice-created PaymentIntent, the reference says it applies the full PaymentIntent amount regardless of the supplied `amount` (raw lines 5–7 and 80–97). This rule concerns that endpoint; see the separate Dashboard invoice controls above for partial invoice funding.
+
+The `2026-10-28.endive` cURL fixture supplies the ID without a body. Its separate response shows a non-live, card-only PaymentIntent with zero received, so it does not demonstrate successful cash-balance application (raw lines 9–78).
 
 ## Manual webhook example
 
@@ -63,6 +82,7 @@ The family overview routes to the customer cash-balance subresource (raw lines 7
 
 ## Raw Sources
 
+- [[raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07|Apply customer balance API, 2026-11-07]]
 - [[raw/stripe-api-cash-balance-2026-11-07|Cash Balances API overview, 2026-11-07]]
 - [[raw/stripe-payments-customer-balance-reconciliation-2026-11-07|Stripe customer balance reconciliation — November 7, 2026 full capture]]
 - [[raw/stripe-customer-balance-reconciliation-2025|Stripe customer balance reconciliation — May 5, 2026 capture]]

@@ -29,6 +29,10 @@ Stripe's May 5 and November 7, 2026 captures of the same guide describe bulk met
 
 **Asynchronous error handling:** A whole-file format failure emits `data_management.import_set.failed`; partial-record format failures can emit `data_management.import_set.succeeded` with `succeeded_with_errors`, `result.errors`, and `file_id` for downloading detailed failed records through the Files API. These are snapshot events. Correctly formatted files can still fail because of invalid data such as `event_name` or `stripe_customer_id`; `v1.billing.meter.error_report_triggered` and `v1.billing.meter.no_meter_found` are thin events. The guide advises correcting invalid events in a new file and uploading it. See the raw Report and handle errors section for payloads, codes, Workbench setup, and webhook examples. The May capture renders a Node.js handler; the November capture renders a Python handler. That example change does not establish removal of Node.js support.
 
+- [[raw/stripe-data-import-external-data-2026-11-07]] — Data Management import hub for app-store finance, metering and Stripe Tax.
+
+- [[source-stripe-data-import-external-data-connectors-s3#November 2026 Data Management inbound Amazon S3 connector]] — General inbound S3 import, formats, credentials and cadence.
+
 ## Raw Sources
 
 - [[raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-11-07|November 7, 2026 Amazon S3 usage guide]] — later capture with complete-object-key guidance, zero-byte and folder-marker exclusions, poll deferral, and Python webhook example.

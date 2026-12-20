@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-integration-guides-fleet",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/integration-guides/fleet",
+  "raw_path": "raw/stripe-issuing-integration-guides-fleet-2026-11-07.md",
+  "raw_sha256": "439b5083a52869c8f461ac8f5ff145040e4fa5494074105d27b0a5e2f8a2f9e7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 521
+    }
+  ],
+  "quotes": [
+    {
+      "text": "For your platform, each fleet operator would be represented as a connected account.",
+      "location": "raw/stripe-issuing-integration-guides-fleet-2026-11-07.md:37"
+    },
+    {
+      "text": "If your existing accounts don’t match this configuration, you must recreate them.",
+      "location": "raw/stripe-issuing-integration-guides-fleet-2026-11-07.md:41"
+    },
+    {
+      "text": "Use the embedded [Issuing cards list component]",
+      "location": "raw/stripe-issuing-integration-guides-fleet-2026-11-07.md:205"
+    },
+    {
+      "text": "The `Authorization` remains in a `pending` state until it’s [captured]",
+      "location": "raw/stripe-issuing-integration-guides-fleet-2026-11-07.md:415"
+    },
+    {
+      "text": "the `status` of the authorization is set to `closed`.",
+      "location": "raw/stripe-issuing-integration-guides-fleet-2026-11-07.md:474"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Stripe provider index is the entry point."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing, June 2024 fleet field changelog routes, and Stripe Issuing concept link",
+      "finding": "Indexes API references and a dated field-change raw, but does not surface the commercial Fleet workflow."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards, Authorizations and transactions",
+      "finding": "Existing sources distinguish card, authorization and transaction lifecycles but do not explain pump completion before capture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-create.md",
+      "scope": "Controller, capabilities, and field update restrictions",
+      "finding": "Separates capability requests from active capability and documents account-controller context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-supported-embedded-components-issuing-cards-list.md",
+      "scope": "November 2026 Connect embedded Issuing cards list",
+      "finding": "Dedicated component documentation describes account-wide permissions, session flags, preview and account-specific authentication."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions-object.md",
+      "scope": "Links and optional fields and June 2024 Issuing Transaction purchase details",
+      "finding": "Provides nullable expandable purchase_details and dated quantity_decimal evidence separate from the Fleet scenario."
+    }
+  ],
+  "findings": [
+    "The commercial Fleet guide ties the fleet operator's connected-account setup to driver cardholders and embedded or API card creation.",
+    "A configured Fleet program collects pump or POS fields during authorization and at processing. The fuel scenario separates initial pending authorization, controlled partial approval, final amount update while pending, and capture that closes the authorization and creates a Transaction.",
+    "The test helpers and their payload placement illustrate test behavior. The guide does not reconcile the initial request and response amount difference or verify live transactions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Fleet chip/data prerequisites and amount finalization before capture answer a durable integration question that separate account, card, and transaction API summaries do not answer together.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-integration-guides-fleet.md and catalog in Stripe's Issuing guide routes. Link from wiki/concepts/stripe-issuing.md#Authorizations and transactions and #Cardholders and cards. Cross-link wiki/sources/source-stripe-api-issuing-transactions-object.md#June 2024 Issuing Transaction purchase details, wiki/sources/source-stripe-api-accounts-create.md#Controller, capabilities, and field update restrictions and wiki/sources/source-stripe-connect-supported-embedded-components-issuing-cards-list.md#November 2026 Connect embedded Issuing cards list.",
+  "uncertainties": [
+    "The US Fleet flow's Custom-like controller configuration is scoped to this guide. The example for updating a compatible existing account requests transfers and card_issuing, while the create example also requests us_bank_account_ach_payments.",
+    "The embedded demo note and separate production authentication setting must retain their own scopes.",
+    "The initial test request sends amount 100 while the response shows 10000. The guide names a default pump hold and controlled partial approval, but does not establish a general amount transformation from the fixture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/integration-guides/fleet documents a commercial Fleet flow with sandbox Issuing and platform branding, then a verified connected account representing each fleet operator. In its US Custom-like configuration the platform collects requirements and takes loss responsibility without a hosted Dashboard. The create example requests transfers, card_issuing and us_bank_account_ach_payments. The compatible existing-account example shows transfers and card_issuing, and the guide says incompatible accounts must be recreated. A requested capability is distinguished from the guide's later active verification milestone (raw lines 19-97, raw lines 188-197). Hosted, embedded or API onboarding are described separately. Hosted links should be served inside the authenticated platform, and API onboarding presents required terms and records Issuing ToS acceptance (raw lines 99-190). Driver cardholders and physical or virtual cards can be created through the session-scoped embedded list or API. Virtual activation may occur at creation, whereas physical cards have a separate activation step (raw lines 199-310). A configured Fleet chip enables pump/POS data such as driver ID, odometer and fuel/item details. The depicted real-time decision precedes amount finalization, some pumps support partial approval, and fuel completion updates amount and fields while authorization stays pending. The sandbox capture closes it and creates a Transaction with purchase_details.fleet and purchase_details.fuel (raw lines 330-521). The request and response amount mismatch is a fixture, so the default hold and live outcomes cannot be inferred from those numbers (raw lines 355-389).",
+    "Q2": "https://docs.stripe.com/issuing/integration-guides/fleet warrants source_required at wiki/sources/source-stripe-issuing-integration-guides-fleet.md. The existing Issuing concept, Accounts API rules, embedded list guide and Transaction quantity field changelog supply adjacent pieces, while the primary adds the conditional Fleet configuration and a coherent authorization-to-fuel-completion-to-capture route (raw lines 33-97, raw lines 199-218, raw lines 330-476). Use reciprocal anchors in wiki/concepts/stripe-issuing.md#Authorizations and transactions and #Cardholders and cards. Keep the card-present program qualification, test-helper scope, payment amount fixture discrepancy, affected account scope, and separate embedded production/demo context. The terminal links to spending controls, authorizations, transactions, Treasury and fraud are companions rather than factual attachments (raw lines 515-521)."
+  }
+}

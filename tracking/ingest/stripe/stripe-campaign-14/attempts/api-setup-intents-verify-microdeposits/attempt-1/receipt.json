@@ -1,0 +1,82 @@
+{
+  "job_id": "api-setup-intents-verify-microdeposits",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/setup_intents/verify_microdeposits",
+  "raw_path": "raw/stripe-api-setup-intents-verify-microdeposits-2026-11-07.md",
+  "raw_sha256": "8326a9d1e61e557925912d15eac4f27531ce35f1eb12d89830edc6031f885c80",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Verifies microdeposits on a SetupIntent object.",
+      "location": "raw/stripe-api-setup-intents-verify-microdeposits-2026-11-07.md:7"
+    },
+    {
+      "text": "Two positive integers, in *cents*, equal to the values of the microdeposits sent to the bank account.",
+      "location": "raw/stripe-api-setup-intents-verify-microdeposits-2026-11-07.md:73"
+    },
+    {
+      "text": "- `client_secret` (string, Required if using publishable key)",
+      "location": "raw/stripe-api-setup-intents-verify-microdeposits-2026-11-07.md:75"
+    },
+    {
+      "text": "A six-character code starting with SM present in the microdeposit sent to the bank account.",
+      "location": "raw/stripe-api-setup-intents-verify-microdeposits-2026-11-07.md:79"
+    },
+    {
+      "text": "Returns a SetupIntent object.",
+      "location": "raw/stripe-api-setup-intents-verify-microdeposits-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "19-24, 252-255, 1127-1129",
+      "finding": "Routes to the Intent lifecycle, ACSS setup guide and the corresponding PaymentIntent endpoint."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "91-123",
+      "finding": "Provides generic SetupIntent lifecycle and a separate PaymentIntent verification endpoint route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-intents-verify-microdeposits.md",
+      "scope": "1-28",
+      "finding": "Describes the analogous endpoint with its own PaymentIntent identifier and response independently."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acss-set-up-payment.md",
+      "scope": "32, 36, 38, 40",
+      "finding": "Existing dated guide covers the ACSS client helper and narrow method-specific behavior."
+    }
+  ],
+  "findings": [
+    "SetupIntent verification is a separate POST by identifier and returns a SetupIntent.",
+    "The optional amounts pair uses positive cents and the optional six-character descriptor begins with SM. The SetupIntent client secret is required with a publishable key.",
+    "A secret-key 2026-10-28.endive request example illustrates the amounts route. The shown non-live ACSS object succeeds."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The separate SetupIntent REST endpoint adds a precise input and return-object contract beyond the generic lifecycle, ACSS client helper and analogous PaymentIntent reference.",
+  "proposed_routing": "Create a dated SetupIntent microdeposit verification endpoint source linked to the existing Intent lifecycle, ACSS setup guide and separate PaymentIntent endpoint.",
+  "uncertainties": [
+    "The capture supplies no required starting status, combined verification-field handling or endpoint-specific failure statuses and retry limits.",
+    "The sample prerequisite only creates a SetupIntent. The test-mode ACSS fixture neither describes a complete verification workflow nor covers other debit types."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/setup_intents/verify_microdeposits documents POST /v1/setup_intents/{id}/verify_microdeposits, which requires the SetupIntent identifier and returns a SetupIntent (raw lines 5-7, 18-24 and 69-83). The optional amounts array has two positive integers in cents matching the bank deposits. The optional descriptor_code is an SM-prefixed six-character code from the deposit. A publishable key requires the SetupIntent client_secret (raw lines 72-79). The 2026-10-28.endive request uses a secret-key placeholder and amounts 32 and 45, while the returned test-mode ACSS Debit example shows status=succeeded, a mandate and next_action=null (raw lines 18-63). The stated fixture prerequisite only creates a SetupIntent with automatic payment methods (raw lines 9-14). Starting status, combined-input handling, errors and failed-attempt limits are outside the endpoint description (raw lines 67-83).",
+    "Q2": "https://docs.stripe.com/api/setup_intents/verify_microdeposits merits a distinct endpoint source routed from the SetupIntent lifecycle and the ACSS setup guide. The existing PaymentIntent source verifies a different Intent, and the dated method-specific client guide does not expose this POST contract. Preserve the SetupIntent identifier/return object, condition on publishable-key client_secret and input formats (raw lines 18-24 and 69-83). Keep the 2026-10-28.endive ACSS response illustrative and retain the missing starting-state and error details (raw lines 9-63 and 67-83)."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "job_id": "api-financial-connections-accounts-disconnect",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/financial_connections/accounts/disconnect",
+  "raw_path": "raw/stripe-api-financial-connections-accounts-disconnect-2026-11-07.md",
+  "raw_sha256": "5791ecce80f9dcb4468b8fd6bed9a1a2b0c5e218889b8445067f56c03ad7d71c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Disables your access to a Financial Connections `Account`.",
+      "location": "raw/stripe-api-financial-connections-accounts-disconnect-2026-11-07.md:7"
+    },
+    {
+      "text": "You will no longer be able to access data associated with the account (e.g. balances, transactions).",
+      "location": "raw/stripe-api-financial-connections-accounts-disconnect-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"disconnected\"",
+      "location": "raw/stripe-api-financial-connections-accounts-disconnect-2026-11-07.md:38"
+    },
+    {
+      "text": "Returns an `Account` object if a valid identifier was provided",
+      "location": "raw/stripe-api-financial-connections-accounts-disconnect-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 239–247 and 824–838",
+      "finding": "Routes ACH and separate Connect Account subjects but leaves the Financial Connections API disconnect route uncovered."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-accept-payment.md",
+      "scope": "Lines 20–27",
+      "finding": "Documents linked bank account ID and access condition for additional data; it does not state the disconnect lifecycle or effects."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "Lines 28–39",
+      "finding": "Covers verified account and consent flows. A Financial Connections data permission and ACH authorization are distinct."
+    },
+    {
+      "path": "raw/stripe-api-financial-connections-accounts-2026-11-07.md",
+      "scope": "Fully read lines 1–71 on prior lane assignment",
+      "finding": "Identifies the disconnect endpoint and event and distinguishes deactivation and refresh operations. Does not describe disconnect loss of data access."
+    }
+  ],
+  "findings": [
+    "POST disconnect disables access to a Financial Connections Account and its associated data, including balances and transactions.",
+    "A valid required ID returns an Account; test response illustrates disconnected status with absent refresh values and a still-listed payment-method type. That sample does not establish continued ACH usability."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A material bank-data access loss needs a distinct lifecycle route. Existing ACH guidance covers obtaining access, and the family only signposts account disconnect and its event.",
+  "proposed_routing": "Index a Financial Connections Disconnect Account source under the Stripe API reference. Link the Financial Connections account lifecycle and contextual ACH permission route, with separate deactivate and unsubscribe references.",
+  "uncertainties": [
+    "No exact error codes, effect on ACH payment methods or mandates, deletion of already retrieved/cache data, or reconnection behavior is established. The API version and disconnected fields are illustrative."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/financial_connections/accounts/disconnect states that disconnect disables access to a Financial Connections Account and its associated data, including balances and transactions (raw lines 5-7). POST to /v1/financial_connections/accounts/{id}/disconnect in the 2026-10-28.endive example. The ID is required; a valid ID returns an Account and otherwise an error is documented (raw lines 9-15, raw lines 48-55). The test-mode response shows disconnected status, empty permissions/subscriptions, and nullable refresh fields while listing a us_bank_account type (raw lines 17-46). The capture does not establish ACH debit usability, mandate effects, data previously retained, reconnection, or exact errors.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/financial_connections/accounts/disconnect. Stripe's existing ACH and Financial Connections contextual routes cover linking and permissions; the related Account family identifies disconnect but does not say what data access is lost. That factual access revocation (raw line 7) merits an indexed lifecycle API route. Preserve the sample-only API version and state and avoid extending the example to payment authority (raw lines 11-14, raw lines 34-44). The linked error details are navigation (raw line 55), and previous data retention, reconnection and ACH effects are unresolved."
+  }
+}

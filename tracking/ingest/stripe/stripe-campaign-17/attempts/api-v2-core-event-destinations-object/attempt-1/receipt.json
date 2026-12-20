@@ -1,0 +1,76 @@
+{
+  "job_id": "api-v2-core-event-destinations-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/event-destinations/object",
+  "raw_path": "raw/stripe-api-v2-core-event-destinations-object-2026-11-07.md",
+  "raw_sha256": "a91d8cb10abab89844f9f69befd302920ed4d2e9dde933a151dc46363bffb85a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    },
+    {
+      "start": 86,
+      "end": 112
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The list of event types enabled for delivery to this destination.",
+      "location": "raw/stripe-api-v2-core-event-destinations-object-2026-11-07.md:58"
+    },
+    {
+      "text": "A lightweight event notification with an unversioned payload.",
+      "location": "raw/stripe-api-v2-core-event-destinations-object-2026-11-07.md:67"
+    },
+    {
+      "text": "`@organization_members/@accounts`: Receive events from all accounts connected to any platform accounts in the organization.",
+      "location": "raw/stripe-api-v2-core-event-destinations-object-2026-11-07.md:70"
+    },
+    {
+      "text": "You can’t change this value after you create the event destination.",
+      "location": "raw/stripe-api-v2-core-event-destinations-object-2026-11-07.md:82"
+    },
+    {
+      "text": "Stripe attempts delivery to enabled destinations when their provider configuration is active; disabled destinations do not receive delivery attempts.",
+      "location": "raw/stripe-api-v2-core-event-destinations-object-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "627, 819, 948–954",
+      "finding": "Indexes subscription webhooks and API v2 overview and v1 Snapshot Events separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "28–30",
+      "finding": "High-level thin event guidance and within-capture tension over v1 resource coverage."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "13–15, 28–34",
+      "finding": "Subscription delivery context lists EventBridge and Event Grid and testing, with no EventDestination object contract."
+    }
+  ],
+  "findings": [
+    "The object separates event type selection, payload format, and originating-account selectors from transport and delivery status.",
+    "Transport and snapshot API version are creation-time choices. Active provider configuration gates enabled delivery attempts."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Distinct object-level transport, scope selectors, version immutability and active-provider gating are absent from existing general and subscription webhook routes.",
+  "proposed_routing": "Add a Core Event Destinations API group in the Stripe provider index, linked from API v2 and subscription webhook delivery routes.",
+  "uncertainties": [
+    "The example chooses a v1 Billing event with a thin test-mode destination, and does not verify delivery or universal v1 resource eligibility.",
+    "The object does not define lifecycle mutation endpoints, delivery timing or how each provider becomes active."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/event-destinations/object defines `v2.core.event_destination`: `enabled_events` selects event types, `event_payload` chooses a full API-versioned snapshot or an unversioned thin notice that identifies a resource for follow-up retrieval, and nullable `events_from` scopes events to self, managed v1/v2 accounts, direct organization members or accounts connected to organization platform accounts (raw lines 37-76). Snapshot rendering uses the immutable `snapshot_api_version`. Enabled status leads to delivery attempts only when provider configuration is active, and disabled destinations receive none. Transport is fixed at creation and can be Amazon EventBridge, Azure Event Grid, or a webhook endpoint. Live webhooks require HTTPS, and sandbox webhooks can also use HTTP (raw lines 81-112). The thin test-mode example enables a v1 Billing Meter event, with null snapshot API version and signing secret. It establishes no actual delivery or general secret visibility (raw lines 9-35).",
+    "Q2": "https://docs.stripe.com/api/v2/core/event-destinations/object merits source_required in a v2 Core Event Destinations group. Existing API v2 guidance covers the thin model and subscription webhooks mention cloud transports; the pinned object adds exact account selectors, provider gating, transport restrictions, and snapshot version immutability (raw lines 57-112). The nested transport and status links are navigation. Preserve the distinctions between an enabled destination and active-provider delivery attempts, and between an illustrated v1 event and broad v1 eligibility (raw lines 11-35 and raw lines 60-95)."
+  }
+}

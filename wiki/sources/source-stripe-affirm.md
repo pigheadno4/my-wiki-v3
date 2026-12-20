@@ -2,10 +2,11 @@
 title: "Stripe: Affirm Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-15
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/affirm"
 raw_files:
+  - "stripe-changelog-basil-2025-04-30-affirm-send-invoice-2026-11-07.md"
   - "stripe-payments-affirm-2026-11-07.md"
   - "stripe-affirm-2025.md"
 tags: [stripe, bnpl, affirm, buy-now-pay-later, installments, connect, disputes]
@@ -35,6 +36,15 @@ The November support matrix lists full-page Checkout, Payment Links, embedded fo
 
 Manual capture is listed, while partial, multi, and over-capture are excluded. Extended, flexible extended, incremental, decremental, and re-authorizations are also excluded in the November matrix. Full and partial refunds are supported; partial disputes are not.
 
+### April 2025 Basil Affirm on the Hosted Invoice Page
+
+The April 30 changelog pins `Stripe-Version: 2025-04-30.basil` and documents Affirm on the Hosted Invoice Page for Invoices and Subscriptions with `collection_method=send_invoice`. For dynamic payment methods, enable Affirm in Dashboard payment method settings. With an explicit list, include `affirm` in `payment_settings.payment_method_types` when creating the Invoice or Subscription. The REST row also lists Update inputs and both response objects. SDK change tables vary and mark Ruby and .NET unaffected (changelog raw lines 9–21, 23–59 and 63–70).
+
+> [!warning] Dated invoice and subscription support differs
+> The April 2025 release names Subscription and Invoice `send_invoice` use. The May 6, 2026 Affirm overview expressly excludes subscription invoices (May Affirm raw lines 63–75). The separate November 7, 2026 [[source-stripe-payment-method-support#Product and Checkout mode|product support matrix]] marks Affirm Subscriptions Unsupported and Invoicing Supported only for `send_invoice` (November support raw lines 124–140). These captures leave the reason for the difference and current account eligibility unresolved. The April note gives no evidence of automatic recurring charges.
+
+See [[source-stripe-invoicing-link#Invoice-Specific Payment Methods|Invoice-specific payment methods]] for the separate controls and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+
 ## Refunds
 
 Both captures permit submitting full or partial refunds within **120 days of the original payment** through Dashboard or Refunds API. The November guide says processing is asynchronous and takes up to two days; refunds cannot be canceled. Check the Refund object's `status` or Dashboard, and use final `refund.updated` or `refund.failed` events. A failed refund returns the amount to the Stripe balance and requires another customer-refund method. Submission or `pending` is not success.
@@ -56,7 +66,10 @@ The **May guide** specifies direct charges, destination charges, and separate ch
 
 The **November guide** says the customer's bank statement shows Affirm plus a merchant identifier derived from business information or the configured descriptor suffix. Set a custom descriptor on the PaymentIntent before confirmation if desired. After payment completion, expand `latest_charge` on the PaymentIntent; `latest_charge.payment_method_details.affirm.transaction_id` is the Affirm transaction ID for customer support. The identifier is post-completion data, not evidence that a redirect or browser return succeeded.
 
+- [[raw/stripe-changelog-acacia-2024-09-30-affirm-transaction-id-dashboard-2026-11-07]] — Acacia archived Affirm transaction identifier scope.
+
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-04-30-affirm-send-invoice-2026-11-07|April 30, 2025 Basil Affirm hosted invoice changelog]]
 - [[raw/stripe-payments-affirm-2026-11-07|2026-11-07 Affirm overview]] — full newer page capture (426 lines).
 - [[raw/stripe-affirm-2025|2026-05-06 Affirm overview]] — prior full page capture (242 lines); historical terms retained, including the original summary's italic-markup normalization and MP4 link note.

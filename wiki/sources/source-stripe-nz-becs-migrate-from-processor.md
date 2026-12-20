@@ -33,6 +33,8 @@ Contact Stripe Support to turn off Stripe’s automated notices and send your ow
 
 The May guide’s Node.js examples and November’s cURL examples show equivalent fields in both identity branches. Step numbering and formatting also change. See May lines 32-103 and November lines 33-76.
 
+- [[source-stripe-api-setup-intents-object]] — SetupIntent object field reference. The NZ BECS excerpt remains under its separate raw navigation.
+
 ## Future Debits
 
 Successful import attaches a PaymentMethod for future use, subject to the underlying authorization. It is separate from a first debit, later payment success and funds availability. The November NZ BECS overview marks off-session payments unsupported, while the dated [[source-stripe-nz-becs-accept-payment|acceptance]] and [[source-stripe-nz-becs-set-up-payment|save-for-future]] guides show later server PaymentIntents using `off_session=true` after attachment. The migration captures link to future payments and leave that separate documentation conflict and account-specific eligibility unresolved.
@@ -40,6 +42,8 @@ Successful import attaches a PaymentMethod for future use, subject to the underl
 ## Related Pages
 
 - [[stripe]] — Stripe company page
+
+- [[source-stripe-get-started-data-migrations-payment-method-imports#November 2026 Stripe payment method imports]] — Managed payment-method import requirements and method-specific mappings.
 
 ## Raw Sources
 

@@ -1,0 +1,72 @@
+{
+  "job_id": "connect-multiple-payment-method-configurations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/multiple-payment-method-configurations",
+  "raw_path": "raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md",
+  "raw_sha256": "8ac20ab9020f33fbdd314f3b11ee5fc9d113508c40df0f70edf9afb110045e10",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 206
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Your connected accounts receive a “child” configuration for each parent that they can customize within the constraints you set below.",
+      "location": "raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md:13"
+    },
+    {
+      "text": "Connected accounts can’t turn it on, but the platform can override this for individual connected accounts.",
+      "location": "raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md:35"
+    },
+    {
+      "text": "`value` is read-only, and reflects the effective `display_preference` value.",
+      "location": "raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md:108"
+    },
+    {
+      "text": "Stripe automatically looks up the child configuration for the associated connected account and uses their customized settings.",
+      "location": "raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md:160"
+    },
+    {
+      "text": "Enabling them requires card payments to be enabled.",
+      "location": "raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md:200"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 446,746,1189–1191",
+      "finding": "Routes the general configuration guide, concept and API object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-configurations.md",
+      "scope": "lines 43–73",
+      "finding": "Documents API fixtures, integration-specific names, charge-type selection and dated wallet guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-method-configurations-object.md",
+      "scope": "lines 16–20",
+      "finding": "States parent/child links and fixture limitations."
+    }
+  ],
+  "findings": [
+    "The platform controls active Dashboard parents, configurable preferences and blocked overrides, while each connected account has a child.",
+    "Child API availability derives from capability and effective preference, with writable owner preference separate from effective value.",
+    "Checkout passes a parent ID and Stripe resolves the child. Card-wallet dependencies do not establish default behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing guide has an exact route for general Connect configuration selection but lacks several Connect operator controls and effective preference behavior.",
+  "proposed_routing": "Extend wiki/sources/source-stripe-payment-method-configurations.md#Select a Connect configuration by charge type with a dated connected-account preference and checkout subsection and link the pinned raw in Raw Sources. Cross-link wiki/sources/source-stripe-api-payment-method-configurations-object.md#Child links and payment methods and wiki/concepts/stripe-payment-method-configurations.md#Use a Configuration at Checkout.",
+  "uncertainties": [
+    "The retrieve command addresses one ID but its response is list-shaped; the update command omits the connected-account header; the deferred JS example uses snake_case while the existing general guide uses camelCase. The examples do not show a verified working request, an effective live checkout rendering or actual conversion."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/multiple-payment-method-configurations The November 7, 2026 guide describes using dynamic payment methods to select sets for connected-account transaction scenarios. Start with a Dashboard parent, create and enable any additional active parent, and use `is_default` to identify the fallback when no ID is specified. Every parent has a connected-account child. For a given method, On by default and Off by default both allow account changes. Blocked disables the option for connected accounts, with an individual override available to the platform (raw lines 5–35). Full Dashboard users can edit permitted child settings. A platform can provide its own API-backed settings, reading the child configuration with its ID and connected-account context (raw lines 38–49). `available` is true only when capability is active and effective preference is on. `display_preference.overridable` and `value` are read-only, and `preference` is writable. Country relevance controls which methods can appear and be configured. Update the owner’s preference and distinguish `none` (owner hasn’t changed the default) from owner-selected `on` or `off` (raw lines 96–117,202–206). Checkout and Payment Element examples illustrate passing the parent ID, which Stripe resolves to the account’s child, including a deferred Payment Element variant. Apple Pay, Google Pay and Link rely on card enablement when configured this way (raw lines 158–200). The capture shows illustrative non-live fixtures, including an ID-addressed read with a list response and an update example without the read example’s connected-account header. It establishes no actual override, eligible payment rendering or conversion result (raw lines 44–94,112–156).",
+    "Q2": "https://docs.stripe.com/connect/multiple-payment-method-configurations Recommend `source_required` as a dated extension to `wiki/sources/source-stripe-payment-method-configurations.md#Select a Connect configuration by charge type` (lines 61–67), with a Raw Sources entry and links from `wiki/sources/source-stripe-api-payment-method-configurations-object.md#Child links and payment methods` (lines 16–20) and `wiki/concepts/stripe-payment-method-configurations.md#Use a Configuration at Checkout` (lines 43–50). The existing implementation section explains parent selection by charge type and the API schema explains links and fixtures. This guide adds Dashboard default and blocked controls, effective versus stored child preference, country-filtered configurability, user-choice signal and card dependence (raw lines 11–35,38–49,96–112,198–206). Dashboard destinations, screenshots and external links are navigation for their omitted detail. Preserve the November 7 dynamic-methods scope, parent versus child IDs, fixture anomalies about read response shape and update account context, and the literal deferred `payment_method_configuration` example versus the existing general guide’s `paymentMethodConfiguration` (raw lines 44–94,112–154,158–196; wiki guide lines 49–57). The capture cannot establish precedence across charge types beyond the separately scoped references, default wallet settings, or account-specific eligibility."
+  }
+}

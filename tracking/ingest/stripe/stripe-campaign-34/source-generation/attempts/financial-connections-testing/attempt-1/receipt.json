@@ -1,0 +1,52 @@
+{
+  "job_id": "financial-connections-testing",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Financial Connections Testing\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/financial-connections/testing\"\nraw_files:\n  - \"stripe-financial-connections-testing-2026-11-07.md\"\ntags: [stripe, financial-connections, testing, webhooks]\n---\n\n## November 2026 Financial Connections testing\n\nCreate the Financial Connections Session with sandbox test API keys. Stripe.js then shows Stripe-managed test institutions, with simulated balances, ownership and transactions. Sandbox Accounts and Customers are invisible to live integrations, and sandbox webhooks are separate. The guide advises accounting for sandbox API rate limits and manually testing the OAuth and non-OAuth authentication interfaces because the client flow can change.\n\n### Authentication fixtures\n\nUse **Test (OAuth)** or **Test (Non-OAuth)** for basic success. **Bank (OAuth)** lets you choose accounts in an OAuth popup. **Bank (Non-OAuth)** allows arbitrary initial input for basic success, or the keywords `options`, `mfa`, `confirm_mfa` and `security_question` for additional prompts. `error` ends login and `incorrect` permits retry. **Ownership Accounts** and **Invalid Payment Accounts** cover ownership states and accounts unusable for ACH. **Down (Scheduled)**, **Down (Unscheduled)** and **Down (Error)** simulate distinct institution failure conditions.\n\n### Tokenized account number fixtures\n\n| Fixture | Documented sandbox behavior |\n| --- | --- |\n| Expired Tokenized Account Number | Session returns a TAN with `deactivated` status. |\n| Eventually Expiring Tokenized Account Number | TAN expires after 30 days and triggers `financial_connections.account.upcoming_account_number_expiry`. |\n| Immediately Expiring Tokenized Account Number | TAN expires immediately after the Session and triggers `financial_connections.account.account_numbers_updated`. |\n| Eventually Activating Tokenized Account Number | TAN activates 45 minutes after account creation and triggers `financial_connections.account.account_numbers_updated`. |\n| Immediately Activating Tokenized Account Number | TAN activates 5 minutes after account creation and triggers `financial_connections.account.account_numbers_updated`. |\n\n### Account deactivation and relink fixtures\n\n**Inactive Accounts** and **Immediately Requires Reauthentication** move Accounts from active to inactive shortly after authentication and can return them to active with relink. The latter sets an expected deactivation date one day ahead after each subsequent reactivation. **Eventually Requires Reauthentication** deactivates Accounts after 30 days and documents both `financial_connections.account.upcoming_deactivation` and `financial_connections.authorization.upcoming_deactivation`.\n\nTo exercise a different selection at relink, first choose a subset of accounts in **Bank (OAuth)**. Create a relink Session for one linked Account or the Authorization, then choose a different set. The guide stops at the different selection and gives no expected result. These timings describe sandbox fixtures.\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-automated-testing#Testing and webhooks]]\n- [[source-stripe-api-financial-connections-accounts-object#Link status and permissions]]\n- [[source-stripe-financial-connections-relink#November 2026 Financial Connections relink route selection]]\n\n## Raw Sources\n\n- [[raw/stripe-financial-connections-testing-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Accounts and customers that you make in a sandbox are invisible to your live mode integration.",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:13"
+    },
+    {
+      "text": "we don’t recommend automated client-side testing.",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:15"
+    },
+    {
+      "text": "Entering `error` in any field ends the login session",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:36"
+    },
+    {
+      "text": "45 minutes after the account is created",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:56"
+    },
+    {
+      "text": "30 days after authentication.",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:65"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "financial-connections-testing-fixture-route",
+        "target_path": "wiki/concepts/stripe-automated-testing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Testing and webhooks",
+        "proposed_markdown": "- [[source-stripe-financial-connections-testing#November 2026 Financial Connections testing]] — sandbox authentication, TAN and relink fixtures, and the recommended manual client-side test scope.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-financial-connections-testing-2026-11-07.md",
+  "raw_sha256": "d42ff88780e88bf991dfbd9ae4943b2d4fcff59345a2104f52b4e1d7a5b3987b",
+  "status": "candidate_ready"
+}

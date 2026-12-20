@@ -69,6 +69,9 @@ Stripe recommends persisting entitlements locally for faster resolution.
 | Remove from product | Detaches; existing subscriber entitlements change at next billing period |
 | Archive | In the 2026-05-13 Dashboard guide, archived features cannot be edited, attached to new products, or unarchived. Existing product attachments still create entitlements; the lookup key can be reused. |
 
+- [[source-stripe-billing-entitlements#Feature object and list visibility]] — 2026-11-07 Feature object and List filter evidence, with inactive and archive coverage kept source-scoped.
+- [[source-stripe-billing-entitlements#Update or deactivate a Feature API]] — 2026-11-07 Feature Update REST reference for name, metadata and permanent deactivation, with List filter scope.
+
 ## Sources
 
 - [[source-stripe-billing-entitlements]] — Stripe Entitlements guide, captured in full on 2026-05-13; the 2026-11-07 capture is a Dashboard/API variant index.

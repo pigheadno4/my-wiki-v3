@@ -2,9 +2,11 @@
 title: "Stripe — Deprecated ACH Direct Debit with Charges"
 type: source
 date_ingested: 2026-11-29
+date_updated: 2026-11-30
 original_format: webpage
 canonical_url: "https://docs.stripe.com/ach-deprecated"
 raw_files:
+  - "stripe-api-customer-bank-accounts-2026-11-07.md"
   - "stripe-ach-deprecated-2026-11-07.md"
 tags: [stripe, ach, charges, legacy, connect]
 ---
@@ -30,6 +32,25 @@ The legacy guide describes requesting an ACH refund within 90 days. Notify the c
 - Plaid client/server exchange and environment examples appear at raw lines 41–157. Manual verification, authorization and test examples appear at raw lines 159–225.
 - Raw lines 265–273 cover Charge and bank source notifications. The historical Connect example distinguishes direct charges on the connected account and destination charges on the platform (raw lines 275–290).
 
+## Customer Bank Accounts API overview
+
+The separate [2026-11-07 Customer Bank Accounts API family](https://docs.stripe.com/api/customer_bank_accounts) describes bank accounts used as payment methods on `Customer` objects. Connected-account External Accounts are transfer destinations on `Account` objects and can be bank accounts or debit cards. Keep the two object scopes distinct even when both are described as bank accounts (API family lines 53–57).
+
+| Customer operation | Route |
+| --- | --- |
+| [Create](https://docs.stripe.com/api/customer_bank_accounts/create.md) | `POST /v1/customers/:customer_id/sources` |
+| [Update](https://docs.stripe.com/api/customer_bank_accounts/update.md) | `POST /v1/customers/:customer_id/sources/:bank_account_id` |
+| [Retrieve](https://docs.stripe.com/api/customer_bank_accounts/retrieve.md) | `GET /v1/customers/:customer_id/bank_accounts/:bank_account_id` |
+| [List](https://docs.stripe.com/api/customer_bank_accounts/list.md) | `GET /v1/customers/:customer_id/bank_accounts` |
+| [Delete](https://docs.stripe.com/api/customer_bank_accounts/delete.md) | `DELETE /v1/customers/:customer_id/sources/:bank_account_id` |
+| [Verify](https://docs.stripe.com/api/customer_bank_accounts/verify.md) | `POST /v1/customers/:customer_id/sources/:bank_account_id/verify` |
+
+The family gives endpoint navigation at lines 7–31. It lists `customer.source.created`, `customer.source.deleted`, and `customer.source.updated` for Customer sources and the separate `account.external_account.created`, `account.external_account.deleted`, and `account.external_account.updated` group for external accounts (API family lines 33–51). Follow the individual operation references for parameter and result details.
+
+- [[source-stripe-api-customer-bank-accounts-object]] — Customer Bank Account object response and statuses.
+
+- [[source-stripe-legacy-apis#Update a Customer's legacy bank account]] — Customer-owned legacy bank account updates.
+
 ## Related
 
 - [[source-stripe-ach-direct-debit]] and [[source-stripe-ach-migration]] describe newer integration paths.
@@ -37,4 +58,5 @@ The legacy guide describes requesting an ACH refund within 90 days. Notify the c
 
 ## Raw Sources
 
+- [[raw/stripe-api-customer-bank-accounts-2026-11-07|2026-11-07 Customer Bank Accounts API family]]
 - [[raw/stripe-ach-deprecated-2026-11-07|Stripe legacy ACH with Charges guide, captured November 7, 2026]]

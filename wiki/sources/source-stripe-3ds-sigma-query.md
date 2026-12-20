@@ -18,6 +18,8 @@ Guide for querying 3DS authentication data via Stripe Sigma. Covers the `authent
 - **Granularity**: one row per attempt (PI/SI can have multiple attempts)
 - **`is_final_attempt`**: key deduplication column — eventually consistent after a few days
 
+- [[source-stripe-data-query-disputes-and-fraud-data#November 2026 Stripe dispute and fraud data queries]] — Disputes and fraud reporting tables with exact measurement scope.
+
 ## Key Columns
 
 | Column | Purpose |
@@ -49,6 +51,10 @@ Dedup groups: same `customer_id` + `currency` + `amount` appearing close in time
 
 - [[stripe-3d-secure]] — 3D Secure concept page (Sigma Analytics section)
 - [[stripe]] — Stripe company page
+
+- [[source-stripe-api-sigma-scheduled-queries-object]] — Scheduled Query Run object for a separate way to inspect completed or failed Sigma query runs.
+
+- [[source-stripe-api-sigma-scheduled-queries]] — Scheduled Query Runs API and completion event for the separate Sigma result workflow.
 
 ## Raw Sources
 

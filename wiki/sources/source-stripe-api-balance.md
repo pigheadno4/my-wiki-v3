@@ -24,6 +24,22 @@ The overview describes `balance.available` when the Stripe balance is updated, f
 - [Balances and settlement time](https://docs.stripe.com/payments/balances.md)
 - [Understanding Connect account balances](https://docs.stripe.com/connect/account-balances.md)
 
+- [[source-stripe-api-reserves#Dashboard and API scope]] — Reserves API overview across Holds, Plans and Releases.
+
+- [[source-stripe-api-reserve-hold-object]] — Reserve Hold object and field reference.
+
+- [[source-stripe-api-reserve-plan-object]] — Reserve Plan object and field reference.
+
+- [[source-stripe-api-reserve-release-object]] — Reserve Release object and field reference.
+
+- [[source-stripe-api-stripe-balance-debit-agreements]] — Separate Stripe Balance Debit Agreements API for permission to debit another Stripe account’s balance.
+
+- [[source-stripe-api-topups-cancel]] — Balance Top-up cancellation and the pending-only state requirement.
+
+- [[source-stripe-api-topups-create]] — November Balance Top-up Create API and its payment-source boundary.
+
+- [[source-stripe-api-topups-object]] — Balance funding Top-ups and their status.
+
 ## Related raw API references
 
 - [[raw/stripe-api-balance-balance-object-2026-11-07|Balance object schema]]

@@ -1,0 +1,77 @@
+{
+  "job_id": "event-destinations-eventbridge",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/event-destinations/eventbridge",
+  "raw_path": "raw/stripe-event-destinations-eventbridge-2026-11-07.md",
+  "raw_sha256": "0befb817a6f4559c2c3ea7a0373dabf9221326c68192de862f281227f9f90cb3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 312
+    }
+  ],
+  "quotes": [
+    {
+      "text": "you need to associate this event source with an [event bus](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html) within 7 days of the event destination’s creation.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:91"
+    },
+    {
+      "text": "You can’t manually resend events to Amazon EventBridge through Stripe.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:188"
+    },
+    {
+      "text": "A rule dead-letter queue (DLQ) doesn’t capture errors that occur inside an asynchronously invoked target.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:194"
+    },
+    {
+      "text": "Stripe doesn’t guarantee the delivery of events in the order that they’re generated.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:200"
+    },
+    {
+      "text": "wraps the Stripe `event` JSON object within a top-level `detail` field.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:222"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Core Event Destinations API, lines 1803–1818; concepts, lines 5061–5065",
+      "finding": "Indexes the API family and Event Destinations concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-event-destinations.md",
+      "scope": "Overview and Destinations and delivery, lines 8–14; Testing and events, lines 30–38",
+      "finding": "Provides generic transport readiness, snapshot version and destination ping context, without the AWS integration lifecycle."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-event-destinations-create.md",
+      "scope": "Choose transport, payload, and event scope, lines 12–24",
+      "finding": "Lists required API inputs, source selectors, transport and snapshot rendering rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-checkout-sessions-object.md",
+      "scope": "line 42",
+      "finding": "Existing wiki warns about alternate event spellings and records `checkout.session.completed` as the documented API name."
+    }
+  ],
+  "findings": [
+    "Workbench and AWS configuration are both required for EventBridge; missing the seven-day partner source association permanently disables the original destination after deletion.",
+    "Stripe’s transport delivery retries, AWS archive/replay, asynchronous target failure and response-dependent Checkout/Issuing behavior are separate layers."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The generic destination API references leave the AWS association deadline, recovery, observable delivery behavior and synchronous event limitations uncovered.",
+  "proposed_routing": "wiki/stripe-index.md#Core Event Destinations API (v2) → dated EventBridge implementation guide linked from wiki/concepts/stripe-event-destinations.md#Destinations and delivery. Retain related API Create scope and version locators.",
+  "uncertainties": [
+    "No observed destination validation, event delivery, target execution or actual current AWS service configuration. Preserve account/Connect/organization source scope and environment-specific retries.",
+    "The Checkout event is spelled `checkout_sessions.completed` at raw line 296 while the existing wiki Checkout API reference documents `checkout.session.completed`; preserve the guide's redirect restriction without establishing the underscored spelling as an API name."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/event-destinations/eventbridge The November 7 EventBridge guide requires Workbench enabled for the Dashboard flow. Create a destination in live or sandbox using Workbench or the API, choose source and event types, and provide AWS account ID and region. The API thin billing example uses `2026-10-28.preview`; it distinguishes Connect `@accounts` from `@organization_members` for direct organization member accounts and `@organization_members/@accounts` for connected accounts across member platforms (raw lines 9-27, raw lines 35-87). AWS must associate the Stripe partner source with an event bus within seven days. If it expires, AWS deletes the source, Stripe disables that destination and a new destination is necessary. Configure AWS rules and targets after association; rules cannot make unenabled events arrive (raw lines 89-139). Thin notifications can be hydrated from event/resource references, with resource fetch obtaining current state; the EventBridge envelope wraps the Stripe event in `detail` (raw lines 174-176, raw lines 220-242). Automatic retries use exponential backoff for up to three days in live mode and three retries over a few hours in sandbox. Disable/delete at retry time stops future retries for that event; re-enabling before the attempt can preserve them. Stripe offers no manual EventBridge resend. AWS archive can replay only events it received after setup, and a rule DLQ does not catch errors inside an asynchronously invoked target. Ordering is not guaranteed and snapshot timestamps do not determine order or duplicates; track Stripe event IDs. The guide ties the original Event structure to the account's API version at event creation, regardless of per-request overrides. It separately says a test destination can choose the default or latest API version and that the outbound Event is structured for the destination’s specified version. Existing Event objects do not change retroactively on later account version changes or retrieval using a newer API version. Active requires AWS association for delivery. Disabled means no sending and can follow manual disablement or AWS misconfiguration (raw lines 178-218). EventBridge cannot subscribe to real-time `issuing_authorization.request` and cannot influence Checkout redirect behavior through a completion notification (raw lines 289-296). Neither fixture triggering nor process descriptions demonstrate live delivery, fulfillment or downstream handling.",
+    "Q2": "https://docs.stripe.com/event-destinations/eventbridge Use source_required. Link a dated EventBridge guide under wiki/stripe-index.md#Core Event Destinations API (v2) and wiki/concepts/stripe-event-destinations.md#Destinations and delivery. Existing API Create and object routes cover generic destination schema; the integration capture supplies the AWS association deadline, disabled/recreate transition, scope filters, retry/ordering/archiving behavior and limited response-dependent events. Preserve the guide’s separate account-version-at-creation and test-destination version choice/rendering statements, the immutability of existing Events, thin reference versus snapshot rendering and event-bus versus target success. Keep the Checkout completion spelling at raw line 296 source-scoped; the existing Checkout API wiki route uses `checkout.session.completed`. The AWS architecture and event links are navigation, without proving deployed behavior (raw lines 64-91, raw lines 105-139, raw lines 174-222, raw lines 289-312)."
+  }
+}

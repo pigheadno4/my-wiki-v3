@@ -1,0 +1,64 @@
+{
+  "job_id": "data-query-tax-data",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Query tax data\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/query-tax-data\"\nraw_files:\n  - \"stripe-data-query-tax-data-2026-11-07.md\"\ntags: [stripe, stripe-tax, sigma, data-pipeline, reporting]\n---\n\n## November 2026 Stripe Tax data queries\n\nThe November 7 [[stripe]] guide uses `tax_transactions` as the Sigma and Data Pipeline starting point for reporting [[stripe-tax|Stripe Tax]] liability. Each row represents a recorded transaction or reversal. The guide describes a one-to-one relationship with the original source object and recommends joining non-tax tables with `source_id` and `source_type`. Its printed invoice example joins only on `source_id`. Transaction and line-item metadata each use a separate key-value table (raw lines 9–13, 69–108 and 193–203).\n\n### Item and jurisdiction amounts\n\n- Line items and shipping costs live in separate tables and both contribute to liability. Join either item's `tax_code` to `tax_codes.id` for its description. Item `amount` includes tax for `inclusive` behavior and excludes it for `exclusive` behavior. Item `amount_tax` is the tax liability. Examples use minor units, and integration currency can differ from presentment and settlement currencies (raw lines 9–13 and 110–191).\n- An item can have multiple jurisdiction rows. The taxable and non-taxable bases can repeat across jurisdictions, so summing those bases does not reliably recover the item amount. Summing the jurisdiction `amount_tax` values in the item's integration currency reconciles to the item tax (raw lines 205–223 and 227–295).\n- Keep the two denomination fields separate. Group `amount_taxable`, `amount_non_taxable` and `amount_tax` by `currency`. Group `filing_amount_taxable`, `filing_amount_non_taxable` and `filing_amount_tax` by `filing_currency` (raw lines 213–223 and 397–425).\n\n### Reporting examples\n\nThe monthly liability example combines line items and shipping, groups by `posted_at` month and integration currency, and subtracts `amount_tax` from inclusive amounts for sales excluding tax. The itemized jurisdiction template joins the transaction, item, jurisdiction and code tables. It uses the previous month's `posted_at` window and excludes US country-level jurisdiction rows to resemble the Tax itemized export. The examples are configurable SQL and illustrative output (raw lines 301–362 and 364–462).\n\n## Related Pages\n\n- [[source-stripe-api-tax-transactions-object#Transaction type and fields|Operational Tax Transaction object]]\n- [[stripe-financial-reporting#Related routes|Stripe financial reporting routes]]\n\n## Raw Sources\n\n- [[raw/stripe-data-query-tax-data-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Joining to non-tax tables by `source_id` and `source_type`",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:73"
+    },
+    {
+      "text": "When `tax_behavior` is `inclusive`, it includes tax liability amounts.",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:130"
+    },
+    {
+      "text": "Summing `amount_taxable` or `amount_non_taxable` across all jurisdiction details doesn’t always equal the tax transaction item’s `amount`.",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:213"
+    },
+    {
+      "text": "Summing this across all jurisdiction details equals the transaction item’s `amount_tax`.",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:219"
+    },
+    {
+      "text": "Summing across different filing currencies yields unexpected results.",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:223"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "data-query-tax-data-tax-route",
+        "target_path": "wiki/concepts/stripe-tax.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-data-query-tax-data#November 2026 Stripe Tax data queries]] — November 2026 Sigma and Data Pipeline guide to tax transaction, item and jurisdiction joins, currency-safe aggregation, and reporting examples.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "data-query-tax-data-reporting-route",
+        "target_path": "wiki/concepts/stripe-financial-reporting.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related routes",
+        "proposed_markdown": "- [[source-stripe-data-query-tax-data#November 2026 Stripe Tax data queries]] — November 2026 Sigma and Data Pipeline guide to tax transaction, item and jurisdiction joins, currency-safe aggregation, and reporting examples.",
+        "quote_indexes": [
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-data-query-tax-data-2026-11-07.md",
+  "raw_sha256": "ba86e36833e7b8208c35a93da1cb150f94d60b9e139688099259846001b4b3ce",
+  "status": "candidate_ready"
+}

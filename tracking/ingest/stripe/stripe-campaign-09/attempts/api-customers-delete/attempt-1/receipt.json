@@ -1,0 +1,83 @@
+{
+  "job_id": "api-customers-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customers/delete",
+  "raw_path": "raw/stripe-api-customers-delete-2026-11-07.md",
+  "raw_sha256": "e15517217ef60315a760eed82f948bd7f39dd9e57aa1a40bcc2f88989e5d870f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 43
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer.",
+      "location": "raw/stripe-api-customers-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -X DELETE https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}",
+      "location": "raw/stripe-api-customers-delete-2026-11-07.md:19"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-customers-delete-2026-11-07.md:30"
+    },
+    {
+      "text": "Returns an object with a deleted parameter on success.",
+      "location": "raw/stripe-api-customers-delete-2026-11-07.md:41"
+    },
+    {
+      "text": "Unlike other objects, deleted customers can still be retrieved through the API in order to be able to track their history.",
+      "location": "raw/stripe-api-customers-delete-2026-11-07.md:43"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Routes Stripe lookups through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 308–312, 755–759 and 798–802",
+      "finding": "Routes Customer Balance and Accounts v2 guide lookups. No dedicated Customer deletion API entry surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "lines 26–38 and 74–78",
+      "finding": "Its Cash Balance object and Customer deletion subsection already supplies a related restriction but not the operations and lifecycle consequences of DELETE."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "lines 25–29",
+      "finding": "Routes Customer deletion prerequisites to the Cash Balance object source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "lines 13–20",
+      "finding": "Separately maps Accounts v2 deletion to account closure. Interoperability with some Customers v1 operations does not imply support for this DELETE."
+    },
+    {
+      "path": "raw/stripe-api-cash-balance-object-2026-11-07.md",
+      "scope": "full lines 1–42",
+      "finding": "Line 30 states a Customer with any cash balances cannot be deleted, even when zero."
+    }
+  ],
+  "findings": [
+    "Deletion is permanent and immediately cancels active subscriptions. It removes all credit card details and precludes further operations such as creating another subscription, with an explicit historical retrieval exception.",
+    "Required Customer ID is in the path. The secret-key example shows API version 2026-10-28.endive and a success object with deleted=true. The reference says a nonexistent Customer ID raises an error.",
+    "The separate Cash Balance object capture adds a prerequisite restriction for any cash balance, even zero. The delete capture itself neither states that rule nor establishes Accounts v2 deletion behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Deletion's cascading subscription and credit-card effects and the history-only retrieval exception materially change operating decisions. Existing cash-balance content covers a deletion barrier but not these durable consequences.",
+  "proposed_routing": "Route a later reviewed Customer API deletion entry from the Stripe index, with a reciprocal pointer from the existing Cash Balance object and Customer deletion subsection. Keep the separate Accounts v2 account closure route scoped to that model.",
+  "uncertainties": [
+    "No error code for nonexistent ID, exact repeat-delete behavior, broader retention scope, webhook payload/timing or live account execution was verified.",
+    "This capture shows a Customers v1-style ID and does not establish semantics for account-configured Accounts v2 identities."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/customers/delete states that deleting a Customer is permanent and immediately cancels active subscriptions (raw lines 5-7). An authenticated DELETE /v1/customers/{id} example uses an existing Customer created in the demonstration and Stripe-Version 2026-10-28.endive. The path ID is required (raw lines 9-22 and raw lines 34-37). Success returns an object with a deleted parameter, illustrated as true; a nonexistent Customer ID raises an error (raw lines 24-32 and raw lines 39-41). Deletion removes all credit card details and prevents further customer operations such as adding a subscription, while retrieval remains available for historical tracking (raw line 43). The capture does not establish exact error code, repeat-delete behavior, Accounts v2 semantics, broad retention effects or any executed deletion. The Cash Balance object separately documents a Customer deletion block with any cash balance even if zero.",
+    "Q2": "Classify https://docs.stripe.com/api/customers/delete as source_required. The Stripe index routes to Customer Balance and its Cash Balance object and Customer deletion section, which covers the zero-balance-inclusive deletion barrier but cannot answer what deleting an eligible Customer does to active subscriptions, stored credit cards or historical retrieval. Route a reviewed Customer deletion source from that section, preserving the primary factual cascade and irreversibility (raw line 7), history retrieval case (raw line 43), success and nonexistent-ID error (raw lines 26-32 and raw lines 39-41), plus the example version (raw lines 19-21). The Cash Balance restriction is separate evidence from the fully read Cash Balance object reference; the linked errors at raw line 41 supply navigation only. Keep Accounts v2 closure distinct and avoid interpreting historical retrieval as an undo or a broad data-erasure statement."
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "job_id": "api-refunds-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/refunds/create",
+  "raw_path": "raw/stripe-api-refunds-create-2026-11-07.md",
+  "raw_sha256": "3647c06bd359d5f4be16982864dbdcf93b5dab079fb13d8a6179aff465e79e58",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 111
+    }
+  ],
+  "quotes": [
+    {
+      "text": "you must specify a Charge or a PaymentIntent object on which to create it.",
+      "location": "raw/stripe-api-refunds-create-2026-11-07.md:7"
+    },
+    {
+      "text": "Once entirely refunded, a charge can’t be refunded again.",
+      "location": "raw/stripe-api-refunds-create-2026-11-07.md:13"
+    },
+    {
+      "text": "Can refund only up to the remaining, unrefunded amount of the charge.",
+      "location": "raw/stripe-api-refunds-create-2026-11-07.md:64"
+    },
+    {
+      "text": "An application fee can be refunded only by the application that created the charge.",
+      "location": "raw/stripe-api-refunds-create-2026-11-07.md:99"
+    },
+    {
+      "text": "A transfer can be reversed only by the application that created the charge.",
+      "location": "raw/stripe-api-refunds-create-2026-11-07.md:104"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "matching lines 530, 559 and 725",
+      "finding": "Indexes the Refunds source and concept and distinct Radar Lists guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "lines 14–45",
+      "finding": "Covers the general partial and full refund limit, destinations and method-dependent email workflow."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "lines 38–54",
+      "finding": "Distinguishes cancel operations, connected versus platform charge balance scope and direct fee refund route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-lists.md",
+      "scope": "lines 34–36",
+      "finding": "Already covers fraud-report blocklist side effects at a workflow level."
+    }
+  ],
+  "findings": [
+    "POST /v1/refunds creates a Refund for a Charge or PaymentIntent in the main flow. Positive partial amounts use the smallest currency unit and can be repeated until fully refunded. Over-refunding, a fully refunded charge or an invalid identifier produces an error.",
+    "Set reason fraudulent to add the associated card and email to block lists; instructions_email is documented for methods lacking native refund support. Optional customer/currency/origin fields list a customer-balance surface without a complete independent request recipe.",
+    "Application fee refund and transfer reversal are separate optional controls. Fee refund is full or proportional, and transfer reversal is proportional. Only the application that created the charge can perform each."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Refunds guide covers cap and lifecycle, but lacks the creating-application restriction and proportionality of distinct Connect controls together with their request fields.",
+  "proposed_routing": "Add a Create Refund API subsection to the indexed Refunds source, link it from the concept's Connect section and retain separate Radar and method-specific guide routes.",
+  "uncertainties": [
+    "The 2026-10-28.endive charge fixture amount is 1099, the request omits amount, and the response shows 1000. It cannot settle amount omission behavior. The customer-balance path's required field combinations, exact errors, and real settlement are outside the capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/refunds/create documents POST /v1/refunds with an existing Charge or PaymentIntent in the described charge flow. Partial refunds may repeat up to the original amount left; amount is a positive smallest-unit integer. Fully refunded, excessive or invalid-ID cases raise errors (raw lines 7-13, raw lines 24-29, raw lines 61-67, raw lines 88-89, raw line 111). For methods without native support, instructions_email is a refund-instructions route. The fraudulent reason adds the associated card and email to block lists (raw lines 75-78, raw lines 91-96). Refunding an application fee is full or proportional and reversing a transfer is proportional; each is restricted to the creating application (raw lines 98-104). The fixture sets up a Charge of 1099, omits amount, and shows a Refund of 1000; that does not settle omission behavior. The top-level customer-balance fields do not form a complete separate recipe, and exact errors are unspecified (raw lines 19-29, raw lines 35-37, raw lines 69-73, raw lines 83-89, raw line 111).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/refunds/create. Extend the indexed Refunds source. Existing lifecycle and Connect guidance already cover source and destinations; this endpoint adds the creating-application and proportionality restrictions for two distinct controls and the specific fraud and method-fallback parameters (raw lines 75-78, raw lines 91-104). These are factual, while linked guides, nested transfer_data detail and the error anchor are navigation beyond the provided descriptions (raw lines 106-111). Preserve the fixture version and amount mismatch, and leave exact errors, customer-balance field combinations and live settlement unresolved (raw lines 19-29, raw lines 35-37, raw lines 69-89, raw line 111)."
+  }
+}

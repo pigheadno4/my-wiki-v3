@@ -1,0 +1,51 @@
+--- wiki/sources/source-stripe-api-v2-money-management-received-credits-object.md
++++ wiki/sources/source-stripe-api-v2-money-management-received-credits-object.md
+@@ -2,10 +2,13 @@
+ title: "November 2026 Stripe Money Management v2 Received Credit Object"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/v2/money-management/received-credits/object"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-05-27-chaps-support-financial-addresses-and-received-credits-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-06-24-received-credit-bank-transfers-account-holder-name-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-07-29-received-credit-payout-v1-deprecation-2026-11-07.md"
+   - "stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md"
+   - "stripe-api-v2-money-management-received-credits-object-2026-11-07.md"
+ tags: [stripe, money-management, api-v2]
+@@ -24,6 +27,24 @@
+ The nested `transfer` enum is separate from the top-level Received Credit `type`. The November 7, 2026 object capture documents top-level `balance_transfer` and `bank_transfer` and illustrates a bank-transfer fixture. It does not enumerate the preview's nested enum or associated Transfer ID. That omission supplies no evidence of removal. (November object lines 9–41, 57–61 and 96–103.)
+ 
+ The REST table lists both additions under the Received Credit object. Python, PHP, Node.js and Go also link their binding rows to the nested type anchor. Ruby, Java and .NET list the balance-transfer binding. The direct REST upgrade uses `Stripe-Version: 2025-12-15.preview`. See [[stripe-money-management-v2#Received Credits|Received Credits]] and [[stripe-connect-transfers#Related routes|Connect Transfer routes]]. (December lines 24–81.)
++
++### May 2026 preview CHAPS financial addresses and received credits
++
++The May 27, 2026 preview announces CHAPS alongside FPS for UK bank-account Financial Addresses and Received Credits. The Received Credit object changes `bank_transfer.gb_bank_account.network` from the literal `fps` to the enum `chaps` or `fps`. Stripe directs UK bank-transfer integrations to handle `chaps` in webhook events and API responses, with existing FPS behavior preserved. The direct REST upgrade uses `Stripe-Version: 2026-05-27.preview`.
++
++The Financial Addresses prose describes accepting CHAPS with GB bank-account credentials. The named REST request enum addition is `network=chaps` on `V2.FinancialAddressCreditSimulation#credit`. See [[source-stripe-api-v2-money-management-financial-addresses-credit#Simulate a Sandbox credit|the Sandbox credit simulation]] for that operation. The changelog leaves a live Financial Address Create input, account access, rail thresholds and hours, and settlement timing unspecified. See [[stripe-money-management-v2#Received Credits]] for the related credit lifecycle.
++
++### June 2026 preview Received Credit bank account holder name
++
++The June 24, 2026 preview adds `bank_transfer.us_bank_account.account_holder_name` to the Money Management v2 Received Credit object. For an inbound US bank transfer, the field returns the originating bank’s account holder name if available. Stripe describes using the reported name to track where the funds came from. The REST row places the field on the US bank account response branch; the direct upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 9–21 and 67–74).
++
++The note leaves coverage by network, population timing, null versus omission and the identity verification status of the reported name unspecified. See [[stripe-money-management-v2#Received Credits|Received Credits]] for the operation routes and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].
++
++### July 2026 preview Received Credit payout field deprecation
++
++The July 29, 2026 preview changelog changes v2 Received Credit readback for payout-initiated balance transfers. Read `balance_transfer.type=payout` and the accompanying `balance_transfer.payout`. This is the nested discriminator, separate from the top-level Received Credit `type` and the December preview’s `transfer` case above. Stripe directs consumers of `payout_v1` to migrate and says earlier API versions are unaffected. Direct REST uses `Stripe-Version: 2026-07-29.preview`. See [[stripe-money-management-v2#Received Credits|Received Credits]]. (Changelog raw lines 9–26 and 93–104.)
++
++The prose deprecates both the `payout_v1` property and enum value. The REST table marks the property removed, lists the new enum `payout`, and has no row explicitly removing the old enum. The capture gives no fixture, new property shape, nullability, legacy enum coexistence or observed payout outcome. (Changelog raw lines 9–26.)
+ 
+ ## Balance and availability by status
+ 
+@@ -53,5 +74,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-05-27-chaps-support-financial-addresses-and-received-credits-2026-11-07|May 2026 CHAPS Financial Addresses and Received Credits changelog]]
++- [[raw/stripe-changelog-dahlia-2026-06-24-received-credit-bank-transfers-account-holder-name-2026-11-07|June 2026 preview Received Credit bank account holder name changelog]]
++- [[raw/stripe-changelog-dahlia-2026-07-29-received-credit-payout-v1-deprecation-2026-11-07|July 29, 2026 preview Received Credit payout field deprecation changelog]]
+ - [[raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07|December 15, 2025 preview connected-account Transfer reconciliation changelog]]
+ - [[raw/stripe-api-v2-money-management-received-credits-object-2026-11-07|Received Credit object API reference]]

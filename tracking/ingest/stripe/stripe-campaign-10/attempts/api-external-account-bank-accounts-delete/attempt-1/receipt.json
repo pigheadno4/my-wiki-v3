@@ -1,0 +1,85 @@
+{
+  "job_id": "api-external-account-bank-accounts-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/external_account_bank_accounts/delete",
+  "raw_path": "raw/stripe-api-external-account-bank-accounts-delete-2026-11-07.md",
+  "raw_sha256": "3bfeee7009bb6723d4fd2feb931d84f5100d94e12084b4f2e1be270be20d337e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    }
+  ],
+  "quotes": [
+    {
+      "text": "There are restrictions for deleting a bank account with `default_for_currency` set to true.",
+      "location": "raw/stripe-api-external-account-bank-accounts-delete-2026-11-07.md:9"
+    },
+    {
+      "text": "There is another external account (card or bank account) with the same currency as the bank account.",
+      "location": "raw/stripe-api-external-account-bank-accounts-delete-2026-11-07.md:12"
+    },
+    {
+      "text": "To delete a bank account, you must first replace the default external account by setting `default_for_currency` with another external account in the same currency.",
+      "location": "raw/stripe-api-external-account-bank-accounts-delete-2026-11-07.md:14"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-external-account-bank-accounts-delete-2026-11-07.md:30"
+    },
+    {
+      "text": "Returns the deleted bank account object.",
+      "location": "raw/stripe-api-external-account-bank-accounts-delete-2026-11-07.md:42"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes provider content to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 549–557 and 724–728",
+      "finding": "Indexes Stripe Payouts and payout destination guides."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 37–51",
+      "finding": "Supported Bank Account Types covers destinations and the distinct Account update route that may replace a default, without direct delete conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "Lines 13–30",
+      "finding": "Documents default replacement via Accounts v1 update as its own mutation, not this explicit DELETE or its prerequisites."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customer-bank-accounts-object.md",
+      "scope": "Lines 16–34",
+      "finding": "Describes external-account bank state and per-currency default, without explicit deletion/replace-first rules."
+    },
+    {
+      "path": "raw/stripe-api-external-account-cards-delete-2026-11-07.md",
+      "scope": "Lines 1–42 (complete)",
+      "finding": "Separate card sibling documents parallel restrictions for a card; the shared default safeguards can route under a single section with citations for each destination type."
+    }
+  ],
+  "findings": [
+    "Explicit deletion of a connected Account's destination bank account is documented for controller.requirement_collection=application, including Custom.",
+    "For a bank account with default_for_currency=true, deletion is blocked if its currency is the connected Account default currency or another same-currency external account exists. The documented remediation is first designate another same-currency card or bank account as default.",
+    "The secret-key example uses DELETE /v1/accounts/{account_id}/external_accounts/{id} with both IDs required and Stripe-Version 2026-10-28.endive, illustrating a deleted bank_account object with deleted=true.",
+    "The endpoint does not give error codes, general rollback or retry behavior, or operational outcomes for pending/scheduled payouts. Account update replacement behavior is a separate API action."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "An operator retiring a connected account payout destination needs to know the controller requirement, the conditional block on current defaults, and the replace-first step. Existing payout routes cover default replacement through Accounts update and bank object status, but lack direct-delete conditions. A shared External Account deletion section can hold bank and card authority without duplicating their common rules.",
+  "proposed_routing": "Add direct deletion safeguards under Supported Bank Account Types in wiki/concepts/stripe-payouts.md through a dated connected External Accounts subsection or source. Cross-link the external BankAccount object route and the separate Accounts v1 update behavior, and retain separate operation cites for bank-account and card deletions.",
+  "uncertainties": [
+    "The reference does not name status/error codes for an ineligible controller, missing ID or protected default. It does not establish retry or reversal rules.",
+    "The versioned request and success response are examples. No particular account's ability to remove a destination, live deletion, or effect on pending payout is shown.",
+    "The replacement directions are in the default deletion discussion. Keep the exact conditional restrictions and avoid extrapolating a same-currency replacement rule to every arbitrary non-default deletion."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/external_account_bank_accounts/delete documents deleting a connected Account's destination bank account where controller.requirement_collection=application, including Custom accounts (raw lines 5-7). With default_for_currency=true, the operation is blocked if the bank account's currency is the Account default currency or another card or bank account has the same currency. The documented remedy is to first designate another same-currency external account as default (raw lines 9-14). The request example uses a secret key and Stripe-Version 2026-10-28.endive for DELETE /v1/accounts/{account_id}/external_accounts/{id}; both identifiers are required (raw lines 16-22, raw lines 34-38). Returns the deleted BankAccount, illustrated by deleted=true (raw lines 24-32, raw lines 40-42). The capture gives no exact error, payout impact, live account eligibility or minimum version. Use Stripe Payouts and the linked External Account BankAccount subsection for destination context.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/external_account_bank_accounts/delete. Follow wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-payouts.md, Supported Bank Account Types. The existing Account update route describes replacing a destination but leaves the two-ID DELETE and its safeguards absent. Add a grouped External Accounts deletion section that preserves exact controller/default conditions and the replacement step (raw lines 5-14), path IDs and example (raw lines 18-22, raw lines 24-42). Embedded controller/default currency links are navigation (raw line 7, raw line 11); the primary describes the actual conditions. Keep explicit deletion distinct from Account update or Customer payment-method removal. The sibling card endpoint supplies its own parallel authority. The capture leaves errors, payout continuity and a particular account’s actual deletion unverified."
+  }
+}

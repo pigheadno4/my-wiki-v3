@@ -1,0 +1,83 @@
+{
+  "job_id": "connect-account-tokens",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/account-tokens",
+  "raw_path": "raw/stripe-connect-account-tokens-2026-11-07.md",
+  "raw_sha256": "184835bbefd20d879bbf86856c2ee957d6addeb64e78e21664bc379bc5f5d5bc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 205
+    },
+    {
+      "start": 206,
+      "end": 396
+    }
+  ],
+  "quotes": [
+    {
+      "text": "For platforms in other countries, account tokens are optional but recommended.",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:25"
+    },
+    {
+      "text": "can create Account Tokens that specify",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:107"
+    },
+    {
+      "text": "mobile only supports account tokens",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:236"
+    },
+    {
+      "text": "You can’t unset an existing value.",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:382"
+    },
+    {
+      "text": "You can assign empty strings only to optional attributes",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:391"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Tokens API (v1), lines 1364-1380",
+      "finding": "Existing v1 Create Account and Person Token routes and separate Core v2 routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-api-tokens.md",
+      "scope": "Overview and Token types and operations, lines 8-27",
+      "finding": "Routes single-use Account and Person token creation, without the guide's combined onboarding and update/clear sequence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tokens-create-account.md",
+      "scope": "Purpose and key scope, lines 12-16",
+      "finding": "Separate token-creation route and key scopes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tokens-create-person.md",
+      "scope": "Purpose and key scope, lines 12-16",
+      "finding": "Separate Person token-creation route and method-specific fixture."
+    }
+  ],
+  "findings": [
+    "This is a Connect v1-oriented onboarding composition guide. Only legal-entity/person data and agreement acceptance can use these tokens. Account country and other configuration are outside the token route.",
+    "Agreement acceptance and French-platform language have distinct platform and role scopes. The client sends token IDs to the platform and the server uses them in Account and Person requests.",
+    "Mobile SDKs provide Account tokens only in this guide. A browser identity upload returns a File ID before tokenization.",
+    "Update with new tokens, retain omitted values, and clear only optional values with an empty string on a direct update. The prose and examples differ on where business_type appears."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture gives high-value cross-operation onboarding, document upload, and update-versus-clear semantics not available as a single durable route in the token creation summaries.",
+  "proposed_routing": "Create a Connect verification with Account and Person Tokens guide source linked from wiki/concepts/stripe-api-tokens.md#Token types and operations and wiki/stripe-index.md#Tokens API (v1). Cross-link the existing Account Token and Person Token Create sources and the Accounts v1 and Persons operations as separate references.",
+  "uncertainties": [
+    "The guide's line 187 puts country and business type outside the token, while its Stripe.js object includes business_type and one Account Create example sends type=custom, which is a different literal property. Preserve both without treating the sample as a requiredness matrix.",
+    "The guide does not establish actual account activation, identity verification, SDK version requirements, or a v2 protocol."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/account-tokens describes a Connect verification flow using Account and Person tokens for legal-entity details, Person details and Connected Account Agreement acceptance. It excludes configuration, nonsensitive settings and connected-account country. The guide says French platforms must use Account Tokens, other platforms are recommended to, and companies require both token types while individuals can use an Account token with individual data (raw lines 7-35). Creating a connected account with an Account Token requires indicating that the user accepted the Connected Account Agreement. Only platforms that may accept service agreements through the API can create Account Tokens with tos_shown_and_accepted=true. The browser creates tokens and sends IDs to the platform. The server consumes them as account_token and person_token on the v1 Account and Person operations, and setting tos_shown_and_accepted=true on the Account Token automatically populates the Account's tos_acceptance date, ip, and user_agent (raw lines 103-139 and raw lines 185-232). The Android and iOS SDKs create Account tokens only. This is sufficient for individual tokenization. For a company flow the guide directs you to create its Person Token with Stripe.js. For an identity document, upload the file first and use its returned File ID in the appropriate token branch, for example individual.verification.document.front (raw lines 234-236 and raw lines 308-359). On updates use fresh tokens for token-set fields, omit unchanged values, and keep terms acceptance outside this update behavior. To clear an optional field use a direct update with an empty string (raw lines 362-391). The examples do not prove verification or activation and leave business_type placement qualified by the prose/example difference (raw lines 150-162 and raw lines 185-213).",
+    "Q2": "https://docs.stripe.com/connect/account-tokens merits source_required from wiki/concepts/stripe-api-tokens.md#Token types and operations and wiki/stripe-index.md#Tokens API (v1). Existing Account and Person Token Create pages cover operation-specific token creation and key scope. The guide adds the browser/server handoff, company versus individual and mobile split, agreement conditions, document upload, and the token update versus direct clear boundary (raw lines 25-35, raw lines 103-139, raw lines 185-236, raw lines 308-359 and raw lines 362-391). The links to country-specific verification, legal requirements and payout guidance are navigation here (raw line 43 and raw lines 393-396). Preserve France's dated rule as Stripe guidance, separate token creation from verification, retain the business_type prose/example nuance, and avoid transferring this flow to Core v2."
+  }
+}

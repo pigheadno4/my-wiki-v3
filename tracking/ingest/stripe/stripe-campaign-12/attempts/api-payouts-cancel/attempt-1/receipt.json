@@ -1,0 +1,72 @@
+{
+  "job_id": "api-payouts-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payouts/cancel",
+  "raw_path": "raw/stripe-api-payouts-cancel-2026-11-07.md",
+  "raw_sha256": "c89963ef1a4e2c219409fd12290205a663d856d23970178b92b6a58043252b85",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 61
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe refunds the funds to your available balance.",
+      "location": "raw/stripe-api-payouts-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "You can’t cancel automatic Stripe payouts.",
+      "location": "raw/stripe-api-payouts-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-payouts-cancel-2026-11-07.md:21"
+    },
+    {
+      "text": "\"status\": \"canceled\",",
+      "location": "raw/stripe-api-payouts-cancel-2026-11-07.md:49"
+    },
+    {
+      "text": "Returns an error if the payout is already canceled or can’t be canceled.",
+      "location": "raw/stripe-api-payouts-cancel-2026-11-07.md:61"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 549 and 726",
+      "finding": "Indexes the Payouts source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "lines 16-23",
+      "finding": "Defines ordinary manual and automatic payout scheduling without the cancel API status gate."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "lines 63-69",
+      "finding": "Deals with failed or canceled Instant Payout accounting in its advance-funding discussion."
+    }
+  ],
+  "findings": [
+    "Cancellation is a write for an existing pending manual payout; automatic payouts cannot be canceled.",
+    "Stripe describes returning funds to available balance. The secret-key 2026-10-28.endive sample returns an ordinary, non-automatic test-mode payout with canceled status.",
+    "The required payout ID identifies the POST target. Already canceled or non-cancelable payouts error."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing source covers payout scheduling and a separate Instant Payout accounting scenario. The manual/pending eligibility and return-to-available-balance contract are absent.",
+  "proposed_routing": "Add the short cancellation contract and dated raw link to wiki/sources/source-stripe-payouts.md, with any separately supported reversal reference nearby.",
+  "uncertainties": [
+    "The capture gives no exact error code, timing of available balance credit, permission matrix or test fixture proof of live funds movement. It does not establish reversal eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payouts/cancel says a previously created pending payout can be canceled and its funds credited to available balance. Automatic payouts cannot be canceled (raw lines 5-7). The example first creates a USD 1100-minor-unit payout and then issues a secret-key POST /v1/payouts/{id}/cancel under Stripe-Version 2026-10-28.endive (raw lines 9-22). The ID is required. Success returns the payout object, while an already canceled or otherwise non-cancelable payout produces an error (raw lines 54-61). The response fixture is non-automatic, test-mode and canceled (raw lines 26-50). Exact errors, permissions and credit timing are unspecified.",
+    "Q2": "https://docs.stripe.com/api/payouts/cancel should be source_required within wiki/sources/source-stripe-payouts.md. Existing scheduler guidance and Instant Payout accounting do not describe this REST action. The pending/manual threshold, automatic exclusion and available balance result are direct facts (raw lines 5-7), with exact versioned operation and error boundary at raw lines 16-22 and 54-61. The test-mode fixture documents the illustrated returned object, and the source should preserve the gaps for live timing, permissions, and error codes. Keep the separate bank debit reversal operation separately scoped."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "job_id": "api-treasury-credit-reversals-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/credit_reversals/list",
+  "raw_path": "raw/stripe-api-treasury-credit-reversals-list-2026-11-07.md",
+  "raw_sha256": "0b497e65a721d7150edfab931cea01f632f6385edd62df9d14d03585508c8148",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    },
+    {
+      "start": 49,
+      "end": 80
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns objects associated with this FinancialAccount.",
+      "location": "raw/stripe-api-treasury-credit-reversals-list-2026-11-07.md:52"
+    },
+    {
+      "text": "Only return CreditReversals for the ReceivedCredit ID.",
+      "location": "raw/stripe-api-treasury-credit-reversals-list-2026-11-07.md:61"
+    },
+    {
+      "text": "(Currently not supported).",
+      "location": "raw/stripe-api-treasury-credit-reversals-list-2026-11-07.md:70"
+    },
+    {
+      "text": "The CreditReversal has been sent to the network and funds have left the account (with the Transaction posting)",
+      "location": "raw/stripe-api-treasury-credit-reversals-list-2026-11-07.md:73"
+    },
+    {
+      "text": "Funds are “held” by a pending Transaction (but they are still part of the current balance).",
+      "location": "raw/stripe-api-treasury-credit-reversals-list-2026-11-07.md:76"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Radar Rules Treasury route at line 532 and targeted CreditReversal search",
+      "finding": "Adjacent Treasury content exists without a match for CreditReversal list or object."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Radar for Platforms lines 111–115",
+      "finding": "Discusses private-preview review/block of received credits, distinct from reversals."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-rules-reference.md",
+      "scope": "Treasury Transaction Actions lines 31–33",
+      "finding": "Covers connected-account risk review for received credits and no reversal list semantics."
+    }
+  ],
+  "findings": [
+    "List is scoped to required FinancialAccount and optionally filters by ReceivedCredit ID and status. Standard cursors and 1–100 limit defaulting to 10 apply; no remaining results yields empty data.",
+    "Processing holds funds by a pending Transaction while they remain in current balance. Posted sends the reversal to the network and funds leave at posting. Canceled is documented as unsupported in the capture.",
+    "Endive request passes FinancialAccount and limit 3. The test ACH record has processing status, null posted_at and a Transaction ID."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The retrieval contract is an account-scoped list with ordinary pagination and relationship/status filters. Preserve the lifecycle definitions under the CreditReversal family/object route and use this capture for exact list filters and corroborating status wording.",
+  "proposed_routing": "Use wiki/stripe-index.md for a Treasury CreditReversal family/object route and link this pinned List endpoint there for filters, return shape and status qualifications. Existing Radar rules are adjacent upstream risk context only.",
+  "uncertainties": [
+    "No account-specific visibility, request error or cancellation operation is specified. The enum labels canceled but expressly marks it unsupported."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/credit_reversals/list lists CreditReversals for a required FinancialAccount and optionally a ReceivedCredit ID or status, with before/after cursors and limit 1–100 default 10 (raw lines 49-67). Returns a data array up to limit or empty when no more are available (raw lines 78-80). Processing holds funds in current balance via a pending Transaction. Posted sends it to the network and funds leave with posting. Canceled is listed but currently unsupported (raw lines 68-76). The Stripe-Version: 2026-10-28.endive test fixture shows an ACH reversal processing with posted_at null (raw lines 11-17 and raw lines 35-43). No operation failure or account authorization contract is provided.",
+    "Q2": "Use raw_reference for https://docs.stripe.com/api/treasury/credit_reversals/list. The provider's Radar Rules route covers separate received-credit preview risk actions, leaving a Treasury CreditReversal retrieval gap. Use this endpoint's factual filter and response details beside a family/object route for reversal lifecycle, keeping the required account, optional ReceivedCredit, pending hold versus posted funds and unsupported canceled qualification (raw lines 49-80). The fixture is test-mode and its processing state does not establish eventual posting (raw lines 35-43)."
+  }
+}

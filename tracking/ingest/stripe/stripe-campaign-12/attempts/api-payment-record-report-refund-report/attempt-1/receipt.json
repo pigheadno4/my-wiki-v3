@@ -1,0 +1,63 @@
+{
+  "job_id": "api-payment-record-report-refund-report",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-record/report-refund/report",
+  "raw_path": "raw/stripe-api-payment-record-report-refund-report-2026-11-07.md",
+  "raw_sha256": "671ff8e7c5c5130783b3736d84a2a23821f956b7cb51727d6e4cb5d17bfc9528",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 104
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Report that the most recent payment attempt on the specified Payment Record was refunded.",
+      "location": "raw/stripe-api-payment-record-report-refund-report-2026-11-07.md:7"
+    },
+    {
+      "text": "Processor information for this refund.",
+      "location": "raw/stripe-api-payment-record-report-refund-report-2026-11-07.md:82"
+    },
+    {
+      "text": "Can refund only up to the remaining, unrefunded amount of the payment.",
+      "location": "raw/stripe-api-payment-record-report-refund-report-2026-11-07.md:85"
+    },
+    {
+      "text": "The updated Payment Record object with its most recent payment attempt refunded.",
+      "location": "raw/stripe-api-payment-record-report-refund-report-2026-11-07.md:104"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Routes provider content to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 17–23 and 1103–1108",
+      "finding": "Indexes Payment Records and a separate Payment Attempt Record object reference."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 16–48",
+      "finding": "The current guides distinguish the reporting of previously processed refunds from execution, and discuss partial refunds and attempt hierarchy. The report table does not give exact REST target, required processor details, or remaining-unrefunded bound as this endpoint states them."
+    }
+  ],
+  "findings": [
+    "POST /v1/payment_records/{id}/report_refund reports a refund for the most recent attempt of the identified Payment Record and returns the updated Payment Record. The contract lists no separate Payment Attempt Record ID.",
+    "The endpoint requires ID and processor_details. Amount is optional and describes a positive smallest-unit value up to the remaining unrefunded payment amount. Optional initiated_at is epoch seconds; optional metadata, outcome and refunded are listed. The sole shown outcome enum is refunded.",
+    "The versioned example uses a custom refund reference and separate initiation/refund timestamps, shows livemode true and sets amount_refunded in the returned example. This demonstrates documentation shape, independent from actual refund execution."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Although the existing Payment Records guide explains prior-processed full or partial refunds, a concise REST operation summary answers which attempt is updated, which processor input is required and what validation bound applies.",
+  "proposed_routing": "Add a scoped Report a refund REST subsection to the indexed Payment Records source under Report payment activity. Link the pinned capture and preserve separate Orchestration and attempt-record routes.",
+  "uncertainties": [
+    "The endpoint marks amount optional but does not state its omission behavior or omission behavior after earlier partial refunds. It does not give exact rejection responses, idempotency semantics or proof of a live processor refund."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-record/report-refund/report documents POST /v1/payment_records/{id}/report_refund to record a refund against the specified Payment Record's most recent attempt, and returns the updated Payment Record (raw line 7, raw lines 11-21, raw line 104). It requires the Payment Record ID and processor_details. The optional amount is a positive integer value in smallest currency units and cannot exceed the remaining unrefunded amount. initiated_at, metadata, outcome and refunded are optional as listed; the only shown outcome enum is refunded (raw lines 76-100). The 2026-10-28.endive fixture shows a custom processor refund reference and separate timestamps and returns amount_refunded with livemode true (raw lines 11-21, raw lines 42-55). This page supplies no exact errors or amount-omission semantics. Recording the refund does not establish that this invocation moved funds.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment-record/report-refund/report within the existing indexed Payment Records source. Its Report payment activity section already covers reporting previously processed full or partial refunds. A scoped REST subsection should expose most-recent-attempt targeting, required processor information and the remaining-unrefunded amount bound with the exact pinned reference (raw line 7, raw lines 78-85, raw line 104). Those facts come from the endpoint; nested query links and amount guide are navigation beyond the provided descriptions (raw lines 81-85, raw lines 99-100). Preserve the difference between a returned record and a processor action, the illustrative version/scope of the response, and the endpoint's silence on exact failures and omission behavior, especially after partial reports (raw lines 11-21, raw lines 42-55, raw lines 84-85)."
+  }
+}

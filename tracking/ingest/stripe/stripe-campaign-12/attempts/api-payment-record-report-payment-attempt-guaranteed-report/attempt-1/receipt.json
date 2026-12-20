@@ -1,0 +1,67 @@
+{
+  "job_id": "api-payment-record-report-payment-attempt-guaranteed-report",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-record/report-payment-attempt-guaranteed/report",
+  "raw_path": "raw/stripe-api-payment-record-report-payment-attempt-guaranteed-report-2026-11-07.md",
+  "raw_sha256": "ae28474b50b758b812ac513c5a4430b66eb66b643fae364e056a4bd9f5c2475a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Report that the most recent payment attempt on the specified Payment Record was guaranteed.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-guaranteed-report-2026-11-07.md:7"
+    },
+    {
+      "text": "The ID of the Payment Record.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-guaranteed-report-2026-11-07.md:73"
+    },
+    {
+      "text": "When the reported payment was guaranteed. Measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-guaranteed-report-2026-11-07.md:76"
+    },
+    {
+      "text": "if the latest Payment Attempt Record is already guaranteed",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-guaranteed-report-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe provider material to its index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16-23",
+      "finding": "Indexes Payment Records and its reported outcome context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 21-55",
+      "finding": "Explains the hierarchy and one-guaranteed-attempt constraint, with reporting activity and settlement boundary. The table lacks this latest-attempt update and repeat error."
+    }
+  ],
+  "findings": [
+    "POST /v1/payment_records/:id/report_payment_attempt_guaranteed records a guarantee for the latest attempt on the specified Payment Record. It accepts a Payment Record ID and takes no selected attempt ID.",
+    "Optional guaranteed_at is epoch seconds and metadata is optional with ordinary empty-value unsets. Success returns the updated Payment Record. An already-guaranteed latest attempt is a documented error example.",
+    "The dated Endive example returns the parent with livemode=true, amount_requested and amount_guaranteed both 1000 USD, a latest attempt ID and custom processor details. These are reported values, not independent settlement evidence."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The latest-attempt targeting and already-guaranteed error answer practical routing and retry questions that the existing generic report activity and one-attempt rule do not resolve.",
+  "proposed_routing": "Add a cited report guarantee row or section in Report payment activity in the Payment Records source. Cross-link the latest-attempt hierarchy and initial report-payment flow to separate targeting and terminal creation.",
+  "uncertainties": [
+    "The page does not give duplicate error code, idempotency handling, attempt eligibility beyond the example, timing when guaranteed_at is omitted or observed settlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-record/report-payment-attempt-guaranteed/report documents POST /v1/payment_records/:id/report_payment_attempt_guaranteed, selecting the most recent attempt on the specified Payment Record (raw lines 5-16). This requires the parent record ID. Optional guaranteed_at is epoch seconds and optional metadata supports empty-value unsets (raw lines 70-79). It returns the updated parent with the latest attempt guaranteed or an error, for example if already guaranteed (raw line 83). The Endive live-mode-labeled fixture shows requested and guaranteed values both 1000 USD with a custom processor and a latest attempt ID (raw lines 20-68). It does not establish the error schema, allowed source states, idempotent replay behavior or settlement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment-record/report-payment-attempt-guaranteed/report. Add factual latest-attempt-by-parent targeting and the already-guaranteed error to the existing Payment Records reporting source (raw line 7 and raw lines 72-83), alongside the recorded outcome and one-guaranteed-attempt constraints. The metadata reference is navigation. Preserve the optional timestamp and sample-only Endive response (raw lines 12-16 and 20-68), the lack of a caller-specified attempt ID and the distinction between recording a guarantee and actual processor settlement."
+  }
+}

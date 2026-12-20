@@ -1,0 +1,89 @@
+{
+  "job_id": "changelog-clover-2025-12-15-transfers-to-financial-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/clover/2025-12-15/transfers-to-financial-accounts",
+  "raw_path": "raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md",
+  "raw_sha256": "aa9f2141a617183f85d49000d31f604674b9050b737709fc60e7bb8eb609153d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 74
+    },
+    {
+      "start": 75,
+      "end": 114
+    },
+    {
+      "start": 115,
+      "end": 160
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the transaction appears as a [Received Credit]",
+      "location": "raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md:9"
+    },
+    {
+      "text": "A new `transfer` value in the [type]",
+      "location": "raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md:13"
+    },
+    {
+      "text": "property that contains the ID of the associated Transfer object",
+      "location": "raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md:14"
+    },
+    {
+      "text": "update your code to handle the new `transfer` type in the `balance_transfer.type` enum.",
+      "location": "raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md:20"
+    },
+    {
+      "text": "`Stripe-Version: 2025-12-15.preview`",
+      "location": "raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md:78"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 3–9, PSP Indexes",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1392–1398 and 1637–1646",
+      "finding": "Distinct Connect Transfers API v1 and Money Management Received Credits v2 families."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-money-management-received-credits-object.md",
+      "scope": "lines 12–42, Credited amount and originating flow, status and related routes",
+      "finding": "Existing object route describes transfer origin and credit state without the preview reconciliation field."
+    },
+    {
+      "path": "wiki/concepts/stripe-money-management-v2.md",
+      "scope": "lines 55–63, Received Credits",
+      "finding": "Relevant durable object route for the versioned reconciliation detail."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "lines 8–20 and 36–42, Transfers and Related routes",
+      "finding": "Connect family is a reciprocal navigation route without treating the v2 Received Credit as a Transfer."
+    },
+    {
+      "path": "raw/stripe-api-v2-money-management-received-credits-object-2026-11-07.md",
+      "scope": "full numbered lines 1–103, through EOF",
+      "finding": "The later object reference gives a bank-transfer fixture and top-level `type` values, and does not enumerate the nested `balance_transfer.transfer` preview field."
+    }
+  ],
+  "findings": [
+    "The change tracks connected Balance to platform Financial Account receipts using the nested `balance_transfer.type=transfer` plus associated Transfer object ID.",
+    "The independently read later object reference exposes the top-level type only and gives a bank-transfer fixture, not the preview nested transfer variant."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A specific cross-resource reconciliation lookup is missing from the existing object page and cannot be answered from the later top-level attribute listing alone.",
+  "proposed_routing": "Update wiki/sources/source-stripe-api-v2-money-management-received-credits-object.md under `## Credited amount and originating flow` with `### December 2025 preview connected-account Transfer reconciliation`; reciprocal in wiki/concepts/stripe-money-management-v2.md `## Received Credits` and optional wiki/concepts/stripe-connect-transfers.md `## Related routes`.",
+  "uncertainties": [
+    "The preview does not specify how to create the originating Transfer, eligibility or availability, nested fixture serialization, or a new top-level Received Credit type. Capture differences do not prove later schema removal."
+  ],
+  "answers": {
+    "Q1": "The December 15, 2025 capture https://docs.stripe.com/changelog/clover/2025-12-15/transfers-to-financial-accounts says a Transfer from a connected account’s Stripe Balance to the platform’s Financial Account appears to the recipient as a Money Management v2 Received Credit. Reconciliation uses `balance_transfer.type=transfer` and `balance_transfer.transfer` carrying the associated Transfer ID. Stripe advises consumers to handle the new nested enum value and optionally use the ID for more details (raw lines 9-20). REST places both additions on the Received Credit object (raw lines 24-28). Ruby, Java and .NET list the balance-transfer binding, while Python, PHP, Node.js and Go also point to a type anchor (raw lines 30-70). The no-SDK direct REST version is `2025-12-15.preview` (raw lines 74-81). The note provides no originating request contract, eligibility, state/availability guarantee or transfer fixture.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/changelog/clover/2025-12-15/transfers-to-financial-accounts at `wiki/sources/source-stripe-api-v2-money-management-received-credits-object.md#Credited amount and originating flow`, reciprocal at `wiki/concepts/stripe-money-management-v2.md#Received Credits`, and navigate separately to Connect transfers. It fills the missing documented cross-resource reconciliation key and direction (raw lines 9-28). Preserve preview scope (raw line 78) and nested vs top-level type. The later Received Credit object raw, read through EOF, provides bank-transfer fixture and top-level `balance_transfer` and `bank_transfer` categories, not the nested enum and ID (companion raw lines 9-41 and raw lines 57-61, raw lines 96-103). Its omission does not establish removal. The preview’s Transfer and Financial Account hyperlinks locate related resources without proving creation semantics."
+  }
+}

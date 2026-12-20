@@ -1,0 +1,78 @@
+{
+  "job_id": "issuing-agents-programmatic-checkout",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/agents/programmatic-checkout",
+  "raw_path": "raw/stripe-issuing-agents-programmatic-checkout-2026-11-07.md",
+  "raw_sha256": "70f1d14979bcc9022681e88a91be3eaa297fa7742b6d6126e31200f72e9fe0c6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 113
+    }
+  ],
+  "quotes": [
+    {
+      "text": "An SPT remains usable until it expires, you revoke it, or cumulative captured payments reach `usage_limits[max_amount]`.",
+      "location": "raw/stripe-issuing-agents-programmatic-checkout-2026-11-07.md:29"
+    },
+    {
+      "text": "An authorization must satisfy both your card controls and the SPT grant.",
+      "location": "raw/stripe-issuing-agents-programmatic-checkout-2026-11-07.md:40"
+    },
+    {
+      "text": "The seller never receives this object.",
+      "location": "raw/stripe-issuing-agents-programmatic-checkout-2026-11-07.md:49"
+    },
+    {
+      "text": "Preview API version `2026-04-22.preview` for PaymentMethod-from-Issuing-card and SPT requests.",
+      "location": "raw/stripe-issuing-agents-programmatic-checkout-2026-11-07.md:58"
+    },
+    {
+      "text": "The PaymentMethod remains in your account, and Stripe doesn’t send it to the seller.",
+      "location": "raw/stripe-issuing-agents-programmatic-checkout-2026-11-07.md:77"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–11",
+      "finding": "Provider catalog route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing and agentic commerce navigation",
+      "finding": "Provider catalog links Issuing objects and the existing shared-token family."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions lines 52–66",
+      "finding": "Issuing real-time authorization and capture distinction provide the appropriate concept cross-link."
+    },
+    {
+      "path": "wiki/sources/source-stripe-shared-payment-tokens.md",
+      "scope": "April 2026 preview Shared Payment Issued Token and November 2026 Shared Payment Issued Token Create API",
+      "finding": "Existing token API coverage documents the same endpoint under separately dated evidence, but its November fixture uses a bank PaymentMethod and a different API version."
+    },
+    {
+      "path": "wiki/sources/source-stripe-machine-payments-mpp-quickstart.md",
+      "scope": "November 7, 2026 Profile-backed Handler",
+      "finding": "Seller-side MPP quickstart provides protocol setup context distinct from buyer-side Issuing funding."
+    }
+  ],
+  "findings": [
+    "The capture documents programmatic checkout by an agent using its business’s existing virtual Issuing card when the seller advertises a supported Stripe-backed protocol.",
+    "The Issuing card funds a buyer-owned PaymentMethod without exposing PAN/CVC; the seller gets a profile-scoped Shared Payment Token only. Both the real-time Issuing authorization and SPT grant controls apply before capture.",
+    "The private-preview Issuing-card-to-PaymentMethod route, its dated API version, the seller profile, and capture-based grant exhaustion merit a durable workflow page."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The buyer-side workflow combines independent Issuing and SPT control layers with a preview-specific funding chain and protocol handoff. Existing Issuing, shared-token Create and seller protocol pages document individual stages.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-agents-programmatic-checkout.md under wiki/stripe-index.md#api/issuing with links from the Issuing authorization concept and the shared-token and seller-side MPP sources.",
+  "uncertainties": [
+    "The linked PaymentMethod-from-Issuing guide and protocol documents provide navigation for separate implementation details; the pinned guide shows no executed live authorization, capture, settlement, seller eligibility or entitlement outcome.",
+    "The exact private-preview version is scoped to the two documented requests and does not establish a general API version for Issuing or MPP."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/agents/programmatic-checkout covers an agent acting for its own business at a seller that advertises a supported programmatic protocol. The guide distinguishes an HTTP 402 challenge for MPP and com.stripe.payments in a UCP profile from its linked browser checkout path (raw lines 9-21). The seller uses an spt_* scoped to its Stripe profile and that charge passes through the real-time Issuing authorization path before capture and settlement. The token remains usable until expiry, revocation or the cumulative captured maximum, while both baseline Issuing spend/category/lifecycle and webhook approval policy and the seller-specific amount, currency and expiry apply (raw lines 23-42). The sequence is virtual Issuing ic_* funding, buyer-owned pm_* without handling PAN/CVC, then seller-facing spt_*; the seller never receives the pm_*. Issuing must be enabled, both buyer and seller need profile_* IDs, and PaymentMethod-from-Issuing needs private preview access. The guide pins 2026-04-22.preview for that and the SPT request (raw lines 44-58, raw lines 60-77). The SPT issuance example uses the restricted shared_payment_token_write scope with account secret key only during development, posts to /v1/shared_payment/issued_tokens, identifies the seller with seller_details[network_business_profile], and supplies currency, amount in minor units and Unix expiry. The agent hands off spt_* and the MPP example retries the 402 with it; other protocols apply their own discovery and exchange (raw lines 79-106). This is documentation and an example, without an observed live authorization or settlement.",
+    "Q2": "https://docs.stripe.com/issuing/agents/programmatic-checkout warrants source_required within the Issuing catalog and cross-links to the Issuing authorization concept, separately dated Shared Payment Token Create coverage and seller-side MPP quickstart. Retain the programmatic versus browser choice, three-object confidentiality boundary, both control layers and captured rather than attempted amount, private-preview requirement/version and buyer/seller profiles (raw lines 9-58). Keep the issuance fixture and protocol steps attributable to this guide (raw lines 60-106), and treat the linked guides as separate implementation evidence (raw lines 108-113)."
+  }
+}

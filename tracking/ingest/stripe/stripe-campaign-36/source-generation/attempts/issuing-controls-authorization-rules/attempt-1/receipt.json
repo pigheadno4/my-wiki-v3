@@ -1,0 +1,51 @@
+{
+  "job_id": "issuing-controls-authorization-rules",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Authorization rules\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/authorization-rules\"\nraw_files:\n  - \"stripe-issuing-controls-authorization-rules-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, radar, fraud-controls]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture describes custom Issuing authorization rules in the Dashboard Rules tab after Radar is enabled. First login creates default rules the operator can enable. A Connect platform can specify a connected-account audience. Without an audience, the rule applies to all its connected accounts. Enabling a rule in production takes effect immediately. See [[stripe-issuing#Authorizations and transactions]] for the broader authorization lifecycle (raw lines 5–49).\n\n## Actions and evaluation order\n\n- **Block** declines when a rule matches and takes precedence over **Block and challenge**. **Block and challenge** declines and attempts to send the cardholder a fraud challenge. This action is available even if fraud challenges are disabled in card settings. A verified challenge can apply to a similar retry or subsequent similar authorization, including a challenge originally triggered outside rules. Ordinary Block can still decline. The guide leaves similarity criteria and challenge delivery outcomes unspecified. See [[source-stripe-issuing-controls-fraud-challenges|the separate fraud challenges guide]] (raw lines 9–13, 29–31, 128–145).\n- Rules evaluate before the real-time `issuing_authorization.request` event. A rule decline suppresses that event for a subscribed endpoint. See [[source-stripe-issuing-controls-real-time-authorizations|real-time authorization response handling]] for the separate workflow (raw lines 147–149).\n- Conditions can compare an attribute with a literal, another attribute, or metadata. Ordinary string comparisons are case-insensitive. String Card metadata attributes are case-sensitive, with string or numeric interpretation according to the comparison value. Conditions and groups use `NOT`, then `AND`, then `OR` precedence. A group can be negated using **Doesn’t match** (raw lines 33–49, 101–126).\n\n## Historical testing, sandbox evaluation, and rule lifecycle\n\n- Backtesting uses eligible historical authorizations starting from enrollment. An earlier defense-layer decline can exclude an authorization, and attribute-to-attribute or metadata comparisons yield no backtest results. The historical metrics include known fraudulent disputes, precision, recall, and legitimate and fraudulent spend that would have been blocked (raw lines 51–73).\n- Enabled sandbox rules evaluate sandbox authorizations. For a rule decline the guide reports `status=closed` and `request_history.reason=rule_blocked` on the Authorization. It says the sandbox Block and challenge path populates `fraud_challenges`. The [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization object reference]] separately describes field and expansion scope (rules raw lines 75–81).\n- Disable turns a rule off and preserves its history. Delete removes the rule and its history permanently. To replace a rule, create a new one and disable or delete the existing rule. Challenge-rule metrics can include retries after successful verification because the metrics measure rule evaluation (raw lines 83–99).\n\n## Attribute reference\n\nThe dated tables locate amount, currency, verification, merchant, cardholder and risk signals. For enum comparisons with string operators the guide says to use underlying enum values. Its velocity attributes exclude the authorization being evaluated, and distinguish card, cardholder, and account activity. See the full raw tables for each individual attribute and measurement window (raw lines 151–342).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-authorization-rules-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Enabling the rule immediately deploys it to production.",
+      "location": "raw/stripe-issuing-controls-authorization-rules-2026-11-07.md:47"
+    },
+    {
+      "text": "Rules built involving attribute or metadata comparison won’t yield backtest results.",
+      "location": "raw/stripe-issuing-controls-authorization-rules-2026-11-07.md:71"
+    },
+    {
+      "text": "is set to `rule_blocked`.",
+      "location": "raw/stripe-issuing-controls-authorization-rules-2026-11-07.md:79"
+    },
+    {
+      "text": "Block rules are evaluated before block and challenge rules.",
+      "location": "raw/stripe-issuing-controls-authorization-rules-2026-11-07.md:132"
+    },
+    {
+      "text": "authorizations declined by Issuing rules don’t trigger it.",
+      "location": "raw/stripe-issuing-controls-authorization-rules-2026-11-07.md:149"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-controls-authorization-rules-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-issuing-controls-authorization-rules]] — November 2026 Issuing Dashboard rules, precedence, deployment and sandbox readback, including suppression of the real-time request webhook on a rule decline.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-controls-authorization-rules-2026-11-07.md",
+  "raw_sha256": "6651e9076ccf74148e8a1f3da66cb6a67f33eebe988beee8fa71ce5e4786835e",
+  "status": "candidate_ready"
+}

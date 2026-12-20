@@ -1,0 +1,63 @@
+{
+  "job_id": "api-payment-attempt-record",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-attempt-record",
+  "raw_path": "raw/stripe-api-payment-attempt-record-2026-11-07.md",
+  "raw_sha256": "17b4dff3c0dc8f74b32e248131b23cadc1b30d29adcf61e069195ea2fc05ada1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 17
+    }
+  ],
+  "quotes": [
+    {
+      "text": "GET /v1/payment_attempt_records/:id",
+      "location": "raw/stripe-api-payment-attempt-record-2026-11-07.md:11"
+    },
+    {
+      "text": "GET /v1/payment_attempt_records",
+      "location": "raw/stripe-api-payment-attempt-record-2026-11-07.md:15"
+    },
+    {
+      "text": "Each payment attempt tries to collect a fixed amount of money from a fixed customer and payment method.",
+      "location": "raw/stripe-api-payment-attempt-record-2026-11-07.md:17"
+    },
+    {
+      "text": "Only one attempt per Payment Record can have guaranteed funds.",
+      "location": "raw/stripe-api-payment-attempt-record-2026-11-07.md:17"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Provider index routing."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 14-24",
+      "finding": "Directly routes to the existing Payment Records source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 14-45",
+      "finding": "Covers parent, attempt and preview entry; notes multiple attempts, external outcomes and lack of settlement proof. It does not state the one-attempt-per-record constraint for guaranteed funds."
+    }
+  ],
+  "findings": [
+    "The API family lists GET /v1/payment_attempt_records/:id and GET /v1/payment_attempt_records as retrieve and list navigation.",
+    "A Payment Attempt Record represents one on- or off-Stripe attempt attached to a Payment Record. Individual attempts target a fixed amount, customer and payment method.",
+    "The capture limits a parent Payment Record to at most one attempt with guaranteed funds. This is a limit across attempts under a single record."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The family prose adds a substantive constraint on guaranteed funds across attempts that the existing Payment Records summary does not give. An update to that source can make the rule discoverable with its scope and evidence boundaries.",
+  "proposed_routing": "Update the existing Payment Records source under Three-level history with the one-guaranteed-attempt constraint and the fixed dimensions of an individual attempt. Link the API family and endpoint locators from Retrieve records, attempts and entries.",
+  "uncertainties": [
+    "The capture does not describe how the guarantee is assigned, enforcement or error behavior when a second attempt reports guaranteed funds, transition timing, settlement, or endpoint payloads."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-attempt-record says a Payment Attempt Record is a single attempt on or off Stripe attached to a Payment Record. An attempt uses a fixed amount, customer and payment method. At most one attempt per parent Payment Record can have guaranteed funds (raw line 17). The page links GET endpoints to retrieve a single attempt by ID and list attempts (raw lines 7-15). It gives no request schema, response or error samples, details of guarantee enforcement, or evidence of actual settlement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment-attempt-record. The Stripe index's Payment Records source describes multiple attempts and recorded outcomes, but lacks the one-guaranteed-attempt-per-parent rule, which is factual prose (raw line 17). Add it to the existing Three-level history section and cross-link the family's retrieve and list navigation (raw lines 7-15). Preserve the parent record scope, the distinction from preview attempt entries, and the absence of documented enforcement behavior or independent settlement evidence here."
+  }
+}

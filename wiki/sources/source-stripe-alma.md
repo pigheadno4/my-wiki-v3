@@ -2,10 +2,11 @@
 title: "Stripe: Alma Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-15
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/alma"
 raw_files:
+  - "stripe-changelog-acacia-2024-10-28-alma-2026-11-07.md"
   - "stripe-payments-alma-2026-11-07.md"
   - "stripe-alma-2025.md"
 tags: [stripe, bnpl, alma, buy-now-pay-later, europe, installments, connect, disputes]
@@ -27,6 +28,16 @@ Stripe's Alma overview describes a single-use buy now, pay later method for elig
 - Manual and partial capture are supported; multi-capture, over-capture, extended and incremental authorization variants are marked unsupported in the November matrix. The overview does not specify the separate integration guide's timing or execution steps. (New raw lines 705-719.)
 - Alma payment-method details include `transaction_id` and `installments.count`. Use `transaction_id` to cross-reference Alma records. To reference the underlying Charge, expand `latest_charge` on the PaymentIntent; these are different identifiers and objects. A redirect, installment selection or product-support checkmark does not establish payment success. (New raw lines 839-859.)
 
+- [[raw/stripe-changelog-basil-2025-08-27-alma-installments-2026-11-07]] — 2025-08-27.basil reference. Dated Alma installment selection and response scope.
+
+## October 2024 Acacia Alma API support
+
+The `2024-10-28.acacia` release announced Alma in France with two, three or four installments. The launch note describes upfront merchant funds. See the dated payout and settlement terms in the overview above (changelog raw lines 5–13, 105–112).
+
+- The REST table adds `alma` to `payment_method_types[]` for [[source-stripe-api-payment-link-create|ordinary Payment Link Create]], [[source-stripe-payment-links#Update an existing Payment Link|Update]] and the [[source-stripe-api-payment-link-object|Payment Link object]], and to [[source-stripe-api-checkout-sessions-create|Checkout Session Create]] (changelog raw lines 24–29).
+- The release lists `alma` for Create, Update and the object of [[source-stripe-payment-method-configurations|PaymentMethodConfiguration]], and `alma_payments` for [[source-stripe-api-accounts|Accounts v1]] Create and Update capability inputs and the Account object's capabilities (changelog raw lines 19–22).
+- See the same REST table for exact PaymentIntent data and options, ConfirmationToken preview and test helper, PaymentMethod data and types, SetupIntent request fields, Charge details and Refund destination details. The SetupIntent rows list request fields. For transaction eligibility and supported uses, use the separately dated product matrix above (changelog raw lines 19–29). SDK binding coverage varies by language (lines 31–101).
+
 ## Refunds, disputes, and customer terms
 
 - Full and partial refunds must be submitted within 180 days of the original payment. Processing is asynchronous and can take up to five minutes; Alma refunds cannot be canceled. Check the Refund object's `status` or `refund.updated`/`refund.failed` events for final outcome. A failed refund returns the amount to the Stripe balance and requires another way to refund the customer. The old capture already stated the window, asynchronous timing and events; the no-cancel rule and explicit retrieve route appear in November. Submission itself does not prove a refund succeeded. (New raw lines 721-741; old raw lines 125-127.)
@@ -36,5 +47,6 @@ Stripe's Alma overview describes a single-use buy now, pay later method for elig
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-acacia-2024-10-28-alma-2026-11-07|Alma launch and API additions, 2024-10-28.acacia]]
 - [[raw/stripe-payments-alma-2026-11-07|Alma payments, 2026-11-07]] — full November overview with eligibility, MCC, capability, product, refund, dispute and identifier sections.
 - [[raw/stripe-alma-2025|Alma payments, 2026-05-06]] — retained earlier overview and original historical wording.

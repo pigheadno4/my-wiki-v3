@@ -1,0 +1,75 @@
+{
+  "job_id": "api-payment-intents-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/list",
+  "raw_path": "raw/stripe-api-payment-intents-list-2026-11-07.md",
+  "raw_sha256": "51232bbf4354f8c43654d1f599e24cbf06b0dc83643304258c0e7b2f29d0e2ff",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 58
+    },
+    {
+      "start": 59,
+      "end": 109
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of PaymentIntents.",
+      "location": "raw/stripe-api-payment-intents-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return PaymentIntents for the customer that this customer ID specifies.",
+      "location": "raw/stripe-api-payment-intents-list-2026-11-07.md:93"
+    },
+    {
+      "text": "Only return PaymentIntents for the account representing the customer that this ID specifies.",
+      "location": "raw/stripe-api-payment-intents-list-2026-11-07.md:96"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-payment-intents-list-2026-11-07.md:102"
+    },
+    {
+      "text": "If no other PaymentIntents are available, the resulting array is empty.",
+      "location": "raw/stripe-api-payment-intents-list-2026-11-07.md:109"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 23, 58, 737 and 1102-1104",
+      "finding": "Routes intent lifecycle and quickstart, the Payment Intents concept and API list/search paging."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "Lines 77-86",
+      "finding": "Covers a create-and-confirm request and asynchronous capture in the general intent guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination.md",
+      "scope": "Lines 12-34",
+      "finding": "Covers general List cursors, limit and envelope with separate Search and version boundaries, without the PaymentIntent-specific filters."
+    }
+  ],
+  "findings": [
+    "PaymentIntent List takes optional creation time, Customer and customer-representing Account filters. The `created` type label and prose use different forms, and exact nested query operators are linked outside the capture.",
+    "The dated list example passes limit 3 with a secret-key placeholder and `2026-10-28.endive`. The response example has one non-live intent with `requires_payment_method` and `has_more=false`."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The generic cursor and PaymentIntent lifecycle routes do not supply this operation's exact path and identity/date filter semantics. A dated source can route these without duplicating unrelated lifecycle or paging rules.",
+  "proposed_routing": "Add an exact API List PaymentIntents source and route it alongside the existing PaymentIntent implementation and ordinary API v1 List pagination references.",
+  "uncertainties": [
+    "The capture does not specify combined Customer/Account filter semantics, invalid-filter errors, or exact time-query keys. It provides one page of illustrative response data and does not verify production behavior or API-version introduction."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/list documents a GET to `/v1/payment_intents` and illustrates a secret-key placeholder, `2026-10-28.endive` and `limit=3` (raw lines 9-16). It documents optional `created` with an object/integer label and prose giving a string with an integer Unix timestamp or a dictionary of query options. The exact options are behind a separate query link. `customer` scopes to a Customer ID and `customer_account` to an account representing the customer (raw lines 87-96). Previous and next pages use object-ID cursors `ending_before` and `starting_after`, respectively, with limit 1-100 and default 10 (raw lines 98-105). The response has up to the requested limit in `data`, which is empty when no more intents exist (raw lines 107-109). The example has a single test intent requiring a payment method and `has_more=false` (raw lines 20-85). It leaves filter combinations, invalid-filter errors, nested date operators, production outcomes and release thresholds unverified.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment_intents/list. The Stripe index already routes generic API v1 pagination (1102-1104) and PaymentIntent implementation and lifecycle (23, 58 and 737). Add exact endpoint navigation and capture facts for `created`, `customer` and `customer_account`, plus the page and empty-result contract (raw lines 87-109). Preserve date-parameter label/prose scope and treat the linked query view as navigation. Keep the `endive` GET and non-live list response (raw lines 9-85) as fixtures, with no implied production behavior or account-filter interaction."
+  }
+}

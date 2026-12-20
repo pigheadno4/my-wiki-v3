@@ -28,6 +28,14 @@ Funds flow in when customers overpay via bank transfer or when transfers aren't 
 
 The November 2026 [[source-stripe-customer-balance#Cash Balance object and Customer deletion|Cash Balance object reference]] says a Customer with any cash balances cannot be deleted, even if the balance is zero.
 
+The November Billing Customer invoice balance guide allows a Customer with a cash balance to be deleted only at zero (raw line 227), while the November Cash Balance object reference prohibits deletion even at zero (raw line 30). The Customers Delete reference leaves the issue unresolved. See [[source-stripe-customer-balance#Cash Balance object and Customer deletion]].
+
+- [[source-stripe-api-customers-delete#Cash balance and historical retrieval]] — 2026-11-07 Customers v1 deletion contract and Cash Balance object restriction.
+
+- [[raw/stripe-billing-subscriptions-bank-transfer-2026-11-07]] — November guide for subscription collection using bank transfer.
+
+- The [[source-stripe-js#November 2026 Customer Balance browser confirmation|Customer Balance browser confirmation reference]] locates the three PaymentIntent outcomes, the explicit `handleActions: false` option, and the browser funding fields.
+
 ## Reconciliation
 
 **Modes**: `automatic` (default) or `manual`. Override per customer: `stripe.customers.update(id, { cash_balance: { settings: { reconciliation_mode: 'manual' } } })`. Reset with `merchant_default`.
@@ -44,7 +52,9 @@ The full same-currency available balance includes earlier unreconciled transfers
 
 Automatic partial funding of an incomplete PI can occur on arrival of funds. Automatic partial invoice payment requires the automatic partial reconciliation setting and the invoice number in the transfer memo. At invoice finalization, existing balance applies only if it fully pays after the configured underpayment threshold; otherwise it remains in cash balance. See [[source-stripe-customer-balance-reconciliation]] for the dated source and manual-payment distinction.
 
-**Manual reconciliation**: A manual-mode customer receives no automatic application. An incomplete or partially funded PI or an open invoice (including overdue) can be funded in the Dashboard; an invoice can be partially funded there. The PI API is `POST /v1/payment_intents/{id}/apply_customer_balance` with `currency` and optional `amount` (defaults to the PI's remaining requested amount).
+**Manual reconciliation**: A manual-mode customer receives no automatic application. An incomplete or partially funded PI or an open invoice (including overdue) can be funded in the Dashboard; an invoice can be partially funded there. The November reconciliation guide shows the PaymentIntent apply-balance call with `currency` in its cURL example.
+
+The November 2026 [[source-stripe-customer-balance-reconciliation#Apply cash balance to a PaymentIntent|endpoint reference]] lists `currency` and `amount` as optional. For an Invoice-created PaymentIntent, it says the full PaymentIntent amount is applied regardless of the supplied `amount`. The Dashboard invoice path has its own partial-funding control.
 
 **Webhook examples**: The November 7, 2026 source uses `customer_cash_balance_transaction.created`, a single transaction object; filter for `type: funded` before considering eligible same-currency PIs and recheck balance after each application. The May 5, 2026 source used `cash_balance.funds_available` with an aggregate CashBalance snapshot, including earlier funds. The newer example does not establish deprecation of the older event. Neither event alone proves an invoice or PI is paid.
 
@@ -54,7 +64,24 @@ The November 2026 [[source-stripe-customer-balance-reconciliation#Cash Balance A
 
 ## Invoice Balance (Credit Balance)
 
-Adjusted via Customer Balance Transactions. Applied at invoice finalization to reduce amount due. Represents a liability — not spendable as cash. Distinct from credit balance (see Customer Credit Balance docs).
+The 2026-11-07 Customer Balance Transactions API family describes a debit or credit that applies automatically when the customer's next invoice finalizes. Adjust it through a Customer Balance Transaction or a direct Customer balance update. See [[source-stripe-customer-balance#Invoice balance transaction endpoint map]]. The invoice ledger is separate from the bank-transfer cash balance.
+
+The 2026-11-07 Create API applies a Customer Balance Transaction to the currency-specific `invoice_credit_balance`. See [[source-stripe-customer-balance#Create an invoice balance adjustment]] for required amount and currency and the effect on an unset Customer currency.
+
+For the November 2026 `customer_balance_transaction` object, negative `amount` is a credit and positive is a debit. Negative `ending_balance` lowers the next invoice amount due and positive raises it. See [[source-stripe-customer-balance#Invoice Balance Transaction API object]].
+
+- [[source-stripe-customer-balance#Update an invoice balance transaction]] — 2026-11-07 Update REST reference for description and metadata changes on an existing invoice credit balance transaction.
+
+The 2026-11-07 Customer object documents opposite signs for its two invoice balance fields. Negative `balance` means credit in the default currency. Positive `invoice_credit_balance` means credit in the corresponding currency. See [[source-stripe-api-customers-object#Invoice balance representations]] for the field definitions and finalization rules.
+
+The November Billing guide documents manually applying existing invoice credit to an eligible open invoice through the version-selected public preview `2026-11-18.preview`, with no account enrollment required for this feature. The ordinary next-invoice default, bank-transfer cash balance and Accounts v2 preview access have separate scopes. See [[source-stripe-customer-balance#November 2026 manual credit on an open invoice]].
+
+- [[source-stripe-billing-scripts-customer-balance]] — Billing scripts customer balance.
+
+- [[source-stripe-customer-balance#March 2025 Basil Checkout subscription balance transactions|March 2025 Basil Checkout subscription balance transactions]] — March Basil invoice-ledger transaction types for Checkout completion and expiry, with Session linkage.
+
+- [[source-stripe-customer-balance#November 2025 Clover Customer Balance Transaction creation filters|November 2025 Clover Customer Balance Transaction creation filters]] — The dated List filter supports an exact creation timestamp or a pair of inclusive or exclusive bounds.
+- [[source-stripe-customer-balance#December 2025 Clover Customer Balance Transaction invoice filter|December 2025 Clover Customer Balance Transaction invoice filter]] — The dated List operation can filter invoice-ledger transactions by the associated invoice ID.
 
 ## Cash Balance Transaction Types
 

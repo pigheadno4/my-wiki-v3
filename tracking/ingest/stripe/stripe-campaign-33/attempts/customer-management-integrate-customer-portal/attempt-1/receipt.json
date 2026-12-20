@@ -1,0 +1,75 @@
+{
+  "job_id": "customer-management-integrate-customer-portal",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/customer-management/integrate-customer-portal",
+  "raw_path": "raw/stripe-customer-management-integrate-customer-portal-2026-11-07.md",
+  "raw_sha256": "825bc929cf9ebff47a47f96ea3824664815a6027cb44a85018e386b39b6ef90a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 198
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-customer-management-integrate-customer-portal-2026-11-07.md:17",
+      "text": "configure it for your platform, not a connected account."
+    },
+    {
+      "location": "raw/stripe-customer-management-integrate-customer-portal-2026-11-07.md:55",
+      "text": "You can preview and test the portal only in a sandbox, and you need Dashboard edit permissions."
+    },
+    {
+      "location": "raw/stripe-customer-management-integrate-customer-portal-2026-11-07.md:69",
+      "text": "Make sure to authenticate customers on your site before creating sessions for them."
+    },
+    {
+      "location": "raw/stripe-customer-management-integrate-customer-portal-2026-11-07.md:118",
+      "text": "Suspend access to your service when you receive this event, not when the customer schedules the pause."
+    },
+    {
+      "location": "raw/stripe-customer-management-integrate-customer-portal-2026-11-07.md:123",
+      "text": "Don’t use the customer billing email address as a login credential."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Customer Portal, lines 1027-1033",
+      "finding": "Indexes API configuration and session routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Customer Portal, lines 240-255",
+      "finding": "Existing route covers self-service, create on demand, webhook status checks and session/config APIs."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customer-portal-sessions-create.md",
+      "scope": "Overview; Session visibility and branding; Versioned fixture and detail locators, lines 14-31",
+      "finding": "Covers REST selection and branding/visibility boundaries and leaves joint customer-field requiredness unspecified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Interoperability and events, lines 34-40",
+      "finding": "Covers account/customer interoperability and the different thin event model."
+    }
+  ],
+  "findings": [
+    "The end-to-end Customer Portal guide adds authenticated on-demand access, environment and edit scope, billing-mode event interpretation and a billing-identity security boundary."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing API and concept routes cover create/config/branding, but the guide's distinct Portal lifecycle and identity behavior would otherwise be hard to retrieve.",
+  "proposed_routing": "Add a dated route under Customer Portal in wiki/concepts/stripe-subscriptions.md and wiki/stripe-index.md. Cross-route from Overview and Session visibility and branding in wiki/sources/source-stripe-api-customer-portal-sessions-create.md.",
+  "uncertainties": [
+    "The guide says preview users should send an API version, while its Accounts v2 request examples omit an explicit version. No permission, portal, subscription change or webhook delivery is demonstrated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/customer-management/integrate-customer-portal — The November 7, 2026 guide describes separate sandbox and live configurations and platform ownership of Connect settings. A catalog is required for plan or quantity changes, while invoice-only use does not require it. Stripe Tax can expose tax-ID collection and Billing adds them to invoices. Dashboard preview is read-only, and preview/testing requires sandbox, edit permission and a saved configuration (raw lines 9-55). Authenticate customers on the site before creating a new temporary session URL on demand. POST the Account ID as `customer_account` or Customer ID as `customer` to the same v1 endpoint. Provide `return_url` when the Dashboard has no default. The guide scopes Accounts v2 GA to Connect and says other preview users need a preview version even though the v2 example omits the header (raw lines 57-97). Subscription updates cover plan/quantity changes and trial switching ends a trial immediately. End-of-period cancellation and reactivation use `cancel_at` set/clear for flexible billing and `cancel_at_period_end` true/false for classic. Revoke access at `customer.subscription.deleted`; suspend at actual `customer.subscription.paused`, then restore on `.resumed`. Customer/billing updates use the model-specific event and default-method path, with subscription override readback and no use of billing email for login. The guide separately lists tax-ID, payment-method, configuration and session events and refers to invoice-paid notification (raw lines 99-129). Configure live mode and its webhooks separately. Customize a session with a configuration override, manage nondefaults through API, or use `on_behalf_of` to show the connected account branding and only corresponding subscriptions and invoices. A reusable configuration login link, action-specific deep links and public branding are separate choices (raw lines 131-198). No runtime outcome is demonstrated.",
+    "Q2": "https://docs.stripe.com/customer-management/integrate-customer-portal — Use source_required under Customer Portal in wiki/concepts/stripe-subscriptions.md and wiki/stripe-index.md. Existing sources document session and configuration fields; use Overview and Session visibility and branding in wiki/sources/source-stripe-api-customer-portal-sessions-create.md. The guide adds platform and sandbox administration scope, on-demand authenticated session creation and default return URL condition, plus cancellation/reactivation, pause/resume and customer billing-identity handling required by client entitlements (raw lines 11-17, raw lines 45-79 and raw lines 99-129). Keep flexible and classic cancellation fields distinct and do not equate pause scheduling with an actual pause. Preserve Account versus Customer semantics, billing email as billing data, the preview prose/fixture header distinction, and portal branding/visibility with `on_behalf_of` (raw lines 73-97 and raw lines 149-191). API, deep-link and tax links are navigation when they provide behavior beyond this capture. No rollout, webhook receipt, or actual entitlement synchronization is shown."
+  }
+}

@@ -1,0 +1,40 @@
+--- wiki/sources/source-stripe-checkout-collect-taxes.md
++++ wiki/sources/source-stripe-checkout-collect-taxes.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/advanced/tax"
+ raw_files:
++  - "stripe-changelog-acacia-2024-09-30-requiring-customer-tax-id-checkout-session-paymentlink-2026-11-07.md"
+   - "stripe-api-tax-transactions-create-from-calculation-2026-11-07.md"
+   - "stripe-checkout-collect-taxes-2025.md"
+ tags: [stripe, tax, checkout-sessions, payment-intents, stripe-tax, tax-api, tax-calculations, tax-id, reversal, automatic-tax]
+@@ -82,6 +83,12 @@
+ 
+ After session: `session.customer_details.tax_ids[].type / .value`; saved to `customer.tax_ids` if customer attached.
+ 
++### September 2024 Acacia required Tax IDs
++
++The `2024-09-30.acacia` changelog adds `tax_id_collection[required]` for Checkout Sessions and ordinary Payment Links. Set it to `if_supported` to require a customer tax ID during payment when the customer pays from a country where collection is supported. The note links to a supported-types reference and does not supply a country matrix or default. This API setting controls collection. The April preview below uses a separate client-side setting for real-time verification (Changelog raw lines 5–17 and 59–66).
++
++The REST change table lists [[source-stripe-api-checkout-sessions-create|Checkout Session Create]] and the [[source-stripe-api-checkout-sessions-object|Session response object]], plus [[source-stripe-api-payment-link-create|Payment Link Create]], Update and the [[source-stripe-api-payment-link-object|Payment Link response object]]. The SDK Changes tables vary by surface. Ruby and PHP list no binding change, with package upgrade guidance provided separately (Changelog raw lines 19–55 and 70–143).
++
+ ### Real-Time Tax ID Verification (April public preview)
+ 
+ ```js
+@@ -141,6 +148,8 @@
+ 
+ `posted_at` is the time the tax liability is assumed or reduced for liability reporting. It defaults to the current time and must fall between `tax_date` and the current time unless `tax_date` is scheduled in advance. The latter exception is described without a separate timing rule (raw lines 101–102). This records [[stripe-tax|tax]] independently from payment or remittance.
+ 
++- [[raw/stripe-changelog-acacia-2024-09-30-tax-posting-time-on-creation-2026-11-07]] — Acacia archived Tax Transaction creation posting time.
++
+ The `2026-10-28.endive` secret-key example expands transaction line items. The setup shows a Seattle address and Music Streaming Coupon, while the test-mode response has a California address and Pepperoni Pizza. The response's `posted_at=1690932566` precedes `tax_date=1690938353`, and the request does not supply `posted_at`. The fixture does not explain this difference or demonstrate the future-date exception (raw lines 9–25, 30–86 and 101–102).
+ 
+ ### Reversal
+@@ -190,6 +199,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-acacia-2024-09-30-requiring-customer-tax-id-checkout-session-paymentlink-2026-11-07|Required customer tax ID collection on Checkout Sessions and Payment Links, API 2024-09-30.acacia]]
+ - [[raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07|Create Tax Transaction from Calculation API, captured 2026-11-07]]
+ - [[raw/stripe-checkout-collect-taxes-2025|April 21, 2026 full guide]] — dated Checkout Sessions and Payment Intents content, including custom Tax API and Tax ID Element flows.
+ 

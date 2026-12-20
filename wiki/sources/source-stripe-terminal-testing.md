@@ -2,8 +2,10 @@
 title: "Stripe Terminal: Test Stripe Terminal"
 type: source
 date_ingested: 2026-04-24
+date_updated: 2026-12-02
 original_format: webpage
 raw_files:
+  - "stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07.md"
   - "stripe-terminal-testing-2025.md"
 tags: [stripe, terminal, in-person, testing, simulated-reader, test-cards, physical-test-card, pin]
 ---
@@ -28,6 +30,16 @@ Complete testing reference for Stripe Terminal: simulated reader, test card numb
 - SDK integrations: auto-simulate card presentment
 - Server-driven: must call `stripe.testHelpers.terminal.readers.presentPaymentMethod('tmr_xxx')` explicitly
 - SimulatorConfiguration: test card config persists **30 minutes** across collect + confirm steps
+
+- [[raw/stripe-api-terminal-readers-present-payment-method-2026-11-07]] — Simulate presenting a payment method to a test-mode Reader.
+
+- [[raw/stripe-changelog-basil-2025-08-27-card-present-payment-method-2026-11-07]] — 2025-08-27.basil reference. Historical card_present PaymentMethod input for the simulated reader.
+
+#### August 2025 Basil simulated reader CVC optionality
+
+The August 27, 2025 Basil changelog makes `card.cvc` optional on the `present_payment_method` test helper for a simulated Terminal Reader. The direct upgrade header is `Stripe-Version: 2025-08-27.basil`. The note gives no validation behavior when CVC is supplied, action result or rule for a physical reader. (Changelog raw lines 9–21 and 61–68.)
+
+Ruby, Python, Java and Node.js list changes to their corresponding request bindings. The PHP, Go and .NET change blocks list no binding change. The package upgrade blocks give separate guidance. (Changelog raw lines 23–57 and 72–147.)
 
 ### Standard simulated test cards (20 cards)
 
@@ -84,6 +96,8 @@ Full table in [[stripe-terminal-testing-2025]] raw file. Key cards:
 
 For zero-decimal currencies (e.g. JPY), use those digits as the rightmost two digits of the full amount (e.g. 105 JPY → `generic_decline`).
 
+- [[source-stripe-get-started-use-cases-in-person-payments#Direct-retail server-driven setup]] — Direct-retail server-driven Terminal setup, sample exclusions and sandbox scope.
+
 ### Regional physical test cards
 
 - **Interac** (CA only): separate card from Dashboard; supports `interac_present` payments + refunds; no contactless
@@ -100,4 +114,5 @@ Configure before `connectReader`. Options: `None/NONE`, `Required/REQUIRED`, `Re
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07|August 27, 2025 Basil simulated reader CVC optionality changelog]]
 - [[stripe-terminal-testing-2025]] — verbatim Terminal testing reference (simulated test cards, physical test card amounts, update scenarios)

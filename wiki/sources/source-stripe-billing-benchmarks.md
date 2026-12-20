@@ -40,6 +40,8 @@ Display: top/median/bottom trends + percentile position.
 - [[stripe-billing-analytics]] — concept page (updated)
 - [[stripe]] — company page
 
+- [[raw/stripe-billing-subscriptions-analytics-benchmarking-2026-11-07]] — November Billing Benchmarking guide and cohort definition.
+
 ## Raw Sources
 
 - [[stripe-billing-benchmarks-2026]] — verbatim Stripe docs webpage (51 lines)

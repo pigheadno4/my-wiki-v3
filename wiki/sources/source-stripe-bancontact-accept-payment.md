@@ -55,3 +55,6 @@ The 2026-11-07 raw is a five-link index for Checkout, Direct API, iOS, Android, 
 ## Related raw API references
 
 - [[raw/stripe-payments-bancontact-accept-a-payment-2026-11-07|2026-11-07 Bancontact variant index]] — navigation-only capture of Checkout, Direct API, iOS, Android, and React Native links; no linked variant behavior inferred.
+
+- [[raw/stripe-js-payment-intents-confirm-bancontact-payment-2026-11-07]] — November 2026 raw reference — Confirm a Bancontact payment.
+

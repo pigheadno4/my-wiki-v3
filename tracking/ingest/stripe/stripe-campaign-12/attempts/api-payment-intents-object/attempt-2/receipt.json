@@ -1,0 +1,120 @@
+{
+  "job_id": "api-payment-intents-object",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/object",
+  "raw_path": "raw/stripe-api-payment-intents-object-2026-11-07.md",
+  "raw_sha256": "1676450743844d1b4cc42081e24b3d3755229bbc1d31d2179045e99adc7cd1d6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 145
+    },
+    {
+      "start": 146,
+      "end": 215
+    },
+    {
+      "start": 216,
+      "end": 285
+    },
+    {
+      "start": 286,
+      "end": 355
+    },
+    {
+      "start": 356,
+      "end": 414
+    },
+    {
+      "start": 415,
+      "end": 470
+    },
+    {
+      "start": 471,
+      "end": 540
+    },
+    {
+      "start": 541,
+      "end": 607
+    },
+    {
+      "start": 608,
+      "end": 666
+    },
+    {
+      "start": 667,
+      "end": 743
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe automatically returns compatible payment methods from this list",
+      "location": "raw/stripe-api-payment-intents-object-2026-11-07.md:78"
+    },
+    {
+      "text": "It should not be stored, logged, or exposed to anyone other than the customer.",
+      "location": "raw/stripe-api-payment-intents-object-2026-11-07.md:428"
+    },
+    {
+      "text": "requires your server to initiate each payment attempt with an explicit confirmation.",
+      "location": "raw/stripe-api-payment-intents-object-2026-11-07.md:439"
+    },
+    {
+      "text": "It will be cleared if the PaymentIntent is later updated for any reason.",
+      "location": "raw/stripe-api-payment-intents-object-2026-11-07.md:639"
+    },
+    {
+      "text": "This property is `null` until PaymentIntent confirmation is attempted.",
+      "location": "raw/stripe-api-payment-intents-object-2026-11-07.md:642"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 23, 316, 737",
+      "finding": "Routes to implementation/lifecycle, French voucher integration, and the Stripe Payment Intents concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 22-44, 52-86",
+      "finding": "Covers flow and async capture; the exact object schema, error lifetime and Customer/Account linkage are not consolidated there."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 52-57, 77-90, 123-133",
+      "finding": "Explains client/server flow, lifecycle statuses and separately versioned SDK request/response distinctions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-fr-meal-vouchers-accept-payment.md",
+      "scope": "lines 24-30, 55-58",
+      "finding": "Uses this raw for a specific server-side B2B SIRET lookup via latest_charge, not the whole object."
+    }
+  ],
+  "findings": [
+    "Raw lines 77-375, 395-396, 464-633 and 671-675 distinguish the nullable allowed and excluded method arrays from the compatible response list, automatic method settings, and a nullable expandable Payment Record reference. Enum presence alone does not show eligibility.",
+    "Raw lines 377-387 and 413-459 distinguish intended, capturable and received amounts; `automatic_async` as documented default versus fixture `automatic`; automatic publishable-key versus manual server reconfirmation; and client-secret retrieval under a publishable key with TLS and no storage, logs or unrelated viewers.",
+    "Raw lines 447-459 and 689-702 parallel Customer and customer-representing Account ownership restrictions and documented post-confirmation attachment after user action with `setup_future_usage`. Non-wallet card-present payment methods get a generated card instead; `on_session` means presence-only reuse and `off_session` permits either.",
+    "Raw lines 638-654 and 680-737 separate previous error, charge availability, next action, processing and lifecycle status. An update clears prior `last_payment_error`; `latest_charge` is null until confirmation is attempted. At raw lines 707-713, setting `statement_descriptor` for a card charge returns an error. Use `statement_descriptor_suffix` for a card charge."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing guide and one use-case raw pointer do not provide a reusable REST object reference for mutable diagnostics, method compatibility, scopes and payment/charge references.",
+  "proposed_routing": "Add `wiki/sources/source-stripe-api-payment-intents-object.md` or an exact Invoice-independent PaymentIntent object section linked from the Stripe API and Payment Intents concept. Cross-link the French meal-voucher source for its distinct branch SIRET usage and retain the existing exact-version SDK guidance.",
+  "uncertainties": [
+    "The capture gives the card statement descriptor error rule (raw lines 707-713). It supplies no complete operation-specific request/validation schema, detailed error payload, API version header or live outcome.",
+    "The fixture uses `capture_method=automatic` while prose labels `automatic_async` as default. Preserve capture-date scope and separate request/version rules.",
+    "Nested query variants and payment-method guide links are navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/object defines the response object and distinguishes `allowed_payment_method_types`, the compatible `payment_method_types` response derived using factors such as amount/currency/customer, and the exclusion array (raw lines 77-78, 464-465 and 671-675). It separates intended minor-unit amount, capturable and received (raw lines 377-387). `automatic_async` is the documented capture default while `manual` requires a later supported capture. `confirmation_method=automatic` permits publishable-key confirmation without another confirmation after required actions. Manual confirmation uses the secret key and returns to `requires_confirmation` after actions for server reconfirmation. Client secrets are customer-scoped and must not be stored or logged, and pages using them need TLS (raw lines 413-439). Customer/Account ownership applies to attached methods, with `setup_future_usage` attachment after confirmation and required actions and a generated-card branch for non-wallet card-present transactions (raw lines 447-459 and 689-702). A later update clears `last_payment_error`. `latest_charge` is null until a confirmation attempt, and neither a charge nor `requires_capture` means success. The status enum and nullable expandable `payment_record` are separately documented (raw lines 638-654, 674-675 and 715-737). Setting `statement_descriptor` for a card charge returns an error. Use `statement_descriptor_suffix` for card charges, where the suffix is joined to the account prefix (raw lines 707-713). The object capture gives this rule without a complete operation-specific request/validation schema or detailed error payload. The non-live example has `capture_method=automatic` (raw lines 9-66), without validating any creation default, API version, production method coverage, or nested query schema.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/payment_intents/object. The Stripe Payment Intents overview and concept cover implementation, versioned SDK routes and async state, and the French vouchers source only uses the raw for `latest_charge`/SIRET. Add an exact object route integrating response filtering and nullable references (raw lines 77-78 and 671-675), client/server and customer-model boundaries (raw lines 413-459), and transient diagnostics (raw lines 638-654). Include the card statement descriptor error and suffix boundary (raw lines 707-713), preserving its scope as object-reference validation evidence. Preserve automatic/async fixture versus default, and keep object enum and nested links scoped to field evidence and navigation rather than inferring support, request-field compatibility, fund settlement, or a version threshold."
+  }
+}

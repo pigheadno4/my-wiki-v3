@@ -39,6 +39,8 @@ If you clear app cache or disk storage before offline payments are forwarded, th
 - After forwarding, use `didForwardPaymentIntent`/`onPaymentIntentForwarded` callback to reconcile via custom metadata
 - `offlineDetails` populated only for PaymentIntents confirmed offline
 
+- [[source-stripe-api-payment-methods-object#September 2024 Acacia offline collection details]] — 2024-09-30.acacia reference. Acacia offline collection details on card_present PaymentMethods.
+
 ### offlineBehavior options
 
 | Value | Behavior |

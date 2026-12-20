@@ -1,0 +1,78 @@
+{
+  "job_id": "api-customer-portal-sessions",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_portal/sessions",
+  "raw_path": "raw/stripe-api-customer-portal-sessions-2026-11-07.md",
+  "raw_sha256": "1d56daff8d5d08172544a4714e743518db918a393c1cb8c4c7b4dfa494039bc2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 24
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Occurs whenever a portal session is created.",
+      "location": "raw/stripe-api-customer-portal-sessions-2026-11-07.md:16"
+    },
+    {
+      "text": "The Billing customer portal is a Stripe-hosted UI for subscription and billing management.",
+      "location": "raw/stripe-api-customer-portal-sessions-2026-11-07.md:18"
+    },
+    {
+      "text": "A portal configuration describes the functionality and features that you want to provide to your customers through the portal.",
+      "location": "raw/stripe-api-customer-portal-sessions-2026-11-07.md:20"
+    },
+    {
+      "text": "For security reasons, sessions are short-lived and will expire if the customer does not visit the URL.",
+      "location": "raw/stripe-api-customer-portal-sessions-2026-11-07.md:22"
+    },
+    {
+      "text": "Create sessions on-demand when customers intend to manage their subscriptions and billing details.",
+      "location": "raw/stripe-api-customer-portal-sessions-2026-11-07.md:22"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe-specific topics through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 120–128 and 609–616",
+      "finding": "Provides mobile customer management and hosted subscription quickstart routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Lines 121–129",
+      "finding": "Describes portal features, creating a session for a customer identity, and monitoring subscription events. It does not record portal session expiry or its own creation event."
+    },
+    {
+      "path": "wiki/sources/source-stripe-inapp-digital-goods-customer-portal.md",
+      "scope": "Lines 15–34",
+      "finding": "The iOS management sample creates a session when customers act and opens it in Safari. It lacks the general security policy for unvisited sessions and does not treat the portal's own created event as a subscription event."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-subscriptions-quickstart.md",
+      "scope": "Lines 15–22",
+      "finding": "The hosted subscription example creates a session and redirects to it, with an authenticated identity boundary; the consulted passage does not mention session expiry."
+    }
+  ],
+  "findings": [
+    "The Stripe-hosted portal manages subscriptions and billing. A configuration selects its features and each session is for a particular customer.",
+    "Stripe says sessions are short-lived and expire if unvisited for security, and instructs creating them on demand. The overview gives no expiry duration or visited-session lifetime.",
+    "POST /v1/billing_portal/sessions is the linked create endpoint, and billing_portal.session.created records session creation. The event description supplies no evidence of the customer's visit or a subscription change."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing concept and examples show portal creation and redirect. The general dated overview supplies the short-lived unvisited-session rule, on-demand creation guidance and the separate session-created event. Those facts govern whether links can be pre-generated and what their event signals can support.",
+  "proposed_routing": "Add a dated Customer Portal Sessions reference to the Billing/Customer Portal path, linked from wiki/concepts/stripe-subscriptions.md#Customer Portal and the Stripe index. Connect the creation reference and existing scoped iOS and hosted subscription examples, and make the security lifecycle and event locators easy to retrieve.",
+  "uncertainties": [
+    "The overview has no exact expiry interval, visit event, reuse guarantee, required creation fields, error contract, API version or account eligibility evidence.",
+    "The Create and Customer management targets were used as navigation. No additional raw was used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_portal/sessions defines the Stripe-hosted UI for subscription and billing management, with a configuration for offered features and a session for a specific customer (raw lines 18-22). The customer visits its URL to manage subscriptions and details. Stripe says sessions are short-lived and an unvisited session expires for security, and says to create sessions on demand (raw line 22). The page links POST /v1/billing_portal/sessions and says billing_portal.session.created occurs on portal session creation (raw lines 7-16). It does not specify expiry duration, visited-session reuse, the request/return contract, errors, API version or evidence that a subscription actually changed.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_portal/sessions. wiki/index.md and wiki/stripe-index.md route to stripe-subscriptions#Customer Portal, the hosted subscription quickstart and the iOS portal guide. They explain creation and redirect but leave a general retrieval gap for whether to pre-create an access URL and what a portal session creation event means. Surface the factual on-demand and unvisited-expiry behavior and event scope (raw lines 13-22) in a dated reference. The create operation and Customer management links at raw line 11 and raw line 24 are navigation. Keep the customer-specific URL, short-lived security boundary and lack of an exact lifetime, customer visit proof or subscription-action outcome."
+  }
+}

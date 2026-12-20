@@ -1,0 +1,69 @@
+{
+  "job_id": "api-customer-bank-accounts-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_bank_accounts/update",
+  "raw_path": "raw/stripe-api-customer-bank-accounts-update-2026-11-07.md",
+  "raw_sha256": "31f4925dd2e0ae3c1c67d2c8055a26b314b0c95e8bce3df67b0b1a40e04a90cd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Other bank account details are not editable, by design.",
+      "location": "raw/stripe-api-customer-bank-accounts-update-2026-11-07.md:7"
+    },
+    {
+      "text": "curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/sources/{{BANK_ACCOUNT_ID}}",
+      "location": "raw/stripe-api-customer-bank-accounts-update-2026-11-07.md:19"
+    },
+    {
+      "text": "The type of entity that holds the account. This can be either `individual` or `company`.",
+      "location": "raw/stripe-api-customer-bank-accounts-update-2026-11-07.md:56"
+    },
+    {
+      "text": "Returns the bank account object.",
+      "location": "raw/stripe-api-customer-bank-accounts-update-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Root routes Stripe-specific source and concept discovery through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 21–27 and 799–803",
+      "finding": "Routes the Legacy APIs source and ACH Direct Debit with Charges source. No customer-bank-account update entry surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-deprecated.md",
+      "scope": "lines 12–20 and 28–36",
+      "finding": "Covers deprecated ACH Charges collection, attached bank account selection and verification, plus current migration navigation. Does not describe the update field boundary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "credit/charge source lookup match at line 86",
+      "finding": "Identifies attached bank accounts by Customer and source ID in the separate legacy Charge flow. Does not establish bank-account update semantics."
+    }
+  ],
+  "findings": [
+    "The documented customer-owned bank account update changes only account_holder_name, account_holder_type and metadata. Other bank details are not editable by design.",
+    "The sample POST uses both Customer and bank account IDs, secret key, and Stripe-Version 2026-10-28.endive. Its example updates metadata only.",
+    "Type is individual or company, and sending empty metadata values can unset keys. Returns a bank account object."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Surface the exact limited update capability in the existing Legacy APIs route. A reader correcting routing or account details needs to know this update cannot edit those details. The existing Charges guide only answers collection and charging from an attached bank source.",
+  "proposed_routing": "Recommend a reviewed customer-owned Bank Accounts update subsection in source-stripe-legacy-apis, with a locator from the legacy ACH source if approved. Keep the route scoped to Customer sources and distinct from connected-account external accounts and modern PaymentMethods.",
+  "uncertainties": [
+    "The sample's setup explicitly creates the Customer only; the update requires a pre-existing bank account belonging to it. No bank attach or replacement flow was evidenced by this capture.",
+    "There is no endpoint-specific failure contract or evidence of microdeposit verification, debit authorization or settlement. The sample new status is illustrative."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/customer_bank_accounts/update documents updating only account_holder_name, account_holder_type, and metadata on a bank account belonging to a Customer. It says other details are deliberately non-editable (raw lines 5-7). Both Customer ID and bank account ID are required (raw lines 48-51). The sample sets up a Customer, then uses a secret-key POST /v1/customers/{customer_id}/sources/{bank_account_id} metadata update under Stripe-Version 2026-10-28.endive (raw lines 9-23). Holder type can be individual or company, and metadata keys can be unset through empty values (raw lines 52-62). The response is a bank account object (raw lines 64-66); the example bank and new status are illustrative (raw lines 28-45). The capture does not document attachment, replacement, exact failure behavior, a verification transition, or execution of a debit.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_bank_accounts/update in the existing Legacy APIs source route reached through the Stripe index. The legacy ACH guide covers collection and use of attached customer bank sources. It does not answer which properties can be corrected in place. The primary evidence for the editable-field restriction at raw line 7 and the Customer-scoped POST and ID inputs at raw lines 18-23 and raw lines 48-62 should be visible in a later reviewed subsection. Preserve the shown version and illustrative metadata-only sample, and avoid generalization to connected-account external bank accounts or modern PaymentMethods. The metadata documentation link at raw lines 61-62 is navigation for other metadata details. This capture supplies no evidence that uneditable bank details can be replaced through this call or that it verifies the account (raw line 7 and raw lines 37-45)."
+  }
+}

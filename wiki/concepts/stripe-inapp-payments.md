@@ -76,6 +76,12 @@ Stripe provides configurable consent and redisplay controls. The April 2026 mobi
 - **CVC recollection**: optional for saved card payments
 - **Card brand filtering**. April PaymentSheet guidance describes client-side filtering of the card form, Apple Pay on iOS and React Native, and Google Pay on Android. Retained SDK declarations exclude Link from this filter. Server Intent confirmation and the EmbeddedPaymentElement configuration are separate. See [[source-stripe-inapp-filter-card-brands]] for version and wallet wording qualifications, including the separate embedded Android wording.
 
+- [[source-stripe-build-subscriptions#November 2026 iOS Mobile Payment Element]] — Native iOS recurring PaymentSheet confirmation and custom-scheme return, with server-verified payment required for delayed methods.
+
+- [[source-stripe-build-subscriptions#November 2026 React Native Mobile Payment Element]] — Subscription integration variant using React Native PaymentSheet.
+
+- [[source-stripe-billing-subscriptions-build-subscriptions-android-payment-element#Server creation and PaymentSheet configuration]] — November Android fixed-price subscription creation and Customer-scoped PaymentSheet setup.
+
 ## Key Facts
 
 - The April and November overviews list 40+ dynamically displayed methods alongside eligible saved methods and a separate 100+ catalog figure, including wallets and custom methods. Available methods depend on the checkout.

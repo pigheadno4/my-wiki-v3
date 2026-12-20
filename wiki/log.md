@@ -4,13 +4,29 @@
 
 Delta for saved-payment-methods iframe sizing; tagged `5.0.442` remains separate. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].
 
+## [2026-12-19] ingest | Stripe S39 documentation
+
+Promoted 4 reviewed Stripe captures across 3 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-12-19] ingest | Direct PayPal v6 sample `a8cdccf`
 
 Full additive ingest for callback-based checkout and save-payment, twelve integration guides, and package import migration. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
 
+## [2026-12-17] ingest | Stripe S38 documentation
+
+Promoted 10 reviewed Stripe captures across 8 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-12-17] ingest | PayPal JS core `12.0.0` and React `11.0.0`
 
 Full additive shared-SHA ingest for v6 default imports, v5/server migration, and the pending script matching fix. See [[paypal-log]] and [[changelog-github-paypal-js]].
+
+## [2026-12-17] ingest | Stripe S37 documentation
+
+Promoted 34 reviewed Stripe captures across 33 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-17] ingest | Stripe S36 documentation
+
+Promoted 88 reviewed Stripe captures across 88 source summaries. See [[stripe-log]] for the catalog changes.
 
 ## [2026-12-13] ingest | PayPal iOS `ad5a8a8` (unreleased)
 
@@ -36,6 +52,10 @@ Manifest-only retained delta for the Checkout Components `5.0.442` pin. See [[pa
 
 Dependency-only delta for loader, React wrapper and Zod. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
 
+## [2026-12-12] ingest | Stripe S35 documentation
+
+Promoted 81 reviewed Stripe captures across 81 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-12-12] ingest | PayPal Checkout Components `5.0.442`
 
 Focused delta for stable and alpha npm publishing. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].
@@ -47,6 +67,10 @@ Focused delta for internal Card Fields cookie-setting propagation. See [[paypal-
 ## [2026-12-12] ingest | PayPal JS core `11.3.1` and React `10.6.2`
 
 One focused delta covering v6 declaration checks, React 19 JSX compatibility, and the PayPal Credit save-payment fix. See [[paypal-log]] and [[changelog-github-paypal-js]].
+
+## [2026-12-06] ingest | Stripe S34 documentation
+
+Promoted 78 reviewed Stripe captures across 76 source summaries. See [[stripe-log]] for the catalog changes.
 
 ## [2026-12-06] ingest | Stripe Android `24.0.0`
 
@@ -72,6 +96,14 @@ Full additive with focused reading; older history preserved. See [[stripe-log]] 
 
 Full additive with focused reading; older history preserved. See [[stripe-log]] and [[changelog-github-stripe-php]].
 
+## [2026-12-06] ingest | Stripe S33 documentation
+
+Promoted 93 reviewed Stripe captures across 78 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-06] ingest | Stripe S32 documentation
+
+Promoted 82 reviewed Stripe captures across 68 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-12-05] ingest | Stripe Node `23.2.0`
 
 Full additive with focused reading; preserved earlier history. See [[stripe-log]] and [[changelog-github-stripe-node]].
@@ -88,6 +120,94 @@ Delta with focused reading; preserved earlier history. See [[stripe-log]] and [[
 
 Full additive ingest with eight exact-SHA supplements covering wallet cancellation, Sessions Donation decline, details callback typing and Drop-in fixes. Preserved earlier history and source count. Details [[adyen-log]], [[source-github-adyen-web]] and [[changelog-github-adyen-web]].
 
+## [2026-12-03] ingest | Stripe S31 documentation
+
+Promoted 80 reviewed Stripe captures across 72 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-03] ingest | Stripe S30 documentation
+
+Promoted 37 reviewed Stripe captures across 35 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-03] ingest | Stripe S29 documentation
+
+Promoted 79 reviewed Stripe captures across 59 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-03] ingest | Stripe S28 documentation
+
+Promoted 72 reviewed Stripe captures across 57 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S27 documentation
+
+Promoted 77 reviewed Stripe captures across 55 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S26 documentation
+
+Promoted 67 reviewed Stripe captures across 48 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S25 documentation
+
+Promoted 69 reviewed Stripe captures across 51 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S24 documentation
+
+Promoted 72 reviewed Stripe captures across 57 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S23 documentation
+
+Promoted 64 reviewed Stripe captures across 40 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S22 documentation
+
+Promoted 35 reviewed Stripe captures across 29 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S21 documentation
+
+Promoted 6 reviewed Stripe captures across 6 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S20 documentation
+
+Promoted 2 reviewed Stripe captures across 2 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S19 documentation
+
+Promoted 31 reviewed Stripe captures across 31 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S18 documentation
+
+Promoted 78 reviewed Stripe captures across 71 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S17 documentation
+
+Promoted 66 reviewed Stripe captures across 64 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S16 documentation
+
+Promoted 69 reviewed Stripe captures across 66 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S15 documentation
+
+Promoted 38 reviewed Stripe captures across 28 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S14 documentation
+
+Promoted 63 reviewed Stripe captures across 46 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S13 documentation
+
+Promoted 55 reviewed Stripe captures across 41 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S12 documentation
+
+Promoted 63 reviewed Stripe captures across 45 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S11 documentation
+
+Promoted 59 reviewed Stripe captures across 55 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S10 documentation
+
+Promoted 59 reviewed Stripe captures across 53 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-11-30] ingest | PayPal v6 Web SDK sample `default-branch@8c60d0d`
 
 Recorded the Nequi and PSE sample-only Address Line 2 validation change. See [[paypal-log]].
@@ -99,6 +219,10 @@ Recorded CLI, remote sync, and Postgres migration changes while preserving the A
 ## [2026-11-30] ingest | Adyen SDK Automation `default-branch@ae7e576`
 
 Recorded the shared generation catalog, PHP generator changes, and SDK PR tooling while retaining the August baseline. See [[adyen-log]].
+
+## [2026-11-30] ingest | Stripe S09 API documentation
+
+Promoted 50 reviewed Stripe API captures across 39 source summaries. See [[stripe-log]] for the catalog changes.
 
 ## [2026-11-30] ingest | Adyen Release Automation Action `default-branch@3a1c5cb`
 

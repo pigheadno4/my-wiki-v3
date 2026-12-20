@@ -1,0 +1,70 @@
+--- wiki/sources/source-stripe-payment-links.md
++++ wiki/sources/source-stripe-payment-links.md
+@@ -2,10 +2,13 @@
+ title: "Stripe Payment Links Overview"
+ type: source
+ date_ingested: 2026-11-09
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payment-links"
+ raw_files:
++  - "stripe-changelog-acacia-2024-12-18-add-trial-days-update-payment-links-api-2026-11-07.md"
++  - "stripe-changelog-acacia-2025-01-27-add-phone-number-collection-update-payment-links-api-2026-11-07.md"
++  - "stripe-changelog-basil-2025-03-31-default-value-payment-links-custom-fields-2026-11-07.md"
+   - "stripe-api-payment-link-retrieve-line-items-2026-11-07.md"
+   - "stripe-api-payment-link-update-2026-11-07.md"
+   - "stripe-payment-links-2026-11-07.md"
+@@ -88,6 +91,24 @@
+ 
+ The update reference limits fixed application fees to links without recurring items and percentage fees to links with at least one recurring item. Percentage fees are between 0 and 100 with at most two decimal places. `subscription_data` also requires a recurring item. Optional items are capped at 10 and count toward the combined limit of 20 line items and optional items (raw lines 113–117, 157–170 and 273–274).
+ 
++- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia recurring Checkout submit type]] — 2024-11-20.acacia reference. Recurring Checkout and ordinary Payment Link submit_type additions.
++
++#### December 2024 Acacia Payment Link trial period update
++
++The `2024-12-18.acacia` changelog adds `subscription_data.trial_period_days` to ordinary Payment Link Update. The change sets the trial length for subscriptions created through the link after the update. The Impact section explicitly scopes the change to those later subscriptions. The introductory hyperlink points to the [[source-stripe-api-payment-link-create|Create]] parameter, while the REST row lists Update. The note gives no trial length bounds or handling for Checkout Sessions already open when the link is updated (changelog raw lines 5–21, 63–70).
++
++#### January 2025 Acacia Payment Link phone collection update
++
++The `2025-01-27.acacia` changelog adds `phone_number_collection` to ordinary Payment Link Update. It lets integrations enable or disable requiring a customer's phone number in an existing link's payment form. Stripe describes this as a change from setting phone collection only at creation. The prose's parameter link goes to the Payment Link object and the REST row lists the Update request (changelog raw lines 5–21, 63–70).
++
++The note does not specify effects on Checkout Sessions already created from the link. See the [[source-stripe-api-changelog#Named release families and preview companions|API changelog]] for release navigation.
++
++#### March 2025 Basil Payment Link custom field defaults
++
++In `2025-03-31.basil`, Stripe adds a `default_value` under each Payment Link `custom_fields[]` branch: `text`, `numeric` and `dropdown`. The REST table lists these nested inputs for both Create and Update and the same three branch fields on the returned [[source-stripe-api-payment-link-object#Items and Checkout settings|Payment Link object]]. The configured value prefills that custom field on the payment page. (Changelog raw lines 5–21 and 63–70.)
++
++This change describes field defaults in the Payment Link API. The note leaves validation, editing and clearing, propagation to already shared links, and UI-specific availability unspecified. Ruby and PHP list no binding change. The other SDK rows list their language-specific field names separately from the REST contract. See [[stripe-payment-links#Checkout Customization|Payment Link checkout customization]] and the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]]. (Changelog raw lines 9–59.)
++
+ ## Embedded buy button
+ 
+ The buy-button flow starts with an existing or new Payment Link and copies a `<script>` loading `https://js.stripe.com/v3/buy-button.js` plus the `<stripe-buy-button>` web component into a website. Simple-button and card-widget designs are described. React mounting remains in the November prose and the older React example; a newer HTML sample does not deprecate React. A revoked publishable key requires updated embed code. Rendering requires a website domain; local testing uses an HTTP server, and a deployed Content Security Policy must allow `https://js.stripe.com` in both `frame-src` and `script-src`. [Buy-button capture](../../raw/stripe-payment-links-buy-button-2026-11-07.md#L7-L47), [older React example](../../raw/stripe-payment-links-buy-button-2025.md#L24-L28).
+@@ -112,6 +133,8 @@
+ 
+ Enable customer-entered promotion codes with `allow_promotion_codes=true`; `prefilled_promo_code` can prefill a shared URL. One-time Payment Links create guest customers by default, so first-time-order-only codes **may not work as expected**; the guide does not say every such code fails. The November guide documents subscription upsell setup on the Dashboard **Price detail** page: selecting an eligible upsell price immediately applies it to eligible links using that price. It does not establish Dashboard exclusivity. A link can offer up to **10 optional items** with initial or adjustable quantities. Product-associated cross-sells appear across eligible links containing that product, but do not appear when the link specifies additional optional items directly. The Node-to-curl promotion-code example and other presentation edits do not establish changed runtime behavior. [New promotion guide](../../raw/stripe-payment-links-promotions-2026-11-07.md#L15-L91), [old promotion guide](../../raw/stripe-payment-links-promotions-2025.md#L16-L99).
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-checkout-optional-items-2026-11-07]] — 2025-03-31.basil reference. Versioned Checkout Session and ordinary Payment Link optional_items.
++
+ ## Retained tracking and shipping guidance
+ 
+ The 2026-04-20 track raw identifies `utm_source`, `utm_content`, `utm_medium`, `utm_term` and `utm_campaign`, with a 150-character UTM limit and `redirect` confirmation behavior for carrying them to the redirect URL. `client_reference_id` is a 200-character reconciliation string on a Checkout Session, not authenticated customer identity. Invalid values can be dropped while checkout still works; shareable URLs must not contain secrets. `checkout.session.completed` supports reconciliation, and delayed bank-debit or voucher methods need additional payment-outcome webhooks. The separately reviewed 2026-11-07 URL-parameter page made editorial and example changes, so this source retains the older track raw as its factual provenance rather than adding a new raw identity. [Historical track guide](../../raw/stripe-payment-links-track-2025.md#L10-L48).
+@@ -122,6 +145,8 @@
+ 
+ - [[source-stripe-checkout-fulfillment]] — Checkout outcomes and fulfillment, including delayed payment methods.
+ 
++- [[raw/stripe-changelog-acacia-2025-01-27-checkout-sudan-shipping-support-2026-11-07]] — 2025-01-27.acacia reference. Versioned SD shipping country enum in Checkout Sessions and ordinary Payment Links.
++
+ ## Related Pages
+ 
+ - [[stripe-payment-links]] — Payment Links concept and reciprocal source route
+@@ -131,6 +156,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-acacia-2024-12-18-add-trial-days-update-payment-links-api-2026-11-07|Payment Link trial-period update, 2024-12-18.acacia]]
++- [[raw/stripe-changelog-acacia-2025-01-27-add-phone-number-collection-update-payment-links-api-2026-11-07|Payment Link phone collection update, 2025-01-27.acacia]]
++- [[raw/stripe-changelog-basil-2025-03-31-default-value-payment-links-custom-fields-2026-11-07|March 2025 Basil Payment Link custom field defaults changelog]]
+ - [[raw/stripe-api-payment-link-retrieve-line-items-2026-11-07|Payment Link line-items API, 2026-11-07]]
+ - [[raw/stripe-api-payment-link-update-2026-11-07|Payment Link Update API, 2026-11-07]]
+ - [[raw/stripe-payment-links-2026-11-07|Payment Links overview, 2026-11-07]] — product table, dynamic eligibility footnote, Checkout Studio private-preview route

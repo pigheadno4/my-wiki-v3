@@ -2,9 +2,12 @@
 title: "Accept a Payment with the Express Checkout Element"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-17
 original_format: webpage
 canonical_url: "https://docs.stripe.com/elements/express-checkout-element/accept-a-payment"
 raw_files:
+  - "stripe-js-elements-object-express-checkout-element-shippingaddresschange-event-2026-11-07.md"
+  - "stripe-js-elements-object-express-checkout-element-shippingratechange-event-2026-11-07.md"
   - "stripe-express-checkout-element-accept-payment-2025.md"
 tags: [stripe, elements, express-checkout, apple-pay, google-pay, paypal, link, klarna, amazon-pay, checkout-sessions, payment-intents, integration-guide, connect]
 ---
@@ -52,6 +55,20 @@ The historical Payment Intents variant can request payer email and phone, shippi
 
 The April guide's sandbox tables include Link OTPs (any other six digits succeed; `000001`, `000002`, and `000003` are error cases), wallet testing and domain/browser prerequisites, Amazon Pay test-card outcomes, and Payment Intents-path Klarna country test data. These are **sandbox fixtures**, not live approvals or current country support. It says Google Pay and Apple Pay cannot be tested from an Indian IP address, even for a non-Indian Stripe account. The detailed fixtures remain in the historical raw, not in the November index.
 
+### November 2026 standard Elements shipping address event
+
+With ordinary, Intent-based Express Checkout, register `expressCheckoutElement.on('shippingaddresschange', handler)` to handle a new address chosen in the payment interface. The event is unavailable for Elements with Checkout Sessions, where shipping address changes are managed through the [[source-stripe-js-custom-checkout-session-object#Display amounts, taxes and shipping|Checkout Session]]. The dated event reference describes updating the Session on the server after the customer completes payment as its alternative to this browser callback. See raw lines 5–24.
+
+For a valid address, call `resolve(payload)`; for an invalid address, call `reject()`. Resolve can include supported line items, Apple Pay recurring or automatic-reload options, and shipping rates. The first rate is the default and PayPal displays only the first ten. See raw lines 23–85.
+
+Browsers may redact the address before confirmation. The archive gives a US example with city, state, and ZIP only. The full shipping address appears on the separate `confirm` event after confirmation in the browser's payment interface. See raw lines 86–98.
+
+### November 2026 standard Elements shipping rate event
+
+With ordinary, Intent-based Express Checkout, `expressCheckoutElement.on('shippingratechange', handler)` receives the customer's newly selected `shippingRate`, including its ID, amount, display name and any delivery estimate. The event is unavailable for Elements with Checkout Sessions, where rate changes are managed through the [[source-stripe-js-custom-checkout-session-object#Display amounts, taxes and shipping|Checkout Session]]. The dated event reference describes updating the Session server-side after payment as the alternative to handling this callback. See raw lines 5–24 and 84–108.
+
+Call `resolve(payload)` for a valid rate or `reject()` for an invalid rate. The resolve payload can carry supported line items, Apple Pay recurring or automatic-reload request options, and shipping rates. The first supplied rate is the default, and PayPal displays only the first ten. The April guide above shows an Elements amount update for its own Payment Intents example. See raw lines 23–85 for the November callback contract.
+
 ## Connect, environment, and disclosure
 
 The Checkout Sessions Connect example creates the Session on the connected account with a `Stripe-Account` request header. The Payment Intents variant scopes the client Stripe instance with `stripeAccount` before creating the Element; its example specifies `apiVersion: '2026-03-25.dahlia'`. These are distinct path examples, not interchangeable secrets or a general version requirement. The guide also instructs registration of each domain where the Element appears. It describes HTTPS for development and production, wallet/browser conditions, and merchant responsibility to disclose Stripe's collection of interaction data and obtain needed rights and consents. Account-specific eligibility, final payment outcome, and current Connect behavior were not tested by this capture.
@@ -74,4 +91,6 @@ The Checkout Sessions Connect example creates the Session on the connected accou
 
 ## Raw Sources
 
+- [[raw/stripe-js-elements-object-express-checkout-element-shippingaddresschange-event-2026-11-07|Standard Express Checkout shipping address event (2026-11-07)]]
+- [[raw/stripe-js-elements-object-express-checkout-element-shippingratechange-event-2026-11-07|Standard Express Checkout shipping rate event (2026-11-07)]]
 - [[raw/stripe-express-checkout-element-accept-payment-2025|Express Checkout Element combined guide, captured 2026-04-21]] — historical detailed evidence.

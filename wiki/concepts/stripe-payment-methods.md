@@ -100,7 +100,7 @@ See [[stripe-dynamic-payment-methods]] for the AI-driven dynamic selection syste
 - [[source-stripe-legacy-apis]] — Dedicated April and November 2026 Sources notices and historical payment mechanics. The separate paired transition guides cover April local-method migration and November’s planned Sources card and legacy Cards cutoff. See the distinct detailed legacy card migration for that procedure.
 - [[source-stripe-cards]] — May and November 2026 cards guide: account-country and customer-country brand matrix, conditional SCA/3DS, EU co-badged choice, and November's qualified UnionPay Apple Pay on the web, eftpos Apple Pay in AUD without manual capture, and Payment Element brand/funding filter
 - [[source-stripe-how-cards-work]] — How cards work: 4-step flow, manual update limits, change default payment method, automatic card updates + fingerprint change
-- [[source-stripe-card-product-codes]] — Card product codes: brand_product field, Visa (41 codes) + Mastercard (200+ codes) reference tables, test cards
+- [[source-stripe-card-product-codes]] — Earlier Visa and Mastercard `brand_product` reference tables and test cards.
 - [[source-stripe-bank-debits]] — Bank debits: 6 methods (ACH/Bacs/AU-BECS/NZ-BECS/ACSS/SEPA), API enums, product/API support matrices, caveats
 - [[source-stripe-ach-direct-debit]] — ACH Direct Debit: T+4/T+2 settlement, mandates, disputes (final), blocked accounts, 180-day refunds, Connect cloning
 - [[source-stripe-secure-remote-commerce]] — May and November 2026 US-only Stripe SRC guide, Masterpass onboarding limits and a dated Confirm example with type `card` and nested `card.masterpass` data.
@@ -112,3 +112,26 @@ See [[stripe-dynamic-payment-methods]] for the AI-driven dynamic selection syste
 - [[source-stripe-legacy-apis#Delete a legacy card and update the default|Delete a legacy card]] — November 2026 Cards API reference for Customer and Recipient defaults after deleting a Card.
 - [[source-stripe-legacy-apis#List a Customer's legacy cards|List a Customer's legacy cards]] — November 2026 API reference for paginated legacy Card inventory beyond the Customer preview.
 - [[source-stripe-api-cards-object|Card object]] — November 2026 API object reference for legacy Card ownership, fingerprints and saved-checkout display.
+
+- [[source-stripe-payment-methods#PaymentMethod REST routes and events]] — November 2026 family map for direct and Customer-scoped operations and PaymentMethod events.
+- [[source-stripe-payment-methods#Create a PaymentMethod directly]] — November 2026 direct creation API, card-data and redisplay conditions, and custom-method scope.
+- [[source-stripe-api-payment-methods-list]] — November 2026 List API for optional Customer or Account filters, redisplay and type scope.
+- [[source-stripe-api-payment-methods-object]] — November 2026 API object schema for type-specific fields, Customer identity and redisplay.
+- [[source-stripe-payment-methods#Retrieve an account-scoped PaymentMethod]] — November 2026 Retrieve API and its separate Customer route.
+
+- [[source-stripe-legacy-apis#November 2026 Attach a Source API]] — Legacy Source attachment eligibility and Customer scope.
+- [[source-stripe-legacy-apis#November 2026 Create a Source API]] — Legacy creation inputs, flow-specific requirements and cloning exception.
+- [[source-stripe-legacy-apis#November 2026 Detach a Source API]] — Legacy detachment and transition to `consumed`.
+- [[source-stripe-legacy-apis#November 2026 Source Object]] — Legacy Source lifecycle, Charge eligibility and object fields.
+- [[source-stripe-legacy-apis#November 2026 Retrieve a Source API]] — Legacy Source retrieval and publishable-key client-secret requirement.
+- [[source-stripe-legacy-apis#November 2026 Update a Source API]] — Legacy partial updates and the transactional-credit order prerequisite.
+
+- [[source-stripe-card-product-codes#November 2026 card product codes]] — Card Product Codes.
+
+- [[source-stripe-api-payment-methods-object#August 2023 platform-scoped bank PaymentMethod fingerprints|August 2023 platform-scoped bank PaymentMethod fingerprints]] — Dated platform-viewer fingerprint rendering for five bank PaymentMethod types.
+
+- [[source-stripe-api-mandates-object#August 2025 preview Mandates List and latest active mandate|August 2025 preview Mandates List and latest active mandate]] — August 2025 preview changelog for listing attached mandates and reading the latest active mandate on a PaymentMethod.
+- [[source-stripe-api-charges-object#August 2025 Basil Charge payment-method transaction IDs|August 2025 Basil Charge payment-method transaction IDs]] — The August 27, 2025 Basil note maps the payment-method `transaction_id` on Charge to ten response branches for matching identifiers customers might provide.
+
+- [[source-stripe-api-payment-methods-object#January 2026 preview Stripe Balance PaymentMethod source type|January 2026 preview Stripe Balance PaymentMethod source type]] — January 2026 preview Stripe balance creation input removal and nullable `source_type` response fields.
+

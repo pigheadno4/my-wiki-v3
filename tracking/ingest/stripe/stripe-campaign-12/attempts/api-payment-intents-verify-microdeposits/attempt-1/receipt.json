@@ -1,0 +1,73 @@
+{
+  "job_id": "api-payment-intents-verify-microdeposits",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/verify_microdeposits",
+  "raw_path": "raw/stripe-api-payment-intents-verify-microdeposits-2026-11-07.md",
+  "raw_sha256": "44b002ae96d376fafda5a1c66b515e42513f545af975c8dbfe92e112cf9320ab",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Two positive integers, in *cents*, equal to the values of the microdeposits sent to the bank account.",
+      "location": "raw/stripe-api-payment-intents-verify-microdeposits-2026-11-07.md:90"
+    },
+    {
+      "text": "`client_secret` (string, Required if using a publishable key.)",
+      "location": "raw/stripe-api-payment-intents-verify-microdeposits-2026-11-07.md:92"
+    },
+    {
+      "text": "A six-character code starting with SM present in the microdeposit sent to the bank account.",
+      "location": "raw/stripe-api-payment-intents-verify-microdeposits-2026-11-07.md:96"
+    },
+    {
+      "text": "Returns a PaymentIntent object.",
+      "location": "raw/stripe-api-payment-intents-verify-microdeposits-2026-11-07.md:100"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Stripe provider index is the entry point."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 23, 241–244, 252–254, 663 and 736–738",
+      "finding": "Routes to PaymentIntent lifecycle and method-specific ACH and ACSS verification guides."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 26–32",
+      "finding": "Provides the server/customer client secret and verified outcome boundaries, without the microdeposit endpoint's auth-specific requirement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-accept-payment.md",
+      "scope": "lines 20–24",
+      "finding": "Discusses ACH method-specific verification routes, separate attempt limits and timeout fallback."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acss-accept-payment.md",
+      "scope": "lines 28–38",
+      "finding": "Covers ACSS verification, its sandbox amounts and delayed payment states. The general REST parameter contract is separate."
+    }
+  ],
+  "findings": [
+    "The endpoint verifies microdeposits by required PaymentIntent ID and returns a PaymentIntent. The amount input is two positive whole cent values and the descriptor input is a six-character code starting SM. The capture labels both optional separately.",
+    "If called with a publishable key, the PaymentIntent client secret is required. The secret-key curl example omits it and uses amount-based verification.",
+    "The shown create fixture enables automatic payment methods and amount 2000, while its separate response fixture uses ACSS, amount 1099, livemode false and status succeeded. This does not demonstrate a universal transition or a complete verification workflow."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing ACH and ACSS guides cover their method flows, but the endpoint adds the exact REST path and publishable-key client-secret prerequisite together with the two input formats. Those are significant for callers implementing the verification request.",
+  "proposed_routing": "Add a Verify microdeposits API entry under the PaymentIntents reference and link it from the lifecycle and ACH/ACSS verification guides. Keep their method-specific timeouts and attempt limits separately attributed.",
+  "uncertainties": [
+    "No exact starting state, required choice or precedence between amounts and descriptor_code, error payload, general retry limit, or guaranteed status transition is stated. The example does not show a full confirmation and deposit workflow or establish live settlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/verify_microdeposits verifies microdeposits using POST /v1/payment_intents/{id}/verify_microdeposits and returns a PaymentIntent (raw line 7, raw lines 18-24, raw lines 84-100). The ID is a required string. Optional amounts uses two positive integers in cents matching the deposits; optional descriptor_code is six characters starting SM. The PaymentIntent client secret is required when using a publishable key (raw lines 86-96). The 2026-10-28.endive secret-key fixture uses amounts 32 and 45. The sample prerequisites show only creating an Intent; the response is a test-mode ACSS example with status succeeded and a different amount from the create fixture (raw lines 9-24, raw lines 29-33, raw line 52, raw lines 57-69, raw line 78). The capture gives no exact errors, starting state, input precedence or general outcome guarantee.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment_intents/verify_microdeposits. The Stripe PaymentIntent lifecycle and ACH/ACSS method sources already describe verification flows, test cases and method-specific failure conditions. Add a narrowly scoped REST entry so an implementer can retrieve the exact operation, publishable-key client-secret prerequisite and verification input formats (raw lines 18-24, raw lines 86-100). These are factual endpoint evidence. The example amounts, ACSS response and succeeded status are fixture evidence (raw lines 18-24, raw lines 57-69, raw line 78). Distinguish from SetupIntent verification and preserve the absence of exact errors, method-general retry rules, field combination rules or guaranteed settlement. Keep verified state and webhook use with the existing lifecycle and bank-debit routes."
+  }
+}

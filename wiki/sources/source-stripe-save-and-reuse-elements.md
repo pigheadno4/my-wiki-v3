@@ -31,6 +31,8 @@ The 2026-04-21 [[stripe]] guide describes two web paths to save payment details 
 - **Charge and recover.** Create and confirm a later off-session PaymentIntent with the saved PaymentMethod and matching customer identity. The guide describes HTTP 402 with `requires_payment_method`. For `authentication_required`, bring the customer back to authenticate that PaymentIntent with its own client secret and `stripe.confirmPayment`. For other failures, the existing PaymentIntent can be retried with replacement details (lines 1065–1190).
 - **Dated API change.** The April manual method-list examples use writable `payment_method_types`. The separately captured `2026-08-26.preview` changelog removes writes on SetupIntent create and update and PaymentIntent create, update and confirm. Requests passing it on those endpoints return HTTP 400 with `payment_method_types_no_longer_supported`. The computed response property remains read-only. See the REST passage at lines 7–34 of [[raw/stripe-changelog-dahlia-2026-08-26-removes-payment-method-types-parameter-from-payment-intents-setup-intents-2026-11-07|Dahlia preview changelog, captured 2026-11-07]].
 
+- [[source-stripe-api-setup-intents-object]] — SetupIntent object ownership and lifecycle reference alongside the Elements workflow.
+
 ## Optional Elements features in the April Setup Intents variant
 
 - **Radar.** Radar does not act on SetupIntents without an initial payment by default in this guide. The Dashboard setting is **Use Radar on payment methods saved for future use** (lines 454–456).

@@ -1,0 +1,77 @@
+{
+  "job_id": "api-subscription-schedules-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscription_schedules/update",
+  "raw_path": "raw/stripe-api-subscription-schedules-update-2026-11-07.md",
+  "raw_sha256": "db7acb2138dfc1d25aa3bab8e4f20891c1a48aff7e76d0de27e4e73886629b65",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    },
+    {
+      "start": 49,
+      "end": 96
+    },
+    {
+      "start": 97,
+      "end": 142
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`release` will end the subscription schedule and keep the underlying subscription running.",
+      "location": "raw/stripe-api-subscription-schedules-update-2026-11-07.md:108"
+    },
+    {
+      "text": "Include its `key` to update an existing pause schedule.",
+      "location": "raw/stripe-api-subscription-schedules-update-2026-11-07.md:123"
+    },
+    {
+      "text": "Note that past phases can be omitted.",
+      "location": "raw/stripe-api-subscription-schedules-update-2026-11-07.md:126"
+    },
+    {
+      "text": "Prorate changes, but leave any prorations as pending invoice items to be picked up on the customer’s next invoice.",
+      "location": "raw/stripe-api-subscription-schedules-update-2026-11-07.md:135"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe material via its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 683-689 and 701-704",
+      "finding": "Indexes Subscription Schedules and the distinct pause route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-schedules.md",
+      "scope": "known end behavior at 19-20; lines 29-38 and 48-60",
+      "finding": "Explains cancel and release, current/future phase replacement, dual proration knobs and propagation."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 27-42 and 298-302",
+      "finding": "Already covers SDK-qualified one-entry pause_schedules, omit-to-keep and empty-string clear. It routes schedule behavior to the source."
+    }
+  ],
+  "findings": [
+    "POST /v1/subscription_schedules/:id updates an existing schedule; ID is required and success returns the updated object. Default settings and metadata are optional.",
+    "end_behavior prose documents default release preserving the subscription and cancel ending it. Enum also lists none and renew without descriptions, a captured contract mismatch.",
+    "pause_schedules supports one entry with optional resumption. Existing entry update uses its key, omission preserves it, and empty string clears it. Past phases can be omitted and time boundaries are contingent between adjacent phases.",
+    "Top-level proration_behavior applies to changes in the current phase billing configuration. Default create_prorations leaves items pending until the next customer invoice; always_invoice forces immediate proration invoicing; none creates no prorations. Endive test response not_started and subscription null remains illustrative."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Current schedule and typed SDK routes already cover the core phase mechanics. The REST update adds keyed pause editing and an end_behavior prose/enum discrepancy worth surfacing at the existing schedule update section.",
+  "proposed_routing": "Add a sourced Update Schedule section under Updating schedules, cross-linking the concept's version-qualified SDK evidence, true pause and top-level versus phase-entry proration contexts.",
+  "uncertainties": [
+    "The capture does not define or prove writable none/renew outcomes, nested pause eligibility, failure shape, or live result. The sample sends release already in its setup and does not demonstrate a changed end outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscription_schedules/update documents the required ID-based schedule POST and object result (raw lines 5-27, 101-105 and 140-142). The end_behavior prose specifies release/default preserving the underlying subscription and cancel ending it, but none and renew appear without semantics (raw lines 107-117). pause_schedules permits one entry, uses its key to update it, preserves it if omitted and clears it on empty string. Phases share adjacent end/start boundaries and past phases can be omitted. Top-level proration_behavior for current-phase billing changes defaults to pending proration items, always_invoice invoices immediately and none disables proration (raw lines 122-138). The Endive test fixture shows not_started, no subscription and release configured, without proving that later release occurred (raw lines 23-27 and 60-99). Exact errors and eligibility are unspecified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/subscription_schedules/update through the indexed Subscription Schedules guide. It already covers phase replacement and two proration settings, and the concept covers the SDK-specific pause fields. Add the factual REST pause schedule update key, preservation/clear rules and current-phase proration behavior, and record the end_behavior prose versus enum difference without interpreting undocumented options (raw lines 107-138). The nested links are navigation. Preserve the Endive and non-live fixture scope (raw lines 23-27 and 60-99)."
+  }
+}

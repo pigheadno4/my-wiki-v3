@@ -1,0 +1,135 @@
+{
+  "job_id": "get-started-data-migrations-payment-method-imports",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/data-migrations/payment-method-imports",
+  "raw_path": "raw/stripe-get-started-data-migrations-payment-method-imports-2026-11-07.md",
+  "raw_sha256": "e304e8bce9ec0dcbcff36b3486ec32359f920d1e4054407f6de50b8482d987fb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 56
+    },
+    {
+      "start": 57,
+      "end": 108
+    },
+    {
+      "start": 109,
+      "end": 153
+    },
+    {
+      "start": 154,
+      "end": 202
+    },
+    {
+      "start": 203,
+      "end": 258
+    },
+    {
+      "start": 259,
+      "end": 311
+    },
+    {
+      "start": 312,
+      "end": 365
+    },
+    {
+      "start": 366,
+      "end": 415
+    },
+    {
+      "start": 416,
+      "end": 469
+    },
+    {
+      "start": 470,
+      "end": 522
+    },
+    {
+      "start": 523,
+      "end": 576
+    },
+    {
+      "start": 577,
+      "end": 631
+    },
+    {
+      "start": 632,
+      "end": 685
+    },
+    {
+      "start": 686,
+      "end": 741
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Marking a card as default during import overrides an existing customer’s current default payment method, if set.",
+      "location": "raw/stripe-get-started-data-migrations-payment-method-imports-2026-11-07.md:36"
+    },
+    {
+      "text": "If you choose bank accounts, we don’t notify your customers about the migration.",
+      "location": "raw/stripe-get-started-data-migrations-payment-method-imports-2026-11-07.md:148"
+    },
+    {
+      "text": "Your current payment processor must cancel your existing mandates before we execute the import on the bulk change date.",
+      "location": "raw/stripe-get-started-data-migrations-payment-method-imports-2026-11-07.md:309"
+    },
+    {
+      "text": "Uses the same `mandate_reference` as your original agreement.",
+      "location": "raw/stripe-get-started-data-migrations-payment-method-imports-2026-11-07.md:373"
+    },
+    {
+      "text": "If you provide neither an email address nor a full address, the PAD fails to import.",
+      "location": "raw/stripe-get-started-data-migrations-payment-method-imports-2026-11-07.md:568"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "247–271, 678–680",
+      "finding": "Bank debit methods and external-processor migration and subscription migration already have separate routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-migration.md",
+      "scope": "20–41",
+      "finding": "Existing migration decision matrix links PAN import as a step and can cross-route exact rail-specific imports."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-migrate-from-processor.md",
+      "scope": "11–24",
+      "finding": "Existing Stripe-managed and manual migration paths do not cover the import format, certification and email consequences here."
+    },
+    {
+      "path": "wiki/sources/source-stripe-nz-becs-migrate-from-processor.md",
+      "scope": "18–32",
+      "finding": "Existing customer notifications and manual SetupIntent route uses different wording for pre-debit timing."
+    }
+  ],
+  "findings": [
+    "Card imports offer `pm_` or `card_`; an unspecified default selects the first legacy card but leaves no default for PaymentMethod or Source. Explicit default can override an existing default. Apple Pay DPAN requires representative assistance and processor DPAN, expiry and transaction ID; other wallet tokens require new payment methods. Skipping expired cards does not prevent CAU updates or possible fees on remaining cards. Preserve SCA transaction-ID and Stripe Tax address conditions and Japan migration disclosure (raw lines 9-86, 111-132).",
+    "ACH migration requires holding or collecting compliant mandates, with certification, retention/evidence and WEB account validation responsibilities. `ba_` produces no migration email; `pm_` with email sends post-import confirmation requiring no action (raw lines 134-211).",
+    "Bacs uses supported business locations, Dashboard activation, SUN choice, signed defect-free deed, sponsor-bank approval, advance notice under the existing SUN and cancellation by the prior processor before import. The documented timeline is approximate with distinct business-day milestones (raw lines 213-359).",
+    "SEPA imports are PaymentMethods preserving existing agreement and mandate reference. Notify customers before migration; per-debit notice is separate and automatic by default. Non-EU IBANs require address line 1 and ISO country (raw lines 361-497).",
+    "PAD imports require verified pre-authorized mandates, customer migration notice, and choice of automatic, on-demand or both. Neither email nor full address causes import failure, and interval and combined schedules require description (raw lines 499-582).",
+    "AU and NZ imports create `pm_` with replacement authorization records representing the original agreements. New-user default transaction and weekly limits are AUD/NZD 10,000 respectively. AU migration notice is at least 30 days before first debit and includes updated DDR/DDRSA and link; NZ is at least 10 days, with separate confirmation and debit notice treatment (raw lines 584-737).",
+    "Documented exports use UTF-8 CSV with LF delimiters, proper quoting and blank fields, consistent column count and Stripe PGP before SFTP for sensitive data. The final section describes error log, CSV or JSON ID mapping and `old_id` Customer metadata (raw lines 95-109, 158-172, 323-337, 463-477, 527-541, 627-641, 701-741)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "One dated method-import source is needed for rail-specific transfer and consent requirements, defaults, file validation, and cutover or failure behavior across existing product silos.",
+  "proposed_routing": "Add dated migration source under wiki/stripe-index.md#Sources alongside the bank debit and migration entries. Cross-link from wiki/sources/source-stripe-subscriptions-migration.md#Related Pages and as the managed-import continuation from existing ACH and NZ BECS processor migration sources.",
+  "uncertainties": [
+    "The November guide gives 10 days before each NZ debit in this migration workflow (raw line 690), while the existing dedicated NZ migration source’s Customer Notifications section describes no later than debit day as general scheme timing. Preserve both scoped statements and do not infer that one overrides the other.",
+    "The AU prose advises debit notifications and calls sending optional, while the field table states signup and debit emails are required, with customer email required in migration inputs. Preserve the wording difference (raw lines 614-618, 645-651).",
+    "The guide’s signed deed and notification images and linked PAN intake, support, legal, security and export materials are navigation. The guide does not establish an individual transfer, eligibility, exemption or settlement outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/data-migrations/payment-method-imports documents Stripe-managed processor imports across seven rails. Cards can use `pm_` or `card_`. An unspecified legacy card defaults to the first imported, whereas `pm_`/`src_` get no default, and an explicit default overwrites an existing default. Apple Pay DPAN needs Stripe representative coordination and DPAN, expiry and network transaction ID from the old processor, while other wallet cards need new methods. CAU can update non-expired cards and incur fees even when expired cards are skipped. Network IDs support SCA exemption requests and are required for impacted merchants; Stripe Tax requires specified address fields. Japanese merchants without 3DS are instructed to disclose this on the intake form, with a stated default migration interpretation rather than a verified exemption (raw lines 9-132). ACH supports `ba_` or `pm_`, certifies held mandates, retains merchant evidence duties and requires WEB debit account validation. `ba_` sends no migration email and `pm_` with customer email sends automatic post-import confirmation without action (raw lines 134-211). Bacs requires activation, SUN choice, signed deed without invalidating marks, sponsor-bank approvals, customer notice and old-processor cancellation before import. The approximate six-week planning and T+0/3/5/7 business-day milestones follow the bulk-change process (raw lines 213-359). SEPA imports as PaymentMethods retaining the mandate reference and underlying agreement, with advance migration notice, separate debit emails and required address line 1 and country for non-EU IBANs (raw lines 361-497). PADs require pre-authorized mandates and advance migration notice, support automatic, on-demand or both, require schedule descriptions for interval and combined schedules, and fail import without email or full address (raw lines 499-582). AU and NZ BECS import as `pm_` with replacement DDR/DDI representing the original agreements, and list new-user 10,000 AUD/NZD transaction and weekly limits. Migration notice is at least 30 days before first AU debit with DDR/DDRSA updates and link, or 10 days before first NZ debit. NZ separately states confirmation within five days and notice at least ten days before each debit; AU prose and field table use different wording for debit notification (raw lines 584-737). The per-rail file instructions specify UTF-8 CSV, LF, quoting and PGP-protected sensitive files over SFTP; the final section documents error logging, mapping output and `old_id` Customer metadata (raw lines 95-109, 158-172, 323-337, 463-477, 527-541, 627-641, 701-741). The capture gives no individualized approval or actual successful transfer.",
+    "Q2": "Use source_required for https://docs.stripe.com/get-started/data-migrations/payment-method-imports. Create one dated cross-rail import source reachable from `wiki/stripe-index.md#Sources`, with scoped links from `wiki/sources/source-stripe-subscriptions-migration.md#Related Pages`, `wiki/sources/source-stripe-ach-migrate-from-processor.md#Key Details`, and `wiki/sources/source-stripe-nz-becs-migrate-from-processor.md#Customer Notifications`. Existing routes address separate subscription, ACH or NZ migration workflows. This guide adds card default and wallet/CAU behavior, ACH certification, Bacs cutover, SEPA mandate reference, PAD row failure conditions and AU/NZ notice constraints (raw lines 23-86, 134-359, 367-497, 499-582, 584-737). Preserve the guide’s distinct AU notification wordings and NZ migration/pre-debit intervals, including the existing NZ route’s different general deadline wording. The linked intake, export, scheme, legal and template resources provide navigation within this evidence boundary (raw lines 215-269, 285-301, 614-651, 684-692)."
+  }
+}

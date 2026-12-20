@@ -1,0 +1,73 @@
+{
+  "job_id": "api-sources-detach",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/sources/detach",
+  "raw_path": "raw/stripe-api-sources-detach-2026-11-07.md",
+  "raw_sha256": "7f8bdbc5cae716ee0d67745fd4bd9cafae78c763d8a945d2c99d2cca60a60b6e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 41
+    },
+    {
+      "start": 42,
+      "end": 80
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The status of a source is changed to `consumed` when it is detached and it can no longer be used to create a charge.",
+      "location": "raw/stripe-api-sources-detach-2026-11-07.md:7"
+    },
+    {
+      "text": "/v1/customers/{{CUSTOMER_ID}}/sources/{{SOURCE_ID}}",
+      "location": "raw/stripe-api-sources-detach-2026-11-07.md:21"
+    },
+    {
+      "text": "\"status\": \"consumed\"",
+      "location": "raw/stripe-api-sources-detach-2026-11-07.md:66"
+    },
+    {
+      "text": "`customer_id` (string, required)",
+      "location": "raw/stripe-api-sources-detach-2026-11-07.md:75"
+    },
+    {
+      "text": "Returns the detached Source object.",
+      "location": "raw/stripe-api-sources-detach-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 23–25 and exact detach search",
+      "finding": "Indexes the Legacy APIs source and does not expose a dedicated Source detach lookup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "Lines 185–201",
+      "finding": "Describes the migration and consumption context for Sources. The capture adds an independent consumption trigger on detachment."
+    }
+  ],
+  "findings": [
+    "DELETE `/v1/customers/{customer_id}/sources/{id}` detaches a Source from its Customer and requires both IDs.",
+    "The detached Source becomes consumed and cannot be used to create a charge, including the sample whose usage remains reusable.",
+    "The Endive test response still contains a Customer field. The shown snippet sets up the Customer and Source without showing attachment.",
+    "The operation returns the detached Source object. Invalid-ID, unattached-object and retry outcomes are unspecified."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The irreversible charge usability consequence is material for legacy migration and the existing Source lifecycle does not cover detachment as the cause.",
+  "proposed_routing": "Add a dated Detach a Source API section under Legacy APIs → Sources API Concepts, keeping the existing migration and new-integration scope visible.",
+  "uncertainties": [
+    "The fixture’s returned Customer value and missing attachment setup do not resolve response representation or imply an ongoing attachment.",
+    "The capture does not describe re-detach, invalid identifiers or the charge error code."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/sources/detach documents `DELETE /v1/customers/{customer_id}/sources/{id}` to detach a Source from a Customer. Both IDs are required. The Source becomes `consumed` and cannot be used to create a charge, and the endpoint returns the detached Source (raw line 7, raw lines 18-24, raw lines 73-80). The `2026-10-28.endive` snippet’s setup creates a Customer and an ACH credit transfer Source and shows no attach step. The test fixture reports `consumed` while keeping `usage: reusable` and a `customer` value. The capture does not resolve the representation or give error and repeat-call behavior (raw lines 9-16, raw line 23, raw lines 39-45, raw lines 64-80).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/sources/detach under the Stripe Legacy APIs Sources route. Existing documentation explains historical source use and migration. This capture adds factual detachment by both IDs and the monetary-use consequence of `consumed`, beyond a simple association change (raw line 7, raw lines 18-24, raw lines 73-80). Preserve the legacy scope and example-only inconsistency: the non-live fixture still shows the Customer and reusable usage. Do not derive current access, reattachment behavior or a charge error code (raw lines 9-16, raw lines 43-45, raw lines 64-71)."
+  }
+}

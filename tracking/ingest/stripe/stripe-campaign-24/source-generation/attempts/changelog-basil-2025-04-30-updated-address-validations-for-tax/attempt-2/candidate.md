@@ -1,0 +1,42 @@
+---
+title: "November 2026 Update an Accounts v2 Account API"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/v2/core/accounts/update"
+raw_files:
+  - "stripe-changelog-basil-2025-04-30-updated-address-validations-for-tax-2026-11-07.md"
+  - "stripe-api-v2-core-accounts-update-2026-11-07.md"
+tags: [stripe, accounts-v2, connect, api-reference]
+---
+
+## Update a configured Account
+
+`POST /v2/core/accounts/{id}` returns an Account. Optional inputs include an Account Token, product configurations, contact fields, Dashboard, defaults, identity, metadata, and response `include`. The include selectors cover each configuration separately, plus identity, defaults, active requirements, and future requirements. The Endive request changes profile and identity details and requests both parent objects in its response. The response lists Customer and Merchant in `applied_configurations` and includes the identification number type without its submitted value. The request does not set configurations, and the capture gives no before/after evidence of applying either role. (Raw lines 5–85 and 87–151.)
+
+## Configuration and identity constraints
+
+- Express Dashboard requires application fee and loss collectors. An application loss collector also requires an application fee collector. Accept terms before adding Merchant, and when Stripe collects requirements, terms acceptance on the account's behalf is disallowed. Capability availability can depend on Dashboard, entity type, country, and loss collector. Related capability and configuration dependencies can prevent deactivation, and a deactivated configuration cannot be updated. (Raw lines 157–194 and 246.)
+- `defaults.currency` is immutable after activation. An identity field can become immutable based on account state. The table separately lists `identity_country_required` and says setting identity fields is unsupported when the Account is only configured as a customer. Some other error rows explicitly describe account creation or initially creating a configuration. Their wording does not establish conditions for every update. (Raw lines 164–180, 182, 199–214 and 249.)
+- The table lists incompatible fields alongside `account_token`, token reuse with a different idempotency key, token expiry and invalid tokens. It rejects v1 Account IDs, v1 Customer IDs, v1 token IDs, and v1 External Account IDs supplied through `defaults.payout_methods` in v2. Other listed errors include 404 `not_found`, 409 for retry parameters that differ, and 429 for update concurrency, with no numeric limit given. (Raw lines 225–259.)
+
+### April 2025 preview Stripe Tax identity address validation
+
+The Accounts v2 announcement for `2025-04-30.preview` describes setting `validate_location` on the Customer configuration to validate the identity address for Stripe Tax and prevent an update to an address unusable for tax calculations. The note names the setting and its configuration. It gives no full request path, selector values, or error code, and leaves applicability to customer-only versus mixed-configuration Accounts unspecified. The direct REST upgrade used `Stripe-Version: 2025-04-30.preview`. (April raw lines 7–15 and 17–26.)
+
+The November 2026 Accounts v2 Update reference separately lists HTTP 400 `cannot_use_validate_location_on_customer_create` for setting `automatic_indirect_tax.validate_location` when initially creating a Customer configuration, and HTTP 400 `unsupported_identity_field_for_configs` for setting identity fields when the account is configured only as a customer. Those are distinct conditions in the November Update error table (November raw lines 182 and 249). For Accounts v2 customer routing, see [[source-stripe-accounts-v2-use-accounts-as-customers#Overview|Represent Customers with Accounts v2]]. Customer v1 is a separate [[source-stripe-billing-taxes-collect#Stripe Tax — Customer v1 subscription flow in the May capture|tax collection flow]].
+
+## Related Pages
+
+- [[stripe|Stripe]]
+- [[stripe-accounts-v2#Accounts and configurations|Accounts v2 account operations]]
+- [[source-stripe-api-v2-core-accounts-create#Customer-only identity fields|Accounts v2 Create and the separately scoped customer-only identity discrepancy]]
+- [[source-stripe-api-v2-core-accounts-object|Accounts v2 Account Object]]
+- [[source-stripe-api-includable-response-values|API v2 response shaping]]
+- [[source-stripe-accounts-v2-use-accounts-as-customers|Represent Customers with Accounts v2]]
+
+## Raw Sources
+
+- [[raw/stripe-changelog-basil-2025-04-30-updated-address-validations-for-tax-2026-11-07|April 30, 2025 preview Stripe Tax address validation changelog]]
+- [[raw/stripe-api-v2-core-accounts-update-2026-11-07|November 2026 Accounts v2 Update Account reference]]

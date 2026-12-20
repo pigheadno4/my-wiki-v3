@@ -1,0 +1,115 @@
+--- wiki/concepts/stripe-usage-based-billing.md
++++ wiki/concepts/stripe-usage-based-billing.md
+@@ -12,6 +12,16 @@
+ > [!warning] Contradiction
+ > The earlier “current approach” wording reflected the Meter-based guide, while the November guide now recommends Metronome for new integrations. The capture does not establish account-specific Metronome eligibility or removal of Billing Meters.
+ 
++The [[source-stripe-usage-based-billing-how-it-works#November 2026 usage-based billing routes|November basic-billing overview]] recommends Metronome for new usage-based integrations, including when adding usage pricing to an existing flat-rate subscription. It says existing Billing Meters users need not migrate and describes fuller basic-billing compatibility with Connect, Checkout, Adaptive Pricing and Workflows. Individual configurations and eligibility remain unspecified.
++
++The [[source-stripe-billing-subscriptions-usage-based-compare-metronome|November Stripe comparison]] retains support for existing Billing Meters. It distinguishes invoice-time basic credit reconciliation from real-time drawdown and shows limited Checkout support for the Metronome billing path, with custom API calls and webhook configuration. Existing Stripe Subscription Checkout has a separate scope in the documented side-by-side architecture.
++
++- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration]] — Stripe-to-Metronome catalog and object mapping, metric keys and selection of standalone or same-Customer side-by-side invoicing.
++
++- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers]] — Month-boundary parity testing with unbillable Metronome invoices and a distinct period-end cutover.
++
++- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-scope-your-migration]] — Stripe-to-Metronome planning inventory for ingestion, dimensions, pricing, credit grants, reporting and access controls.
++
+ ## Ingestion Methods
+ 
+ Three ways to send meter events to Stripe:
+@@ -28,6 +38,11 @@
+ For historical LLM token billing at `stripe/ai` commit `1953b6c`, Stripe's retained `@stripe/token-meter@0.1.0` implementation sends Billing v2 meter events with customer, token count, provider/model, and input/output token type. Its fire-and-forget path catches and logs delivery errors without interrupting model generation. Production use therefore needs independent monitoring, reconciliation, and replay/recovery controls to avoid silent usage undercount.
+ 
+ At `1bb4869`, the repository deprecates this package and `@stripe/ai-sdk` with no further updates and refers readers to Stripe's Token Billing documentation. This does not establish availability or a drop-in migration path. See [Stripe AI repository evidence](../sources/stripe/github/source-github-ai.md).
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy]] — Legacy reporting by Subscription Item ID, pre-Basil RawRequest for SDK maintenance, legacy aggregation and billing-threshold rules.
++- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — Legacy migration with ongoing version-pinned Usage Records, parallel Meter Events and a same-Product Price switch. New Meter Events affect invoices after the subscription moves to the new Price.
++- [[source-stripe-billing-subscriptions-usage-based-legacy-recording-usage]] — Report quantity by Subscription Item with idempotency and a current-period timestamp. The clock-drift exception belongs only to legacy `sum` reporting.
++- [[source-stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade]] — Temporary classic-mode maintenance for legacy Usage Records. Requires SDK `RawRequest` support and illustrates an Acacia pin on each affected request.
+ 
+ ## Lifecycle
+ 
+@@ -130,6 +145,8 @@
+ 
+ > [!warning] Contradiction
+ > The May and November guide prose says 0.04 USD per hundred units, but the Dashboard tier says 0.04 USD per unit and the API tier has `unit_amount_decimal=4` in USD. Confirm the intended basis before implementing the sample rate; the captures contain no executed invoice result.
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy-pricing-models]] — Legacy metered arrears, persistent licensed quantities, combined pricing fixtures and decimal minor-unit amounts.
+ 
+ ## Credit Grants
+ 
+@@ -170,6 +187,8 @@
+ 
+ - [[source-stripe-usage-based-billing-credits-setup#Update a Credit Grant API|Update a Credit Grant API]] — November 2026 API reference for updating an existing grant's expiry or metadata.
+ 
++- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers#Recreate remaining Stripe credit balances]] — Manually recreate the remaining balance and preserve priority, expiration and applicability. Its optional threshold cutover separately gates auto-recharge.
++
+ ## Subscription Management
+ 
+ **Transform quantity** — divide reported usage before pricing: `transform_quantity: { divide_by: 60, round: 'up' }`. Not compatible with tiered pricing.
+@@ -177,11 +196,45 @@
+ **Mid-cycle price updates:**
+ 
+ - `billing_mode=flexible`: creates invoice item for prior metered usage immediately; `proration_behavior='none'` skips billing the removed price.
++
++  The [[source-stripe-usage-based-billing-manage-setup#November 2026 manage billing setup|November guide]] qualifies the May flexible-swap summary. Rate usage at the Price in effect when it occurred. For the pre-swap amount, `none` skips it, `create_prorations` places it on the next or period-end invoice, and `always_invoice` issues an invoice immediately. Distinguish May’s at-swap line-item creation from invoice issuance. In classic billing, a threshold invoice generated at the old Price before the swap stays chargeable without offsetting later usage at the new Price.
+ - `billing_mode=classic`: only usage after the update is billed at new price; pre-update usage lost unless re-reported or `billing_cycle_anchor=now` reset. Threshold invoices at old price still charged but don't offset end-of-period usage.
+ 
+ **Backdated subscriptions**: record usage first, then create subscription with `backdate_start_date` (Unix timestamp). Flexible: appears on first invoice. Classic: appears on next cycle invoice.
+ 
+ **Cancellation**: no proration supported. Canceled subscriptions cannot be reactivated — create new subscription. `cancel_at_period_end=true` reversible before period end. Final invoice includes all metered usage from last period.
++
++When Metronome runs alongside Stripe Subscriptions, the two systems create separate usage and recurring invoices on the same Stripe Customer. Metronome sends invoice data to Stripe, and Stripe payment status syncs back to Metronome. See [[source-stripe-billing-how-metronome-works-with-stripe]].
++
++- [[source-stripe-usage-based-billing-how-it-works#November 2026 usage-based billing routes]] — Billing subscriptions usage based.
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy]] — Billing subscriptions usage based legacy.
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — Billing subscriptions usage based legacy migration guide.
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy-pricing-models]] — Billing subscriptions usage based legacy pricing models.
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy-recording-usage]] — Billing subscriptions usage based legacy recording usage.
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade]] — Billing subscriptions usage based legacy sdk upgrade.
++
++- [[raw/stripe-billing-subscriptions-usage-based-v1-use-cases-2026-11-07]] — November usage-based pricing-model navigator for pay as you go, flat fees with overages, and credit-based pricing.
++
++- [[raw/stripe-billing-subscriptions-usage-based-advanced-compare-2026-11-07]] — Billing subscriptions usage based advanced compare.
++
++- [[source-stripe-billing-subscriptions-usage-based-analytics]] — Billing subscriptions usage based analytics.
++
++- [[raw/stripe-billing-subscriptions-usage-based-billing-credits-implementation-guide-2026-11-07]] — Billing subscriptions usage based billing credits implementation guide.
++
++- [[source-stripe-billing-subscriptions-usage-based-compare-metronome]] — Billing subscriptions usage based compare metronome.
++
++- [[raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-2026-11-07]] — Billing subscriptions usage based migrate to metronome.
++
++- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration]] — Billing subscriptions usage based migrate to metronome design your migration.
++
++- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers]] — Billing subscriptions usage based migrate to metronome migrate existing customers.
++
++- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-scope-your-migration]] — Billing subscriptions usage based migrate to metronome scope your migration.
+ 
+ ## Monitoring and Alerts
+ 
+@@ -210,6 +263,10 @@
+ The November 7, 2026 [Billing Alerts Create API reference](https://docs.stripe.com/api/billing/alert/create) also shows a usage-threshold request with a meter, `gte=10000` and `recurrence=one_time` that omits `usage_threshold.filters`. Its sample response is active. The API reference leaves the resulting customer scope unspecified. See [[source-stripe-usage-based-billing-alerts-setup]] for both example routes.
+ 
+ The November 7, 2026 [[source-stripe-api-billing-alert-notifications-object|Billing Alert Notification object reference]] distinguishes the notification record, its generating `alert` ID, and its delivered `notification_event` ID. Stripe describes limited Events API retrieval and recommends retaining the full event payload at webhook delivery time for long-term audit.
++
++- [[source-stripe-billing-subscriptions-usage-based-legacy#Legacy billing thresholds]] — Legacy thresholds can invoice mid-cycle. The guide excludes anchor reset with `last_ever` and threshold evaluation during the final 24 hours before subscription end.
++
++The [[source-stripe-billing-subscriptions-usage-based-analytics|Meter Usage Analytics API]] is a request-access public preview for customer usage over time, with dimension grouping and multiple-meter queries. It has its own 100-request-per-second account limit and exposes `data_refreshed_at` because results can lag. The guide’s response and chart fixtures use different field names.
+ 
+ ## Invoice Finalization Grace Period
+ 
+@@ -246,7 +303,7 @@
+ ## Sources
+ 
+ - [[source-stripe-usage-based-billing-how-it-works]] — dated basic Billing Meters lifecycle and six definitions, with Stripe's 2026-11-07 Metronome recommendation for new integrations and asynchronous summary qualification
+-- [[source-stripe-usage-based-billing-use-cases]] — three pricing model index: pay-as-you-go, flat fee + overages (v1 only), credit-based
++- [[source-stripe-usage-based-billing-use-cases]] — pricing model navigator for pay as you go, flat fee plus overages, and credit-based pricing.
+ - [[source-stripe-usage-based-billing-payg]] — May and November 2026 pay-as-you-go Billing Meters guide; November recommends Metronome for new integrations while existing Billing Meters integrations need not migrate.
+ - [[source-stripe-usage-based-billing-flat-fee-overages]] — captured flat fee + overages example: Meter API, graduated metered and licensed prices, scoped Accounts v2/Customers v1 routes, contradictory rate wording, and qualified invoice timing
+ - [[source-stripe-usage-based-billing-credits]] — May and November 2026 basic Billing Meters credit-based pricing guide: invoice-time grants, scoped Accounts v2/Customers v1 routes, balance and funding examples, with Stripe's dated Metronome recommendation for new integrations

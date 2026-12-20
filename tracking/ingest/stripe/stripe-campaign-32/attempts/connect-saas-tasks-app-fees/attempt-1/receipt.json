@@ -1,0 +1,73 @@
+{
+  "job_id": "connect-saas-tasks-app-fees",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/saas/tasks/app-fees",
+  "raw_path": "raw/stripe-connect-saas-tasks-app-fees-2026-11-07.md",
+  "raw_sha256": "7ec14d195e88d35ec6a6f0e65817bcf2c11d92eb1044caeedc791a0da4ad5670",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 142
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The application fee collected is capped at the captured amount of the charge.",
+      "location": "raw/stripe-connect-saas-tasks-app-fees-2026-11-07.md:20"
+    },
+    {
+      "text": "Application fees for direct charges are created asynchronously by default.",
+      "location": "raw/stripe-connect-saas-tasks-app-fees-2026-11-07.md:29"
+    },
+    {
+      "text": "Using gross settlement introduces a risk that your connected accounts fail to pay fees at the end of the month.",
+      "location": "raw/stripe-connect-saas-tasks-app-fees-2026-11-07.md:43"
+    },
+    {
+      "text": "must have both the merchant and customer",
+      "location": "raw/stripe-connect-saas-tasks-app-fees-2026-11-07.md:51"
+    },
+    {
+      "text": "Application fees are visible as soon as they’re ledgered, but aren’t linked to an invoice ID until the invoice is generated at the end of the billing window.",
+      "location": "raw/stripe-connect-saas-tasks-app-fees-2026-11-07.md:134"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–8",
+      "finding": "Root Stripe provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 4433–4463",
+      "finding": "Connect charges and Marketplace application fee routing with adjacent Margin Reports and network cost passthrough."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md",
+      "scope": "lines 19–37, Fees and losses",
+      "finding": "Fee collector and separate direct-charge fee payer guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-network-cost-passthrough-platforms.md",
+      "scope": "lines 12–26, Manage the pricing scheme and Report and reconcile network costs",
+      "finding": "IC++ pricing and reporting context for a distinct fee type."
+    }
+  ],
+  "findings": [
+    "SaaS application fee pricing and reporting cover direct-charge fee creation timing and default net settlement.",
+    "Gross settlement is a separate private preview for eligible Accounts v2 merchant plus customer configurations and specified geography. It collects fees later and adds nonpayment risk.",
+    "Dashboard and Fee Config Scheme activation have separate start constraints. The capture describes monthly UTC aggregation and invoice-link timing."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This combines a documented direct-charge fee lifecycle with a distinct gross settlement preview and reconciliation workflow, beyond current Marketplace and fee-payer navigation.",
+  "proposed_routing": "Add wiki/sources/source-stripe-connect-saas-tasks-app-fees.md to wiki/stripe-index.md#Connect charges, transfers and payouts. Link from wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md#Fees and losses and wiki/sources/source-stripe-connect-network-cost-passthrough-platforms.md#Report and reconcile network costs.",
+  "uncertainties": [
+    "No account-specific preview admission, fee, debit, fallback invoice or reconciliation result is shown.",
+    "The future-midnight first-time exception states its condition only. The text does not establish a generally permitted replacement start timestamp."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/saas/tasks/app-fees — The November 7 SaaS guide documents application fees via the Dashboard Platform Pricing Tool for platforms paying Stripe fees or by PaymentIntent with override precedence. The fee amount must be positive and below the charge amount, with collection capped at amount captured. The guide bars application fees for platforms outside Brazil with Brazilian connected accounts. The BalanceTransaction breaks fees down and ApplicationFee.amount supports reporting. For direct charges fee objects are async by default, and expanding application_fee at charge creation makes creation synchronous at added latency. application_fee.created notifies async creation (raw lines 9-31). Net settlement deducts the fee before funds reach the connected balance. The private-preview gross setup settles the full transaction, accrues qualifying platform fees and invoices or debits the account later, with nonpayment risk. Platform and connected account must be in the US or Canada, at least one listed fee type applies, and Accounts v2 needs both merchant and customer configurations (raw lines 33-55). Dashboard scheduling begins at midnight UTC at least one day ahead and missing bank account or failed debit sends an invoice. API uses FeeConfigScheme end_of_billing_window with exact future-midnight starts_at except first activation for an account without network cost passthrough. The automatic debit example uses a US ACH or Canadian ACSS PaymentMethod in merchant.gross_settlement.payment_method with 2026-10-28.preview shown on the Account request. The aggregation window follows UTC calendar months and ledgered Application Fees link to an invoice only once generated (raw lines 65-134). No fee or settlement was observed.",
+    "Q2": "https://docs.stripe.com/connect/saas/tasks/app-fees — Recommend source_required for the dates, eligibility and distinct billing and reconciliation workflow missing from the existing Marketplace and Accounts v2 fee-payer routes. Add the proposed Connect charges source and link its exact Accounts v2 Fees and losses and network passthrough reporting contexts. Preserve default net versus per-account private-preview gross settlement, direct-charge async vs expanded timing, Dashboard vs API start timing, first-time exception and fixture-only preview version (raw lines 14-51 and raw lines 65-118). Margin and balance reporting links are related authorities. This guide documents the different fee ledger and invoice linkage timing without showing an actual reconciliation (raw lines 124-142)."
+  }
+}

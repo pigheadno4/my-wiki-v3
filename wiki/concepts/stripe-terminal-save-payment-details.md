@@ -57,6 +57,8 @@ See the separate iOS and Android 6.0.0 sections below for the consent and model 
 
 **Mobile wallets**: saved wallets get `allow_redisplay=limited`; must use `off_session=true` when charging; if customer is present in checkout flow, use Apple Pay / Google Pay integrations directly instead.
 
+- [[source-stripe-terminal-save-directly#November 2026 Terminal Process SetupIntent API]] — required Reader, SetupIntent and redisplay inputs, and the Reader response.
+
 ### Save After Payment: PaymentIntent Flow
 
 The in-person transaction charges the card and requests a reusable payment method. Follow-up `generated_card` charges are card-not-present and do not receive card-present liability-shift or pricing benefits.
@@ -116,7 +118,9 @@ const paymentIntent = await stripe.paymentIntents.create({
 `card_present` PaymentMethods have a `fingerprint` attribute — same as `card` PaymentMethods — uniquely identifying the card number. Use to correlate in-person and online transactions by the same customer.
 
 - **Mobile wallets** (Apple Pay, Google Pay): fingerprint differs from the underlying card's online fingerprint
-- **Connect**: since API v2018-01-23, fingerprints are uniform across all connected accounts — usable for cross-account card lookups
+- **Connect**: The May 2026 Terminal capture describes consistent fingerprints across a platform’s connected accounts for `card_present` and `card` PaymentMethods starting with API version `2018-01-23` (raw line 77). The guide says the platform can use the fingerprint to find that card’s charges in a connected account. The date-linked changelog describes the separate legacy Card and Bank Account object scope.
+
+- [[source-stripe-api-cards-object#January 2018 Connect fingerprint scope|January 2018 Connect fingerprint change]] — archived Card and Bank Account scope for instruments created on behalf of connected accounts and viewed by the platform. The Terminal PaymentMethod wording above comes from the separate May 2026 Terminal guide.
 
 ## Compliance
 
@@ -134,3 +138,5 @@ When saving card details in-person, merchants must:
 - [[source-stripe-terminal-save-directly]] — SetupIntent guide captured 2026-05-01, with the 2026-11-07 platform variant index linked for navigation.
 - [[source-stripe-terminal-js-sdk-reference]] — JavaScript SDK SetupIntent methods and the separate `readReusableCard()` warning
 - [[source-stripe-terminal-save-after-payment]] — Save after payment: setup_future_usage, allow_redisplay at collect time, generated_card retrieval, fallback when absent, SDK notes
+
+- [[source-stripe-api-charges-object#February 2026 Clover Terminal reader and location details|February 2026 Clover Terminal reader and location details]] — February 2026 Clover documents reader and location readback, including the generated `card_present` branches on PaymentMethod and ConfirmationToken preview.

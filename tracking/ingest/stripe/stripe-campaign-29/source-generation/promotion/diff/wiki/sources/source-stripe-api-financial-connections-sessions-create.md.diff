@@ -1,0 +1,57 @@
+--- wiki/sources/source-stripe-api-financial-connections-sessions-create.md
++++ wiki/sources/source-stripe-api-financial-connections-sessions-create.md
+@@ -6,6 +6,8 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/financial_connections/sessions/create"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-financial-connections-session-defaults-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-rename-financial-connections-countries-filter-to-country-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-07-29-financial-connections-advanced-session-config-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-03-25-financial-connections-hosted-relink-api-2026-11-07.md"
+   - "stripe-changelog-clover-2026-01-28-financial-connections-relink-2026-11-07.md"
+@@ -60,6 +62,24 @@
+ 
+ The release leaves numeric bounds, omitted-option defaults, cases that trigger the automatic fallback, validation errors, the event payload or delivery order, and any successful debit unspecified. See [[source-stripe-api-financial-connections-sessions-object#Configuration, requests and collected accounts|Session response fields]] and [[source-stripe-api-events-types#Trigger distinctions|event trigger distinctions]].
+ 
++- [[source-stripe-api-financial-connections-sessions-create#September 2026 Endive Financial Connections Session defaults]] — 2026-09-30.endive reference. Dated Financial Connections Session default settings.
++
++### September 2026 Endive Financial Connections Session defaults
++
++The September 30, 2026 Endive changelog standardizes the defaults for omitted Financial Connections Session Create options across account holder types (changelog raw lines 9–15).
++
++| Omitted option | Default |
++| --- | --- |
++| `limits[accounts]` | No maximum on the number of accounts the user can link. |
++| `manual_entry[mode]` | `disabled`. |
++| `filters[require_payment_method_support]` | `none`. Linked accounts need neither payment support nor successful retrieval of account and routing numbers. |
++| `filters[account_subcategories]` | All supported subcategories: `checking`, `savings`, `mortgage`, `line_of_credit` and `credit_card`. |
++| `filters[country]` | The requesting merchant’s country when supported, otherwise the US. |
++
++Some earlier connected-account Sessions could default to one checking or savings account, required payment support, automatic manual entry, and the connected account’s country. That was an example of holder-specific behavior. Set the needed options explicitly to preserve former behavior. For payment-eligible accounts and successful account and routing number retrieval, set `filters[require_payment_method_support]` to `all` or `at_least_one`. `manual_entry[mode]=automatic` requires one of those payment-support settings (raw lines 17–27).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 31–38). The note gives no complete supported country list, past defaults for every holder, or validation error. See [the separately documented country filter rename](https://docs.stripe.com/changelog/endive/2026-09-30/rename-financial-connections-countries-filter-to-country.md).
++
+ ## Example and related routes
+ 
+ The sample first creates a Customer. Its authenticated request uses `Stripe-Version: 2026-10-28.endive`, selects that Customer as the holder, requests `payment_method` and `balances`, and sends `filters[country]=US`. Its non-live response shows singular `filters.country` and an empty accounts list. The separate [[source-stripe-api-financial-connections-sessions-object|Session object example]] instead shows a `filters.countries` array. Keep the examples scoped to their captures. They do not establish a universal nested filter shape or a completed authorization (Create raw lines 9–56, Session object capture lines 25–30).
+@@ -68,12 +88,20 @@
+ - [[stripe-ach-direct-debit#Verification]] and [[source-stripe-ach-accept-payment]] — separate ACH bank linking and permission context.
+ - [[source-stripe-api-financial-connections-accounts]] — the linked Account resource and data refresh operations.
+ 
++### September 2026 Endive Financial Connections country filter rename
++
++The September 30, 2026 Endive changelog renames Financial Connections Session Create’s `filters.countries` array to `filters.country`, a single country-code string. The old array used only its first element. Update Create requests to use the singular key with a string. Stripe says the old key or an array value now produces an error and gives no exact HTTP status, error code, supported-country list, or omission rule. Direct REST uses `Stripe-Version: 2026-09-30.endive` for the upgrade (changelog raw lines 9–17 and 77–86).
++
++The REST table adds `country` to the Create request filter and removes `countries` on both the Create request and returned Session object. It gives no corresponding singular addition on the returned object. Consult the separately scoped Create example above and [[source-stripe-api-financial-connections-sessions-object#Example and related routes|standalone Session object example]]. The changelog leaves the complete response shape and a successful account-linking outcome unresolved (changelog raw lines 21–26).
++
+ ## Related raw API references
+ 
+ - [[raw/stripe-api-financial-connections-sessions-2026-11-07|Financial Connections Sessions API family]]
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-financial-connections-session-defaults-2026-11-07|September 2026 Endive Financial Connections Session defaults]]
++- [[raw/stripe-changelog-endive-2026-09-30-rename-financial-connections-countries-filter-to-country-2026-11-07|September 30, 2026 Endive Financial Connections country filter rename changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-07-29-financial-connections-advanced-session-config-2026-11-07|July 2026 Dahlia Financial Connections advanced session configuration changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-03-25-financial-connections-hosted-relink-api-2026-11-07|March 2026 preview Financial Connections hosted relink changelog]]
+ - [[raw/stripe-changelog-clover-2026-01-28-financial-connections-relink-2026-11-07|January 2026 preview Financial Connections relinking changelog]]

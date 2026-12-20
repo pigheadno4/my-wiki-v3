@@ -27,6 +27,8 @@ The customer selects Boleto and supplies contact and tax ID details. Stripe host
 
 Use `payment_intent.next_action.boleto_display_details.number` for the customer-visible voucher number. It identifies the voucher, **not** a processor transaction ID. The overview says no processor transaction ID appears under `latest_charge.payment_method_details.boleto`.
 
+- [[source-stripe-api-payment-record-object#February 2026 Clover Boleto tax ID readback nullability]] — 2026-02-25.clover reference. Dated nullable Boleto tax ID on Payment Record and Payment Attempt Record.
+
 ## Capabilities and product support
 
 The November matrix supports recurring payments, Billing, Invoicing, Customer Portal, Connect, SetupIntents, PaymentIntents with `setup_future_usage`, Checkout Sessions/PaymentIntents, full-page and embedded Checkout, Payment Links and Payment Element. It explicitly marks **off-session payments unsupported**. Manual, partial, multi- and over-capture, authorization extensions, standard full/partial refunds and standard full/partial disputes are unsupported. The matrix also excludes Managed Payments, Radar, Terminal, Express Checkout Element, Payment Method Messaging Element and in-app payments.

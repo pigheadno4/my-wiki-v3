@@ -1,0 +1,76 @@
+{
+  "job_id": "api-issuing-disputes-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/disputes/object",
+  "raw_path": "raw/stripe-api-issuing-disputes-object-2026-11-07.md",
+  "raw_sha256": "9c3019a37839f535273671ddf303aa85136dea35688b0a810d15c2916c038723",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 143
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Evidence contains exactly two non-null fields",
+      "location": "raw/stripe-api-issuing-disputes-object-2026-11-07.md:53"
+    },
+    {
+      "text": "If the dispute is not lost, this field will be absent.",
+      "location": "raw/stripe-api-issuing-disputes-object-2026-11-07.md:59"
+    },
+    {
+      "text": "New enum values may be added in the future, so be sure to handle unknown values.",
+      "location": "raw/stripe-api-issuing-disputes-object-2026-11-07.md:59"
+    },
+    {
+      "text": "The dispute is pending submission to Stripe.",
+      "location": "raw/stripe-api-issuing-disputes-object-2026-11-07.md:137"
+    },
+    {
+      "text": "The transaction being disputed.",
+      "location": "raw/stripe-api-issuing-disputes-object-2026-11-07.md:143"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe-specific topics through provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 496–505 and match at 524",
+      "finding": "Routes merchant Charge/PaymentIntent dispute workflows and Issuing risk evaluation, without a dedicated Issuing Dispute object route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "lines 17–27",
+      "finding": "Shows the separate merchant Dispute linked to Charge/PaymentIntent. Its operation, evidence and state contract cannot be used for a dispute against an Issuing Transaction."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 13–24",
+      "finding": "Provides issuer-side authorization risk context, without post-transaction dispute lifecycle or evidence."
+    }
+  ],
+  "findings": [
+    "The object is a dispute against an Issuing Transaction. Evidence contains two non-null fields: reason and selected reason's corresponding evidence. Balance transactions need expansion.",
+    "Values are unsubmitted, submitted, expired, lost and won, with loss_reason absent unless lost. Handle new enum values; the page marks two specified reasons deprecated.",
+    "amount is described as in the card's currency, while currency is described as transaction currency. Keep those field descriptions distinct."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing merchant dispute route cannot answer how to interpret the evidence union, states and loss reasons for disputes against Issuing Transactions.",
+  "proposed_routing": "Give Issuing Dispute object its own Stripe Issuing route and add a disambiguating pointer from the existing merchant Disputes API source.",
+  "uncertainties": [
+    "The capture does not reconcile amount denomination if the card and transaction currency differ. It has no request/timeout, network-rule freshness, or case-outcome proof."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/issuing/disputes/object documents an issuing.dispute referencing an expandable Issuing Transaction (raw lines 34-38 and raw lines 142-143). amount is described in the card's smallest currency unit and may differ from the transaction amount; the currency field is described as the transaction currency (raw lines 40-50). balance_transactions is includable with expand. evidence has exactly two non-null fields, reason and the matching evidence field (raw lines 43-53). Status can be expired, lost, submitted, unsubmitted or won, with unsubmitted pending submission (raw lines 124-140). loss_reason is absent when the dispute is not lost; the list is extensible, and the ECI5 token and 3DS-required entries are marked deprecated (raw lines 58-65 and raw lines 103-104). The test fixture is an unsubmitted fraud dispute (raw lines 9-29). No create or submit schema, specific failures, deadline for a particular case or runtime outcome is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/disputes/object. The Stripe index's Disputes API source describes the separate merchant Charge/PaymentIntent object. Readers need an Issuing route for a dispute tied to their issued-card Transaction, particularly the reason-specific evidence union and loss-vs-submission states (raw lines 52-59 and raw lines 124-143). Preserve the extensible/deprecated loss reason scope (raw lines 58-65 and raw lines 103-104), and the two currency descriptions without assuming equivalence for cross-currency transactions (raw lines 40-50). Nested evidence and balance-transaction links are navigation for unread schemas. Preserve the unsubmitted status as a test fixture (raw lines 16-29), not proof of filing or network outcomes."
+  }
+}

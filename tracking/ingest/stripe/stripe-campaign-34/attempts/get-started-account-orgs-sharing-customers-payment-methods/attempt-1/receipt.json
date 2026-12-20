@@ -1,0 +1,72 @@
+{
+  "job_id": "get-started-account-orgs-sharing-customers-payment-methods",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/account/orgs/sharing/customers-payment-methods",
+  "raw_path": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-2026-11-07.md",
+  "raw_sha256": "27e42dd679b725ea6fbe258f97dd59750d5b78bcfe060b2d2b80998280302b03",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 223
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You must select at least two.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-2026-11-07.md:28"
+    },
+    {
+      "text": "you can’t revert sharing for enabled accounts.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-2026-11-07.md:34"
+    },
+    {
+      "text": "but new customers and payment methods will immediately be shared.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-2026-11-07.md:36"
+    },
+    {
+      "text": "`payment_method.attached` event for only the originating account",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-2026-11-07.md:99"
+    },
+    {
+      "text": "We retrieve payment methods from only the requesting account and the four accounts with the most recently attached payment methods.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-2026-11-07.md:127"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Dashboard basics at line 825, Endive sharing at line 4171 and Dashboard sources at lines 4878–4883",
+      "finding": "Existing overview and versioned shared Customer field route, without group enablement and use."
+    },
+    {
+      "path": "wiki/sources/source-stripe-dashboard-basics.md",
+      "scope": "Organization and account scope, lines 16–18",
+      "finding": "Describes organization views and individual account customer actions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-object.md",
+      "scope": "September 2026 Endive additional shared Customer fields, lines 87–91",
+      "finding": "Versioned field expansion leaves group setup, propagation and conflict resolution outside its scope."
+    }
+  ],
+  "findings": [
+    "Org customer/payment sharing needs consent and two or more standalone accounts, is not self-reversible, and has initial-sync and duplicate-ID gating.",
+    "Account-scoped use, event fan-out distinctions, five-account retrieval and recurring-payment risks give operational details beyond shared Customer fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing organization and Endive Customer references do not cover enablement, irreversible sharing, backfill states, duplicate resolution, events or sharing versus payment visibility.",
+  "proposed_routing": "Add a dated organization Customer and Payment Method Sharing source under wiki/stripe-index.md and link wiki/sources/source-stripe-dashboard-basics.md#Organization and account scope and wiki/sources/source-stripe-api-customers-object.md#September 2026 Endive additional shared Customer fields.",
+  "uncertainties": [
+    "The examples demonstrate intended scope, without current eligibility, actual sharing-group activation, completed historical sync or payment success. The linked companion owns additional payment-method coverage and event details.",
+    "Initial sync duration ranges from minutes to potentially weeks; the capture is not a per-account completion guarantee or a legal basis for consent."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/orgs/sharing/customers-payment-methods The November 7 organization guide requires an organization across standalone accounts, an organization sandbox for testing and customer consent before sharing contact and payment details. Select at least two accounts and confirm consent. The Dashboard flow cannot revert enabled sharing; contact Stripe to disable. New or expanded groups check same Customer IDs across accounts and require support resolution before proceeding if duplicates occur. Existing customers/payment methods become usable in other group accounts only after initial sync, which can range from minutes or hours to days or weeks. Newly created records share immediately (raw lines 9-44). The Checkout creation fixture saves customer and payment method and describes `customer.created` per account instance, with `payment_method.attached` only for the origin. Shared email/metadata updates emit `customer.updated` for each group account. Listing saved cards checks the requesting account and four accounts with the most recently attached methods. Update or detach syncs across group accounts with update/detach events and can affect subscriptions that use the method (raw lines 66-101, raw lines 103-161). The guide shows server examples creating payments and subscriptions using a shared customer in another group account. Payments remain visible in the owning account and organization, not to sibling accounts (raw lines 163-223). These are dated integration and example claims, without actual consent, activation, synchronization or successful payment evidence.",
+    "Q2": "https://docs.stripe.com/get-started/account/orgs/sharing/customers-payment-methods Use source_required. Add a dated sharing guide under wiki/stripe-index.md with reciprocal discovery at wiki/sources/source-stripe-dashboard-basics.md#Organization and account scope and from the Endive section of wiki/sources/source-stripe-api-customers-object.md. Existing sources cover organization views and an isolated synchronized-field release. Retain pre-enable consent, minimum accounts, duplicate-ID and no self-service reversal boundaries, initial versus immediate new-record sharing, event differences by account, retrieval subset and subscription side effects. Keep account keys and Checkout flows as examples and the outbound detailed sharing guide as navigation. Shared payment methods do not grant sibling visibility into payments (raw lines 13-44, raw lines 66-137, raw lines 159-223)."
+  }
+}

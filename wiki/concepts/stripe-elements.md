@@ -9,6 +9,8 @@ tags: [stripe, elements, payment-element, express-checkout, link, address-elemen
 
 Stripe's prebuilt UI component library for building custom checkout flows. Built on top of Stripe.js — tokenizes sensitive payment details within each Element without ever hitting your server. Works with both Checkout Sessions API and Payment Intents API.
 
+- [[raw/stripe-js-appendix-supported-locales-2026-11-07]] — November 2026 raw reference — Supported locales.
+
 ## Documentation Overview: Seven Elements
 
 This table preserves the documentation overview, not an exhaustive package export inventory. The version-qualified beta Link Signup addition is recorded below.
@@ -22,6 +24,10 @@ This table preserves the documentation overview, not an exhaustive package expor
 | **Payment Method Messaging Element** | Show BNPL options (Affirm/Afterpay/Klarna); no clientSecret needed; works on product/cart/payment pages — see [[stripe-payment-method-messaging-element]] | Both APIs |
 | **Currency Selector Element** | Local currency choice with Adaptive Pricing; Stripe says to render it when using Adaptive Pricing with Elements, while merchants separately handle applicable price-localization laws — see [[stripe-currency-selector-element]] | Checkout Sessions only |
 | **Tax ID Element** | Collect business tax IDs for invoices/VAT refunds; 100+ countries, auto/always visibility, beta — see [[stripe-tax-id-element]] | Both APIs |
+
+- [[source-stripe-payment-element#September 2025 Clover Stripe.js deprecated Element removal|September 2025 Clover Stripe.js deprecated Element removal]] — The September 30, 2025 Clover Stripe.js note removes four legacy bank Elements and two messaging Elements and identifies their separate replacement components.
+
+- [[raw/stripe-js-element-other-element-2026-11-07]] — November 2026 raw reference — Other Elements.
 
 ## Compatible APIs
 
@@ -40,6 +46,8 @@ Elements works with two Stripe payment APIs:
 
 > **Mental model** (from Stripe diagram): Checkout Sessions API has 5 branches (Customer → Shipping → Taxes → Discounts → Payment). Payment Intents API has 1 branch (Payment only, dashed line).
 
+- [[raw/stripe-js-custom-checkout-custom-checkout-elements-2026-11-07]] — November 2026 raw reference — Use Elements with the Checkout Sessions API.
+
 ## Key Features
 
 - **100+ payment methods**: cards, wallets (Apple Pay, Google Pay), bank transfers, BNPL, and more
@@ -50,6 +58,16 @@ Elements works with two Stripe payment APIs:
 - **Appearance API**: full CSS-level customization (colors, fonts, border radius, etc.)
 - **Address collection**: full or partial billing/shipping addresses with any payment method
 - **CVC recollection + card brand control**: additional security features
+
+- [[raw/stripe-js-appendix-css-font-source-object-2026-11-07]] — November 2026 raw reference — The CssFontSource object.
+
+- [[raw/stripe-js-appendix-custom-font-source-object-2026-11-07]] — November 2026 raw reference — The CustomFontSource object.
+
+- [[raw/stripe-js-custom-checkout-change-appearance-2026-11-07]] — November 2026 raw reference — Change the visual customization of Elements using the Appearance API.
+
+- [[raw/stripe-js-custom-checkout-load-fonts-2026-11-07]] — November 2026 raw reference — Load additional custom fonts into Elements.
+
+- [[raw/stripe-js-element-the-element-container-2026-11-07]] — November 2026 raw reference — Style the Element container.
 
 ## React Integration Patterns
 
@@ -69,6 +87,8 @@ import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-
 // confirm: stripe.confirmPayment({ elements, confirmParams: { return_url } })
 ```
 
+- [[raw/stripe-changelog-clover-2025-09-30-stripe-js-developer-assistant-2026-11-07]] — 2025-09-30.clover Stripe.js release. Dated sandbox Elements with Intents testing assistant.
+
 ## Stripe.js Loader Boundary
 
 The `@stripe/stripe-js` npm package is a loader and TypeScript declaration package, not a bundled copy of the Stripe.js runtime. The retained history now covers `@stripe/stripe-js@8.11.0`, the full transition to `@stripe/stripe-js@9.12.1`, and approved deltas through `9.16.0`:
@@ -84,6 +104,24 @@ The `@stripe/stripe-js` npm package is a loader and TypeScript declaration packa
 - In v9.15.0, the Elements `Appearance.variables` contract adds `buttonBoxShadow?: string`. This establishes a typed styling variable, not independent proof that every Stripe-hosted runtime or account already supports it.
 
 - In v9.16.0, beta `linkSignup` creation and lookup accept default email/name/phone. The Element declares lifecycle/loading events but no `change`, `update`, or `getValue`. It is distinct from Link Authentication; see [[stripe-link]]. `StripeElementType` and `StripeElement` expand, so exhaustive consumer handling may need adjustment. This package does not establish matching React exports or beta eligibility.
+
+- [[source-stripe-api-changelog#March 2026 Dahlia Stripe.js Elements update completion|March 2026 Dahlia Stripe.js Elements update completion]] — The March 25, 2026 hosted Stripe.js changelog documents all-rendered completion for `elements.update()` and continued support for `update-end`.
+
+- [[source-stripe-js|Stripe.js browser reference]] — Hosted initialization, Intent-backed and deferred Elements, group updates and browser compatibility.
+
+- [[source-stripe-js-appendix-update-details|Stripe.js UpdateDetails appendix]] describes the lower-level PaymentRequest shipping callback fields in the dated browser reference.
+
+- [[raw/stripe-js-appendix-cookies-2026-11-07]] — November 2026 raw reference — Cookies.
+
+- [[raw/stripe-js-appendix-cross-origin-isolation-2026-11-07]] — November 2026 raw reference — Cross-Origin Isolation.
+
+- [[raw/stripe-js-appendix-supported-browsers-2026-11-07]] — November 2026 raw reference — Supported browsers.
+
+- [[source-stripe-js-elements-object|Stripe.js Elements object]] documents ordinary browser group creation, deferred inputs, group update completion, Intent refresh, and submission.
+
+- The [[source-stripe-js#November 2026 Elements group update|November 2026 group update reference]] covers hosted Dahlia completion and the ordinary Elements group options and their limits.
+
+- [[raw/stripe-js-initializing-2026-11-07]] — November 2026 raw reference — Initializing Stripe.js.
 
 ### Stripe.js 10.0.0 Endive baseline
 
@@ -109,6 +147,12 @@ See [[source-github-stripe-js]] for package-qualified v8, v9 and v10 implementat
 
 > **Card Element is legacy** — maintenance only, no new features. Stripe strongly recommends migrating to Payment Element. Same integration effort; adds wallets, bank debits, BNPL, 100+ local PMs. See [[source-stripe-payment-element-vs-card-element]] for full comparison.
 
+- [[raw/stripe-js-appendix-style-2026-11-07]] — November 2026 raw reference — The Style object.
+
+- [[source-stripe-js-appendix-update-details]] — November 2026 Stripe guide — The UpdateDetails object.
+
+- [[raw/stripe-js-element-postal-code-formatting-2026-11-07]] — November 2026 raw reference — Postal code formatting.
+
 ## HTML Vanilla Confirm Pattern (Checkout Sessions)
 
 For non-React integrations with `ui_mode: 'elements'`:
@@ -132,6 +176,8 @@ const error = await actions.confirm();
 - **Dynamic payment methods** → enables **payment method rules** (custom criteria)
 - Always send **metadata** for Dashboard searchability
 
+- [[source-stripe-web-elements-overview#September 2025 Clover Stripe.js Intent state validation|September 2025 Clover Stripe.js Intent state validation]] — From the September 30, 2025 Clover API version, initializing Elements validates the Intent state behind a reused client secret.
+
 ## Payment Element — Details
 
 - **Layout**: `layout.type: 'tabs'` or `'accordion'`; accordion can show/hide radio buttons
@@ -146,11 +192,25 @@ const error = await actions.confirm();
 - **Link legal agreement**: cannot be removed (compliance requirement)
 - **17 auto-handled error codes**: card_declined, insufficient_funds, expired_card, etc.
 
+- [[source-stripe-payment-element#March 2026 Dahlia Stripe.js Payment Element radio values|March 2026 Dahlia Stripe.js Payment Element radio values]] — The March 25, 2026 Dahlia Stripe.js release requires enum values for Payment Element `options.layout.radios`.
+
+The [[source-stripe-js-elements-object-create-payment-element|ordinary Stripe.js Payment Element factory reference]] maps billing-field collection and wallet contact to the exact browser options.
+
+- [[raw/stripe-js-element-2026-11-07]] — November 2026 raw reference — The Element.
+
+- [[raw/stripe-js-elements-object-get-payment-element-2026-11-07]] — November 2026 raw reference — Get a Payment Element.
+
+- [[raw/stripe-js-elements-object-update-payment-element-2026-11-07]] — November 2026 browser reference — Payment Element shallow option merge and separate Intent refresh.
+
 ## React Stripe.js API
 
 **Install**: `npm install --save @stripe/react-stripe-js @stripe/stripe-js`
 
 **Two integration paths**:
+
+- [[source-stripe-js-react-stripe-js]] — November 2026 React browser reference for provider-specific hooks, the ordinary Elements context, component options and callback qualifications.
+
+- [[raw/stripe-js-react-stripe-js-elements-elements-consumer-2026-11-07]] — November 2026 ordinary React Elements raw reference — elements consumer.
 
 ### Checkout Sessions path (from `@stripe/react-stripe-js/checkout`)
 
@@ -160,6 +220,60 @@ const error = await actions.confirm();
 - `CheckoutFormProvider` + `useCheckoutForm()` expose the narrower beta Checkout Form SDK, while `CheckoutElementsProvider` + `useCheckoutElements()` expose the Elements SDK
 - Checkout exports include Billing Address, Shipping Address, Currency Selector, Payment, Express Checkout, Tax ID, Contact Details, Checkout Form, and beta-gated Terms components
 
+- [[raw/stripe-js-custom-checkout-element-events-on-blur-2026-11-07]] — November 2026 raw reference — Blur event.
+
+- [[raw/stripe-js-custom-checkout-element-events-on-ready-2026-11-07]] — November 2026 raw reference — Ready event.
+
+- [[raw/stripe-js-react-stripe-js-checkout-2026-11-07]] — November 2026 React Checkout Elements raw reference — js react stripe js checkout.
+
+- [[raw/stripe-js-react-stripe-js-checkout-apply-promotion-code-2026-11-07]] — November 2026 React Checkout Elements raw reference — apply promotion code.
+
+- [[raw/stripe-js-react-stripe-js-checkout-billing-address-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — billing address element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-checkout-provider-2026-11-07]] — November 2026 React Checkout Elements raw reference — checkout provider.
+
+- [[raw/stripe-js-react-stripe-js-checkout-confirm-2026-11-07]] — November 2026 React Checkout Elements raw reference — confirm.
+
+- [[raw/stripe-js-react-stripe-js-checkout-contact-details-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — contact details element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-currency-selector-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — currency selector element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-express-checkout-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — express checkout element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-payment-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — payment element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-remove-promotion-code-2026-11-07]] — November 2026 React Checkout Elements raw reference — remove promotion code.
+
+- [[raw/stripe-js-react-stripe-js-checkout-run-server-update-2026-11-07]] — November 2026 React Checkout Elements raw reference — run server update.
+
+- [[raw/stripe-js-react-stripe-js-checkout-shipping-address-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — shipping address element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-tax-id-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — tax id element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-billing-address-2026-11-07]] — November 2026 React Checkout Elements raw reference — update billing address.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-business-name-2026-11-07]] — November 2026 React Checkout Elements raw reference — update business name.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-email-2026-11-07]] — November 2026 React Checkout Elements raw reference — update email.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-individual-name-2026-11-07]] — November 2026 React Checkout Elements raw reference — update individual name.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-line-item-quantity-2026-11-07]] — November 2026 React Checkout Elements raw reference — update line item quantity.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-phone-number-2026-11-07]] — November 2026 React Checkout Elements raw reference — update phone number.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-shipping-address-2026-11-07]] — November 2026 React Checkout Elements raw reference — update shipping address.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-shipping-option-2026-11-07]] — November 2026 React Checkout Elements raw reference — update shipping option.
+
+- [[raw/stripe-js-react-stripe-js-checkout-update-tax-id-info-2026-11-07]] — November 2026 React Checkout Elements raw reference — update tax id info.
+
+- [[raw/stripe-js-react-stripe-js-checkout-use-checkout-2026-11-07]] — November 2026 React Checkout Elements raw reference — use checkout.
+
+- [[raw/stripe-js-react-stripe-js-checkout-use-checkout-elements-2026-11-07]] — November 2026 React Checkout Elements raw reference — use checkout elements.
+
+- [[raw/stripe-js-react-stripe-js-checkout-validate-elements-2026-11-07]] — November 2026 React Checkout Elements raw reference — validate elements.
+
 ### Advanced path (from `@stripe/react-stripe-js`)
 
 - `<Elements stripe={stripePromise} options={{ clientSecret }}>` → wraps app; `clientSecret` and `fonts` are immutable, while other changed options are forwarded to `elements.update()`
@@ -168,6 +282,46 @@ const error = await actions.confirm();
 - `ElementsConsumer` → for class components; render props pattern `({ stripe, elements }) => ...`
 - Root exports include Address, Express Checkout, Link Authentication, Payment, Payment Method Messaging, Tax ID, five Issuing display/copy components, and beta-gated Terms components
 - The retained `@stripe/react-stripe-js@7.0.0` root exports separately bind `ContactDetailsElement` to `contactDetails` and `LinkAuthenticationElement` to `linkAuthentication`. See [[source-github-react-stripe-js]].
+
+- [[raw/stripe-js-react-stripe-js-elements-2026-11-07]] — November 2026 ordinary React Elements raw reference — js react stripe js elements.
+
+- [[raw/stripe-js-react-stripe-js-elements-address-element-2026-11-07]] — November 2026 ordinary React AddressElement raw reference. Keep ordinary field options separate from Checkout billing and shipping components.
+
+- [[raw/stripe-js-react-stripe-js-elements-contact-details-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — contact details element.
+
+- [[raw/stripe-js-react-stripe-js-elements-elements-consumer-2026-11-07]] — November 2026 ordinary React Elements raw reference — elements consumer.
+
+- [[raw/stripe-js-react-stripe-js-elements-elements-provider-2026-11-07]] — November 2026 ordinary React Elements raw reference — elements provider.
+
+- [[raw/stripe-js-react-stripe-js-elements-elements-provider-without-intent-2026-11-07]] — November 2026 ordinary React Elements raw reference — elements provider without intent.
+
+- [[raw/stripe-js-react-stripe-js-elements-express-checkout-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — express checkout element.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-2026-11-07]] — November 2026 ordinary React Elements raw reference — other.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-au-bank-account-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other au bank account element.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-card-cvc-element-2026-11-07]] — November 2026 ordinary React CardCvcElement raw reference. Archived introductory wording discrepancy; see the separate CardExpiryElement entry.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-card-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other card element.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-card-expiry-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other card expiry element.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-card-number-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other card number element.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-iban-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other iban element.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-payment-method-messaging-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other payment method messaging element.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-payment-request-button-element-2026-11-07]] — November 2026 historical React PaymentRequestButtonElement raw reference. Deprecated wrapper props; see the separately dated Endive and React 7 migration references.
+
+- [[raw/stripe-js-react-stripe-js-elements-payment-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — payment element.
+
+- [[raw/stripe-js-react-stripe-js-elements-tax-id-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — tax id element.
+
+- [[raw/stripe-js-react-stripe-js-elements-use-elements-2026-11-07]] — November 2026 ordinary React Elements raw reference — use elements.
+
+- [[raw/stripe-js-react-stripe-js-elements-use-stripe-2026-11-07]] — November 2026 ordinary React Elements raw reference — use stripe.
 
 ### Retained React package baseline
 
@@ -217,3 +371,6 @@ The v6.8.0 release note adds `TermsElement`. Both the root and `/checkout` imple
 - [[source-stripe-payment-element-vs-card-element]] — Payment Element vs Card Element: 7 comparison tables, Card Element is legacy, migration guide
 - [[source-stripe-payment-element-migration]] — Migration guide: CardElement → PaymentElement (PaymentIntent + SetupIntent paths), 11 Elements options, elements.submit() pattern
 - [[source-stripe-payment-element-migration-ewcs]] — Migration to Checkout Sessions (recommended): one-time + future payment paths, email collection, save PM, 12 session options
+
+- [[raw/stripe-elements-appearance-api-2026-11-07]] — Dated Stripe Elements Appearance API variant navigation.
+

@@ -1,0 +1,79 @@
+{
+  "job_id": "issuing-bridge-stablecoin-cards-noncustodial-wallets",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/noncustodial-wallets",
+  "raw_path": "raw/stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets-2026-11-07.md",
+  "raw_sha256": "ddc238442a3086ddebf3784a08507885a3fd2e669979cc9a4e2d21c6f58b759f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 136
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The amount held can include reserves and fees in addition to the purchase amount.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets-2026-11-07.md:9"
+    },
+    {
+      "text": "The wallet doesn’t have enough funds, after subtracting pending authorizations.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets-2026-11-07.md:19"
+    },
+    {
+      "text": "before checking the approval.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets-2026-11-07.md:21"
+    },
+    {
+      "text": "Submit approvals to your program’s issuer contract address, which you receive during onboarding.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets-2026-11-07.md:30"
+    },
+    {
+      "text": "pass the wallet’s owner address in `crypto_wallet[address]`, not the associated token account address.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets-2026-11-07.md:130"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider routes",
+      "finding": "Points Stripe evidence lookup to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing and stablecoin payout routes",
+      "finding": "Existing issuing objects and payout routes have separate purposes and no exact Bridge wallet approval entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Overview and Funding",
+      "finding": "General Card and funding controls do not document an onchain authorization pull prerequisite."
+    },
+    {
+      "path": "wiki/concepts/stripe-stablecoin-payments.md",
+      "scope": "Product Support and Connect",
+      "finding": "Merchant payments and platform payouts serve separate directions from Bridge-backed card authorization."
+    },
+    {
+      "path": "wiki/sources/source-stripe-global-payouts-send-money-stablecoins.md",
+      "scope": "Public preview crypto wallet payouts and API prerequisites",
+      "finding": "Covers sending to wallet recipients, a distinct operation from a wallet-owned allowance for Issuing."
+    }
+  ],
+  "findings": [
+    "Card creation links the standard non-custodial wallet. Bridge's pull at authorization requires prior wallet-owner allowance and can include fees or reserves.",
+    "Stripe checks spend controls first, then active allowance, remaining approved amount and wallet balance net of pending authorizations.",
+    "EVM including Tempo uses the program issuer contract address from onboarding, distinct from the table of Stripe card contracts/mainnet program addresses. Solana delegates the token account to a program-derived address and sends wallet owner address for Card linkage.",
+    "The guide gives sandbox verification and authorization transaction evidence, without proving current network availability or a successful authorization."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide adds an actionable funds-control and prerequisite boundary for the Issuing product: preapproved wallet allowance, funding order, chain-specific approval target identity and distinct address fields.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets.md under wiki/stripe-index.md#api/issuing and link wiki/concepts/stripe-issuing.md#Funding, with scoped navigation from wiki/concepts/stripe-stablecoin-payments.md#Product Support.",
+  "uncertainties": [
+    "The dated table of mainnet addresses and sample codes does not verify deployment, chain availability, eligibility or a successful authorization. Use onboarding/verification authority for live addresses.",
+    "No general rule is established for signing mechanics on other chains or custom flows; guide refers those cases to the account manager."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/noncustodial-wallets documents the dated standard-wallet Bridge Issuing design. A non-custodial wallet owner grants an onchain allowance before Bridge pulls at authorization, without a separately prefunded card balance. The hold can include reserves and fees. Card creation uses crypto_wallet[type]=standard and the guide recommends creating the card first to associate the wallet with the customer (raw lines 7-26). EVM can use ERC-20 or expiring Permit2 allowances, while Solana uses SPL delegation. An authorization may be declined for inactive approval, remaining approval below the hold, or funds insufficient after pending authorizations. Spend controls are evaluated first. Updating platform spending controls can avoid an onchain change when allowed, whereas increasing the underlying allowance requires another owner transaction (raw lines 13-26). EVM including Tempo approvals use the program-specific issuer address from onboarding, separately from the mainnet card contract table. Solana delegates a token account to a program-derived address based on merchant ID, mint and token account. Card linkage uses the wallet owner address, not the associated token account (raw lines 28-48, raw lines 81-130). Privy is a separate external guide route (raw line 79). After confirmation the source recommends sandbox testing and provides authorization crypto_transactions readback. The capture supplies neither current network entitlement nor evidence of a successful test transaction (raw lines 132-136).",
+    "Q2": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/noncustodial-wallets is source_required in wiki/stripe-index.md#api/issuing with reciprocal Funding navigation from wiki/concepts/stripe-issuing.md. Adjacent stablecoin payments and Global Payouts explain other directions of funds flow. This guide supplies the prior owner-approval requirement, per-authorization decline conditions and precedence, and separate EVM/Solana destination identities and address fields (raw lines 9-30, raw lines 44-48, raw lines 81-136). Maintain the guide's mainnet vs testnet distinction and issuer-program contract vs Stripe card contract distinction. The linked contract security, sandbox network, Privy and webhook guides are navigation unless read as separate evidence (raw lines 28-40, raw line 79, raw lines 132-136)."
+  }
+}

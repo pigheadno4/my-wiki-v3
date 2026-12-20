@@ -1,0 +1,71 @@
+{
+  "job_id": "api-payment-record-report-payment-attempt-canceled-report",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-record/report-payment-attempt-canceled/report",
+  "raw_path": "raw/stripe-api-payment-record-report-payment-attempt-canceled-report-2026-11-07.md",
+  "raw_sha256": "75ea9d0e2b70a9e6a3a9135d46ffa83843f28324b7d6b1b0363e3b6cdf7e2095",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the most recent payment attempt on the specified Payment Record was canceled.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-canceled-report-2026-11-07.md:7"
+    },
+    {
+      "text": "The ID of the Payment Record.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-canceled-report-2026-11-07.md:73"
+    },
+    {
+      "text": "Measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-canceled-report-2026-11-07.md:76"
+    },
+    {
+      "text": "Individual keys can be unset by posting an empty value to them.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-canceled-report-2026-11-07.md:79"
+    },
+    {
+      "text": "if the latest payment attempt is already guaranteed",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-canceled-report-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 20 and 1108",
+      "finding": "Routes Payment Records reporting guidance and the API attempt object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "Lines 15-48 and 61-71",
+      "finding": "Provides record/attempt hierarchy, reporting and preview boundaries, and a separate custom PayPal Checkout outcome table without this cancellation report contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-attempt-record-object.md",
+      "scope": "Lines 12-24",
+      "finding": "Defines attempt object context and canceled amount, distinct from the Payment Record reporting operation."
+    }
+  ],
+  "findings": [
+    "The write reports an already-canceled latest attempt against the Payment Record ID, with a documented error example for an already-guaranteed latest attempt.",
+    "Optional canceled_at is a Unix timestamp in seconds, with generic map metadata unsetting behavior. The illustrative Payment Record gives canceled amount equal to requested amount and refunded amount zero."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "An exact reporting entry is needed for the latest-attempt scope and already-guaranteed error. Existing pages explain the hierarchy and some outcomes but do not expose this write contract.",
+  "proposed_routing": "Add a localized Report payment activity update to the Payment Records source with the exact dated raw link, path and failure condition. Link the attempt object for separate field detail.",
+  "uncertainties": [
+    "The sample labels itself live mode and uses a custom method and processor. It is documentation, not a witnessed cancellation or refund. The capture gives no idempotency behavior, default timestamp, complete error schema or external processor side effects."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-record/report-payment-attempt-canceled/report reports that the most recent attempt on the specified Payment Record was canceled (raw lines 5-7). The form-data cURL request is a POST to `/v1/payment_records/{id}/report_payment_attempt_canceled` with a secret-key placeholder and `2026-10-28.endive` (raw lines 11-16). The ID is the required Payment Record ID. The optional `canceled_at` is Unix seconds, and optional metadata accepts empty values to clear one key or the whole map, respectively (raw lines 70-79). Success returns the updated Payment Record with its most recent attempt canceled. An already-guaranteed latest attempt is a documented example of an error (raw lines 81-83). The response fixture has canceled equal to requested and zero refunded, labels itself `livemode=true`, and uses custom method/processor fields (raw lines 20-68). It does not give an independently observed result, processor-side cancellation, timestamp default, refund effect or exhaustive error list.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment-record/report-payment-attempt-canceled/report as a scoped update to the existing Payment Records guide (Stripe index line 20). The guide's hierarchy and reporting table, the separate PayPal Checkout outcome discussion, and the attempt object at index line 1108 do not provide the endpoint's required Record ID, latest-attempt target, optional fields, and already-guaranteed failure example (raw lines 5-16 and 70-83). Add those facts and a dated raw locator to Report payment activity, keeping the example's live-mode flag and custom-processor values example-scoped (raw lines 20-68). Preserve the distinction between reporting an outside outcome and operating on external funds or refunding a payment."
+  }
+}

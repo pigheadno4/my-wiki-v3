@@ -1,0 +1,72 @@
+{
+  "job_id": "api-test-clocks-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/test_clocks/object",
+  "raw_path": "raw/stripe-api-test-clocks-object-2026-11-07.md",
+  "raw_sha256": "187e3592251feaf0ad6a00baec74a83a24a1b02c0bd63a623f7f83ac5e8f6f6d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 58
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Time at which this clock is scheduled to auto delete.",
+      "location": "raw/stripe-api-test-clocks-object-2026-11-07.md:34"
+    },
+    {
+      "text": "Time at which all objects belonging to this clock are frozen.",
+      "location": "raw/stripe-api-test-clocks-object-2026-11-07.md:37"
+    },
+    {
+      "text": "In the process of advancing time for the test clock objects.",
+      "location": "raw/stripe-api-test-clocks-object-2026-11-07.md:49"
+    },
+    {
+      "text": "Failed to advance time. Future requests to advance time will fail.",
+      "location": "raw/stripe-api-test-clocks-object-2026-11-07.md:52"
+    },
+    {
+      "text": "All test clock objects have advanced to the `frozen_time`.",
+      "location": "raw/stripe-api-test-clocks-object-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Subscriptions migration API at line 626 and Stripe Subscriptions concept at line 1322; Test Clock source lookup",
+      "finding": "The index routes to test-clock applications without a matching Test Clock object entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Subscription Statuses lines 142–149 and migration links at lines 261–266",
+      "finding": "Links object-list clock filtering and sandbox migration use without Test Clock lifecycle semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-migration-api.md",
+      "scope": "Sandbox validation at line 29",
+      "finding": "States that test clocks simulate time progression in sandbox, without detailing statuses or failure behavior."
+    }
+  ],
+  "findings": [
+    "The test_helpers.test_clock object describes frozen_time for member objects and a scheduled auto-delete time in deletes_after. The creation timestamp is recorded separately.",
+    "advancing means associated objects are still advancing; ready means all advanced to frozen_time. internal_failure means advancement failed and future advance requests will fail.",
+    "status_details is described and linked as a current-state object; the fixture is test-mode and ready."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The primary adds high-value billing-test control states and non-retryable advancement behavior that existing sandbox migration and list-filter routes do not cover.",
+  "proposed_routing": "Link a Test Clock object reference in wiki/stripe-index.md under Billing API and from the Stripe Subscriptions sandbox testing/migration route. Retain clock-state semantics and scheduled deletion without assuming an operation contract.",
+  "uncertainties": [
+    "The object page gives no advance interval, details schema, fixed retention guarantee or recovery/deletion instructions. The dates and state in the test fixture are examples."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/test_clocks/object defines test_helpers.test_clock with a scheduled auto-delete time and frozen_time for its member objects (raw lines 27-37). advancing is in progress, ready means every object reached frozen_time, and internal_failure means the advance failed and future advance requests will fail (raw lines 45-55). status_details describes current state but its nested schema is linked separately (raw lines 57-58). The fixture is test-mode and ready. The object page does not establish operation conditions, retry recovery or a fixed clock lifetime (raw lines 9-20).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/test_clocks/object. The Stripe index routes to the Subscriptions concept and sandbox migration guide, which explain using clocks rather than what their object states guarantee. Add a Billing API object route for readiness, failed future advances after internal_failure and scheduled auto-delete (raw lines 33-37 and raw lines 45-55). Preserve that status_details is a navigation link to more schema and that the sample timestamps establish no fixed duration (raw lines 9-20 and raw lines 57-58)."
+  }
+}

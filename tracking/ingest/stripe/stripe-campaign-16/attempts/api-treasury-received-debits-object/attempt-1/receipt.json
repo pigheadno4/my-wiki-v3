@@ -1,0 +1,76 @@
+{
+  "job_id": "api-treasury-received-debits-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/received_debits/object",
+  "raw_path": "raw/stripe-api-treasury-received-debits-object-2026-11-07.md",
+  "raw_sha256": "0865392aefe743e637ba0a06a92490f3694d3f125f523df0ecaa5151ccbb87c8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 131
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A ReceivedDebit might fail because the FinancialAccount doesn’t have sufficient funds, is closed, or is frozen.",
+      "location": "raw/stripe-api-treasury-received-debits-object-2026-11-07.md:79"
+    },
+    {
+      "text": "International transactions can’t pull funds from the FinancialAccount.",
+      "location": "raw/stripe-api-treasury-received-debits-object-2026-11-07.md:91"
+    },
+    {
+      "text": "URL that is provided when money movement is considered regulated under Stripe’s money transmission licenses.",
+      "location": "raw/stripe-api-treasury-received-debits-object-2026-11-07.md:100"
+    },
+    {
+      "text": "ReceivedDebits are created with a status of either `succeeded` (approved) or `failed` (declined).",
+      "location": "raw/stripe-api-treasury-received-debits-object-2026-11-07.md:122"
+    },
+    {
+      "text": "The ReceivedDebit was declined, and no Transaction was created.",
+      "location": "raw/stripe-api-treasury-received-debits-object-2026-11-07.md:125"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Financial Account Disclosures and Issuing Disputes at lines 489 and 1072; ReceivedDebit search",
+      "finding": "Adjacent routes exist without a dedicated Treasury ReceivedDebit object entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-disputes-create.md",
+      "scope": "Inputs and example lines 16–20",
+      "finding": "Points to treasury.received_debit for FinancialAccounts transactions without supplying the object contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-account-disclosures.md",
+      "scope": "Scope and React Wrapper, lines 8–18",
+      "finding": "This nearby Financial Accounts concept concerns disclosure rendering, leaving Treasury money movement uncovered there."
+    }
+  ],
+  "findings": [
+    "ReceivedDebit records funds pulled from a FinancialAccount and can be created approved/succeeded or declined/failed. A declined ReceivedDebit creates no Transaction and reports a nullable failure_code.",
+    "Failure codes include closed or frozen FinancialAccount, insufficient funds, international transaction, and other. Network enum is ach, card or stripe.",
+    "The hosted receipt URL is provided when movement is considered regulated under Stripe's money transmission licenses. Reversal details are nullable; transaction is nullable and expandable."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The creation-status and ledger-transaction failure distinction and conditional receipt evidence answer operational questions missing from the adjacent Issuing Disputes and Financial Account Disclosure routes.",
+  "proposed_routing": "Add a Treasury ReceivedDebit object retrieval entry in wiki/stripe-index.md, with a related route from the Issuing Disputes Create source's Treasury mention. Keep disclosure rendering separate.",
+  "uncertainties": [
+    "The sample is one test-mode ACH succeeded record with reversal deadline. The object capture gives no general reversal eligibility or deadline mechanics, account entitlement, event ordering or dispute request syntax."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/received_debits/object defines the ReceivedDebit record for funds pulled from a FinancialAccount (raw lines 63-67 and raw lines 96-100). It is created either approved/succeeded or declined/failed. A declined debit creates no Transaction and the failure code gives a reason, including frozen/closed account, insufficient funds, international transaction or other (raw lines 78-94 and raw lines 121-131). Networks are ach, card or stripe, reversal details are nullable, and a hosted regulatory receipt is provided for movement considered regulated under Stripe's licenses (raw lines 99-100 and raw lines 111-119). The test ACH example is succeeded and does not establish a general reversal window (raw lines 40-55).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/treasury/received_debits/object. The Stripe provider index points to Issuing Disputes Create, which references ReceivedDebit for Treasury, and a separate disclosure-rendering concept. Neither covers the object-level relationship between failed debit, absence of a ledger Transaction and failure reasons (raw lines 78-94 and raw lines 121-131). Add an object route in Treasury API coverage. Preserve the receipt regulation condition, nullable reversal details, and sample deadline scope. The linked nested fields are navigation (raw lines 99-106 and raw lines 118-119)."
+  }
+}

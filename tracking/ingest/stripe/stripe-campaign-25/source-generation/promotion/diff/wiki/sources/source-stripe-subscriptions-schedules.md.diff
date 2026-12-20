@@ -1,0 +1,80 @@
+--- wiki/sources/source-stripe-subscriptions-schedules.md
++++ wiki/sources/source-stripe-subscriptions-schedules.md
+@@ -6,6 +6,10 @@
+ canonical_url: https://docs.stripe.com/billing/subscriptions/subscription-schedules
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-basil-2025-08-27-add-invoice-items-metadata-and-period-2026-11-07.md"
++  - "stripe-changelog-basil-2025-08-27-remove-schedule-phase-iterations-2026-11-07.md"
++  - "stripe-changelog-clover-2025-09-30-billing-cycle-anchor-resets-during-phase-computation-2026-11-07.md"
++  - "stripe-changelog-clover-2025-09-30-remove-iterations-2026-11-07.md"
+   - "stripe-changelog-basil-2025-07-30-add-schedule-phase-duration-2026-11-07.md"
+   - "stripe-changelog-2019-10-17-updates-subscription-renewal-properties-2026-11-07.md"
+   - "stripe-api-subscription-schedules-2026-11-07.md"
+@@ -96,6 +100,7 @@
+ 
+ - `duration.interval` plus `duration.interval_count` is recommended over manually setting `start_date` and `end_date`.
+ - `iterations` counts billing periods, including for installment examples.
++  The `iterations` request pattern here is historical for the three operations in [[#September 2025 Clover schedule iterations removal]].
+ 
+ - [[source-stripe-subscriptions-schedules#July 2025 Basil schedule phase duration]] — July Basil duration replacement and the historical iterations scope.
+ 
+@@ -111,6 +116,30 @@
+ The `2025-07-30.basil` changelog adds time-based phase `duration` for mixed-interval subscription schedules. A duration specifies a length and an interval of `day`, `week`, `month`, or `year`. Stripe marks the older `iterations` parameter deprecated and directs mixed-interval schedule Create and Update callers to use `duration`. The note gives no removal date or validation rules for supplying both. (July raw lines 7–21.)
+ 
+ The REST row adds `duration` to request `phases[]` on Subscription Schedule Create and Update, and to `schedule_details.phases[]` on [[source-stripe-api-invoices-create-preview#Overview|Invoice Create Preview]]. Preview is a prospective request. The row does not describe a response change or confirm a live phase transition. PHP lists no SDK change; Go and .NET list phase bindings without a separate Update binding in their rows. The direct REST upgrade used `Stripe-Version: 2025-07-30.basil`. (July raw lines 25–29 and 43–80.)
++
++### September 2025 Clover schedule iterations removal
++
++The September 30, 2025 Clover release removes `iterations` on [[#November 2026 Subscription Schedule Create API|Subscription Schedule Create]] and [[#November 2026 Subscription Schedule Update API|Update]] at `phases[]`, and from [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]] at `schedule_details.phases[]`. Stripe requires `duration` for phase length on these requests and says sending `iterations` returns an error. The note supplies no error code or response body and describes no response-field removal or migration of stored Schedules.
++
++The before example pins `2025-08-27.basil` and sends `phases[0][iterations]=3`. Its after example supplies `duration.interval=month` and `duration.interval_count=3` for that scenario and omits an explicit API header. It illustrates a three-month phase rather than a general conversion formula. The direct upgrade specifies `Stripe-Version: 2025-09-30.clover`. The Go and .NET change rows list Invoice Preview and a Schedule phase binding linked to Create. The named REST removal includes Schedule Update as well.
++
++### August 2025 Basil schedule invoice item metadata and period
++
++The August 27, 2025 Basil changelog lets integrations attach `metadata` to a one-off item when configuring `add_invoice_items`. Set its `period.start` and `period.end` to override default subscription billing-cycle dates for revenue recognition. Examples of timestamp selectors include `max_item_period_start` and `min_item_period_end` on subscriptions and `phase_start` and `phase_end` on schedules. This is invoice-item metadata. Parent phase metadata follows the separate merge rules below. The release gives no exhaustive selector list, validation rules or example recognition result. (Changelog raw lines 9–13.)
++
++The REST row adds `metadata` and `period` to `add_invoice_items[]` on Subscription Create and Update, to `phases[].add_invoice_items[]` on Schedule Create, Update and the Schedule object, and to `schedule_details.phases[].add_invoice_items[]` in [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]]. That last entry is a prospective input. The direct header is `Stripe-Version: 2025-08-27.basil`. Go and .NET list preview, object and Create-linked bindings without dedicated Update rows. PHP lists no binding change. (Changelog raw lines 17–29 and 31–80.)
++
++### August 2025 preview schedule iterations removal
++
++The August 27, 2025 preview changelog removes `iterations` as a phase-length request parameter from [[#November 2026 Subscription Schedule Create API|Schedule Create]] and [[#November 2026 Subscription Schedule Update API|Schedule Update]] at `phases[]`, and from [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]] at `schedule_details.phases[]`. Stripe directs Create and Update callers to use `duration`. The direct API upgrade uses `Stripe-Version: 2025-08-27.preview`. This follows the separate July Basil addition and deprecation described above.
++
++The Ruby, Python, Java, and Node.js tables show all three bindings. The Go and .NET tables each list an Invoice Preview phase binding and a Schedule phase binding, and the PHP SDK is marked unaffected. The preview note gives no rejection status or code, conversion rule for existing schedules, or response-field change. Invoice preview is a prospective calculation.
++
++### September 2025 Clover schedule phase end computation
++
++Beginning with the September 30, 2025 Clover change, [[#November 2026 Subscription Schedule Create API|creating a Schedule]] without an explicit phase `end_date` takes changes to `billing_cycle_anchor` into account when computing that date. The previous calculation used only `interval`, `interval_count`, and the previous phase’s `end_date`. An integration relying on computed dates can therefore see different values for a newly created schedule when the end date is omitted. Existing schedules are outside the change’s stated scope.
++
++The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The note supplies no exact revised formula, rounding rule, worked phase dates, or error behavior. See [[source-stripe-subscriptions-billing-cycle|the billing-cycle guide]] for the separate Subscription anchor rules.
+ 
+ ## Two proration behavior settings
+ 
+@@ -172,6 +201,7 @@
+ 5. **Coupons and tax changes** — configure phase-specific discounts or tax settings while observing automatic/manual tax exclusions.
+ 6. **Reset billing cycle anchor** — use `billing_cycle_anchor: phase_start` in the illustrated transition.
+ 7. **Installments** — use `iterations` and a suitable `end_behavior`; the May and November guides illustrate one-off `price_data` amounts.
++   The installment examples’ `iterations` request is historical for the Clover removal routes above. Use that section for the documented replacement.
+ 8. **Keep billing after a final phase** — the Dashboard examples set the last phase to **Forever**. A finite Dashboard final end date cancels the subscription at that date. For fixed-duration release without canceling the subscription, the November guide uses the API with `end_behavior=release`.
+ 
+ - [[source-stripe-billing-subscriptions-sales-led-billing#Quote, negotiate and deploy a deal]] — November sales-led workflow with an adjusted schedule after agreement.
+@@ -187,6 +217,8 @@
+ The `2026-10-28.endive` fixture requests a one-month phase. The test-mode `not_started` response instead shows phase boundaries `1787130418` and `1818666418`, 365 days apart, and no Subscription. This example does not establish the resulting duration for the request (raw lines 20–31, 64–78 and 90–105).
+ 
+ - [[source-stripe-subscriptions-schedules#October 2019 Subscription Schedule renewal behavior]] — Separate October 2019 readback and renewal behavior for legacy schedules.
++
++- [[source-stripe-subscriptions-schedules#September 2025 Clover schedule phase end computation]] — 2025-09-30.clover reference. Dated schedule phase end calculation for omitted end dates.
+ 
+ ## Preview and Dashboard boundaries
+ 
+@@ -205,6 +237,10 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-08-27-add-invoice-items-metadata-and-period-2026-11-07|August 27, 2025 Basil schedule invoice item metadata and period changelog]]
++- [[raw/stripe-changelog-basil-2025-08-27-remove-schedule-phase-iterations-2026-11-07|August 27, 2025 preview schedule iterations removal changelog]]
++- [[raw/stripe-changelog-clover-2025-09-30-billing-cycle-anchor-resets-during-phase-computation-2026-11-07|September 30, 2025 Clover schedule phase end computation changelog]]
++- [[raw/stripe-changelog-clover-2025-09-30-remove-iterations-2026-11-07|September 30, 2025 Clover schedule iterations removal changelog]]
+ - [[raw/stripe-changelog-basil-2025-07-30-add-schedule-phase-duration-2026-11-07|July 30, 2025 Basil schedule phase duration changelog]]
+ - [[raw/stripe-changelog-2019-10-17-updates-subscription-renewal-properties-2026-11-07|October 17, 2019 Subscription Schedule renewal change, captured November 7, 2026]]
+ - [[raw/stripe-api-subscription-schedules-2026-11-07|Subscription Schedules API family, captured 2026-11-07]]

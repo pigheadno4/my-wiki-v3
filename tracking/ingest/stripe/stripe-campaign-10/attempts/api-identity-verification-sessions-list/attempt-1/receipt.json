@@ -1,0 +1,87 @@
+{
+  "job_id": "api-identity-verification-sessions-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/identity/verification_sessions/list",
+  "raw_path": "raw/stripe-api-identity-verification-sessions-list-2026-11-07.md",
+  "raw_sha256": "ca79b9a4250f0e6f000b7037cda273b79537239789a901fe886fd356cdb5b372",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 47
+    },
+    {
+      "start": 48,
+      "end": 89
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.",
+      "location": "raw/stripe-api-identity-verification-sessions-list-2026-11-07.md:52"
+    },
+    {
+      "text": "The ID of the Account representing a customer.",
+      "location": "raw/stripe-api-identity-verification-sessions-list-2026-11-07.md:67"
+    },
+    {
+      "text": "Only return VerificationSessions with this status.",
+      "location": "raw/stripe-api-identity-verification-sessions-list-2026-11-07.md:73"
+    },
+    {
+      "text": "The VerificationSession has been invalidated for future submission attempts.",
+      "location": "raw/stripe-api-identity-verification-sessions-list-2026-11-07.md:76"
+    },
+    {
+      "text": "List of VerificationSession objects that match the provided filter criteria.",
+      "location": "raw/stripe-api-identity-verification-sessions-list-2026-11-07.md:89"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Stripe index route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Identity term search, SDK entries at lines 645 and 650, and Accounts v2 customer model entry line 800",
+      "finding": "Provides SDK initiation and separate identity model routes, without a VerificationSession list entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-ios-sdk.md",
+      "scope": "Lines 241–248",
+      "finding": "IdentityVerificationSheet can present a server-created session; the concept leaves backend result verification separate."
+    },
+    {
+      "path": "wiki/concepts/stripe-android-sdk.md",
+      "scope": "Lines 90–99",
+      "finding": "Identity module needs the server-created session ID and ephemeral key, with no list or account filter contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 14–20",
+      "finding": "Supplies distinct Account versus Customer model context without establishing VerificationSession filters."
+    },
+    {
+      "path": "raw/stripe-api-identity-verification-sessions-2026-11-07.md",
+      "scope": "Full read, lines 1–57",
+      "finding": "Overview names the list operation and general lifecycle, but does not describe its reconciliation and account filters."
+    }
+  ],
+  "findings": [
+    "List VerificationSessions accepts a client reference ID for internal reconciliation, separately optional related Customer and customer-representing Account IDs, creation interval and status.",
+    "Available status filters are canceled, processing, requires_input and verified. Processing is an in-progress state; the reported processing time for most checks is not an SLA.",
+    "The endpoint is a read with routine previous/next cursor and page size semantics. The sample is a test requires_input document session with redacted placeholders."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The mobile SDK routes cover presenting a session and the general API overview only links listing. A server-side reader needs a dedicated route for finding VerificationSessions by client reference or the correct Customer versus Account association and for selecting a verification state. The distinct selectors are a retrieval gap, while pagination can stay in raw detail.",
+  "proposed_routing": "Add a dated Stripe Identity VerificationSession list entry under Stripe Identity API references, linked from the SDK verification routes and Accounts v2 customer-model context. Expose the reconciliation and state filter locators.",
+  "uncertainties": [
+    "The capture omits combined-selector semantics, webhook/payload details, exact error responses, account access and runtime verification evidence. The version header is an example.",
+    "Linked created-expression, lifecycle and checks pages are navigation only."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/identity/verification_sessions/list documents authenticated GET /v1/identity/verification_sessions and a returned list of matching sessions. The 2026-10-28.endive test example asks for three and shows a requires_input document session (raw lines 9-47 and raw lines 87-89). Optional filters include client_reference_id for internal reconciliation, creation time, a related Customer or a related Account representing a customer, and status. Pagination uses ending_before and starting_after, with limit 1–100 and default 10 (raw lines 49-73). Canceled invalidates future attempts; processing means submitted and still being processed; requires_input means user input is needed; verified means all checks completed successfully (raw lines 74-85). It gives no combination rules, endpoint error contract, state mutation or live verification outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/identity/verification_sessions/list. wiki/index.md → wiki/stripe-index.md routes mobile Identity presentation and separate Accounts v2 modeling, while the Verification Sessions overview names the GET without documenting list inputs. Add a dated Identity API entry for reconciling sessions by internal reference and choosing a related Customer versus a customer-representing Account, time and status (raw lines 49-73), with the state meanings and example scope preserved (raw lines 23-43 and raw lines 74-89). These are factual response/filter details. Links to nested created, lifecycle and verification-check materials are navigation. Keep timing as typical, and the effect of combined filters and any live access or verification result unverified."
+  }
+}

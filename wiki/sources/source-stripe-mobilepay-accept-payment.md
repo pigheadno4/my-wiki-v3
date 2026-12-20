@@ -41,3 +41,6 @@ The 2026-05-07 Stripe guide describes MobilePay as a single-use card wallet used
 ## Related raw API references
 
 - [[raw/stripe-payments-mobilepay-accept-a-payment-2026-11-07|MobilePay acceptance variant index]] — 2026-11-07 navigation capture for Checkout, Elements, Direct API, iOS, Android and React Native.
+
+- [[raw/stripe-js-payment-intents-confirm-mobilepay-payment-2026-11-07]] — November 2026 raw reference — Confirm a MobilePay payment.
+

@@ -1,0 +1,68 @@
+{
+  "job_id": "api-treasury-outbound-transfers-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/outbound_transfers/object",
+  "raw_path": "raw/stripe-api-treasury-outbound-transfers-object-2026-11-07.md",
+  "raw_sha256": "24b8deae6f4bb01597daf0845c6d9176c15cbdd31bffab7884713a0b3e4ea9ee",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 127
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns `true` if the object can be canceled, and `false` otherwise.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-object-2026-11-07.md:73"
+    },
+    {
+      "text": "The date when funds are expected to arrive in the destination account.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-object-2026-11-07.md:91"
+    },
+    {
+      "text": "Only set when the status is `returned`.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-object-2026-11-07.md:106"
+    },
+    {
+      "text": "If an OutboundTransfer fails to arrive at its destination, its status will change to `returned`.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-object-2026-11-07.md:112"
+    },
+    {
+      "text": "Hash containing timestamps of when the object transitioned to a particular `status`.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-object-2026-11-07.md:121"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 489 and 798, plus Outbound Transfer/Treasury index search",
+      "finding": "Existing Treasury exposure includes a React disclosure and approvals entry. Neither routes to the OutboundTransfer object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-account-approvals.md",
+      "scope": "lines 14–20",
+      "finding": "Covers rule-driven approval workflow for action creation, with agent-tagged API key scope for outbound transfer creation."
+    }
+  ],
+  "findings": [
+    "Treasury OutboundTransfer records the source FinancialAccount and destination PaymentMethod, amount in cents, cancelable status, expected arrival, and expandable Transaction.",
+    "A created pending OutboundTransfer is processing. Confirmation with funds leaving the account is posted; alternatives include failed and canceled, and failure to arrive at the destination changes status to returned. returned_details is set only for returned and status_transitions records timestamps.",
+    "Regulated movement under Stripe money transmission licenses can have a hosted regulatory receipt URL. Tracking details are nullable and network-specific if available."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Treasury object provides operational status, cancelability, and expected versus actual delivery distinctions absent from the current approval route. An object entry exposes the lifecycle and links to detailed schemas.",
+  "proposed_routing": "Add a Treasury Outbound Transfers object entry in wiki/stripe-index.md, with the account approvals source as contextual navigation.",
+  "uncertainties": [
+    "The capture does not specify cancellation windows, arrival guarantees, tracking availability by network, or every failure trigger.",
+    "The processing ACH test example does not establish live movement or resource entitlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/outbound_transfers/object describes treasury.outbound_transfer with amount in cents and current cancelability (raw lines 66-73), destination PaymentMethod, expected arrival, and the source FinancialAccount (raw lines 84-94). A created pending transfer is processing. The documented outcomes are posted when confirmed and funds have left the account, or failed or canceled. A transfer that fails to arrive becomes returned (raw lines 111-118). returned_details is set only when returned, and transition timestamps and optional network tracking are exposed separately (raw lines 105-106 and raw lines 120-127). Stripe provides a hosted regulatory receipt URL when movement is considered regulated under its licenses (raw lines 96-97). The test-mode ACH fixture shows processing (raw lines 32-57). The capture leaves exact cancellation windows, failure reasons and actual delivery timing unspecified.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/treasury/outbound_transfers/object. Add an OutboundTransfer object route under Treasury in wiki/stripe-index.md. The existing Two-Party Approvals route covers agent-tagged creation rules. It leaves the subsequent funds-movement lifecycle and returned condition undiscoverable. Retain the distinct posted and returned meanings, object cancelability and expected-arrival qualification (raw lines 72-94 and raw lines 105-127). Query and receipt links navigate to related detail. Preserve regulatory receipt conditionality (raw lines 96-97) and avoid treating posted or the illustrative timestamp as destination receipt."
+  }
+}

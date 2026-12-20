@@ -1,0 +1,40 @@
+--- wiki/sources/source-stripe-api-account-links-create.md
++++ wiki/sources/source-stripe-api-account-links-create.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Create a Connect Account Link"
+ type: source
+ date_ingested: 2026-11-29
+-date_updated: 2026-12-03
++date_updated: 2026-12-05
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/account_links/create"
+ raw_files:
++  - "stripe-connect-standard-accounts-2026-11-07.md"
+   - "stripe-connect-custom-hosted-onboarding-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-09-30-account-link-api-default-fields-v1-2026-11-07.md"
+   - "stripe-api-account-links-create-2026-11-07.md"
+@@ -56,6 +57,19 @@
+ 
+ - [[source-stripe-connect-marketplace-tasks-onboard#Hosted Account Links and collection]] — The separate Marketplace Accounts v2 preview guide requires HTTPS redirect URLs in sandbox and live mode.
+ 
++### November 2026 legacy Standard Connect onboarding
++
++The November 7, 2026 Standard guide is for platforms already using deprecated legacy account types. Standard accounts have a direct Stripe relationship, full Dashboard access and the ability to process their own charges. The guide recommends branded Stripe-hosted onboarding for new legacy Standard accounts. OAuth remains a separate route for extensions or applications that need access to an existing account. See [[source-stripe-api-accounts-create#November 2026 legacy account types to controller properties|legacy type and controller guidance]] for migration. [Standard raw lines 5–38.](../../raw/stripe-connect-standard-accounts-2026-11-07.md#L5-L38)
++
++Create the Account with `type=standard` on `/v1/accounts`. The guide defaults the country to the platform’s and asks the connected account to confirm it. Capabilities and prefill are optional. The Person fixture prepopulates a representative with `relationship.representative=true`. Hosted onboarding asks the account holder to confirm prefilled information before accepting the agreement. [Standard raw lines 40–68.](../../raw/stripe-connect-standard-accounts-2026-11-07.md#L40-L68)
++
++Create the single-use Account Link with the Account ID, `refresh_url`, `return_url` and `type=account_onboarding`. Make the URL available only inside the platform application to the authenticated account holder. The Standard guide tells platforms to prefill KYC before the first Account Link and says the platform loses KYC read and write access after creating it. [Standard raw lines 70–92.](../../raw/stripe-connect-standard-accounts-2026-11-07.md#L70-L92)
++
++> [!warning] Versioned KYC read scope
++> The separate [[source-stripe-api-accounts-object#March 2025 Basil read-only KYC fields|March 2025 Basil changelog]] gives platforms read-only access to enumerated fields regardless of `controller.requirement_collection`, with the REST upgrade pinned to `2025-03-31.basil`. It names `business_type`, specified company-name and structure fields, and specified individual and Person identity and relationship fields. Keep that read-only qualification alongside the Standard guide’s broad post-link wording. It provides no basis for write access or unlisted field visibility. [Standard raw line 90](../../raw/stripe-connect-standard-accounts-2026-11-07.md#L90), [Basil raw lines 9–41](../../raw/stripe-changelog-basil-2025-03-31-availability-of-additional-kyc-data-2026-11-07.md#L9-L41) and [Basil raw lines 45–52.](../../raw/stripe-changelog-basil-2025-03-31-availability-of-additional-kyc-data-2026-11-07.md#L45-L52)
++
++The legacy Standard guide allows HTTP redirects in a sandbox and requires HTTPS live. Expiration, prior use, lost account access or rejection routes to the refresh handler, which generates a new link with the same parameters and redirects the user. The return URL carries no state and signals an orderly exit. Check `details_submitted` through `account.updated` or Account retrieval, use `charges_enabled` for readiness, and issue a new link for incomplete onboarding. Optional Tax obligation monitoring adds a tax-information step for accounts with Dashboard access. No example demonstrates completed account activation or a charge. [Standard raw lines 94–126.](../../raw/stripe-connect-standard-accounts-2026-11-07.md#L94-L126)
++
+ ## Related Pages
+ 
+ - [[stripe]]
+@@ -77,3 +91,4 @@
+ - [[raw/stripe-connect-custom-hosted-onboarding-2026-11-07|Stripe-hosted onboarding for legacy Custom accounts, captured 2026-11-07]]
+ - [[raw/stripe-changelog-acacia-2024-09-30-account-link-api-default-fields-v1-2026-11-07|Acacia Accounts v1 Account Link collection fields default, API 2024-09-30.acacia]]
+ - [[raw/stripe-api-account-links-create-2026-11-07|Create an Account Link API reference, captured 2026-11-07]]
++- [[raw/stripe-connect-standard-accounts-2026-11-07|November 7, 2026 legacy Standard connected accounts and hosted onboarding]]

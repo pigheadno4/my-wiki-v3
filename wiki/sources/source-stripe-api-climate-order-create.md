@@ -13,6 +13,8 @@ tags: [stripe, climate, carbon-removal, orders, api]
 
 The November 7, 2026 [[stripe]] reference documents `POST /v1/climate/orders` and returns a new Climate Order. Stripe says it processes the order immediately after creation and deducts payment from the Stripe balance (raw lines 5–17 and 70–72). See the [[source-stripe-api-climate-order|Climate Orders API overview]] for the distinction between creation and delivery. The [[source-stripe-api-balance-balance-object|Balance object reference]] is the separate balance field route.
 
+- [[source-stripe-climate-orders-quickstart#November 2026 Climate Orders quickstart]] — Dated order creation quickstart and delivery tracking entry points.
+
 ## Creation fields
 
 - A Climate product ID is required. Specify quantity using the integer `amount` or the decimal-string `metric_tons` (raw lines 50–56 and 67–68).

@@ -1,0 +1,85 @@
+{
+  "job_id": "api-issuing-cardholders-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cardholders/list",
+  "raw_path": "raw/stripe-api-issuing-cardholders-list-2026-11-07.md",
+  "raw_sha256": "1ddc7b48a0feb8c726d2612eafe29daf55df48ee1e4166962f5fd1f7f288efa8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 62
+    },
+    {
+      "start": 63,
+      "end": 114
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The objects are sorted in descending order by creation date, with the most recently created object appearing first.",
+      "location": "raw/stripe-api-issuing-cardholders-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return cardholders that have the given phone number.",
+      "location": "raw/stripe-api-issuing-cardholders-list-2026-11-07.md:86"
+    },
+    {
+      "text": "Cards attached to this cardholder will decline all authorizations with the `cardholder_blocked` reason. This status is non-reversible.",
+      "location": "raw/stripe-api-issuing-cardholders-list-2026-11-07.md:98"
+    },
+    {
+      "text": "If no more cardholders are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-issuing-cardholders-list-2026-11-07.md:114"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Points to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 520–528 and 882–888",
+      "finding": "Routes Radar for Issuing and general API reference; no current cardholder list topic."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Lines 193–197",
+      "finding": "Covers pre-authorization risk evaluation in Issuing, distinct from managing cardholder records."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–28",
+      "finding": "Auth scoring context, not Cardholder state or list contract."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cardholders-2026-11-07.md",
+      "scope": "Lines 1–35 (complete earlier in this lane)",
+      "finding": "Contains exact collection GET and other resource paths."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cardholders-object-2026-11-07.md",
+      "scope": "Lines 1–120 (complete in 1–62 and 63–120)",
+      "finding": "Lines 101–111 corroborate the same active/blocked/inactive states and non-reversible blocked condition used by the list status filter."
+    }
+  ],
+  "findings": [
+    "GET /v1/issuing/cardholders returns Issuing Cardholders newest first. The example uses a secret key and an Endive version pin.",
+    "Optional filters select creation interval, email, phone, status and type. Optional before/after cursors use IDs; limit is 1–100, default 10. The response is a data array of up to limit objects, empty when exhausted.",
+    "Status filtering is read-only: blocked is non-reversible and gives cardholder_blocked declines, inactive gives cardholder_inactive, and active still permits identity-review blocks. A separate object reference defines the same states.",
+    "The example shows a non-live active individual with past-due requirements. The operation supplies no failure code, account/program access or way to mutate cardholder status."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The Cardholder family locates the exact list read, while the object reference repeats the durable non-reversible blocked state and distinguishable decline reasons. A focused list locator preserves filters, cursor bounds and response without duplicating lifecycle claims.",
+  "proposed_routing": "Add a List Issuing Cardholders raw locator in the proposed Issuing Cardholders API family entry indexed from the Stripe provider catalog. Link status and approval caveats to the Cardholder object reference, and retain Radar for Issuing as adjacent decisioning context.",
+  "uncertainties": [
+    "The read does not establish exact failure codes, phone/email matching normalization, dates filter bounds in the linked parameter expansion, or filter combination behavior.",
+    "The test response does not establish onboarding completion, company eligibility or a successful authorization.",
+    "The sample request does not imply a minimum API version."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/cardholders/list documents a newest-first GET /v1/issuing/cardholders list. The example uses a secret key and Stripe-Version 2026-10-28.endive (raw lines 5-16). Optional filters select created interval, email, phone, status and individual/company; paging uses ID cursors with limit 1–100, default 10 (raw lines 69-110). Blocked Cardholders are non-reversible and attached cards decline with cardholder_blocked; inactive gives cardholder_inactive; active can still face incomplete identity review (raw lines 91-101). The response has up to limit separate Cardholder objects in data, empty when exhausted. The sample shows a non-live active individual with past-due requirements (raw lines 42-64, raw lines 112-114). It documents a read and leaves exact errors, mutation procedure, minimum version and live permission unestablished. Use the Issuing Cardholder family/object references and keep the wiki's Radar route as authorization context.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/issuing/cardholders/list. Follow wiki/index.md → wiki/stripe-index.md, then add a direct list link under a grouped Issuing Cardholders route. The family provides the operation selector and the object reference independently explains the status and terminal blocked condition, keeping the leaf's value in factual filter/cursor/response details (raw lines 69-114). Linked created and program-type details are further navigation (raw line 71, raw lines 103-110). Keep the distinction between querying and changing status, test/Endive example scope, and actual approval, permission, field matching and errors as separate unresolved questions (raw lines 11-16, raw lines 42-64, raw lines 91-101)."
+  }
+}

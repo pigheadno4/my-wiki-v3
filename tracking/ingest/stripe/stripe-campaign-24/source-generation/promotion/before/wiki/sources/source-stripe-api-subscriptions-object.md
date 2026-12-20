@@ -1,0 +1,57 @@
+---
+title: "Stripe — Subscription object"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/subscriptions/object"
+raw_files:
+  - "stripe-api-subscriptions-object-2026-11-07.md"
+tags: [stripe, api-v1, billing, subscriptions, invoices]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] API reference describes the [[stripe-subscriptions|Subscription]] object, its items, billing anchor, payment defaults and lifecycle. The UTC `billing_cycle_anchor` aligns future billing dates. For a Subscription canceled using `cancel_at_period_end`, `canceled_at` records the most recent update request, while the transition to `canceled` occurs at period end. `ended_at` records when an ended Subscription ended (raw lines 158–180 and 223–230).
+
+## Payment defaults and related objects
+
+A Subscription's `default_payment_method` takes precedence over `default_source`. Each must belong to the associated Customer, and a default Source must be chargeable. If neither is set, invoices use the Customer's applicable `invoice_settings.default_payment_method` or `default_source`. The response also distinguishes Customer from customer Account ownership (raw lines 197–213).
+
+`latest_invoice` is the most recently generated invoice. `pending_setup_intent` can collect authentication for setup without immediate payment or for a payment-method change. The object describes `pending_update` as applying once `latest_invoice` is paid. See the [[source-stripe-subscriptions-pending-updates|separate November Pending Updates guide]] for its paused-resumption exception (Object raw lines 232–233 and 259–263, Pending Updates guide raw line 28).
+
+- [[raw/stripe-changelog-acacia-2024-09-30-adds-girocard-paymentmethod-brand-network-2026-11-07]] — Acacia archived Girocard `card.network` option on specific operations and object responses.
+
+- [[source-stripe-api-invoices-object#December 2024 Acacia automatic tax disabled reason]] — 2024-12-18.acacia reference. Invoice, Subscription and Subscription Schedule automatic-tax disabled_reason fields.
+
+## Status and collection
+
+For automatic collection, the object says an initial payment failure moves the Subscription to `incomplete`, during which only `metadata` and `default_source` can be updated. Paying the first invoice moves it to `active`. Nonpayment within 23 hours makes it terminally `incomplete_expired`, voids the open invoice and stops further invoice generation. For later required payments, failure or pending customer action can lead to `past_due`, then `canceled` or `unpaid` after retry exhaustion, depending on settings (raw lines 274–283).
+
+`send_invoice` can show `active` with an unpaid invoice. It becomes `past_due` at missed due date and may enter `canceled` or `unpaid` after the additional deadline. The object says that in `unpaid`, subsequent invoices are created and automatically closed without payment attempts (raw lines 185–189 and 283–285).
+
+A true `paused` Subscription stops advancing billing periods and generating invoices until resumption. `pause_collection` keeps invoice generation and the Subscription's status. `status_details` describes when and why status changed. The test-mode fixture's `active` status and latest invoice ID alone do not establish payment (raw lines 111–128, 250–251 and 274–297).
+
+- [[raw/stripe-changelog-2015-01-26-subscriptions-report-api-invoice-failures-2026-11-07]] — January 2015 archived Subscription change to `canceled_at` for the API call or invoice-payment failure that canceled it. The `ended_at` field still recorded the actual stop.
+
+- [[raw/stripe-changelog-2018-02-05-subscriptions-delay-first-full-invoice-future-date-2026-11-07]] — 2018-02-05 archived Stripe API reference. First full subscription invoice and future billing anchor.
+
+- [[raw/stripe-changelog-2018-02-28-updating-canceled-subscription-no-longer-resets-status-2026-11-07]] — February 2018 archived update of a Subscription scheduled to cancel. The legacy clear action is `cancel_at_period_end=false`.
+
+- [[raw/stripe-changelog-2018-08-23-subscription-ending-period-cannot-configured-canceling-2026-11-07]] — 2018-08-23 archived Stripe API reference. Subscription cancel operation and period-end controls.
+
+- [[raw/stripe-changelog-2019-03-14-subscriptions-successfully-created-first-payment-fails-2026-11-07]] — 2019-03-14 archived Stripe API reference. Subscription creation on initial payment failure.
+
+- [[raw/stripe-changelog-2019-10-17-renames-billing-attribute-2026-11-07]] — 2019-10-17 archived Stripe API reference. Subscription collection-method field history.
+
+- [[raw/stripe-changelog-2019-10-17-replaces-subscription-start-field-2026-11-07]] — October 2019 archived `start_date` for the original Subscription start, beside the old `start` for the current Plan configuration.
+
+## Related Pages
+
+- [[source-stripe-subscriptions-overview]] — Lifecycle and invoice payment outcomes.
+- [[source-stripe-subscriptions-cancel]] — Direct cancellation and pending invoice items.
+- [[source-stripe-subscriptions-pause#Three pause-like behaviors compared]] — Pause states and collection behavior.
+- [[source-stripe-api-subscription-items-object]] — Item-level billing periods and price.
+
+## Raw Sources
+
+- [[raw/stripe-api-subscriptions-object-2026-11-07|Subscription object API, captured 2026-11-07]]

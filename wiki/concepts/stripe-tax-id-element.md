@@ -28,6 +28,8 @@ const taxIdElement = checkout.createTaxIdElement({ visibility: 'always' });
 taxIdElement.mount('#tax-id-element');
 ```
 
+- [[raw/stripe-js-custom-checkout-update-tax-id-info-2026-11-07]] — November 2026 raw reference — Update the Customer's business name and tax ID.
+
 ### Payment Intents
 
 ```js
@@ -38,6 +40,12 @@ taxIdElement.mount('#tax-id-element');
 ```
 
 For the Payment Intents path, the April guide says a `CustomerSession` is required **to save and redisplay** a previously entered tax ID. It does not state that a CustomerSession is required for every Tax ID Element use.
+
+- [[source-stripe-api-customer-sessions-create#October 2025 preview Customer Session Tax ID Element|October 2025 preview Customer Session Tax ID Element]] — October 2025 preview Customer Session request and response scope for the Tax ID Element.
+
+- [[raw/stripe-js-elements-object-create-tax-id-element-2026-11-07]] — November 2026 raw reference — Create a Tax ID Element.
+
+- [[raw/stripe-js-elements-object-get-tax-id-element-2026-11-07]] — November 2026 raw reference — Retrieve a Tax ID Element.
 
 ## Visibility Modes
 
@@ -53,6 +61,8 @@ The following visibility, Address Element, and business-name descriptions come f
 2. Customer's IP address (fallback if no Address Element)
 
 When used with the Address Element, Stripe automatically adapts the tax ID type and format to the customer's address.
+
+- [[source-stripe-tax-id-element#November 2026 Checkout Tax ID Element options|November 2026 Checkout Tax ID Element options]] documents Session-level visibility and business-name validation overrides, including the account-gated verification option.
 
 ## Business Name Collection
 
@@ -81,3 +91,6 @@ Full list in [[source-stripe-tax-id-element]].
 
 - [[source-stripe-tax-id-element]] — April 21 captured examples for both API paths, listed regions, visibility, and conditional Payment Intents save/redisplay; November 7 variant index linked for navigation
 - [[source-stripe-checkout-collect-taxes]] — April 21, 2026 advanced tax guide includes dated Checkout Sessions and Payment Intents Tax ID Element preview and verification flows; the November 7 capture at that URL only links to variants.
+
+- [[raw/stripe-js-element-tax-id-element-2026-11-07]] — November 2026 raw reference — The Tax ID Element.
+

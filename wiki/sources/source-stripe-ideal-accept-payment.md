@@ -2,10 +2,11 @@
 title: "Stripe: Accept an iDEAL | Wero Payment"
 type: source
 date_ingested: 2026-05-03
-date_updated: 2026-11-15
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: https://docs.stripe.com/payments/ideal/accept-a-payment
 raw_files:
+  - "stripe-changelog-clover-2025-11-17-ideal-payments-finom-2026-11-07.md"
   - "stripe-ideal-accept-payment-2025.md"
 tags: [stripe, ideal, wero, netherlands, eur, checkout, elements, ios, android, react-native]
 ---
@@ -15,6 +16,8 @@ tags: [stripe, ideal, wero, netherlands, eur, checkout, elements, ios, android, 
 [[stripe]]'s archived iDEAL | Wero acceptance guide covers Checkout, iOS, Android, React Native, and web Elements. It describes a single-use bank-redirect payment: the customer authenticates with a bank and returns to the website or app; the merchant checks the PaymentIntent outcome. The archived guide contains the detailed behavior below. The 2026-11-07 capture of https://docs.stripe.com/payments/ideal/accept-a-payment is a variant index only, so it does not independently confirm or revise those behavior claims. See [[stripe-ideal]].
 
 ## Dated acceptance details from the archived guide
+
+- [[raw/stripe-changelog-basil-2025-06-30-ideal-buut-support-2026-11-07]] — 2025-06-30.basil reference. iDEAL BUUT bank and readback-only BIC additions.
 
 ### Checkout
 
@@ -35,14 +38,26 @@ tags: [stripe, ideal, wero, netherlands, eur, checkout, elements, ios, android, 
 - The return page example retrieves the PaymentIntent and branches on `succeeded`, `processing`, and `requires_payment_method`. The guide recommends handling `payment_intent.succeeded` via an event receiver rather than relying on a client callback to fulfill an order.
 - In the test flow, **Authorize test payment** moves a PaymentIntent from `requires_action` to `succeeded`; **Fail test payment** moves it to `requires_payment_method`. These are test transitions, not evidence of a live payment. The archived bank reference lists 14 values: `abn_amro`, `asn_bank`, `bunq`, `ing`, `knab`, `n26`, `nn`, `rabobank`, `revolut`, `regiobank`, `sns_bank`, `triodos_bank`, `van_lanschot`, and `yoursafe`.
 
+## November 2025 Clover Finom iDEAL issuer
+
+The November 17, 2025 Clover note adds Finom as an iDEAL issuer. It says Finom appears automatically in the bank selector for customers in the Netherlands and that existing iDEAL integrations require no change for this issuer addition. The archived acceptance guide above supplies the 14 entries shown in its captured bank tables. This separate point addition supplies neither an exhaustive issuer list nor evidence of a live payment or later Wero availability. (Finom changelog lines 9–13. Archived acceptance guide lines 327–344, 553–570, 841–858 and 1480–1497.)
+
+The REST enum row adds `finom`. Its labels cover `bank` inputs on PaymentIntent and SetupIntent Create, Update and Confirm, PaymentMethod Create, and a ConfirmationToken test helper. Labels for Charge, ConfirmationToken preview, PaymentAttemptRecord, PaymentMethod, PaymentRecord and SetupAttempt cover `bank` and `bic` readback. The row sends every link to a Charge object anchor, so it does not supply the individual operations’ schemas or name a literal BIC string. (Line 21.)
+
+Python and Node.js list input and readback bindings. PHP and Go list readback bindings only. Java labels request bindings, with all links going to ConfirmationToken test-helper anchors. Ruby and .NET are marked unaffected in the change tables. The direct REST upgrade uses `Stripe-Version: 2025-11-17.clover`. (Lines 23–70.) See [[source-stripe-ideal#Method properties and setup|iDEAL method properties and setup]] and [[stripe-ideal#Integration|iDEAL integration]] for navigation.
+
 ## November 2026 variant navigation
 
 The 2026-11-07 canonical capture lists Checkout, Elements with separate Checkout Sessions API and Payment Intents API variants, and mobile iOS, Android, and React Native variants. It contains no variant bodies, eligibility table, API examples, or outcome steps. The split is a navigation change visible in this capture; it supplies no evidence that the archived undivided Elements behavior or other dated details were removed or changed. Fetch and review a specific variant before making a current behavior claim.
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-clover-2025-11-17-ideal-payments-finom-2026-11-07|November 17, 2025 Clover Finom iDEAL issuer changelog]]
 - [[raw/stripe-ideal-accept-payment-2025|stripe-ideal-accept-payment-2025]] — archived detailed guide (1497 lines; Checkout, iOS, Android, React Native, and Elements), ingested 2026-05-03.
 
 ## Related raw API references
 
 - [[raw/stripe-payments-ideal-accept-a-payment-2026-11-07|stripe-payments-ideal-accept-a-payment-2026-11-07]] — 2026-11-07 canonical variant index only; navigation reference, not evidence for acceptance behavior.
+
+- [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-11-07]] — November 2026 raw reference — Confirm an iDEAL payment.
+

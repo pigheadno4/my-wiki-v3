@@ -2,10 +2,11 @@
 title: "Stripe: Accept a Boleto Payment"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-15
+date_updated: 2026-12-17
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/boleto/accept-a-payment"
 raw_files:
+  - "stripe-js-payment-intents-confirm-boleto-payment-2026-11-07.md"
   - "stripe-boleto-accept-payment-2025.md"
 tags: [stripe, vouchers, boleto, brazil, brl, checkout, elements, direct-api, webhooks, expires-after-days]
 ---
@@ -22,6 +23,12 @@ The 2026-05-07 Boleto guide covers four ways to create and display a Brazil/BRL 
 - **Elements with Payment Intents API:** The server determines the BRL amount and creates a PaymentIntent; the dated examples show `customer_account` for Accounts v2 and `customer` for Customers v1 when saving/retrieving methods. The client uses the Payment Element, `elements.submit()`, then `stripe.confirmPayment({elements, clientSecret, confirmParams: {return_url}})`. The live-mode test section likewise says Pay redirects to the Boleto website. The old generic client snippet mentions an iDEAL intermediate redirect as an example; it does not define Boleto's final paid state. The guide advises Stripe payment events instead of relying on client callbacks for business actions.
 - **Direct API:** The merchant creates a BRL Boleto PaymentIntent server-side and collects the customer's name, email, CPF or CNPJ `tax_id`, street address, city, two-letter Brazilian state and postal code. The old guide specifies formats and an ASCII character condition for name, street and city; see raw lines 1331-1345. Its recommended client path passes the PaymentIntent client secret and details to `stripe.confirmBoletoPayment()`, which opens a voucher modal by default. `handleActions: false` lets the client display the number, expiry and PDF itself; `next_action.boleto_display_details` also contains a `hosted_voucher_url` for optional emailing. A separate optional server path creates and confirms the PaymentIntent with `confirm: true` and Boleto payment method data. Voucher creation yields `requires_action`, not a paid intent.
 - **Delayed outcome and limits:** For a voucher the customer actually paid, the dated Direct API guide says Stripe sends `payment_intent.succeeded` on the next business day, Monday-Friday excluding Brazilian holidays; funds are not immediately available. For nonpayment by expiry, it says `payment_intent.payment_failed` is sent after one business day. Boleto payments cannot be refunded or disputed by the customer. A Boleto voucher cannot be canceled before expiry; afterward the PaymentIntent returns to `requires_payment_method`, allowing another payment method or cancellation.
+
+### November 2026 Stripe.js Boleto browser confirmation
+
+In the November 7 [[source-stripe-js-payment-intents#Selected method contracts|Stripe.js Payment Intents reference]], `stripe.confirmBoletoPayment(clientSecret, data, options)` uses the PaymentIntent's client secret and can create and attach a method with collected data, accept an existing PaymentMethod ID, or use an already-attached method without additional data. The collected-data path includes Brazilian CPF/CNPJ `tax_id`, billing name and email, and a Brazilian address with an eight-digit CEP and `country: 'BR'`. See the browser leaf, raw lines 5–31 and 39–95.
+
+The November browser leaf instructs `handleActions: false` for the described Boleto private beta, which leaves next actions such as displaying the voucher details to the integration (raw lines 33–37). The May Direct API guide above describes a default voucher modal for its browser flow and optional `handleActions: false` for manual display. These are dated instructions for their respective documented paths. Voucher display precedes payment. The [[stripe-payment-intents#Webhook Events|PaymentIntent webhook guidance]] and the asynchronous outcome notes above cover fulfillment.
 
 ## Optional and test details
 
@@ -41,4 +48,5 @@ The May guide describes voucher branding through Dashboard Branding Settings and
 
 ## Raw Sources
 
+- [[raw/stripe-js-payment-intents-confirm-boleto-payment-2026-11-07|Stripe.js Boleto browser confirmation (2026-11-07)]]
 - [[raw/stripe-boleto-accept-payment-2025|2026-05-07 full four-variant guide]] — dated factual authority for the flow, limits and examples above.

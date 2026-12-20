@@ -1,0 +1,60 @@
+---
+title: "November 2026 Accounts v2 API"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/v2/core/accounts"
+raw_files:
+  - "stripe-changelog-clover-2025-12-15-accounts-v2-2026-11-07.md"
+  - "stripe-changelog-basil-2025-04-30-accounts-v2-3p-api-ref-2026-11-07.md"
+  - "stripe-api-v2-core-accounts-2026-11-07.md"
+tags: [stripe, accounts-v2, connect, api-reference]
+---
+
+## Accounts and product configurations
+
+An Accounts v2 Account represents a company, individual or other entity. It combines identifying information with configuration and settings for product capabilities. One Account can have multiple configurations, for example to act as a customer and a merchant. The November reference says Accounts v2 is broadly available to Connect platforms and available to other users in preview. It also describes Global Payouts preview support. These are dated product-level statements. (Raw line 29.)
+
+### April 2025 Accounts v2 third-party tax preview
+
+The April 30 changelog documents third-party tax calculation alongside Stripe Tax for v2 Accounts and points to the public preview guide for Connect and Billing. The REST instructions pin `Stripe-Version: 2025-04-30.preview`, even though the release URL is under Basil. The note gives no supported provider or Account-configuration list, request fields, activation steps or execution results (changelog raw lines 9–26).
+
+> [!warning] Preview scopes differ
+> The separate November 7, 2026 [[source-stripe-accounts-v2-use-accounts-as-customers#Preview enrollment and limits|Represent Customers with Accounts v2 guide]] lists third-party tax integrations as unsupported in the preview described there, with Stripe Tax supported (customer representation raw lines 172–193). The April release and November guide leave the availability boundary between their respective preview scopes unresolved.
+
+See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+
+### December 2025 Clover Accounts v2 Connect rollout
+
+The December 15, 2025 Clover release announces Accounts v2 availability for new Connect users. One Account can represent connected-account and customer activity using customer, merchant and recipient configurations in combination. Stripe describes shared KYC in this model, replacing the need for separate Accounts v1 and Customers v1 records for the same user in the examples it discusses. Stripe recommends Accounts v2 for new Connect integrations. Existing platforms can keep their existing integration. Those interested in Accounts v2 for new or existing connected accounts are directed to register in the Dashboard. The note gives no automatic migration, registration outcome, eligibility matrix or measured conversion. (December changelog lines 9–21.)
+
+The REST and SDK tables list Account, Account Link, Account Person, Account Person Token, and Account Token resources. These tables give resource coverage without an operation-level migration contract. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. See [[stripe-accounts-v2#Accounts and configurations|Accounts v2 configurations]], [[source-stripe-accounts-v2-use-accounts-as-customers#Overview|customer representation guide]], and [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]]. (Lines 25–82.)
+
+## Account operations
+
+| Operation | Accounts v2 endpoint |
+| --- | --- |
+| Create | `POST /v2/core/accounts` |
+| Update | `POST /v2/core/accounts/{id}` |
+| Retrieve | `GET /v2/core/accounts/{id}` |
+| List | `GET /v2/core/accounts` |
+| Close | `POST /v2/core/accounts/{id}/close` |
+
+Use the individual references for request, visibility and failure details. (Raw lines 7–27.)
+
+## Related Pages
+
+- [[stripe|Stripe]]
+- [[stripe-accounts-v2#Overview|Stripe Accounts v2]]
+- [[source-stripe-api-v2-core-accounts-object|Accounts v2 Account Object]]
+- [[source-stripe-api-v2-core-accounts-create|Create an Accounts v2 Account]]
+- [[source-stripe-api-v2-core-accounts-close|Close an Accounts v2 Account]]
+- [[source-stripe-api-accounts|Connect Accounts v1 API]]
+- [[source-stripe-accounts-v2-use-accounts-as-customers|Represent Customers with Accounts v2]]
+
+## Raw Sources
+
+- [[raw/stripe-changelog-clover-2025-12-15-accounts-v2-2026-11-07|December 15, 2025 Clover Accounts v2 Connect rollout changelog]]
+- [[raw/stripe-changelog-basil-2025-04-30-accounts-v2-3p-api-ref-2026-11-07|April 30, 2025 Accounts v2 third-party tax preview changelog]]
+- [[raw/stripe-api-v2-core-accounts-2026-11-07|November 2026 Accounts v2 family reference]]

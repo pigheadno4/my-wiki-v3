@@ -9,6 +9,8 @@ tags: [stripe, elements, address-element, shipping, billing, autocomplete, link,
 
 The Address Element is a Stripe UI component for collecting complete billing or shipping addresses. It supports 236 regional address formats (including right-to-left), built-in address autocomplete for 26 countries, and automatic data routing into PaymentIntent fields when combined with other Elements.
 
+- [[raw/stripe-js-element-address-element-2026-11-07]] — November 2026 raw reference — The Address Element.
+
 ## Modes
 
 | Mode | What it collects | PaymentIntent field |
@@ -45,6 +47,8 @@ Two options:
 1. **Two Address Elements**: one in `shipping` mode + one in `billing` mode
 2. **One Address Element + Payment Element**: use shipping mode for the Address Element; Payment Element handles the minimal billing details it needs
 
+- [[raw/stripe-js-elements-object-get-address-element-2026-11-07]] — November 2026 raw reference — Get an Address Element.
+
 ## Autocomplete
 
 Built-in address autocomplete for 26 countries: AU, BE, BR, CA, CH, DE, ES, FR, GB, IE, IN, IT, JP, MX, MY, NL, NO, NZ, PH, PL, RU, SE, SG, TR, US, ZA
@@ -70,6 +74,20 @@ The Address Element API differs between the Checkout Sessions and Payment Intent
 
 The May 8 and November 7, 2026 captures of [[source-stripe-add-link-elements-integration]] name `ShippingAddressElement` in React setup prose. Their standard Elements and PaymentIntent shipping examples import `AddressElement` from `@stripe/react-stripe-js` and set `mode: 'shipping'`. The `ShippingAddressElement` name in the table is the separate Checkout Sessions React component.
 
+- [[source-stripe-collect-addresses#November 2026 Checkout Shipping Address Element readback|Checkout Shipping Address Element readback]] documents the Checkout Sessions shipping Element’s `getValue`, field-level validation errors and versioned `state` formatting.
+
+- [[raw/stripe-js-custom-checkout-create-billing-address-element-2026-11-07]] — November 2026 raw reference — Create a Billing Address Element.
+
+- [[raw/stripe-js-custom-checkout-create-shipping-address-element-2026-11-07]] — November 2026 raw reference — Create a Shipping Address Element.
+
+- [[raw/stripe-js-custom-checkout-get-billing-address-element-2026-11-07]] — November 2026 raw reference — Get the Billing Address Element.
+
+- [[raw/stripe-js-custom-checkout-get-shipping-address-element-2026-11-07]] — November 2026 raw reference — Get the Shipping Address Element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-billing-address-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — billing address element.
+
+- [[raw/stripe-js-react-stripe-js-elements-address-element-2026-11-07]] — November 2026 ordinary React AddressElement raw reference. Keep ordinary field options separate from Checkout billing and shipping components.
+
 ### Checkout Sessions: Sync Address Checkbox
 
 When using both billing and shipping Address Elements, enable a checkbox to let customers sync them:
@@ -86,6 +104,10 @@ actions.updateShippingAddress({ ... });
 ```
 
 ## Retrieving Address Value (Payment Intents Path)
+
+- [[source-stripe-collect-addresses#March 2026 Dahlia Stripe.js address value formats|March 2026 Dahlia Stripe.js address value formats]] — March 2026 Dahlia Stripe.js changes the Address Element `state` default and documents the explicit localized `getValue` read.
+
+- [[raw/stripe-js-elements-object-get-value-address-element-2026-11-07]] — November 2026 raw reference — Get value from an Address Element.
 
 ### Imperative: `getValue()`
 
@@ -107,6 +129,10 @@ For **multi-page flows**: retrieve address before moving to the next step, then 
 | `allowedCountries` | Restrict to specific countries |
 | `blockPoBox` | Reject PO box addresses (`true`/`false`) |
 | `validation.phone.required` | Set phone requirement (`'always'`/`'never'`/`'auto'`) |
+
+For ordinary `elements.create('address', options)`, see the [[source-stripe-address-element#November 2026 ordinary Elements Address factory|November 2026 browser factory reference]].
+
+- [[raw/stripe-js-elements-object-update-address-element-2026-11-07]] — November 2026 raw reference — Update an Address Element.
 
 ## Autocomplete Details
 

@@ -1,0 +1,76 @@
+{
+  "job_id": "connect-platform-pricing-tools",
+  "attempt": 3,
+  "canonical_url": "https://docs.stripe.com/connect/platform-pricing-tools",
+  "raw_path": "raw/stripe-connect-platform-pricing-tools-2026-11-07.md",
+  "raw_sha256": "97eaf13f3d9b9265937a2924e860b4c128e9851a7de3bd9a8ed82228e04a4cd2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 120
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The payment doesn’t specify an application fee or transfer amount.",
+      "location": "raw/stripe-connect-platform-pricing-tools-2026-11-07.md:32"
+    },
+    {
+      "text": "The payment doesn’t use multi-capture.",
+      "location": "raw/stripe-connect-platform-pricing-tools-2026-11-07.md:33"
+    },
+    {
+      "text": "the calculated fee is against the captured amount of the payment.",
+      "location": "raw/stripe-connect-platform-pricing-tools-2026-11-07.md:38"
+    },
+    {
+      "text": "If an Instant Payout fails, we automatically refund the application fee.",
+      "location": "raw/stripe-connect-platform-pricing-tools-2026-11-07.md:64"
+    },
+    {
+      "text": "when you apply an explicit application fee to an invoice or subscription, that fee overrides any matching scheme-defined fee.",
+      "location": "raw/stripe-connect-platform-pricing-tools-2026-11-07.md:72"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 4433-4450",
+      "finding": "Connect charges, transfers and payouts groups the fee and payout guides."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-marketplace-tasks-app-fees.md",
+      "scope": "lines 16-26",
+      "finding": "Explicit application fee amount overrides the pricing tool in the destination-charge workflow, which has its own settlement context. Separate charges and transfers have a distinct fee route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-instant-payouts.md",
+      "scope": "lines 16-20 and 22-26",
+      "finding": "Instant Payout product eligibility allows supported cross-region use and specifies destination eligibility. The fee collection section separately describes choosing the net amount for the intended destination."
+    }
+  ],
+  "findings": [
+    "Payment scheme eligibility depends on enabled status, platform fee payer, permitted country, no explicit application fee or transfer amount, and no multi-capture. Partial capture uses captured amount (raw lines 25-38).",
+    "Fee payer and charge flow determine payment eligibility. For Instant Payout pricing when Stripe bears losses, Stripe manages eligibility and volume limits and the platform sets separate currency rules. Platform-liable pricing requires its account to be in the same country and the platform manages eligibility. Both require an eligible external destination (raw lines 40-68).",
+    "Explicit invoice and subscription fees take precedence. Platform-wide and per-account Dashboard permissions differ, and connected accounts cannot view or edit schemes (raw lines 70-120)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The tool's payment and payout eligibility and permission matrix supply durable workflow evidence across existing separate application fees and Instant Payouts sources.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-connect-platform-pricing-tools.md and link from wiki/stripe-index.md #### Connect charges, transfers and payouts, source-stripe-connect-marketplace-tasks-app-fees.md ### Destination charges and source-stripe-connect-instant-payouts.md ### Select the amount and collect fees.",
+  "uncertainties": [
+    "The capture supplies fee-payer and legacy account conditions but no definitive eligible country list for application fees or account-specific price/runtime result (raw lines 25-64)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/platform-pricing-tools documents a Dashboard tool for enabled pricing schemes and connected-account pricing groups. A payment must charge Stripe fees to the platform, permit application fees in the connected account’s country, specify neither application fee nor transfer amount, and avoid multi-capture. Partial capture fees use the captured amount, and Standard Connect with destination charges cannot override pricing or vary schemes per account (raw lines 5-38). With controller properties `controller.fees.payer=application` supports configured application fees and destination charges make the platform the fee payer even when configured as `account`. For legacy types, destination charges qualify subject to the other requirements, Standard direct charges are excluded, and Custom/Express direct charges qualify only for card payments on IC+ (raw lines 40-51). For Instant Payouts the platform controls pricing and enables a scheme, and the connected account needs an eligible external destination. When Stripe bears losses, Stripe decides connected-account eligibility and volume limits, and the platform sets a separate pricing rule for each Instant Payout currency. When the platform bears losses, it manages eligibility and the account must be in the same country as the platform (raw lines 55-62). Available balance caps payout, and failure refunds the application fee. The guide warns that enabling pricing without the Balance API net-of-fees attribute can break an integration (raw lines 53-68). Explicit invoice/subscription fees override scheme-defined fees. Dashboard platform-wide read/write is confined to administrators and Connect Pricing Analysts. Developers and Connect Onboarding Analysts additionally get read/write on specific-account Details pages, Analysts and View Only get read-only there, and connected accounts cannot view or edit schemes (raw lines 70-120). No actual account pricing or execution evidence is shown (raw lines 21-68).",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/platform-pricing-tools. Create the dated Platform pricing tool source under `Connect charges, transfers and payouts` in `wiki/stripe-index.md` and crosslink Marketplace `Destination charges` and Instant Payouts `Select the amount and collect fees`. Those pages cover adjacent explicit fee and payout net-amount behavior. The capture adds the combined eligibility matrix including no explicit transfer amount and no multi-capture, liability-driven Instant Payout rules, automatic failure fee refund, and role scopes (raw lines 25-68, 74-120). The demo, fee-payer references and linked country/bank eligibility references serve navigation. Preserve the controller/legacy distinctions, separate Standard per-account restriction, date scope, explicit subscription/invoice precedence and limited evidence of applied pricing (raw lines 19-72). Preserve the same-country restriction specifically for the platform-liable pricing-scheme branch (raw lines 55-62). The separate `Account and destination eligibility` section in `wiki/sources/source-stripe-connect-instant-payouts.md` routes product eligibility for otherwise supported cross-region use."
+  }
+}

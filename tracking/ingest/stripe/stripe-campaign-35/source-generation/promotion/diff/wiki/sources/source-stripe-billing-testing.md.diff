@@ -1,0 +1,20 @@
+--- wiki/sources/source-stripe-billing-testing.md
++++ wiki/sources/source-stripe-billing-testing.md
+@@ -19,6 +19,8 @@
+ 
+ The trial fixture expects `trialing` and a zero-value invoice. Advance to the configured `customer.subscription.trial_will_end` notification window (three days by default), then past trial end and through invoice finalization and collection. On successful payment, the example expects an `active` subscription and paid invoice. Without a clock the guide describes a short `trial_end` through the Subscriptions API, while Checkout's `subscription_data.trial_end` must be at least two days ahead. Short trials can end before background notification processing picks them up (raw lines 68–131).
+ 
++- [[source-stripe-checkout-build-subscriptions#November 2026 hosted SaaS subscriptions]] — Hosted subscription setup, delayed-payment provisioning and late billing anchor.
++
+ ## Lifecycle webhooks and payment test scenarios
+ 
+ Use actual sandbox subscriptions and actions for flow-level coverage. The CLI and Dashboard can send synthetic events to exercise individual handlers. The fixture data does not correspond to actual subscription resources. Verify signatures and avoid depending on event order. Both customer representations use `customer.subscription.*` events (raw lines 133–146).
+@@ -26,6 +28,8 @@
+ An initial payment failure can leave a subscription `incomplete`. For a post-trial failure, the fixture sets a failure test payment method, ends the trial, and waits for invoice finalization and collection. Check `invoice.payment_failed`, the resulting states, and account-configured retries and notifications. In the 3D Secure scenario, successful authentication pays the invoice and activates an associated `incomplete` subscription. Failed authentication leaves the invoice `open` (raw lines 148–176).
+ 
+ For the bank-transfer invoice test, use `send_invoice` and `customer_balance`, then send the invoice. The guide points to retrieval of virtual bank details and their display on the hosted invoice and PDF. For a default test payment method, attach it to the customer before setting `default_payment_method` on the invoice or subscription. The guide also gives sandbox tax-ID verification fixtures specifically for ABN, EU VAT, and GB VAT, including an indefinitely pending outcome (raw lines 178–206).
++
++- [[raw/stripe-invoicing-integration-testing-2026-11-07]] — Dated invoice sandbox and lifecycle testing guide.
+ 
+ ## Automated runs
+ 

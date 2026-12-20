@@ -51,13 +51,13 @@ if (loadActionsResult.type === "success") {
 }
 ```
 
-The April React variant instead uses `CheckoutElementsProvider` and `useCheckout()` from `@stripe/react-stripe-js/checkout`, with `checkoutState.checkout.confirm()` (old lines 467–518, 620–660). These are Checkout calls, not the Payment Intents `stripe.confirmPayment()` call.
+The April React variant instead uses `CheckoutElementsProvider` and `useCheckout()` from `@stripe/react-stripe-js/checkout`, with `checkoutState.checkout.confirm()` (old lines 467–518, 620–660). These are Checkout calls, not the Payment Intents `stripe.confirmPayment()` call. See [[source-stripe-billing-subscriptions-build-subscriptions-elements-checkout-sessions]] for the November Elements with Checkout Sessions example using `useCheckoutElements()`.
 
 ## Payment Intents Path — April 2026 Capture
 
 After the customer chooses a Price, the server creates a subscription with `payment_behavior: "default_incomplete"`, `save_default_payment_method: "on_subscription"`, and an expanded `latest_invoice.confirmation_secret` (old lines 1465–1558). The guide's `billing_mode: { type: "flexible" }` sample says that feature needs API version `2025-06-30.basil` or later (old lines 1503–1509). Its response examples show `status: "incomplete"` before the first payment (old lines 1563–1972, 1975–2383); creating that subscription is **not** proof of paid access.
 
-The client passes the invoice PaymentIntent secret to `stripe.elements({ clientSecret })`, mounts a Payment Element, and calls `stripe.confirmPayment({ elements, confirmParams: { return_url } })` (old lines 2385–2492). The return flow checks the PaymentIntent status: `succeeded`, `processing`, or `requires_payment_method` require different customer messages and follow-up (old lines 2494–2551). A redirect, created Subscription, or `processing` state alone does not establish settled payment or access.
+The client passes the invoice PaymentIntent secret to `stripe.elements({ clientSecret })`, mounts a Payment Element, and calls `stripe.confirmPayment({ elements, confirmParams: { return_url } })` (old lines 2385–2492). The return flow checks the PaymentIntent status: `succeeded`, `processing`, or `requires_payment_method` require different customer messages and follow-up (old lines 2494–2551). A redirect, created Subscription, or `processing` state alone does not establish settled payment or access. See [[source-stripe-billing-subscriptions-build-subscriptions-elements-paymentintents]] for the separate November Elements with Payment Intents example and dated Customer model scope.
 
 ## Provisioning, Changes, and Cancellation
 

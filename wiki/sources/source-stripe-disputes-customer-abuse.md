@@ -50,6 +50,8 @@ Customers cycle through free trials with no intent to convert; or use stolen/vir
 - [[source-stripe-radar-free-trial-abuse]] — Radar free trial abuse control
 - [[source-stripe-radar-rules-reference]] — velocity rules for Radar
 
+- [[raw/stripe-disputes-prevention-abuse-2026-11-07]] — November dispute prevention and customer abuse navigation.
+
 ## Raw Sources
 
 - [[stripe-disputes-customer-abuse-2026]] — verbatim customer abuse guide

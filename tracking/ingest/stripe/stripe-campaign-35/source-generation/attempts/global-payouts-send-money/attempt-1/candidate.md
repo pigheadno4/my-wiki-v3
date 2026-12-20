@@ -1,0 +1,52 @@
+---
+title: "Sending Stripe Global Payouts"
+type: source
+date_ingested: 2026-12-12
+original_format: webpage
+canonical_url: "https://docs.stripe.com/global-payouts/send-money"
+raw_files:
+  - "stripe-global-payouts-send-money-2026-11-07.md"
+tags: [stripe, global-payouts, payout-intents, outbound-payments, treasury]
+---
+
+## November 2026 sending Stripe Global Payouts
+
+Send from a Treasury FinancialAccount to a recipient with an active capability for the selected payout method. Dashboard supports a send or receive amount for a converted payout, an optional internal note up to 50 characters and an optional recipient confirmation email. The review screen shows the finalized FX rate when applicable (raw lines 9–30 and 68–82).
+
+Use PayoutIntents for preparation, review, scheduling and retry orchestration. The guide lists US and UK senders and requires PayoutIntents for UK cross-border payouts. Each OutboundPayment is a single attempt. Direct OutboundPayments leave retry, rerouting and pre-payout checks to the integration. Sandbox secret keys work. Live mode requires a restricted key with Recipient Configuration Write, Financial Accounts Read, and Payout Methods, Outbound Payments and Payout Intents Write for the standard integration (raw lines 46–82 and 341–350).
+
+### PayoutIntent review and recovery
+
+Create with the FinancialAccount and source currency, recipient, and amount with currency in minor units. Payout method, preferred network and confirmation method are optional. Stripe chooses among the supplied preferred bank networks, or selects based on recipient method and capabilities if omitted. Automatic confirmation is the default and the method cannot change after creation. Manual confirmation or a regulatory requirement leads to `requires_action` with `next_action.type=confirm`. Review `fields_to_review`, including the applicable estimated fees, FX quote and recipient verification. Confirming moves the Intent to `pending`. If confirmation fails with `payout_intent_fx_quote_expired`, refresh the quote and review the new quote, amounts and fees before confirming again (raw lines 84–180).
+
+Stripe does not retry or reroute failed payouts automatically. For `next_action.type=handle_failure`, read `next_action.handle_failure.failure_reason`. Update an eligible Intent while `pending` or `requires_action`, or confirm it to retry unchanged after any needed FX refresh. Each retry creates a new OutboundPayment. A failed scheduled payout requires a new PayoutIntent. Direct failed or returned OutboundPayments require correcting the cause and creating a new OutboundPayment (raw lines 276–311 and 477–496).
+
+### UK Confirmation of Payee
+
+For GBP payouts from a UK FinancialAccount to a UK bank account, compare the recipient's legal name and business type. Dashboard has a verification flow. PayoutIntents run the check and expose `recipient_verification`. An unacknowledged `close_match`, `no_match`, or `unavailable` result requires action. Confirm to acknowledge after reviewing the recipient, or correct the Account and refresh the verification, or cancel. The guide describes reuse for the same recipient and bank account until legal name or business type changes. Use `status` and `next_action` to decide whether to confirm again (raw lines 32–44 and 182–235).
+
+For a direct GBP OutboundPayment from a UK FinancialAccount to a UK bank account with account number and sort code, complete standalone RecipientVerification before creation. A missing completed check returns `outbound_payment_recipient_verification_missing`. An exact match is `verified`. A close match, no match or unavailable result needs acknowledgement if proceeding. The guide says omitting the verification ID uses the latest CoP check for this recipient and method. It says the check remains reusable until a relevant legal-name or business-type change (raw lines 352–410).
+
+> [!warning] Verification scope
+> The separate [same-date Outbound Payment Create reference](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L93-L100) describes the verification ID as required where recipient-name verification is mandated. Its [error table](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L153-L162) includes both missing and already-consumed verification errors. The send guide scopes its automatic selection and reuse statements to UK CoP. The captures leave the interaction between these rules outside that scope unresolved.
+
+### Scheduling, events and payout options
+
+Dashboard scheduling requires Support access. For the API, set `schedule_options.execute_on` from tomorrow through 180 days out. Stripe does not reserve funds in advance. The Intent stays `pending` until Stripe begins execution at 09:00 in the sender country's local time zone on the scheduled date, creates an OutboundPayment and moves the Intent to `processing`. Arrival can be later. Scheduling is unavailable for Intents requiring confirmation, including manual, UK cross-border and unacknowledged relevant domestic UK CoP. Insufficient funds on the scheduled date moves the Intent to `requires_action` with `next_action.handle_failure.failure_reason=insufficient_funds`. Add funds and create a new Intent to send it (raw lines 504–552).
+
+Verify webhook signatures and retrieve the current object after a thin event. Intent-level state events and attempt-level `under_review` serve different purposes. Posting means funds left the source FinancialAccount. It does not establish recipient receipt (raw lines 313–339 and 481–496).
+
+The guide gives ACH payroll via `preferred_networks` containing `ach` and `preferred_network_options.ach.transaction_purpose=payroll` under bank account payout options. Its statement descriptor examples use `statement_descriptor` at creation. The versioned PayoutIntent core examples, including review and scheduling, use `2026-10-28.endive`. The direct OutboundPayment create/retrieve and both descriptor fixtures shown use `2026-10-28.preview` (raw lines 237–274, 425–475, 526–548 and 554–618).
+
+## Related Pages
+
+- [[stripe]]
+- [[stripe-money-management-v2#Outbound Payments]]
+- [[source-stripe-global-payouts-recipient-creation#November 2026 Global Payouts recipient creation]]
+- [[source-stripe-global-payouts-manage-payouts#November 2026 managing Stripe Global Payouts]]
+- [[source-stripe-global-payouts-payout-methods#Sending and receiving amount limits]]
+- [[source-stripe-api-v2-money-management-outbound-payments-create#Verification, quotes and approval]]
+
+## Raw Sources
+
+- [[raw/stripe-global-payouts-send-money-2026-11-07|November 2026 Global Payouts sending guide]]

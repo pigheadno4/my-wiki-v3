@@ -6,6 +6,22 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-19] ingest | Stripe S39 documentation
+
+Added 2 source summaries and updated 1 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-17] ingest | Stripe S38 documentation
+
+Added 3 source summaries and updated 5 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-17] ingest | Stripe S37 documentation
+
+Added 25 source summaries and updated 8 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-17] ingest | Stripe S36 documentation
+
+Added 83 source summaries and updated 5 existing summaries. See [[stripe-index]] for the sources.
+
 ## [2026-12-13] ingest | React Stripe.js `8.0.0`
 
 Full additive ingest with focused reading, `github-59106c85cb5563387aac`. Records the removed FinancialAccountDisclosure export and migration to TreasuryDisclosure. Checkout Form forwarding, peers and earlier evidence are unchanged. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
@@ -13,6 +29,14 @@ Full additive ingest with focused reading, `github-59106c85cb5563387aac`. Record
 ## [2026-12-13] ingest | Stripe.js `10.5.0`
 
 Full additive ingest with focused reading, `github-01c837ea38b1eea70ea4`: typed card wallet response and Checkout Form amount summary option. Endive loader and earlier history retained. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
+## [2026-12-12] ingest | Stripe S35 documentation
+
+Added 71 source summaries and updated 10 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-06] ingest | Stripe S34 documentation
+
+Added 60 source summaries and updated 16 existing summaries. See [[stripe-index]] for the sources.
 
 ## [2026-12-06] ingest | Stripe Android `24.0.0`
 
@@ -38,6 +62,14 @@ Full additive with focused reading, `github-030ffdd18375b6dfe208`. Updates the A
 
 Full additive with focused reading, `github-959ca4c66c6303eeb400`. Replaces the bundled TLS roots without changing the API or PHP floor. Earlier releases retained. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
 
+## [2026-12-06] ingest | Stripe S33 documentation
+
+Added 66 source summaries and updated 12 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-06] ingest | Stripe S32 documentation
+
+Added 42 source summaries and updated 26 existing summaries. See [[stripe-index]] for the sources.
+
 ## [2026-12-05] ingest | Stripe Node `23.2.0`
 
 Full additive with focused reading, `github-055daf7e1482b7c40ffc`. Pins November Endive. Corrects event fetch scoping, improves webhook diagnostics and multipart encoding, and adds Checkout tax-address precision and PaymentIntent lodging/car-rental data. Earlier history preserved. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
@@ -50,9 +82,101 @@ Full additive with focused reading, `github-38cd7b5a7d390b4d1ea7`. Pins October 
 
 Delta with focused reading, `github-af97ef60ffbee54cce5f`. Verified webhook-secret validation, async notification handling, V2 Search pagination, and Fetch retry/status fixes. API pin unchanged. Earlier history preserved. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
 
+## [2026-12-03] ingest | Stripe S31 documentation
+
+Added 62 source summaries and updated 10 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-03] ingest | Stripe S30 documentation
+
+Added 25 source summaries and updated 10 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-03] ingest | Stripe S29 documentation
+
+Added 0 source summaries and updated 59 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-03] ingest | Stripe S28 documentation
+
+Added 1 source summaries and updated 56 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S27 documentation
+
+Added 1 source summaries and updated 54 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S26 documentation
+
+Added 0 source summaries and updated 48 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S25 documentation
+
+Added 0 source summaries and updated 51 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S24 documentation
+
+Added 0 source summaries and updated 57 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S23 documentation
+
+Added 0 source summaries and updated 40 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S22 documentation
+
+Added 0 source summaries and updated 29 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S21 documentation
+
+Added 0 source summaries and updated 6 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S20 documentation
+
+Added 0 source summaries and updated 2 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S19 documentation
+
+Added 29 source summaries and updated 2 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S18 documentation
+
+Added 55 source summaries and updated 16 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S17 documentation
+
+Added 63 source summaries and updated 1 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S16 documentation
+
+Added 64 source summaries and updated 2 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S15 documentation
+
+Added 19 source summaries and updated 9 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S14 documentation
+
+Added 37 source summaries and updated 9 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S13 documentation
+
+Added 30 source summaries and updated 11 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S12 documentation
+
+Added 35 source summaries and updated 10 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S11 documentation
+
+Added 53 source summaries and updated 2 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S10 documentation
+
+Added 50 source summaries and updated 3 existing summaries. See [[stripe-index]] for the sources.
+
 ## [2026-11-30] ingest | Stripe Sync Engine `default-branch@559fc8e`
 
 Approved full additive ingest with focused reading, `github-a714f435f1c270aedd60`. Read all 11 changed retained files; verified 154 unchanged files and preserved the August baseline. Recorded the wizard and CLI validation changes, remote diagnostics, Supabase wrapper limits, and Postgres SSL handling. See [[source-github-sync-engine]] and [[changelog-github-sync-engine]]. No runtime checks were run.
+
+## [2026-11-30] ingest | Stripe S09 API documentation
+
+Added 28 source summaries and updated 11 existing summaries. The 50 November captures cover Coupons, Credit Notes, Crypto Onramp, Customer balances and bank accounts, Customer and Portal sessions, Customers v1, Discounts, Disputes, Entitlements, and API enums. The other 50 captures retain their raw-reference routing. See [[stripe-index]] for the source catalog.
 
 ## [2026-11-30] ingest | Stripe CLI `1.55.15`
 
@@ -575,15 +699,15 @@ Updated 97 existing summaries from 100 reviewed documentation captures. Attached
 - Preserved the proprietary-runtime boundary, backend ConnectionToken/capture/reconciliation responsibilities, preview and firmware constraints, and conditional iOS USB evidence.
 - Attributed buzzer controls, expanded SetupIntent PaymentMethods, granular logging, unknown-device handling, printer low-battery error, disconnect corrections, and the Tap to Pay crash fix specifically to `5.8.0`.
 
-## [2026-08-28] ingest | stripe/stripe-apps `default-branch@9b14b71`
-
-- Full-ingested work item `github-963480d18adba0763347` at exact SHA `9b14b71be496ca299401b3303b572856fd19baf4` after serial review of the complete 72-file retained capsule and required Stripe context.
-- Established cumulative and commit-qualified sources plus [[stripe-apps]] for standard, local-development, and extension manifests; Dashboard UI-extension architecture; and the complete retained full-page example.
 ## [2026-11-30] ingest | stripe/stripe-apps `default-branch@696d0d9`
 
 - Focused delta `github-bfbbea6ec264ed462d1b` from `9b14b71`: verified both snapshot inventories, the exact comparison, and all seven changed retained files.
 - Updated [[source-github-stripe-apps]], [[changelog-github-stripe-apps]], and [[stripe-apps]] with the example's tier query parameter, SDK pin, and upload command. Preserved the August baseline; no manifest-schema or mock-data changes.
 
+## [2026-08-28] ingest | stripe/stripe-apps `default-branch@9b14b71`
+
+- Full-ingested work item `github-963480d18adba0763347` at exact SHA `9b14b71be496ca299401b3303b572856fd19baf4` after serial review of the complete 72-file retained capsule and required Stripe context.
+- Established cumulative and commit-qualified sources plus [[stripe-apps]] for standard, local-development, and extension manifests; Dashboard UI-extension architecture; and the complete retained full-page example.
 - Preserved the mock-only data boundary, independent `@stripe/ui-extension-sdk` release history, preview-mode warning, and payment-permission versus payment-behavior distinction.
 - Recorded the contradiction between the retained standard schema and example manifest instead of presenting the example as a universal template.
 

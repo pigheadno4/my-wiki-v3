@@ -1,0 +1,24 @@
+--- wiki/sources/source-stripe-subscriptions-pause.md
++++ wiki/sources/source-stripe-subscriptions-pause.md
+@@ -33,8 +33,11 @@
+ - The pause endpoint requires flexible billing mode; resume requires `collection_method=charge_automatically`. Pause is unavailable for `send_invoice` and classic billing mode.
+ - November's limitation table excludes active **subscription-level** free trials configured with `trial_end` or `trial_period_days`, but expressly exempts item-level trial offers.
+ - A subscription cannot be paused when status is `unpaid`, `paused`, `incomplete`, `incomplete_expired`, or `canceled`.
+-- An attached subscription schedule blocks direct pause; the November guide says to add a pause schedule or release the schedule first. An active billing schedule also blocks pause until cleared.
++- An attached subscription schedule blocks direct pause; the November guide says to add a pause schedule or release the schedule first. An active billing schedule also blocks pause until cleared. See [[source-stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure#Invoice and schedule effects]] for the separate account-level Revenue Recovery route. If automatic pause takes effect for an eligible subscription with an attached schedule, the captured guide says Stripe replaces the schedule’s pause entries while retaining its phases.
+ - The May capture additionally listed an attached cadence and said a schedule or cadence could not be attached to a paused subscription. November omits those statements; this is not evidence of their removal or reversal. See both raw captures for the dated wording.
++
++- [[source-stripe-billing-subscriptions-pause-schedules#Dates and resume defaults]] — November schedule route for an already-paused subscription with no attached schedule, using `from_subscription`.
++
+ - A coupon keeps its original validity period, which continues to run while paused.
+ 
+ ## Pause behavior and billing
+@@ -80,6 +83,8 @@
+ 
+ The May source's no-attempt, `past_due`, and 23-hour descriptions match the November **default** branch, not every resume. May's example used `Stripe-Version: preview` and `billing_cycle_anchor=unchanged`; November shows `payment_behavior=resume_on_payment_success` and `billing_cycle_anchor[type]=now`. These are dated examples, not proof that either earlier form was invalidated. The resumption invoice preview also does not mutate the subscription; see new raw lines 190–203.
+ 
++- [[source-stripe-billing-subscriptions-pause-schedules]] — Billing subscriptions pause schedules.
++
+ ### November 2026 Subscription Resume API
+ 
+ The [November 7 Resume reference](https://docs.stripe.com/api/subscriptions/resume) documents `POST /v1/subscriptions/{id}/resume` for a paused Subscription using `charge_automatically`. It requires the Subscription ID and returns the Subscription. Without a resumption invoice, status becomes `active` immediately. If an invoice is generated, Stripe finalizes it immediately. Payment or marking it uncollectible activates the Subscription, while manually voiding it leaves the Subscription paused (raw lines 5–16, 172–174 and 202–204).

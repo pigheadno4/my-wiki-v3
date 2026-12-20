@@ -57,13 +57,30 @@ The November 7 capture adds alternative Ruby, Python, PHP, Go, .NET and Java ser
 > [!warning] Contradiction
 > Both dated quickstarts call the onramp API limited beta and say official libraries lack built-in endpoint support, while the November page also shows Java `client.v1().crypto().onrampSessions().create(params)` and a .NET `OnrampSessionService`. The May Node custom extension is a historical example; this page does not verify which SDK versions implement those other snippets or merchant access.
 
+- [[source-stripe-api-crypto-onramp-sessions-create]] — 2026-11-07 Create REST reference for widget session setup, geographic rejection and editable versus locked inputs.
+
+- [[source-stripe-crypto-onramp-embedded-setup#November 2026 embedded crypto onramp widget overview]] — Embedded widget use cases, integration surfaces and dated availability.
+
+- [[source-stripe-crypto-onramp-upgrade-onramp-integration#November 2026 legacy crypto onramp beta integration upgrade]] — Dated legacy beta onramp upgrade and separate current session paths.
+
 ## Session Lifecycle States
 
 The embedded-widget guide lists `initialized`, `rejected`, `requires_payment`, `fulfillment_processing` and `fulfillment_complete`. `fulfillment_processing` means payment completed **but crypto has not yet been delivered**; `fulfillment_complete` means delivery is confirmed. See [[source-stripe-crypto-onramp-embedded-setup]] for the dated state descriptions.
 
 ## Quotes API
 
-`GET /v1/crypto/onramp/quotes` — `source_amount` OR `destination_amount`, filter by `destination_currencies[]`/`destination_networks[]`. Response: per currency-network pair with `network_fee_monetary` + `transaction_fee_monetary`.
+The 2026-05-11 and 2026-11-07 [embedded guide captures](https://docs.stripe.com/crypto/onramp/embedded) print `GET /v1/crypto/onramp/quotes`. The 2026-11-07 [Quotes REST family](https://docs.stripe.com/api/crypto/onramp_quotes) lists `GET /v1/crypto/onramp_quotes`. Keep the guide and REST paths source-scoped. See [[source-stripe-crypto-onramp-embedded-setup#Quotes, events and errors]] for provenance and [[source-stripe-api-crypto-onramp-quotes-retrieve]] for the Retrieve reference.
+
+- [[source-stripe-crypto-onramp-embedded-components-error-codes#November 2026 Embedded Components onramp REST errors]] — The November REST error catalog prints the quote endpoints for its no-beta, v1 beta and v2 beta cases.
+
+- [[source-stripe-crypto-onramp-upgrade-onramp-integration#November 2026 legacy crypto onramp beta integration upgrade]] — Dated legacy beta onramp upgrade and separate current session paths.
+
+The embedded guides describe estimated conversions using either `source_amount` or `destination_amount`, with currency and network filters and separate network and transaction fees.
+
+- [[source-stripe-api-crypto-onramp-quotes-object]] — 2026-11-07 quote object reference for per-network amounts, settlement speed and the network prose/example mismatch.
+- [[source-stripe-api-crypto-onramp-quotes-retrieve]] — 2026-11-07 REST Retrieve reference for the underscore endpoint, quote inputs, fee-inclusive totals, settlement speeds, and currency documentation qualifications.
+
+- [[source-stripe-crypto-onramp-fee-subsidization#November 2026 onramp fee subsidization]] — Onramp fee subsidy, quote and checkout scope.
 
 ## Sandbox Test Values
 
@@ -77,12 +94,14 @@ OTP: `000000` | SSN: `000000000` | Address line 1: `address_full_match` | Card: 
 
 Every session status change generates a webhook.
 
+The 2026-11-07 Create Session REST reference describes `instant` (default) as delivery when payment is confirmed and `standard` as delivery when payment settles. See [[source-stripe-api-crypto-onramp-sessions-create#Settlement speed]].
+
 ## Embedded Components (Headless) Mode
 
 The May 11, 2026 [[source-stripe-crypto-onramp|overview]] and [[source-stripe-crypto-onramp-embedded-components-integration|integration guide]] described Embedded Components as **private preview**; the integration guide scoped it to US users excluding New York, distinct from the embedded iframe's May US/EU scope excluding Hawaii. It describes a custom headless UI, while the May [[source-stripe-crypto-onramp-embedded-components|quickstart]] documents Link OAuth for the authenticated flow. The November 7 same-URL hub instead routes to a distinct quickstart, platform guides and an EU KYC guide; it states no current preview or regional eligibility. The November [[source-stripe-crypto-onramp-kyc-integration|KYC guide]] addresses EU customers' additional identifier and attestation requirements and allows mobile Apple Pay or Google Pay collection before Link authentication, while token creation still requires authentication and minimum identity submission.
 
 > [!warning] Contradiction
-> The May integration guide's US-only, excluding-New-York scope and the November KYC guide's EU-customer note leave present regional scope unresolved. The hub's EU KYC link is navigation, and the linked guide body was not captured here. Neither source proves EU merchant eligibility, current preview access or a particular account's authorization; check the current variant and account access before applying either dated regional statement.
+> The May integration guide's US-only, excluding-New-York scope and the November KYC guide's EU-customer note leave present regional scope unresolved. The earlier hub review retained the EU KYC link as navigation. The four separately reviewed November platform bodies are linked in this section. Neither source proves EU merchant eligibility, current preview access or a particular account's authorization; check the current variant and account access before applying either dated regional statement.
 
 | | Embedded (iframe) | Embedded Components (headless) |
 | --- | --- | --- |
@@ -108,6 +127,49 @@ The May 11, 2026 [[source-stripe-crypto-onramp|overview]] and [[source-stripe-cr
 `@stripe/stripe-react-native@0.73.0` adds `tempo` to its `CryptoNetwork` enum, providing package-level evidence that the React Native wrapper exposes the network. This does not by itself prove account, country, currency, or production eligibility.
 
 **`performCheckout` last_error codes**: `action_required` (3DS — retry), `missing_kyc`, `missing_document_verification`, `charged_with_expired_quote`, `missing_consumer_wallet` (all retriable); `transaction_limit_reached`, `location_not_supported`, `transaction_failed` (terminal — do not retry).
+
+- [[source-stripe-crypto-onramp-embedded-components#Crypto Consumer Wallet API object]] — 2026-11-07 wallet object reference for address, network, and ownership verification status.
+- [[source-stripe-crypto-onramp-embedded-components-integration#Headless session Checkout API]] — 2026-11-07 Checkout REST reference with headless session, mandate field and fulfillment fixture scope.
+- [[source-stripe-crypto-onramp-embedded-components#Executable quote refresh API]] — 2026-11-07 REST reference for executable session quote refresh and the scope of its `quote_ready` fixture.
+- [[source-stripe-api-crypto-onramp-transaction-limits-object]] — 2026-11-07 limit object reference for currency coverage by prior transaction region and remaining amounts by payment method and speed.
+- [[source-stripe-api-crypto-onramp-transaction-limits-retrieve]] — 2026-11-07 Retrieve REST reference for remaining limits, optional query inputs and the versioned request example.
+- [[source-stripe-crypto-onramp-embedded-components#Delete a Crypto Customer Payment Token API]] — 2026-11-07 REST deletion reference for customer-scoped onramp Payment Tokens.
+
+- [[source-stripe-crypto-onramp-embedded-components-error-codes#November 2026 Embedded Components onramp REST errors]] — Dated onramp error codes, affected endpoints and remedies.
+
+- [[raw/stripe-crypto-onramp-embedded-components-error-handling-guide-2026-11-07]] — November Embedded Components onramp error handling platform selector.
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 Android Embedded Components onramp error handling]] — Dated Android onramp error handling and platform-specific recovery.
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 React Native Embedded Components onramp error handling]] — Dated React Native onramp error classes and platform-specific recovery.
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 Web Embedded Components onramp error handling]] — Dated Web onramp errors and platform-specific recovery.
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 Android Embedded Components onramp]] — Dated Android coordinator, verification, wallet and checkout guide.
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 iOS Embedded Components onramp]] — Dated iOS coordinator, Apple Pay and checkout boundaries.
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 React Native Embedded Components onramp]] — Dated React Native authorization, KYC, payments and checkout callbacks.
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 Web Embedded Components onramp]] — Dated Web authentication, KYC, checkout and fulfillment boundaries.
+
+- [[source-stripe-crypto-onramp-embedded-components#November 2026 Embedded Components onramp overview]] — Headless overview, platform paths, requirements and regional scope.
+
+- [[source-stripe-crypto-onramp-embedded-components#November 2026 Embedded Components onramp quickstart]] — November headless quickstart setup and distinct platform navigation.
+
+- [[raw/stripe-crypto-onramp-eu-kyc-integration-guide-2026-11-07]] — November EU onramp KYC platform selector.
+
+- [[source-stripe-crypto-onramp-kyc-integration#November 2026 Android EU onramp KYC and wallet ownership]] — Dated Android EU customer verification and wallet ownership.
+
+- [[source-stripe-crypto-onramp-kyc-integration#November 2026 iOS EU onramp KYC and wallet ownership]] — Dated iOS EU verification and wallet ownership flow.
+
+- [[source-stripe-crypto-onramp-kyc-integration#November 2026 React Native EU onramp KYC and wallet ownership]] — Dated React Native EU customer verification and wallet ownership.
+
+- [[source-stripe-crypto-onramp-kyc-integration#November 2026 Web EU onramp KYC and wallet ownership]] — Dated Web EU customer verification and wallet ownership.
+
+- [[source-stripe-crypto-onramp-fee-subsidization#November 2026 onramp fee subsidization]] — Onramp fee subsidy, quote and checkout scope.
+
+- [[source-stripe-crypto-onramp-kyc-integration#November 2026 onramp KYC step-up and failure recovery]] — Dated onramp KYC outcome checks, retry handling and recovery.
 
 ## React Native 0.85.0 Additional KYC and Terms
 
@@ -226,6 +288,10 @@ The alpha coordinator now retains the original Apple Pay context's publishable k
 Recover by successfully calling `collectPaymentMethod(type: .applePay(paymentRequest:), from:)` again, then retry token creation. Do not merely loop token creation with the stale selection. The error guidance recommends a matching countryHint or authenticating before Apple Pay collection. This is a version-qualified native alpha flow, not a general Apple Pay payment failure or merchant-eligibility guarantee.
 
 Attempt identity guards ignore late/mismatched completion callbacks; logout clears selection/cache/attempt metadata and resumes a pending Apple Pay continuation as canceled. Only successful wallet completion promotes the pending selection. The supplement closes the error/mapping/selection evidence gap; settings/token request implementation and backend region-selection rules remain excluded. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 iOS Embedded Components onramp error handling]] — Dated iOS onramp error classes and platform-specific recovery.
+
+- [[source-stripe-crypto-onramp-embedded-components-integration#November 2026 iOS Embedded Components onramp]] — Dated iOS coordinator, Apple Pay and checkout boundaries.
 
 ## iOS `26.15.0` Alpha Compatibility and Labels
 

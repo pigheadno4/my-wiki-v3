@@ -19,6 +19,8 @@ Use pending updates for invoice-generating subscription changes whose applicatio
 - Changing billing period
 - Ending a trial that requires payment
 
+- [[source-stripe-billing-subscriptions-manage-fraud#Payment-gated updates and credits]] — Payment-gated upgrades for ordinary supported updates. Verify invoice payment separately when using access rules that require payment.
+
 ## Prerequisites
 
 - `collection_method=charge_automatically`
@@ -46,6 +48,8 @@ stripe.subscriptions.update(subId, {
 }
 ```
 
+- [[source-stripe-billing-scripts-item-handling]] — Billing scripts item handling.
+
 ## Handling failed payments
 
 | Failure type | Action |
@@ -63,6 +67,8 @@ If payment fails again while retrying the pending invoice in the ordinary flow, 
 ## Supported attributes
 
 The update-subscription list includes `items` (price, quantity, discounts), trial and billing-cycle fields, proration fields, `add_invoice_items`, `metadata`, `discounts`, `cancel_at_period_end`, `coupon`, and `promotion_code`; subscription-item create/update also list `discounts`. This list does not mean every standalone field change invoices or becomes a pending update. The November guide still lists configuration changes as non-invoicing examples. For `add_invoice_items`, classic `always_invoice` can create an invoice while flexible mode leaves charges pending even with that setting. See [[source-stripe-subscriptions-pending-updates]] and https://docs.stripe.com/billing/subscriptions/pending-updates.
+
+- [[source-stripe-subscriptions-pending-updates#May 2026 Dahlia pending subscription update metadata|May 2026 Dahlia pending subscription update metadata]] — May 2026 Dahlia documents pending metadata readback, merge when applied, and the separately scoped Subscription Item Update wording.
 
 ## Expiration
 
@@ -95,3 +101,5 @@ A schedule phase change **discards** a pending update and voids the associated i
 ## Sources
 
 - [[source-stripe-subscriptions-pending-updates]] — Stripe docs: full pending updates guide (prerequisites, lifecycle, supported attrs, expiry, metered items)
+
+- [[source-stripe-api-subscription-items-delete#February 2026 Clover Subscription Item Delete payment behavior|February 2026 Clover Subscription Item Delete payment behavior]] — February 2026 Clover introduces payment-gated pending deletion of invoice-generating Subscription Item changes.

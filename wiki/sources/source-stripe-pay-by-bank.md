@@ -2,10 +2,11 @@
 title: "Stripe: Pay by Bank Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/pay-by-bank"
 raw_files:
+  - "stripe-changelog-acacia-2025-01-27-pay-by-bank-lpm-2026-11-07.md"
   - "stripe-payments-pay-by-bank-2026-11-07.md"
   - "stripe-pay-by-bank-2025.md"
 tags: [stripe, real-time-payments, pay-by-bank, open-banking, uk, europe, eur, gbp, connect]
@@ -27,6 +28,22 @@ The May 6 and November 7, 2026 method overviews describe Pay by Bank (`pay_by_ba
 - The product overviews list Connect, Payment Links, Checkout and Elements. Both exclude Checkout subscription mode and Express Checkout Element. The May method overview also excludes Mobile Payment Element. The November method overview omits that exclusion. The separate [[source-stripe-real-time-payments|real-time methods matrix]] changes the Mobile Payment Element cell from unsupported in May to supported in November. Neither the matrix nor the [[source-stripe-pay-by-bank-accept-payment|November acceptance selector]] establishes an SDK version or individual account eligibility.
 - The May method overview lists recurring payments as unsupported. The November overview separately describes a request-access **private preview** for Elements with the Payment Intents API. It combines an initial Pay by Bank payment with a Bacs Direct Debit mandate for subsequent payments. For this preview, the guide describes immediate initial confirmation and an initial payout within three business days. It describes the strongly authenticated initial payment as non-disputable and says the preview verifies account ownership and the account holder’s name immediately. These are preview claims for the initial Pay by Bank step. The one-off product and subsequent Bacs debits have separate terms.
 - In the separate November real-time matrix, Pay by Bank supports Invoicing and Subscriptions via `send_invoice` and does not support Setup Intents or Payment Intents `setup_future_usage`. The [Clover Billing changelog](https://docs.stripe.com/changelog/clover/2026-02-25/billing-api-pay-by-bank) adds the `pay_by_bank` enum to Billing operations, with REST examples on `2026-02-25.clover` and a separate preview reference for quotes. Enum availability establishes neither automatic collection on a one-off Pay by Bank method nor access to the Bacs-backed preview.
+
+- [[raw/stripe-changelog-clover-2026-02-25-billing-api-pay-by-bank-2026-11-07]] — 2026-02-25.clover reference. Dated Billing Pay by Bank payment settings and named quote preview scope.
+
+### January 2025 Acacia Pay by Bank API support
+
+The `2025-01-27.acacia` changelog introduces Pay by Bank as a single-use local payment method. The buyer selects a bank and approves the payment through the bank’s app or portal. Stripe describes dynamic payment methods and Payment Intents as integration routes. See the separate [[source-stripe-pay-by-bank-accept-payment|acceptance guide]] and the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]]. (Changelog raw lines 5–15 and 107–114.)
+
+| REST surface | January 2025 change |
+| --- | --- |
+| Charge and Checkout Session | Adds `pay_by_bank` to `Charge.payment_method_details`. Checkout Session Create adds `payment_method_options.pay_by_bank` and the `pay_by_bank` entry in `payment_method_types[]`. |
+| PaymentIntent and ConfirmationToken | PaymentIntent Create, Update and Confirm gain `pay_by_bank` under `payment_method_data` and `payment_method_options`, and the PaymentIntent object gains the corresponding options. ConfirmationToken adds the method to `payment_method_preview` and Test Create `payment_method_data`. The REST rows separately list the applicable `type` enums. |
+| PaymentMethod, PaymentMethodConfiguration and Payment Link | PaymentMethod and PaymentMethodConfiguration list the field for Create, Update and Object. `pay_by_bank` enters PaymentMethod Create and Object `type`, the PaymentMethod and Customer PaymentMethods List type filters, and Payment Link Create, Update and Object `payment_method_types[]`. |
+| SetupIntent | Create, Update and Confirm list `payment_method_data.pay_by_bank` and `payment_method_data.type=pay_by_bank`. These are schema additions. The changelog describes the method as single-use and provides no reusable SetupIntent flow. See the separately dated recurring and preview scope above. |
+| Accounts v1 | Adds the exact Connect capability `pay_by_bank_payments` to Account Create, Update and Object `capabilities`. |
+
+These rows summarize the January REST change tables. The language-specific SDK tables list their own binding scopes. (Changelog raw lines 19–103.)
 
 ## Notification, transfer and refund outcomes
 
@@ -54,5 +71,6 @@ Both overviews list direct charges, destination charges, and separate charges an
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-acacia-2025-01-27-pay-by-bank-lpm-2026-11-07|January 2025 Acacia Pay by Bank API support changelog]]
 - [[raw/stripe-payments-pay-by-bank-2026-11-07|Pay by Bank overview captured 2026-11-07]] — full overview with country-specific bank list, timeout, recurring preview and Connect.
 - [[raw/stripe-pay-by-bank-2025|Pay by Bank overview captured 2026-05-06]] — verbatim webpage content (166 lines); fixed `*webhook*` ×1; 6 SVG flow diagrams downloaded to assets/

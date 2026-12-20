@@ -33,6 +33,8 @@ stripe.checkout.sessions.create({
 })
 ```
 
+- [[raw/stripe-changelog-basil-2025-03-31-checkout-optional-items-2026-11-07]] — 2025-03-31.basil reference. Versioned Checkout Session and ordinary Payment Link optional_items.
+
 ## Cross-Sells
 
 Configure on Product catalog → Product details → Cross-sells. Auto-appear as optional items on eligible sessions containing that product. Two limitations:

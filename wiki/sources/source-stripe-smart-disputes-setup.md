@@ -2,9 +2,11 @@
 title: "Stripe — Set Up and Configure Smart Disputes"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: https://docs.stripe.com/disputes/set-up-smart-disputes
 raw_files:
+  - "stripe-changelog-clover-2025-09-30-restructure-smart-disputes-recommended-evidence-2026-11-07.md"
   - "stripe-disputes-set-up-smart-disputes-2026-11-07.md"
   - "stripe-disputes-smart-disputes-setup-2026.md"
 tags: [stripe, disputes, smart-disputes, api, evidence, intended-submission-method, radar-sessions]
@@ -25,6 +27,8 @@ The 2026-11-07 setup guide describes Smart Disputes enrollment, evidence packet 
 
 Stripe recommends `prefer_smart_disputes` when updating a dispute to combine merchant and generated evidence. This preference does not itself make an unavailable packet eligible.
 
+- [[raw/stripe-changelog-clover-2025-09-30-dispute-submission-method-2026-11-07]] — 2025-09-30.preview reference. Dated Smart Disputes submission intent input and output fields.
+
 ### `smart_disputes` on Dispute object
 
 | Field | Description |
@@ -39,9 +43,21 @@ Stripe recommends `prefer_smart_disputes` when updating a dispute to combine mer
 
 If `prefer_smart_disputes` is set but status is not `available`, Stripe falls back to any manual evidence supplied while no Smart Disputes packet is available. `unavailable` cannot be changed by adding more fields.
 
+- [[raw/stripe-changelog-basil-2025-07-30-adds-smart-disputes-2026-11-07]] — 2025-07-30.preview reference. Preview Dispute smart_disputes response availability field with a mismatched nested href.
+
+### September 2025 preview Smart Disputes recommended evidence restructuring
+
+The September 30, 2025 preview changes the [[source-stripe-disputes-api#Dispute object API reference|Dispute object’s]] `smart_disputes.recommended_evidence` from an array of strings to an array of string arrays. Each inner array groups evidence fields that must be supplied together. The REST table describes the element change as `string → array(string)`. Integrations that use recommendations to decide which evidence to supply need to parse the nested response.
+
+The direct API upgrade uses `Stripe-Version: 2025-09-30.preview`. The release gives no response fixture, null or empty array behavior, guarantee that satisfying a group makes a packet eligible, or availability outside the preview. The evidence submission and packet status fields have their own scope.
+
+See [[stripe]] for the provider overview.
+
 ### `evidence_details.submission_method`
 
 Post-submission field on Dispute object showing how evidence was submitted.
+
+- [[raw/stripe-changelog-basil-2025-06-30-add-submission-method-to-disputes-evidence-details-2026-11-07]] — 2025-06-30.preview reference. Dispute evidence submission method response examples in the June preview.
 
 ## Data to Provide at Charge Time
 
@@ -87,5 +103,6 @@ stripe.disputes.update('dp_123', {
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-clover-2025-09-30-restructure-smart-disputes-recommended-evidence-2026-11-07|September 30, 2025 preview Smart Disputes recommended evidence changelog]]
 - [[raw/stripe-disputes-set-up-smart-disputes-2026-11-07|Set up and configure Smart Disputes, 2026-11-07]] — current setup guide with corrected recommended evidence key and curl example
 - [[raw/stripe-disputes-smart-disputes-setup-2026|Set up and configure Smart Disputes, 2026-05-10]] — earlier setup guide with Node example

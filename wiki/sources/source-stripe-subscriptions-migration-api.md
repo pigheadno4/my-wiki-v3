@@ -28,10 +28,24 @@ API-based guide for migrating subscriptions from another processor, an in-house 
 
 **Sandbox validation**: Run the pricing-model import in a sandbox before live mode. Remap script IDs after wiping sandbox data and when moving to live mode because price IDs differ. Test clocks simulate time progression in the sandbox; this capture does not demonstrate a production billing outcome.
 
+- [[source-stripe-api-test-clocks]] — Billing Test Clocks API family and sandbox time advancement.
+
+- [[source-stripe-api-test-clocks-object]] — Test Clock object states and scheduled deletion.
+
+- [[source-stripe-api-test-clocks-advance]] — Advance Billing Test Clocks through the dedicated sandbox mutation.
+
+- [[source-stripe-api-test-clocks-create]] — Create a Test Clock for the documented sandbox simulation workflow.
+
+- [[raw/stripe-api-test-clocks-retrieve-2026-11-07]] — Retrieve the Billing Test Clock by ID to inspect its lifecycle state.
+
 **Existence check**: Listing Subscriptions with a `created` filter checks whether Subscription objects exist. It does not by itself verify source-to-Stripe mapping, schedule start, invoice payment, collectability, or completed reconciliation. The older Node.js `stripe.subscriptions.list({ created: { gt: timestamp } })` and newer curl call express the same narrow check.
 
 > [!warning] Contradiction
 > The 2026-05-12 raw guide states a maximum legacy-price interval of 1 year (12 months or 52 weeks), while the 2026-11-07 capture states 3 years (36 months or 156 weeks). Retain the old statement as dated evidence; do not treat either captured table as live account validation. Both captures also label their schedule example as June 1, 2022 at 00:00 UTC (the newer prose says May 31 at 17:00 GMT-7), but both retain `start_date=1654066801`, which resolves to June 1, 2022 at 07:00:01 UTC. The intended example time remains unresolved; preserve the literal timestamp and do not infer changed scheduling behavior from the prose revision.
+
+- [[source-stripe-api-plans-create]] — Legacy Plan Create endpoint. Inline migration price_data follows the separate migration guide.
+
+- [[source-stripe-get-started-data-migrations-supplementary-data#Encrypt PCI supplementary data]] — Supplementary migration data protection and authorized status workflow.
 
 ## Related Pages
 

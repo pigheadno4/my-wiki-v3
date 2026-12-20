@@ -1,0 +1,72 @@
+{
+  "job_id": "issuing-consumer-issuing-email-configuration",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/consumer-issuing/email-configuration",
+  "raw_path": "raw/stripe-issuing-consumer-issuing-email-configuration-2026-11-07.md",
+  "raw_sha256": "35536883da9278c0ffe0788c3f2e9421e97c50067367700673dcda52097d81a6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Each category uses a different sender address and requires separate configuration.",
+      "location": "raw/stripe-issuing-consumer-issuing-email-configuration-2026-11-07.md:9"
+    },
+    {
+      "text": "You can preview emails before they’re sent from the same page.",
+      "location": "raw/stripe-issuing-consumer-issuing-email-configuration-2026-11-07.md:22"
+    },
+    {
+      "text": "This requires a separate setup from regulated notice emails.",
+      "location": "raw/stripe-issuing-consumer-issuing-email-configuration-2026-11-07.md:32"
+    },
+    {
+      "text": "These keys prove domain ownership to Stripe and Amazon SES.",
+      "location": "raw/stripe-issuing-consumer-issuing-email-configuration-2026-11-07.md:36"
+    },
+    {
+      "text": "MX records ensure that replies to the support email addresses are correctly routed to Stripe.",
+      "location": "raw/stripe-issuing-consumer-issuing-email-configuration-2026-11-07.md:40"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–8",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "General email domain line 1050 and Issuing concept lines 5627–5633",
+      "finding": "Routes to generic Customer email domain and Issuing."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Overview and Cardholders and cards lines 8–30",
+      "finding": "Existing provider concept covers Cardholder requirements with no consumer-credit notices/support configuration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-email-domain.md",
+      "scope": "Setup, DNS and sender/reply lines 12–26",
+      "finding": "Generic customer sending domains, DNS verification and support replies, not the Issuing support SES inbound route."
+    }
+  ],
+  "findings": [
+    "The guide assigns separate senders to regulated notices, outbound support, identity verification and security/MFA. card-issuing-notices is fixed/no-reply, support and identity verification are configurable sender-and-reply addresses on cardsupport, and security is configurable/no-reply. Dashboard branding and preview cover the emails. See raw lines 9-22.",
+    "Regulated notices use the linked custom email sending-domain setup. Support and identity verification use a separate, bidirectional Amazon SES setup on the cardsupport subdomain. Stripe supplies DKIM records for domain ownership and an inbound MX routes replies to Stripe. See raw lines 24-42."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The four sender/reply/configurability roles and separate Issuing incoming-support DNS setup close a retrieval gap not covered by generic Customer email-domain configuration.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-consumer-issuing-email-configuration.md under Issuing. Add a Consumer Credit Issuing notices/support route from wiki/concepts/stripe-issuing.md and cross-link the generic email-domain source.",
+  "uncertainties": [
+    "The table marks the regulated address nonconfigurable while supporting a custom domain. Keep the fixed sender role distinct from the configured domain.",
+    "The dated guide specifies an SES inbound hostname for support and identity replies but supplies no provisioning result, MX priority, propagation time or fallback. It gives no separate DNS setup for security@ beyond its sender/reply table."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/consumer-issuing/email-configuration defines four Consumer Credit Issuing email roles sent by Stripe on behalf of the platform. card-issuing-notices@YOUR_DOMAIN is fixed/no-reply for regulated notices such as AAN, payment confirmations, scheduled-payment notices and disputes. support@cardsupport.YOUR_DOMAIN and identity-verification@cardsupport.YOUR_DOMAIN have configurable sender/reply addresses for outbound support and additional identity verification respectively. security@YOUR_DOMAIN is configurable/no-reply for support MFA. The Dashboard handles platform branding and preview (raw lines 9-22). Regulated notices follow the generic custom-domain guide. The other setup specifically documented is support and identity verification through Amazon SES. Add Stripe-provided DKIM keys to the cardsupport subdomain and an MX for that subdomain pointing at inbound-smtp.us-west-2.amazonaws.com to route replies to Stripe (raw lines 24-42). The capture provides no verification run, fallback rule, MX priority or separate security-sender DNS procedure.",
+    "Q2": "https://docs.stripe.com/issuing/consumer-issuing/email-configuration warrants source_required because the Issuing sender-role table, fixed notice sender versus custom domain, and inbound support/verification DNS behavior differ from the existing generic Customer email-domain scope (raw lines 13-18, raw lines 24-42). Add wiki/sources/source-stripe-issuing-consumer-issuing-email-configuration.md and link it from the Stripe Issuing concept and generic email-domain source. Preserve the configurable sender/reply split, regulated versus SES setup, and documented hostname as dated evidence without inferring current deliverability. The notices, generic domain, Dashboard and AWS links are navigation (raw lines 15-17, raw line 22, raw line 28, raw line 42)."
+  }
+}

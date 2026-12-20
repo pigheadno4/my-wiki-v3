@@ -1,0 +1,79 @@
+{
+  "job_id": "issuing-connect-v2",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/connect-v2",
+  "raw_path": "raw/stripe-issuing-connect-v2-2026-11-07.md",
+  "raw_sha256": "b3858ae3ed9a0c766d4458eb731719b328a7ea26c0cf0820f58985725f6b5d36",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 546
+    }
+  ],
+  "quotes": [
+    {
+      "text": "All accounts that require Issuing functionality must also request the `recipient` configuration with the `stripe_balance.stripe_transfers` capability requested.",
+      "location": "raw/stripe-issuing-connect-v2-2026-11-07.md:27"
+    },
+    {
+      "text": "If you request the capability directly, Stripe won’t create the program for you, and you need a program to create cards.",
+      "location": "raw/stripe-issuing-connect-v2-2026-11-07.md:179"
+    },
+    {
+      "text": "In addition to any capability-specific consequences, if a capability has overdue requirements, its status becomes `restricted`, with a `status_details.code` of `requirements_past_due`.",
+      "location": "raw/stripe-issuing-connect-v2-2026-11-07.md:337"
+    },
+    {
+      "text": "If the capability is already `active` and the account doesn’t satisfy new requirements due on that capability before the deadline, the capability becomes `inactive` until the requirements are satisfied.",
+      "location": "raw/stripe-issuing-connect-v2-2026-11-07.md:442"
+    },
+    {
+      "text": "When Issuing is disabled for inactivity, the Connect account’s card_creator capability status changes to `restricted`.",
+      "location": "raw/stripe-issuing-connect-v2-2026-11-07.md:471"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–11",
+      "finding": "Routes Stripe integration questions to provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Core Accounts API (v2) lines 2098–2115 and Stripe Issuing concept route lines 5625–5633",
+      "finding": "General v2 and Issuing routes exist and lack this specific mixed-surface Issuing guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts.md",
+      "scope": "November 2026 Connect Accounts v2 guide",
+      "finding": "General guide routes legacy card_issuing_* capabilities to Accounts v1. The selected product-specific guide uses v2 card_creator and documented v1 operations, a scoped comparison to preserve."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Overview, Cardholders and cards, Funding",
+      "finding": "Existing concept locates Issuing objects and funding instructions and leaves product-specific Connect account creation and program eligibility to dedicated guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts-event-types.md",
+      "scope": "Account events and follow-up retrieval",
+      "finding": "Existing event table lists customer, merchant and recipient examples. The selected guide separately illustrates the card_creator capability event."
+    }
+  ],
+  "findings": [
+    "Connected account model requires platform responsibility for requirements collection and loss liability and no Stripe-hosted Dashboard. V2 card_creator combines with recipient stripe transfers. UK capability list and GB charge-card entity exclusions are distinct requirements.",
+    "The dated examples mix Accounts v2 preview requests, v1 Programs preview requests, and v1 Account Links, Accounts and Persons operations. Direct capability request does not create a program.",
+    "Verification-driven restrictions, distinct overdue and formerly-active state language, 29-day live versus 1-hour sandbox notice/reset, inactivity criteria and product-specific event route are implementation dependencies."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Dedicated guide combines unique v2 configuration, preview program setup, GB charge-card exclusions, capability-state and compliance workflow, and mixed-version boundaries. General Accounts and Issuing references do not answer this workflow together.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-connect-v2.md. Index from Core Accounts API (v2), cross-link wiki/concepts/stripe-issuing.md#Overview, wiki/sources/source-stripe-api-v2-core-accounts.md#November 2026 Connect Accounts v2 guide, and wiki/sources/source-stripe-api-v2-core-accounts-event-types.md#Account events and follow-up retrieval.",
+  "uncertainties": [
+    "Create prose refers to a storer configuration while its non-live response lists card_creator, recipient and merchant and returns merchant null. The example also uses an individual identity despite GB company-structure eligibility wording and shows restricted capabilities.",
+    "Requirements prose uses Retrieve while its next illustration shows a POST with include; treat as separate example behaviors. The guide gives separate restricted and inactive text, not one universally resolved state machine.",
+    "No live activation, eligibility determination, card creation, or balance flow is verified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/connect-v2 documents platforms issuing cards for connected businesses via non-hosted-Dashboard accounts with platform-owned requirements collection and loss liability. V2 card_creator requires recipient with stripe_balance.stripe_transfers. The UK capability table covers charge and prepaid cards, and GB charge-card activation is restricted to the three stated company structures (raw lines 11-46). The dated Accounts v2 create/retrieve/update fixtures use 2025-09-30.preview; the v1 Programs example uses 2026-10-28.preview plus issuing_program_beta=v2 and connected-account context. Creating a program automatically requests its capability; requesting the capability directly does not create a program (raw lines 48-220). Hosted, embedded and API onboarding are separate choices, with v1 Account Links, Accounts and Persons examples, authenticated URL distribution, and API collection of Issuing agreement acceptance (raw lines 222-321). Fulfilled verification activates requested capabilities; guide descriptions use restricted for overdue requirements and inactive for an already active capability missing new requirements (raw lines 323-442). The 29-day live and one-hour sandbox process generates a notice and clears terms acceptance. The guide separately states an email duty after 29 days from completion, possible reapplication, terms-violation deactivation, and a 395-day inactivity rule with additional transaction and balance conditions for multi-capability accounts (raw lines 444-473). It illustrates the card_creator status event and routes connected-account cardholders, funding and controls (raw lines 475-546). No fixture verifies live capability activation.",
+    "Q2": "https://docs.stripe.com/issuing/connect-v2 warrants source_required at wiki/sources/source-stripe-issuing-connect-v2.md with Core Accounts API v2 and Stripe Issuing cross-links. Preserve GB entity scope, preview headers, program-versus-capability distinction, exact onboarding operation versions, separate overdue and formerly-active state language, notice clocks and inactivity qualifications (raw lines 21-46, raw lines 166-220, raw lines 222-321, raw lines 323-473). Compare the general v1 card_issuing_* guidance with this product-specific v2 card_creator route without treating the endpoints as interchangeable. Keep the storer prose versus applied configurations and null merchant in the example, GB individual sample versus stated company-structure requirement, and requirements Retrieve introduction versus POST example qualified (raw lines 44-46, raw lines 48-164, raw lines 339-369). Link linked identity, programs, terms/funding and spending guidance as navigation unless separately reviewed (raw lines 166-179, raw lines 321-325, raw lines 498-546)."
+  }
+}

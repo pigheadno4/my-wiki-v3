@@ -1,0 +1,67 @@
+{
+  "job_id": "api-transfers-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/transfers/create",
+  "raw_path": "raw/stripe-api-transfers-create-2026-11-07.md",
+  "raw_sha256": "e8dc6f0c2209f75c04c06b369b1da84b012e95720996a9620251f0c12315f434",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Your [Stripe balance](https://docs.stripe.com/api/transfers/create.md#balance) must be able to cover the transfer amount, or you’ll receive an “Insufficient Funds” error.",
+      "location": "raw/stripe-api-transfers-create-2026-11-07.md:7"
+    },
+    {
+      "text": "A positive integer in the smallest currency unit representing how much to transfer.",
+      "location": "raw/stripe-api-transfers-create-2026-11-07.md:60"
+    },
+    {
+      "text": "A pending balance will transfer immediately but the funds will not become available until the original charge becomes available.",
+      "location": "raw/stripe-api-transfers-create-2026-11-07.md:69"
+    },
+    {
+      "text": "Returns a transfer object if there were no initial errors with the transfer creation (e.g., insufficient funds).",
+      "location": "raw/stripe-api-transfers-create-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe to its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 158–164, 438–443, 789–796; Transfers API lookup",
+      "finding": "Indexes Terminal Connect and general balance sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-connect.md",
+      "scope": "lines 14–29 and 48–58",
+      "finding": "The Terminal separate charges section advises tying a transfer to the charge and describes execution at settlement in shorthand."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance.md",
+      "scope": "lines 11–24",
+      "finding": "Explains general pending/available balance and routes payouts."
+    }
+  ],
+  "findings": [
+    "The ordinary creation path can fail with insufficient funds, while source_transaction can transfer a pending balance before it becomes available and ties availability to the original charge.",
+    "The Terminal-specific wiki shorthand about when transfer executes obscures the distinction between creation/pending transfer and availability."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The contract answers whether the platform can create a charge-backed transfer before charge funds are available and distinguishes moving pending balance from availability. Existing Terminal guidance uses settlement shorthand.",
+  "proposed_routing": "Add a Connect Transfers creation route under Stripe index and propose a qualified cross-link from the Terminal separate charges and transfers section during later approved ingestion.",
+  "uncertainties": [
+    "No proof of live eligibility, regional availability, actual fund availability or handling of asynchronous charge failures."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/transfers/create describes sending funds from your Stripe account to a connected account via `POST /v1/transfers`. Your Stripe balance must cover the amount in the ordinary path or Stripe returns “Insufficient Funds” (raw lines 5-19 and raw lines 81-83). The required inputs are a supported lowercase ISO currency, connected-account destination ID and positive amount in the smallest currency unit (raw lines 51-60). With optional `source_transaction`, pending balance can transfer before the original charge becomes available. Availability of the transferred funds still follows availability of that charge. `source_type` chooses the source balance and typically defaults to `card` for most users, while `transfer_group` identifies a grouping (raw lines 68-79). The Endive example is non-live and a returned object shows no initial creation error. It leaves regional eligibility and completed fund availability unverified (raw lines 11-19 and raw lines 21-49 and raw lines 81-83).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/transfers/create. Root routes to Stripe index, then Terminal Connect and Balance. The Terminal separate charges section describes linking the charge and uses execution-at-settlement shorthand. The November endpoint's factual evidence clarifies the distinction between a pending transfer and when funds become available (raw lines 68-69), in addition to the base insufficient-funds and required input contract (raw line 7 and raw lines 51-60). A Connect Transfers create route should preserve both distinctions, along with the versioned test example and scope of the return guarantee (raw lines 11-19, raw lines 21-49 and raw lines 81-83). The external Connect links supply navigation only."
+  }
+}

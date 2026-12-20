@@ -1,0 +1,82 @@
+{
+  "job_id": "invoicing-automatic-reconciliation",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/automatic-reconciliation",
+  "raw_path": "raw/stripe-invoicing-automatic-reconciliation-2026-11-07.md",
+  "raw_sha256": "c1f47e734d521d42e33963d87409350440f1b43c6f9c7b4a08b0333f26203ec7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 195
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The content on this page is deprecated",
+      "location": "raw/stripe-invoicing-automatic-reconciliation-2026-11-07.md:9"
+    },
+    {
+      "text": "ACH credit transfers only support USD.",
+      "location": "raw/stripe-invoicing-automatic-reconciliation-2026-11-07.md:37"
+    },
+    {
+      "text": "The remaining funds stay in the `Source` receiver.",
+      "location": "raw/stripe-invoicing-automatic-reconciliation-2026-11-07.md:110"
+    },
+    {
+      "text": "you receive the `refund.failed` event",
+      "location": "raw/stripe-invoicing-automatic-reconciliation-2026-11-07.md:126"
+    },
+    {
+      "text": "Stripe has frozen the invoice from editing.",
+      "location": "raw/stripe-invoicing-automatic-reconciliation-2026-11-07.md:130"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 24, 314–317, 810 and api/invoices heading line 1377",
+      "finding": "Indexes legacy transition, current bank transfer and reconciliation context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "Sources → Payment Methods Migration; Sources API Concepts",
+      "finding": "Covers retired/replaced Sources model generally but lacks invoice receiver handling."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "Automatic reconciliation",
+      "finding": "Describes the distinct customer cash balance integration and eligibility."
+    },
+    {
+      "path": "wiki/concepts/stripe-bank-transfers.md",
+      "scope": "Product Support; Sources",
+      "finding": "Existing current product selection and source routes."
+    }
+  ],
+  "findings": [
+    "Explicitly deprecated ACH Credit Transfer Sources integration, superseded by PaymentIntents and PaymentMethods migration routes (raw lines 5-16).",
+    "Tracking legacy unallocated funds requires inspecting the attached `ach_credit_transfer` Source receiver. Historical matching, over/underpayment, manual pay and out-of-band actions stay version-scoped (raw lines 33-120).",
+    "Refund requires customer destination, can fail, and then requires return outside Stripe. Sandbox receiver tests use amount-email input with invoice editing freeze prerequisite (raw lines 122-195)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A succinct historical subsection can disambiguate consequential funds held on Source receivers and failure recovery from current cash-balance behavior, while surfacing the required migration.",
+  "proposed_routing": "Add a heading November 2026 deprecated Sources invoice reconciliation to wiki/sources/source-stripe-legacy-apis.md near #Sources API Concepts. Index from wiki/stripe-index.md#api/invoices and link to the current wiki/sources/source-stripe-customer-balance-reconciliation.md#Automatic reconciliation.",
+  "uncertainties": [
+    "The deprecation notice has no retirement date, runtime availability or migration outcome. The wording that unmatched funds stay in Source is followed by a scoped overpayment case that applies the invoice amount and leaves excess.",
+    "The sandbox request is by Source ID while its illustrative JSON is a Customer Sources list; don't infer response shape or processing from the example."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/invoicing/automatic-reconciliation, the November 7 capture explicitly deprecates Sources-based ACH Credit Transfer and directs existing integrations to PaymentIntents and PaymentMethods. Historically, a qualifying invoice attached an `ach_credit_transfer` Source with a customer-specific US virtual payment address, usable for USD ACH credit or domestic wires. Matching used invoice number in memo, then oldest exact amount, then payable invoices starting from oldest. A fulfilled invoice emits `invoice.paid`; the Sources list can show the receiver. `paid_out_of_band=true` marks payments received outside Stripe (raw lines 5-16, raw lines 33-48, raw lines 98-104). Overpayment can pay an open invoice and leave excess in the Source receiver. The guide describes optional underpayment margin, manual Pay using the Source when funds are sufficient or collecting the balance/voiding and recreating at a lesser amount (raw lines 106-120). ACH credit/check refunds require customer bank details requested by email. Pending can become succeeded or failed; `refund.failed` requires returning funds outside Stripe (raw lines 122-126). Sandbox simulation encodes an amount in owner email, and invoice association requires freezing it from edits, described as one hour after webhook delivery or sending the invoice email. The example shows a paid transition with a matching amount and a Customer Sources list-shaped fixture after a Source retrieve instruction (raw lines 128-195). The capture gives no current endpoint availability or actual refund outcome.",
+    "Q2": "For https://docs.stripe.com/invoicing/automatic-reconciliation, recommend source_required as a dated historical subsection, November 2026 deprecated Sources invoice reconciliation, near wiki/sources/source-stripe-legacy-apis.md#Sources API Concepts. Index it under wiki/stripe-index.md#api/invoices and steer current integrations to wiki/sources/source-stripe-customer-balance-reconciliation.md#Automatic reconciliation. The page documents historical invoice matching, receiver funds management, the failed-refund obligation and the test prerequisite that existing general Sources descriptions do not assemble (raw lines 33-39, raw lines 106-130). Migration and dedicated API links provide navigation (raw lines 9-16, raw line 117). Preserve the explicit deprecated Sources and USD scope, distinguish Source receiver amounts from modern cash balance, and retain sandbox and response example qualifications (raw lines 14-16, raw lines 33-48, raw lines 128-195)."
+  }
+}

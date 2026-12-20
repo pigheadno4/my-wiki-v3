@@ -1,0 +1,51 @@
+{
+  "job_id": "billing-scripts-customer-balance",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Billing Scripts for Subscription Invoice Balances\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/customer-balance\"\nraw_files:\n  - \"stripe-billing-scripts-customer-balance-2026-11-07.md\"\ntags: [stripe, billing, scripts, customer-balance, subscription-invoices]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide documents the [[stripe-billing-scripts|Customer Balance Application extension]] for subscription invoices. The script can select how much invoice balance to apply, including zero, partial application or a threshold. Standalone invoices are outside the extension. Invalid results, exceptions and timeouts fall back to standard functionality for the affected operation (raw lines 7–34 and 65–68).\n\n## Method and validation\n\nImplement `computeAppliedCustomerBalance` with invoice `totalAmount` and `customerBalance` inputs, your configuration and runtime context. Return `appliedCustomerBalance` with amount and currency on every call. Positive applies a debit, negative a credit, and zero applies no balance. The currency must match the invoice. A debit cannot exceed the available debit balance. A negative application is allowed only on a positive invoice and cannot exceed the invoice amount in magnitude. Stripe handles the corresponding balance adjustment (raw lines 181–235, 257–273 and 300–315).\n\nWhen a customer balance application script is active and an invoice contains tiered items, the guide says both Invoice Line Items Update and Bulk Update return 4xx. The linked API pages give the separate endpoint descriptions (raw line 68).\n\n## Threshold example\n\nThe fixture sums the invoice total and balance. Below the threshold it applies a credit equal to the invoice total and illustrates carrying the amount owed as a debit balance. At or above the threshold it returns the full balance. The introduction says the total must exceed the threshold, while the implementation includes equality. The prose asks you to check invoice, balance and threshold currencies, while the code’s explicit comparison checks threshold and invoice currencies only. Keep both distinctions when adapting the example (raw lines 70–72, 101–151 and 153–179).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Script application and typed extensions.\n- [[stripe-customer-balance#Invoice Balance (Credit Balance)]] — Standard invoice balance and the distinct manual credit preview.\n- [[stripe-subscriptions-invoices#Adding charges to invoices]] — Subscription invoices.\n- [[source-stripe-billing-scripts-stripe-authored-customer-balance]] — Prebuilt balance scripts.\n\n## Related raw API references\n\n- [[raw/stripe-api-invoice-line-item-update-2026-11-07|Invoice Line Item Update]]\n- [[raw/stripe-api-invoice-line-item-invoices-update-lines-bulk-2026-11-07|Invoice Line Items Bulk Update]]\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-customer-balance-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Stripe defaults to standard functionality for the operation that caused the failure.",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:21"
+    },
+    {
+      "text": "The customer balance extension only runs for subscription invoices.",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:67"
+    },
+    {
+      "text": "will return `4xx`",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:68"
+    },
+    {
+      "text": "Set to zero to apply no balance.",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:269"
+    },
+    {
+      "text": "Negative applications are allowed only on positive invoices and can’t exceed the invoice amount.",
+      "location": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md:307"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-scripts-customer-balance-source",
+        "target_path": "wiki/concepts/stripe-billing-scripts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Customer balance and discounts",
+        "proposed_markdown": "- [[source-stripe-billing-scripts-customer-balance]] — November 2026 typed customer balance extension for subscription invoices, signed amounts and tiered-item update limits.",
+        "quote_indexes": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-scripts-customer-balance-2026-11-07.md",
+  "raw_sha256": "4270259b7745e4ab6abc76b4c6a2179327a7569328d28e3772eb3e8be53e23eb",
+  "status": "candidate_ready"
+}

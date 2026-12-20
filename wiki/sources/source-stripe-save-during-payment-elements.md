@@ -2,10 +2,11 @@
 title: "Save a Customer's Payment Method During Payment"
 type: source
 date_ingested: 2026-04-21
-date_updated: 2026-11-22
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/save-during-payment"
 raw_files:
+  - "stripe-changelog-clover-2025-09-30-custom-checkout-saved-payment-method-defaults-2026-11-07.md"
   - "stripe-save-during-payment-elements-2025.md"
 tags: [stripe, checkout-sessions, payment-intents, save-payment-method, customer-session, allow-redisplay, off-session, sepa-debit]
 ---
@@ -21,6 +22,14 @@ For later redisplay or charging, the April guide tells merchants to obtain expli
 The April guide limits saved methods in this integration to cards and ACH Direct Debit. Its new-customer example sets `ui_mode: elements`, `saved_payment_method_options.payment_method_save: enabled` and `customer_creation: always` on the Session. For an existing customer, authenticate them before passing the Customers v1 ID as `customer` or the customer-configured Accounts v2 ID as `customer_account`. The April guide describes Accounts v2 as generally available for Connect and in public preview for other Stripe users, with a preview API version required for the latter.
 
 The April guide says that with saved payment methods enabled on the Session, the then-latest Stripe.js defaulted `enableSave` and `enableRedisplay` to `auto`. In the custom UI examples, set both options to `never` and collect consent explicitly. Pass `savePaymentMethod` when confirming a new method or `paymentMethod` with the selected saved ID. The guide’s `savedPaymentMethods` list exposes methods with `allow_redisplay: always` in this route. Show only methods the customer authorized for this use.
+
+### September 2025 Clover Stripe.js saved payment method defaults
+
+The September 30, 2025 Clover note documents separate defaults for the Payment Element used with Checkout Sessions. Passing a customer ID to the Session enables automatic redisplay. Enabling `saved_payment_method_options.payment_method_save` enables collection. Previously each behavior also needed an explicit client-side setting in `initCheckout()`. Omitting that setting no longer suppresses the UI when the corresponding Session-side condition is met.
+
+In the release’s `initCheckout()` configuration, set `elementsOptions.savedPaymentMethod.enableSave` and `enableRedisplay` to `never` to disable the corresponding behaviors. See the [[source-stripe-checkout-elements-beta-changelog#Clover migration history — key breaking changes|Checkout Elements Clover migration]] and the [[source-stripe-api-changelog#Named release families and preview companions|API changelog]] for separate release navigation. The dated note gives no eligibility or consent rule, later initializer compatibility, or example of a method actually saved, redisplayed, or charged.
+
+- [[source-stripe-checkout-elements-quickstart#November 2026 Stripe.js Checkout Elements SDK initialization]] — November 2026 Stripe guide — Initialize the Checkout Elements SDK.
 
 ## Payment Intents API with the Payment Element
 
@@ -47,6 +56,7 @@ When set up for reuse, the April guide says Bancontact, iDEAL and Sofort generat
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-clover-2025-09-30-custom-checkout-saved-payment-method-defaults-2026-11-07|September 30, 2025 Clover Stripe.js saved payment method defaults changelog]]
 - [[raw/stripe-save-during-payment-elements-2025|April 21, 2026 save-during-payment guide]] — full Checkout Sessions and Payment Intents implementations.
 
 ## Related raw API references

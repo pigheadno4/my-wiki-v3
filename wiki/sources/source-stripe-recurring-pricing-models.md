@@ -26,6 +26,10 @@ tags: [stripe, subscriptions, pricing-models, flat-rate, per-seat, tiered, usage
 
 Both overview captures use shorthand that pairs quantity with volume-based pricing and usage with graduated pricing. The separately captured [tiered-pricing guide](https://docs.stripe.com/subscriptions/pricing-models/tiered-pricing) supports quantity or usage as tier inputs and distinguishes the two calculations. See [[source-stripe-tiered-pricing]] for the implementation details.
 
+- [[source-stripe-billing-subscriptions-quantities#Licensed quantity, tiers and transformation]] — November licensed quantity, tiers and transformation example.
+
+- [[source-stripe-billing-subscriptions-usage-based-legacy-pricing-models]] — Dated legacy Usage Records pricing guide, including mixed invoices and legacy tiers.
+
 ## Dated usage-based route
 
 The May overview linked to the [subscriptions usage-based pricing guide](https://docs.stripe.com/subscriptions/pricing-models/usage-based-pricing.md). The November overview instead links to the [Billing usage-based overview](https://docs.stripe.com/billing/usage-based.md). The separate November destination introduces Metronome and routes readers to Stripe integration, architecture and migration guidance. The retargeted link establishes a documentation route. It leaves migration obligations, eligibility, and the availability or retirement of the May destination unspecified.

@@ -1,0 +1,94 @@
+{
+  "job_id": "js-setup-intents",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/js/setup_intents",
+  "raw_path": "raw/stripe-js-setup-intents-2026-11-07.md",
+  "raw_sha256": "9c1811d8e5ce394b6d2ca4ad748b58a03f4b332e1b0fa9886f8b41f7c3d45ef6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 1387
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This is mutually exclusive with the `elements` parameter.",
+      "location": "raw/stripe-js-setup-intents-2026-11-07.md:39"
+    },
+    {
+      "text": "If you set any billing fields to `never` in the Payment Element's `fields` option, you must pass those values here.",
+      "location": "raw/stripe-js-setup-intents-2026-11-07.md:47"
+    },
+    {
+      "text": "Pass the customer's BLIK code in `payment_method_options.blik.code`",
+      "location": "raw/stripe-js-setup-intents-2026-11-07.md:559"
+    },
+    {
+      "text": "It should be only called when [SetupIntent]",
+      "location": "raw/stripe-js-setup-intents-2026-11-07.md:1294"
+    },
+    {
+      "text": "It will throw an error if the SetupIntent has a different status.",
+      "location": "raw/stripe-js-setup-intents-2026-11-07.md:1322"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–11",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe.js and Checkout client references, lines 6328–6347; BLIK and TWINT routes 297–314",
+      "finding": "Hosts browser umbrella and Payment Intents chapter but no setup chapter locator."
+    },
+    {
+      "path": "wiki/sources/source-stripe-js.md",
+      "scope": "Direct PaymentIntent and SetupIntent browser methods, lines 166–173; Archive wording to verify at the method level, line 234",
+      "finding": "Already gives deferred and redirect boundaries, attached account collection and mismatched microdeposit webhook, but no detailed setup-specific billing precedence or method selectors."
+    },
+    {
+      "path": "wiki/concepts/stripe-setup-intents.md",
+      "scope": "Lifecycle and confirmation and Related routes",
+      "finding": "Setup states, ownership and related browser/save references; exact hosted chapter can be linked here."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-setup-intents-confirm.md",
+      "scope": "Confirmation outcomes; Credentials, method and next actions",
+      "finding": "Separate REST confirmation outcomes and request contract; does not document method-specific browser data."
+    },
+    {
+      "path": "wiki/sources/source-stripe-save-and-reuse-elements.md",
+      "scope": "Setup Intents Path",
+      "finding": "Separate server-created SetupIntent and browser setup then later off-session payment workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-setup-intents-verify-microdeposits.md",
+      "scope": "Overview, lines 14–18",
+      "finding": "REST optional amounts or descriptor but omits browser state gate and contradictory asynchronous reference."
+    },
+    {
+      "path": "wiki/sources/source-stripe-twint-set-up-future-payments.md",
+      "scope": "Direct API paragraph, line 25",
+      "finding": "Dated setup-only guide describes TWINT confirmation with return URL and distinct server path."
+    }
+  ],
+  "findings": [
+    "The generic confirmSetup accepts Elements or manually supplied confirmParams; deferred requires Elements and SetupIntent client secret. ConfirmationToken and Elements are exclusive. Element-collected billing overrides explicit, but individually disabled billing fields must be supplied. Explicit allow_redisplay overrides Element-derived. Successful nonredirect path with if_required resolves setupIntent.",
+    "Card next actions default automatic. ACH collection can attach before confirmUsBankAccountSetup records future authorization. ACSS includes mandate collection even with existing method and optional skipMandate. BECS/Bacs/direct SEPA scope distinct setup variants; name and email required in relevant collected flows.",
+    "BLIK setup requires customer 6-digit code at payment_method_options.blik.code, default handles banking-app setup authorization. iDEAL/Sofort derive SEPA, with name/email required for documented collected variants. Klarna self-collected email and billing country, PayPal and TWINT redirects, Cash App Pay QR or redirect and PayTo agreement polling are setup-specific paths.",
+    "Retrieve by SetupIntent client secret. ACH/ACSS microdeposit verification only requires_action with verify_with_microdeposits next_action, positive cent amounts or six-character SM descriptor; capture's asynchronous note literally says payment_intent.payment_failed and points to payment guide despite SetupIntent scope. handleNextAction throws in other states."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact setup chapter provides high-value method selectors, different future authorization prerequisites and billing merge details absent from the umbrella, alongside an archived webhook wording conflict. A cohesive source provides discoverable lookup without duplicating every leaf.",
+  "proposed_routing": "Create wiki/sources/source-stripe-js-setup-intents.md. Link from wiki/sources/source-stripe-js.md#Direct PaymentIntent and SetupIntent browser methods, wiki/concepts/stripe-setup-intents.md#Lifecycle and confirmation and wiki/stripe-index.md#Stripe.js and Checkout client references. Keep S38 PaymentIntent chapter, server-side REST and individual setup guides distinct.",
+  "uncertainties": [
+    "Archive line 1297 names payment_intent.payment_failed although method is SetupIntent verification. Do not correct it by guessing or present as settled SetupIntent event behavior.",
+    "Example blocks mostly contain only titles. Archived method descriptions establish no current availability, live setup success or subsequent charge execution."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/setup_intents documents browser setup for future payment methods. confirmSetup accepts Element or manual confirmParams data; both Elements and SetupIntent secret are required when collecting before creation. ConfirmationToken is exclusive with Elements, Element billing wins over supplied, fields individually set to never need supplied data, explicit allow_redisplay overrides the derived value, and if_required allows a successful nonredirect {setupIntent} result (raw lines 12-57). Card may create, attach, reuse or accept existing token, with default next action handling and optional false (raw lines 69-163). ACH collectBankAccountForSetup attaches a method and confirmUsBankAccountSetup records future authorization; ACSS has default bank verification and mandate modal, even for an existing method, and optional skipMandate, with name/email for new or self-collected cases (raw lines 171-373, raw lines 1345-1387). BECS and SEPA collected variants require name/email, and Bacs self-collected account and sort code uses name/email and lists address (raw lines 375-553, raw lines 1011-1105). BLIK has a six-digit code and default banking-app authorization, optional false; iDEAL and Sofort use bank details to derive SEPA with required billing name/email in documented collected variants. Klarna self-collected data requires email and address.country, PayPal uses its setup redirect flow, TWINT shows its new/existing/attached redirect options, Cash App Pay supports manual QR/redirect, and PayTo waits for agreement authorization and offers manual polling (raw lines 554-783, raw lines 784-1010, raw lines 1106-1272). Retrieval uses SetupIntent secret. ACH/ACSS microdeposit setup verification requires requires_action and verify_with_microdeposits and accepts two positive cent amounts or six-character SM descriptor; the asynchronous note names payment_intent.payment_failed and links a payment guide despite setup scope. Preserve archive wording and route setup outcomes to independent setup evidence. handleNextAction throws outside requires_action (raw lines 1273-1387). No live setup, later charge or current entitlement proven.",
+    "Q2": "https://docs.stripe.com/js/setup_intents should be source_required as a browser SetupIntent chapter linked from the existing Stripe.js umbrella, SetupIntents concept and provider client index. They summarize deferred and redirect conditions but the chapter supplies billing precedence, method-specific authorization selectors, BLIK code and collected-variant qualifications, plus independent bank collection/verification boundaries (raw lines 38-57, raw lines 554-587, raw lines 708-770, raw lines 836-849, raw lines 1288-1367). Preserve the captured asynchronous payment_intent.payment_failed wording separately from verified setup lifecycle and do not transfer PaymentIntent-specific reuse, return URL or funding conditions into SetupIntent methods (raw lines 1294-1308, raw lines 863-929). Link existing per-method integration and REST sources for their own requirements. Routine fields, examples and external links remain navigable via raw."
+  }
+}

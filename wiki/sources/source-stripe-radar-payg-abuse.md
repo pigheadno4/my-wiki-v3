@@ -21,6 +21,8 @@ tags: [stripe, radar, payg, usage-based, subscriptions, non-payment-abuse, payme
 - **Mid-cycle** — Send the actual or estimated accrued usage amount. The guide recommends reevaluating as usage accrues with the latest projected amount, which is more useful when close to the final invoice amount.
 - **Subsequent cycles** — Evaluate before each recurring invoice finalizes using the upcoming invoice amount, and again as usage accrues. The guide lists merchant actions such as flagging a renewal for manual review or requiring a credit top-up before further usage.
 
+- [[source-stripe-billing-subscriptions-manage-fraud]] — November Billing guidance on postpaid risk and usage controls.
+
 ## Billing Evaluation Preview — 2026-11-07
 
 The November guide's Customers v1 and Accounts v2 examples call `POST /v1/radar/billing_evaluations` with `Stripe-Version: 2026-10-28.preview`. They show `payment_details.currency` alongside the expected invoice amount and tokenized card PaymentMethod.
@@ -30,6 +32,8 @@ Each request uses exactly one customer field: `customer_details.customer` for a 
 The example returns a `radar.billing_evaluation` object. Within `signals`, the guide documents only `non_payment_abuse`, which contains `risk_level` and `evaluated_at`. The example's `livemode` value illustrates the response.
 
 The separate [2026-09-30 Endive preview changelog](https://docs.stripe.com/changelog/endive/2026-09-30/adds-billing-evaluations-for-assessing-non-payment-abuse-risk) describes Radar Pro scope for usage-based or post-paid billing, optional client device metadata, and unavailable retrieval or listing for its `2026-09-30.preview` version.
+
+- [[raw/stripe-changelog-endive-2026-09-30-adds-billing-evaluations-for-assessing-non-payment-abuse-risk-2026-11-07]] — 2026-09-30.preview reference. Dated Billing Evaluation preview and non-payment abuse assessment.
 
 ## Payment Evaluation — 2026-05-10
 
@@ -53,6 +57,8 @@ Its example `radar.payment_evaluation` response includes default `signals.fraudu
 - **Stripe Billing** — Both guides retrieve the subscription or Customer default payment method and the upcoming invoice's `amount_due`.
 - **Fail-open** — In both guides, a Stripe `4xx` or `5xx` leaves the subscription or billing flow unaffected. The merchant can retry or continue without the signal.
 - **Sandbox** — May names `pm_card_riskLevelHighest` and test card `4000000000004954` for `highest`. November lists `pm_card_radarBlock` and `pm_card_riskLevelHighest` for `highest`, plus `pm_card_riskLevelElevated` for `elevated`. It documents `not_assessed` for other test cards, including general fraud-testing fixtures. See the November **Sandbox behavior** tables for card numbers.
+
+- [[raw/stripe-changelog-endive-2026-09-30-adds-billing-evaluations-for-assessing-non-payment-abuse-risk-2026-11-07]] — 2026-09-30.preview reference. Dated Billing Evaluation preview and non-payment abuse assessment.
 
 ## Related Pages
 

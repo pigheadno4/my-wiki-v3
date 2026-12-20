@@ -1,0 +1,73 @@
+{
+  "job_id": "changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/endive/2026-09-30/surface-india-card-mandate-even-when-inactive",
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive-2026-11-07.md",
+  "raw_sha256": "01c55b2c557effdb73150b77c14ed8f3f278c61a7c9a5c9777e6a7589ef95b74",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 116
+    }
+  ],
+  "quotes": [
+    {
+      "text": "so that they return the mandate ID even when registration fails and the mandate is `inactive`:",
+      "location": "raw/stripe-changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive-2026-11-07.md:9"
+    },
+    {
+      "text": "Previously, these properties were `null` after a registration failure.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive-2026-11-07.md:14"
+    },
+    {
+      "text": "can also become `inactive` immediately, without first having a `pending` status.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive-2026-11-07.md:16"
+    },
+    {
+      "text": "Attempting a subsequent off-session payment with an `inactive` mandate causes the payment to fail.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive-2026-11-07.md:20"
+    },
+    {
+      "text": "Don’t rely solely on `mandate.updated` events to determine whether the mandate becomes active.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-surface-india-card-mandate-even-when-inactive-2026-11-07.md:22"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 23, 1110, 1258 and 3918",
+      "finding": "Indexes Intent lifecycle, the Mandate and SetupIntent objects, and the Saved Payment Methods concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-mandates-object.md",
+      "scope": "lines 15–28",
+      "finding": "Payment permission and status defines active, pending and inactive, without this India-specific cross-object ID and initial-state change."
+    },
+    {
+      "path": "wiki/concepts/stripe-saved-payment-methods.md",
+      "scope": "lines 126–142",
+      "finding": "Off-Session Charging and Metronome Indian-card e-mandate flow provide related usage context. The integration-specific Metronome section remains separate."
+    }
+  ],
+  "findings": [
+    "For India recurring card payments, failed-registration inactive mandate IDs are returned on Charge.payment_method_details.card.mandate and SetupIntent.mandate where earlier behavior returned null (raw lines 9–14).",
+    "A mandate created on a PaymentIntent may start inactive without pending. Stripe says to retrieve and check active before off-session use, says inactive use causes failure, and cautions against relying solely on mandate.updated (raw lines 16–26).",
+    "Direct REST uses 2026-09-30.endive (raw lines 28–37)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The scoped failure and state transition invalidate both non-null-ID and initially-pending assumptions for off-session reuse. Existing generic mandate and Metronome context do not give this dated Charge/SetupIntent readback contract.",
+  "proposed_routing": "wiki/sources/source-stripe-api-mandates-object.md#Payment permission and status, cross-navigation to wiki/sources/source-stripe-api-setup-intents-object.md#Ownership and payment method setup and wiki/sources/source-stripe-api-charges-object.md#Detail locators.",
+  "uncertainties": [
+    "The release has no example, error code, transition timing or webhook payload, event availability guarantee or historical backfill behavior.",
+    "The note does not document eligibility outside India recurring cards or establish payment approval after active verification."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/endive/2026-09-30/surface-india-card-mandate-even-when-inactive For India recurring card payments under `2026-09-30.endive`, failed registration yields an `inactive` mandate whose ID can still appear in Charge `payment_method_details.card.mandate` and SetupIntent `mandate`. Those fields previously returned `null` after registration failure. A mandate created for a PaymentIntent can be `inactive` immediately without passing through `pending` (raw lines 9–16). Before later off-session charging, retrieve it and verify `active`. Attempting use of an inactive mandate fails. Stripe says not to rely solely on `mandate.updated`; a returned ID can be used to diagnose failed registration (raw lines 18–26). The direct REST header is `Stripe-Version: 2026-09-30.endive` (raw lines 28–37). The raw shows no payload, error code, webhook timing, historic-object treatment or successful payment result.",
+    "Q2": "https://docs.stripe.com/changelog/endive/2026-09-30/surface-india-card-mandate-even-when-inactive Use `source_required` at `wiki/sources/source-stripe-api-mandates-object.md#Payment permission and status` with cross-links from `wiki/sources/source-stripe-api-charges-object.md#Detail locators` and `wiki/sources/source-stripe-api-setup-intents-object.md#Ownership and payment method setup`. The generic mandate section defines the states, while the pinned API release fills the India-specific readback difference, possible initial inactive state and failed off-session use (raw lines 9–26 and 28–37). The Metronome-specific example gives adjacent navigation through saved payment methods, without extending that integration to this change. Keep the active-status verification and limits on inference from non-null IDs and webhook activity. The linked India mandate guide is navigation only in the changelog (raw line 26)."
+  }
+}

@@ -25,6 +25,24 @@ Non-business days → next business day. All times UTC (APAC: local timezone).
 
 **Key distinction**: schedule controls when funds are *sent*, not when they *become available*.
 
+A previously created payout can be canceled while `pending` if it is not an automatic Stripe payout. Canceling returns funds to the available balance. [[source-stripe-payouts#Cancel a pending payout]]
+
+- [[source-stripe-api-payouts-create]] — November 2026 Create API for balance checks, source type, destinations and initial payout state.
+
+- [[source-stripe-payouts#Reverse an eligible payout]] — November 2026 reversal API for eligible connected-account bank payouts, with the signatory requirement and pending-manual cancellation route.
+
+- [[source-stripe-payouts#July 2025 preview Balance Settings payout schedule|July 2025 preview Balance Settings payout schedule]] — July 2025 Accounts v2 preview changelog for multiple payout days in Balance Settings.
+- [[source-stripe-payouts#September 2025 Clover Balance Settings launch|September 2025 Clover Balance Settings launch]] — The September 30, 2025 Clover Balance Settings launch covers platform controls, an empty settlement delay override reset, and optional migration from legacy Accounts v1 settings.
+- [[source-stripe-api-balance-balance-object#September 2025 preview Balance Settings payments optionality|September 2025 preview Balance Settings payments optionality]] — The September 30, 2025 preview marks the `payments` request field optional on Balance Settings Update, with the omission scope distinct from readback.
+- [[source-stripe-api-events-types#October 2025 Clover Balance Settings update event|October 2025 Clover Balance Settings update event]] — The October 29, 2025 Clover release adds a webhook event for connected-account Balance Settings changes, with distinct endpoint subscription and payload scope.
+
+- [[source-stripe-payouts#May 2026 Dahlia automatic transfer rules|May 2026 Dahlia automatic transfer rules]] — The May 2026 Dahlia Balance Settings Update and object release covers automatic transfers from the payments balance to a Financial Account, with per-currency rules and a separate destination `payout_method`.
+
+- [[source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts#November 2026 Connect cross-border and Global Payouts comparison]] — Dated comparison of platform-funded external payouts, connected-account payouts, and reversal limits.
+- [[source-stripe-payouts-start-of-day#November 2026 Connect customized start of day]] — Dated Connect guide for cutoff eligibility, connected-account Balance Settings, and the changeover for existing balances.
+- [[source-stripe-connect-manage-connected-account-payouts#November 2026 managing connected-account payouts|Managing connected-account payouts]] — Dashboard control by account configuration, failed destination remediation and v1 payout events.
+- [[source-stripe-payouts#November 2026 Connect payout schedule|Connect payout schedule]] — Balance Settings, loss-liability and Platform controls, and settlement-delay override and reset.
+
 ## Settlement and Currencies
 
 - Add one bank account per settlement currency
@@ -33,6 +51,10 @@ Non-business days → next business day. All times UTC (APAC: local timezone).
 - Default currency selectable and changeable at any time
 
 **Multi-currency settlement** (no FX fees): available in AE, AU, CH, EU, GB, HK, LI, NO, SG, US. Setup: Dashboard → Payout Settings → Manage Currencies → attach one bank account per currency (currency must match). Cannot pay out until minimum balance met per currency. See [[source-stripe-payouts-multicurrency]].
+
+- [[source-stripe-connect-multi-currency-settlement#November 2026 Connect multi-currency settlement|Connect multi-currency settlement]] — Connected-account controls, same-region scope and non-primary settlement fees.
+
+- [[source-stripe-payouts#July 2025 preview Balance Settings settlement timing rename|July 2025 preview Balance Settings settlement timing rename]] — July 2025 Accounts v2 preview changelog for the custom settlement timing override and omission default.
 
 ## Supported Bank Account Types
 
@@ -44,6 +66,15 @@ Non-business days → next business day. All times UTC (APAC: local timezone).
 The November 7, 2026 [[source-stripe-api-accounts-update|Connect Accounts v1 update reference]] says that by default, supplying `external_account` sets the new default payout destination for its currency and deletes the prior default if present. To add a destination without replacing the existing per-currency default, Stripe points to the separate bank account or card creation APIs.
 
 - [[source-stripe-api-cards-object#External-account cards|External-account Card object]] — November 2026 API object reference for payout methods, field visibility and the effect of an errored card on scheduled payouts.
+
+- [[source-stripe-api-customer-bank-accounts-object#External Account payouts and remediation]] — 2026-11-07 External Account bank status reference for available payout methods, failure, and remediation.
+
+- [[source-stripe-api-external-account-bank-accounts-create]] — November 2026 Connect API reference for adding a bank payout destination and choosing the per-currency default.
+- [[source-stripe-api-external-account-bank-accounts-delete]] — November 2026 direct deletion reference for a connected account's destination bank account, including per-currency default safeguards.
+- [[source-stripe-api-external-account-bank-accounts-update]] — November 2026 API reference for editing a connected account's existing bank destination, including the documented re-enable call.
+- [[source-stripe-api-external-account-cards-create]] — November 2026 API reference for adding a connected account card destination and choosing the per-currency default.
+- [[source-stripe-api-cards-object#Delete an external-account card]] — November 2026 direct card deletion reference, including per-currency default safeguards.
+- [[source-stripe-api-cards-object#Update an external-account card]] — November 2026 direct update reference for an existing card destination and the per-currency default.
 
 ## Country Coverage (80+ countries)
 
@@ -59,6 +90,11 @@ The May and November 2026 Dashboard guides list 36 account countries. For eligib
 
 See the November 7, 2026 [[source-stripe-api-balance-balance-object|Balance object reference]] for the API's `instant_available` field and its relationship to the separate available and pending fields.
 
+- [[source-stripe-api-account-sessions-object#July 2025 preview embedded Instant Payouts promotion|July 2025 preview embedded Instant Payouts promotion]] — July 2025 preview changelog for the Connect embedded Instant Payouts promotion component and Account Session fields.
+- [[source-stripe-api-account-sessions-object#July 2025 Basil embedded Instant Payouts promotion|July 2025 Basil embedded Instant Payouts promotion]] — July 2025 Basil changelog for the Connect embedded Instant Payouts promotion component and its Account Session scope.
+
+- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts|Connect Instant Payouts]] — Platform daily limit, destination eligibility and application-fee net amount.
+
 ## Next-Day Settlement
 
 The November 2026 guide lists 24 Dashboard-user countries and directs platforms to their account team for connected-account access. Eligible domestic funds become available in the Stripe balance the next business day. On a daily automatic schedule Stripe sends eligible funds to the bank then, with receipt subject to bank timing. The guide gives regional exclusions and thresholds. May listed US-only Dashboard access and a 0.6% monthly fee. November retains a monthly assessment on the previous month’s accelerated charges and gives no percentage. Instant Payouts are on demand and charged per payout. See [[source-stripe-payouts-next-day]] and [[source-stripe-payouts-instant]].
@@ -66,6 +102,9 @@ The November 2026 guide lists 24 Dashboard-user countries and directs platforms 
 ## Minimum Balance
 
 The May and November 2026 guides describe paying out only the available funds above an enabled minimum on each automatic payout schedule. The reserve covers anticipated refunds, disputes and fees and is unavailable in Brazil, India and Thailand. Stripe generally recommends four to five times average daily processing volume. The reconciliation report includes a retained-amount transaction in the example currency. Platforms configure individual connected accounts using the Balance Settings API's `minimum_balance_by_currency`. Adding a currency preserves the existing minimum balance settings for other currencies. Stripe recommends explaining the effect on payouts to those customers beforehand. See [[source-stripe-payouts-minimum-balance]].
+
+- [[source-stripe-payouts-minimum-balance#August 2025 preview Balance Settings payments wrapper|August 2025 preview Balance Settings payments wrapper]] — August 2025 preview changelog for the Balance Settings Payments wrapper and historical request and response scope.
+- [[source-stripe-payouts-minimum-balance#September 2025 preview per-currency payout minimums|September 2025 preview per-currency payout minimums]] — The September 30, 2025 preview maps the connected-account minimum-balance field on Balance Settings Update and the object, with amounts in each currency’s minor units.
 
 ## Customized Start of Day
 
@@ -79,13 +118,21 @@ Set the account descriptor for automatic and manual payouts in Dashboard payout 
 
 Unique banking partner identifier for tracking missing/delayed payouts. Provide to bank if payout missing after 10 business days. Statuses: `pending` (not yet received), `supported` (`payout.trace_id.value`), `unsupported`. Available up to 10 days post-paid. Unsupported: Argentina, Bolivia, Chile, Colombia, Egypt, Japan, Philippines, UK Instant Payouts. See [[source-stripe-payouts-trace-ids]].
 
+- [[source-stripe-api-payouts-object#December 2024 Acacia payout trace ID requiredness|December 2024 Acacia payout trace ID requiredness]] — 2024-12-18.acacia changelog for Payout trace field requiredness, separate from trace availability.
+
 ## Reconciliation
 
 **Automatic payouts**: reconcilable via Dashboard, payout reconciliation report, or API. **Manual payouts**: Stripe cannot identify included transactions — merchant responsible.
 
+The November 2026 [[source-stripe-api-payouts-object#Reconciliation|Payout object reference]] scopes listing the included Balance Transactions to standard automatic payouts with `reconciliation_status=completed`. Use the separate reconciliation guide for the Dashboard/report routes and API paging.
+
 **API flow**: get payout ID (`po_xxx`) → `stripe.balanceTransactions.list({ payout: 'po_xxx' })` → optional `expand: ['data.source']` to inline Charge/Refund objects. Listen for `payout.reconciliation_completed` webhook. This payout reconciliation flow lists `charge`, `refund`, `stripe_fee`, and `payout` as examples of BalanceTransaction `type` values. See [[source-stripe-payouts-reconciliation]].
 
 The November 7, 2026 [[source-stripe-api-balance-transactions-object|Balance Transaction object reference]] defines `net = amount - fee` in the smallest currency unit. Its `status` and `available_on` describe availability of the net funds in the Stripe balance. Stripe points to `reporting_category` for accounting classification.
+
+- [[source-stripe-bank-reconciliation]] — November 2026 Dashboard guide to reconciling eligible automatic payouts with bank deposits.
+
+- [[source-stripe-payouts-minimum-balance#December 2024 Acacia payout minimum balance transactions|December 2024 Acacia payout minimum balance transactions]] — 2024-12-18.acacia changelog for the matching negative hold and positive release on automatic payout minimums.
 
 ## Sources
 
@@ -100,3 +147,13 @@ The November 7, 2026 [[source-stripe-api-balance-transactions-object|Balance Tra
 - [[source-stripe-payouts-minimum-balance]] — May and November 2026 guides for retaining a reserve on automatic payouts, reconciling it and configuring connected-account currency settings.
 
 - [[source-stripe-accounting-integrations]] — November 2026 accounting guide for QuickBooks Desktop IIF export and the distinct QuickBooks Online import route.
+
+- [[raw/stripe-api-payouts-2026-11-07]] — Payouts v1 endpoints and payout event references. See the existing reconciliation route for component transactions.
+
+- [[source-stripe-api-account-sessions-object#August 2025 Basil embedded Payout Details|August 2025 Basil embedded Payout Details]] — August 2025 Basil changelog for the separate embedded Payout Details view and Account Session request and object paths.
+- [[source-stripe-api-account-sessions-object#August 2025 Basil embedded Payout Details public preview|August 2025 Basil embedded Payout Details public preview]] — August 2025 public-preview announcement for the embedded Payout Details component with a Basil request header.
+
+- [[source-stripe-payouts#November 2026 Connect external payout reversal]] — Connect external bank payout reversal and its eligibility, status and event boundaries.
+
+- [[source-stripe-payouts-statement-descriptors#November 2026 Connect payout default descriptors]] — Connect platform and connected-account default payout statement descriptors.
+

@@ -1,0 +1,84 @@
+{
+  "job_id": "api-crypto-deposit-address-create",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/crypto/deposit-address/create",
+  "raw_path": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md",
+  "raw_sha256": "8eb3bf5337a1cb5fe864a3255dfb97284561d8da36b3ab50b2275e5b0f1a73d8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates a new crypto deposit address for the authenticated merchant on the specified network.",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The returned address can be used across multiple PaymentIntents.",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The blockchain network to generate a deposit address for.",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:41"
+    },
+    {
+      "text": "Otherwise, this deposit address can receive funds from any customer.",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:53"
+    },
+    {
+      "text": "Returns a crypto.deposit_address object",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:60"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Root routes Stripe-specific lookup through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 237–242, 598–604 and 766–769",
+      "finding": "The Machine Payments items at lines 603–604 lead to the existing MPP and x402 routes. The x402 source already links this exact Create API in its Token and API operation scope section."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-deposit-mode.md",
+      "scope": "lines 13–33",
+      "finding": "May summary covers PaymentIntent confirmation that returns addresses, exact-match deposit, refund and access flow. It does not explain this independent address creation and Customer restriction."
+    },
+    {
+      "path": "wiki/concepts/stripe-stablecoin-payments.md",
+      "scope": "deposit-mode related-route match at line 53",
+      "finding": "Stablecoin concept routes to the exact existing deposit-mode source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-machine-payments-x402-quickstart.md",
+      "scope": "lines 20–30",
+      "finding": "Links the exact Create reference and documents reusable addresses across PaymentIntents, a Base live/preview flow and an Endive Tempo test example. It leaves the distinct Tempo contract examples and support across environments unresolved and does not summarize the optional Customer scope rule."
+    },
+    {
+      "path": "wiki/sources/source-stripe-machine-payments-mpp-quickstart.md",
+      "scope": "lines 18–24",
+      "finding": "Documents creating/fetching an account-level Tempo address, off the core request path, for reuse across profile-backed requests. This is a dated application flow without the general create input contract or Customer restriction."
+    }
+  ],
+  "findings": [
+    "Create a network-specific crypto.deposit_address for the authenticated merchant, reusable across multiple PaymentIntents.",
+    "network is required and enumerates Base, Solana, Tempo. customer is optional and changes who can fund the address. metadata is optional.",
+    "Secret-key POST example uses Stripe-Version 2026-10-28.endive, Tempo, and no Customer. The test response shows address and a supported_tokens array with one USDC entry."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The x402 route already supplies the exact Create link, reuse evidence, and the Tempo test example. The remaining material gap is whether one deposit address can receive funds from all customers or is restricted to the Customer specified at creation. The required network input and optional Customer scope affect funding design and merit a reviewed addition to the existing authority route.",
+  "proposed_routing": "Update the exact existing source-stripe-machine-payments-x402-quickstart.md Token and API operation scope section with a short endpoint contract covering required network and optional Customer scoping, preserving the existing external Create link and qualified Tempo contract examples. Cross-reference from MPP or Crypto Deposit Mode only if useful during approved source work.",
+  "uncertainties": [
+    "The capture does not document actual account eligibility, whether a particular mode is available, supported token sets beyond the example, how the Customer restriction is enforced, or how to attach the address to a PaymentIntent.",
+    "No documented endpoint-specific errors, funds receipt, settlement or other runtime results were observed.",
+    "The x402 source's Tempo transaction-verification USDC contract differs from this Endive create response's test-mode contract. Operations and example environments differ; token migration, interchangeability and cross-environment support remain unverified."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/crypto/deposit-address/create says it creates a network-specific crypto deposit address for the authenticated merchant and that the returned address is usable across multiple PaymentIntents (raw lines 5-7). Its secret-key POST /v1/crypto/deposit_addresses example uses Stripe-Version 2026-10-28.endive and network=tempo (raw lines 9-16). The required network enum is Base, Solana, or Tempo (raw lines 38-50). Providing customer scopes the address to receiving funds from that Customer; omitting it allows funds from any customer within the stated merchant flow. metadata is optional (raw lines 52-56). Returns names a crypto.deposit_address object (raw lines 58-60). The test-mode sample contains a Tempo address and one supported USDC token entry (raw lines 20-35). It does not establish full token support, enforcement details, account entitlement, exact error behavior or a deposit or payment outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/crypto/deposit-address/create, as a targeted addition to the existing source. The Stripe index already routes through the November x402 quickstart's Token and API operation scope section to this exact API, including cross-PaymentIntent reuse and the Endive test example. The MPP quickstart also covers precreating or fetching an account-level Tempo address for reuse across requests. The material gap is which customer can send to a given address: supplying customer restricts it to that Customer, while omitting customer permits funds from any customer within the stated merchant scope (raw lines 52-53). Surface that behavior alongside POST identity and the required network choices (raw lines 11-16 and raw lines 40-50). Keep the existing x402 Tempo contract distinction: its transaction-verification table and this Endive create sample (raw lines 20-33) use distinct operations, versions and example scopes, without establishing token migration, interchangeability or support across environments. Customer and metadata links (raw lines 52-56) are navigation for resource details. Keep the API example separate from the May deposit-mode flow and from evidence of live access or settlement."
+  }
+}

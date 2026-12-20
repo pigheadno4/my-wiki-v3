@@ -1,0 +1,77 @@
+{
+  "job_id": "api-transfer-reversals-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/transfer_reversals/create",
+  "raw_path": "raw/stripe-api-transfer-reversals-create-2026-11-07.md",
+  "raw_sha256": "0868b21768c16c1e4fbb0c80bb07ee0b2bf27a5ab3abd85ee7e105bf0a0472c8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 58
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can do so as many times as you wish until the entire transfer has been reversed.",
+      "location": "raw/stripe-api-transfer-reversals-create-2026-11-07.md:9"
+    },
+    {
+      "text": "Once entirely reversed, a transfer can’t be reversed again.",
+      "location": "raw/stripe-api-transfer-reversals-create-2026-11-07.md:11"
+    },
+    {
+      "text": "Partial transfer reversals are only allowed for transfers to Stripe Accounts. Defaults to the entire transfer amount.",
+      "location": "raw/stripe-api-transfer-reversals-create-2026-11-07.md:45"
+    },
+    {
+      "text": "Otherwise, the application fee will be refunded with an amount proportional to the amount of the transfer reversed.",
+      "location": "raw/stripe-api-transfer-reversals-create-2026-11-07.md:54"
+    },
+    {
+      "text": "Returns a transfer reversal object if the reversal succeeded.",
+      "location": "raw/stripe-api-transfer-reversals-create-2026-11-07.md:58"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 559 and 725, and transfer reversal search",
+      "finding": "Indexes Refunds and its concept. No direct Transfer Reversal Create entry was found."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "lines 53–58",
+      "finding": "Discusses fee refund and transfer reversal in the Charge Refund API context."
+    },
+    {
+      "path": "wiki/concepts/stripe-multicapture.md",
+      "scope": "lines 50–56",
+      "finding": "Recommends the direct endpoints for specific partial-refund flows without documenting their individual rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-connect.md",
+      "scope": "lines 50–57",
+      "finding": "Covers separate charges and transfers routing and charge-linked creation."
+    }
+  ],
+  "findings": [
+    "Direct POST to the transfer's reversal collection requires a transfer ID. Repeated partial reversals are possible only for transfers to Stripe Accounts and up to the unreversed amount.",
+    "An already fully reversed transfer, amount above the remaining balance, or invalid transfer ID errors. The documented omitted amount is the entire transfer amount.",
+    "When requested, fee refund is full for a full transfer reversal and proportional for a partial reversal."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Current refund routes point readers to the separate operation without documenting its reversible balance, destination and optional fee rules. A direct source closes that gap.",
+  "proposed_routing": "Index Transfer Reversal Create under a Connect Transfer Reversals group in wiki/stripe-index.md and link from wiki/concepts/stripe-refunds.md and wiki/concepts/stripe-multicapture.md.",
+  "uncertainties": [
+    "The capture does not specify error codes or reconcile the stated entire-transfer default with an already partially reversed transfer. It supplies no live execution evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/transfer_reversals/create documents POST /v1/transfers/{id}/reversals, using a required transfer ID and an Endive curl example (raw lines 7-20 and raw lines 39-45). The optional amount is a positive integer in the smallest currency unit and can only reverse the remainder. Partial reversals are limited to transfers to Stripe Accounts and can repeat until fully reversed. A fully reversed transfer, amount exceeding what remains, or invalid ID errors (raw lines 9-11, raw lines 44-45 and raw line 58). The stated default is the entire transfer amount. The capture gives no separate omitted-amount behavior after a prior partial reversal. Description and metadata are optional, and requested fee refund is full or proportional to reversal size (raw lines 47-54). Success returns a transfer_reversal (raw line 58).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/transfer_reversals/create. Add a direct reversal source under Connect Transfer Reversals and cross-link the existing Refunds and Multicapture routes. These discuss charge-refund or multicapture context. The leaf supplies specific amount and destination constraints, generic error conditions, and optional proportional fee refund (raw lines 7-11, raw lines 39-45 and raw lines 53-58). Preserve the exact entire-transfer default and remaining-balance cap together without claiming omitted amount always reverses only the remaining portion."
+  }
+}

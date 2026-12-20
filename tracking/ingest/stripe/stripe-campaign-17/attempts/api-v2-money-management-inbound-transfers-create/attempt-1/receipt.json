@@ -1,0 +1,76 @@
+{
+  "job_id": "api-v2-money-management-inbound-transfers-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/money-management/inbound-transfers/create",
+  "raw_path": "raw/stripe-api-v2-money-management-inbound-transfers-create-2026-11-07.md",
+  "raw_sha256": "7d2d800547b7e010edaddba268a8fe866462f9d9da244739861f14407c02db25",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 125
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Per-transfer and rolling weekly limits vary by account and payment rail.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The verified bank account credential to debit for this InboundTransfer.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-create-2026-11-07.md:97"
+    },
+    {
+      "text": "The FinancialAccount and currency to credit with the transferred funds.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-create-2026-11-07.md:100"
+    },
+    {
+      "text": "Returned if an InboundTransfer is made to a closed FinancialAccount.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-create-2026-11-07.md:115"
+    },
+    {
+      "text": "no active InboundTransferMandate authorizes Stripe to debit it.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-create-2026-11-07.md:116"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "v1 InboundTransfer Create and Treasury Money Movement at lines 1428 and 1564",
+      "finding": "The provider index routes to the v1 endpoints and concept without a v2 Create entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-treasury-money-movement.md",
+      "scope": "Overview and Inbound Transfers lines 8–24",
+      "finding": "Explains legacy ACH funding, v1 status and the recommendation to use v2 for new integrations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-inbound-transfers-create.md",
+      "scope": "Create and initially process an InboundTransfer lines 12–16",
+      "finding": "The v1 contract uses a different flat shape and lacks the v2 verification, mandate and failures."
+    }
+  ],
+  "findings": [
+    "JSON POST /v2/money_management/inbound_transfers pulls from a bank account to a FinancialAccount. Required amount, from and to objects cover amount/currency, a verified originating credential and destination account/currency. Transfer and rolling weekly limits vary by account and rail.",
+    "Mandate error is conditional on scheme requiring active mandate (UK Bacs example). Other errors include unverified, unavailable, unsupported or unusable origin credential; not allowed for risk/legal/regulatory reasons; and missing/closed destination. Closed-account code wording says from but description says the transfer is made to a closed FinancialAccount. A differently parameterized idempotent retry has a 409 error.",
+    "The 2026-10-28.endive example lists queued, processing and succeeded history entries for bank debit. The fixture contains test-prefixed IDs and livemode=true; no timing or mode guarantee follows."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The v2 verified-bank prerequisite, conditional debit mandate and account/rail limits fill an integration gap left by the existing v1 routing.",
+  "proposed_routing": "Add the exact v2 Create route to wiki/stripe-index.md under Treasury and wiki/concepts/stripe-treasury-money-movement.md under Inbound Transfers, keeping the v1 Create evidence separately scoped.",
+  "uncertainties": [
+    "No fixed transfer limit, mandate eligibility matrix, standard history timing or live transfer outcome is established. The nested object and transfer-limit links are navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/money-management/inbound-transfers/create documents JSON POST /v2/money_management/inbound_transfers to pull bank funds into a FinancialAccount. Per-transfer and rolling weekly limits vary by account and payment rail (raw line 7 and raw lines 11-29). Required amount, from and to objects cover amount/currency, a verified bank credential and receiving FinancialAccount/currency (raw lines 91-107). Errors include unsupported/unusable or unverified origin, inactive mandate where the scheme requires one such as UK Bacs, risk/legal restrictions, closed destination by the error description, missing objects and a changed-parameter idempotent retry (raw lines 109-125). The exact Endive request header is 2026-10-28.endive. Its history illustrates queued, processing and succeeded, with test-prefixed IDs alongside livemode=true and no live outcome or timing guarantee (raw line 14 and raw lines 33-89).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/v2/money-management/inbound-transfers/create. The Stripe index and Treasury Money Movement concept route to v1 Create and a v2 family signpost. This factual v2 capture adds the required verified credential and conditional active mandate, account/rail limit variability and specific errors (raw line 7 and raw lines 91-125). Link under Inbound Transfers, preserving the closed-account code versus description wording, the fixture's mixed mode signals, and linked limit/nested schema pages as navigation (raw lines 61-107 and raw line 115)."
+  }
+}

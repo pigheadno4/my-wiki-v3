@@ -121,6 +121,8 @@ For `stripeterminal@6.0.0`, explicitly set `CaptureMethod.Manual` for on-receipt
 
 The May 2026 fleet guide describes Dashboard location controls and the currency-keyed `tipping` field on the Configuration object. Its Dashboard section says settings apply on the reader within 10 minutes. See [[source-stripe-terminal-tipping-config]] for the fleet guide and November Dashboard/API index, and [[source-stripe-terminal-configurations]] for account defaults and location overrides.
 
+- [[source-stripe-terminal-tipping-config#January 2026 Clover Bulgaria Terminal tipping currency|January 2026 Clover Bulgaria Terminal tipping currency]] — The dated release removes BGN tipping settings and directs affected Bulgarian Terminal integrations to EUR.
+
 ## Sources
 
 - [[source-stripe-terminal-collect-tips]] — overview: method comparison, country availability, API behavior tables

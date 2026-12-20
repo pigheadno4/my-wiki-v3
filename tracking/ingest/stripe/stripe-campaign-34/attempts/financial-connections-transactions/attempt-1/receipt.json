@@ -1,0 +1,95 @@
+{
+  "job_id": "financial-connections-transactions",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/transactions",
+  "raw_path": "raw/stripe-financial-connections-transactions-2026-11-07.md",
+  "raw_sha256": "c7cbe120b6ced05eb51a285f5aaa4f31b7289c59039ac85cfe3455d7a025ecb4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    },
+    {
+      "start": 81,
+      "end": 157
+    },
+    {
+      "start": 158,
+      "end": 231
+    },
+    {
+      "start": 232,
+      "end": 296
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You must have a completed Financial Connections registration to access transactions in live mode.",
+      "location": "raw/stripe-financial-connections-transactions-2026-11-07.md:16"
+    },
+    {
+      "text": "Subscriptions aren’t allowed on inactive accounts.",
+      "location": "raw/stripe-financial-connections-transactions-2026-11-07.md:117"
+    },
+    {
+      "text": "check the `transaction_refresh.status` field while handling the webhook.",
+      "location": "raw/stripe-financial-connections-transactions-2026-11-07.md:146"
+    },
+    {
+      "text": "up to the last 180 days of transaction history",
+      "location": "raw/stripe-financial-connections-transactions-2026-11-07.md:158"
+    },
+    {
+      "text": "Refreshes aren’t allowed on inactive accounts.",
+      "location": "raw/stripe-financial-connections-transactions-2026-11-07.md:290"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/financial_connections lines 1180–1191",
+      "finding": "Indexes the account-family, refresh, subscribe and transaction-object APIs."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts.md",
+      "scope": "Operations and Account and refresh events",
+      "finding": "Already explains both success and failure completion events, giving a reciprocal source route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-refresh.md",
+      "scope": "Overview and Response and refresh status",
+      "finding": "Covers single refresh request and lack of completion time."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-subscribe.md",
+      "scope": "Overview and Inputs and result",
+      "finding": "Describes typical daily cadence and pending fixture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-transactions-object.md",
+      "scope": "Overview and Balance effect and refresh",
+      "finding": "Covers statuses and transaction-object refresh pointer, separately from incremental pull workflow."
+    }
+  ],
+  "findings": [
+    "Completed registration gates live transaction access and the user sees permissions while authenticating. Permission paths vary across APIs (raw lines 14-101).",
+    "Subscribe initiates initial refresh and daily attempts. Refresh completion fires on both outcomes, requiring an explicit status check before consuming data (raw lines 103-150).",
+    "List history is paginated and institution-dependent. Incremental list uses last observed transaction-refresh ID; on-demand eligibility depends on account status and next-refresh field (raw lines 148-201, raw lines 247-296)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Bank-data syncing decisions require a combined guide for access, refresh gating and incremental cursor usage beyond the existing endpoint and object references.",
+  "proposed_routing": "Add dated source-stripe-financial-connections-transactions under wiki/stripe-index.md#api/financial_connections and link from wiki/sources/source-stripe-api-financial-connections-accounts.md#Account and refresh events and wiki/sources/source-stripe-api-financial-connections-transactions-object.md#Balance effect and refresh.",
+  "uncertainties": [
+    "The sample sync handles the completion event without checking success and iterates the displayed response page. Preserve prose status check and pagination; the example does not supply a complete production sync.",
+    "The guide says subscribe initiates a refresh daily, while the existing endpoint reference describes data typically refreshed daily. Initiation does not prove successful or newly available institution data."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/financial-connections/transactions, the November 7 guide requires completed registration for live transaction access. Test data is available separately. Collect the bank account with customer-visible `transactions` permission. The examples show distinct nesting for Financial Connections Sessions, PaymentIntent, SetupIntent, Checkout, Invoice and Subscription. Creating a Customer with email and phone is recommended, and the guide calls for enabling US bank account before creating the intent (raw lines 14-101). Subscribe with `features[]=transactions` to initiate an initial async refresh and daily attempts; inactive accounts cannot subscribe. `transaction_refresh` begins null before request/permission, moves to pending after initiation and ends succeeded or failed. `financial_connections.account.refreshed_transactions` fires on completion, so check status before reading results (raw lines 103-150). List paginated history for the account up to 180 days depending on institution, with transaction status pending, posted or void. For incremental updates, pass `transaction_refresh[after]` from your last observed completion so List returns new or updated transactions (raw lines 148-201). Unsubscribe and resume via the matching feature methods. You can prefetch on connection or request a refresh after collection, potentially alongside a subscription. Wait for completion. Inactive accounts cannot refresh, and null or future `next_refresh_available_at` blocks initiation. Failure details on the refresh `error` field are preview access (raw lines 247-296). The example is documentation, without observed bank data freshness or successful delivery.",
+    "Q2": "For https://docs.stripe.com/financial-connections/transactions, recommend source_required. Add dated source-stripe-financial-connections-transactions under wiki/stripe-index.md#api/financial_connections with routes from wiki/sources/source-stripe-api-financial-connections-accounts.md#Account and refresh events and wiki/sources/source-stripe-api-financial-connections-transactions-object.md#Balance effect and refresh. Existing references cover endpoint responses, refresh events and the object, while this guide integrates permission paths, initial and scheduled requests, history limits, incremental filtering and on-demand gating (raw lines 14-101, raw lines 103-158, raw lines 191-201, raw lines 259-296). External setup links explain where to find account IDs or obtain permissions in other integration guides (raw line 31, raw line 107). Preserve the distinction between daily attempts and successful fresh data, institution-dependent history, and status success checks even when adapting the example, which handles the completion event and only loops over the displayed response data (raw lines 140-158, raw lines 213-244). Scope extra failure details to preview (raw line 296)."
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "job_id": "api-subscriptions-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscriptions/update",
+  "raw_path": "raw/stripe-api-subscriptions-update-2026-11-07.md",
+  "raw_sha256": "bae6897491f02dcde9e4b9839dd7f60ff6a288def3e15bc0d40cf79cd61be248",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 160
+    },
+    {
+      "start": 161,
+      "end": 210
+    },
+    {
+      "start": 211,
+      "end": 249
+    },
+    {
+      "start": 250,
+      "end": 280
+    },
+    {
+      "start": 281,
+      "end": 318
+    }
+  ],
+  "quotes": [
+    {
+      "text": "We still reset the billing date and bill immediately for the new subscription.",
+      "location": "raw/stripe-api-subscriptions-update-2026-11-07.md:21"
+    },
+    {
+      "text": "Requires flexible billing mode and API version 2026-05-27.dahlia or later.",
+      "location": "raw/stripe-api-subscriptions-update-2026-11-07.md:201"
+    },
+    {
+      "text": "you can’t update this field directly through the API.",
+      "location": "raw/stripe-api-subscriptions-update-2026-11-07.md:234"
+    },
+    {
+      "text": "If not specified or empty array, it leaves the subscription’s discounts unchanged.",
+      "location": "raw/stripe-api-subscriptions-update-2026-11-07.md:248"
+    },
+    {
+      "text": "return an HTTP `402` status code and don’t update the subscription.",
+      "location": "raw/stripe-api-subscriptions-update-2026-11-07.md:278"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 639–642, 699–705 and 1258–1260",
+      "finding": "Indexes subscription update, prorations, prebilling and pending updates."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "Lines 43–50 and 64–68",
+      "finding": "Explains scoped immediate invoicing and matching preview time, and warns that `none` does not prevent non-proration billing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pending-updates.md",
+      "scope": "Lines 15–32",
+      "finding": "Provides the paused-resumption exception and billing-mode-specific invoice examples."
+    },
+    {
+      "path": "raw/stripe-billing-subscriptions-pending-updates-2026-11-07.md",
+      "scope": "Full numbered raw lines 1–188",
+      "finding": "Substantiates the exception to generic pending payment language at lines 26–28, and distinguishes the pending update from payment outcome at lines 93–106."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prebilling.md",
+      "scope": "Lines 15–29",
+      "finding": "Independently routes to dated flexible billing and API version conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-managed-payments-how-it-works.md",
+      "scope": "Lines 23–25",
+      "finding": "Already describes the Managed Payments Checkout limitation and Customer Portal workaround."
+    }
+  ],
+  "findings": [
+    "Updates change an existing subscription. Midcycle price or quantity changes normally prorate. Interval changes, free-to-paid and trial start/end are documented immediate charge/reset cases. Disabling prorations does not remove interval-change reset or billing.",
+    "`create_prorations` creates relevant adjustments with immediate invoicing only in certain conditions. `always_invoice` generates an immediate invoice and attempts collection. `proration_date` matches preview calculations when corresponding times are used.",
+    "Payment behavior applies to updates requiring payment under automatic collection. Modes distinguish default past_due and configured retries, explicit PaymentIntent confirmation with auto-advance disabled, HTTP 402 without update, and a pending payment gate with specialized limits.",
+    "Managed Payments Checkout subscription default method cannot be changed directly through this API. Prebilling requires flexible mode and Dahlia 2026-05-27 or later. Discounts use different omitted, empty-array and empty-string semantics.",
+    "The Endive test fixture updates metadata only and does not demonstrate payment, discounts or subscription price changes."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A canonical update endpoint route consolidates the precise failure and payment behaviors, discount clearing and Managed Payments constraints that readers otherwise encounter across specialized guides.",
+  "proposed_routing": "Add a dated Update a Subscription API source linked from Stripe Subscriptions and its Modify Subscriptions, Prorations, Pending Updates, Prebilling and Managed Payments routes.",
+  "uncertainties": [
+    "The general pending gate must retain the separately sourced paused-resumption exception and supported attribute/method limits.",
+    "The opening prose’s ordinary `create_prorations` behavior should be read with the later explicit exceptions. A metadata-only fixture cannot establish immediate-billing outcomes.",
+    "Linked nested attributes and feature guides do not establish access or account eligibility from this capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscriptions/update documents `POST /v1/subscriptions/{id}` with a required existing Subscription ID. By default price and quantity changes can prorate. Price switches normally leave the billing date and immediate charging unchanged, with interval change, free-to-paid and trial start/end as documented exceptions. Disabling prorations on an interval change suppresses unused-time credits, while reset and immediate billing still occur. Frequent quantity updates may be rate-limited (raw lines 5-23, raw lines 40-47, raw lines 185-187). `always_invoice` creates and immediately invoices adjustments and attempts payment. Default `create_prorations` creates applicable items and only immediately invoices in certain conditions. `none` disables prorations for the request. `proration_date` can match a preview’s calculation time (raw lines 19-21, raw lines 289-302). For an automatically collected update that requires payment, `allow_incomplete` is the default since 2019-03-14 and moves to `past_due` on failure, with configured retry and action-webhook paths. `default_incomplete` sets `past_due` without attempting payment and requires explicit invoice PaymentIntent confirmation with `auto_advance=false`. `error_if_incomplete` returns HTTP 402 without applying the update on failure and does not support action-required payments. The generic `pending_if_incomplete` description gates application on success, subject to supported methods and attributes and the separately documented paused-resumption exception (raw lines 268-281, raw line 318). A populated `discounts` array overwrites, omission or empty array leaves unchanged, and an empty string clears. `pause_collection` does not change subscription status to `paused`. Prebilling requires flexible mode and API `2026-05-27.dahlia` or later. Subscriptions created through Managed Payments Checkout cannot change `default_payment_method` directly through this API, with Customer Portal named as an alternate route (raw lines 200-201, raw lines 233-248, raw lines 265-266). The Endive test fixture updates metadata and returns an active Subscription. It does not demonstrate proration execution, charge success or the status branches (raw lines 25-47, raw lines 153-183, raw line 318).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/subscriptions/update under Stripe Subscriptions. Existing Prorations, Pending Updates, Prebilling and Managed Payments routes cover specialized flows. The canonical update capture adds durable request-level distinctions for payment gating and failure, discounts replacement and clearing, and the exact customer payment method boundary (raw lines 200-201, raw lines 233-248, raw lines 265-281, raw line 318). Reconcile the ordinary and exceptional `create_prorations` wording and cross-link the paused-resumption exception without importing it into unrelated updates. Keep version and mode prerequisites, Connect application fee scope, and runtime payment outcomes separate. The `2026-10-28.endive` metadata example is non-live and nested schema links are navigation (raw lines 19-23, raw lines 40-47, raw lines 153-183, raw lines 188-201, raw lines 289-302)."
+  }
+}

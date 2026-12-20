@@ -23,6 +23,10 @@ Stripe's Billing collection-method guide describes `charge_automatically` and `s
 
 Some methods, including bank transfers, only support `send_invoice` and cannot be charged automatically. Changing a subscription's `collection_method` affects only subsequently created subscription invoices.
 
+- [[source-stripe-billing-contracts-automatic-collection]] — Billing contracts automatic collection.
+
+- [[raw/stripe-changelog-2019-10-17-renames-billing-attribute-2026-11-07]] — 2019-10-17 archived Stripe API reference. Subscription collection-method field history.
+
 ## Free trial with `charge_automatically`
 
 The guide permits creating a free trial without collecting a payment method while setting `collection_method=charge_automatically`. The customer can add payment details through the Customer portal during the trial. After the trial, Stripe charges the customer's default payment method; if no payment method was added, configured subscription behavior can instead pause or cancel the subscription.
@@ -30,6 +34,10 @@ The guide permits creating a free trial without collecting a payment method whil
 ## `send_invoice` due dates
 
 A manual-payment invoice can have a configured due date and up to three reminders, from 10 days before to 60 days after that date. For a past-due subscription invoice, settings allow an action at 30, 60, or 90 days: cancel, mark unpaid, or leave past due. The selected action determines later status and invoice handling; see the dated raw table.
+
+- [[source-stripe-api-invoices-send]] — Manual Invoice Send API and distinct test-mode event behavior.
+
+- [[source-stripe-invoicing-hosted-invoice-page-scheduled-payments#November 2026 Hosted Invoice Page scheduled payments]] — Hosted Invoice Page scheduling, eligibility and editing scope.
 
 ## Subscription creation and first payment
 

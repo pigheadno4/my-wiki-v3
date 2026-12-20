@@ -1,0 +1,77 @@
+{
+  "job_id": "invoicing-integration",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/integration",
+  "raw_path": "raw/stripe-invoicing-integration-2026-11-07.md",
+  "raw_sha256": "9a322381dc937e365b419c5cba706e9f14f4263cdfe64a6e38b7be45a726fbaf",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 666
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The maximum number of invoice items is 250.",
+      "location": "raw/stripe-invoicing-integration-2026-11-07.md:131"
+    },
+    {
+      "text": "If you set `auto_advance` to `false`, you can continue to modify the invoice until you",
+      "location": "raw/stripe-invoicing-integration-2026-11-07.md:153"
+    },
+    {
+      "text": "You can’t edit monetary values or the `collection_method` parameter after an invoice is finalized.",
+      "location": "raw/stripe-invoicing-integration-2026-11-07.md:179"
+    },
+    {
+      "text": "After the invoice returns, access the client secret on the expanded `confirmation_secret` field.",
+      "location": "raw/stripe-invoicing-integration-2026-11-07.md:195"
+    },
+    {
+      "text": "`invoice.paid` events, however, are triggered for both successful payments and out of band payments.",
+      "location": "raw/stripe-invoicing-integration-2026-11-07.md:556"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "PSP Indexes routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 717-719 and 1377-1386",
+      "finding": "Indexes the subscription-invoice guide and separate Invoice API references."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Working with the draft window and Adding charges to invoices, lines 60-87 and 97-109",
+      "finding": "Has draft control, item attachment and API references; integrated manual invoice payment and fulfillment sequence is a retrieval gap."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "Payments and line collections, lines 146-150",
+      "finding": "Documents expandable nullable confirmation_secret and links the API documentation scope issue."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "Billing object chain, lines 21-32",
+      "finding": "Existing wiki warning captures a PaymentIntent creation qualification that should remain visible beside the guide's described flow."
+    }
+  ],
+  "findings": [
+    "The walkthrough connects creation of a manual send_invoice invoice and explicit item attachment to draft control, payment collection, and server-side fulfillment.",
+    "For the documented Elements flow the backend expands confirmation_secret on the Invoice, then the browser confirms with Payment Element or Card Element and uses status or callback for customer-facing feedback. Robust fulfillment uses invoice events.",
+    "Customer-level custom fields are inherited by drafts, editable during drafting and frozen after finalization."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A retrieval entry would connect account model, manual creation, edit limits, Elements payment and event guardrails that are distributed across existing API and subscription pages.",
+  "proposed_routing": "Create wiki/sources/source-stripe-invoicing-integration.md under headings ## Create and finalize a manual invoice, ## Collect payment with Stripe Elements, ## Invoice events and fulfillment, and ## Invoice custom field inheritance. Put it in a Stripe Invoicing guides section of wiki/stripe-index.md near existing invoice entries. Add reciprocal navigation from wiki/concepts/stripe-subscriptions-invoices.md#Working with the draft window and link wiki/sources/source-stripe-api-invoices-object.md#Payments and line collections and wiki/sources/source-stripe-billing-apis.md#Billing object chain for separately scoped references.",
+  "uncertainties": [
+    "The dated guide does not establish a universal Invoice-to-PaymentIntent guarantee, configured payment-method compatibility, account preview enrollment, actual payment or webhook delivery. Its Card Element form and confirm snippets use different identifiers and rely on surrounding setup."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/integration The November 7, 2026 manual invoicing guide uses a customer-configured v2 Account or v1 Customer. Accounts v2 is generally available for Connect and public preview for other Stripe users in this guide, which requires a preview API version for preview participants and shows 2026-10-28.preview for Account creation (raw lines 57-103). The v1 invoice and invoice-item examples use customer_account or customer accordingly. Create with collection_method=send_invoice, supply days_until_due for past-due marking, and attach the priced item with the invoice ID, up to 250 items. The guide allows an explicit amount instead of a Price and says to pass the correct currency and amount because localized pricing is not computed automatically (raw lines 37-55 and 105-151). With auto_advance=false the draft is editable until finalization. Sending finalizes and emails the customer without referencing prior payment when already paid. The guide points to void and uncollectible paths and disallows changing monetary values or collection_method after finalization, including on the associated PaymentIntent, whose update fields are narrowly listed (raw lines 153-179). In this Elements walkthrough, the backend expands confirmation_secret on finalization or later invoice retrieval/update, gives its client_secret to the frontend, and the browser uses Stripe-hosted Stripe.js and its publishable key. Payment Element uses confirmPayment and return_url, with possible SCA and intermediate redirects. The return page can retrieve PaymentIntent status for display, including processing or requires_payment_method. The Card Element uses confirmCardPayment and displays input or confirmation errors (raw lines 181-195, 243-390 and 392-550). The guide recommends a server listener for invoice.paid because browser callbacks can be missed. Successful invoice payments trigger invoice.paid and invoice.payment_succeeded with the same invoice data, while marking paid_out_of_band triggers invoice.paid only. The Payment Element guidance also covers pending payment_intent.processing and retry after invoice.payment_failed (raw lines 552-565). Up to four invoice custom-field pairs are described, with customer-level defaults inherited by drafts and editable only until finalization (raw lines 567-655). The capture does not prove a universal PaymentIntent-creation rule, method support for a specific account, or successful runtime execution of its illustrative snippets.",
+    "Q2": "https://docs.stripe.com/invoicing/integration Recommend source_required for a dedicated dated manual Invoicing API integration entry. Use wiki/sources/source-stripe-invoicing-integration.md with headings Create and finalize a manual invoice, Collect payment with Stripe Elements, Invoice events and fulfillment, and Invoice custom field inheritance. Link from wiki/stripe-index.md, reached via wiki/index.md#PSP Indexes, and add reciprocal navigation from wiki/concepts/stripe-subscriptions-invoices.md#Working with the draft window. Its subscription-focused draft discussion and wiki/sources/source-stripe-api-invoices-object.md#Payments and line collections do not bring together the two customer selectors, manual invoice creation, Elements branches and invoice event boundary (raw lines 57-195, 243-565 and 607-655). Preserve the documented preview scope, backend/frontend secret split, finalization restrictions and out-of-band distinction. Keep the guide’s PaymentIntent wording scoped to the described Elements path and link the documented qualification at wiki/sources/source-stripe-billing-apis.md#Billing object chain. The linked quickstart, method-support chart, post-finalization, webhook and Hosted Invoice Page pages provide navigation, while illustrative Stripe.js snippets do not establish a successful execution (raw lines 7-9, 175-195, 454-550 and 658-666)."
+  }
+}

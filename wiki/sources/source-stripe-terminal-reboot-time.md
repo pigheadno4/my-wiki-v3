@@ -22,6 +22,8 @@ The May 1, 2026 guide documents a default midnight reboot every 24 hours for sma
 
 The separate November 7, 2026 Configuration API [create](https://docs.stripe.com/api/terminal/configuration/create.md?query=reboot_window) and [update](https://docs.stripe.com/api/terminal/configuration/update.md?query=reboot_window) references list `reboot_window` as optional for readers that support customized reboot times.
 
+- [[raw/stripe-changelog-acacia-2024-09-30-terminal-reboot-window-2026-11-07]] — Acacia date and reboot-window setting scope.
+
 ## Related Pages
 
 - [[stripe-terminal-hardware-orders]] — Terminal fleet and reader settings

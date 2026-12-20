@@ -1,0 +1,77 @@
+{
+  "job_id": "invoicing-integration-workflow-transitions",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/integration/workflow-transitions",
+  "raw_path": "raw/stripe-invoicing-integration-workflow-transitions-2026-11-07.md",
+  "raw_sha256": "0991d8dc799f954c9905dc2a77fab11b9536308188e956fd74d3caafa44aff09",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    }
+  ],
+  "quotes": [
+    {
+      "text": "We wait 1 hour after receiving a successful response to the `invoice.created` event from all listening webhooks before attempting payment.",
+      "location": "raw/stripe-invoicing-integration-workflow-transitions-2026-11-07.md:33"
+    },
+    {
+      "text": "This behavior applies to all webhook endpoints defined on your account",
+      "location": "raw/stripe-invoicing-integration-workflow-transitions-2026-11-07.md:44"
+    },
+    {
+      "text": "If an invoice isn’t finalized, you can’t collect payment.",
+      "location": "raw/stripe-invoicing-integration-workflow-transitions-2026-11-07.md:56"
+    },
+    {
+      "text": "You can issue credit notes for any invoice in an `open` or `paid` status.",
+      "location": "raw/stripe-invoicing-integration-workflow-transitions-2026-11-07.md:64"
+    },
+    {
+      "text": "If you turn off the **Email finalized invoices to customers** option, automatic or manual finalization doesn’t send an invoice.",
+      "location": "raw/stripe-invoicing-integration-workflow-transitions-2026-11-07.md:88"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "PSP Indexes routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1377–1386",
+      "finding": "Locates the Invoice API family, Finalize and object references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices.md",
+      "scope": "Collection and customer credit and Invoice events, lines 18–42",
+      "finding": "Already maps event triggers and separately attributes automatic collection timing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-finalize.md",
+      "scope": "Overview and Return status, lines 12–27",
+      "finding": "Contains explicit Finalize API procedure and a separately documented result-fixture caveat."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "Finalization and customer snapshot and March 2025 Basil multiple partial payments on invoices, lines 109–113 and 166–173",
+      "finding": "Provides exact object-state and versioned field routes. The Basil section is the migration cross-reference for the guide's payment_intent field."
+    }
+  ],
+  "findings": [
+    "The workflow table binds starting state and API action to a specific event and end state, including payment failures that leave open or uncollectible status unchanged.",
+    "Finalization changes editability, customer field snapshots, and payment/URL availability, while post-finalization email depends on separate collection and Dashboard settings.",
+    "Automatic workflow timing distinguishes the successful acknowledgment delay, no-response fallback, and environment-specific webhook retry behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The integrated state/action table, email suppression, payment timing and correction paths fill retrieval gaps beyond individual API pages and subscription timing references.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-invoicing-integration-workflow-transitions.md with ## Invoice actions, events and resulting states, ## Automatic finalization and acknowledgment timing, and ## After finalization. Index in wiki/stripe-index.md#api/invoices beside Invoice Finalize, with reciprocal links from wiki/sources/source-stripe-api-invoices.md#Invoice events and wiki/sources/source-stripe-api-invoices-object.md#Finalization and customer snapshot. Cross-link the version-qualified Basil field migration and Finalize return-status caveat.",
+  "uncertainties": [
+    "No universal fixture or delivery outcomes are established. The dated guide does not pin an API version for its payment_intent field; its statements about PaymentIntent creation and status should stay guide-scoped and be read beside the version-specific object and operation references."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/integration/workflow-transitions The November 7, 2026 Invoicing workflow table gives draft Delete to deleted and Finalize to open; open Pay to paid on success or open on failure, Send leaves it open, and Void and Mark uncollectible change the state. Pay from uncollectible reaches paid on success and remains uncollectible on failure; Void reaches void. Each row names the associated invoice event (raw lines 14-29). With automatic collection enabled, the guide describes waiting an hour after successful invoice.created acknowledgment by all listeners before attempting payment. With no timely successful response it attempts to finalize and send at 72 hours, with a configurable longer grace period. Live webhook retries run up to three days with exponential backoff and sandbox retries three times over a few hours. During the retry window the guide says no attempted charge without acknowledgment and mentions a notification email. The behavior includes account endpoints run by Connect apps or third parties (raw lines 31-44). Finalization is available manually and opens payment, ensures an invoice number, freezes specified properties and generates payment and PDF URLs. The page describes creation of an incomplete intent in this workflow. Customer address, email, name, phone, shipping, tax-exempt flag and tax IDs are copied and made immutable. Use credit notes for amount adjustments on open or paid invoices, and the documented customer correction path is void, duplicate and update the new invoice (raw lines 35-78). send_invoice automatically emails by default subject to the given exceptions for automatic charging, automatic collection disabled, or the Dashboard Email finalized invoices setting off. When the latter is off, automatic and manual finalization do not send an email (raw lines 80-88). The asynchronous section describes customer action and an optional hosted-invoice reminder path, referring to payment_intent without pinning an API version (raw lines 90-100). The guide gives no universal field compatibility, event or email delivery proof or concrete payment outcome.",
+    "Q2": "https://docs.stripe.com/invoicing/integration/workflow-transitions Recommend source_required for a dated workflow entry at wiki/sources/source-stripe-invoicing-integration-workflow-transitions.md under Invoice actions, events and resulting states, Automatic finalization and acknowledgment timing, and After finalization. Reach it through wiki/index.md#PSP Indexes and wiki/stripe-index.md#api/invoices beside Invoice Finalize. Link from wiki/sources/source-stripe-api-invoices.md#Invoice events and wiki/sources/source-stripe-api-invoices-object.md#Finalization and customer snapshot. Those sources give complementary triggers, collection and object references. The specific action-to-state matrix, email suppression rules, frozen customer correction path and environment-scoped acknowledgment behavior justify a dedicated retrieval route (raw lines 14-44 and 46-88). Keep the 72-hour behavior as an attempt under the documented conditions, the sandbox retry distinction, and the email conditions and amount-versus-customer correction routes. The dated asynchronous payment_intent wording and incomplete PaymentIntent statement need scope and a link to wiki/sources/source-stripe-api-invoices-object.md#March 2025 Basil multiple partial payments on invoices for versioned field guidance. Route finalization return questions to wiki/sources/source-stripe-api-invoices-finalize.md#Return status. Linked grace period, credit note, authentication and reminder guides supply navigation for their separate operation details (raw lines 31-35, 58-64 and 90-100)."
+  }
+}

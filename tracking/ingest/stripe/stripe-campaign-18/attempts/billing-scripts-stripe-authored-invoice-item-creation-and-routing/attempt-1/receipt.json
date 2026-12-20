@@ -1,0 +1,78 @@
+{
+  "job_id": "billing-scripts-stripe-authored-invoice-item-creation-and-routing",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing",
+  "raw_path": "raw/stripe-billing-scripts-stripe-authored-invoice-item-creation-and-routing-2026-11-07.md",
+  "raw_sha256": "5af7f38b8fd15a7b1ee95bc58622e4b39c03a4d2e15c83bd095adf8c0a7e8e5f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 157
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe defaults to standard functionality for the operation that caused the failure.",
+      "location": "raw/stripe-billing-scripts-stripe-authored-invoice-item-creation-and-routing-2026-11-07.md:15"
+    },
+    {
+      "text": "The invoice with licensed items becomes the latest invoice for the subscription.",
+      "location": "raw/stripe-billing-scripts-stripe-authored-invoice-item-creation-and-routing-2026-11-07.md:21"
+    },
+    {
+      "text": "This association rule doesn’t automatically skip future credits for previously suppressed debits.",
+      "location": "raw/stripe-billing-scripts-stripe-authored-invoice-item-creation-and-routing-2026-11-07.md:68"
+    },
+    {
+      "text": "Metadata keys must match exactly. Values ignore case and surrounding whitespace.",
+      "location": "raw/stripe-billing-scripts-stripe-authored-invoice-item-creation-and-routing-2026-11-07.md:70"
+    },
+    {
+      "text": "The criterion is quantity, not the calculated amount",
+      "location": "raw/stripe-billing-scripts-stripe-authored-invoice-item-creation-and-routing-2026-11-07.md:114"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 291-298, 635-641",
+      "finding": "Flat-fee overages, subscriptions and proration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "lines 13-40",
+      "finding": "Standard proration classification and calculation with a signpost to optional scripts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-flat-fee-overages.md",
+      "scope": "lines 13-35",
+      "finding": "Licensed and metered items combined in a documented ordinary billing example."
+    }
+  ],
+  "findings": [
+    "Three Stripe-authored scripts respectively split invoices, suppress selected fractional prorations, or suppress zero-quantity metered items before creation.",
+    "Split routes licensed and metered items separately and makes the licensed invoice the subscription's latest.",
+    "Partial suppression requires product metadata, proration classification and a non-whole factor. Associated credits are suppressed only when the corresponding debit is suppressed in the same input.",
+    "Zero-quantity suppression differs from amount filtering; a product metadata matcher limits scope to matching products associated with Prices. Script failure falls back to standard behavior for the failed operation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The built-in controls describe operationally distinct predicates and fallback beyond ordinary prorations and mixed-price billing.",
+  "proposed_routing": "Add Stripe-authored Invoice Item Creation and Routing under Billing Scripts. Cross-link proration and usage billing as standard comparators.",
+  "uncertainties": [
+    "No current account enablement or execution verified. GitHub links are source-code navigation only.",
+    "No inferred execution ordering, composition, retroactive suppression or payment outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing documents three Stripe-authored Dashboard scripts and says invalid result, exception or timeout falls back to standard functionality for the affected operation (raw lines 7-17). Separate invoice for metered items has no configuration parameters, groups by usage type and makes the licensed invoice the subscription's latest (raw lines 19-54). Partial-period suppression needs matching product metadata, proration classification and a fractional factor. Whole numbers including zero and negatives remain invoiced; associated credits are omitted when their debit was suppressed in the same input, with no automatic carry-forward. Exact keys and case/whitespace-normalized values apply to product metadata on the product associated with a Price (raw lines 56-91). Zero-quantity suppression applies only to metered credits and debits at exactly zero and keeps nonzero and licensed lines. With no matcher it covers metered Prices, rate-card rates and custom-pricing-unit overage rates. With a matcher, only qualifying items from matching products associated with Prices are suppressed. It neither deletes existing items nor changes subscription quantities (raw lines 110-151). The capture gives no verified execution, eligibility or active account configuration.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing. Existing Stripe subscription prorations and flat-fee/overage routes explain standard classification and combined invoicing. This capture gives script-specific handling, exact predicates, latest-invoice identity, same-input credit scope and failure fallback (raw lines 13-35, raw lines 56-70 and raw lines 110-129). Add a route under Billing Scripts and link existing proration and usage guides. GitHub, configuration and failure-notification links are navigation (raw line 17, raw line 25 and raw lines 153-157). Preserve quantity versus amount and default behavior versus configured fallback. Do not infer automatic retroactivity or a verified invoice outcome (raw line 15, raw line 68 and raw lines 110-116)."
+  }
+}

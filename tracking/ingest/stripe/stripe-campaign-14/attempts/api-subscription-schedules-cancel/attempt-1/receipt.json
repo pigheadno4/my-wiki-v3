@@ -1,0 +1,73 @@
+{
+  "job_id": "api-subscription-schedules-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscription_schedules/cancel",
+  "raw_path": "raw/stripe-api-subscription-schedules-cancel-2026-11-07.md",
+  "raw_sha256": "1fcae791412b1b068e94b979c9f15a035213ee640e6967d4352247801cea4d8e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 114
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A subscription schedule can only be canceled if its status is `not_started` or `active`.",
+      "location": "raw/stripe-api-subscription-schedules-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "If the subscription schedule is `active`, indicates if a final invoice will be generated that contains any un-invoiced metered usage and new/pending proration invoice items.",
+      "location": "raw/stripe-api-subscription-schedules-cancel-2026-11-07.md:107"
+    },
+    {
+      "text": "If the subscription schedule is `active`, indicates if the cancellation should be prorated. Defaults to `true`.",
+      "location": "raw/stripe-api-subscription-schedules-cancel-2026-11-07.md:110"
+    },
+    {
+      "text": "Its status will be `canceled` and `canceled_at` will be the current time.",
+      "location": "raw/stripe-api-subscription-schedules-cancel-2026-11-07.md:114"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 656–661 and 684–688",
+      "finding": "Indexes Subscription Schedules, direct cancellation and invoice guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-schedules.md",
+      "scope": "lines 17–21",
+      "finding": "Already states eligible states, associated subscription cancellation and the separate release behavior; lacks active-schedule default flags."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-schedules.md",
+      "scope": "matching lines 89–92",
+      "finding": "Distinguishes schedule cancel and release."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-cancel.md",
+      "scope": "lines 18–22 and 33–37",
+      "finding": "Describes the separate direct subscription cancellation path and final invoice option."
+    }
+  ],
+  "findings": [
+    "POST /v1/subscription_schedules/{id}/cancel immediately cancels a not_started or active schedule and immediately cancels its associated subscription if it has an active subscription.",
+    "If the schedule is active, invoice_now and prorate default true. The optional invoice flag covers un-invoiced metered usage and new/pending prorations. The API returns the schedule set canceled with canceled_at set to current time.",
+    "The versioned fixture illustrates a test canceled schedule with no subscription or release, and does not demonstrate final invoicing against an active subscription."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide establishes lifecycle scope, but the active-schedule defaults and final-invoice contents affect callers and should stay separate from direct subscription cancellation.",
+  "proposed_routing": "Add an API Cancel subsection under the existing Subscription Schedules source and concept's release-versus-cancel route, cross-linking direct subscription cancellation.",
+  "uncertainties": [
+    "The capture gives no exact errors, no account-specific invoice outcome, and no proof of how an active subscription invoice was handled in the dated fixture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscription_schedules/cancel documents POST /v1/subscription_schedules/{id}/cancel. It accepts not_started or active schedules and immediately cancels the associated subscription when the schedule has an active subscription. The schedule ID is required (raw line 7, raw lines 22-26, raw lines 101-104). For active schedules, invoice_now defaults true and can generate a final invoice for un-invoiced metered usage and new or pending proration items. prorate defaults true and controls cancellation proration. The returned schedule is canceled with canceled_at set to the current time (raw lines 106-114). The 2026-10-28.endive sample is test mode with a null subscription; it does not verify active-schedule invoice handling. Exact invalid-state error responses are unspecified (raw lines 22-26, raw lines 59-60, raw lines 92-97).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/subscription_schedules/cancel. Extend the indexed Subscription Schedules guide by its Release versus Cancel route. It already covers the state guard and associated subscription consequence. The endpoint adds factual active-schedule defaults, final invoice contents and return timestamp. Keep these scoped to schedule cancellation, distinct from direct cancellation and end_behavior handling (raw line 7, raw lines 101-114). The API example is versioned and has no attached subscription in the response, so it cannot establish invoice creation, collection or a failure response for an active schedule (raw lines 22-26, raw lines 59-60, raw lines 92-97)."
+  }
+}

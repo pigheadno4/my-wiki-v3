@@ -1,0 +1,52 @@
+{
+  "job_id": "connect-account-tokens",
+  "attempt": 1,
+  "raw_sha256": "184835bbefd20d879bbf86856c2ee957d6addeb64e78e21664bc379bc5f5d5bc",
+  "source_page": "---\ntitle: \"November 2026 Connect verification with Account and Person Tokens\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/account-tokens\"\nraw_files:\n  - \"stripe-connect-account-tokens-2026-11-07.md\"\ntags: [stripe, connect, account-tokens, person-tokens, verification]\n---\n\n## November 2026 Connect verification with Account and Person Tokens\n\nThe November 7, 2026 Connect guide uses Account and Person Tokens for legal-entity details, Person details and Connected Account Agreement acceptance. In the browser flow, those details go to Stripe and the platform receives token IDs. Account settings such as payout schedules, nonsensitive details such as support contacts, and connected-account country stay outside tokenization. Stripe's dated guidance says French platforms must use Account Tokens and recommends them elsewhere (raw lines 7–35).\n\n### Create and consume tokens\n\nIn Stripe.js, send `company` or `individual` as the top-level Account Token data branch, and pass Person fields directly in the Person Token request. The guide needs both token types for company legal-entity and person details. An individual flow can use an Account Token with its `individual` data. The Android and iOS examples create Account Tokens only. For a company, create the required Person Token with Stripe.js. Send token IDs to the platform server, then use `account_token` in Accounts v1 Create and `person_token` in Persons Create under the returned Account ID (lines 27–35, 117–139, 175–236).\n\nWhen creating a connected account using an Account Token, indicate that the user accepted the Stripe Connected Account Agreement. The guide limits Account Tokens specifying `tos_shown_and_accepted` to platforms permitted to accept the service agreement through the API. Setting it to `true` populates the Account's `tos_acceptance.date`, `ip`, and `user_agent`. The guide says Account creation without a token must supply the values directly (lines 103–109, 132–139, 216–218).\n\nThe Account Create prose puts country and business type outside the token (line 187). The Stripe.js token example puts `business_type` inside its Account Token request (lines 150–162), and the two REST fixtures pass outer `country` along with either controller properties or `type=custom` (lines 189–214). These are different request surfaces. The REST account `type` selector does not resolve the prose's `business_type` placement.\n\n### Verification files and later updates\n\nFirst upload the identity document to Stripe, then include the returned File ID on the branch where the verification requirement appears. The example uses `individual.verification.document.front` in an Account Token (lines 308–359). Use a fresh token with Accounts v1 Update or Persons Update for changes to token-set details, including fields originally entered through a token. A missing field remains unchanged, `tos_shown_and_accepted` is ignored on token updates, and a token cannot unset a value. To clear an optional attribute, send an empty string in a direct Account or Person update even if it was originally token-set. Required attributes cannot be cleared this way (lines 362–391). The examples establish no identity verification, activated capability or SDK version guarantee.\n\n## Related Pages\n\n- [[stripe]], [[stripe-api-tokens#Token types and operations]], and [[stripe-index#Tokens API (v1)]] — provider and token navigation.\n- [[source-stripe-api-tokens-create-account]] and [[source-stripe-api-tokens-create-person]] — token-create operations.\n- [[source-stripe-api-accounts-create]], [[source-stripe-api-accounts-update]], [[source-stripe-api-persons-create]], and [[source-stripe-api-persons-update]] — consuming Accounts v1 and Persons operations.\n\n## Raw Sources\n\n- [[raw/stripe-connect-account-tokens-2026-11-07|Connect verification with tokens, 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Both types are required when providing legal entity and person details for companies.",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:35"
+    },
+    {
+      "text": "Indicating acceptance of the Stripe Connected Account Agreement is a requirement for using an account token to create a new connected account.",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:105"
+    },
+    {
+      "text": "automatically populates the `date`, `ip`, and `user_agent` attributes",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:216"
+    },
+    {
+      "text": "mobile only supports account tokens",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:236"
+    },
+    {
+      "text": "You can assign empty strings only to optional attributes",
+      "location": "raw/stripe-connect-account-tokens-2026-11-07.md:391"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-account-tokens-reciprocal-1",
+        "target_path": "wiki/concepts/stripe-api-tokens.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Token types and operations",
+        "proposed_markdown": "- [[source-stripe-connect-account-tokens#November 2026 Connect verification with Account and Person Tokens|November 2026 Connect verification with Account and Person Tokens]] — Use the dated Connect verification guide for the company and individual token split, agreement handling, mobile Account Tokens and the update-versus-clear distinction.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-account-tokens-2026-11-07.md",
+  "status": "candidate_ready"
+}

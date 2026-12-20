@@ -36,6 +36,8 @@ Stripe Machine Payments ("Frontier") enables **machine-to-machine payments** —
 | Base | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
 | Solana | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
 
+- [[source-stripe-machine-payments-x402-quickstart#Token and API operation scope]] — separate November 2026 Create Deposit Address REST contract for network and Customer scoping.
+
 ## Key Features
 
 - **Minimums in the November MPP guide**: 0.50 USD for card SPTs and 0.01 USDC for stablecoins.

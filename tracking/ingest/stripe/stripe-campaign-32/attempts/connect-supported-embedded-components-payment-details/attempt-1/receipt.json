@@ -1,0 +1,82 @@
+{
+  "job_id": "connect-supported-embedded-components-payment-details",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/supported-embedded-components/payment-details",
+  "raw_path": "raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md",
+  "raw_sha256": "f9bc8f127e39b6cf88b7a3fd13ce9313665bed0983028a9b604f7b5483fba098",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 113
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The UI rendered by the payment details component is equivalent to the overlay that the `payments` component renders when the user clicks on a payment row.",
+      "location": "raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md:9"
+    },
+    {
+      "text": "Instead, pass the associated charge ID that belongs to the connected account.",
+      "location": "raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md:49"
+    },
+    {
+      "text": "Refunding a destination charge through the payment details component automatically reverses its associated transfer.",
+      "location": "raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md:71"
+    },
+    {
+      "text": "Refunding any type of charge in the component doesn’t refund application fees",
+      "location": "raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md:73"
+    },
+    {
+      "text": "If this parameter isn’t passed in, the embedded component renders nothing.",
+      "location": "raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md:112"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Line 781 and Connect Dashboard and embedded components at line 4403",
+      "finding": "Indexes general Account Sessions and the component area; a specific payment detail overlay route is missing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-sessions.md",
+      "scope": "Summary; Session lifecycle",
+      "finding": "Existing Account Session context and entitlement route; does not establish the frontend Payment Details input and side effects."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Refunds and disputes; November 2026 supported Connect configuration migration; November 2026 Express Dashboard payment visibility",
+      "finding": "The existing charge-type and Dashboard sections distinguish debit responsibility and surfaces. The migration section’s broad statement about indirect refund and dispute actions is narrower in practice here because the primary describes specific embedded feature gates."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-disputes.md",
+      "scope": "Transfer reversal timing and destination workflows",
+      "finding": "Existing dispute reversal guidance distinguishes acceptance and challenge outcomes, separate from automatic refund-triggered reversal in the overlay."
+    }
+  ],
+  "findings": [
+    "The `payment-details` component is a per-payment overlay and subset of Payments. Enable `payment_details` for the account session and choose refund, dispute, capture and destination management switches. Use a connected-account resource ID, specifically the associated connected charge on indirect models. Missing payment ID renders nothing (raw lines 5–49, 95–113).",
+    "Direct charges expose full information and gated actions. Indirect normally shows transfer information only. Destination charges with `on_behalf_of` can show more and allow specific actions through a separate feature and refund/dispute flags, with filtering and export limits (raw lines 13–17, 51–67).",
+    "Destination refunds via the overlay auto-reverse the transfer. Component refunds leave application fees in place. Destination disputes debit platform amounts and fees; follow acceptance/challenge timing and preserve repayment and external account debit conditions (raw lines 69–93)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "General Account Session and charge routes leave a specific gap for the overlay’s connected ID, blank rendering, gated action capabilities and refund transfer side effect.",
+  "proposed_routing": "Propose November 2026 Connect Payment Details overlay in source-stripe-connect-supported-embedded-components-payment-details, indexed at wiki/stripe-index.md#Connect Dashboard and embedded components, linked from wiki/sources/source-stripe-api-account-sessions.md#Session lifecycle and wiki/sources/source-stripe-connect-disputes.md#Transfer reversal timing and destination workflows.",
+  "uncertainties": [
+    "The overlay’s explicitly gated `on_behalf_of` permissions are component-specific. Existing wiki configuration migration coverage has a broader no-actions statement for indirect charges. Preserve both scopes without inferring global change (raw lines 51–67).",
+    "The missing payment ID case and the demo/authentication qualification are documented, but no invalid-ID error contract, actual transfer, refund or dispute outcome is observed (raw lines 19, 69–113)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/supported-embedded-components/payment-details, the November 7 capture documents a standalone Payment Details overlay equivalent to opening a row in Payments. Create an Account Session with `payment_details` enabled and optional refund, dispute, capture, and destination `on_behalf_of` management flags. Direct charges have complete details and can perform enabled actions. Ordinary destination and separate-charge flows expose a limited transfer object; pass the associated connected-account charge ID because their PaymentIntent is on the platform. A missing payment ID renders nothing. JavaScript uses `setPayment` and a close callback; React marks both `payment` and `onClose` required (raw lines 5-49, raw lines 95-113). With destination `on_behalf_of` management enabled, matching destinations may expose further actions through refund and dispute flags, with status/method filtering and some exports unavailable. A destination refund via the overlay automatically reverses its transfer, but overlay refunds do not refund application fees (raw lines 51-73). Destination dispute amounts and fees debit the platform, with or without `on_behalf_of`. On acceptance, reverse immediately if appropriate; on challenge, wait and reverse on loss. If an early reversal is followed by a win, repayment can fail for insufficient funds or cross-border limits. Negative external debit requires `debit_negative_balances=true` (raw lines 75-93). The demo differs from production, and the capture supplies no invalid-ID error or observed refund/dispute result (raw line 19, raw lines 95-113).",
+    "Q2": "For https://docs.stripe.com/connect/supported-embedded-components/payment-details, select source_required. Propose a dated source-stripe-connect-supported-embedded-components-payment-details section at wiki/stripe-index.md#Connect Dashboard and embedded components, with links from wiki/sources/source-stripe-api-account-sessions.md#Session lifecycle and wiki/sources/source-stripe-connect-disputes.md#Transfer reversal timing and destination workflows. This guide adds a factual overlay-specific resource selection/render contract, gated actions and automatic destination refund reversal without application fee refund (raw lines 13-73, raw lines 95-113). The charge type, session initialization, event and API links provide navigation to general setup and recovery details (raw lines 13-21, raw line 34, raw lines 73-93). Preserve the distinction between the connected charge and platform PaymentIntent, JS/React close behavior, production versus demo, enabled `on_behalf_of` UI actions versus platform liability, and the scope of the existing broader migration guidance. Keep destination refund auto-reversal distinct from the dispute’s separate reversal and conditional repayment (raw lines 49-93)."
+  }
+}

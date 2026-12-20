@@ -1,0 +1,108 @@
+{
+  "job_id": "connect-payouts-bank-accounts",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/payouts-bank-accounts",
+  "raw_path": "raw/stripe-connect-payouts-bank-accounts-2026-11-07.md",
+  "raw_sha256": "5a808566c28fff96ebb8dbe87f719c57a0b4c0fe2ef0d6ffe14b2a672b90c5e8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 2154
+    }
+  ],
+  "quotes": [
+    {
+      "text": "There is a limit of 10 external accounts per currency.",
+      "location": "raw/stripe-connect-payouts-bank-accounts-2026-11-07.md:44"
+    },
+    {
+      "text": "On successful confirmation, `result.setupIntent.status` is `\"succeeded\"`.",
+      "location": "raw/stripe-connect-payouts-bank-accounts-2026-11-07.md:262"
+    },
+    {
+      "text": "By default, providing an external account sets it as the new default external account for its currency, and deletes the old default account, if one exists.",
+      "location": "raw/stripe-connect-payouts-bank-accounts-2026-11-07.md:296"
+    },
+    {
+      "text": "The code is valid for 7 days.",
+      "location": "raw/stripe-connect-payouts-bank-accounts-2026-11-07.md:2133"
+    },
+    {
+      "text": "your platform accepts sole legal and financial liability for any errors that result from incorrect external account changes.",
+      "location": "raw/stripe-connect-payouts-bank-accounts-2026-11-07.md:2145"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 552,1037–1041,1065–1070,1221–1232",
+      "finding": "Indexes generic payouts, external bank-account operations, Financial Connections accounts and Instant Payouts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "lines 30–37,122–130",
+      "finding": "Legacy Custom and general bank account/currency guidance, including existing country format examples and a detailed country table route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-external-account-bank-accounts-create.md",
+      "scope": "lines 12–20",
+      "finding": "Dedicated add operation and currency defaults."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-external-account-bank-accounts-delete.md",
+      "scope": "lines 12–22",
+      "finding": "Direct bank destination deletion eligibility and default safeguards."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-sessions-object.md",
+      "scope": "lines 65–69",
+      "finding": "Separately dated March Dahlia external-account collection controls."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-list.md",
+      "scope": "lines 12–24",
+      "finding": "List filter and pagination retrieval."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-instant-payouts.md",
+      "scope": "lines 16–20",
+      "finding": "Scope-specific destination eligibility."
+    },
+    {
+      "path": "raw/stripe-connect-instant-payouts-2026-11-07.md",
+      "scope": "full numbered lines 1–294, particularly 48–68",
+      "finding": "The Instant Payout table lists several additional debit-card countries. The exact eligibility check uses that destination’s available payout methods. Companion SHA-256 eb2c23098a02c95fb2296e9fd2f1097e2070f5c31a847afb003836a45fdcc210."
+    },
+    {
+      "path": "raw/stripe-api-external-account-bank-accounts-create-2026-11-07.md",
+      "scope": "full numbered lines 1–54, particularly 7–9",
+      "finding": "Create independently names `account.controller.requirement_collection=application`; default selection is the first in the currency or explicit `default_for_currency=true` under the stated conditions."
+    },
+    {
+      "path": "raw/stripe-api-external-account-bank-accounts-delete-2026-11-07.md",
+      "scope": "full numbered lines 1–42, particularly 7–14",
+      "finding": "Delete independently names `account.controller.requirement_collection=application` and specifies protected currency-default behavior."
+    }
+  ],
+  "findings": [
+    "The platform’s collection choice and direct management permissions depend on who owns requirements or negative balances, Dashboard access and the selected onboarding route.",
+    "US Financial Connections setup spans hosted auto-attachment or custom SetupIntent collection, confirmation, server tokenization and attachment. Data access is permission-limited, and outbound-only setup is separate from an ACH mandate.",
+    "Replace-the-default Account updates are materially different from adding a destination; deletion is guarded, and the guide supplies a separate live Express recovery procedure with liability."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing payout, external operation and Financial Connections references do not bring together onboarding responsibilities and branch-specific data permissions, custom app attachment lifecycle, country validation and identity-verified update-code recovery.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-connect-payouts-bank-accounts.md under wiki/stripe-index.md#Connect guides, reciprocally linked from wiki/sources/source-stripe-payouts.md#Bank accounts and currencies, wiki/sources/source-stripe-api-external-account-bank-accounts-create.md#Currency default, wiki/sources/source-stripe-api-external-account-bank-accounts-delete.md#Default-destination safeguards, and wiki/sources/source-stripe-connect-instant-payouts.md#Account and destination eligibility.",
+  "uncertainties": [
+    "The primary and Instant Payout guide list different card geographies in differently scoped tables. Neither establishes the applicability of one table to all Connect payout products.",
+    "No observed linked account, verification, balance refresh, external default change, update code, or payout outcome. The web expanded client example and server fixture show different nesting for the Financial Connections account reference."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/payouts-bank-accounts The November 7, 2026 Connect guide covers collecting and operating external bank accounts or debit cards for payouts. Stripe recommends hosted/embedded onboarding and US Financial Connections for bank accounts only, with v1-only Link reuse. Platform-collected requirements permit opting out in the described Account Session or hosted settings. Platforms responsible for losses can adjust card collection, require a bank first for auto-debit support, and allow up to ten external accounts per currency (raw lines 5–57). In hosted/embedded Financial Connections, failed instant verification falls back to manual entry and the specified bank account attaches after onboarding. List linked accounts server-side with both `account_holder[account]` and connected `Stripe-Account`, and retrieve or refresh only configured data, keeping that account context. The alternative manual form uses country-appropriate fields (raw lines 59–127). The US custom flow for platform-collected requirements calls for live approval and an enabled US bank-account payment method, then a server SetupIntent with a Customer, automatic payment methods, `flow_directions[]=outbound` and optional data permissions. Web, iOS, Android and React Native collect a full name and bank method with the client secret, distinguish cancellation/errors or missing details from `requires_confirmation`, and confirm before creating a bank-account token and attaching it server-side. Normal manual fallback can be disabled with `verification_method=instant`. Expand `payment_method` server-side for `us_bank_account.financial_connections_account`, which can be null, and access only requested permissions. Outbound-only setup cannot process payments. For dual use remove `flow_directions` and collect a mandate; manual entry in that pattern triggers microdeposit verification (raw lines 129–346,348–584,586–790,792–1007). The bank format tables are country-specific, include cross-border-only entries and note incorrect input can cause subsequent payout failure (raw lines 1009–2029). A platform can view without full Dashboard access or with platform controls. Direct create/update/delete requires neither full nor Express Dashboard access and platform loss responsibility in this guide. The separately scoped External Bank Account Create and Delete references name `controller.requirement_collection=application` for those operations (companion Create and Delete raw line 7 in each). The Account-level `external_account` update replaces the existing destination by default, makes the new one the currency default and deletes the prior same-currency default if present. Use the separate External Account Create operation to add a destination (primary raw lines 273–298,2031–2035,2097–2117). The guide’s card table lists non-prepaid issuing/network rules and 9,999 per-payout caps for CA, SG and US, with CA/SG instant-only. No negative payout to a debit card. Same-currency default selection controls routing; changing the default first is required to delete a protected default (raw lines 2031–2119). The live-only Express update-code route requires platform loss liability and excludes full Dashboard accounts. It substitutes the code for the connected account’s usual prompt for existing account details or identity verification in Express. The code expires after seven days, and the platform can generate a replacement if it expires. Only Support Associate, Support Specialist, Developer, Administrator and Super Administrator roles may generate it. Verify the requester before issuance and document the change. The platform accepts sole legal and financial liability for errors from incorrect changes before sending the code to the connected account owner (raw lines 2121–2154). No actual verification, connection, external-account mutation, code use or payout result is shown.",
+    "Q2": "https://docs.stripe.com/connect/payouts-bank-accounts Recommend `source_required` at `wiki/sources/source-stripe-connect-payouts-bank-accounts.md` under `wiki/stripe-index.md#Connect guides`, with links from `wiki/sources/source-stripe-payouts.md#Bank accounts and currencies`, `wiki/sources/source-stripe-api-external-account-bank-accounts-create.md#Currency default`, `wiki/sources/source-stripe-api-external-account-bank-accounts-delete.md#Default-destination safeguards` and `wiki/sources/source-stripe-connect-instant-payouts.md#Account and destination eligibility`. The existing Bank accounts and currencies section already provides general country-format examples and its detailed table route. The retrieval gap is the connected-account collection and token-to-attachment flow, its own country-format validation lookup, and live identity-recovery controls (raw lines 26–127,129–1007,1009–2029,2121–2154). Preserve that Account update replaces the destination by default, establishes the new same-currency default and deletes the old default if one exists. The dedicated External Account Create adds another destination. Keep the guide’s view and direct-mutation gates separate from the exact bank account Create and Delete references, which each name `controller.requirement_collection=application` (both companion raw line 7; primary raw lines 273–298,2031–2035,2097–2117). Keep the authorized roles, live-only eligibility, verification before issue, seven-day replacement and sole liability for the separate Express recovery path (raw lines 2121–2154). Preserve this guide’s CA, SG, US and other-countries card guidance separately from the same-date Instant Payout table, which includes debit cards in some additional locations such as GB and AU (`raw/stripe-connect-instant-payouts-2026-11-07.md:54–68`; primary raw lines 2072–2095). The captures do not resolve how these different table scopes apply to a specific destination. Keep country format examples and client/server sample differences as dated locators, not live behavior. Dashboard, linked SDK/docs, images, external account API references and bank-format cross-border eligibility links provide navigation for their omitted details (raw lines 46–69,168–191,300–335,1009–1022,2070–2117)."
+  }
+}

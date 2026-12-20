@@ -1,0 +1,77 @@
+{
+  "job_id": "connect-calculation-methods",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/calculation-methods",
+  "raw_path": "raw/stripe-connect-calculation-methods-2026-11-07.md",
+  "raw_sha256": "549b6d12a40112fb19232813ed91cd3f33f85e3fc5ffa4c3d4b18608479bc92f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 195
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:97",
+      "text": "minus any payout reversals."
+    },
+    {
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:125",
+      "text": "`application` or `application_custom` or `application_express` are included in the calculations."
+    },
+    {
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:130",
+      "text": "to determine which tax year the transaction belongs to."
+    },
+    {
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:175",
+      "text": "The itemized payout report doesn’t include this field or separate payout reversal rows."
+    },
+    {
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:174",
+      "text": "set the report’s time zone to UTC, and include the `available_on` column."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1336–1342 and 4164–4170",
+      "finding": "The API route and concept link lead to Tax Reporting Form resource references without explaining award of reportable volume or reconciliation."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax-reporting-forms.md",
+      "scope": "8–31",
+      "finding": "The concept covers payee, form state, filing and PDF but lacks calculation and reconciliation methods."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tax-reporting-forms-object.md",
+      "scope": "12–28",
+      "finding": "The object source covers form types and filing state; it lacks method selection and report calculation rules."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "14–38",
+      "finding": "Report Types and Related routes separate financial reports and payout reconciliation from form totals."
+    }
+  ],
+  "findings": [
+    "The Connect product offers payments including and excluding fees for all three listed US 1099 form types; payouts only is shown for MISC and NEC. Neither payment-based method deducts refunded charges; payouts only uses bank payouts net of reversals and excludes direct balance payments (raw lines 9–30, raw lines 61–76 and raw lines 95–99).",
+    "Platform-calculated inclusion depends on `controller.fees.payer` and the tax year uses balance-transaction `available_on`. Card-present types, transfer-based attribution and no-source-transfer classification also affect reconciliation (raw lines 121–153).",
+    "Bulk reconciliation requires matching account/form/year and differentiating UTC payment-activity and payout reports; underlying payout balance transactions provide the missing available date and separately handle reversals. Individual transaction logs start for tax year 2022 and exclude manual adjustments and custom metadata (raw lines 167–193)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing form resource and reporting concepts lack the platform calculation matrix and the workflow for reconciling form totals to balance transactions and manual changes.",
+  "proposed_routing": "Create a Connect 1099 calculation and reconciliation source for the pinned guide. Link from `Related routes` in `wiki/concepts/stripe-tax-reporting-forms.md` and `Sources` in `wiki/stripe-index.md`, with a cross-reference to `api/tax_reporting` and `Report Types` in `wiki/concepts/stripe-financial-reporting.md`.",
+  "uncertainties": [
+    "Stripe tool support is distinct from filing suitability. The examples do not establish universal tax obligations, complete report coverage, or when a canceled asynchronous payment is included. Reporting exports do not capture all form calculations or manual edits."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/calculation-methods — Connect platforms can use Payments including fees or Payments excluding fees for 1099-K, MISC and NEC. Payouts only is listed for MISC and NEC and uses bank payouts minus reversals, excluding direct Stripe balance payments. Payment methods apply the selected treatment for Stripe and platform fees and do not deduct refunded charges. Stripe distinguishes setup options from the guide’s gross reporting caveat and advises consulting an advisor. Platform totals include `application`, `application_custom` and `application_express` fee-payer transactions; `account` transactions may be included in a Stripe-issued 1099 instead. Tax year uses the corresponding balance transaction’s `available_on`. The guide also defines card-present payment types, transfer attribution and foreign exchange basis, and says a canceled asynchronous payment might still appear. Reconcile by account, type and year, use UTC `available_on` beyond creation-date filtering for payment reports, retrieve underlying balance transactions for payout timing and reverse payouts separately, and compare individual transaction logs for tax year 2022 onward. Keep manual changes separate and join custom metadata via applicable Reporting API data. This is a Stripe calculation and audit guide, with incomplete report reconciliation coverage and no platform-specific filing determination. See raw lines 9-30, raw lines 61-76, raw lines 95-99, raw lines 121-165, raw lines 167-195.",
+    "Q2": "https://docs.stripe.com/connect/calculation-methods — Use `source_required` for the distinctive fee/refund matrix, inclusion and tax-year rules, and method-specific reconciliation. Link a dedicated source from `Related routes` in `wiki/concepts/stripe-tax-reporting-forms.md` and `Sources` in `wiki/stripe-index.md`; `api/tax_reporting` and `Report Types` in `wiki/concepts/stripe-financial-reporting.md` provide complementary object and report routes. Preserve the product versus filing boundary, the `available_on` UTC rules and payout report omissions, the conditional canceled-payment wording, and the separation of manual updates from transaction logs. Export and report links furnish navigation to their own guides, while the prescribed workflow is substantive evidence here. See raw lines 9-30, raw lines 61-76, raw lines 95-99, raw lines 121-165, raw lines 167-195."
+  }
+}

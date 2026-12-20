@@ -1,0 +1,62 @@
+---
+title: "Stripe — Create a Customer Portal Configuration"
+type: source
+date_ingested: 2026-11-30
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/customer_portal/configurations/create"
+raw_files:
+  - "stripe-changelog-clover-2025-09-30-customer-portal-trial-behavior-2026-11-07.md"
+  - "stripe-changelog-acacia-2024-10-28-customer-portal-schedule-downgrades-2026-11-07.md"
+  - "stripe-changelog-acacia-2024-09-30-billing-portal-updates-optional-2026-11-07.md"
+  - "stripe-api-customer-portal-configurations-create-2026-11-07.md"
+tags: [stripe, billing, customer-portal, subscriptions, configuration, api]
+---
+
+## Overview
+
+The 2026-11-07 [[stripe|Stripe]] REST reference documents `POST /v1/billing_portal/configurations` to create a configuration that defines a Portal Session's functionality. The request requires `features`. Optional fields include `business_profile`, `default_return_url`, `login_page`, `metadata`, and `name`. The endpoint returns a portal configuration object (raw lines 5–18, 82–106).
+
+- [[raw/stripe-changelog-acacia-2024-10-28-customer-portal-config-business-profile-2026-11-07]] — 2024-10-28.acacia reference. Customer Portal Configuration Create business_profile optionality.
+
+### September 2024 Acacia Portal subscription update options
+
+In `2024-09-30.acacia`, the changelog says an integration can omit `features.subscription_update.products` and `features.subscription_update.default_allowed_updates` when `subscription_update.enabled=false`. The REST change table identifies Configuration Create, and the text describes avoiding a missing-parameter error with subscription updates disabled. Its introductory link points to the [[source-stripe-api-customer-portal-configurations-update|Configuration Update]] setting for `enabled`. The note leaves requiredness when updates are enabled and Update endpoint parameter behavior outside this change description (Changelog raw lines 5–24 and 63–70).
+
+The Python, Java and Node.js change tables describe Create binding optionality. Ruby, PHP, Go and .NET list no binding change. Package upgrade guidance is listed separately (Changelog raw lines 26–59 and 74–147).
+
+### October 2024 Acacia scheduled Portal downgrades
+
+The `2024-10-28.acacia` changelog describes configuring the Customer Portal to defer a subscription downgrade to the end of the billing cycle through the Dashboard or configuration API. Stripe illustrates the change with a customer moving from a higher-cost plan with allocated credits to a lower-cost plan. The release gives no credit calculation or default schedule (changelog raw lines 5–15, 65–72).
+
+The REST table adds `features.subscription_update.schedule_at_period_end` to Configuration Create, [[source-stripe-api-customer-portal-configurations-update|Update]] and the [[source-stripe-api-customer-portal-configurations-object|Configuration object]]. SDK change tables describe their own bindings (changelog raw lines 19–61).
+
+- [[source-stripe-api-customer-portal-configurations-object#December 2024 Acacia Portal schedule response requiredness]] — 2024-12-18.acacia reference. Required schedule_at_period_end configuration response field.
+
+### September 2025 Clover Portal trial update behavior
+
+The September 30, 2025 Clover release adds `features.subscription_update.trial_update_behavior` to Customer Portal Configuration Create, [[source-stripe-api-customer-portal-configurations-update|Update]], and the [[source-stripe-api-customer-portal-configurations-object|Configuration object]]. Stripe says upgrades and downgrades through the Portal previously ended trials. The new setting lets the configuration keep the trial running or end it when such a change is made.
+
+PHP is marked unaffected in the SDK change table. Go and .NET list a resource binding and a parameter binding linked to Create, while the REST table explicitly includes Update as well. The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The release gives no wire enum values, omission default, existing-configuration migration rule, or behavior for subscription changes made outside the Portal.
+
+## Return destination and login
+
+`default_return_url` controls where the customer's portal Return link points. The [per-session return URL](https://docs.stripe.com/api/customer_portal/sessions/create.md#create_portal_session-return_url) can override it when creating a Portal Session. The optional `login_page` configures the hosted login page for this configuration. Raw lines 84–104 give the nested-feature and login links and the remaining optional fields.
+
+## Versioned fixture
+
+The `2026-10-28.endive` request enables customer updates for email and tax ID and enables invoice history. The response illustrates an active, non-default test configuration with a disabled hosted login page. Its other feature values are sample output (raw lines 11–18, 21–80).
+
+## Related
+
+- [[stripe-subscriptions#Customer Portal]] — customer self-service route
+- [[source-stripe-api-customer-portal-configurations-object]] — configuration response schema
+- [[source-stripe-api-customer-portal-configurations-update]] — update a configuration
+- [[source-stripe-api-customer-portal-sessions-create]] — create a session and specify a return destination
+
+## Raw Sources
+
+- [[raw/stripe-changelog-clover-2025-09-30-customer-portal-trial-behavior-2026-11-07|September 30, 2025 Clover Portal trial update behavior changelog]]
+- [[raw/stripe-changelog-acacia-2024-10-28-customer-portal-schedule-downgrades-2026-11-07|Customer Portal scheduled downgrades, 2024-10-28.acacia]]
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-portal-updates-optional-2026-11-07|Acacia Portal subscription update fields, API 2024-09-30.acacia]]
+- [[raw/stripe-api-customer-portal-configurations-create-2026-11-07|2026-11-07 Create a portal configuration API reference]]

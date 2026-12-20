@@ -2,10 +2,13 @@
 title: "Stripe: Sunbit Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/sunbit"
 raw_files:
+  - "stripe-changelog-dahlia-2026-06-24-enables-manual-capture-for-sunbit-payments-2026-11-07.md"
+  - "stripe-changelog-dahlia-2026-06-24-sunbit-accounts-v2-2026-11-07.md"
+  - "stripe-changelog-dahlia-2026-06-24-sunbit-checkout-pmo-2026-11-07.md"
   - "stripe-payments-sunbit-2026-11-07.md"
   - "stripe-sunbit-2025.md"
 tags: [stripe, bnpl, sunbit, buy-now-pay-later, consumer, us, installments, connect]
@@ -27,6 +30,24 @@ The November 7, 2026 guide describes single-use Sunbit buy now, pay later for do
 - The May and November cross-method BNPL API matrices list Sunbit manual capture as unsupported and `setup_future_usage` as supported. Their non-card and non-bank-debit footnote limits any supported use to `off_session`. The November Sunbit method guide lists manual capture as supported and PaymentIntents with `setup_future_usage`, SetupIntents and off-session payments as unsupported. This disagreement leaves route-specific applicability unresolved. Both method captures exclude recurring payments.
 - The November product matrix lists full-page Checkout, Payment Links, embedded form, Payment Element, in-app payments and Connect as supported. It lists Express Checkout Element, Payment Method Messaging Element, Managed Payments, Billing, Invoicing, Customer Portal, Radar and Terminal as unsupported. The November API matrix lists Checkout Sessions and PaymentIntents. The May product list separately excludes Checkout setup and subscription modes and Express Checkout Element. November routes Dashboard enablement and manual method selection to their separate guidance.
 
+- [[raw/stripe-changelog-dahlia-2026-04-22-sunbit-buy-now-pay-later-support-2026-11-07]] — 2026-04-22.dahlia reference. Dated Sunbit rollout and versioned schema coverage.
+
+### June 2026 Dahlia Sunbit manual capture
+
+The June 24, 2026 Dahlia changelog documents authorizing a Sunbit payment before collecting funds. Set `capture_method=manual` when creating the PaymentIntent, or set `payment_method_options.sunbit.capture_method=manual` to apply manual capture only if Sunbit is selected. After authorization, call the PaymentIntent Capture endpoint within the payment method’s authorization window. The note gives no window duration or capture outcome (changelog raw lines 9–23).
+
+For Checkout Session Create, the Impact section sets `payment_intent_data.capture_method=manual` and directs the integration to capture later. That section links Checkout Session Create at `2026-05-27.dahlia`. The direct REST upgrade for this change uses `Stripe-Version: 2026-06-24.dahlia`. The REST table lists the `sunbit` branch in `payment_method_options` on PaymentIntent Create, Update and Confirm and on the returned PaymentIntent object. The Go and .NET binding tables list fewer surfaces (changelog raw lines 21–31, 63–73 and 77–84).
+
+The linked Checkout version leaves the first supported version unspecified. The release gives no account eligibility, partial or multiple capture behavior, or resolution of the guide and BNPL matrix difference above. See [[source-stripe-sunbit-accept-payment#API version and manual capture|Sunbit acceptance guide]], [[stripe-bnpl#Sunbit Details|BNPL Sunbit Details]] and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].
+
+### June 2026 Dahlia Checkout Sunbit method options
+
+The June 24, 2026 Dahlia Checkout changelog adds Sunbit-specific options that override the corresponding top-level Session values. `payment_method_options.sunbit.capture_method=manual` places a hold so the funds can be captured later. `payment_method_options.sunbit.setup_future_usage=none` indicates no future use of the collected payment method (changelog raw lines 9–18).
+
+The prose covers the `POST /v1/checkout/sessions` request and `GET /v1/checkout/sessions/:id` response. The REST table lists the `sunbit` branch on Checkout Session Create `payment_method_options` and on the Session object. Direct REST upgrade uses `Stripe-Version: 2026-06-24.dahlia` (changelog raw lines 14–26 and 72–79).
+
+The note supplies no affirmative reuse value, capture deadline, validation error or account eligibility. This release’s scope is the Checkout method-specific override. The separate [[source-stripe-sunbit#June 2026 Dahlia Sunbit manual capture|June PaymentIntent manual-capture note]] and the guide and matrix scopes above have their own evidence. See [[source-stripe-api-checkout-sessions-create#Session mode and payment methods|Checkout Session Create]], [[source-stripe-api-checkout-sessions-object#Detail locators|Checkout Session object]] and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].
+
 ## Refunds and disputes
 
 - **Refunds.** Submit full or partial refunds within 180 days through the Dashboard or Refunds API. Processing is asynchronous and takes up to five minutes. Refunds cannot be canceled and are never reversals. Sunbit cancels remaining scheduled payments and returns amounts already paid. Check Refund `status` or final `refund.updated` and `refund.failed` events. A failed refund restores the amount to the Stripe balance and requires an alternative refund to the customer.
@@ -37,6 +58,12 @@ The November 7, 2026 guide describes single-use Sunbit buy now, pay later for do
 
 - **May 6, 2026 configuration.** The guide directs the platform and selected connected accounts to have an active `sunbit_payments` capability. The descriptor comes from the connected account for direct charges, from the platform for destination and separate charges and transfers, and from the connected account for destination and separate charges and transfers using `on_behalf_of`.
 - **November 7, 2026 identifiers.** The statement shows Sunbit and a merchant identifier derived from business information or the descriptor suffix. Set a custom descriptor on the PaymentIntent before confirmation or use the account-level default. The guide links separately to Connect descriptor rules. After payment completes, expand `latest_charge` and read `latest_charge.payment_method_details.sunbit.transaction_id`.
+
+### June 2026 preview Sunbit Accounts v2 capability
+
+The June 24, 2026 preview changelog says `sunbit_payments` can be requested through Accounts v2. The capability had previously been available only through Accounts v1. The June changelog embeds a link to the Accounts v2 Create Merchant configuration’s `sunbit_payments` capability fragment (changelog raw line 9). Direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 17–24). See the separate [[source-stripe-api-v2-core-accounts-create#Create a configured Account|November Accounts v2 Create reference]] for local Create navigation.
+
+The linked fragment locates the capability. The changelog supplies no request payload, exact nested input schema, Update or returned object scope, activation result or eligibility guarantee. The SDK sections give upgrade instructions without a binding changes table. See [[stripe-accounts-v2#Accounts and configurations|Accounts v2 configurations]] and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].
 
 ## Detail locators
 
@@ -56,5 +83,8 @@ The November 7, 2026 guide describes single-use Sunbit buy now, pay later for do
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-dahlia-2026-06-24-enables-manual-capture-for-sunbit-payments-2026-11-07|June 2026 Dahlia manual capture for Sunbit changelog]]
+- [[raw/stripe-changelog-dahlia-2026-06-24-sunbit-accounts-v2-2026-11-07|June 2026 preview Sunbit Accounts v2 capability changelog]]
+- [[raw/stripe-changelog-dahlia-2026-06-24-sunbit-checkout-pmo-2026-11-07|June 2026 Dahlia Checkout Sunbit method options changelog]]
 - [[raw/stripe-payments-sunbit-2026-11-07|November 7, 2026 full method guide]]
 - [[raw/stripe-sunbit-2025|May 6, 2026 full method guide]]

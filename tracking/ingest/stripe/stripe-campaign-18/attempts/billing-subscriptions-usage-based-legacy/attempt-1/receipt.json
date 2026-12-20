@@ -1,0 +1,124 @@
+{
+  "job_id": "billing-subscriptions-usage-based-legacy",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-2026-11-07.md",
+  "raw_sha256": "7cf79e09275c12db6fefa538ba56ebb89e63b6d5d681682a3159c39533edc53b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 35
+    },
+    {
+      "start": 36,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 107
+    },
+    {
+      "start": 108,
+      "end": 149
+    },
+    {
+      "start": 150,
+      "end": 192
+    },
+    {
+      "start": 193,
+      "end": 232
+    },
+    {
+      "start": 233,
+      "end": 275
+    },
+    {
+      "start": 276,
+      "end": 315
+    },
+    {
+      "start": 316,
+      "end": 352
+    },
+    {
+      "start": 353,
+      "end": 387
+    },
+    {
+      "start": 388,
+      "end": 425
+    },
+    {
+      "start": 426,
+      "end": 463
+    }
+  ],
+  "quotes": [
+    {
+      "text": "use [Metronome](https://docs.stripe.com/billing/usage-based.md) instead for new integrations.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-2026-11-07.md:9"
+    },
+    {
+      "text": "by pinning to a pre-Basil API version using RawRequest.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-2026-11-07.md:13"
+    },
+    {
+      "text": "any usage accrued doesn’t count toward the total charged",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-2026-11-07.md:165"
+    },
+    {
+      "text": "`reset_billing_cycle_anchor=true` isn’t allowed if a metered subscription has `aggregate_usage=last_ever`.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-2026-11-07.md:312"
+    },
+    {
+      "text": "Don’t pass `quantity`.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-legacy-2026-11-07.md:425"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 291–307 and 770",
+      "finding": "Indexes modern Billing Meters, the threshold guide and the Usage-Based Billing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Lines 10–15 and 184–204",
+      "finding": "Separates basic Billing Meters from legacy aggregate_usage and covers threshold-related overlap."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-thresholds-setup.md",
+      "scope": "Lines 13–32",
+      "finding": "Covers monetary and usage thresholds and tier effects, leaving legacy last_ever and SDK routes outside its scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-change-price.md",
+      "scope": "Lines 49–56",
+      "finding": "Distinguishes Billing Meter clear_usage from legacy Usage Records price-update behavior. The new guide's clear_usage snippet is a preview."
+    }
+  ],
+  "findings": [
+    "Legacy Usage Records charges reported subscription-item usage after the billing period. The overview recommends Metronome for new builds and pre-Basil RawRequest for maintaining the legacy APIs after an SDK upgrade.",
+    "Legacy aggregation modes: sum by default, latest within period, latest across periods via last_ever, or max; quantity transformation divides and rounds. The guide's quantity and pricing fixtures have inconsistencies.",
+    "For test clocks align usage timestamps. Trial usage is excluded from charges. Pending cancellation can be reversed before period end; terminal cancellation cannot, and period-end final invoices include metered usage.",
+    "Legacy threshold rules include optional reset except last_ever, one monetary threshold per subscription and one usage threshold per item. Thresholds exclude trials, are not evaluated in final 24 hours before subscription end, and do not promise exact timing. Tiers persist until cycle reset; negative adjustment can credit customer balance."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing routes largely cover current Meters and generic threshold behavior. They leave the legacy Usage Records maintenance/version path, aggregation and reset restrictions, and inconsistent examples without a scoped overview.",
+  "proposed_routing": "Add a legacy Usage Records source under Stripe Usage-Based Billing, linked from migration, price changes and the thresholds routes while preserving the modern Meters/Metronome distinctions.",
+  "uncertainties": [
+    "Standard tier table says zero unit charge through 10,000 while the curl sets the first tier unit_amount to 10. The max example's quoted $2 and $.10 per word do not match the stated 2,000 words or establish a calculation rule.",
+    "Early subscription creation passes quantity=1 but aggregation instructions say omit quantity. The capture does not reconcile the examples or prove compatibility of unversioned snippets with a specific API version.",
+    "The RawRequest link gives navigation to a separate upgrade guide, and this overview says pre-Basil without an exact pin or account-specific operational guarantees."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy documents legacy Usage Records and recommends Metronome for new integrations. Stripe describes retaining legacy UsageRecords and metered Price APIs with `RawRequest` pinned to pre-Basil when upgrading an SDK that deprecated those APIs. The sample uses a metered recurring Price and reports usage with the subscription item ID. `aggregate_usage` supports default `sum`, `last_during_period`, `last_ever` and `max`, and quantity transformation can divide and round. With test clocks, align reporting timestamps. Trial usage is excluded from charges. The initial-payment state can expire after 23 hours, `past_due` does not ensure another retry, and `active` does not establish that all invoices are paid. Scheduled period-end cancellation can be undone before the end; completed cancellation cannot be reactivated, and the final period-end invoice includes metered usage. A preview with `clear_usage` does not apply a change. Thresholds can invoice mid-cycle with an optional cycle reset, unavailable for `last_ever`, and can cause volume-tier credits. They exclude trials and the last 24 hours before subscription end, and invoices can exceed the threshold. The graduated sample's first-tier curl rate and stated table disagree, as do the early `quantity=1` and later omit-quantity instructions. The max example's amount does not match its stated units and rate. The capture has no exact pre-Basil pin or verified charges (raw lines 7-25, 50-132, 151-188, 192-202, 233-271, 273-381, 383-458).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/billing/subscriptions/usage-based-legacy under Stripe Usage-Based Billing → legacy Usage Records. The concept and threshold source route Billing Meters and shared billing mechanics, while the distinct legacy RawRequest upgrade path, historical aggregation modes and `last_ever` reset restriction need an indexed route. The lifecycle, attributes and constraints are factual dated guide evidence. Links to SDK upgrade, recording and migration provide navigation. Preserve the Metronome recommendation for new work, pre-Basil qualification for legacy SDK maintenance, distinct preview/cancellation states, conflicting quantity and pricing examples, and lack of live compatibility or billing outcome evidence (raw lines 7-25, 81-132, 151-202, 233-263, 300-316, 372-458)."
+  }
+}

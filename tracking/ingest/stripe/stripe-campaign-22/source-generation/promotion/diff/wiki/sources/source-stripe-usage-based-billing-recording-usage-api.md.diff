@@ -1,0 +1,35 @@
+--- wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md
++++ wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api"
+ raw_files:
++  - "stripe-changelog-acacia-2024-09-30-usage-based-billing-v2-meter-events-api-2026-11-07.md"
+   - "stripe-api-v2-billing-meter-event-sessions-create-async-2026-11-07.md"
+   - "stripe-api-v2-billing-meter-events-create-2026-11-07.md"
+   - "stripe-api-v2-billing-meter-events-object-2026-11-07.md"
+@@ -45,6 +46,16 @@
+ The separate [November 7, 2026 Create API reference](https://docs.stripe.com/api/billing/meter-event/create) documents `POST /v1/billing/meter_events`, returning a `billing.meter_event`. The required `event_name` matches the configured meter. The required `payload` contains the meter's configured customer and value keys, which default to `stripe_customer_id` and `value` (raw lines 45–53, 63–65).
+ 
+ Stripe generates the event `identifier` when omitted and enforces its uniqueness for a rolling period of **at least 24 hours**. This is the event identifier rule. The separate idempotency-key and cancellation rules have their own scope. The optional Unix `timestamp` defaults to the current timestamp and is limited to the past 35 calendar days or up to five minutes in the future (raw lines 55–61). The cURL example uses API version `2026-10-28.endive` and shows a `livemode: true` event response. The example response illustrates event creation. See the guide above for asynchronous processing and invoice-inclusion qualifications (raw lines 16–43 for the example).
++
++### September 2024 Acacia Meter Event Stream launch
++
++The `2024-09-30.acacia` changelog introduces Meter Event Streams for high-throughput usage reporting. First create a Meter Event Session and obtain its short-lived authentication token. Use that token to submit usage to the stream. The REST Changes table also lists the v2 Meter Event, Meter Event Session, Meter Event Stream and Meter Event Adjustment resources and their respective `create` operations (Changelog raw lines 5–32 and 118–125).
++
++The changelog's What's new section says up to 10,000 events per second to a stream and directs readers to sales for higher limits. Its Impact section separately says the endpoint supports up to 100,000 events per second for a single business. The note does not explain how the single-business figure relates to the stream limit or specify an allocation (Changelog raw lines 7–17).
++
++The November usage recording guide instead states 10,000 events per second in live mode with a contact-sales path up to 200,000. The November asynchronous submission reference states 10,000 requests per second in live mode with up to 100 events per request. Keep these dated statements and their units separate. The batch size establishes no effective conversion or account-specific throughput (November guide raw lines 67–75 and Async reference raw lines 5–7 and 36–39). See the November submission section below for validation, authentication expiry and fixture scope.
++
++Go's Changes entry lists no binding change. The separate Upgrade guidance directs Go users to `v80.0.0` (Changelog raw lines 99–101 and 184–191).
+ 
+ ### November 2026 Submit Meter Event Stream events
+ 
+@@ -93,6 +104,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-acacia-2024-09-30-usage-based-billing-v2-meter-events-api-2026-11-07|Meter Event Stream launch and dated throughput, API 2024-09-30.acacia]]
+ - [[raw/stripe-api-v2-billing-meter-event-sessions-create-async-2026-11-07|November 2026 async Meter Event Stream submission reference]]
+ - [[raw/stripe-api-v2-billing-meter-events-create-2026-11-07|November 2026 Create a Billing Meter Event with synchronous v2 validation]]
+ - [[raw/stripe-api-v2-billing-meter-events-object-2026-11-07|November 2026 v2 Meter Event object reference]]

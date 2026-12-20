@@ -2,9 +2,18 @@
 title: "Stripe Payment Links Overview"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-03
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payment-links"
 raw_files:
+  - "stripe-changelog-dahlia-2026-07-29-payment-links-update-endpoint-new-parameters-2026-11-07.md"
+  - "stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07.md"
+  - "stripe-changelog-dahlia-2026-05-27-adds-card-brand-restrictions-to-payment-links-2026-11-07.md"
+  - "stripe-changelog-acacia-2024-12-18-add-trial-days-update-payment-links-api-2026-11-07.md"
+  - "stripe-changelog-acacia-2025-01-27-add-phone-number-collection-update-payment-links-api-2026-11-07.md"
+  - "stripe-changelog-basil-2025-03-31-default-value-payment-links-custom-fields-2026-11-07.md"
+  - "stripe-api-payment-link-retrieve-line-items-2026-11-07.md"
+  - "stripe-api-payment-link-update-2026-11-07.md"
   - "stripe-payment-links-2026-11-07.md"
   - "stripe-payment-links-create-2026-11-07.md"
   - "stripe-payment-links-share-2026-11-07.md"
@@ -26,6 +35,8 @@ tags: [stripe, payment-links, no-code, invoicing, adaptive-pricing, buy-button]
 
 Payment Links provide shareable URLs for Stripe-hosted checkout pages. The six 2026-11-07 captures cover the overview, creation, sharing, buy button, checkout customization, and promotions; eight 2026-04-20 raw files retain the earlier overview and separate create, share, track, buy-button, customize, shipping, and promotions guidance. Each dated capture describes its own URL. The newer URL-parameter comparison made no substantive update, so tracking guidance below remains attributed to the older track raw. These documents describe product behavior, not a verified merchant configuration or completed transaction. See [[stripe-payment-links]] and [[stripe]].
 
+- [[source-stripe-checkout-quickstart#September 2025 Clover Stripe.js Checkout redirect removal]] — 2025-09-30.clover Stripe.js release. Dated redirectToCheckout removal and hosted redirect routes.
+
 ## Product choice and availability
 
 - **Hosted link:** Create and share a Stripe-hosted page through the Dashboard without website code. A buy button instead requires website embed code; using an existing customer through that button also requires server authentication and a CustomerSession.
@@ -46,6 +57,10 @@ Payment Links provide shareable URLs for Stripe-hosted checkout pages. The six 2
 
 This table reflects the dated overview comparison, not an account-specific feature test. See the new overview at [[raw/stripe-payment-links-2026-11-07]] (lines 73–107) and older overview at [[raw/stripe-payment-links-overview-2025]] (lines 41–64).
 
+- [[source-stripe-mb-way#October 2025 Clover MB WAY Checkout and Payment Links]] — 2025-10-29.clover reference. Dated MB WAY Checkout and Payment Link support and related availability context.
+
+- [[source-stripe-managed-payments-changelog#April 2026 Dahlia Managed Payments API surface]] — 2026-04-22.dahlia reference. Dated Managed Payments Checkout and Payment Link activation and object surfaces.
+
 ## Creation, pricing, and payment state
 
 The create guide distinguishes fixed-price products or subscriptions from customer-chosen amounts for tips, donations, or pay-what-you-want sales. Its Dashboard flow supports an optional suggested amount and minimum/maximum for the latter. For fixed products, the API can use a Price ID in `line_items` or inline fixed `price_data`; a subscription can use a recurring Price and `subscription_data.trial_period_days`. The older fixed inline `price_data.unit_amount` sample is not the variable-price handoff. For customer-chosen pricing, first create a Price with `custom_unit_amount[enabled]=true`, then use that Price ID as the sole Payment Link line item with `quantity=1`. The guide allows up to 20 flat-rate line items, while the customer-chosen path has one item with quantity one. These example paths do not establish a new universal ban on fixed inline prices. [Create capture](../../raw/stripe-payment-links-create-2026-11-07.md#L39-L113).
@@ -55,11 +70,79 @@ The 2026-04-20 create guide states a default Dashboard maximum of **10,000.00 SG
 > [!warning] Contradiction
 > The dated create guides broadly say Adaptive Pricing is always enabled for Payment Links. The 2026-11-07 customize guide explicitly says its API-only automatic-surcharge private preview is incompatible with Adaptive Pricing. Keep that specialized exception and its access conditions; neither statement establishes a universal runtime resolution for every link or account. [Create wording](../../raw/stripe-payment-links-create-2026-11-07.md#L143-L145), [customize exception](../../raw/stripe-payment-links-customize-2026-11-07.md#L364-L423).
 
+- [[source-stripe-api-payment-link-create]] — Payment Link Create API and documented creation inputs.
+
+- [[raw/stripe-changelog-basil-2025-07-30-ad-hoc-prices-for-payment-links-2026-11-07]] — 2025-07-30.basil reference. Payment Link Create inline price_data and optional price selector.
+
+- [[raw/stripe-get-started-use-cases-startup-2026-11-07]] — Dated startup setup and Payment Links walkthrough.
+
+### Retrieve the full list of line items
+
+The November 7, 2026 [line-items API reference](https://docs.stripe.com/api/payment-link/retrieve-line-items) distinguishes the first handful of items in a retrieved Payment Link's includable `line_items` property from the full paginated list at `GET /v1/payment_links/{id}/line_items`. The GET takes the Payment Link ID and supports `starting_after`, `ending_before`, and `limit` from 1 to 100 (default 10). The response wraps Line Item objects in `data`, which is empty when no more items remain (raw lines 5–7, 20–24 and 70–86).
+
+The `2026-10-28.endive` cURL example follows setup with a monthly Price. Its separate response fixture shows a one-time T-shirt Price with `livemode=false`, so the two examples do not establish a single observed flow (raw lines 9–24 and 28–68).
+
+- [[source-stripe-checkout-adjustable-quantities#January 2026 Clover LineItem adjustable quantity readback]] — 2026-01-28.clover reference. Dated adjustable quantity readback on Checkout, Payment Links and Quotes.
+
 ## Sharing, QR codes, and link state
 
 Copy a URL in Dashboard or read the Payment Link API's `url` field to share it by email, text, social media, website, or app. Dashboard can create or download a PNG QR code and provide buy-button embed code. The QR image itself does not expire; after the underlying link is deactivated, a scan redirects to an expiration page and no new purchase can be finalized through that link. A created Payment Link cannot be deleted. Dashboard deactivation or API `active=false` blocks future purchases; `active=true` reactivates it. None of these link-state actions reverses a completed payment. The November share diff's API-reference URL edits do not establish a runtime API change. [New share guide](../../raw/stripe-payment-links-share-2026-11-07.md#L15-L43), [old share guide](../../raw/stripe-payment-links-share-2025.md#L14-L42).
 
 A configured use limit counts **completed Checkout Sessions**, with `restrictions[completed_sessions][limit]` tied to `checkout.session.completed`. The link deactivates at the configured count; creating or opening a Session is not a consumed use. The deactivation message can be customized with the Dashboard or `inactive_message`. Counting Session completion is distinct from final success for asynchronous payment methods. [Customize capture](../../raw/stripe-payment-links-customize-2026-11-07.md#L13-L62).
+
+- [[source-stripe-api-payment-link-object]] — Payment Link object fields, nullable and includable lists, and lifecycle state.
+
+- [[raw/stripe-api-payment-link-retrieve-2026-11-07]] — Retrieve a Payment Link by ID and find its returned URL and active state.
+
+- [[raw/stripe-api-payment-link-list-2026-11-07]] — List Payment Links and optionally filter on active status.
+
+- [[raw/stripe-get-started-use-cases-startup-2026-11-07]] — Dated startup setup and Payment Links walkthrough.
+
+### Update an existing Payment Link
+
+- [[source-stripe-payment-links#May 2026 Dahlia Payment Link card brand restrictions|May 2026 Dahlia card brand restrictions]] — Dated Update inputs for blocking specific card brands.
+
+The November 7, 2026 [Update API reference](https://docs.stripe.com/api/payment-link/update) documents `POST /v1/payment_links/{id}` and returns the updated link. The required ID identifies the link. The `2026-10-28.endive` example sets a metadata key and shows it on the returned non-live link (raw lines 9–25, 68–71, 99–102 and 282–284).
+
+Changing `submit_type` customizes the checkout text and affects the hostname in the returned `url`. For example, `book` and `donate` use `book.stripe.com` and `donate.stripe.com`. The reference leaves the behavior of previously shared URLs unresolved. `active=false` shows the deactivation page, and `inactive_message` allows up to 500 characters (raw lines 104–105, 149–152 and 255–271).
+
+An empty metadata value clears the named key or, when sent for the whole map, all keys. Link metadata is copied to Checkout Sessions created by the link. The capture leaves changes to already-created Sessions unspecified. Passing an empty string for `payment_method_types` enables dynamic payment methods from Dashboard settings (raw lines 160–161 and 191–192).
+
+The update reference limits fixed application fees to links without recurring items and percentage fees to links with at least one recurring item. Percentage fees are between 0 and 100 with at most two decimal places. `subscription_data` also requires a recurring item. Optional items are capped at 10 and count toward the combined limit of 20 line items and optional items (raw lines 113–117, 157–170 and 273–274).
+
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia recurring Checkout submit type]] — 2024-11-20.acacia reference. Recurring Checkout and ordinary Payment Link submit_type additions.
+
+#### December 2024 Acacia Payment Link trial period update
+
+The `2024-12-18.acacia` changelog adds `subscription_data.trial_period_days` to ordinary Payment Link Update. The change sets the trial length for subscriptions created through the link after the update. The Impact section explicitly scopes the change to those later subscriptions. The introductory hyperlink points to the [[source-stripe-api-payment-link-create|Create]] parameter, while the REST row lists Update. The note gives no trial length bounds or handling for Checkout Sessions already open when the link is updated (changelog raw lines 5–21, 63–70).
+
+#### January 2025 Acacia Payment Link phone collection update
+
+The `2025-01-27.acacia` changelog adds `phone_number_collection` to ordinary Payment Link Update. It lets integrations enable or disable requiring a customer's phone number in an existing link's payment form. Stripe describes this as a change from setting phone collection only at creation. The prose's parameter link goes to the Payment Link object and the REST row lists the Update request (changelog raw lines 5–21, 63–70).
+
+The note does not specify effects on Checkout Sessions already created from the link. See the [[source-stripe-api-changelog#Named release families and preview companions|API changelog]] for release navigation.
+
+#### March 2025 Basil Payment Link custom field defaults
+
+In `2025-03-31.basil`, Stripe adds a `default_value` under each Payment Link `custom_fields[]` branch: `text`, `numeric` and `dropdown`. The REST table lists these nested inputs for both Create and Update and the same three branch fields on the returned [[source-stripe-api-payment-link-object#Items and Checkout settings|Payment Link object]]. The configured value prefills that custom field on the payment page. (Changelog raw lines 5–21 and 63–70.)
+
+This change describes field defaults in the Payment Link API. The note leaves validation, editing and clearing, propagation to already shared links, and UI-specific availability unspecified. Ruby and PHP list no binding change. The other SDK rows list their language-specific field names separately from the REST contract. See [[stripe-payment-links#Checkout Customization|Payment Link checkout customization]] and the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]]. (Changelog raw lines 9–59.)
+
+#### July 2026 Dahlia Payment Link Update parameters
+
+The July 29, 2026 Dahlia changelog adds three inputs to Update for an existing Payment Link. Direct REST uses `Stripe-Version: 2026-07-29.dahlia`. Stripe describes these Update settings as previously available through Dashboard alone. (Changelog raw lines 9–35 and 95–102.)
+
+- `shipping_options` accepts up to five objects, each with a `shipping_rate` ID for an existing Shipping Rate. Pass an empty array to remove all shipping options.
+- `consent_collection` can update `payment_method_reuse_agreement.position`, `promotions`, and `terms_of_service`, controlling agreement placement, the promotional consent checkbox, and the terms acceptance checkbox, respectively.
+- `payment_intent_data.setup_future_usage` accepts `on_session` or `off_session` for intended reuse of the payment method collected in Checkout. The changelog says this input previously caused a `400` on Update.
+
+The changelog covers the Update request. It leaves effects on existing Checkout Sessions, omission or merge behavior, eligible payment methods and new validation errors unspecified. See [[source-stripe-payment-links#Retained tracking and shipping guidance|the separately dated one-time-price shipping guidance]] for its own scope. (Changelog raw lines 9–35.)
+
+#### August 2026 Dahlia Payment Link Connect settings update
+
+The August 26, 2026 Dahlia changelog adds `application_fee_amount`, `application_fee_percent`, `on_behalf_of`, and `transfer_data` to Payment Link Update. Stripe describes the fields as previously available only on Create. Pass an empty string to unset any of the four. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. (Changelog raw lines 9–23 and 67–76.)
+
+The updated money-movement settings apply to Checkout Sessions created from that link after the update. Existing active sessions keep their prior configuration. The release gives no SDK-specific clearing syntax, permitted field combinations, validation errors, concurrent-session timing or actual charge or transfer outcome. (Changelog raw lines 9–23.)
 
 ## Embedded buy button
 
@@ -81,15 +164,31 @@ Stripe Tax is a paid calculation-and-collection product after setup. The newer c
 
 **Automatic surcharge is a 2026-11-07 private preview**, not general Payment Links availability. The guide requires a surcharge-provider Stripe App and onboarding, a preview `Stripe-Version` header for API creation (the example uses `2026-10-28.preview`), and `automatic_surcharge[enabled]=true` with a calculation basis of `total_before_tax` or `total_after_tax`. It describes Stripe Tax interaction through `automatic_surcharge[tax_behavior]`. The path is **API-only**, supports one-off or customer-chosen pricing, excludes subscription links and Adaptive Pricing, and in this preview is US-only for cards and Apple Pay. Unsupported methods receive no applicable surcharge. The merchant must verify provider calculation against applicable law and network rules. The captured page proves neither preview access, legal compliance nor a live payment outcome. [Surcharge conditions](../../raw/stripe-payment-links-customize-2026-11-07.md#L364-L423).
 
+- [[raw/stripe-changelog-clover-2025-10-29-payment-links-name-collection-2026-11-07]] — 2025-10-29.clover reference. Dated individual and business name collection on Payment Links.
+
+### May 2026 Dahlia Payment Link card brand restrictions
+
+The May 27, 2026 Dahlia release adds `payment_method_options[card][restrictions][brands_blocked]` to ordinary Payment Link Create and Update. This array accepts brand strings including `visa`, `mastercard`, `american_express`, and `discover_global_network`. If a customer enters or selects a card from a blocked brand, that card cannot complete the payment and the customer must choose a different payment method. Stripe says a Payment Link cannot block every supported card brand.
+
+The REST table lists `payment_method_options` on the PaymentLink object and both requests. The upgrade uses `Stripe-Version: 2026-05-27.dahlia`. The changelog leaves validation errors, clearing semantics, already-created Checkout Sessions, wallets and co-badged card behavior unspecified. See [[source-stripe-checkout-card-brands#API|Checkout Sessions card brand configuration]] for the separate Checkout route and [[stripe-payment-links#Checkout Customization|Payment Links customization]].
+
 ## Promotions, upsells, and optional items
 
 Enable customer-entered promotion codes with `allow_promotion_codes=true`; `prefilled_promo_code` can prefill a shared URL. One-time Payment Links create guest customers by default, so first-time-order-only codes **may not work as expected**; the guide does not say every such code fails. The November guide documents subscription upsell setup on the Dashboard **Price detail** page: selecting an eligible upsell price immediately applies it to eligible links using that price. It does not establish Dashboard exclusivity. A link can offer up to **10 optional items** with initial or adjustable quantities. Product-associated cross-sells appear across eligible links containing that product, but do not appear when the link specifies additional optional items directly. The Node-to-curl promotion-code example and other presentation edits do not establish changed runtime behavior. [New promotion guide](../../raw/stripe-payment-links-promotions-2026-11-07.md#L15-L91), [old promotion guide](../../raw/stripe-payment-links-promotions-2025.md#L16-L99).
+
+- [[raw/stripe-changelog-basil-2025-03-31-checkout-optional-items-2026-11-07]] — 2025-03-31.basil reference. Versioned Checkout Session and ordinary Payment Link optional_items.
 
 ## Retained tracking and shipping guidance
 
 The 2026-04-20 track raw identifies `utm_source`, `utm_content`, `utm_medium`, `utm_term` and `utm_campaign`, with a 150-character UTM limit and `redirect` confirmation behavior for carrying them to the redirect URL. `client_reference_id` is a 200-character reconciliation string on a Checkout Session, not authenticated customer identity. Invalid values can be dropped while checkout still works; shareable URLs must not contain secrets. `checkout.session.completed` supports reconciliation, and delayed bank-debit or voucher methods need additional payment-outcome webhooks. The separately reviewed 2026-11-07 URL-parameter page made editorial and example changes, so this source retains the older track raw as its factual provenance rather than adding a new raw identity. [Historical track guide](../../raw/stripe-payment-links-track-2025.md#L10-L48).
 
 The retained 2026-04-20 shipping guide describes billing and shipping address collection, shipping-country selection, Dashboard rates, and an API-created fixed-amount ShippingRate with a delivery estimate and `shipping_options` on a Payment Link. That guide says shipping rates on Payment Links work only with **one-time prices**, not subscription prices. This is dated guidance from the old shipping raw; no newer shipping capture was merged. [Historical shipping guide](../../raw/stripe-payment-links-shipping-2025.md#L14-L52).
+
+- [[raw/stripe-api-payment-link-2026-11-07]] — Payment Links API map. Lines 29–39 distinguish the `payment_link.created` and `payment_link.updated` resource events from Checkout Session events. Opening a Payment Link starts a new Checkout Session.
+
+- [[source-stripe-checkout-fulfillment]] — Checkout outcomes and fulfillment, including delayed payment methods.
+
+- [[raw/stripe-changelog-acacia-2025-01-27-checkout-sudan-shipping-support-2026-11-07]] — 2025-01-27.acacia reference. Versioned SD shipping country enum in Checkout Sessions and ordinary Payment Links.
 
 ## Related Pages
 
@@ -100,6 +199,14 @@ The retained 2026-04-20 shipping guide describes billing and shipping address co
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-dahlia-2026-07-29-payment-links-update-endpoint-new-parameters-2026-11-07|July 29, 2026 Dahlia Payment Link Update parameters changelog]]
+- [[raw/stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07|August 26, 2026 Dahlia Payment Link Connect settings update changelog]]
+- [[raw/stripe-changelog-dahlia-2026-05-27-adds-card-brand-restrictions-to-payment-links-2026-11-07|May 2026 Payment Link card brand restrictions changelog]]
+- [[raw/stripe-changelog-acacia-2024-12-18-add-trial-days-update-payment-links-api-2026-11-07|Payment Link trial-period update, 2024-12-18.acacia]]
+- [[raw/stripe-changelog-acacia-2025-01-27-add-phone-number-collection-update-payment-links-api-2026-11-07|Payment Link phone collection update, 2025-01-27.acacia]]
+- [[raw/stripe-changelog-basil-2025-03-31-default-value-payment-links-custom-fields-2026-11-07|March 2025 Basil Payment Link custom field defaults changelog]]
+- [[raw/stripe-api-payment-link-retrieve-line-items-2026-11-07|Payment Link line-items API, 2026-11-07]]
+- [[raw/stripe-api-payment-link-update-2026-11-07|Payment Link Update API, 2026-11-07]]
 - [[raw/stripe-payment-links-2026-11-07|Payment Links overview, 2026-11-07]] — product table, dynamic eligibility footnote, Checkout Studio private-preview route
 - [[raw/stripe-payment-links-create-2026-11-07|Create guide, 2026-11-07]] — Dashboard pricing models, variable Price handoff, dated USD maximum, delayed methods
 - [[raw/stripe-payment-links-share-2026-11-07|Share guide, 2026-11-07]] — distribution, persistent QR image and inactive-link redirect, deactivation/reactivation

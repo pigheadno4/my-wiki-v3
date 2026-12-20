@@ -1,0 +1,52 @@
+{
+  "job_id": "billing-testing-bestpractices",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Billing Test Subscription Cleanup\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/testing/bestpractices\"\nraw_files:\n  - \"stripe-billing-testing-bestpractices-2026-11-07.md\"\ntags: [stripe, billing, subscriptions, testing, test-clocks, cleanup]\n---\n\n## Test Clocks and per-run teardown\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes limiting the background activity that sandbox [[stripe-subscriptions|subscriptions]] generate on infrastructure shared with live workloads. Use a [[stripe-billing-test-clocks|Test Clock]] to move one set of associated objects through renewals, trials, prorations and retries. The shortest billing interval in the simulation governs advancement. Delete the clock during teardown with `DELETE /v1/test_helpers/test_clocks/{id}`. Stripe says this deletes the clock's associated test customers and cancels their subscriptions (raw lines 7–26).\n\nFor subscriptions created without a clock, record IDs as soon as creation succeeds and cancel only IDs owned by the current test run. Remove dependent resources in the appropriate order. Run teardown after assertion and setup failures. The Jest example attempts all registered cancellations and reports failures, leaving later recovery to the integration (raw lines 28–62).\n\n## Metadata-backed backup cleanup\n\nRecord suite and CI run identifiers in subscription metadata for interrupted runs. Search for matching ownership and cancel only subscriptions older than a threshold longer than the longest expected run. If Search is unavailable, page through Subscription List and locally filter by metadata and creation time. Use test credentials and record cleanup failures (raw lines 64–79).\n\n## Dashboard bulk cancellation\n\nUse bulk cancellation as periodic sandbox maintenance. It appears only with permission to modify subscriptions and when the cleanup eligibility check counts **more than 1,000 subscriptions**. Available options are canceling subscriptions older than 30 days by creation time, or canceling all cancelable test subscriptions. Review the selected scope and displayed count before starting (raw lines 81–95).\n\nThe operation only cancels test subscriptions in cancelable statuses. It leaves live subscriptions, Customers, and other test data alone. One cleanup can run in the background per account, and the Dashboard reports completion or failure (raw lines 97–99).\n\n## Synthetic webhook fixtures\n\nThe Stripe CLI can forward fixtures to a local handler and supply the listener's signing secret for signature verification. The fixture may create data unrelated to the test's own subscription. Use actual sandbox subscription lifecycle actions to check the complete sequence of API changes and notifications (raw lines 101–117).\n\n## Related Pages\n\n- [[source-stripe-billing-testing]] — general sandbox Billing integration testing.\n- [[stripe-billing-test-clocks#Events and cleanup]] — clock events and cleanup.\n- [[source-stripe-api-test-clocks-advance]] — separate advancement limits.\n- [[source-stripe-subscriptions-cancel#Cancellation paths]] — Subscription cancellation.\n- [[stripe-cli]] — local webhook fixture routing.\n- [[source-stripe-automated-testing]] — general automated testing.\n\n## Raw Sources\n\n- [[raw/stripe-billing-testing-bestpractices-2026-11-07|Stripe — Billing Test Subscription Cleanup, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Deleting it also deletes its associated test customers and cancels their subscriptions",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:19"
+    },
+    {
+      "text": "Keep the IDs scoped to the current test run",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:30"
+    },
+    {
+      "text": "cancels only subscriptions older than a threshold you define",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:77"
+    },
+    {
+      "text": "counts more than 1,000 subscriptions",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:87"
+    },
+    {
+      "text": "The operation cancels test subscriptions in cancelable statuses only.",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:97"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-testing-bestpractices-cleanup-route",
+        "target_path": "wiki/concepts/stripe-billing-test-clocks.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Events and cleanup",
+        "proposed_markdown": "- [[source-stripe-billing-test-subscription-cleanup]] — November 2026 guide to simulation deletion, per-run teardown and periodic sandbox maintenance.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-testing-bestpractices-2026-11-07.md",
+  "raw_sha256": "73891533c3e981d7f43d602cf2505d0ba276728a99073fc8a64fce9d0002dadf",
+  "status": "candidate_ready"
+}

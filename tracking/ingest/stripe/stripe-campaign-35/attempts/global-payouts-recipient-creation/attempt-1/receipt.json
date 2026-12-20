@@ -1,0 +1,77 @@
+{
+  "job_id": "global-payouts-recipient-creation",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/global-payouts/recipient-creation",
+  "raw_path": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md",
+  "raw_sha256": "acfa01835b5fa1646e566021578332f00f7bfb595779a3409ec6f9e522ec7c04",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 417
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:42",
+      "text": "The link expires after 3 days, after it’s opened twice, or when the recipient completes the form, whichever comes first."
+    },
+    {
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:93",
+      "text": "Otherwise, Stripe returns `null` for those properties, regardless of their actual values."
+    },
+    {
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:176",
+      "text": "By default, each `AccountLink` URL expires 5 minutes after you create it."
+    },
+    {
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:322",
+      "text": "the Stripe-Context header must be the recipient’s `Account` ID."
+    },
+    {
+      "location": "raw/stripe-global-payouts-recipient-creation-2026-11-07.md:348",
+      "text": "the recipient finished the form, but their capabilities might still be verifying."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Core Accounts API (v2); Core Account Links API (v2)",
+      "finding": "Existing exact endpoints and lifecycle routes leave the cross-resource workflow uncovered."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts-create.md",
+      "scope": "Create a configured Account",
+      "finding": "Generic optional tables differ from this use case's listed inputs."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-account-links-create.md",
+      "scope": "Create a single-use hosted flow",
+      "finding": "The Endive example's 10-minute values are a fixture, separate from the Global Payouts five-minute flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts-update.md",
+      "scope": "August 2026 preview Accounts v2 default payout methods",
+      "finding": "Historical default per currency and migration."
+    }
+  ],
+  "findings": [
+    "Recipient onboarding choices with Dashboard and API link rules, recipient-specific inputs and capability review.",
+    "Setup intent context, payout method identity and asynchronous eligibility."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The separate v2 references do not connect requirements collection, precise hosted link lifetimes, recipient-scoped payout credentials and eligibility.",
+  "proposed_routing": "Add a dated Global Payouts recipient workflow entry next to the index's Core Accounts API (v2) and link from the Account Links and Outbound Payments sections.",
+  "uncertainties": [
+    "The capability table says wallets have a single capability but prints only the card row. No exact wallet capability literal is supported by that table.",
+    "Return and event evidence do not prove capability activation. Treat preview invitations and examples as scoped."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/global-payouts/recipient-creation — The November 7, 2026 guide lets a sender use Stripe-hosted collection or collect recipient details directly, from Dashboard or API. A Dashboard-hosted link expires after three days, two opens or form completion, whichever comes first. Pay via email requires sender and recipient in the same country and is unavailable in the EU. For Dashboard manual entry, debit card details are excluded and the guide lists bank and crypto destinations. Before paying, check for remaining information and an enabled payout method (raw lines 9-61). API uses sandbox secret keys or a live restricted key with listed permissions. A recipient is a v2 Account with recipient capabilities. The guide lists country, entity type, contact email, display name and requested capability; include `requirements`, `configuration.recipient` and `identity` to expose values otherwise returned null. For own onboarding collect data identified by requirement entries with nonempty `impact.restricts_capabilities` (raw lines 63-95, raw lines 127-152, raw lines 262-306). The recipient-specific API AccountLink is single-use, defaults to five minutes, requires recipient authentication before redirect and on refresh, and must open in a browser tab/window. It must not be emailed or messaged. Return can follow completion or departure; choose onboarding or update use case as applicable (raw lines 154-178, raw lines 194-217, raw lines 233-260). Use recipient Account ID in `Stripe-Context` for OutboundSetupIntent creation and PayoutMethod listing. Use the returned PayoutMethod ID in a later payout. Capability verification is asynchronous and can change. The AccountLink returned event is evidence of form completion, while sending requires an active capability and attached method. Currency defaults use lowercase ISO-code keys and recipient-owned PayoutMethod IDs, overridden by explicitly selected methods (raw lines 309-398). The capture does not give a complete country matrix, test outcome or exact crypto wallet capability mapping (raw lines 146-152, raw lines 413-417).",
+    "Q2": "https://docs.stripe.com/global-payouts/recipient-creation — Use `source_required` beside `wiki/stripe-index.md#Core Accounts API (v2)` with cross-links to `wiki/sources/source-stripe-api-v2-core-accounts-create.md#Create a configured Account`, `wiki/sources/source-stripe-api-v2-core-account-links-create.md#Create a single-use hosted flow` and `wiki/sources/source-stripe-api-v2-core-accounts-update.md#August 2026 preview Accounts v2 default payout methods`. Preserve recipient workflow requirements as scoped to this product, and the three-day Dashboard link versus the five-minute recipient API default, independent of the generic Endive sample. Recipient-context setup and readiness form a separate durable cross-resource route (raw lines 33-61, raw lines 77-95, raw lines 172-178, raw lines 309-380). Keep the hosted return and readiness statuses distinct. The linked requirements and bank-spec resources are routes for exact coverage, and optional ownership/one-time-passcode preview forms do not establish access (raw line 18, raw lines 180-192, raw lines 219-231, raw lines 311-319)."
+  }
+}

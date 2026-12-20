@@ -1,0 +1,91 @@
+{
+  "job_id": "api-crypto-onramp-sessions-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/crypto/onramp_sessions/create",
+  "raw_path": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md",
+  "raw_sha256": "163c073aaa3907d75351ff7f5a9debc46de5410141197e63fbbcbaf9bdd27bf2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 225
+    },
+    {
+      "start": 226,
+      "end": 288
+    }
+  ],
+  "quotes": [
+    {
+      "text": "After the CryptoOnrampSession is created, display the onramp session modal using the `client_secret`.",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:9"
+    },
+    {
+      "text": "If the user’s IP is in a region we can’t support, we return an `HTTP 400` with an appropriate error code.",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:72"
+    },
+    {
+      "text": "Setting `source_amount` is mutually exclusive with setting `destination_amount` (only one or the other is supported).",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:80"
+    },
+    {
+      "text": "`instant` (default): crypto is delivered when payment is confirmed `standard`: crypto is delivered when payment settles",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:250"
+    },
+    {
+      "text": "When set, the platform must set either `destination_networks` or `destination_network` and we perform address validation.",
+      "location": "raw/stripe-api-crypto-onramp-sessions-create-2026-11-07.md:284"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 588–596 and 713",
+      "finding": "Routes the onramp concept and multiple integration guides, but no direct Create REST contract in the inspected entries."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "lines 14–78, 87–106",
+      "finding": "Covers access, iframe initialization, lifecycle, instant-delivery eligibility and separate headless support. It does not characterize the Create standard settlement setting."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-setup.md",
+      "scope": "lines 13–52",
+      "finding": "Covers widget setup, amount exclusivity, prefill, quote scope and geolocation failures. Its fiat examples are scoped to the widget captures."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-quickstart.md",
+      "scope": "lines 13–32",
+      "finding": "Covers server-to-client handoff and dated quickstart fields without a full REST request contract."
+    }
+  ],
+  "findings": [
+    "Create returns an onramp Session and the reference directs display of the modal using its client secret. The secret-key Endive example shows initialized, livemode true and no transaction ID, as example data only.",
+    "Optional IPv4/IPv6 customer context can return HTTP 400 for an unsupported region; a later geography check remains. Optional KYC pre-populates some already collected data.",
+    "Default amounts are mutually exclusive; destination amount requires default currency and network, and unsupported crypto precision and fractional fiat minor units cause errors. Defaults can be changed in the UI, while the supplied nonempty allowed currency/network arrays constrain the user and may lock a choice.",
+    "Wallet prefill requires a destination network selector and validation. The separate wallet lock also locks supplied destination tags. Instant settlement is the default and delivers on payment confirmation; standard delivers on payment settlement."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The endpoint ties together exact amount, wallet and geography validation and documents standard-versus-instant delivery timing. Current wiki routes cover integration, states and some inputs, but do not expose this full durable Create distinction.",
+  "proposed_routing": "Add a dated Create REST reference linked from Embedded Integration and Payment Methods and Delivery in wiki/concepts/stripe-crypto-onramp.md, with reciprocal routing to embedded setup. Keep headless, quoted conversions and hosted redirect as separately documented flows.",
+  "uncertainties": [
+    "The example does not establish a minimum API version, successful purchase, successful delivery, or account, region, or asset/network pairing eligibility. Sample response lists are not the complete request enums.",
+    "The API links the onboarding/KYC guide and nested wallet schema as navigation. The capture does not provide the unsupported-region error string or define payment confirmation as settlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/crypto/onramp_sessions/create documents secret-key POST /v1/crypto/onramp_sessions and modal initialization using the returned client secret. The 2026-10-28.endive example shows a livemode initialized object, not an executed purchase (raw lines 5-33, raw lines 57-65, raw lines 286-288). The optional IP supports IPv4/IPv6, rejects unsupported regions with HTTP 400 and is followed by another geographic check (raw lines 69-74). The mutually exclusive amounts, destination-amount currency/network prerequisites, crypto precision validation, fiat minor-unit rule and editable amount defaults are at raw lines 76-80 and raw lines 258-268. Nonempty currency/network arrays constrain customer choice; singular defaults must belong to a supplied list (raw lines 82-86, raw lines 118-122, raw lines 154-158 and raw lines 196-200). Wallet prefill requires a network selector and address validation, and the wallet lock also locks supplied tags (raw lines 243-244 and raw lines 280-284). Instant delivery defaults to confirmation; standard delivers at settlement (raw lines 249-256). Optional KYC prefill is documented without verification outcome (raw lines 238-241). The example and enums do not establish account access, current eligibility, minimum version or completed delivery.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/crypto/onramp_sessions/create. The Stripe index links stripe-crypto-onramp and its embedded setup and quickstart summaries, which establish distinct retrieval routes for access, widget setup and lifecycle. Add an endpoint route for Create precision, required destination fields, non-overridable allowlists, and wallet validation (raw lines 76-86, raw lines 154-158, raw lines 196-200, raw lines 258-268 and raw lines 280-284). Preserve the instant-versus-standard payment confirmation/settlement distinction despite the concept's existing instant eligibility statement (raw lines 249-256), plus HTTP 400 and later geographic checking (raw lines 69-74). The setup/KYC and nested wallet links are navigation within this capture (raw line 11, raw line 241 and raw line 280), and the illustrated version and initialized response do not establish live eligibility or success (raw lines 15-33)."
+  }
+}

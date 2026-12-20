@@ -30,6 +30,8 @@ Overview of Stripe's Link digital wallet. Two integration paths produce differen
 
 **Refunds**: 5-10 business days depending on bank.
 
+- [[source-stripe-api-checkout-sessions-create#April 2025 Basil Checkout Link wallet option]] — 2025-04-30.basil reference. Checkout Session Create wallet_options for disabling Link on one Session.
+
 ## Related Pages
 
 - [[stripe-link]] — Link concept page

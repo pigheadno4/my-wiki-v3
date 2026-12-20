@@ -1,0 +1,108 @@
+{
+  "job_id": "api-payment-methods-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_methods/create",
+  "raw_path": "raw/stripe-api-payment-methods-create-2026-11-07.md",
+  "raw_sha256": "2d635ca09ddb2f69ac0162846548fd34a02aeaa20c452b1580d150c5fe7514b8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 135
+    },
+    {
+      "start": 136,
+      "end": 204
+    },
+    {
+      "start": 205,
+      "end": 270
+    },
+    {
+      "start": 271,
+      "end": 337
+    },
+    {
+      "start": 338,
+      "end": 403
+    },
+    {
+      "start": 404,
+      "end": 453
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Instead of creating a PaymentMethod directly, we recommend using the",
+      "location": "raw/stripe-api-payment-methods-create-2026-11-07.md:9"
+    },
+    {
+      "text": "The field defaults to `unspecified`.",
+      "location": "raw/stripe-api-payment-methods-create-2026-11-07.md:83"
+    },
+    {
+      "text": "When providing a card number, you must meet the requirements for",
+      "location": "raw/stripe-api-payment-methods-create-2026-11-07.md:125"
+    },
+    {
+      "text": "You can’t use them in PaymentIntents or SetupIntents.",
+      "location": "raw/stripe-api-payment-methods-create-2026-11-07.md:311"
+    },
+    {
+      "text": "Returns a PaymentMethod object.",
+      "location": "raw/stripe-api-payment-methods-create-2026-11-07.md:453"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root route to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16-24 and saved, custom and concept entries at 96, 439, 738 and 1135",
+      "finding": "Main Payment Methods route plus saved-method redisplay and custom method product guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-methods.md",
+      "scope": "lines 14-27 and 43-73",
+      "finding": "Covers core object, Intent-based processing and setup, creation via Stripe.js, and verification by downstream payment state."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-methods.md",
+      "scope": "lines 92-104",
+      "finding": "Sends method and API details to their sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-element-saved-pms.md",
+      "scope": "lines 26-34 and 58-63",
+      "finding": "Provides surface-specific redisplay values, missing setting and consent qualifications."
+    },
+    {
+      "path": "wiki/sources/source-stripe-custom-payment-methods.md",
+      "scope": "lines 14-43",
+      "finding": "Explains distinct custom type and PaymentMethod instance, product surface support, and separate external processing and reporting."
+    }
+  ],
+  "findings": [
+    "POST /v1/payment_methods creates and returns an instrument object. Stripe recommends PaymentIntents for an immediate payment and SetupIntents for collecting details ahead of a future payment, and recommends Stripe.js for card details.",
+    "The optional type controls the matching data hash. Endpoint lists type-specific inputs, billing-details scope and optional sharing fields, without a full sharing contract. Direct card numbers require PCI compliance and a token is supported inside the card hash for backwards compatibility.",
+    "allow_redisplay defaults to unspecified and informs saved-method display in Checkout and Elements. limited can restrict redisplay to a given context, such as a subscription.",
+    "Custom methods can be represented as PaymentMethods, but the endpoint explicitly excludes using them in PaymentIntents and SetupIntents and says Stripe does not process them.",
+    "The Endive test-mode sample creates a US bank PaymentMethod with test account and routing data, holder type and billing name. It returns a checking account representation with last4, routing number, ACH network and customer=null; no verification or payment success is shown."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current Payment Methods overview explains the standard instrument flow but developers can miss the explicit custom-method Intent exclusion, the direct-card PCI prerequisite and raw endpoint's redisplay scope. Consolidated into that existing route, these restrictions have higher retrieval value than the method enum.",
+  "proposed_routing": "Add a scoped direct Create API section to source-stripe-payment-methods.md and cross-link the custom method and Payment Element saved-method sources. Keep expandable per-method schemas, exhaustive enum and exact example details as raw locators.",
+  "uncertainties": [
+    "The capture gives no universal nested input requirements, failure response, account or geography eligibility, or live use proof. Optional top-level labels do not establish ability to omit every type-specific field. The sharing parameters do not establish exact source/destination and authority conditions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_methods/create documents POST /v1/payment_methods to create a PaymentMethod, recommending PaymentIntents for an immediate payment and SetupIntents to collect details for future payment (raw lines 5-21). The result uses a type and matching hash (raw lines 259-260 and 451-453). Billing information can be required for individual types. A direct card number requires PCI compliance, and the capture supports a Stripe token in the card hash for backwards compatibility while strongly recommending Stripe.js (raw lines 112-125). The redisplay option defaults to unspecified and controls presentation in Checkout and Elements, including contextual limits (raw lines 82-92). Stripe does not process custom methods, and they cannot be used in PaymentIntents or SetupIntents (raw lines 310-311). The Endive US bank example shows an unattached test-mode instrument, with ACH fields and no completed payment or verification (raw lines 14-21 and 26-66). Per-method requirements, error responses and eligibility are not fully specified, and the optional Customer and PaymentMethod sharing fields do not give a complete permission or cloning contract (raw lines 136-137 and 205-206).",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment_methods/create through the existing Stripe Payment Methods overview and concept. The wiki already covers standard instruments, Stripe.js, Payment Element redisplay and external custom methods, but the Create API adds a direct contract with the card-data PCI condition, the checkout-surface redisplay default and explicit custom-method Intent exclusion (raw lines 82-92, 112-125 and 310-311). Cross-link the existing saved-method and custom-method sources so the exclusion stays scoped to PaymentIntents/SetupIntents rather than all product surfaces. Treat method-specific links as navigation, and preserve the test and version scope of the US bank example (raw lines 14-21 and 26-66), with nested requiredness and actual verification or payment results unestablished."
+  }
+}

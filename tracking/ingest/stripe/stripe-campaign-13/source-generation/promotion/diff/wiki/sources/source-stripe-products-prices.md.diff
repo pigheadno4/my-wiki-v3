@@ -1,0 +1,85 @@
+--- wiki/sources/source-stripe-products-prices.md
++++ wiki/sources/source-stripe-products-prices.md
+@@ -5,6 +5,9 @@
+ date_updated: 2026-12-01
+ original_format: webpage
+ raw_files:
++  - "stripe-api-products-create-2026-11-07.md"
++  - "stripe-api-products-delete-2026-11-07.md"
++  - "stripe-api-products-update-2026-11-07.md"
+   - "stripe-api-prices-create-2026-11-07.md"
+   - "stripe-api-prices-update-2026-11-07.md"
+   - "stripe-products-prices-how-products-and-prices-work-2026-11-07.md"
+@@ -39,6 +42,32 @@
+ 
+ - [[raw/stripe-api-plans-delete-2026-11-07]] — Legacy Plan deletion. The current Price lifecycle uses its separate archival route.
+ 
++- [[raw/stripe-api-products-2026-11-07]] — Products v1 operations and separate Product events.
++
++- [[raw/stripe-api-products-retrieve-2026-11-07]] — Retrieve one Product by its Product ID.
++
++### Create a Product API
++
++The [2026-11-07 Product Create reference](https://docs.stripe.com/api/products/create) documents `POST /v1/products`. A customer-displayable `name` is required, and `active` defaults to true. A caller-supplied ID must be unique across the account’s Products. Optional `default_price_data` creates a new Price and sets it as this Product’s default. The `2026-10-28.endive` example supplies only the name and returns a non-live Product with `default_price: null` (lines 11–41 and 43–58).
++
++The optional `statement_descriptor` is used only for subscription payments. It has a 22-character cap, needs at least one letter, disallows certain punctuation, and strips non-ASCII characters. The bank may render it differently or omit it. See [[source-stripe-subscriptions-trial-compliance|Subscription trial compliance]] for the separate trial-specific descriptor guidance (lines 75–80).
++
++The parameter reference covers images, marketing features for pricing tables, shipping details, tax code and tax details, `unit_label`, and the public Product URL (lines 60–94). Success returns a Product object (lines 96–98).
++
++### Delete a Product API
++
++The [2026-11-07 Product Delete reference](https://docs.stripe.com/api/products/delete) documents `DELETE /v1/products/{id}` with a required Product ID. Deletion requires no associated Prices. For a Product with `type=good`, it also requires no associated SKUs. Success returns a deleted object, illustrated with `deleted: true`. Otherwise, the API raises an error (lines 5–7 and 18–41).
++
++The `2026-10-28.endive` example creates a Product before calling Delete. The management guide above mentions archive in its Dashboard paragraph. The separate REST reference gives the no-associated-Prices condition and does not establish whether archiving a Price removes its association (lines 7–22).
++
++### Update a Product API
++
++The [2026-11-07 Product Update reference](https://docs.stripe.com/api/products/update) documents `POST /v1/products/{id}` with a required Product ID. Updates apply supplied fields and leave omitted fields unchanged. `active` controls availability for purchase. `default_price` takes a Price ID. The separate Product Create operation describes generating a new default Price through `default_price_data` (lines 5–7 and 52–61).
++
++The Update reference allows `statement_descriptor` and `unit_label` to be set only for `type=service`. The descriptor applies only to subscription payments and has a 22-character limit, and the unit label has a 12-character limit (lines 84–100). See lines 63–83 and 91–103 for customer-facing fields, metadata clearing, shipping, and tax details.
++
++The `2026-10-28.endive` example updates `metadata[order_id]` on an existing Product and shows a non-live Product response. Success returns the updated Product (lines 9–50 and 105–107).
++
+ ### Update a Price API
+ 
+ The [2026-11-07 API reference](https://docs.stripe.com/api/prices/update) documents `POST /v1/prices/{id}`. It applies supplied parameters and preserves omitted values. The ID is required. The endpoint returns the updated Price on success and raises an error otherwise (lines 5–7, 58–61 and 90–92).
+@@ -61,6 +90,8 @@
+ For `POST /v1/prices`, pass an existing Product ID via `product` or create the related Product with `product_data.name`, as shown in the November Invoice Items API example's `createPrice` prerequisite. For non-tiered Prices, the November Prices API reference requires one of `unit_amount`, `unit_amount_decimal`, or `custom_unit_amount`. Tiered Prices use `billing_scheme=tiered`, `tiers`, and `tiers_mode`. Set or change the default Price on the Product.
+ 
+ - [[source-stripe-api-prices-object]] — API Price object with amount model, recurrence and active-state fields.
++
++- [[source-stripe-api-products-object]] — Dated Product object fields and boundaries for the catalog.
+ 
+ ### Create a Price API
+ 
+@@ -109,12 +140,20 @@
+ - **Quotes** — specify a Price ID for a one-off invoice or subscription, or select a Product in the Dashboard. On customer acceptance Stripe creates the relevant billing objects. Acceptance does not establish collection. The management guides say Quotes use the Price’s default currency.
+ - **Invoices** — a Price ID can identify the line item's Price. Stripe uses `product.name` when rendering the invoice on the web or as a PDF. The separate November Invoice Items API reference also documents inline `price_data` and the explicit amount and currency fields. When selecting a multi-currency Price’s currency for an invoice item, explicitly pass `currency` even if it matches the Customer default. The management guides say omitting the parameter prevents this multi-currency path from working.
+ 
++- [[source-stripe-api-quotes]] — Billing Quotes API and lifecycle. See the independent Price compatibility and currency guidance above.
++
++- [[source-stripe-api-quotes-object]] — Dated Quote object, amounts, status and customer recipient fields.
++
+ ## Catalog operations and tests
+ 
+ - **Lookup keys.** Retrieve Prices by `lookup_key`. To publish a replacement amount under the same lookup key, create a Price with `transfer_lookup_key=true`. Expand `currency_options` to retrieve currency-specific amounts. See [[source-stripe-api-prices-list]] for the API default active filter, active-list inline exclusions and inactive-filter scope.
+ - **Rounding.** For decimal pricing, the management guides round invoice line items after multiplying unit amount by quantity, before summing. They separately distinguish invoice-level automatic tax rounding from configurable manual tax rounding.
+ - **Import synchronization.** Map your Product IDs, keep Stripe Price IDs and compare current amounts. The guide’s one-active-Price convention applies to this example synchronization pattern. If the amount differs, create a replacement Price and make the old one inactive.
+ - **Dashboard copy to live.** The April management guide says a test Product can be copied once. The November guide says the same sandbox Product can be copied repeatedly from the Dashboard. Associated Prices copy and each copy creates a separate live Product. On both dates, later test or sandbox edits do not propagate to existing live copies.
++
++- [[raw/stripe-api-products-list-2026-11-07]] — List Products by ID or paginate. Supplying `ids` excludes pagination cursors.
++
++- [[raw/stripe-api-products-search-2026-11-07]] — Product Search API. See its strict read-after-write and India availability qualifications.
+ 
+ ## Detail locators
+ 
+@@ -143,6 +182,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-products-create-2026-11-07|November Create a product API, 2026-11-07]]
++- [[raw/stripe-api-products-delete-2026-11-07|November Delete a product API, 2026-11-07]]
++- [[raw/stripe-api-products-update-2026-11-07|November Update a product API, 2026-11-07]]
+ - [[raw/stripe-api-prices-create-2026-11-07|November 7, 2026 Create a price API reference, 2026-11-07]]
+ - [[raw/stripe-api-prices-update-2026-11-07|November 7, 2026 Update a price API reference, 2026-11-07]]
+ - [[raw/stripe-products-prices-how-products-and-prices-work-2026-11-07|November 7, 2026 Products and Prices overview]]

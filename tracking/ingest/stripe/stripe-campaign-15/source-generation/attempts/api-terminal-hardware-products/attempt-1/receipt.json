@@ -1,0 +1,45 @@
+{
+  "job_id": "api-terminal-hardware-products",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Terminal: Place Hardware Orders\"\ntype: source\ndate_ingested: 2026-05-01\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/terminal/fleet/order-and-return-readers\"\nraw_files:\n  - \"stripe-api-terminal-hardware-products-2026-11-07.md\"\n  - \"stripe-terminal-fleet-order-and-return-readers-2026-11-07.md\"\n  - \"stripe-terminal-order-and-return-readers-2025.md\"\ntags: [stripe, stripe-terminal, hardware, fleet, orders, returns, api, shipping]\n---\n\n## Summary\n\nThe May and November 2026 [[stripe|Stripe]] Terminal guide covers Dashboard ordering, tracking and eligible returns, plus order creation, retrieval and listing through the Hardware Orders API preview. The 2026-11-07 capture adds preregistration for eligible smart readers and device-level webhook outcomes. See [[stripe-terminal-hardware-orders]] for the fleet workflow.\n\n## Key Details\n\n**Ordering** — Buy pre-certified readers and accessories in Dashboard → Terminal → Shop or through the Hardware Orders API preview. Both guides state a limit of 10,000 of each item in a single order. Contact Stripe sales for volume discounts.\n\n**Order statuses** — Pending lasts at least 30 minutes and allows Dashboard cancellation. Ready to ship ends cancellation. The order becomes Shipped when tracking is available. The November capture includes the v4 state diagram with branches from Pending to Canceled and from Shipped to Delivered or Undeliverable.\n\n**Shipping** — Stripe lists eligible destinations, excluded territories, cutoff times and signature thresholds. Hardware ships to physical addresses. Destination determines available standard, express or priority options. Stripe selects freight for large orders. Terminal Connect platforms can specify a connected account's eligible physical destination address. The chart lists 40 destinations in both captures, with example signature thresholds above 500 USD in the US and 400 EUR at many European destinations.\n\n**Permissions** — Support Specialist and View Only cannot place or cancel Dashboard orders. View Only cannot initiate self-service returns.\n\n## Preregister Smart Readers\n\nThe 2026-11-07 guide describes selecting one Terminal location per order when ordering eligible smart readers. Edit that location on the hardware order details page until serial numbers are available. Stripe then automatically registers eligible readers to the selected location. For an order spanning multiple locations, wait for serial numbers and register each reader individually by serial number. Other registration methods are covered by [[source-stripe-terminal-register-readers]].\n\n## Returns\n\nEligible Dashboard users can start self-service returns from **Return items** for Dashboard orders placed and shipped within the guide's listed countries when the order is Shipped or Delivered. The 30-day window starts at purchase and requires original packaging and accessories. The first initiated return refunds shipping fees. Stripe issues a refund when the distribution facility receives the package. Credit card funds can take up to 10 days to return.\n\n> [!warning] Dated self-service scope\n> The 2026-05-01 guide lists 33 self-service countries, including Gibraltar (`GI`). The 2026-11-07 guide lists 32 and omits `GI`, which remains in both shipping tables. The captures leave the effective date and account-specific eligibility unresolved. When self-service is unavailable, use **Contact support** on the Dashboard order and keep the original packaging and accessories within the 30-day window. The guide directs returns past 30 days to Stripe Support.\n\n## Hardware Orders API Preview\n\nSales assesses preview eligibility. The guide requires a Stripe Account manager, agreement to monthly invoice billing and acknowledgment that timely integration updates may be needed. Retrieve available SKUs and shipping methods with the `country` filter. The shipping method must be available for the shipping address's country, and all SKUs and shipping methods must share a provider. Query availability dynamically. The optional order preview validates and estimates taxes without creating an order. The guide then shows order creation, retrieval and listing.\n\n- **2026-11-07** — `Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5`.\n- **2026-05-01** — `Stripe-Version: 2026-04-22.dahlia;terminal_hardware_orders_beta=v5`.\n\nThe guide also requires version configuration for webhook endpoints and gives the matching dated header as its example. Both captures list six `terminal.hardware_order.*` events for order states. November adds `terminal.hardware_order_device.registered` and `terminal.hardware_order_device.registration_failed` for automatic registration attempts on eligible devices when the account has API preview access. Each event's `data.object` is the Hardware Order Device. Use its device ID, serial number and hardware order relationship to correlate the result.\n\nStatus update helpers are sandbox-only. The changelog documents a historical duplicate `terminal.hardware_order.shipped` event when v3 and v4 webhooks are enabled in the same mode, and maps v4 `ready_to_ship` to v3 `shipped`. Both captures pair their API version with beta v5 and mark v1–v3 deprecated.\n\n### November 2026 Terminal Hardware Products API\n\nThe [November 7 Products reference](https://docs.stripe.com/api/terminal/hardware_products) defines a Terminal Hardware Product as a category of similar devices. SKUs represent variations within that Product, which can differ by shipping country. The reference illustrates this with the WisePOS E Product and its US and UK SKUs (Products raw lines 17–19).\n\n- [[raw/stripe-api-terminal-hardware-products-retrieve-2026-11-07|Retrieve a Terminal Hardware Product]] — lookup by Product ID.\n- [[raw/stripe-api-terminal-hardware-products-list-2026-11-07|List Terminal Hardware Products]] — Product collection.\n\nThe Product routes are a catalog. Use country-specific SKU and shipping-method discovery for ordering availability (Products raw lines 7–19 and the preview guide above).\n\n## Related\n\n- [[stripe-terminal-hardware-orders]] — ordering, shipping, returns and the Hardware Orders API preview\n- [[stripe-terminal]] — Terminal fleet management\n\n## Raw Sources\n\n- [[raw/stripe-api-terminal-hardware-products-2026-11-07|Terminal Hardware Products API family, captured 2026-11-07]]\n- [[raw/stripe-terminal-fleet-order-and-return-readers-2026-11-07|2026-11-07 Stripe Terminal hardware orders guide]] — full guide with preregistration, device webhooks and updated return list\n- [[raw/stripe-terminal-order-and-return-readers-2025|2026-05-01 Stripe Terminal hardware orders guide]] — full earlier guide with shipping table, prior preview header and historical return list\n",
+  "quotes": [
+    {
+      "text": "[GET /v1/terminal/hardware_products/:id]",
+      "location": "raw/stripe-api-terminal-hardware-products-2026-11-07.md:11"
+    },
+    {
+      "text": "[GET /v1/terminal/hardware_products]",
+      "location": "raw/stripe-api-terminal-hardware-products-2026-11-07.md:15"
+    },
+    {
+      "text": "A TerminalHardwareProduct is a category of hardware devices that are generally similar",
+      "location": "raw/stripe-api-terminal-hardware-products-2026-11-07.md:17"
+    },
+    {
+      "text": "TerminalHardwareSKUs represent variations within the same Product",
+      "location": "raw/stripe-api-terminal-hardware-products-2026-11-07.md:19"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-terminal-hardware-products-product-sku-model",
+        "target_path": "wiki/concepts/stripe-terminal-hardware-orders.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Hardware Orders API (Preview)",
+        "proposed_markdown": "A Terminal Hardware Product is a device category. Its SKUs are variants that can differ by shipping country. See [[source-stripe-terminal-order-and-return-readers#November 2026 Terminal Hardware Products API]].",
+        "quote_indexes": [
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-terminal-hardware-products-2026-11-07.md",
+  "raw_sha256": "8f790f5e489427f47e2b09190dea8f982630614710c280913194a8674765669c",
+  "status": "candidate_ready"
+}

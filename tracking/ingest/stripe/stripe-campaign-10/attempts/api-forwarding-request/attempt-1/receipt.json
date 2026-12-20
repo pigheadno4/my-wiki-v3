@@ -1,0 +1,69 @@
+{
+  "job_id": "api-forwarding-request",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/forwarding/request",
+  "raw_path": "raw/stripe-api-forwarding-request-2026-11-07.md",
+  "raw_sha256": "abbd1d9c42c27dc069361648608b90b811e8fe44f64432996b914aab9b5a10cb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 29
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The destination URL is activated by Stripe at the time of onboarding.",
+      "location": "raw/stripe-api-forwarding-request-2026-11-07.md:21"
+    },
+    {
+      "text": "which are subject to a 30-day retention period.",
+      "location": "raw/stripe-api-forwarding-request-2026-11-07.md:23"
+    },
+    {
+      "text": "You can provide a Stripe idempotency key to make sure that requests with the same key result in only one outbound request.",
+      "location": "raw/stripe-api-forwarding-request-2026-11-07.md:25"
+    },
+    {
+      "text": "Forwarding Requests are synchronous requests that return a response or time out according to Stripe’s limits.",
+      "location": "raw/stripe-api-forwarding-request-2026-11-07.md:27"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe provider sources to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 568–572 and 721–723",
+      "finding": "Provides general, third-party and own-vault forwarding routes and the concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-vault-and-forward.md",
+      "scope": "Lines 8–52",
+      "finding": "Already distinguishes API and destination responses, configured destinations and separate Stripe/destination idempotency keys."
+    },
+    {
+      "path": "wiki/sources/source-stripe-vault-and-forward.md",
+      "scope": "Lines 14–56",
+      "finding": "The guide describes identified PCI-sensitive redaction, storage, encryption and synchronous behavior. The reviewed route does not give the stored request/response object's 30-day retention wording or clearly label the same-key outbound effect."
+    }
+  ],
+  "findings": [
+    "A Forwarding Request tells Stripe to make a synchronous request to an onboarding-activated destination using configured credentials and PaymentMethod card details.",
+    "The API family describes redaction of sensitive fields and headers before storing request/response data and a 30-day retention period for the stored data in the object.",
+    "The capture says a Stripe idempotency key makes same-key requests result in only one outbound request and should be distinct from third-party keys. The synchronous call may return or time out."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing guides cover the core forwarding flow. The API family adds a retrieval gap for the stored request/response retention window and scope of redaction, plus explicit same-key outbound deduplication. These details affect logging, investigation and retry choices.",
+  "proposed_routing": "Add a dated Forwarding Request object handling subsection under Forwarding response and payment outcomes in source-stripe-vault-and-forward. Link the endpoint map and keep retention, response relay and retry scopes distinct in the concept.",
+  "uncertainties": [
+    "The reference does not say whether or how the whole object persists after request/response data retention, the retention clock start, detailed retry/error cases or a specific timeout duration.",
+    "The captured redaction wording concerns stored object data. It supplies no exhaustive detection or scope claim for upstream, relayed or external logs beyond the named storage context."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/forwarding/request lists creation, retrieval and listing of Forwarding Requests (raw lines 7-19). Stripe makes a synchronous outbound request to a URL activated at onboarding, verifies with configured credentials, inserts PaymentMethod card details, then returns a response or times out (raw line 21 and raw line 27). It says sensitive fields and headers are redacted before storing request and response data on the object for 30 days (raw line 23). It describes a Stripe idempotency key as resulting in one outbound request for same-key requests and recommends a distinct third-party key (raw line 25). No retention clock start, timeout length, failure code, account access or actual payment outcome follows from this family overview.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/forwarding/request at source-stripe-vault-and-forward, reached through wiki/index.md → wiki/stripe-index.md → stripe-vault-and-forward. The existing route explains forwarding responses, destination configuration and key separation, while this page provides a factual 30-day stored-object data retention scope, redaction-before-storage wording and same-key outbound behavior (raw lines 21-27). Preserve the scope difference from the general guide's response redaction description, keep synchronous timeout and exact limits qualified, and do not infer lifetime for the full object. Operation links and the forwarding guide at raw lines 7-19 and raw line 29 are navigation."
+  }
+}

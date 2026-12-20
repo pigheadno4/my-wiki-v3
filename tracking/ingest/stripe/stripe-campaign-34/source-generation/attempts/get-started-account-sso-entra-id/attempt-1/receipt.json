@@ -1,0 +1,36 @@
+{
+  "job_id": "get-started-account-sso-entra-id",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe SSO with Microsoft Entra ID\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/sso/entra-id\"\nraw_files:\n  - \"stripe-get-started-account-sso-entra-id-2026-11-07.md\"\ntags: [stripe, dashboard, sso, saml, entra-id]\n---\n\n## November 2026 Stripe SSO with Microsoft Entra ID\n\nConfigure SSO for each business email domain. Add the Stripe-generated DNS TXT code, verify it and retain the record. The guide says verification can take 24 hours or more and periodic checks can affect Dashboard access if the record is removed. IdP-managed role changes appear after the user signs in again with the updated SAML assertion.\n\n### Map accounts and roles\n\nUse one Entra security group per user per Stripe account. Create a group for each required combination of roles. Some role values depend on product availability. Configure the Entra enterprise app with Stripe’s SAML metadata identifier, reply URL and one `Stripe-Role-{{STRIPE_ACCOUNT_ID}}` claim per account. The guide recommends one app in most cases. Above 50 accounts, individual claims might exceed the Entra limit. Use Organization roles to reduce claims, or separate apps with the Account-ID-based Entity ID and Stripe’s matching **By Account ID** option. Otherwise use Stripe’s default advanced setting.\n\nStripe says existing assignments carry over when switching to Dashboard-managed roles. SCIM group sync is another route. Switching back to IdP-managed roles while SSO is **Required** can lock out members with missing or incorrect role attributes, including administrators, because password fallback is unavailable in that mode.\n\n### Configure and test sign-in\n\nConfigure Entra to sign SAML assertions with SHA-256. In Stripe’s domain configuration, use Entra’s Login URL, Microsoft Entra Identifier and PEM certificate, including its delimiter text. Test before selecting **Off**, **Optional** or **Required**. The guide describes Stripe’s sign-in page and domain/account-specific SSO URLs. Its IdP-initiated subsection refers to checking service-provider-initiated support, rather than establishing unconditional IdP-initiated compatibility.\n\n### Revoke access and rotate certificates\n\nFor active team-member revocation, send the account-specific SAML role `none`. The guide excludes the Stripe account owner from this active route. With enforcement **Required**, the passive route prevents the team member from authenticating through the IdP. The guide gives no separate owner behavior for that route.\n\nFor rotation, add the new certificate in Stripe as secondary. Activate it in Entra, sign out of both services and test SSO. Then make the new certificate primary in Stripe. Removing the old certificate afterward is optional.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe account single sign-on]]\n- [[source-stripe-get-started-account-orgs-sso#November 2026 Stripe organization single sign-on]]\n- [[source-stripe-dashboard-basics#Organization and account scope]]\n- [[source-stripe-activity-logs#July 2026 preview Activity Logs SCIM and SSO role actions]]\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-sso-entra-id-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Changes to a team member’s roles only appear in Stripe after they sign in to the Dashboard again using the updated SAML assertion.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:13"
+    },
+    {
+      "text": "After successful verification, don’t delete the `TXT` record from your DNS provider.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:25"
+    },
+    {
+      "text": "Existing role assignments carry over when you switch.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:108"
+    },
+    {
+      "text": "team members with missing or incorrect SAML role attributes can be locked out, including administrators.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:120"
+    },
+    {
+      "text": "You can’t revoke access for the owner of a Stripe account.",
+      "location": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md:217"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-get-started-account-sso-entra-id-2026-11-07.md",
+  "raw_sha256": "122aa34e3820501fe2abe8dbd104f8da9bde96c907abc0eca2796b95f057a2b6",
+  "status": "candidate_ready"
+}

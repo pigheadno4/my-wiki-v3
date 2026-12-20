@@ -1,0 +1,93 @@
+{
+  "job_id": "issuing-connect-cardholders-and-cards",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/issuing/connect/cardholders-and-cards",
+  "raw_path": "raw/stripe-issuing-connect-cardholders-and-cards-2026-11-07.md",
+  "raw_sha256": "e170e8c968bdc7e4f2cce6de07c2e8051a0f4d56d503133b5def559dcf0ebab1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 140
+    },
+    {
+      "start": 141,
+      "end": 290
+    },
+    {
+      "start": 291,
+      "end": 403
+    }
+  ],
+  "quotes": [
+    {
+      "text": "As a Connect platform, you make API calls on behalf of your connected accounts by including a `Stripe-Account` header and the connected account’s account ID.",
+      "location": "raw/stripe-issuing-connect-cardholders-and-cards-2026-11-07.md:25"
+    },
+    {
+      "text": "This can block authorizations based on cardholder attributes, even if the cardholder’s status is `active`.",
+      "location": "raw/stripe-issuing-connect-cardholders-and-cards-2026-11-07.md:61"
+    },
+    {
+      "text": "You can still approve authorizations that were opened on the card before the status was set to `inactive`.",
+      "location": "raw/stripe-issuing-connect-cardholders-and-cards-2026-11-07.md:106"
+    },
+    {
+      "text": "The canceled status is terminal and you can’t revert it.",
+      "location": "raw/stripe-issuing-connect-cardholders-and-cards-2026-11-07.md:119"
+    },
+    {
+      "text": "Pass the specific `Stripe-Account` into the header and the cardholder ID into the `cardholder` parameter.",
+      "location": "raw/stripe-issuing-connect-cardholders-and-cards-2026-11-07.md:396"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Root navigation points Stripe-specific material to the provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing, lines 1558–1576",
+      "finding": "Existing cardholder/card operations need a connected-account integration context route for the pre-existing-authorization rule."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards, lines 14–34",
+      "finding": "The concept already separates cardholder verification and Card lifecycle, making it an exact reciprocal anchor."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-object.md",
+      "scope": "Card activation and cancellation, lines 32–35",
+      "finding": "The object summary gives state and decline reasons. The guide’s before/after opening qualification supplements this scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-update.md",
+      "scope": "Status and cancellation, lines 16–21",
+      "finding": "The existing Update operation separates explicit status changes from omission. The guide's card default applies to creation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cardholders-object.md",
+      "scope": "Status, verification and decline reasons and Contact, locale and cardholder type, lines 16–29",
+      "finding": "The Cardholder object keeps pending identity screening and separate attached-card status effects accessible."
+    }
+  ],
+  "findings": [
+    "Connected account owns the cardholder/card flow. The platform supplies Stripe-Account for creation, changes and listing.",
+    "Digital wallet contact values and physical shipment requirements belong to distinct uses. The billing address restrictions differ from allowed shipping uses.",
+    "The Cardholder default is active, and screening may still block attached cards. Inactive Cardholder declines attached-card authorizations. A Card separately defaults inactive if status is omitted at its creation.",
+    "Both Card inactivity and permanent cancellation block new authorizations, while guide still permits approving requests opened before the state change. Fixtures are non-live.",
+    "The List Cardholders paragraph links to Cards List. Its command and response both identify /v1/issuing/cardholders. The separately documented Cards List is /v1/issuing/cards and supports Cardholder filtering."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide’s connected-account ownership, address/contact distinctions, and already-open versus new authorization scope during deactivation and cancellation provide consequential behavior beyond generic API summaries.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-connect-cardholders-and-cards.md under wiki/stripe-index.md#api/issuing and link it from wiki/concepts/stripe-issuing.md#Cardholders and cards and the existing Card object and Update state sections.",
+  "uncertainties": [
+    "Guide fixtures do not establish live eligibility, actual activation or authorization success. Existing open-authorization language is not guaranteed approval or capture.",
+    "Keep default Card creation state distinct from omitted status in Update. Cardholder type and wallet conditions belong to their own linked contract if queried in depth."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/connect/cardholders-and-cards describes a Connect account representing a business with one or more cardholders and a platform making creation, update, and list requests with the connected account in Stripe-Account. Wallet use requires valid phone and email even though the guide calls them optional for physical cards. The guide restricts P.O. boxes, highway contract boxes and private mailboxes as Cardholder billing addresses while allowing their use as shipping addresses in this passage. Creation emits issuing_cardholder.created. Cardholders default to active, and screening can still block authorizations for their cards, and inactive Cardholder causes attached-card declines with cardholder_inactive (raw lines 9-63). Create Card requires the Cardholder ID, type, currency and shipping for physical. The guide names the regions/currencies and creation emits issuing_card.created. Omitted status on Card Create defaults inactive (raw lines 65-102). Deactivation is reversible and cancellation terminal. Both disallow new approvals but previously opened authorizations remain approvable under the guide’s qualification (raw lines 104-126). Account-scoped Cardholder and Card lists use the header, with a Cardholder query parameter for the latter when filtering by holder (raw lines 128-138, raw lines 218-228, raw lines 396-403). The List Cardholders paragraph hyperlink points to Cards List at raw line 130, while its command and response URL use /v1/issuing/cardholders (raw lines 132-135, raw lines 213-215). The result examples are non-live and don't establish actual authorization success (raw lines 157-176, raw lines 273-310, raw lines 350-388).",
+    "Q2": "https://docs.stripe.com/issuing/connect/cardholders-and-cards is source_required. Route a dated summary under wiki/stripe-index.md#api/issuing with a reciprocal link from wiki/concepts/stripe-issuing.md#Cardholders and cards. Cross-link wiki/sources/source-stripe-api-issuing-cards-object.md#Card activation and cancellation, wiki/sources/source-stripe-api-issuing-cards-update.md#Status and cancellation and wiki/sources/source-stripe-api-issuing-cardholders-object.md#Status, verification and decline reasons. Existing generic status routing gains an account-scoped guide for already-open versus new authorizations in both inactive and canceled states, plus billing versus shipping and wallet contact conditions (raw lines 23-32, raw lines 55-74, raw lines 89-126). The primary supplies factual evidence and its links to related endpoints, watchlists and lifecycle guides supply navigation (raw lines 21-25, raw lines 55-69, raw lines 89-119). Keep the default-active Cardholder with its screening caveat separate from a default-inactive Card when Create omits status and from the Card Update operation (raw lines 55-63, raw lines 89-126). Keep the account-scoped Cardholders List and Cards List paths distinct. The List Cardholders paragraph links Cards List, but its command and response are /v1/issuing/cardholders; use the shown scoped command/response rather than replicating the mismatched link (raw line 130, raw lines 132-135, raw lines 213-215, raw lines 218-228, raw lines 396-403)."
+  }
+}

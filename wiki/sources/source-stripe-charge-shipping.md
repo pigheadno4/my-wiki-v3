@@ -28,6 +28,9 @@ The older Payment Intents variant says the API does not calculate or define ship
 - **`shipping_options` in the dated guide** — supported on Checkout Sessions in payment mode, not subscription or setup modes
 - **Shipping rate IDs**: `shr_...`; created via API or Dashboard
 - **Cannot update amount** of a set currency — must archive + create new rate
+
+- [[source-stripe-checkout-shipping#November 2026 Shipping Rate Update API]] — The November Update API parameter and metadata-only example leave amount changes unresolved.
+
 - Pass rates via `shipping_options[].shipping_rate` (pre-created ID) or `shipping_options[].shipping_rate_data` (inline)
 
 ## Checkout Sessions Embedded-Components: Client-Side Shipping Option Selection

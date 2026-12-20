@@ -1,0 +1,67 @@
+{
+  "job_id": "billing-subscriptions-credit-proration-deferral",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/credit-proration-deferral",
+  "raw_path": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md",
+  "raw_sha256": "f94dba3ed5982072c36afdf431be54b77c4a8bbf540f2180d4e610722044adeb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 96
+    }
+  ],
+  "quotes": [
+    {
+      "text": "defer_until_credited_items_resolved",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:15"
+    },
+    {
+      "text": "Debit and credit are swept onto the same invoice together",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:20"
+    },
+    {
+      "text": "You don’t need to make any API integration changes.",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:27"
+    },
+    {
+      "text": "You can only clear rules from pending invoice items that haven’t already been attached to an invoice.",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:73"
+    },
+    {
+      "text": "Existing pending invoice items that were previously tagged by the invoicing rule continue to be deferred until the debit invoice is paid.",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 639–641 and 706",
+      "finding": "Routes to existing Stripe subscription proration sources and concepts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "lines 15–48 and 54–58",
+      "finding": "Describes credit calculation and the separate unpaid-invoice workaround with proration_behavior=none."
+    }
+  ],
+  "findings": [
+    "Public preview tags eligible newly created credits. Uninvoiced debit and credit sweep together, unpaid invoiced debit holds the credit, and paid debit allows next-invoice inclusion.",
+    "The Dashboard setting applies to all subscriptions on the account with default never, automatic-charge subscriptions only, or all collection methods. Sandbox use requires enabling the feature.",
+    "Inspect invoicing_rules and credited_items. Release can clear rules only for pending unattached invoice items. Cancellation can leave credits uninvoiced; turning the setting off applies prospectively."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing route addresses calculation and disabling prorations. The preview adds a separate invoicing lifecycle, an account-level scope, and intervention for tagged items.",
+  "proposed_routing": "Add a dedicated preview deferral source under Subscription Prorations and cross-link from wiki/sources/source-stripe-subscriptions-prorations.md.",
+  "uncertainties": [
+    "The capture does not establish preview access, exact handling of void or uncollectible original invoices, or all preconditions for manually picking up canceled-subscription credits."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/credit-proration-deferral documents a public-preview Dashboard setting for all subscriptions on the account, with no mandatory API change. Default never, charge_automatically only or always controls newly created credit proration invoice items (raw line 9 and raw lines 25-46). Tagged credits use defer_until_credited_items_resolved. A pending uninvoiced debit and credit sweep onto one invoice; a paid debit releases the credit for the next invoice; an invoiced unpaid debit holds it until paid (raw lines 11-23). API inspection exposes the rule and credited debit references. Clearing rules releases only pending unattached items to next-invoice eligibility (raw lines 48-75). An update can leave two unpaid invoices and the released credit appears later. Cancellation can strand credits, with a manual invoice route for released items. Disabling affects new credits only (raw lines 77-96). The capture leaves preview eligibility and other original-invoice resolution states unspecified.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/credit-proration-deferral. Add a distinct preview deferral source under Subscription Prorations. The existing proration source covers unpaid invoices through proration_behavior=none, a separate control. Preserve the three debit states, collection-mode choices, pending-item override and prospective-only disable (raw lines 13-42, raw lines 48-75 and raw lines 90-96). The Dashboard and Invoice Item update links route to related detail. Keep public preview, cancelation/orphan behavior and lack of a general resolved-state matrix explicit."
+  }
+}
