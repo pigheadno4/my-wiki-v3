@@ -95,6 +95,17 @@ In November, the customer’s bank statement includes the business name and paym
 
 ## Related raw API references
 
-- [[raw/stripe-payments-payto-accept-a-payment-2026-11-07|November 7, 2026 PayTo acceptance index]] — navigation to Checkout, Elements and Direct API.
-- [[raw/stripe-payments-payto-save-during-payment-2026-11-07|November 7, 2026 PayTo pay and save index]] — navigation to Checkout, Elements and Direct API.
-- [[raw/stripe-payments-payto-set-up-payment-2026-11-07|November 7, 2026 PayTo setup index]] — navigation to Checkout, Elements and Direct API.
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-payto-accept-a-payment-2026-11-07|November 7, 2026 PayTo acceptance index]] — navigation to Checkout, Elements and Direct API. Accepting PayTo payments with Checkout, Elements or Direct API
+  - Checkout `?payment-ui=checkout` (uncollected)
+  - Elements `?payment-ui=elements` (uncollected)
+  - Direct API `?payment-ui=direct-api` (uncollected)
+- [[raw/stripe-payments-payto-save-during-payment-2026-11-07|November 7, 2026 PayTo pay and save index]] — navigation to Checkout, Elements and Direct API. Accept a PayTo payment and save a mandate for future payments with Checkout, Elements or Direct API.
+  - Checkout `?payment-ui=checkout` (uncollected)
+  - Elements `?payment-ui=elements` (uncollected)
+  - Direct API `?payment-ui=direct-api` (uncollected)
+- [[raw/stripe-payments-payto-set-up-payment-2026-11-07|November 7, 2026 PayTo setup index]] — navigation to Checkout, Elements and Direct API. Set up future PayTo payments with Checkout, Elements or Direct API
+  - Checkout `?payment-ui=checkout` (uncollected)
+  - Elements `?payment-ui=elements` (uncollected)
+  - Direct API `?payment-ui=direct-api` (uncollected)

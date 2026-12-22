@@ -104,6 +104,27 @@ These are test-mode examples from the dated guide, not live authorization guaran
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-more-payment-scenarios-2026-11-07|payments/more-payment-scenarios · 2026-11-07]] — Custom payment flows for holds and capture, optional review, client-side collection with server-side confirmation, on-session reuse, Payment Element before Intent creation, and forwarding stored card details to third-party endpoints.
+
+- [[raw/stripe-payments-use-cases-get-started-2026-11-07|payments/use-cases/get-started · 2026-11-07]] — Online payments with Payment Links, Checkout, Elements, iOS and Android Mobile Elements, Checkout studio (private preview), and no-code options for online sales, subscriptions, quotes and invoices, in-person payments, tips and donations
+
+- [[raw/stripe-quickstarts-2026-11-07|quickstarts · 2026-11-07]] — Stripe quickstarts for Checkout, subscriptions, Payment Intents, in-person payments, invoices, carbon removal, Mobile Elements on iOS and Android, prebuilt crypto onramp on websites and mobile webviews, custom crypto onramp on web, iOS, Android and React Native, Connect onboarding and dashboards, one-time marketplace and SaaS platform payments, webhooks and Issuing authorizations
+
+- [[raw/stripe-payments-mobile-accept-payment-2026-11-07|payments/mobile/accept-payment · 2026-11-07]]
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=ios&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=android&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=react-native&type=paymentsfu` (uncollected)
+
+- [[raw/stripe-payments-accept-a-payment-synchronously-2026-11-07|payments/accept-a-payment-synchronously · 2026-11-07]]
+
 - [[raw/stripe-payments-accept-a-payment-2026-11-07]] — navigation-only variant index fetched 2026-11-07; links are discovery pointers, not captured implementation bodies
 
 ## Raw Sources

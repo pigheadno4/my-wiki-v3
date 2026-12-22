@@ -1,0 +1,226 @@
+{
+  "order": {
+    "job_id": "payments-quickstart",
+    "canonical_url": "https://docs.stripe.com/payments/quickstart",
+    "raw_path": "raw/stripe-payments-quickstart-2026-11-07.md",
+    "raw_sha256": "7de14f86bc04e7e72b018185fc8d1a24a68c7f64f11e60263f122e432686e88e",
+    "raw_lines": 1703,
+    "complete_lines": [
+      1,
+      1703
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-payment-intents",
+      "stripe-elements",
+      "stripe-checkout",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-payment-intents",
+      "source-stripe-legacy-apis",
+      "source-stripe-accept-a-payment",
+      "source-stripe-payments",
+      "source-stripe-checkout-quickstart",
+      "source-stripe-payment-intents-quickstart",
+      "source-stripe-checkout-elements-quickstart",
+      "source-stripe-checkout-form-quickstart"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-quickstart",
+          "start": 1797861883.632444,
+          "end": 1797861930.01927,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 46.386826038360596,
+          "bytes": 172677,
+          "usage": {
+            "input_tokens": 58113,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1507,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "de63216692bce243429f21dd2ff80ebae4aa9d6d7fdd4447553f259d0851d813",
+          "session_sha256": "b8cb6d5f92721cc6e18c0c03a8da09f6d86cc3bb03942d60c720fab806abc971",
+          "answer_sha256": "5af9b30a91f758f46c2d8e00c955aa908fa6e8fc7130a2b505cb5b3a034f7e31"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Always load Stripe.js from *js.stripe.com* to remain compliant. Don’t include the script in a bundle or host it yourself.",
+              "location": "L199"
+            },
+            {
+              "text": "Access the [checkout](https://docs.stripe.com/js/custom_checkout) object in your CheckoutForm component by using the `useCheckoutElements()` hook.",
+              "location": "L229"
+            },
+            {
+              "text": "Set `payment_method_save` to `enabled` in `saved_payment_method_options`.",
+              "location": "L401"
+            },
+            {
+              "text": "const confirmResult = await actions.confirm();",
+              "location": "L1151"
+            },
+            {
+              "text": "Set up a webhook to fulfill orders after a payment succeeds. Webhooks are the most reliable way to handle business-critical events.",
+              "location": "L1683"
+            }
+          ],
+          "title": "Build a custom checkout page with Checkout Sessions and Elements",
+          "summary": "The November 7, 2026 web quickstart recommended Checkout Sessions with the Payment Element for most integrations. It illustrated server-created `ui_mode=elements` Sessions with separate HTML and React clients, client-side confirmation, return-page status retrieval and optional customer, tax and currency features.",
+          "details": "- The server created the Session using a secret or restricted API key and returned its `client_secret` to the browser. The guide used a Price ID or inline `price_data`, with `payment` for one-time purchases, `subscription` for recurring prices and `setup` for saving details without an initial payment. The merchant hosted the `return_url` containing `{CHECKOUT_SESSION_ID}`, which Checkout replaced before redirecting (L161–183).\n- PCI compliance remained a shared responsibility. React Stripe.js or Stripe.js sent payment details directly to Stripe without passing through the merchant server. The guide required loading Stripe.js from `js.stripe.com` and prohibited bundling or self-hosting the script. The browser used a publishable key. The samples warned against putting keys in code or submitting personally identifiable information with public sample test keys (L187–209, L427–431, L1235–1241).\n- The HTML example initialized `stripe.initCheckoutElementsSdk` with the Session secret promise, mounted the Payment Element and updated the submit button from `session.canConfirm` and the Session total. It obtained actions through `checkout.loadActions()` and submitted with `actions.confirm()` (L7, L1106–1162).\n- The React example called `loadStripe` outside component render, passed the client secret to `CheckoutElementsProvider` from `@stripe/react-stripe-js/checkout` and used `useCheckoutElements()`. It handled loading and initialization errors before calling `checkout.confirm()`. Both clients displayed immediate confirmation errors and otherwise described a redirect, potentially through an intermediate authorization site (L229, L1151–1162, L1229–1310).\n- The Contact Details Element collected and validated email and supported Link sign-in. Session creation with `customer_email`, `customer` or a customer-configured Accounts v2 ID in `customer_account` supplied an immutable email and allowed omission of that Element. `defaultValues.email` allowed editing. An already validated email could also be supplied through `updateEmail` or confirmation (L231–249, L352–357).\n- Offering payment method saving required `saved_payment_method_options.payment_method_save=enabled` and an existing `customer` or customer-configured `customer_account`, or `customer_creation=always` to create a customer for each completed Session (L383–401).\n- Shipping address collection required `allowed_countries` using two-letter ISO codes. `US` and `CA` were examples. The tax walkthrough combined Dashboard activation, `automatic_tax.enabled=true` and address collection. Adaptive Pricing required Dashboard enablement, an eligible settlement currency for the merchant of record, Session enablement and client-side `adaptivePricing.allowed=true`. The Currency Selector offered currency choice and exchange-rate disclosure (L359–381, L403–425).\n- On return, the guide called for an immediate server lookup using the Session ID from the URL. The examples used a `/session-status` query parameter or a JSON POST body for `/status.php`. The server expanded `payment_intent` and `subscription` and returned Session and payment statuses plus applicable Intent or Subscription details. The React example performed a lookup on mount and displayed a retry message for non-`complete` results. The prose recommended remounting for `open` (L287–308, L485–496, L758–765, L1166–1184, L1343–1375).\n- Server examples covered Node.js, Ruby, Python, PHP, Go, Java and .NET. Ruby, Python and PHP explicitly selected `2026-10-28.endive`. Separate manifests paired `@stripe/react-stripe-js` and `@stripe/stripe-js` at `^3.7.0` and `^7.3.0`, or `^6.0.0` and `^9.0.0`. Repeated line items, URLs and client declarations represented alternatives and did not establish one runnable configuration (L433–476, L522–523, L564, L628, L703, L1107–1118, L1189–1190, L1214–1215, L1242–1255, L1440–1448).\n- The test walkthrough paired return-page navigation with a successful payment in the test Dashboard and supplied success, authentication and decline scenarios. The next-step links pointed to separate implementation guides, including webhook fulfillment after payment success (L330–342, L1675–1703).\n\n> [!warning] Contradiction\n> The earlier summary described `useCheckout()` and polling. The November example used `useCheckoutElements()` and an initial status request. Its prose equated `complete` with payment success and `open` with failure or cancellation, while its React component selected success messaging solely from Session status (L301–308, L1280, L1355–1375). The Checkout concept distinguishes Session completion from payment success and allows an open Session to remain in progress. For paid orders, verify `payment_status=paid` server-side or await asynchronous success when pending, and handle asynchronous failure separately. The quickstart itself directed fulfillment to a webhook after payment success (L1681–1683).",
+          "concept_note": "November 7, 2026 Checkout Elements web quickstart covering HTML and React confirmation, Account-based prefill and saving, and return-page status handling.",
+          "warnings": [
+            "The anonymous sandbox provisioning claim attached to `stripe sandbox create --help` at L9 was unverified.",
+            "The captured dependency ranges and overlapping sample fragments do not establish a tested combination or live availability."
+          ],
+          "concept_warning": "The November quickstart used `useCheckoutElements()` and an initial status lookup. Its `complete` success message and `open` failure description oversimplify Session status. Paid fulfillment requires separate payment-success verification, including delayed outcomes."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-quickstart",
+          "start": 1797861930.02302,
+          "end": 1797861951.454531,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 21.43151092529297,
+          "bytes": 188969,
+          "usage": {
+            "input_tokens": 61944,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 117,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ef69c224b391a532e77b93fc4cd41d11f1ebe44ea873ce527f6d11b908826ffb",
+          "session_sha256": "fe5fc2fc2f7bc29c85b95bab4cd1ffcf38d651a6bdba9ae6c40a735cb242015c",
+          "answer_sha256": "daa38272762d6d92c0ea68fcc25e3509d14dcb2c3413ba085a52fdfbfdd11e52"
+        },
+        "result": {
+          "job_id": "payments-quickstart",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately covers both web clients, all seven server examples, version boundaries, customer and Account options, PCI guidance, sample-key warnings and return handling. The five quotes match the supplied raw. The source and shared update correctly distinguish Session completion from payment success using the supplied Checkout concept. The reciprocal routes and proposed anchor are appropriate.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "payments-quickstart"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "payments-quickstart",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe Checkout Elements: Build a Checkout Page (Quickstart)\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-21\noriginal_format: notes\ncanonical_url: \"https://docs.stripe.com/payments/quickstart\"\nraw_files:\n  - \"stripe-payments-quickstart-2026-11-07.md\"\n  - \"stripe-js-custom-checkout-init-2026-11-07.md\"\n  - \"stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07.md\"\n  - \"stripe-checkout-elements-quickstart-2025.md\"\ntags: [stripe, checkout, elements, checkout-elements, react, useCheckout, CheckoutElementsProvider, adaptive-pricing, payment-element]\n---\n\n## November 2026 · payments/quickstart\n\nThe November 7, 2026 web quickstart recommended Checkout Sessions with the Payment Element for most integrations. It illustrated server-created `ui_mode=elements` Sessions with separate HTML and React clients, client-side confirmation, return-page status retrieval and optional customer, tax and currency features.\n\n- The server created the Session using a secret or restricted API key and returned its `client_secret` to the browser. The guide used a Price ID or inline `price_data`, with `payment` for one-time purchases, `subscription` for recurring prices and `setup` for saving details without an initial payment. The merchant hosted the `return_url` containing `{CHECKOUT_SESSION_ID}`, which Checkout replaced before redirecting (L161–183).\n- PCI compliance remained a shared responsibility. React Stripe.js or Stripe.js sent payment details directly to Stripe without passing through the merchant server. The guide required loading Stripe.js from `js.stripe.com` and prohibited bundling or self-hosting the script. The browser used a publishable key. The samples warned against putting keys in code or submitting personally identifiable information with public sample test keys (L187–209, L427–431, L1235–1241).\n- The HTML example initialized `stripe.initCheckoutElementsSdk` with the Session secret promise, mounted the Payment Element and updated the submit button from `session.canConfirm` and the Session total. It obtained actions through `checkout.loadActions()` and submitted with `actions.confirm()` (L7, L1106–1162).\n- The React example called `loadStripe` outside component render, passed the client secret to `CheckoutElementsProvider` from `@stripe/react-stripe-js/checkout` and used `useCheckoutElements()`. It handled loading and initialization errors before calling `checkout.confirm()`. Both clients displayed immediate confirmation errors and otherwise described a redirect, potentially through an intermediate authorization site (L229, L1151–1162, L1229–1310).\n- The Contact Details Element collected and validated email and supported Link sign-in. Session creation with `customer_email`, `customer` or a customer-configured Accounts v2 ID in `customer_account` supplied an immutable email and allowed omission of that Element. `defaultValues.email` allowed editing. An already validated email could also be supplied through `updateEmail` or confirmation (L231–249, L352–357).\n- Offering payment method saving required `saved_payment_method_options.payment_method_save=enabled` and an existing `customer` or customer-configured `customer_account`, or `customer_creation=always` to create a customer for each completed Session (L383–401).\n- Shipping address collection required `allowed_countries` using two-letter ISO codes. `US` and `CA` were examples. The tax walkthrough combined Dashboard activation, `automatic_tax.enabled=true` and address collection. Adaptive Pricing required Dashboard enablement, an eligible settlement currency for the merchant of record, Session enablement and client-side `adaptivePricing.allowed=true`. The Currency Selector offered currency choice and exchange-rate disclosure (L359–381, L403–425).\n- On return, the guide called for an immediate server lookup using the Session ID from the URL. The examples used a `/session-status` query parameter or a JSON POST body for `/status.php`. The server expanded `payment_intent` and `subscription` and returned Session and payment statuses plus applicable Intent or Subscription details. The React example performed a lookup on mount and displayed a retry message for non-`complete` results. The prose recommended remounting for `open` (L287–308, L485–496, L758–765, L1166–1184, L1343–1375).\n- Server examples covered Node.js, Ruby, Python, PHP, Go, Java and .NET. Ruby, Python and PHP explicitly selected `2026-10-28.endive`. Separate manifests paired `@stripe/react-stripe-js` and `@stripe/stripe-js` at `^3.7.0` and `^7.3.0`, or `^6.0.0` and `^9.0.0`. Repeated line items, URLs and client declarations represented alternatives and did not establish one runnable configuration (L433–476, L522–523, L564, L628, L703, L1107–1118, L1189–1190, L1214–1215, L1242–1255, L1440–1448).\n- The test walkthrough paired return-page navigation with a successful payment in the test Dashboard and supplied success, authentication and decline scenarios. The next-step links pointed to separate implementation guides, including webhook fulfillment after payment success (L330–342, L1675–1703).\n\n> [!warning] Contradiction\n> The earlier summary described `useCheckout()` and polling. The November example used `useCheckoutElements()` and an initial status request. Its prose equated `complete` with payment success and `open` with failure or cancellation, while its React component selected success messaging solely from Session status (L301–308, L1280, L1355–1375). The Checkout concept distinguishes Session completion from payment success and allows an open Session to remain in progress. For paid orders, verify `payment_status=paid` server-side or await asynchronous success when pending, and handle asynchronous failure separately. The quickstart itself directed fulfillment to a webhook after payment success (L1681–1683).\n\n- [[stripe]]\n\n## Summary\n\nComplete quickstart guide for building a checkout page using Stripe's Checkout Elements integration (`ui_mode: 'elements'`): Checkout Sessions API on the server + React Elements client. Covers full server setup, client wiring, payment confirmation, return page handling, and optional features (Stripe Tax, Adaptive Pricing, address collection).\n\n## Key Takeaways\n\n- **`ui_mode: 'elements'`** on session create — activates Checkout Elements path\n- **Client package**: `@stripe/react-stripe-js/checkout` (separate from `@stripe/react-stripe-js`)\n- **`CheckoutElementsProvider`**: wraps routes; receives `clientSecret`, `elementsOptions`, `adaptivePricing`\n- **`useCheckout()` hook**: central hook; returns `checkoutState.type` (`loading`/`error`/ready) + `checkout` object\n- **`checkout.confirm()`**: completes payment; `checkout.canConfirm`: boolean for gating submit button\n- **`checkout.total.total.amount`**: live total for display (handles Adaptive Pricing conversions)\n- **Return page**: poll `/session-status` → `session.status` = `complete` (success) or `open` (remount)\n- **Adaptive Pricing**: `adaptivePricing: { allowed: true }` in provider + `CurrencySelectorElement`\n\n### September 2026 Endive Stripe.js Checkout canConfirm during updates\n\nThe September 30, 2026 Stripe.js notice for Elements with Checkout Sessions says `canConfirm` is `false` while any Custom Checkout server update is queued or in progress. Previously, pending updates did not change that flag. After all updates finish, the flag reflects ordinary readiness and can still be `false` (changelog raw lines 5–13).\n\nAllow confirmation only while `canConfirm` is `true`. Update the confirmation control when the flag changes and use the refreshed information when requests resolve. The notice covers the hosted client readiness signal and gives no direct REST version header, package minimum, behavior after an update failure, or server-side rejection contract (raw lines 9–17). See [[stripe-checkout#Checkout Sessions vs Payment Intents (for Elements)|Checkout integration scopes]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n- [[raw/stripe-js-custom-checkout-run-server-update-2026-11-07]] — November 2026 raw reference — Run server update.\n\n- [[source-stripe-js-custom-checkout-session-object]] — November 2026 Stripe guide — The Session object.\n\n- [[raw/stripe-js-custom-checkout-validate-elements-2026-11-07]] — November 2026 raw reference. Validate all mounted inputs without confirming, then check the separate Session canConfirm for required-input readiness.\n\n## Integration Architecture\n\n```\nServer                           Client\n──────                           ──────\nPOST /create-checkout-session    CheckoutElementsProvider\n  → stripe.checkout.sessions       clientSecret (Promise)\n    .create({                       adaptivePricing.allowed: true\n      ui_mode: 'elements',        \n      return_url: '...{CHECKOUT_SESSION_ID}',\n      automatic_tax: {enabled:true},\n    })                           useCheckout() hook\n  ← { clientSecret }               checkout.confirm()\n                                   checkout.canConfirm\nGET /session-status              Complete.jsx\n  → sessions.retrieve(id,          fetch /session-status\n      {expand:['payment_intent']})  status: complete → success\n  ← { status, payment_status,       status: open → remount\n      payment_intent_id,\n      payment_intent_status }\n```\n\n- [[source-github-stripe-js#March 2026 Dahlia Stripe.js Checkout initialization migration]] — 2026-03-25.dahlia Stripe.js release. Dated hosted Elements and Form initialization and React providers.\n\n- [[source-stripe-js-custom-checkout]] — November 2026 Stripe guide — Elements with the Checkout Sessions API.\n\n### November 2026 Stripe.js Checkout Elements SDK initialization\n\nFor composed Checkout Elements, `stripe.initCheckoutElementsSdk(options?: object)` accepts a Checkout Session `clientSecret` or a promise that resolves to it. This is the hosted browser method for the Checkout Elements path. The React provider and exact package declarations above have their own scope. See the [[source-stripe-js-custom-checkout#Initialize the Checkout SDK and load actions|Checkout Sessions browser chapter]] for the separate Form initializer and subsequent actions (2026-11-07 initializer raw lines 5–16).\n\n- `elementsOptions` controls appearance, fonts, the skeleton loader, saved-payment-method display and consent, and the address sync checkbox. The loader defaults to `auto`. When both Billing and Shipping Address Elements share an Elements instance, `syncAddressCheckbox` chooses the Element showing the sync option and defaults to `billing` (initializer raw lines 17–38).\n- `savedPaymentMethod.enableRedisplay` controls redisplay of the customer's saved methods, while `enableSave` controls collection of consent to save a method. Both default to `auto` in the captured method and previously defaulted to `never` before Clover. See [[source-stripe-save-during-payment-elements#September 2025 Clover Stripe.js saved payment method defaults|the Clover saved-payment-method release note]] for the dated default change (initializer raw lines 25–30).\n- `adaptivePricing.allowed` defaults to `false` and additional Adaptive Pricing setup is required. `defaultValues` can prefill billing and shipping addresses, email and phone in the Session and related Elements (initializer raw lines 39–85).\n\n## Elements Used\n\n| Element | Purpose |\n| --- | --- |\n| `PaymentElement` | Main payment form (40+ methods) |\n| `BillingAddressElement` | Billing address collection |\n| `ShippingAddressElement` | Shipping address collection |\n| `CurrencySelectorElement` | Adaptive Pricing currency chooser |\n\n- [[raw/stripe-js-custom-checkout-element-events-2026-11-07]] — November 2026 raw reference — Listen to Elements events.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-change-2026-11-07]] — November 2026 raw reference — Change event.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-escape-2026-11-07]] — November 2026 raw reference — Escape event.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-focus-2026-11-07]] — November 2026 raw reference — Focus event.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-loaderror-2026-11-07]] — November 2026 raw reference — LoadError event.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-loaderstart-2026-11-07]] — November 2026 raw reference — LoaderStart event.\n\n- [[raw/stripe-js-custom-checkout-get-payment-element-2026-11-07]] — November 2026 raw reference — Get the Payment Element.\n\n- [[raw/stripe-js-custom-checkout-get-shipping-address-element-2026-11-07]] — November 2026 raw reference — Get the Shipping Address Element.\n\n## Key Imports\n\n```js\n// All from @stripe/react-stripe-js/checkout (NOT @stripe/react-stripe-js)\nimport { CheckoutElementsProvider } from \"@stripe/react-stripe-js/checkout\";\nimport {\n  PaymentElement,\n  BillingAddressElement,\n  ShippingAddressElement,\n  CurrencySelectorElement,\n  useCheckout,\n} from \"@stripe/react-stripe-js/checkout\";\n```\n\n## Session Status Handling\n\n`/session-status` returns `payment_intent_id` and `payment_intent_status` (via `expand: ['payment_intent']`) in addition to `session.status` and `session.payment_status`.\n\n- [[source-stripe-js-custom-checkout-confirm]] — November 2026 Stripe guide — Confirm the Checkout Session.\n\n## Optional Features\n\n| Feature | Server param | Client |\n| --- | --- | --- |\n| Tax | `automatic_tax: { enabled: true }` | `BillingAddressElement` |\n| Billing address | `billing_address_collection: 'auto'` | `BillingAddressElement` |\n| Shipping address | `shipping_address_collection.allowed_countries` | `ShippingAddressElement` |\n| Adaptive Pricing | Dashboard setting | `adaptivePricing: { allowed: true }` + `CurrencySelectorElement` |\n| Prefill email | `customer_email` or `customer` | Remove `updateEmail` if using `customer` |\n\n- [[raw/stripe-js-custom-checkout-update-email-2026-11-07]] — November 2026 raw reference — Update the Customer's email address.\n\n## Test Cards\n\n| Scenario | Card |\n| --- | --- |\n| Success | `4242 4242 4242 4242` |\n| 3DS required | `4000 0025 0000 3155` |\n| Declined | `4000 0000 0000 9995` |\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page (Checkout Elements = ui_mode: 'elements')\n- [[source-stripe-elements-advanced-payments]] — Checkout Sessions vs Payment Intents comparison for Elements\n- [[source-stripe-checkout-sessions]] — Checkout Sessions API deep dive\n\n- [[raw/stripe-js-custom-checkout-custom-checkout-elements-2026-11-07]] — November 2026 raw reference — Use Elements with the Checkout Sessions API.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-focus-2026-11-07]] — November 2026 raw reference — Focus event.\n\n- [[raw/stripe-js-custom-checkout-events-2026-11-07]] — November 2026 raw reference — Checkout events.\n\n## Raw Sources\n\n- [[raw/stripe-payments-quickstart-2026-11-07|payments/quickstart · 2026-11-07]]\n\n- [[raw/stripe-js-custom-checkout-init-2026-11-07|Stripe.js Checkout Elements SDK initialization (2026-11-07)]]\n- [[raw/stripe-changelog-endive-2026-09-30-block-custom-checkout-confirmation-pending-updates-2026-11-07|September 2026 Endive Stripe.js Checkout canConfirm during updates]]\n- [[stripe-checkout-elements-quickstart-2025]] — Full Checkout Elements quickstart: server setup, CheckoutElementsProvider, useCheckout hook, all 4 elements, return page, Adaptive Pricing, Stripe Tax, address collection, test cards\n",
+        "quotes": [
+          {
+            "text": "Always load Stripe.js from *js.stripe.com* to remain compliant. Don’t include the script in a bundle or host it yourself.",
+            "location": "L199"
+          },
+          {
+            "text": "Access the [checkout](https://docs.stripe.com/js/custom_checkout) object in your CheckoutForm component by using the `useCheckoutElements()` hook.",
+            "location": "L229"
+          },
+          {
+            "text": "Set `payment_method_save` to `enabled` in `saved_payment_method_options`.",
+            "location": "L401"
+          },
+          {
+            "text": "const confirmResult = await actions.confirm();",
+            "location": "L1151"
+          },
+          {
+            "text": "Set up a webhook to fulfill orders after a payment succeeds. Webhooks are the most reliable way to handle business-critical events.",
+            "location": "L1683"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "payments-quickstart",
+              "target_path": "wiki/concepts/stripe-checkout.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-checkout-elements-quickstart#November 2026 · payments/quickstart]] — November 7, 2026 Checkout Elements web quickstart covering HTML and React confirmation, Account-based prefill and saving, and return-page status handling.\n\n> [!warning] Contradiction\n> The November quickstart used `useCheckoutElements()` and an initial status lookup. Its `complete` success message and `open` failure description oversimplify Session status. Paid fulfillment requires separate payment-success verification, including delayed outcomes. See [[source-stripe-checkout-elements-quickstart#November 2026 · payments/quickstart]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The anonymous sandbox provisioning claim attached to `stripe sandbox create --help` at L9 was unverified.",
+                "The captured dependency ranges and overlapping sample fragments do not establish a tested combination or live availability."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-payments-quickstart-2026-11-07.md",
+        "raw_sha256": "7de14f86bc04e7e72b018185fc8d1a24a68c7f64f11e60263f122e432686e88e",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Always load Stripe.js from *js.stripe.com* to remain compliant. Don’t include the script in a bundle or host it yourself.",
+          "line": 199
+        },
+        {
+          "text": "Access the [checkout](https://docs.stripe.com/js/custom_checkout) object in your CheckoutForm component by using the `useCheckoutElements()` hook.",
+          "line": 229
+        },
+        {
+          "text": "Set `payment_method_save` to `enabled` in `saved_payment_method_options`.",
+          "line": 401
+        },
+        {
+          "text": "const confirmResult = await actions.confirm();",
+          "line": 1151
+        },
+        {
+          "text": "Set up a webhook to fulfill orders after a payment succeeds. Webhooks are the most reliable way to handle business-critical events.",
+          "line": 1683
+        }
+      ],
+      "input": {
+        "job_id": "payments-quickstart",
+        "canonical_url": "https://docs.stripe.com/payments/quickstart",
+        "raw_path": "raw/stripe-payments-quickstart-2026-11-07.md",
+        "raw_sha256": "7de14f86bc04e7e72b018185fc8d1a24a68c7f64f11e60263f122e432686e88e",
+        "complete_lines": [
+          1,
+          1703
+        ],
+        "target": "wiki/sources/source-stripe-checkout-elements-quickstart.md",
+        "baseline_sha256": "d18d1410c9667992196d5a937f5dc364972024a4d624ac7c8b378728edc2862e",
+        "concept": "wiki/concepts/stripe-checkout.md",
+        "concept_sha256": "65b12e2f82d32e8abab03ab2e68ed830827dca612989f8637a4f03419f8691b1",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

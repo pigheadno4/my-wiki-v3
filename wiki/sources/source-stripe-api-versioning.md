@@ -5,9 +5,25 @@ date_ingested: 2026-12-01
 original_format: webpage
 canonical_url: "https://docs.stripe.com/api/versioning"
 raw_files:
+  - "stripe-sdks-set-version-2026-11-07.md"
   - "stripe-api-versioning-2026-11-07.md"
 tags: [stripe, api-versioning, sdk, webhooks]
+date_updated: 2026-12-21
 ---
+
+## November 2026 · sdks/set-version
+
+The November 7, 2026 guide described how account defaults, server-side SDK release versions and explicit request overrides determined the API version used by different clients. It also explained why targeting a different version could cause failures in strongly typed SDKs.
+
+- The guide said the first API request established the account default, which applied when requests omitted `Stripe-Version`. Sandboxes that copied settings inherited the live account’s default during setup. A default could also be chosen during sandbox creation. Events retrieved through the API retained the structure defined by the account default when the event occurred (lines 9–15).
+- Ruby v9+, Python v6+, PHP v11+ and Node.js v12+ defaulted to the API version current at SDK release. Earlier versions used the account default. All four supported global and per-request overrides. Ruby, Python and PHP returned response objects in the overridden version (lines 21–106, 114–135).
+- The Ruby and PHP prose identified `Stripe.api_version` and `\Stripe\Stripe::setApiVersion()` as global setters. The accompanying examples configured individual clients and did not establish global scope (lines 27–32, 86–93).
+- The guide described Java, Go and .NET as fixed to the API version current at SDK release and said they could not target another version. It also advised against changing versions because responses could mismatch SDK types. Its failure example involved a target API version requiring parameters absent from the SDK types (lines 17, 110–112, 152–160).
+- Node.js TypeScript types reflected the release-time API version recorded in `API_VERSION`. The guide recommended a default import and `new Stripe()` with that version. An `apiVersion` override could leave the types out of step with the API (lines 116–148).
+- The cURL and CLI examples explicitly selected `2026-10-28.endive` using `Stripe-Version` and `--stripe-version`, respectively. The CLI example did not resolve which version applied without the flag (lines 162–174).
+- Before upgrading the account default, the guide recommended reviewing the API changelog and the versions used by existing requests. It linked separately to the SDK versioning and support policy (lines 176–184).
+
+See [[stripe-sdks]].
 
 ## Release cadence and client defaults
 
@@ -54,5 +70,7 @@ Webhook endpoint creation may specify an event API version. Otherwise, the refer
 - [[stripe-php-sdk]] — Separate Stripe PHP SDK version handling.
 
 ## Raw Sources
+
+- [[raw/stripe-sdks-set-version-2026-11-07|sdks/set-version · 2026-11-07]]
 
 - [[raw/stripe-api-versioning-2026-11-07|Stripe API Versioning reference]]

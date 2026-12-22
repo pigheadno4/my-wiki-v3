@@ -58,5 +58,7 @@ Stripe may offer consumer cash back/credits to drive IBP adoption:
 
 ## Sources
 
+- [[source-stripe-payments-link-instant-bank-payments-disputed-payments]] — US guide to responding to customer disputes on Link Instant Bank Payments and selecting evidence by ACH return code.
+
 - [[source-stripe-instant-bank-payments]] — May and November 2026 guides to eligible presentment, settlement and dispute scope, dated ACH precedence, the mobile listing conflict, cash back and testing.
 - [[source-stripe-link-payment-integrations]] — Standalone and card-specific Link representations, non-card placeholders and general Stripe-balance timing alongside the Instant Bank Payments dispute exception.

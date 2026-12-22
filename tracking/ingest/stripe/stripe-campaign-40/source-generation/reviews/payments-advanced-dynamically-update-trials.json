@@ -1,0 +1,216 @@
+{
+  "1/grounding.json": [
+    {
+      "text": "Dynamic trial updates is in private preview.",
+      "locator": "L11"
+    },
+    {
+      "text": "To use this beta, first update your SDK to use the private preview API version and the `checkout_server_update_beta=v1` beta version header.",
+      "locator": "L48"
+    },
+    {
+      "text": "The `trial_period_days` and `trial_end` parameters are mutually exclusive.",
+      "locator": "L80"
+    },
+    {
+      "text": "When removing a trial, use the same field that it was set with.",
+      "locator": "L81"
+    },
+    {
+      "text": "Check `response.ok` inside your update function and throw on failure so that the `catch` block is reached.",
+      "locator": "L178"
+    }
+  ],
+  "1/receipt.json": {
+    "job_id": "payments-advanced-dynamically-update-trials",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Dynamically Update Trial Durations\"\ntype: source\ndate_ingested: 2026-04-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/advanced/dynamically-update-trials\"\nraw_files:\n  - \"stripe-payments-advanced-dynamically-update-trials-2026-11-07.md\"\n  - \"stripe-checkout-dynamic-trials-2025.md\"\ntags: [stripe, checkout-sessions, subscriptions, trials, dynamic-updates, runServerUpdate, private-preview]\ndate_updated: 2026-12-20\n---\n\n## November 2026 · payments/advanced/dynamically-update-trials\n\nThe November 7, 2026 private-preview guide explains how to add, extend or remove a trial on a subscription Checkout Session during checkout. The server updates the trial using either a duration in days or an end timestamp. The HTML + JS and React clients use `runServerUpdate` to refresh the Session after a successful update.\n\n- **Private preview / Dynamic trial updates** — The guide provides an email-based access request for the private preview.\n- **Set up the SDK [Server-side] / Update the server SDK [Server-side]** — The beta requires the private-preview API version and `checkout_server_update_beta=v1` header. The Ruby example uses `stripe` version `15.1.0-beta.2` with API version `2025-03-31.preview`.\n- **Dynamically update trial durations [Server-side]** — Stripe recommends an endpoint specific to the customer action. Pass the Session ID from the client and retrieve the Session from Stripe on the server because clients can alter submitted data. The Ruby example checks that `session.mode` is `subscription` before updating the trial.\n- **Dynamically update trial durations [Server-side]** — Under `subscription_data`, specify only one of `trial_period_days` (integer days) or `trial_end` (Unix timestamp) per update. To remove a trial, send an empty string through the same field originally used to set it.\n- **Request server updates [Client-side] → HTML + JS / React** — Wrap the server request in `runServerUpdate`. On success, the Session object reflects the new trial duration. Check the Fetch response’s `ok` property and throw on HTTP failure because Fetch can resolve on 4xx and 5xx responses. Use `try`/`catch` for rejected requests and timeouts. Handle `response.type === 'error'` separately for Stripe’s failure to retrieve the updated Session.\n- **Test the integration / Common testing scenarios** — Use a sandbox to avoid creating live subscriptions. Test extension, removal and invalid requests. Verify successful changes in the UI and Session, then complete checkout and inspect the resulting subscription’s trial settings.\n- **Payment Intents API** — The guide directs Payment Intents integrations to the Subscriptions API for trial adjustments.\n\nSee [[stripe-checkout]].\n\n> [!info] Earlier evidence\n> The sections below retain the 2026-04-21 guide and its original scope. The November update above comes from [a separate URL](https://docs.stripe.com/payments/advanced/dynamically-update-trials).\n\n## Summary\n\nPrivate preview feature for dynamically updating trial durations on subscription Checkout Sessions from the server, triggered by client-side actions. Uses the same `runServerUpdate` pattern as dynamic shipping and line items. **Subscription mode only.**\n\n## Key Constraints\n\n- **Private preview** — requires SDK `stripe -v 15.1.0-beta.2` and API version `2025-03-31.preview; checkout_server_update_beta=v1;`\n- **Subscription mode only**\n- Same `betas: ['custom_checkout_server_updates_1']` client beta flag\n- Payment Intents: use the Subscriptions API directly to adjust trial settings\n\n## API Version Setup\n\n```js\nconst stripe = require('stripe')('SK', {\n  apiVersion: '2025-03-31.preview; checkout_server_update_beta=v1;',\n});\n```\n\n## Server Endpoint Pattern\n\n```js\n// Update trial to 14 days for yearly upsell\nawait stripe.checkout.sessions.update(checkout_session_id, {\n  subscription_data: {\n    trial_period_days: 14,  // or trial_end: unixTimestamp\n  },\n});\n```\n\n## Trial Update Rules\n\n| Parameter | Type | Remove trial |\n| --- | --- | --- |\n| `trial_period_days` | integer (days) | `trial_period_days: \"\"` |\n| `trial_end` | Unix timestamp | `trial_end: \"\"` |\n\n**Critical rules:**\n- `trial_period_days` and `trial_end` are **mutually exclusive** — only one per request\n- Must use the **same field** to remove that was used to set (can't use `trial_period_days: \"\"` to remove a trial set with `trial_end`)\n\n## Client Pattern\n\nSame as dynamic shipping/line items:\n\n```js\n// HTML+JS\nconst response = await checkout.runServerUpdate(() => fetch('/extend-trial-for-yearly', {\n  method: 'POST', headers: { 'Content-type': 'application/json' },\n  body: JSON.stringify({ checkout_session_id: actions.getSession().id })\n}));\n\n// React: runServerUpdate from useCheckout() / checkoutState.checkout.runServerUpdate(...)\n```\n\n## Use Cases\n\n| Use case | Example |\n| --- | --- |\n| Dynamic trial management | Add/remove trials based on promotions |\n| Extend trial for upsell | Monthly (7 days) → yearly (14 days) |\n\n## Security Guidelines (Same as dynamic line items)\n\n- Specific endpoints per action, not generic \"update\"\n- Pass only `session.id` from client; retrieve session data server-side\n\n## Related Pages\n\n- [[source-stripe-checkout-dynamic-line-items]] — companion feature (line item updates)\n- [[source-stripe-checkout-dynamic-shipping]] — companion feature (shipping updates)\n- [[stripe-subscriptions]] — concept page\n\n## Raw Sources\n- [[raw/stripe-payments-advanced-dynamically-update-trials-2026-11-07|payments/advanced/dynamically-update-trials · 2026-11-07]]\n\n- [[stripe-checkout-dynamic-trials-2025]] — verbatim dynamic trial durations guide\n",
+    "quotes": [
+      {
+        "text": "Dynamic trial updates is in private preview.",
+        "location": "Private preview"
+      },
+      {
+        "text": "To use this beta, first update your SDK to use the private preview API version and the `checkout_server_update_beta=v1` beta version header.",
+        "location": "Update the server SDK [Server-side]"
+      },
+      {
+        "text": "The `trial_period_days` and `trial_end` parameters are mutually exclusive.",
+        "location": "Dynamically update trial durations [Server-side]"
+      },
+      {
+        "text": "When removing a trial, use the same field that it was set with.",
+        "location": "Dynamically update trial durations [Server-side]"
+      },
+      {
+        "text": "Check `response.ok` inside your update function and throw on failure so that the `catch` block is reached.",
+        "location": "Request server updates [Client-side] → HTML + JS"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "payments-advanced-dynamically-update-trials",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "Sources",
+          "proposed_markdown": "- [[source-stripe-checkout-dynamic-trials#November 2026 · payments/advanced/dynamically-update-trials]] — November 7, 2026 private-preview guide to changing or removing subscription trials during Checkout, including server validation and client Session updates.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": [
+            "The yearly upsell example checks subscription mode and changes the trial duration. It does not demonstrate a plan change or verify eligibility for a yearly upgrade."
+          ]
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-advanced-dynamically-update-trials-2026-11-07.md",
+    "raw_sha256": "d7e25d5aa383518fa2eda0d9197105279c39fd99c46e3987b05e2d64ad00f115",
+    "status": "candidate_ready"
+  },
+  "2/grounding.json": [
+    {
+      "text": "Dynamic trial updates is in private preview.",
+      "locator": "L11"
+    },
+    {
+      "text": "To use this beta, first update your SDK to use the private preview API version and the `checkout_server_update_beta=v1` beta version header.",
+      "locator": "L48"
+    },
+    {
+      "text": "The `trial_period_days` and `trial_end` parameters are mutually exclusive.",
+      "locator": "L80"
+    },
+    {
+      "text": "When removing a trial, use the same field that it was set with.",
+      "locator": "L81"
+    },
+    {
+      "text": "Check `response.ok` inside your update function and throw on failure so that the `catch` block is reached.",
+      "locator": "L178"
+    }
+  ],
+  "2/receipt.json": {
+    "job_id": "payments-advanced-dynamically-update-trials",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Dynamically Update Trial Durations\"\ntype: source\ndate_ingested: 2026-04-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/advanced/dynamically-update-trials\"\nraw_files:\n  - \"stripe-payments-advanced-dynamically-update-trials-2026-11-07.md\"\n  - \"stripe-checkout-dynamic-trials-2025.md\"\ntags: [stripe, checkout-sessions, subscriptions, trials, dynamic-updates, runServerUpdate, private-preview]\ndate_updated: 2026-12-20\n---\n\n## November 2026 · payments/advanced/dynamically-update-trials\n\nThe November 7, 2026 private-preview guide explains how to add, extend or remove a trial on a subscription Checkout Session during checkout. The server updates the trial using either a duration in days or an end timestamp. The HTML + JS and React clients use `runServerUpdate` to refresh the Session after a successful update.\n\n- **Private preview / Dynamic trial updates** — The guide provides an email-based access request for the private preview.\n- **Set up the SDK [Server-side] / Update the server SDK [Server-side]** — The beta requires the private-preview API version and `checkout_server_update_beta=v1` header. The Ruby example uses `stripe` version `15.1.0-beta.2` with API version `2025-03-31.preview`.\n- **Dynamically update trial durations [Server-side]** — Stripe recommends an endpoint specific to the customer action. Pass the Session ID from the client and retrieve the Session from Stripe on the server because clients can alter submitted data. The Ruby example checks that `session.mode` is `subscription` before updating the trial.\n- **Dynamically update trial durations [Server-side]** — Under `subscription_data`, specify only one of `trial_period_days` (integer days) or `trial_end` (Unix timestamp) per update. To remove a trial, send an empty string through the same field originally used to set it.\n- **Request server updates [Client-side] → HTML + JS / React** — Wrap the server request in `runServerUpdate`. On success, the Session object reflects the new trial duration. Check the Fetch response’s `ok` property and throw on HTTP failure because Fetch can resolve on 4xx and 5xx responses. Use `try`/`catch` for rejected requests and timeouts. Handle `response.type === 'error'` separately for Stripe’s failure to retrieve the updated Session.\n- **Test the integration / Common testing scenarios** — Use a sandbox to avoid creating live subscriptions. Test extension, removal and invalid requests. Verify successful changes in the UI and Session, then complete checkout and inspect the resulting subscription’s trial settings.\n- **Payment Intents API** — The guide directs Payment Intents integrations to the Subscriptions API for trial adjustments.\n\nSee [[stripe-checkout]].\n\n- **Client examples, L160–169 and L233–237.** November’s JavaScript and React examples initialize Stripe without the April 21 example’s `custom_checkout_server_updates_1` flag. The React example now calls `useCheckoutElements()` where April used `useCheckout()`. The private preview and server header still apply (L9–11 and L48–58). These examples do not establish removal of the older hook or a ban on the client flag.\n\n> [!info] Earlier evidence\n> The sections below retain the 2026-04-21 guide and its original scope. The November update above comes from [a separate URL](https://docs.stripe.com/payments/advanced/dynamically-update-trials).\n\n## Summary\n\nPrivate preview feature for dynamically updating trial durations on subscription Checkout Sessions from the server, triggered by client-side actions. Uses the same `runServerUpdate` pattern as dynamic shipping and line items. **Subscription mode only.**\n\n## Key Constraints\n\n- **Private preview** — requires SDK `stripe -v 15.1.0-beta.2` and API version `2025-03-31.preview; checkout_server_update_beta=v1;`\n- **Subscription mode only**\n- Same `betas: ['custom_checkout_server_updates_1']` client beta flag\n- Payment Intents: use the Subscriptions API directly to adjust trial settings\n\n## API Version Setup\n\n```js\nconst stripe = require('stripe')('SK', {\n  apiVersion: '2025-03-31.preview; checkout_server_update_beta=v1;',\n});\n```\n\n## Server Endpoint Pattern\n\n```js\n// Update trial to 14 days for yearly upsell\nawait stripe.checkout.sessions.update(checkout_session_id, {\n  subscription_data: {\n    trial_period_days: 14,  // or trial_end: unixTimestamp\n  },\n});\n```\n\n## Trial Update Rules\n\n| Parameter | Type | Remove trial |\n| --- | --- | --- |\n| `trial_period_days` | integer (days) | `trial_period_days: \"\"` |\n| `trial_end` | Unix timestamp | `trial_end: \"\"` |\n\n**Critical rules:**\n- `trial_period_days` and `trial_end` are **mutually exclusive** — only one per request\n- Must use the **same field** to remove that was used to set (can't use `trial_period_days: \"\"` to remove a trial set with `trial_end`)\n\n## Client Pattern\n\nSame as dynamic shipping/line items:\n\n```js\n// HTML+JS\nconst response = await checkout.runServerUpdate(() => fetch('/extend-trial-for-yearly', {\n  method: 'POST', headers: { 'Content-type': 'application/json' },\n  body: JSON.stringify({ checkout_session_id: actions.getSession().id })\n}));\n\n// React: runServerUpdate from useCheckout() / checkoutState.checkout.runServerUpdate(...)\n```\n\n## Use Cases\n\n| Use case | Example |\n| --- | --- |\n| Dynamic trial management | Add/remove trials based on promotions |\n| Extend trial for upsell | Monthly (7 days) → yearly (14 days) |\n\n## Security Guidelines (Same as dynamic line items)\n\n- Specific endpoints per action, not generic \"update\"\n- Pass only `session.id` from client; retrieve session data server-side\n\n## Related Pages\n\n- [[source-stripe-checkout-dynamic-line-items]] — companion feature (line item updates)\n- [[source-stripe-checkout-dynamic-shipping]] — companion feature (shipping updates)\n- [[stripe-subscriptions]] — concept page\n\n## Raw Sources\n- [[raw/stripe-payments-advanced-dynamically-update-trials-2026-11-07|payments/advanced/dynamically-update-trials · 2026-11-07]]\n\n- [[stripe-checkout-dynamic-trials-2025]] — verbatim dynamic trial durations guide\n",
+    "quotes": [
+      {
+        "text": "Dynamic trial updates is in private preview.",
+        "location": "Private preview"
+      },
+      {
+        "text": "To use this beta, first update your SDK to use the private preview API version and the `checkout_server_update_beta=v1` beta version header.",
+        "location": "Update the server SDK [Server-side]"
+      },
+      {
+        "text": "The `trial_period_days` and `trial_end` parameters are mutually exclusive.",
+        "location": "Dynamically update trial durations [Server-side]"
+      },
+      {
+        "text": "When removing a trial, use the same field that it was set with.",
+        "location": "Dynamically update trial durations [Server-side]"
+      },
+      {
+        "text": "Check `response.ok` inside your update function and throw on failure so that the `catch` block is reached.",
+        "location": "Request server updates [Client-side] → HTML + JS"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "payments-advanced-dynamically-update-trials",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "Sources",
+          "proposed_markdown": "- [[source-stripe-checkout-dynamic-trials#November 2026 · payments/advanced/dynamically-update-trials]] — November 7, 2026 private-preview guide to changing or removing subscription trials during Checkout, including server validation and client Session updates.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": [
+            "The yearly upsell example checks subscription mode and changes the trial duration. It does not demonstrate a plan change or verify eligibility for a yearly upgrade."
+          ]
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-advanced-dynamically-update-trials-2026-11-07.md",
+    "raw_sha256": "d7e25d5aa383518fa2eda0d9197105279c39fd99c46e3987b05e2d64ad00f115",
+    "status": "candidate_ready"
+  },
+  "1/reviewer/call.json": {
+    "kind": "source-review",
+    "model": "gpt-6.3-astra",
+    "job": "payments-advanced-dynamically-update-trials",
+    "effort": "medium",
+    "prompt_sha256": "1f5fc5ef41a29a62224edb0363e534a6e729fedcfda7daed0eebcd90658442b6",
+    "start": 1797773930.081148,
+    "end": 1797773953.354744,
+    "elapsed": 23.273596048355103,
+    "usage": {
+      "input_tokens": 38839,
+      "cached_input_tokens": 16640,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 257,
+      "reasoning_output_tokens": 27
+    },
+    "session_sha256": "bf43322c4fa20644fdfbd853ac9ff5056d9339c05894ab38e35243cab7fe7bc3"
+  },
+  "1/reviewer/answer.json": {
+    "job_id": "payments-advanced-dynamically-update-trials",
+    "attempt": 1,
+    "verdict": "changes_requested",
+    "reason": "The destination, five quotes, trial update rules, server validation, error handling, testing guidance and reciprocal link are supported. The November contribution omits a material change to client initialization and React hook selection. A reader asking which client beta flag and React hook the November guide uses would find only the April flag and useCheckout() in the summary. The generic raw link does not identify this change, and the November section provides no route to the client SDK setup.",
+    "required_changes": [
+      "Add a dated client SDK entry explaining that November’s HTML + JS and React initialization examples omit the April custom_checkout_server_updates_1 beta flag, while the server preview header remains documented. Identify useCheckoutElements() in November’s React example and distinguish April’s useCheckout(). Do not infer that the flag is prohibited, that the older hook was removed or that preview access is unnecessary."
+    ],
+    "review_scope": "full",
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "payments-advanced-dynamically-update-trials"
+    ]
+  },
+  "2/reviewer/call.json": {
+    "kind": "source-review",
+    "model": "gpt-6.3-astra",
+    "job": "payments-advanced-dynamically-update-trials",
+    "effort": "medium",
+    "prompt_sha256": "e1fe1fef4460f4e1fe6c14fe5b40c177a0a74ed9d1225e1a9bc3e5bd31fe51ad",
+    "start": 1797774030.5735092,
+    "end": 1797774053.808553,
+    "elapsed": 23.23504376411438,
+    "usage": {
+      "input_tokens": 38965,
+      "cached_input_tokens": 16640,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 190,
+      "reasoning_output_tokens": 0
+    },
+    "session_sha256": "c3c3702d6130dac701226ac3fb503cdb70eaa6f8126eb79dbce0548b58eef35c"
+  },
+  "2/reviewer/answer.json": {
+    "job_id": "payments-advanced-dynamically-update-trials",
+    "attempt": 2,
+    "verdict": "approved",
+    "reason": "The revised contribution accurately distinguishes November’s client initialization and useCheckoutElements() example from April’s beta flag and useCheckout() example. It preserves the private-preview and server-header requirements without inferring removal or prohibition. The subscription scope, trial update and removal rules, server validation, client error handling, sandbox testing and Payment Intents alternative are supported by the supplied evidence. All five quotes match the November guide. The reciprocal Checkout link reaches the dated contribution, and its warning correctly limits the yearly upsell example’s demonstrated effects.",
+    "required_changes": [],
+    "review_scope": "full",
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "payments-advanced-dynamically-update-trials"
+    ]
+  }
+}

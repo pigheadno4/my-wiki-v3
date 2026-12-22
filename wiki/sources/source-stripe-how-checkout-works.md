@@ -2,10 +2,12 @@
 title: "Stripe: How Checkout Works"
 type: source
 date_ingested: 2026-04-20
-date_updated: 2026-12-02
+date_updated: 2026-12-21
 canonical_url: https://docs.stripe.com/payments/checkout/how-checkout-works
 original_format: webpage
 raw_files:
+  - "stripe-payments-checkout-guest-customers-2026-11-07.md"
+  - "stripe-payments-checkout-compliant-promotional-emails-2026-11-07.md"
   - "stripe-changelog-clover-2025-09-30-postal-code-in-card-form-for-non-us-countries-2026-11-07.md"
   - "stripe-how-checkout-works-2025.md"
   - "stripe-checkout-customization-2025.md"
@@ -21,6 +23,28 @@ raw_files:
   - "stripe-checkout-guest-customers-2025.md"
 tags: [stripe, checkout, checkout-sessions, hosted, embedded, elements, features, mixed-cart, adaptive-pricing, billing-address, shipping-address, phone-number, name-collection, promotional-emails, consent, compliance, gdpr, inventory, session-expiry, adjustable-quantity, pay-what-you-want, donations, tips]
 ---
+
+## November 2026 · payments/checkout/guest-customers
+
+The November 7, 2026 Checkout guide explains how Stripe groups completed guest payments in the Dashboard and distinguishes guest transactions from payments associated with a customer-configured Account or Customer.
+
+- Passing `customer_account` or `customer` enables Checkout to prefill customer information and associate the payment or subscription with that customer. If neither is supplied, `customer_creation` controls whether Checkout automatically creates a customer-configured `Account` or `Customer` at Session confirmation. (L13–15)
+- Guest groups are read-only. Stripe does not save guest payment methods or allow new charges against guests. For future use, create a customer-configured Account or Customer and save the payment method. (L11)
+- Stripe groups guest payments by shared card, email or phone. For credit card payments, it uses the card number, so different people sharing a card appear under one guest identity. (L9, L23)
+- Export guest data from the Dashboard’s Customers tab. Payments exports exclude guest information. If the Guests tab is empty, check whether the integration specifies a customer when creating Sessions. (L31–35)
+
+> [!warning] Contradiction
+> The earlier Customer-only description is too narrow. A Session can use an existing customer-configured Account without creating a Customer. The guide’s opening statement about Sessions that create no new customer is qualified by its final rule. Only payments without a specific customer association qualify as guest payments. (L9, L13–15, L35)
+
+## November 2026 · payments/checkout/compliant-promotional-emails
+
+The November 7, 2026 guide explains how merchants should handle Checkout promotional email permissions, abandoned-cart recovery, unsubscribe requests and privacy disclosures. Applicable consent rules vary by country, and Stripe advises consulting legal counsel when unsure.
+
+- For US businesses and customers, the guide generally describes an opt-out approach that requires offering an opt-out and honoring unsubscribe requests. Many other jurisdictions require affirmative consent. Checkout considers the Stripe account jurisdiction and customer IP address. It defaults to an unchecked box if either location indicates that affirmative consent is required or advisable. (L9–11, L19–21)
+- For recovery emails, merchants receive a prospect’s address only if the prospect entered it and the address is validated and the checkbox checked at Session expiry. Stripe recommends using these addresses only for recovery and limiting broader campaigns to customers who completed a purchase and consented. (L23)
+- Even with Checkout permission, do not send promotional emails if the customer objects or the merchant has another reason to believe the customer opposes that use of their data. After an unsubscribe, promotional emails should resume only if the customer subsequently expresses consent. (L25–31)
+- Every promotional email must identify the sender and offer a way to unsubscribe. Merchants must honor requests promptly. Withdrawal should be as easy as consent, through the merchant’s website or accessible customer service. Stripe redirects customers seeking deletion or an end to promotional use to the merchant, who is responsible for responding and honoring the requests. (L29–33)
+- Merchants must disclose promotional data collection and use in their privacy notices. Using information from the checkbox for purposes beyond news and promotional emails requires explicit rights obtained separately. Stripe recommends reviewing the privacy policy before enabling the feature. It should cover collection, retention, use and sharing of data from prospects who never complete a purchase. Stripe also advises explaining how Checkout preferences affect promotional emails. (L39–41)
 
 ## Summary
 
@@ -166,6 +190,10 @@ These points summarize Stripe's separate April 20, 2026 promotional-email guide,
 
 ## Raw Sources
 
+- [[raw/stripe-payments-checkout-guest-customers-2026-11-07|payments/checkout/guest-customers · 2026-11-07]]
+
+- [[raw/stripe-payments-checkout-compliant-promotional-emails-2026-11-07|payments/checkout/compliant-promotional-emails · 2026-11-07]]
+
 - [[raw/stripe-changelog-clover-2025-09-30-postal-code-in-card-form-for-non-us-countries-2026-11-07|September 30, 2025 Clover regional card postal codes changelog]]
 - [[raw/stripe-how-checkout-works-2025|stripe-how-checkout-works-2025]] — Full How Checkout Works: 3 captured modes, 26-row Hosted feature table, mixed cart, session expiry, save payment details, guest customers, Checkout for agents (371 lines, 2 MP4 + 1 PNG)
 - [[raw/stripe-checkout-customization-2025|stripe-checkout-customization-2025]] — Customize Checkout: 4 sub-pages (Appearance, Card brands, Custom domain, Product images); custom domain applies to Checkout + Payment Links + customer portal
@@ -181,5 +209,39 @@ These points summarize Stripe's separate April 20, 2026 promotional-email guide,
 - [[raw/stripe-checkout-guest-customers-2025|stripe-checkout-guest-customers-2025]] — Guest customers: sessions without Customer object; grouped by card/email/phone; read-only, no new charges; customer_creation param; Customers tab export only
 
 ## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-collect-additional-info-2026-11-07|payments/checkout/collect-additional-info · 2026-11-07]]
+
+- [[raw/stripe-payments-checkout-custom-domains-2026-11-07|payments/checkout/custom-domains · 2026-11-07]]
+  - Stripe-hosted page `?payment-ui=stripe-hosted` (uncollected)
+  - Full embedded page `?payment-ui=embedded-page` (uncollected)
+
+- [[raw/stripe-payments-checkout-managing-limited-inventory-2026-11-07|payments/checkout/managing-limited-inventory · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-name-collection-2026-11-07|payments/checkout/name-collection · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-pay-what-you-want-2026-11-07|payments/checkout/pay-what-you-want · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-phone-numbers-2026-11-07|payments/checkout/phone-numbers · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-product-catalog-2026-11-07|payments/checkout/product-catalog · 2026-11-07]]
+
+- [[raw/stripe-payments-checkout-promotional-emails-consent-2026-11-07|payments/checkout/promotional-emails-consent · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-collect-addresses-2026-11-07|payments/collect-addresses · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
 
 - [[raw/stripe-payments-checkout-how-checkout-works-2026-11-07|2026-11-07 Checkout variant index]] — navigation-only capture linking Full hosted page (`payment-ui=stripe-hosted`), Full embedded page (`embedded-page`), Embedded form (`checkout-form`), and Elements (`checkout-elements`); no linked body or runtime behavior was captured.

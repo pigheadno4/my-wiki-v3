@@ -1,0 +1,215 @@
+{
+  "order": {
+    "job_id": "payments-machine-mpp-sessions",
+    "canonical_url": "https://docs.stripe.com/payments/machine/mpp/sessions",
+    "raw_path": "raw/stripe-payments-machine-mpp-sessions-2026-11-07.md",
+    "raw_sha256": "d4af36406807c523ff86be77d1bac5ec8ece05bf0bc9e1ccd7cda3d9420977d6",
+    "raw_lines": 182,
+    "complete_lines": [
+      1,
+      182
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-machine-payments",
+      "stripe-agentic-commerce",
+      "stripe-stablecoin-payments",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2"
+    ],
+    "sources": [
+      "source-stripe-machine-payments",
+      "source-stripe-machine-payments-mpp",
+      "source-stripe-machine-payments-mpp-quickstart",
+      "source-stripe-payments",
+      "source-stripe-api-account-sessions"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts"
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-machine-mpp-sessions",
+          "start": 1797855334.35433,
+          "end": 1797855377.724746,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 43.370415925979614,
+          "bytes": 25306,
+          "usage": {
+            "input_tokens": 23560,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 681,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ac94bb65f924bce50cd2ada61085bf4ec803cdfb47e748b54d0fe41396b68d33",
+          "session_sha256": "27e2ad6f21563727de83caf05945fdbbd23743d744c4ac81b308218dfd4496de",
+          "answer_sha256": "9f37b070c27adbb73d652c928ba2ddccdb752217192ae3acca17f9976c267ef9"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The agent deposits funds into escrow on-chain when it opens the session.",
+              "location": "L34"
+            },
+            {
+              "text": "Stripe verifies each PaymentIntent amount against the on-chain settlement amount rounded down to the cent, so any sub-cent remainder, such as when a client closes a session, is forfeited.",
+              "location": "L36"
+            },
+            {
+              "text": "Use a shared `AtomicStore` before production.",
+              "location": "L126"
+            },
+            {
+              "text": "You can’t use `hostedFeePayer` with Connect integrations.",
+              "location": "L128"
+            },
+            {
+              "text": "When your handler returns a `text/event-stream` response, `mppx` charges the client for each event.",
+              "location": "L172"
+            }
+          ],
+          "title": "Accept streaming payments with MPP sessions on Tempo",
+          "summary": "The November 7, 2026 guide describes how an agent authorizes a maximum deposit on Tempo and a server meters streamed output against that deposit in increments as small as 0.000001 USDC. The server periodically settles accumulated usage to its Stripe balance in whole cents.",
+          "details": "- The agent locks funds in on-chain escrow and submits a request with a voucher. Once usage reaches the configured threshold, the server settles on Tempo and creates a `transaction_verification` PaymentIntent after on-chain confirmation. The server’s operator signs settlements without needing to hold funds. (L24–34, L75–80)\n- Stripe rounds the on-chain settlement amount down to the cent for PaymentIntent verification. Any sub-cent remainder is forfeited, including when a client closes a session. The guide recommends a whole-cent settlement amount evenly divisible by the unit price to avoid forfeiture during scheduled settlements. (L36, L44, L132)\n- The deposit-address request and Node.js server example use `2026-07-29.preview`. The server uses the Stripe profile ID as `networkId`. A sandbox key sets `livemode` to `false` and selects Tempo testnet. Gasless transactions require a Tempo deposit address belonging to the same account as the API key. `hostedFeePayer` excludes Connect integrations. (L54–65, L106–128)\n- `Store.memory()` supports a single process. The guide recommends a shared `AtomicStore` before production. (L123–126)\n- The Hono example gates `POST /validate-csv` with `mppx.session`, suggests a 0.05 USD deposit, charges 0.001 USD per data row and schedules settlement every 0.01 USD. It emits one server-sent event per row. For `text/event-stream` responses, the middleware charges per event, handles the HTTP `402` challenge and session, and issues MPP receipts distinct from Stripe receipts. The guide includes a sandbox validation command. (L132–177)",
+          "concept_note": "November 2026 MPP sessions guide for Tempo escrow, per-event streaming charges, whole-cent settlement and sub-cent forfeiture.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-machine-mpp-sessions",
+          "start": 1797855377.727741,
+          "end": 1797855402.6924741,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 24.964733123779297,
+          "bytes": 27550,
+          "usage": {
+            "input_tokens": 24169,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 157,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "47ad0c9e537ee6539f545426bf87e824cb8c902901d03aa18fd4d00ff8436f1e",
+          "session_sha256": "3bdc4c9f4fce041420f32647b01d8fdfe780b16b1761ad1972cadc3b4ca01c03",
+          "answer_sha256": "e60183efa0be537a8b5d049851266346958b17eb834200b29d833f4477e6dfc8"
+        },
+        "result": {
+          "job_id": "payments-machine-mpp-sessions",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November source accurately describes Tempo escrow, per-event metering, settlement confirmation, PaymentIntent verification and sub-cent forfeiture. It preserves the preview API version, sandbox behavior, gasless restrictions, production storage guidance and example-specific pricing. All five quotes match the supplied raw. The separate source and reciprocal concept link make the session-specific guidance discoverable without claiming live execution or account eligibility.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "payments-machine-mpp-sessions"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "payments-machine-mpp-sessions",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Accept streaming payments with MPP sessions on Tempo\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/machine/mpp/sessions\"\nraw_files:\n  - \"stripe-payments-machine-mpp-sessions-2026-11-07.md\"\ntags: [stripe, machine-payments]\n---\n\n## Overview\n\nThe November 7, 2026 guide describes how an agent authorizes a maximum deposit on Tempo and a server meters streamed output against that deposit in increments as small as 0.000001 USDC. The server periodically settles accumulated usage to its Stripe balance in whole cents.\n\n## Key takeaways and detail locators\n\n- The agent locks funds in on-chain escrow and submits a request with a voucher. Once usage reaches the configured threshold, the server settles on Tempo and creates a `transaction_verification` PaymentIntent after on-chain confirmation. The server’s operator signs settlements without needing to hold funds. (L24–34, L75–80)\n- Stripe rounds the on-chain settlement amount down to the cent for PaymentIntent verification. Any sub-cent remainder is forfeited, including when a client closes a session. The guide recommends a whole-cent settlement amount evenly divisible by the unit price to avoid forfeiture during scheduled settlements. (L36, L44, L132)\n- The deposit-address request and Node.js server example use `2026-07-29.preview`. The server uses the Stripe profile ID as `networkId`. A sandbox key sets `livemode` to `false` and selects Tempo testnet. Gasless transactions require a Tempo deposit address belonging to the same account as the API key. `hostedFeePayer` excludes Connect integrations. (L54–65, L106–128)\n- `Store.memory()` supports a single process. The guide recommends a shared `AtomicStore` before production. (L123–126)\n- The Hono example gates `POST /validate-csv` with `mppx.session`, suggests a 0.05 USD deposit, charges 0.001 USD per data row and schedules settlement every 0.01 USD. It emits one server-sent event per row. For `text/event-stream` responses, the middleware charges per event, handles the HTTP `402` challenge and session, and issues MPP receipts distinct from Stripe receipts. The guide includes a sandbox validation command. (L132–177)\n\n## Related\n\n- [[stripe]]\n- [[stripe-machine-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-machine-mpp-sessions-2026-11-07|payments/machine/mpp/sessions · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "The agent deposits funds into escrow on-chain when it opens the session.",
+            "location": "L34"
+          },
+          {
+            "text": "Stripe verifies each PaymentIntent amount against the on-chain settlement amount rounded down to the cent, so any sub-cent remainder, such as when a client closes a session, is forfeited.",
+            "location": "L36"
+          },
+          {
+            "text": "Use a shared `AtomicStore` before production.",
+            "location": "L126"
+          },
+          {
+            "text": "You can’t use `hostedFeePayer` with Connect integrations.",
+            "location": "L128"
+          },
+          {
+            "text": "When your handler returns a `text/event-stream` response, `mppx` charges the client for each event.",
+            "location": "L172"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "payments-machine-mpp-sessions",
+              "target_path": "wiki/concepts/stripe-machine-payments.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-payments-machine-mpp-sessions]] — November 2026 MPP sessions guide for Tempo escrow, per-event streaming charges, whole-cent settlement and sub-cent forfeiture.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-payments-machine-mpp-sessions-2026-11-07.md",
+        "raw_sha256": "d4af36406807c523ff86be77d1bac5ec8ece05bf0bc9e1ccd7cda3d9420977d6",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "The agent deposits funds into escrow on-chain when it opens the session.",
+          "line": 34
+        },
+        {
+          "text": "Stripe verifies each PaymentIntent amount against the on-chain settlement amount rounded down to the cent, so any sub-cent remainder, such as when a client closes a session, is forfeited.",
+          "line": 36
+        },
+        {
+          "text": "Use a shared `AtomicStore` before production.",
+          "line": 126
+        },
+        {
+          "text": "You can’t use `hostedFeePayer` with Connect integrations.",
+          "line": 128
+        },
+        {
+          "text": "When your handler returns a `text/event-stream` response, `mppx` charges the client for each event.",
+          "line": 172
+        }
+      ],
+      "input": {
+        "job_id": "payments-machine-mpp-sessions",
+        "canonical_url": "https://docs.stripe.com/payments/machine/mpp/sessions",
+        "raw_path": "raw/stripe-payments-machine-mpp-sessions-2026-11-07.md",
+        "raw_sha256": "d4af36406807c523ff86be77d1bac5ec8ece05bf0bc9e1ccd7cda3d9420977d6",
+        "complete_lines": [
+          1,
+          182
+        ],
+        "target": "wiki/sources/source-stripe-payments-machine-mpp-sessions.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-machine-payments.md",
+        "concept_sha256": "4790a95bf6c476d786422322b25f1a9d7e5b3193bd86e11b27eaa879e11e87e1",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

@@ -77,3 +77,11 @@ The release leaves account eligibility, status detail codes, event payload and d
 - [[raw/stripe-changelog-endive-2026-09-30-satispay-payments-capability-for-accounts-v2-api-2026-11-07|September 30, 2026 Endive Satispay Accounts v2 capability changelog]]
 - [[raw/stripe-payments-satispay-2026-11-07]] — November 7, 2026 full Satispay method guide
 - [[raw/stripe-satispay-2025]] — May 8, 2026 full Satispay method guide and captured demonstration
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-satispay-set-up-future-payments-2026-11-07|payments/satispay/set-up-future-payments · 2026-11-07]] — Web guides for saving Satispay details and charging customers later
+  - Stripe-hosted page `?web-or-mobile=web&payment-ui=stripe-hosted` (uncollected)
+  - Direct API `?web-or-mobile=web&payment-ui=direct-api` (uncollected)

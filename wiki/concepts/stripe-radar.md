@@ -260,6 +260,39 @@ See [[source-stripe-radar-sessions]].
 
 ## Sources
 
+- [[source-stripe-radar-reviews#November 2026 · radar/transaction-reviews]] — November 2026 Radar transaction reviews guide covering plan-dependent Dashboard access, payment method exclusions, Smart Refunds, capture decisions and reviewer assignments.
+
+> [!warning] Contradiction
+> Related Payments used email address in the transaction reviews guide and customer ID in the dedicated Risk Insights guide. The difference remained unresolved. See [[source-stripe-radar-reviews#November 2026 · radar/transaction-reviews]].
+
+- [[source-stripe-radar-risk-evaluation#November 2026 · radar/transaction-risk-prevention]] — November 2026 transaction risk prevention guide covering specialized fraud models, plan-dependent scores and review, Charge outcomes and post-refund fraud reporting.
+
+> [!warning] Contradiction
+> The earlier summary generalized review and authorization examples. November qualified elevated-risk review by plan and did not guarantee authorization for normal, unevaluated or unknown risk. See [[source-stripe-radar-risk-evaluation#November 2026 · radar/transaction-risk-prevention]].
+
+- [[source-stripe-radar-account-farming]] — November 2026 Radar Pro preview guide to account farming risk levels, primary factors and custom blocking rules for card payments.
+- [[source-stripe-radar-account-fraud-prevention]] — November 2026 Connect Dashboard guide to Radar account investigations, identity verification, enforcement and reserves, with private-preview Treasury reviews.
+- [[source-stripe-radar-account-security-events]] — November 2026 private-preview guide to reporting customer account security events and MFA challenge outcomes through AccountActivity.
+- [[source-stripe-radar-fraud-alerts#November 2026 · radar/analytics/transaction-fraud-alerts]] — May and November 2026 Radar fraud alert guides covering notifications, Dashboard investigation and dated plan conditions for responding to potential attacks.
+- [[source-stripe-radar-bot-abuse#November 2026 · radar/bot-abuse]] — May and November 2026 Bot Abuse Prevention guides covering May Sigma access and November Radar Pro scoring and automatic threshold blocking across four integrations.
+
+> [!warning] Contradiction
+> The earlier Checkout-only summary overstated the May guide’s scope. November documented four integrations for bot scoring and automatic blocking. See [[source-stripe-radar-bot-abuse#November 2026 · radar/bot-abuse]].
+
+- [[source-stripe-radar-customer-abuse-prevention]] — November 2026 customer abuse prevention overview covering account activity and risk, trial and billing interventions, and payment rules for bots, refund abuse and account farming.
+- [[source-stripe-radar-customer-account-activity]] — November 2026 guide to standalone registration and login activity reporting, device data, event timing and sandbox verification.
+- [[source-stripe-radar-customer-evaluation#November 2026 · radar/customer-account-evaluations]] — November 2026 v2 Signals preview guide to registration and login evaluations, Radar Session fallback, decision reporting and Dashboard interpretation.
+- [[source-stripe-radar-customer-labeling]] — November 2026 private-preview guide to reporting customer review outcomes, restrictions and suspensions through Account Activities.
+- [[source-stripe-radar-customer-risk]] — November 2026 Radar Pro private-preview guide to Customer-level fraud and abuse assessments, payment rules, Sigma investigations and asynchronous AccountSignal retrieval.
+- [[source-stripe-radar-free-trial-abuse#November 2026 · radar/free-trial-abuse]] — November 2026 Radar free trial abuse guide covering integration prerequisites, Dashboard activation order and Sigma monitoring.
+
+> [!warning] Contradiction
+> May described automatic detection outside Checkout Sessions and grouped the Subscriptions API with metadata-assisted integrations. November scoped the examples to Checkout Sessions and required a separate one-time Subscriptions API code change. See [[source-stripe-radar-free-trial-abuse#November 2026 · radar/free-trial-abuse]].
+
+- [[source-stripe-radar-issuing#November 2026 · radar/issuing-authorization-risk-prevention]] — November 2026 Radar for Issuing guide on authorization risk scores and levels, supported card types and preview access requests.
+- [[source-stripe-radar-payment-delinquency-exposure]] — November 2026 early-access guide to connected-account payment delinquency exposure, preview API retrieval, business-specific dispute weighting and loss given default.
+- [[source-stripe-radar-refund-abuse]] — November 2026 refund abuse prevention guide covering policy-specific risk levels, card-only automatic blocking, custom payment rules and the refund-time enforcement preview.
+
 - [[source-stripe-radar-how-it-works]] — May Radar labels and November plan matrices, method screening, Billing renewals and Connect fee attribution
 - [[source-stripe-radar-optimize-risk-factors]] — Stripe’s estimated model impact, three recommended integration rows with blank captured completeness cells, and dated hosted-script and charge-free setup guidance.
 - [[source-stripe-radar-sessions]] — Radar Sessions: when to use, integration flow, on/off-session attachment strategy

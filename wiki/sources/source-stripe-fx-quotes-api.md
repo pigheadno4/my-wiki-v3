@@ -2,15 +2,30 @@
 title: "Enable Currency Conversion Using the FX Quotes API"
 type: source
 date_ingested: 2026-04-21
-date_updated: 2026-12-02
+date_updated: 2026-12-21
 canonical_url: "https://docs.stripe.com/payments/custom/localize-prices/fx-quotes-api"
 original_format: webpage
 raw_files:
+  - "stripe-payments-currencies-localize-prices-fx-quotes-api-2026-11-07.md"
   - "stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07.md"
   - "stripe-payments-custom-localize-prices-fx-quotes-api-2026-11-07.md"
   - "stripe-fx-quotes-api-2025.md"
 tags: [stripe, fx-quotes, currency-conversion, localization, payment-intents, exchange-rate, preview]
 ---
+
+## November 2026 · payments/currencies/localize-prices/fx-quotes-api
+
+The November 7, 2026 currencies guide describes how merchants can use the preview FX Quotes API to set localized prices, choose who bears FX fees and attach a locked rate to a PaymentIntent. It specifies separate payment and transfer thresholds for early quote invalidation.
+
+- The Ruby example uses `stripe 20.1.0-beta.1`. Both Ruby and direct API examples use `2026-09-30.preview`. Only the initial EUR-to-GBP curl example includes `Stripe-Account`. The later USD-to-GBP quote and PaymentIntent requests omit it (L24–49, L109–132).
+- Divide the home price by `exchange_rate` to pass the FX fee to the customer or by `base_rate` to absorb it. International payment method fees can also apply. The supported currency groups and lock duration determine the premium, with Group 2 pricing for mixed pairs. `none` retrieves a live informational rate without a lock fee (L54–91, L99–101, L149–160).
+- An extended quote can become invalid before `lock_expires_at` if the rate exceeds the applicable threshold of 3.5% for payments or 1% for transfers. Its `lock_status` becomes `expired`. Stripe sends `fx_quote.expired` for both expiry and significant drift. Attaching an expired quote returns HTTP 400. Stripe recommends obtaining a fresh quote and updating prices (L97–105, L141–143).
+- The mid-market fallback covers some non-card payments taking longer than 24 hours when the quote expires or significant market changes make it unusable. Disputes and refunds convert back to the presentment currency at the current rate (L137, L145–147).
+- All 18 listed regions support five-minute and one-hour payment locks. Only CA, EU, GI, NO, CH, GB and US also support day-long payment locks. BR, IN, JP, MY and TH lack transfer support. The remaining regions offer five-minute and one-hour transfer locks. Informational quotes follow each region’s supported usage types (L162–185).
+- The guide links to terms and invites requests for longer locks or country support. It does not establish a change to earlier access, merchant category or commercial-use restrictions (L187–201).
+
+> [!warning] Contradiction
+> The earlier example caveat applies to the custom guide captured on the same date. The currencies guide consistently requests `hour` and converts 100 GBP at 0.8 to 125 USD, sending `amount=12500` in USD minor units with `fx_quote`. The custom guide’s `day` and `amount=125` examples should remain distinct (L109–139).
 
 ## Summary
 
@@ -84,6 +99,8 @@ The November wording says the two fee groups cover currencies **supported by the
 - [[stripe-adaptive-pricing]] — automatic localization alternative.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-currencies-localize-prices-fx-quotes-api-2026-11-07|payments/currencies/localize-prices/fx-quotes-api · 2026-11-07]]
 
 - [[raw/stripe-changelog-basil-2025-04-30-fx-quote-api-2026-11-07|April 30, 2025 FX Quote API preview changelog]]
 - [[raw/stripe-payments-custom-localize-prices-fx-quotes-api-2026-11-07]] — full webpage capture fetched 2026-11-07 (229 lines).

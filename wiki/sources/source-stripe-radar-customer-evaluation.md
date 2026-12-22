@@ -2,15 +2,31 @@
 title: "Stripe — Multi-Account and Account Sharing Abuse Evaluation"
 type: source
 date_ingested: 2026-05-10
-date_updated: 2026-12-01
+date_updated: 2026-12-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/radar/customer-account-evaluations"
 raw_files:
+  - "stripe-radar-customer-account-evaluations-2026-11-07.md"
   - "stripe-api-radar-customer-evaluation-create-2026-11-07.md"
   - "stripe-api-radar-customer-evaluation-object-2026-11-07.md"
   - "stripe-api-radar-customer-evaluation-report-2026-11-07.md"
   - "stripe-radar-customer-evaluation-2026.md"
 tags: [stripe, radar, customer-evaluation, multi-accounting, account-sharing, fraud, registration, login, upfunnel]
 ---
+
+## November 2026 · radar/customer-account-evaluations
+
+The November 7, 2026 guide described using the v2 Signals API to assess registration and login abuse before collecting payment information. It documented sandbox access on any Radar plan, live use with Radar Pro or a Radar Pro trial, and retrieval for up to 90 days after creation (lines 7–18). Its `2026-10-28.preview` AccountEvaluation examples do not establish equivalence with or replacement of the separate `2026-10-28.endive` Customer Evaluation Create examples.
+
+- The guide instructed the client to capture device metadata with Stripe.js and send the Radar Session token to the server shortly before evaluation. If session creation failed or timed out, the server could supply the user’s IP in `client_details.data` instead of `client_details.radar_session`, optionally adding `user_agent` and `referrer`. Stripe described IP-only scores as less accurate (lines 57–93).
+- The server examples posted to `/v2/signals/account_evaluations` with `account_details.customer`, `requested_signals` and the attempt in `account_activity_details`. Registration requested `user_multi_accounting` and login requested `user_account_sharing` using the same Customer ID. These two signals returned scores synchronously in `evaluated_signals` with an empty `pending_signals` array, so the business could act without polling or waiting for a webhook (lines 95–166).
+- The guide paired scores of 0–64 with `normal`, 65–74 with `elevated` and 75–100 with `highest`. The business decided whether to allow access, add friction or block. The guide listed Customer email fixtures for sandbox testing (lines 48–52, 168–176 and 246–254).
+- If a Customer or Account could not be created at registration, the guide allowed `account_details.data.contact_email` in place of the object ID. An entityless request had to include the current attempt and `client_details` because Stripe could not look up prior activity. The guide required payments to reuse the Customer ID supplied for evaluation but left payment linkage after an entityless evaluation unexplained (lines 178–212 and 256–270).
+- After acting, the business reported `allowed`, `restricted` or `blocked` by creating an `AccountActivity` of type `*_decision` referencing the evaluation. The preview example posted a blocked `registration_decision` to `/v2/signals/account_activities` (lines 214–244).
+- Evaluations could take up to two days to appear in the Dashboard’s **Customer account fraud** overview. The guide directed readers to the individual signup and login views for recent results. Without a reported outcome filter, the abuse rate covered the entire selected period regardless of other filters. With that filter, it covered matching evaluations only. The reported outcome rate measured the share of matching evaluations with a reported decision (lines 272–285).
+- The integration health indicator covered missing email, Radar Session or IP data over seven days. Abuse reasons alone did not confirm abuse. Account sharing supported only **Disposable email**, and an empty reason did not rule out risk (lines 287–300).
+
+- [[stripe]]
 
 ## Summary
 
@@ -83,6 +99,8 @@ The object illustration shows a live-mode registration with `events: null`, a `m
 - [[source-stripe-radar-sessions]] — Radar Sessions (prerequisite for Customer Evaluation)
 
 ## Raw Sources
+
+- [[raw/stripe-radar-customer-account-evaluations-2026-11-07|radar/customer-account-evaluations · 2026-11-07]]
 
 - [[raw/stripe-api-radar-customer-evaluation-create-2026-11-07|November Create a customer evaluation API, 2026-11-07]]
 - [[raw/stripe-api-radar-customer-evaluation-object-2026-11-07|November Customer Evaluation object, 2026-11-07]]

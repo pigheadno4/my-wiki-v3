@@ -1,0 +1,218 @@
+{
+  "order": {
+    "job_id": "payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api",
+    "canonical_url": "https://docs.stripe.com/payments/meal-vouchers/fr-meal-vouchers/set-up-restaurant-api",
+    "raw_path": "raw/stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api-2026-11-07.md",
+    "raw_sha256": "8e0041e63832a003cf960a64fd947f8fca9dc42a2338f2fab85ee723dbe2938e",
+    "raw_lines": 361,
+    "complete_lines": [
+      1,
+      361
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-fr-meal-vouchers",
+      "stripe-vouchers",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods"
+    ],
+    "sources": [
+      "source-stripe-fr-meal-vouchers-setup-restaurant",
+      "source-stripe-fr-meal-vouchers-connect",
+      "source-stripe-fr-meal-vouchers",
+      "source-stripe-vouchers",
+      "source-stripe-payments",
+      "source-stripe-fr-meal-vouchers-accept-payment"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts"
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api",
+          "start": 1797855337.5704849,
+          "end": 1797855380.835567,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 43.265082120895386,
+          "bytes": 36916,
+          "usage": {
+            "input_tokens": 26250,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1043,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "b5fb7968c989f87520a8a828dab494fc7629f1e69bb43c05089358fef684a72b",
+          "session_sha256": "1b00210e52b97380bf5d950096d6ac21fd45a6fc2af61d917a80e5b82c7ad21a",
+          "answer_sha256": "61808838f69d84556db772c390f09db7d3b7e37c9405d310e3a832cb3baffcea"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "This feature requires preview [Stripe version](https://docs.stripe.com/sdks/set-version.md) `2026-05-27.preview` or later.",
+              "location": "L39"
+            },
+            {
+              "text": "You don’t need to complete account-level onboarding steps for French meal vouchers—each physical location onboards individually.",
+              "location": "L102"
+            },
+            {
+              "text": "Conecs can provide the list of supported issuers before onboarding is fully complete, so you might receive a `payment_location.updated` event before the capability becomes `active`.",
+              "location": "L172"
+            },
+            {
+              "text": "During re-onboarding, the location’s capability status reverts to `pending` and you can’t accept meal vouchers payments until the new onboarding completes.",
+              "location": "L310"
+            },
+            {
+              "text": "A capability moves to `active` as soon as all required location fields are valid.",
+              "location": "L344"
+            }
+          ],
+          "title": "Set up a restaurant for French meal vouchers with the Payment Locations API",
+          "summary": "The November 7, 2026 private preview guide covers API onboarding for French restaurants accepting Bimpli, Pluxee and Up Déjeuner vouchers. Each branch needs its own Payment Location and an active `fr_meal_vouchers_conecs_payments` capability before it can accept vouchers.",
+          "details": "- Obtain a CNTR license and contract with each issuer you intend to support. Access is by waitlist. The guide requires `2026-05-27.preview` or later and describes private preview SDK support, private parameters and custom requests for SDKs without native support. (L11–27, L37–49)\n- Create a `PaymentLocation` for each branch using its 14-digit SIRET and a postal code matching the CNTR registration. The country cannot change after creation. Save the returned `loc_` ID for onboarding and PaymentIntents. (L51–98)\n- Request `fr_meal_vouchers_conecs_payments` with `location` and `requested=true` for each location. No account-level voucher onboarding is required. The guide estimates 1–2 business days for Conecs processing while the capability is `pending` with `pending.onboarding`. (L100–128)\n- Poll the capability or listen for `payment_location_capability.updated` to track status and requirements. `payment_location.updated` reports issuer-list changes independently. Issuers can appear before activation, so wait for capability status `active` before accepting vouchers. (L131–172, L198)\n- For Stripe validation or Conecs errors, inspect `requirements.currently_due` and `requirements.errors`. Supply a missing `business_registration.siret` or correct a mismatched `address.postal_code` on the existing location. A nonexistent or unapproved SIRET can also leave the capability `pending` with `requirements.fields_needed`. Correct a wrong SIRET on the location. If the SIRET is correct and CNTR registration is outstanding, Stripe resumes onboarding automatically after Conecs processes registration. (L202–283)\n- After onboarding, Stripe blocks changes that trigger review, including SIRET or address changes, by default. Passing `onboarding_data_update_acknowledged=true` permits the change and returns the capability to `pending`. Voucher acceptance pauses until reactivation. (L285–310)\n- When a connected account is the merchant of record, use its `Stripe-Account` header both to create the location and to request the capability. (L312–340)\n\n> [!warning] Contradiction\n> The setup guide includes destination charges with `on_behalf_of` as a merchant-of-record example (L314). The French meal vouchers concept records that the Connect payment guide excludes destination charges. The onboarding example does not establish support for processing voucher destination charges.\n\n- Only in the sandbox does Stripe simulate Conecs without a network call and activate immediately when all required fields are valid. The API fixture pairs `42424242842427` with `75009` for activation. Another valid postal code with that SIRET simulates a mismatch. Any other valid SIRET with a valid postal code simulates a nonexistent or unapproved SIRET. Both errors leave the capability `pending` with `requirements.fields_needed`. (L342–354)",
+          "concept_note": "November 2026 private preview Payment Locations API guide for per-branch voucher onboarding, capability monitoring, corrections, Connect account headers and sandbox fixtures.",
+          "warnings": [
+            "The destination-charge example at L314 concerns merchant-of-record onboarding and conflicts with the Connect payment scope recorded in the concept."
+          ],
+          "concept_warning": "The setup API guide mentions destination charges with `on_behalf_of` as an onboarding example, while the Connect payment guide excludes voucher destination charges."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api",
+          "start": 1797855380.83836,
+          "end": 1797855403.2279592,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 22.389599084854126,
+          "bytes": 41417,
+          "usage": {
+            "input_tokens": 26531,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 148,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "9840e3713c0d78e0a7742042b05c36777f7ff862dc87233c993fc05090f58a7b",
+          "session_sha256": "b207da4d0eee94b0935698592da3c9e1137ecf5d6c9eed69f52b826d9784852c",
+          "answer_sha256": "5c396d8c1e80eca99f007da28507a40213aa79d889813e7ab9f2c8557a2cee35"
+        },
+        "result": {
+          "job_id": "payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately captures the November private preview requirements, per-location onboarding, independent webhook events, activation criteria, field-specific corrections, re-onboarding restrictions, Connect headers and sandbox fixtures. All five quotes match the supplied raw. The source and proposed concept update preserve the distinction between the destination-charge onboarding example and the Connect payment restrictions. The separate API source and reciprocal concept link are appropriate.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Set up a restaurant for French meal vouchers with the Payment Locations API\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/meal-vouchers/fr-meal-vouchers/set-up-restaurant-api\"\nraw_files:\n  - \"stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api-2026-11-07.md\"\ntags: [stripe, fr-meal-vouchers]\n---\n\n## Overview\n\nThe November 7, 2026 private preview guide covers API onboarding for French restaurants accepting Bimpli, Pluxee and Up Déjeuner vouchers. Each branch needs its own Payment Location and an active `fr_meal_vouchers_conecs_payments` capability before it can accept vouchers.\n\n## Key takeaways and detail locators\n\n- Obtain a CNTR license and contract with each issuer you intend to support. Access is by waitlist. The guide requires `2026-05-27.preview` or later and describes private preview SDK support, private parameters and custom requests for SDKs without native support. (L11–27, L37–49)\n- Create a `PaymentLocation` for each branch using its 14-digit SIRET and a postal code matching the CNTR registration. The country cannot change after creation. Save the returned `loc_` ID for onboarding and PaymentIntents. (L51–98)\n- Request `fr_meal_vouchers_conecs_payments` with `location` and `requested=true` for each location. No account-level voucher onboarding is required. The guide estimates 1–2 business days for Conecs processing while the capability is `pending` with `pending.onboarding`. (L100–128)\n- Poll the capability or listen for `payment_location_capability.updated` to track status and requirements. `payment_location.updated` reports issuer-list changes independently. Issuers can appear before activation, so wait for capability status `active` before accepting vouchers. (L131–172, L198)\n- For Stripe validation or Conecs errors, inspect `requirements.currently_due` and `requirements.errors`. Supply a missing `business_registration.siret` or correct a mismatched `address.postal_code` on the existing location. A nonexistent or unapproved SIRET can also leave the capability `pending` with `requirements.fields_needed`. Correct a wrong SIRET on the location. If the SIRET is correct and CNTR registration is outstanding, Stripe resumes onboarding automatically after Conecs processes registration. (L202–283)\n- After onboarding, Stripe blocks changes that trigger review, including SIRET or address changes, by default. Passing `onboarding_data_update_acknowledged=true` permits the change and returns the capability to `pending`. Voucher acceptance pauses until reactivation. (L285–310)\n- When a connected account is the merchant of record, use its `Stripe-Account` header both to create the location and to request the capability. (L312–340)\n\n> [!warning] Contradiction\n> The setup guide includes destination charges with `on_behalf_of` as a merchant-of-record example (L314). The French meal vouchers concept records that the Connect payment guide excludes destination charges. The onboarding example does not establish support for processing voucher destination charges.\n\n- Only in the sandbox does Stripe simulate Conecs without a network call and activate immediately when all required fields are valid. The API fixture pairs `42424242842427` with `75009` for activation. Another valid postal code with that SIRET simulates a mismatch. Any other valid SIRET with a valid postal code simulates a nonexistent or unapproved SIRET. Both errors leave the capability `pending` with `requirements.fields_needed`. (L342–354)\n\n## Related\n\n- [[stripe]]\n- [[stripe-fr-meal-vouchers]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api-2026-11-07|payments/meal-vouchers/fr-meal-vouchers/set-up-restaurant-api · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "This feature requires preview [Stripe version](https://docs.stripe.com/sdks/set-version.md) `2026-05-27.preview` or later.",
+            "location": "L39"
+          },
+          {
+            "text": "You don’t need to complete account-level onboarding steps for French meal vouchers—each physical location onboards individually.",
+            "location": "L102"
+          },
+          {
+            "text": "Conecs can provide the list of supported issuers before onboarding is fully complete, so you might receive a `payment_location.updated` event before the capability becomes `active`.",
+            "location": "L172"
+          },
+          {
+            "text": "During re-onboarding, the location’s capability status reverts to `pending` and you can’t accept meal vouchers payments until the new onboarding completes.",
+            "location": "L310"
+          },
+          {
+            "text": "A capability moves to `active` as soon as all required location fields are valid.",
+            "location": "L344"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api",
+              "target_path": "wiki/concepts/stripe-fr-meal-vouchers.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api]] — November 2026 private preview Payment Locations API guide for per-branch voucher onboarding, capability monitoring, corrections, Connect account headers and sandbox fixtures.\n\n> [!warning] Contradiction\n> The setup API guide mentions destination charges with `on_behalf_of` as an onboarding example, while the Connect payment guide excludes voucher destination charges. See [[source-stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The destination-charge example at L314 concerns merchant-of-record onboarding and conflicts with the Connect payment scope recorded in the concept."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api-2026-11-07.md",
+        "raw_sha256": "8e0041e63832a003cf960a64fd947f8fca9dc42a2338f2fab85ee723dbe2938e",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "This feature requires preview [Stripe version](https://docs.stripe.com/sdks/set-version.md) `2026-05-27.preview` or later.",
+          "line": 39
+        },
+        {
+          "text": "You don’t need to complete account-level onboarding steps for French meal vouchers—each physical location onboards individually.",
+          "line": 102
+        },
+        {
+          "text": "Conecs can provide the list of supported issuers before onboarding is fully complete, so you might receive a `payment_location.updated` event before the capability becomes `active`.",
+          "line": 172
+        },
+        {
+          "text": "During re-onboarding, the location’s capability status reverts to `pending` and you can’t accept meal vouchers payments until the new onboarding completes.",
+          "line": 310
+        },
+        {
+          "text": "A capability moves to `active` as soon as all required location fields are valid.",
+          "line": 344
+        }
+      ],
+      "input": {
+        "job_id": "payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api",
+        "canonical_url": "https://docs.stripe.com/payments/meal-vouchers/fr-meal-vouchers/set-up-restaurant-api",
+        "raw_path": "raw/stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api-2026-11-07.md",
+        "raw_sha256": "8e0041e63832a003cf960a64fd947f8fca9dc42a2338f2fab85ee723dbe2938e",
+        "complete_lines": [
+          1,
+          361
+        ],
+        "target": "wiki/sources/source-stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-fr-meal-vouchers.md",
+        "concept_sha256": "2efbd070f20442d1f9a10ad3a740851be4d5e33ba2bfd1117333a0bf3ca3cbde",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

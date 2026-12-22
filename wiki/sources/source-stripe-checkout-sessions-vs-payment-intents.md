@@ -3,10 +3,26 @@ title: "Compare the Checkout Sessions and Payment Intents APIs"
 type: source
 date_ingested: 2026-04-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/checkout-sessions-and-payment-intents-comparison"
 raw_files:
+  - "stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-11-07.md"
   - "stripe-checkout-sessions-vs-payment-intents-2025.md"
 tags: [stripe, checkout-sessions, payment-intents, elements, comparison, adaptive-pricing, stripe-tax]
+date_updated: 2026-12-20
 ---
+
+## November 2026 · payments/checkout-sessions-and-payment-intents-comparison
+
+The November 7, 2026 Elements guide reaffirms the April 21 comparison’s recommendation to use Checkout Sessions with the Payment Element for most integrations. It clarifies client initialization and confirmation, and recommends Payment Intents only for businesses prepared to manage the entire checkout lifecycle and rebuild the capabilities they need.
+
+- **Client initialization and confirmation** (Compare the Checkout Sessions and Payment Intents APIs, L9). With `ui_mode: "elements"`, the Checkout Session’s `client_secret` initializes Checkout. React integrations import from `@stripe/react-stripe-js/checkout`, use `CheckoutElementsProvider` and confirm with `checkout.confirm()`. HTML integrations initialize with `stripe.initCheckoutElementsSdk`, mount the Payment Element, load Checkout actions with `checkout.loadActions()` and call `actions.confirm()`.
+- **Checkout ownership** (Choose the right API, L19–30). Checkout Sessions supports basic payment collection with `price_data` and more complex checkout flows. With Payment Intents, the merchant calculates the final amount, manages checkout state and maintains the checkout logic, including any currency conversion.
+- **Tax and subscriptions** (Choose the right API, L26, and Feature comparison, L37–38). Checkout Sessions supports Stripe Tax through `automatic_tax.enabled = true` and built-in subscription creation. With Payment Intents, tax calculation requires a separate Tax API integration and linking calculations. Subscription creation requires a separate Subscriptions integration.
+- **Other checkout features** (Feature comparison, L39–44). Checkout Sessions includes coupon and discount handling, shipping cost calculation, address collection, order summaries, receipts and dynamic inventory and line-item updates. Merchants using Payment Intents must implement the features they need, including manual discount, shipping and amount calculations or updates.
+- **Adaptive Pricing** (Choose the right API, L21–26). The November guide retains the earlier comparison’s Checkout Sessions exclusivity claim for Adaptive Pricing and adds that replicating equivalent functionality with Payment Intents requires significant effort.
+- **Expiration and webhooks** (Feature comparison, L45–46). The November table retains the earlier comparison’s distinction between automatic Checkout Session expiration after 24 hours and no automatic PaymentIntent expiration. It lists webhook events for the complete checkout lifecycle with Checkout Sessions and payment status events only with Payment Intents.
+
+See [[stripe-elements]].
 
 ## Summary
 
@@ -52,6 +68,11 @@ When assisting developers, default to Checkout Sessions + Payment Element. Only 
 - [[stripe-adaptive-pricing]] — Adaptive Pricing (Checkout Sessions exclusive)
 - [[source-stripe-elements-advanced-payments]] — earlier comparison source with IC+ and payment scenario matrix
 
+## Related
+
+- [[stripe]]
+
 ## Raw Sources
+- [[raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-11-07|payments/checkout-sessions-and-payment-intents-comparison · 2026-11-07]]
 
 - [[stripe-checkout-sessions-vs-payment-intents-2025]] — verbatim comparison guide

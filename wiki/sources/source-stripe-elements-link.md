@@ -2,14 +2,25 @@
 title: "Stripe Docs — Link with Web Elements"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-21
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/link/elements-link"
 raw_files:
+  - "stripe-payments-elements-contact-details-element-2026-11-07.md"
   - "stripe-payments-link-elements-link-2026-11-07.md"
   - "stripe-elements-link-2025.md"
 tags: [stripe, link, link-authentication-element, elements, payment-element, react, email, autofill]
 ---
+
+## November 2026 · payments/elements/contact-details-element
+
+The November 7, 2026 Web Elements guide describes how the Contact Details Element, formerly the Link Authentication Element, combines email collection and Link authentication in one field. Its Stripe.js and React examples use a standard Elements setup with a client secret.
+
+- Register the payment domain before starting. The Stripe.js example creates `contactDetails` and mounts it alongside the Payment Element. React renders `<ContactDetailsElement>` and `<PaymentElement>` inside `<Elements>`. Both examples enable the skeleton loader with `loader: 'auto'` (L28–85).
+- Read `event.value.email` when the customer updates the email field or a saved email is autofilled. The guide describes React’s `onChange` prop and shows a Stripe.js `change` listener (L87–95).
+- Optionally supply `defaultValues.email` when creating the Contact Details Element to start Link authentication as soon as the customer arrives on the payment page. Starting the flow does not establish successful authentication (L97–107).
+- For additional customer data, the guide directs developers to the Payment Element’s `defaultValues.billingDetails`. The prose mentions shipping addresses, while both code examples supply a billing address with postal code and country alongside name and phone. Neither example demonstrates a separate shipping address field (L109–150).
+- The Contact Details Element interacts directly only with the Payment Element to prefill payment information for returning Link users. Other Elements can appear alongside them, as illustrated by the Address Element layout (L152–157).
 
 ## Summary
 
@@ -78,6 +89,8 @@ Email collection, Link authentication and autofill precede or support the checko
 - [[raw/stripe-changelog-dahlia-2026-05-27-add-contact-details-element-to-checkout-2026-11-07|May 27 Dahlia Checkout Sessions addition]] — version-linked email collection, validation and Link sign-in
 
 ## Raw Sources
+
+- [[raw/stripe-payments-elements-contact-details-element-2026-11-07|payments/elements/contact-details-element · 2026-11-07]]
 
 - [[raw/stripe-payments-link-elements-link-2026-11-07|November 7, 2026 Link with Web Elements overview]] — full capture including per-surface integration guidance
 - [[raw/stripe-elements-link-2025|May 8, 2026 Link Authentication Element guide]] — verbatim webpage content (134 lines)

@@ -27,7 +27,19 @@ page's behavior until it is read completely through the applicable query,
 triage, or ingest workflow.
 
 Metadata classification from titles, URLs, documentation hierarchy, or an
-inventory never authorizes facts from an unread page. Before assigning
+inventory never authorizes facts from an unread page.
+
+**Check the provider's approved scope before semantic triage.** For an explicitly
+designated raw-only API reference set, verify each identity and hash, register
+the immutable snapshot and its searchable navigation metadata, then finish as
+`raw_reference`. Skip semantic workers, source drafting, concept edits and
+factual citations. Keep a broken or ambiguous identity open for reconciliation.
+On a new version, keep the complete diff and queue consequential changes for
+review of affected claims. A review flag alone never schedules a source draft.
+This route also applies to object and operation pages containing unique fields
+or behavior. Only a separate approved promotion changes it.
+
+For other endpoints, before assigning
 `raw_reference`, route an endpoint to `semantic_triage` whenever metadata
 cannot rule out that it is the sole authority for required request fields;
 durable failure or propagation behavior; deletion or lifecycle semantics;
@@ -39,6 +51,10 @@ durable facts that warrant a curated source.
 A query may recommend promotion, but only user approval changes the disposition
 to `source_required`. Once approved, a missing source is queued for generation
 even when the raw hash has not changed.
+
+The [Stripe classification replay](psp/stripe.md#historical-classification-pilot)
+designates ten raw-only REST references on isolated historical copies.
+Keep the approved live Stripe campaign workflow in force.
 
 ## Coordinator-controlled parallel-review campaign exception
 
@@ -76,6 +92,93 @@ these controls. A provider without its own authorization remains serial-only.
 - Source units remain independent. No candidate may combine several raw pages,
   and review approval is recorded per source before canonical promotion.
 
+### Check the destination before drafting
+
+For each proposed source, compare its purpose, actor and scope with the
+concept definition, including its section heading. A product mentioned in
+an example can be related navigation without being the primary topic.
+Record a missing topic explicitly. Apply the concept decision table below
+and review any proposed definition and reciprocal link before promotion.
+For a proposed new source, check older factual attachments across URLs.
+Compare matching guides and the current destination before choosing a dated
+addition or a separate source. Preserve the evidence and canonical identity
+of distinct implementations, query variants and versions.
+
+If a reviewer rejects a coordinator-controlled concept, tag, target, anchor
+or reciprocal link, return the order to the coordinator immediately. Stop
+retries with the same rejected destination. Keep the approved evidence,
+prior attempt, findings and any factual corrections. Resolve the topic or
+identity, check for collisions, release the obsolete reservation and pin
+the revised target and baseline before resubmitting. Rebuild all derived
+tags, links, suggestions and catalog entries. Require independent approval
+of the revised contribution and shared updates. Recheck dependent merges.
+Leave ambiguity open. Ordinary content corrections retain the existing
+attempt limits. Changing a route never waives a review or resets the budget.
+
+### Parallel source drafting and review
+
+Use this option only within the approved website campaign exception above.
+The provider sets the maximum number of active source jobs and the overall
+worker budget. Without a specified source limit, keep one source job active.
+
+1. Finish routing and freeze the source destinations, input hashes, concept
+   context and audit sample. Only the [second Stripe concurrency pilot](psp/stripe.md#second-stripe-concurrency-pilot)
+   may overlap provisional drafting with unfinished routing under the safeguards below.
+   Keep raw-only entries out of the queue. Validate
+   shared link headings against the pinned concept before review. Supply the
+   inventory evidence for directory decisions. Label superseded material on
+   refreshes so the reviewer can distinguish dated guidance from current claims.
+2. Assign one read-only worker per job. Reserve its resolved source path through
+   drafting, independent review and any corrections. Allow another destination
+   to start as soon as a slot is free. Keep jobs for the same destination in
+   manifest order. Stop dependent work on an unresolved predecessor or drift.
+3. A fresh independent reviewer may begin as soon as that candidate is ready
+   while other workers continue drafting. Keep full reads, quote checks,
+   review scope and retry limits unchanged. Record each attempt, its evidence,
+   target, start, end and outcome. A pause stops new assignments.
+4. Only the coordinator combines approved contributions. Keep shared files
+   isolated until all reviews pass. In a campaign using the staged merge
+   procedure below the coordinator may prepare a private copy of a destination
+   as soon as all its contributors have approved receipts. A pending reroute,
+   failed audit or changed dependency invalidates the affected work. Preserve
+   unresolved cases in the open ledger.
+
+### Scheduling an approved parallel round
+
+Use the round's approved limits. These controls grant no additional slots.
+
+- Count active calls across **all** workers, reviewers, auditors, retries and
+  helper processes. Atomically check the total and reserve a slot before
+  dispatch. On fallback let outstanding calls finish. Admit nothing while
+  the total is at or above the reduced limit, including calls on retired
+  slots. Release only after the child exits. Resume the higher limit only at
+  an idle stage boundary after successful recovery and verification.
+- Measure elapsed time from dispatch with a monotonic clock. Record the
+  oldest call, explicit service capacity signals and a bounded role deadline.
+  On capacity trouble or timeout, stop and reap that call before retrying.
+  Reduce admission first. Retain the failed attempt and retry only the
+  identical pinned order. Never accept partial output or race duplicate
+  attempts. Pause dispatch on exhausted transport retries or a quota hold.
+  Keep semantic correction budgets, independent review and audits intact.
+- When an approved predecessor releases a shared destination, prioritize its
+  next eligible contributor over unopened destinations. Keep manifest order
+  within each path. A failure or route change blocks dependent drafts until
+  the coordinator resolves the issue. Other destinations can continue.
+- Record dispatch, completion, reservation, release, wait, fallback and
+  recovery times. Report time above the reduced limit while draining and
+  any admissions that exceeded it separately. If a control never triggered,
+  distinguish test coverage from live observations.
+
+**Pipeline safeguards for the isolated replay.** Freeze the audit selection
+algorithm and all potential destinations before dispatch. A source can start
+after its own approved triage if no unresolved earlier route could select its
+target. Reserve the path in manifest order through independent review and
+corrections. Use the same total slot budget across stages. Record the overlap
+and any provisional work that is invalidated. Finish the complete triage
+audit, including expansion, before accepting any provisional contribution.
+Exclude failed routes and their dependents, then apply the normal source audit
+and single-writer close. An early draft never authorizes an early wiki edit.
+
 Unless the provider-specific authorization permits incremental promotion,
 after all reviews finish the coordinator groups reviewer-approved shared
 updates by target and applies each target once instead of repeatedly editing
@@ -102,6 +205,54 @@ Concept updates still precede the corresponding canonical source promotion.
 Company and provider indexes are exhaustive reverse catalogs; a concept cites a
 source when that source contributes a durable fact. A navigation-only source
 link does not force a reciprocal concept citation.
+
+### Staged merge preparation and review
+
+These controls govern coordinator work inside an approved campaign. They grant
+no additional concurrency, provider scope, publication or live write authority.
+Keep full reads, independent first reviews, fixed samples, expansion on a
+material audit finding and the single writer. A stricter round contract wins.
+
+1. Freeze an ordered list of contributors per destination after routing.
+   Index factual owners from `raw_files`, separately from navigation links.
+   Cache identity checks by exact URL, evidence hash, baseline hash and rule
+   version. Invalidate missing or changed inputs. Automatically prepare orders
+   for unambiguous approved routes. Send a collision, new concept, uncertain
+   scope or disputed match to the coordinator. Record each transition.
+2. Keep the approved text, proposed facts, warnings, reciprocal citations
+   and navigation metadata separate. A destination is ready only after every
+   expected contributor has an approved receipt on its pinned baseline.
+   Assemble in manifest order. Precompute links, ownership, counts and
+   differences while other destinations finish. Hold final merge decisions
+   until the source audit passes. Build the catalogs and logs once.
+3. Before requesting review, independently reconstruct each mechanical edit
+   from approved inputs. Verify exact routes, headings, captions, qualifiers,
+   variant availability, complete evidence ownership and retention of prior
+   content. For an exact insertion of approved navigation, a reciprocal link
+   with no new claim, or a generated catalog, count or log entry, an independent
+   deterministic comparison may satisfy the merge check. Require the whole
+   change to match. A missing field, stale pin, unexpected edit or ambiguous
+   scope blocks automatic acceptance. Preserve every reported defect.
+4. Require independent semantic merge review for combined factual additions,
+   new or revised concept prose, material qualifications, contradictions,
+   lifecycle or eligibility changes and any uncertain effect. Provide the
+   approved changes together, the affected context, prior warnings and all
+   relevant dependencies. Expand to full context when needed. Keep each
+   original full-source approval. A new factual change goes back through
+   source review. A mixed page must satisfy both kinds of checks.
+5. Record separately the hashes of factual content, navigation, shared updates,
+   assessed dependencies and the complete output. Reuse a decision only for
+   its exact approved scope with unchanged evidence, baseline, rule version
+   and inputs. Recheck every dependent of a changed fact, route, qualifier
+   or anchor. A purely mechanical navigation repair leaves independent factual
+   checks reusable only when their inputs and meaning are unchanged. An old
+   whole-page approval applies only to the identical page. Regenerate the
+   plan and verify every final page hash before the single-writer close.
+
+Report elapsed time for preparation, review, rework, waiting and validation
+separately. Keep cached replay timings distinct from estimates for fresh
+reviews. Compare the final pages, unresolved cases and known failure cases
+against the frozen control.
 
 Validation is layered rather than repeated globally after every page:
 

@@ -2,15 +2,24 @@
 title: "Stripe: Customer Balance Funding Instructions"
 type: source
 date_ingested: 2026-05-05
-date_updated: 2026-12-02
+date_updated: 2026-12-21
 original_format: webpage
 canonical_url: https://docs.stripe.com/payments/customer-balance/funding-instructions
 raw_files:
+  - "stripe-payments-customer-balance-funding-instructions-account-ownership-letter-2026-11-07.md"
   - "stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07.md"
   - "stripe-payments-customer-balance-funding-instructions-2026-11-07.md"
   - "stripe-customer-balance-funding-instructions-2025.md"
 tags: [stripe, customer-balance, bank-transfers, funding-instructions, virtual-bank-account]
 ---
+
+## November 2026 · payments/customer-balance/funding-instructions/account-ownership-letter
+
+The November 7, 2026 ownership-letter guide documents how a merchant can obtain a Dashboard PDF in which Stripe confirms the merchant owns the virtual bank account corresponding to the bank-transfer details given to a specific customer.
+
+- A customer might ask for proof because the account may be listed as owned by Stripe. The letter covers the virtual account matching the details shared with that customer. [Ownership-letter raw line 9]
+- In the Dashboard, open Customers, select the customer requesting verification and open their cash balance details. This page shows the bank-transfer details that customer must use to pay the merchant. [Ownership-letter raw lines 13–17]
+- The guide describes a download button for a PDF dated on the day of download. This separate November capture documents the Dashboard steps previously recorded in May. It does not establish availability for every account or confirm a successful download. [Ownership-letter raw lines 19–22]
 
 ## Summary
 
@@ -59,6 +68,8 @@ The FundingInstructions ABA hyperlink in the REST row points to the Issuing Fund
 - [[stripe-customer-balance]] — Customer cash-balance and funding concept.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-customer-balance-funding-instructions-account-ownership-letter-2026-11-07|payments/customer-balance/funding-instructions/account-ownership-letter · 2026-11-07]]
 
 - [[raw/stripe-changelog-acacia-2024-11-20-new-bank-transfer-beneficiary-information-2026-11-07|ABA and SWIFT beneficiary details, 2024-11-20.acacia]]
 - [[raw/stripe-payments-customer-balance-funding-instructions-2026-11-07|November 7, 2026 funding-instructions guide]] — full capture with curl examples, Accounts v2 note and UK CHAPS address-table entry.

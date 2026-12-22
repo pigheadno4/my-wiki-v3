@@ -1,0 +1,218 @@
+{
+  "order": {
+    "job_id": "provisioning",
+    "canonical_url": "https://docs.stripe.com/provisioning",
+    "raw_path": "raw/stripe-provisioning-2026-11-07.md",
+    "raw_sha256": "e485873f01192f7f30fd06ccb72008c76977b6315e74ba5643d4dea932b5b8b1",
+    "raw_lines": 697,
+    "complete_lines": [
+      1,
+      697
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-projects",
+      "stripe-cli",
+      "stripe-apps",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-cli-projects",
+      "source-stripe-3d-secure-authentication-flow",
+      "source-stripe-3ds-import",
+      "source-stripe-3ds-sigma-query",
+      "source-stripe-a-b-testing-payment-methods",
+      "source-stripe-accept-a-payment"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "provisioning",
+          "start": 1797862003.3458712,
+          "end": 1797862049.928069,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 46.58219790458679,
+          "bytes": 55077,
+          "usage": {
+            "input_tokens": 28870,
+            "cached_input_tokens": 16000,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1389,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "87da40c4011a1a9523f963ea9f1a361abae8f064ed333982c46cf1dff1535db3",
+          "session_sha256": "0bb009774da1ab3585940fef5c57bd0adc48081221bcc421c74fcbb01e6e7708",
+          "answer_sha256": "ac090900e4715f2bc9f405706a9e6285bb0fb29f15beb62b6c734242304de54c"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The Provisioning API is allowlisted during private preview.",
+              "location": "L9"
+            },
+            {
+              "text": "Provisioning projects differ from CLI environments.",
+              "location": "L63"
+            },
+            {
+              "text": "An account-wide limit is the default limit for each provider, not a shared budget across providers.",
+              "location": "L429"
+            },
+            {
+              "text": "If you omit it, Stripe defaults to `true`, which can create live mode Provider infrastructure and incur real charges.",
+              "location": "L532"
+            },
+            {
+              "text": "The preview API doesn’t provide a durable way to retrieve the rotation operation, and reading the Resource later doesn’t confirm that the rotation completed.",
+              "location": "L622"
+            }
+          ],
+          "title": "Integrate the Provisioning API into your platform",
+          "summary": "The November 7, 2026 guide described an allowlisted private preview in which a platform backend connected third-party providers, provisioned resources, retrieved credentials and managed paid services for authorized connected accounts. It covered the `2026-09-30.preview` contract, which could change by cohort, and excluded direct account integrations.",
+          "details": "- Stripe required separate enablement for the Accounts and Provisioning APIs. Platforms had to confirm enrollment, supported environments, catalog access and payment options, then complete free provisioning before configuring a paid service. A readable catalog alone established no write access. (L9–15, L69–91)\n- The backend authenticated with an approved restricted key or, where required, the platform secret key. It verified user authorization and resolved `Stripe-Context` from a trusted tenant-to-account mapping. Browsers, generated applications and coding agents could not call Provisioning directly. The guide specified one connected account per durable tenant. (L21–45, L183–215)\n- Provisioning projects grouped resources and bounded credentials. CLI environments stored local configuration and output. Provider connections spanned the connected account. Project association preserved an account-scoped resource’s scope, and sharing a plan across projects depended on the returned scope and dependency contract. (L47–67, L150)\n- Hosted onboarding used short-lived Account Links with authenticated refresh and return handlers. Embedded onboarding required confirmed account compatibility. The server created an Account Session with a restricted key authorized to write sessions, passing the account in the request body without `Stripe-Context` or `Stripe-Account`. Each Connect.js request required renewed authorization and a fresh session. Only the authorized user received the `client_secret` over HTTPS, without caching, logging or long-term storage. The endpoint required CSRF protection. (L217–295)\n- After either flow, the backend had to retrieve the account and confirm an active `projects` capability and resolved onboarding requirements. Eligibility, outstanding requirements, service availability and product authorization remained separate checks. (L297–324)\n- Writes required fresh approval from an authorized user. The platform had to refresh the catalog immediately beforehand and obtain renewed approval for material changes. Provider text and schema descriptions were untrusted. The guide directed platforms to use list `data` and `pricing.paid_pricing` instead of deprecated fields, validate schemas and complete prerequisite resources before dependent ones. (L97–109, L152–179, L326–372)\n- Payment profile reads required an explicit `livemode` query parameter. The endpoint ignored `Stripe-Livemode`, and an existing test profile could appear missing without `livemode=false`. The payment method request examples placed `livemode` in the JSON body. Hosted collection omitted owner and source fields. Platform-owned payment sources required explicit cohort enablement and a Customer and PaymentMethod belonging to the same source account. The connected account’s payment profile authorized provider services. Provisioning did not make the platform merchant of record or implement marketplace transfers. (L374–427, L437–450)\n- Usage limits took string amounts in the smallest currency unit for a week, month or year. Each provider received the account default independently unless overridden for that provider. Limits governed authorization without guaranteeing deletion, availability or notifications. Payment setup granted no approval for further paid actions. Paid testing required cohort confirmation and could incur charges. (L429–435, L674, L688)\n- Resource creation and linking required exactly one active provider connection, completed prerequisites, valid configuration, current approval and a payment profile for paid services. A completed connection request could outlast an unlinked connection. Linking existing infrastructure also required advertised `resources:link` support. Create and link bodies needed explicit `livemode=false` for testing because omission defaulted to live mode. Neither `environment=dev` nor catalog selection established a sandbox. (L431, L466–551)\n- Resources became usable only at `complete`. The guide recommended bounded polling with backoff and jitter for `pending`, validated user input for `needs_information` and review after timeout. The preview documented no Provisioning webhooks, fixed polling contract or final rate limits. (L553–565, L680–686)\n- The authorized backend could reveal one completed resource’s credentials at a time using the same verified account context and a bodyless POST. Restricted keys needed `provisioning_resource_reveal_access_configuration`. The entire response was secret. Only required values belonged in the deployment secret store. The response could not go to browsers, and configuration names and values had to stay out of logs, analytics, support tickets and model prompts. Retrieval did not rotate credentials. (L567–596, L682)\n- Completed rotation required invalidating prior credentials and retrieving the replacement. An errored rotation stopped the workflow. Pending rotation required `requires_review` without resubmission because a later resource read could not establish completion. Removal requested infrastructure deletion, while resource unlinking ended management. Connection unlinking removed Stripe’s stored connection without removing resources or guaranteeing provider token revocation. Previously issued credentials required separate verification after removal or unlinking. (L594, L616–634)\n- The preview provided no caller-controlled write idempotency or correlation. The backend had to persist intent before sending a write and retain safe diagnostics. Unknown outcomes and timeouts required `requires_review`, retrieval of known objects in the same account context, reconciliation with an authorized user and approval before another write. Automatic replay was unsafe. (L97–109, L636–662, L684)",
+          "concept_note": "Private-preview platform integration guide covering connected-account authorization, provider billing, resource lifecycles, credential handling and recovery under `2026-09-30.preview`.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "provisioning",
+          "start": 1797862049.931008,
+          "end": 1797862073.2118468,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 23.28083872795105,
+          "bytes": 61517,
+          "usage": {
+            "input_tokens": 30961,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 177,
+            "reasoning_output_tokens": 72
+          },
+          "prompt_sha256": "c64f72c4e59719ed2ce3fb3b2288db7e87e842e44662342420404cf645266ae4",
+          "session_sha256": "ea7c0eb3f2394e3d659ae3c595bca3b51e2e9208545568da91b0ee31eb225e4b",
+          "answer_sha256": "6036cbad87505dc603e8c580c62e185bc6a78c6cd5b34fbc1fecf8f808ff2a69"
+        },
+        "result": {
+          "job_id": "provisioning",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the pinned guide, preserves the private-preview and cohort qualifications, and covers the consequential authorization, billing, credential and recovery warnings. All five quotes match the supplied raw. The separate source and reciprocal Stripe Projects link correctly distinguish platform provisioning from the CLI workflow.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "provisioning"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "provisioning",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Integrate the Provisioning API into your platform\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/provisioning\"\nraw_files:\n  - \"stripe-provisioning-2026-11-07.md\"\ntags: [stripe, projects]\n---\n\n## Overview\n\nThe November 7, 2026 guide described an allowlisted private preview in which a platform backend connected third-party providers, provisioned resources, retrieved credentials and managed paid services for authorized connected accounts. It covered the `2026-09-30.preview` contract, which could change by cohort, and excluded direct account integrations.\n\n## Key takeaways and detail locators\n\n- Stripe required separate enablement for the Accounts and Provisioning APIs. Platforms had to confirm enrollment, supported environments, catalog access and payment options, then complete free provisioning before configuring a paid service. A readable catalog alone established no write access. (L9–15, L69–91)\n- The backend authenticated with an approved restricted key or, where required, the platform secret key. It verified user authorization and resolved `Stripe-Context` from a trusted tenant-to-account mapping. Browsers, generated applications and coding agents could not call Provisioning directly. The guide specified one connected account per durable tenant. (L21–45, L183–215)\n- Provisioning projects grouped resources and bounded credentials. CLI environments stored local configuration and output. Provider connections spanned the connected account. Project association preserved an account-scoped resource’s scope, and sharing a plan across projects depended on the returned scope and dependency contract. (L47–67, L150)\n- Hosted onboarding used short-lived Account Links with authenticated refresh and return handlers. Embedded onboarding required confirmed account compatibility. The server created an Account Session with a restricted key authorized to write sessions, passing the account in the request body without `Stripe-Context` or `Stripe-Account`. Each Connect.js request required renewed authorization and a fresh session. Only the authorized user received the `client_secret` over HTTPS, without caching, logging or long-term storage. The endpoint required CSRF protection. (L217–295)\n- After either flow, the backend had to retrieve the account and confirm an active `projects` capability and resolved onboarding requirements. Eligibility, outstanding requirements, service availability and product authorization remained separate checks. (L297–324)\n- Writes required fresh approval from an authorized user. The platform had to refresh the catalog immediately beforehand and obtain renewed approval for material changes. Provider text and schema descriptions were untrusted. The guide directed platforms to use list `data` and `pricing.paid_pricing` instead of deprecated fields, validate schemas and complete prerequisite resources before dependent ones. (L97–109, L152–179, L326–372)\n- Payment profile reads required an explicit `livemode` query parameter. The endpoint ignored `Stripe-Livemode`, and an existing test profile could appear missing without `livemode=false`. The payment method request examples placed `livemode` in the JSON body. Hosted collection omitted owner and source fields. Platform-owned payment sources required explicit cohort enablement and a Customer and PaymentMethod belonging to the same source account. The connected account’s payment profile authorized provider services. Provisioning did not make the platform merchant of record or implement marketplace transfers. (L374–427, L437–450)\n- Usage limits took string amounts in the smallest currency unit for a week, month or year. Each provider received the account default independently unless overridden for that provider. Limits governed authorization without guaranteeing deletion, availability or notifications. Payment setup granted no approval for further paid actions. Paid testing required cohort confirmation and could incur charges. (L429–435, L674, L688)\n- Resource creation and linking required exactly one active provider connection, completed prerequisites, valid configuration, current approval and a payment profile for paid services. A completed connection request could outlast an unlinked connection. Linking existing infrastructure also required advertised `resources:link` support. Create and link bodies needed explicit `livemode=false` for testing because omission defaulted to live mode. Neither `environment=dev` nor catalog selection established a sandbox. (L431, L466–551)\n- Resources became usable only at `complete`. The guide recommended bounded polling with backoff and jitter for `pending`, validated user input for `needs_information` and review after timeout. The preview documented no Provisioning webhooks, fixed polling contract or final rate limits. (L553–565, L680–686)\n- The authorized backend could reveal one completed resource’s credentials at a time using the same verified account context and a bodyless POST. Restricted keys needed `provisioning_resource_reveal_access_configuration`. The entire response was secret. Only required values belonged in the deployment secret store. The response could not go to browsers, and configuration names and values had to stay out of logs, analytics, support tickets and model prompts. Retrieval did not rotate credentials. (L567–596, L682)\n- Completed rotation required invalidating prior credentials and retrieving the replacement. An errored rotation stopped the workflow. Pending rotation required `requires_review` without resubmission because a later resource read could not establish completion. Removal requested infrastructure deletion, while resource unlinking ended management. Connection unlinking removed Stripe’s stored connection without removing resources or guaranteeing provider token revocation. Previously issued credentials required separate verification after removal or unlinking. (L594, L616–634)\n- The preview provided no caller-controlled write idempotency or correlation. The backend had to persist intent before sending a write and retain safe diagnostics. Unknown outcomes and timeouts required `requires_review`, retrieval of known objects in the same account context, reconciliation with an authorized user and approval before another write. Automatic replay was unsafe. (L97–109, L636–662, L684)\n\n## Related\n\n- [[stripe]]\n- [[stripe-projects]]\n\n## Raw Sources\n\n- [[raw/stripe-provisioning-2026-11-07|provisioning · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "The Provisioning API is allowlisted during private preview.",
+            "location": "L9"
+          },
+          {
+            "text": "Provisioning projects differ from CLI environments.",
+            "location": "L63"
+          },
+          {
+            "text": "An account-wide limit is the default limit for each provider, not a shared budget across providers.",
+            "location": "L429"
+          },
+          {
+            "text": "If you omit it, Stripe defaults to `true`, which can create live mode Provider infrastructure and incur real charges.",
+            "location": "L532"
+          },
+          {
+            "text": "The preview API doesn’t provide a durable way to retrieve the rotation operation, and reading the Resource later doesn’t confirm that the rotation completed.",
+            "location": "L622"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "provisioning",
+              "target_path": "wiki/concepts/stripe-projects.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-provisioning]] — Private-preview platform integration guide covering connected-account authorization, provider billing, resource lifecycles, credential handling and recovery under `2026-09-30.preview`.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-provisioning-2026-11-07.md",
+        "raw_sha256": "e485873f01192f7f30fd06ccb72008c76977b6315e74ba5643d4dea932b5b8b1",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "The Provisioning API is allowlisted during private preview.",
+          "line": 9
+        },
+        {
+          "text": "Provisioning projects differ from CLI environments.",
+          "line": 63
+        },
+        {
+          "text": "An account-wide limit is the default limit for each provider, not a shared budget across providers.",
+          "line": 429
+        },
+        {
+          "text": "If you omit it, Stripe defaults to `true`, which can create live mode Provider infrastructure and incur real charges.",
+          "line": 532
+        },
+        {
+          "text": "The preview API doesn’t provide a durable way to retrieve the rotation operation, and reading the Resource later doesn’t confirm that the rotation completed.",
+          "line": 622
+        }
+      ],
+      "input": {
+        "job_id": "provisioning",
+        "canonical_url": "https://docs.stripe.com/provisioning",
+        "raw_path": "raw/stripe-provisioning-2026-11-07.md",
+        "raw_sha256": "e485873f01192f7f30fd06ccb72008c76977b6315e74ba5643d4dea932b5b8b1",
+        "complete_lines": [
+          1,
+          697
+        ],
+        "target": "wiki/sources/source-stripe-provisioning.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-projects.md",
+        "concept_sha256": "d54d3ba59a0247dd64ef2d866122408dea3b3335fe68a3e94ffe9156829d59c3",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

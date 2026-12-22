@@ -2,10 +2,11 @@
 title: "Stripe Payment Links Overview"
 type: source
 date_ingested: 2026-11-09
-date_updated: 2026-12-03
+date_updated: 2026-12-21
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payment-links"
 raw_files:
+  - "stripe-payments-no-code-charge-shipping-2026-11-07.md"
   - "stripe-changelog-dahlia-2026-07-29-payment-links-update-endpoint-new-parameters-2026-11-07.md"
   - "stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07.md"
   - "stripe-changelog-dahlia-2026-05-27-adds-card-brand-restrictions-to-payment-links-2026-11-07.md"
@@ -30,6 +31,14 @@ raw_files:
   - "stripe-payment-links-promotions-2025.md"
 tags: [stripe, payment-links, no-code, invoicing, adaptive-pricing, buy-button]
 ---
+
+## November 2026 · payments/no-code/charge-shipping
+
+The November 7, 2026 no-code shipping guide independently confirmed the April guide’s one-time-price restriction for Payment Link shipping rates in both the Dashboard and API. It also described address collection, rate creation and attaching a rate to a new link.
+
+- In the Dashboard, the guide instructed merchants to collect billing and shipping addresses, select destination countries and choose an existing shipping rate or add a new one (raw lines 15–19).
+- The API guide identified `type` and `display_name` as the minimum inputs for creating a shipping rate. Its cURL example used `fixed_amount` with an amount of `500` in `usd` and an estimated delivery window of 5–7 business days. The prose spelled the parameter `deliver_estimate`, while the request used `delivery_estimate` (raw lines 26–38).
+- The Payment Link creation example required billing address collection, limited shipping addresses to the US and attached the rate ID through `shipping_options[0][shipping_rate]`. The destination, amount, currency and delivery window were example choices. Both integration paths limited shipping rates to one-time prices (raw lines 19, 29–38 and 41–50).
 
 ## Summary
 
@@ -199,6 +208,8 @@ The retained 2026-04-20 shipping guide describes billing and shipping address co
 
 ## Raw Sources
 
+- [[raw/stripe-payments-no-code-charge-shipping-2026-11-07|payments/no-code/charge-shipping · 2026-11-07]]
+
 - [[raw/stripe-changelog-dahlia-2026-07-29-payment-links-update-endpoint-new-parameters-2026-11-07|July 29, 2026 Dahlia Payment Link Update parameters changelog]]
 - [[raw/stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07|August 26, 2026 Dahlia Payment Link Connect settings update changelog]]
 - [[raw/stripe-changelog-dahlia-2026-05-27-adds-card-brand-restrictions-to-payment-links-2026-11-07|May 2026 Payment Link card brand restrictions changelog]]
@@ -221,3 +232,7 @@ The retained 2026-04-20 shipping guide describes billing and shipping address co
 - [[raw/stripe-payment-links-customize-2025|Customize guide, 2026-04-20]] — historical limits, fields, tax, consent, URL parameters, trials and quantities
 - [[raw/stripe-payment-links-shipping-2025|Shipping guide, 2026-04-20]] — historical rates and one-time-price constraint
 - [[raw/stripe-payment-links-promotions-2025|Promotions guide, 2026-04-20]] — historical codes, upsells, optional items and cross-sells
+
+## Related raw API references
+
+- [[raw/stripe-no-code-buy-button-2026-11-07|no-code/buy-button · 2026-11-07]]

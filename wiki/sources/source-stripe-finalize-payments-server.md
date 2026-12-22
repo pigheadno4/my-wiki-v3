@@ -56,6 +56,19 @@ The May guide says this integration path does not support BLIK or ACSS pre-autho
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-finalize-payments-on-the-server-legacy-2026-11-07|payments/finalize-payments-on-the-server-legacy · 2026-11-07]]
+  - Accept a payment `?platform=web&type=payment` (uncollected)
+  - Set up a payment method `?platform=web&type=setup` (uncollected)
+  - Create a subscription `?platform=web&type=subscription` (uncollected)
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+
 - [[raw/stripe-payments-finalize-payments-on-the-server-2026-11-07|Stripe 2026-11-07 canonical variant index]] — navigation only; links to web payment, setup, and subscription variants. Their detailed November content was not pinned here.
 
 ## Raw Sources

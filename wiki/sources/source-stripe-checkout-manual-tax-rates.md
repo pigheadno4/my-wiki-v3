@@ -98,3 +98,11 @@ The [November 7 Update reference](https://docs.stripe.com/api/tax_rates/update) 
 - [[raw/stripe-api-tax-rates-create-2026-11-07|Create Tax Rate API, captured 2026-11-07]]
 - [[raw/stripe-api-tax-rates-update-2026-11-07|Update Tax Rate API, captured 2026-11-07]]
 - [[stripe-checkout-manual-tax-rates-2025]] — Manual Tax Rates: TaxRate API, fixed + dynamic rates, 30-country list, wallet constraints, Dashboard reporting exports
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-use-manual-tax-rates-2026-11-07|payments/checkout/use-manual-tax-rates · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)

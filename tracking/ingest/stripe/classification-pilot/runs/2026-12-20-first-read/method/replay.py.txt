@@ -1,0 +1,36 @@
+from checks import *
+def fresh():
+ plan=load(D.parent/'query-protocol.json')
+ check(all(h(D/f)==v for f,v in plan['files'].items()),'reader drift')
+ check(h(D/'manifest.json')==plan['manifest']==cfg['manifest'] and h(QFILE)==plan['questions'],'input drift')
+ check(not QROOT.exists(),'unexpected saved answers')
+ for arm in arms:
+  run=D.parent/arm/'runs'/arm
+  check(h(D.parent/arm/'frozen/rules/query-and-synthesis.md')==cfg['rules'][arm],'rule drift')
+  check_wiki(run)
+  check(raw_only.audit(run,raw_only.scope(D/'manifest.json'))==load(run/'index-audit.json'),'API audit')
+  for g in manifest['rounds']:corpus(run/g['round'])
+ inv=setup()
+ check(set(inv['aliases'].values())==set(arms)==set(plan['order']),'bad aliases')
+ check(inv['questions']==plan['key_questions'],'different coding')
+ for arm in plan['order']:
+  wait_open()
+  label=next(k for k,v in inv['aliases'].items() if v==arm)
+  note('Blind batch '+arm)
+  event(QROOT,op='start_lookups',arm=arm)
+  run_lookups([arm])
+  event(QROOT,op='end_lookups',arm=arm)
+  hits=collections.Counter()
+  for uid,k in inv['questions'].items():
+   data=load(QROOT/'results'/label/uid/'retrieval.json')
+   job,q=questions[k]
+   check(data['question']==q and data['index_hit']==job.startswith('api-'),'route '+k)
+   check(not data['used_raw'] or cases[job]['raw_path'] in data['raw_candidates'],'raw path '+k)
+   hits['direct' if data['index_hit'] else 'combined' if data.get('combined') else 'fallback' if data['used_raw'] else 'summary']+=1
+  note(arm+' '+str(dict(hits)))
+ event(QROOT,op='start_grading')
+ grade(arms)
+ event(QROOT,op='end_grading')
+ check(len(list(QROOT.glob('grading/*/*/scores.json')))==48,'incomplete grading')
+ note('Full 48 sets graded')
+if __name__=='__main__':fresh()

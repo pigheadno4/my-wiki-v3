@@ -58,6 +58,8 @@ A missing product in an hourly delta leaves its data unchanged. The November 202
 
 ## Sources
 
+- [[source-stripe-reports-report-types-commerce]] — November 2026 Commerce report reference for imported catalog snapshots, report parameters and default CSV columns used in reconciliation.
+
 - [[source-stripe-agentic-commerce-product-feed]] — full field reference for all four feeds
 - [[source-stripe-agentic-commerce-sftp-catalog]] — agent-side SFTP ingestion: directory structure, manifest pattern, deletion rules, idempotency
 

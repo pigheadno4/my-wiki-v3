@@ -1,0 +1,217 @@
+{
+  "order": {
+    "job_id": "radar-customer-account-activity",
+    "canonical_url": "https://docs.stripe.com/radar/customer-account-activity",
+    "raw_path": "raw/stripe-radar-customer-account-activity-2026-11-07.md",
+    "raw_sha256": "d7ba3494955e073f1cfd0a27b3e1b6db443ec25a805bae1ad98eb284236e0da3",
+    "raw_lines": 82,
+    "complete_lines": [
+      1,
+      82
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-radar",
+      "stripe-issuing",
+      "stripe-customer-balance",
+      "stripe-financial-account-disclosures",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-radar-how-it-works",
+      "source-stripe-radar-account-risk-signals",
+      "source-stripe-radar-customer-evaluation",
+      "source-stripe-radar-bot-abuse",
+      "source-stripe-account-approvals",
+      "source-stripe-activity-logs",
+      "source-stripe-api-account-links-create"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "radar-customer-account-activity",
+          "start": 1797862056.7295191,
+          "end": 1797862085.669148,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 28.939628839492798,
+          "bytes": 52720,
+          "usage": {
+            "input_tokens": 27849,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 619,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "0e2185d8c16c4bdc6ddaa2dbd746ab3a9c53798c50069bb00f94441763d55251",
+          "session_sha256": "1d707498efa35494f4de82a36d597e02f5a285153e08ee50c09d23dc02ae56b7",
+          "answer_sha256": "9cc9986571e162dbf749f245ec9232ba495624f0c9b3a45e9bb1d8e5784d89d9"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Creating an `AccountActivity` records the event but doesn’t return a risk score.",
+              "location": "L11"
+            },
+            {
+              "text": "Create a Radar Session shortly before reporting each attempt because sessions expire soon after creation.",
+              "location": "L20"
+            },
+            {
+              "text": "If you can’t create a Radar Session, provide the customer’s IP address in `client_details.data.ip` instead of `client_details.radar_session`.",
+              "location": "L22"
+            },
+            {
+              "text": "Send every login attempt, including attempts for which you don’t request a risk evaluation.",
+              "location": "L68"
+            },
+            {
+              "text": "A successful response confirms that Stripe recorded the activity, but doesn’t indicate whether the attempt is abusive.",
+              "location": "L82"
+            }
+          ],
+          "title": "Radar customer account activity",
+          "summary": "The November 7, 2026 guide described how to build a customer activity history by reporting registration and login attempts through the Account Activities API without requesting a risk evaluation. Creating an `AccountActivity` returned no risk score. A customer account evaluation could provide multi-accounting or account-sharing scores and record the activity in the same call.",
+          "details": "- The guide instructed businesses to create or reuse a `Customer`, use the same customer ID across registration, login and payments, and keep all objects in the same sandbox or live environment as the request. Requests came from the back-end server. Stripe advised storing the API key in an environment variable or secrets manager and using a restricted key with the necessary permissions when possible. (L15–16)\n- For each attempt, the client used Stripe.js to create a short-lived Radar Session shortly before reporting and sent its ID to the server. If session creation failed, the guide directed businesses to substitute `client_details.data.ip` for `client_details.radar_session`. User agent and referrer were optional. A Radar Session supplied more device information than an IP address alone. (L20–22)\n- Both examples used `POST /v2/signals/account_activities` with `Stripe-Version: 2026-10-28.preview`. The request body identified the customer in `account_details.customer` and placed device details under the matching attempt object. The guide called for `registration_attempt` when a customer tried to create an account and `login_attempt` for every existing customer login attempt, including those without an evaluation. (L26–68)\n- `occurred_at` defaulted to the activity’s creation time. For an earlier event, the guide specified its actual occurrence time as an ISO 8601 timestamp. (L70–72)\n- The sandbox check used a customer and Radar Session from the same environment for each attempt type. The guide instructed readers to verify the returned type, customer ID and attempt-specific Radar Session ID. Success confirmed recording only. It directed readers to the separate customer account evaluation guide for testing scores and reporting decisions. (L74–82)",
+          "concept_note": "November 2026 guide to standalone registration and login activity reporting, device data, event timing and sandbox verification.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "radar-customer-account-activity",
+          "start": 1797862085.671663,
+          "end": 1797862108.3469281,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 22.675265073776245,
+          "bytes": 55335,
+          "usage": {
+            "input_tokens": 29274,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 130,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "5514c46ae37438ec06c7e9f61c3d23e6361bcff042ba648b0e8a2044b03111ea",
+          "session_sha256": "9dbacb7c9cb225e5d059994ec3a35f392bd78f93cf60490c87805ba5bef805cb",
+          "answer_sha256": "8f824a87bb14363af267bed58585019c8e3fc1dd0b1694d5c016f62430fa9ad2"
+        },
+        "result": {
+          "job_id": "radar-customer-account-activity",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately summarizes the complete November capture, including both request examples, the preview version, environment boundaries, device-data fallback, event timing and sandbox checks. It preserves the distinction between recording activity and evaluating risk. All five quotes match the supplied raw and locators. The separate source and reciprocal Stripe Radar link correctly distinguish standalone activity reporting from customer evaluation and earlier preview coverage.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "radar-customer-account-activity"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "radar-customer-account-activity",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Radar customer account activity\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/customer-account-activity\"\nraw_files:\n  - \"stripe-radar-customer-account-activity-2026-11-07.md\"\ntags: [stripe, radar]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how to build a customer activity history by reporting registration and login attempts through the Account Activities API without requesting a risk evaluation. Creating an `AccountActivity` returned no risk score. A customer account evaluation could provide multi-accounting or account-sharing scores and record the activity in the same call.\n\n## Key takeaways and detail locators\n\n- The guide instructed businesses to create or reuse a `Customer`, use the same customer ID across registration, login and payments, and keep all objects in the same sandbox or live environment as the request. Requests came from the back-end server. Stripe advised storing the API key in an environment variable or secrets manager and using a restricted key with the necessary permissions when possible. (L15–16)\n- For each attempt, the client used Stripe.js to create a short-lived Radar Session shortly before reporting and sent its ID to the server. If session creation failed, the guide directed businesses to substitute `client_details.data.ip` for `client_details.radar_session`. User agent and referrer were optional. A Radar Session supplied more device information than an IP address alone. (L20–22)\n- Both examples used `POST /v2/signals/account_activities` with `Stripe-Version: 2026-10-28.preview`. The request body identified the customer in `account_details.customer` and placed device details under the matching attempt object. The guide called for `registration_attempt` when a customer tried to create an account and `login_attempt` for every existing customer login attempt, including those without an evaluation. (L26–68)\n- `occurred_at` defaulted to the activity’s creation time. For an earlier event, the guide specified its actual occurrence time as an ISO 8601 timestamp. (L70–72)\n- The sandbox check used a customer and Radar Session from the same environment for each attempt type. The guide instructed readers to verify the returned type, customer ID and attempt-specific Radar Session ID. Success confirmed recording only. It directed readers to the separate customer account evaluation guide for testing scores and reporting decisions. (L74–82)\n\n## Related\n\n- [[stripe]]\n- [[stripe-radar]]\n\n## Raw Sources\n\n- [[raw/stripe-radar-customer-account-activity-2026-11-07|radar/customer-account-activity · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Creating an `AccountActivity` records the event but doesn’t return a risk score.",
+            "location": "L11"
+          },
+          {
+            "text": "Create a Radar Session shortly before reporting each attempt because sessions expire soon after creation.",
+            "location": "L20"
+          },
+          {
+            "text": "If you can’t create a Radar Session, provide the customer’s IP address in `client_details.data.ip` instead of `client_details.radar_session`.",
+            "location": "L22"
+          },
+          {
+            "text": "Send every login attempt, including attempts for which you don’t request a risk evaluation.",
+            "location": "L68"
+          },
+          {
+            "text": "A successful response confirms that Stripe recorded the activity, but doesn’t indicate whether the attempt is abusive.",
+            "location": "L82"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "radar-customer-account-activity",
+              "target_path": "wiki/concepts/stripe-radar.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-radar-customer-account-activity]] — November 2026 guide to standalone registration and login activity reporting, device data, event timing and sandbox verification.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-radar-customer-account-activity-2026-11-07.md",
+        "raw_sha256": "d7ba3494955e073f1cfd0a27b3e1b6db443ec25a805bae1ad98eb284236e0da3",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Creating an `AccountActivity` records the event but doesn’t return a risk score.",
+          "line": 11
+        },
+        {
+          "text": "Create a Radar Session shortly before reporting each attempt because sessions expire soon after creation.",
+          "line": 20
+        },
+        {
+          "text": "If you can’t create a Radar Session, provide the customer’s IP address in `client_details.data.ip` instead of `client_details.radar_session`.",
+          "line": 22
+        },
+        {
+          "text": "Send every login attempt, including attempts for which you don’t request a risk evaluation.",
+          "line": 68
+        },
+        {
+          "text": "A successful response confirms that Stripe recorded the activity, but doesn’t indicate whether the attempt is abusive.",
+          "line": 82
+        }
+      ],
+      "input": {
+        "job_id": "radar-customer-account-activity",
+        "canonical_url": "https://docs.stripe.com/radar/customer-account-activity",
+        "raw_path": "raw/stripe-radar-customer-account-activity-2026-11-07.md",
+        "raw_sha256": "d7ba3494955e073f1cfd0a27b3e1b6db443ec25a805bae1ad98eb284236e0da3",
+        "complete_lines": [
+          1,
+          82
+        ],
+        "target": "wiki/sources/source-stripe-radar-customer-account-activity.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-radar.md",
+        "concept_sha256": "334e61eea082c20d177403747677a6b84dbda4729ddb1284a77c789080304808",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

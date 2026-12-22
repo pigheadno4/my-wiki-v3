@@ -1,0 +1,222 @@
+{
+  "order": {
+    "job_id": "payments-checkout-trial-offers",
+    "canonical_url": "https://docs.stripe.com/payments/checkout/trial-offers",
+    "raw_path": "raw/stripe-payments-checkout-trial-offers-2026-11-07.md",
+    "raw_sha256": "f2e78c807ef5b165a4f8e0fe736784d1cf4a3ece70c34763cb7d52cf9a337451",
+    "raw_lines": 175,
+    "complete_lines": [
+      1,
+      175
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-checkout",
+      "stripe-elements",
+      "stripe-saved-payment-methods",
+      "stripe-payment-intents",
+      "stripe-subscriptions",
+      "stripe-subscriptions-trial-offers",
+      "stripe-express-checkout-element",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-checkout-build-subscriptions",
+      "source-stripe-payments",
+      "source-stripe-subscriptions-trial-offers",
+      "source-stripe-api-checkout-sessions-create",
+      "source-stripe-checkout-appearance",
+      "source-stripe-checkout-discounts"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts"
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-checkout-trial-offers",
+          "start": 1797855111.278881,
+          "end": 1797855151.980986,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 40.7021050453186,
+          "bytes": 26441,
+          "usage": {
+            "input_tokens": 22824,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 974,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ab2f8125a2e0a01c1dc2b9f380a520dd68b86fcef92f2e9823e0363d9989ef30",
+          "session_sha256": "049a3ae92a183e152bb1f3db670cbabe7c8630d55bb3072e1362f43599f1fb80",
+          "answer_sha256": "519a74e5c1761c0203ba9f70349875c0740469e393f90767279bb157923df2ef"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "A paid introductory period doesn’t imply that the subscription has `trialing` status. Use the subscription item’s `current_trial` to track the offer.",
+              "location": "L27"
+            },
+            {
+              "text": "Use a restricted API key with `subscription_write` permission to create trial offers and `checkout_session_write` permission to create Checkout Sessions.",
+              "location": "L33"
+            },
+            {
+              "text": "If you use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), grant it **Trial Offers: Write** (`trial_offer_write`) to create the offer and **Checkout Sessions: Write** (`checkout_session_write`) to create the Session.",
+              "location": "L56"
+            },
+            {
+              "text": "Existing subscription-mode integrations remain supported.",
+              "location": "L81"
+            },
+            {
+              "text": "By default, the subscription’s billing cycle anchor resets when the last trial offer ends.",
+              "location": "L102"
+            }
+          ],
+          "title": "Use Trial Offers with Checkout",
+          "summary": "The November 7, 2026 guide documents an invitation-only private preview for Stripe-hosted Checkout. After successful checkout, Checkout creates a subscription and Billing charges a discounted recurring price for the configured number of intervals before switching the individual item to its regular recurring price.",
+          "details": "- Confirm that the invitation covers Checkout Trial Offers. Use `2026-09-30.preview`, the preview server SDK specified in the invitation and flexible billing. Direct HTTP requests must set the corresponding `Stripe-Version` header (lines 29–34).\n\n> [!warning] Contradiction\n> The prerequisites specify `subscription_write` for creating offers with a restricted key, while the Session instructions specify `trial_offer_write`. Both specify `checkout_session_write` for Session creation. The guide does not resolve the offer permission discrepancy (lines 33 and 56).\n\n- On the server, create the offer using two active, fixed-amount recurring Prices in the Session’s account and sandbox or live environment. Both must share currency and tax behavior. Define the duration in trial Price intervals and save the offer ID. All initial recurring Prices must match in interval and interval count, but the post-trial Price can use a different interval (lines 36–52 and 58).\n- The May 2026 guidance directing Checkout users to legacy free trials predates this private preview. Existing subscription-mode integrations remain supported. For this paid-trial flow, omit `mode` and replace `line_items` with `items`. Each top-level `items[].type=subscription` creates one subscription. Put settings under `items[].subscription` and recurring items under `items[].subscription.items[]`. Set `current_trial.trial_offer` on an offer item without `price` or `price_data`. Other nested items can use ordinary Prices (lines 54–88).\n- Redirect the customer with HTTP `303` to `session.url`. After completion, read the created subscription at `session.items[].subscription.subscription` instead of `session.subscription`. Track the offer through the subscription item’s `current_trial` because a paid trial does not imply `trialing` status. Verify webhook signatures before changing access based on subscription events (lines 27 and 77–96).\n- The billing cycle anchor resets by default when the last offer ends, which can affect other items. Set `trial_settings.end_behavior.billing_cycle_anchor` to `unchanged` to preserve the anchor. The period through the next anchor can be prorated (lines 100–120).\n- Only hosted Checkout is supported. Elements, embedded Checkout, Payment Links and Pricing Table are excluded. The Session item cannot be changed after creation. The initial payable amount must meet the minimum charge even after customer credit. Stripe Tax is supported, but Session discounts, promotion codes, coupons and recurring commit schedules are excluded (lines 143–151).\n- Checkout filters out ACSS Debit, Konbini, Swish and Vipps. A separate restriction applies to payment method options. Supplying an unsupported option removes both the option and its corresponding method. The complete options list is at lines 157–170. Further exclusions include card installments, card brand filtering, cross-sells, optional items, surcharging and Managed Payments (lines 152–175).\n- The guide directs readers to review trial and promotion compliance before launch and provides test scenarios for cards, BECS Direct Debit and SEPA Direct Debit (lines 123–139).",
+          "concept_note": "November 2026 private preview guide for paid item-level Trial Offers in Stripe-hosted Checkout with flexible billing.",
+          "warnings": [
+            "The guide gives conflicting restricted-key permissions for Trial Offer creation at lines 33 and 56."
+          ],
+          "concept_warning": "The Checkout private preview guide specifies both `subscription_write` and `trial_offer_write` for offer creation without resolving which permission is required."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-checkout-trial-offers",
+          "start": 1797855151.983794,
+          "end": 1797855173.946622,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 21.962827920913696,
+          "bytes": 30882,
+          "usage": {
+            "input_tokens": 24641,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 163,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "c4263c161588c4f50992df2e8ffc004e17fbc8832d64aba6bfb8c322508683ad",
+          "session_sha256": "f633ba5a5edb38a1ff2d4586570db273c8ca008cc0d66f53f617d86af10de07e",
+          "answer_sha256": "4d6c3899de60f3a2f30494b03913c12ddeeee6abf303fa346a802bceebab90c1"
+        },
+        "result": {
+          "job_id": "payments-checkout-trial-offers",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately preserves the November private preview scope, invitation and version requirements, server-side request structure, completion reference, billing behavior and material limitations. It distinguishes unsupported payment methods from unsupported payment method options and explicitly records the unresolved restricted-key permission conflict. The historical May guidance remains appropriately dated. All five quotes match the supplied raw at their stated locations. The proposed concept update is relevant, reciprocal and correctly routed.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "payments-checkout-trial-offers"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "payments-checkout-trial-offers",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Use Trial Offers with Checkout\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/trial-offers\"\nraw_files:\n  - \"stripe-payments-checkout-trial-offers-2026-11-07.md\"\ntags: [stripe, subscriptions-trial-offers]\n---\n\n## Overview\n\nThe November 7, 2026 guide documents an invitation-only private preview for Stripe-hosted Checkout. After successful checkout, Checkout creates a subscription and Billing charges a discounted recurring price for the configured number of intervals before switching the individual item to its regular recurring price.\n\n## Key takeaways and detail locators\n\n- Confirm that the invitation covers Checkout Trial Offers. Use `2026-09-30.preview`, the preview server SDK specified in the invitation and flexible billing. Direct HTTP requests must set the corresponding `Stripe-Version` header (lines 29–34).\n\n> [!warning] Contradiction\n> The prerequisites specify `subscription_write` for creating offers with a restricted key, while the Session instructions specify `trial_offer_write`. Both specify `checkout_session_write` for Session creation. The guide does not resolve the offer permission discrepancy (lines 33 and 56).\n\n- On the server, create the offer using two active, fixed-amount recurring Prices in the Session’s account and sandbox or live environment. Both must share currency and tax behavior. Define the duration in trial Price intervals and save the offer ID. All initial recurring Prices must match in interval and interval count, but the post-trial Price can use a different interval (lines 36–52 and 58).\n- The May 2026 guidance directing Checkout users to legacy free trials predates this private preview. Existing subscription-mode integrations remain supported. For this paid-trial flow, omit `mode` and replace `line_items` with `items`. Each top-level `items[].type=subscription` creates one subscription. Put settings under `items[].subscription` and recurring items under `items[].subscription.items[]`. Set `current_trial.trial_offer` on an offer item without `price` or `price_data`. Other nested items can use ordinary Prices (lines 54–88).\n- Redirect the customer with HTTP `303` to `session.url`. After completion, read the created subscription at `session.items[].subscription.subscription` instead of `session.subscription`. Track the offer through the subscription item’s `current_trial` because a paid trial does not imply `trialing` status. Verify webhook signatures before changing access based on subscription events (lines 27 and 77–96).\n- The billing cycle anchor resets by default when the last offer ends, which can affect other items. Set `trial_settings.end_behavior.billing_cycle_anchor` to `unchanged` to preserve the anchor. The period through the next anchor can be prorated (lines 100–120).\n- Only hosted Checkout is supported. Elements, embedded Checkout, Payment Links and Pricing Table are excluded. The Session item cannot be changed after creation. The initial payable amount must meet the minimum charge even after customer credit. Stripe Tax is supported, but Session discounts, promotion codes, coupons and recurring commit schedules are excluded (lines 143–151).\n- Checkout filters out ACSS Debit, Konbini, Swish and Vipps. A separate restriction applies to payment method options. Supplying an unsupported option removes both the option and its corresponding method. The complete options list is at lines 157–170. Further exclusions include card installments, card brand filtering, cross-sells, optional items, surcharging and Managed Payments (lines 152–175).\n- The guide directs readers to review trial and promotion compliance before launch and provides test scenarios for cards, BECS Direct Debit and SEPA Direct Debit (lines 123–139).\n\n## Related\n\n- [[stripe]]\n- [[stripe-subscriptions-trial-offers]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-trial-offers-2026-11-07|payments/checkout/trial-offers · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "A paid introductory period doesn’t imply that the subscription has `trialing` status. Use the subscription item’s `current_trial` to track the offer.",
+            "location": "L27"
+          },
+          {
+            "text": "Use a restricted API key with `subscription_write` permission to create trial offers and `checkout_session_write` permission to create Checkout Sessions.",
+            "location": "L33"
+          },
+          {
+            "text": "If you use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), grant it **Trial Offers: Write** (`trial_offer_write`) to create the offer and **Checkout Sessions: Write** (`checkout_session_write`) to create the Session.",
+            "location": "L56"
+          },
+          {
+            "text": "Existing subscription-mode integrations remain supported.",
+            "location": "L81"
+          },
+          {
+            "text": "By default, the subscription’s billing cycle anchor resets when the last trial offer ends.",
+            "location": "L102"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "payments-checkout-trial-offers",
+              "target_path": "wiki/concepts/stripe-subscriptions-trial-offers.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-payments-checkout-trial-offers]] — November 2026 private preview guide for paid item-level Trial Offers in Stripe-hosted Checkout with flexible billing.\n\n> [!warning] Contradiction\n> The Checkout private preview guide specifies both `subscription_write` and `trial_offer_write` for offer creation without resolving which permission is required. See [[source-stripe-payments-checkout-trial-offers]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide gives conflicting restricted-key permissions for Trial Offer creation at lines 33 and 56."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-payments-checkout-trial-offers-2026-11-07.md",
+        "raw_sha256": "f2e78c807ef5b165a4f8e0fe736784d1cf4a3ece70c34763cb7d52cf9a337451",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "A paid introductory period doesn’t imply that the subscription has `trialing` status. Use the subscription item’s `current_trial` to track the offer.",
+          "line": 27
+        },
+        {
+          "text": "Use a restricted API key with `subscription_write` permission to create trial offers and `checkout_session_write` permission to create Checkout Sessions.",
+          "line": 33
+        },
+        {
+          "text": "If you use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), grant it **Trial Offers: Write** (`trial_offer_write`) to create the offer and **Checkout Sessions: Write** (`checkout_session_write`) to create the Session.",
+          "line": 56
+        },
+        {
+          "text": "Existing subscription-mode integrations remain supported.",
+          "line": 81
+        },
+        {
+          "text": "By default, the subscription’s billing cycle anchor resets when the last trial offer ends.",
+          "line": 102
+        }
+      ],
+      "input": {
+        "job_id": "payments-checkout-trial-offers",
+        "canonical_url": "https://docs.stripe.com/payments/checkout/trial-offers",
+        "raw_path": "raw/stripe-payments-checkout-trial-offers-2026-11-07.md",
+        "raw_sha256": "f2e78c807ef5b165a4f8e0fe736784d1cf4a3ece70c34763cb7d52cf9a337451",
+        "complete_lines": [
+          1,
+          175
+        ],
+        "target": "wiki/sources/source-stripe-payments-checkout-trial-offers.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-subscriptions-trial-offers.md",
+        "concept_sha256": "5823c6438be7e2e09f15294168bf5e3e5259f9acb26fac70493b03feb5be93ff",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

@@ -3,10 +3,30 @@ title: "Stripe — Machine Payments"
 type: source
 date_ingested: 2026-05-12
 original_format: notes
+canonical_url: "https://docs.stripe.com/payments/machine"
 raw_files:
+  - "stripe-payments-machine-2026-11-07.md"
   - "stripe-machine-payments-2026.md"
 tags: [stripe, machine-payments, mpp, x402, agentic-commerce, usdc, stablecoin, frontier, base, solana, tempo]
+date_updated: 2026-12-21
 ---
+
+## November 2026 · payments/machine
+
+The November 7, 2026 overview describes how businesses accept programmatic payments from agents for API calls and services. The seller’s server returns a payment challenge, the agent presents a valid credential, and Stripe settles the payment in fiat to the seller’s Stripe balance. MPP supports cards and stablecoins, while x402 supports stablecoins.
+
+- MPP card payments use Shared Payment Tokens (SPTs), which grant an agent limited use of a customer’s payment method through the business’s Stripe profile. Each grant has usage and expiration limits. SPTs support all Stripe-supported currencies and are available to businesses in every US state. Businesses outside the US are directed to the supported-country list. A crypto wallet is not a universal prerequisite for agents. (L33–39)
+- The minimum is 0.50 USD for SPT card payments and 0.01 USDC for stablecoin payments. MPP sessions allow sub-cent usage charges with a minimum settlement of 0.01 USDC. (L26–28)
+- The overview lists MPP with USDC.e on Tempo and USDC on Solana, and x402 with USDC on Base. (L43–49)
+- US stablecoin availability excludes New York. Businesses outside the US can request access in 30+ countries by emailing `machine-payments@stripe.com` with their Stripe account ID. Businesses enable Stablecoins and Crypto in the Dashboard. The payment method becomes active after Stripe reviews and approves the request. (L51–56)
+- The overview covers Connect platforms across all charge types. Refunds are available through the Refunds API and Dashboard. The November overview does not confirm the May description of refund destinations or unique deposit addresses per payment. (L24–29)
+- To submit a completed integration for Stripe Directory listing, email `machine-payments@stripe.com` with the business name, Stripe account and profile IDs, a link to `llms.txt`, links to any agent skills, accepted payment methods (SPTs, stablecoins or both), and one to three example prompts. (L58–69)
+- The MPP and x402 implementation guides and starter code are linked at L18 and L71–79.
+
+> [!warning] Contradiction
+> The May entry describes US-only availability, excludes both New York and Texas for stablecoins, and labels Tempo payments as USDC. The November overview directs non-US businesses to SPT country guidance or a stablecoin access request, excludes only New York for US stablecoin acceptance, and labels Tempo MPP payments as USDC.e. These dated descriptions do not establish live account eligibility. (L37–56)
+
+- [[stripe]]
 
 ## Summary
 
@@ -47,5 +67,7 @@ tags: [stripe, machine-payments, mpp, x402, agentic-commerce, usdc, stablecoin, 
 - [[stripe-agentic-commerce]] — broader agentic commerce context
 
 ## Raw Sources
+
+- [[raw/stripe-payments-machine-2026-11-07|payments/machine · 2026-11-07]]
 
 - [[stripe-machine-payments-2026]] — formatted from structured UI text (machine payments overview)

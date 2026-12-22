@@ -1,0 +1,205 @@
+{
+  "order": {
+    "job_id": "payments-electronic-commerce-indicator",
+    "canonical_url": "https://docs.stripe.com/payments/electronic-commerce-indicator",
+    "raw_path": "raw/stripe-payments-electronic-commerce-indicator-2026-11-07.md",
+    "raw_sha256": "363b47a295acf193af95f741f935eaebfe096d07bc092c0e9e6305bfed3ab8fb",
+    "raw_lines": 172,
+    "complete_lines": [
+      1,
+      172
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-3d-secure",
+      "stripe-payment-methods",
+      "stripe-agentic-commerce",
+      "stripe-agentic-commerce-product-feed",
+      "stripe-ab-testing-payment-methods"
+    ],
+    "sources": [
+      "source-stripe-3d-secure-authentication-flow",
+      "source-stripe-payments",
+      "source-stripe-agentic-commerce-for-agents",
+      "source-stripe-agentic-commerce-for-sellers",
+      "source-stripe-secure-remote-commerce",
+      "source-stripe-agentic-commerce-agents-webmcp"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts"
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-electronic-commerce-indicator",
+          "start": 1797854325.028415,
+          "end": 1797854354.1502268,
+          "model": "gpt-6.3-astra",
+          "kind": "triage",
+          "effort": "low",
+          "elapsed": 29.121811866760254,
+          "bytes": 29329,
+          "usage": {
+            "input_tokens": 24513,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 639,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "1e4a03565c202ecc5bb33226ec5e17a00de2fa27a0db7561e80f996563e14d25",
+          "session_sha256": "f5e857394c28bbbdda86e18eb5a20c538c684824d0399ee0a886f6cc73e28f35",
+          "answer_sha256": "3e803daf5a26c8f10c31033cb4676b4081db3aecfa3b888b2aa41c99d3817499"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The ECI is a raw string value that the card network returns. Its meaning is network-specific.",
+              "location": 25
+            },
+            {
+              "text": "An authenticated ECI is necessary but not sufficient for liability shift.",
+              "location": 46
+            },
+            {
+              "text": "When both fields are present on a charge, use the top-level `payment_method_details.card.electronic_commerce_indicator`.",
+              "location": 121
+            },
+            {
+              "text": "Only Visa and Mastercard return ECI in the authorization response.",
+              "location": 170
+            },
+            {
+              "text": "API data is populated from June 10, 2026, without a backfill for earlier non-preview data.",
+              "location": 171
+            }
+          ],
+          "q1": "The November 7 capture documents the final authorization-response ECI for Visa and Mastercard card payments, including Apple Pay, Google Pay and 3DS transactions (L9–17). Read `payment_method_details.card.electronic_commerce_indicator` by expanding `latest_charge` at PaymentIntent confirmation, retrieving a Charge or inspecting a webhook payload containing the Charge (L52–110). Prefer it over the provisional `three_d_secure.electronic_commerce_indicator` sent in the request. A successful Visa 3DS authentication can be downgraded from `05` to `07`, ruling out liability shift (L118–143). Interpret strings by network using the nonexhaustive tables. Visa `02` means recurring, while Mastercard `02` means fully authenticated (L25–44). An unauthenticated response rules out shift. Authentication alone cannot guarantee it because network rules, transaction conditions, cryptogram validity and merchant category eligibility also matter (L46, L172). A missing response is `null`, including on other networks and sometimes on Visa or Mastercard. The Dashboard shows a dash for missing Visa or Mastercard values and hides the field for other networks (L48, L147–150). Sigma exposes `payment_method_details.card_electronic_commerce_indicator` (L154). When a merchant counters a fraud dispute with an authenticated response ECI, Stripe automatically includes it in evidence and recommends additional details (L162). API coverage starts June 10, 2026, without earlier non-preview backfill. Sigma and Data Pipeline coverage starts July 22, 2026, without earlier backfill (L170–171). The capture gives no definitive liability determination for a missing ECI or exhaustive network code list (L42–48).",
+          "q2": "source_required. Create a separate source under stripe-3d-secure. The existing source-stripe-3d-secure-authentication-flow discusses authentication ECI and conditional liability shift, but lacks the distinct authorization-response field, its precedence over the provisional request value and its broader wallet coverage (L9–17, L118–125). Preserve the network-specific meanings, missing-value distinctions, conditional dispute evidence handling and separate historical coverage dates (L25–48, L147–154, L162, L170–172). The examples illustrate documented outcomes and do not establish live payment or dispute results.",
+          "disposition": "source_required",
+          "needs_summary": true,
+          "concept": "stripe-3d-secure",
+          "target": "new"
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-electronic-commerce-indicator",
+          "start": 1797854354.154377,
+          "end": 1797854377.90398,
+          "model": "gpt-6.3-astra",
+          "kind": "triage-review",
+          "effort": "medium",
+          "elapsed": 23.749603033065796,
+          "bytes": 35444,
+          "usage": {
+            "input_tokens": 25842,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 141,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "4e8d67034c1ca7057515f226eaede7772b3d34cf08ca4682b74a6446447ddbe3",
+          "session_sha256": "6447f46f4b08aebb38fc1bd25d60cd8e0a3034d3f247074e93b72b0921bb52e5",
+          "answer_sha256": "17fe55725409fffd81249a97a2d006ca92daa24092d04633a98467a094823f76"
+        },
+        "result": {
+          "job_id": "payments-electronic-commerce-indicator",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "Both answers accurately reflect the complete capture. The candidate distinguishes the final authorization-response ECI from the provisional 3DS request value and preserves network-specific meanings, downgrade consequences, missing values, liability limits, dispute evidence conditions and historical coverage dates. All five quotes match the cited lines. A separate source under stripe-3d-secure fills a material gap in the existing authentication-flow guide, which does not cover the final response field, its precedence or its broader wallet scope.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": []
+        }
+      },
+      "receipt": {
+        "quotes": [
+          {
+            "text": "The ECI is a raw string value that the card network returns. Its meaning is network-specific.",
+            "location": 25
+          },
+          {
+            "text": "An authenticated ECI is necessary but not sufficient for liability shift.",
+            "location": 46
+          },
+          {
+            "text": "When both fields are present on a charge, use the top-level `payment_method_details.card.electronic_commerce_indicator`.",
+            "location": 121
+          },
+          {
+            "text": "Only Visa and Mastercard return ECI in the authorization response.",
+            "location": 170
+          },
+          {
+            "text": "API data is populated from June 10, 2026, without a backfill for earlier non-preview data.",
+            "location": 171
+          }
+        ],
+        "q1": "The November 7 capture documents the final authorization-response ECI for Visa and Mastercard card payments, including Apple Pay, Google Pay and 3DS transactions (L9–17). Read `payment_method_details.card.electronic_commerce_indicator` by expanding `latest_charge` at PaymentIntent confirmation, retrieving a Charge or inspecting a webhook payload containing the Charge (L52–110). Prefer it over the provisional `three_d_secure.electronic_commerce_indicator` sent in the request. A successful Visa 3DS authentication can be downgraded from `05` to `07`, ruling out liability shift (L118–143). Interpret strings by network using the nonexhaustive tables. Visa `02` means recurring, while Mastercard `02` means fully authenticated (L25–44). An unauthenticated response rules out shift. Authentication alone cannot guarantee it because network rules, transaction conditions, cryptogram validity and merchant category eligibility also matter (L46, L172). A missing response is `null`, including on other networks and sometimes on Visa or Mastercard. The Dashboard shows a dash for missing Visa or Mastercard values and hides the field for other networks (L48, L147–150). Sigma exposes `payment_method_details.card_electronic_commerce_indicator` (L154). When a merchant counters a fraud dispute with an authenticated response ECI, Stripe automatically includes it in evidence and recommends additional details (L162). API coverage starts June 10, 2026, without earlier non-preview backfill. Sigma and Data Pipeline coverage starts July 22, 2026, without earlier backfill (L170–171). The capture gives no definitive liability determination for a missing ECI or exhaustive network code list (L42–48).",
+        "q2": "source_required. Create a separate source under stripe-3d-secure. The existing source-stripe-3d-secure-authentication-flow discusses authentication ECI and conditional liability shift, but lacks the distinct authorization-response field, its precedence over the provisional request value and its broader wallet coverage (L9–17, L118–125). Preserve the network-specific meanings, missing-value distinctions, conditional dispute evidence handling and separate historical coverage dates (L25–48, L147–154, L162, L170–172). The examples illustrate documented outcomes and do not establish live payment or dispute results.",
+        "disposition": "source_required",
+        "needs_summary": true,
+        "concept": "stripe-3d-secure",
+        "target": "new",
+        "quote_lines": [
+          {
+            "text": "The ECI is a raw string value that the card network returns. Its meaning is network-specific.",
+            "locator": "L25"
+          },
+          {
+            "text": "An authenticated ECI is necessary but not sufficient for liability shift.",
+            "locator": "L46"
+          },
+          {
+            "text": "When both fields are present on a charge, use the top-level `payment_method_details.card.electronic_commerce_indicator`.",
+            "locator": "L121"
+          },
+          {
+            "text": "Only Visa and Mastercard return ECI in the authorization response.",
+            "locator": "L170"
+          },
+          {
+            "text": "API data is populated from June 10, 2026, without a backfill for earlier non-preview data.",
+            "locator": "L171"
+          }
+        ],
+        "job_id": "payments-electronic-commerce-indicator",
+        "attempt": 1,
+        "mode": "full",
+        "raw_path": "raw/stripe-payments-electronic-commerce-indicator-2026-11-07.md",
+        "raw_sha256": "363b47a295acf193af95f741f935eaebfe096d07bc092c0e9e6305bfed3ab8fb",
+        "canonical_url": "https://docs.stripe.com/payments/electronic-commerce-indicator",
+        "complete_lines": [
+          1,
+          172
+        ]
+      },
+      "grounding": [
+        {
+          "text": "The ECI is a raw string value that the card network returns. Its meaning is network-specific.",
+          "line": 25
+        },
+        {
+          "text": "An authenticated ECI is necessary but not sufficient for liability shift.",
+          "line": 46
+        },
+        {
+          "text": "When both fields are present on a charge, use the top-level `payment_method_details.card.electronic_commerce_indicator`.",
+          "line": 121
+        },
+        {
+          "text": "Only Visa and Mastercard return ECI in the authorization response.",
+          "line": 170
+        },
+        {
+          "text": "API data is populated from June 10, 2026, without a backfill for earlier non-preview data.",
+          "line": 171
+        }
+      ]
+    }
+  },
+  "accepted": 1
+}

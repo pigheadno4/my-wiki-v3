@@ -5,9 +5,20 @@ date_ingested: 2026-12-19
 original_format: webpage
 canonical_url: "https://docs.stripe.com/js/setup_intents"
 raw_files:
+  - "stripe-js-setup-intents-handle-next-action-2026-11-07.md"
   - "stripe-js-setup-intents-2026-11-07.md"
 tags: [stripe, stripe-js, setup-intents, payment-methods, elements, mandates]
+date_updated: 2026-12-20
 ---
+
+## November 2026 · js/setup_intents/handle_next_action
+
+The November 7, 2026 Stripe.js method reference confirms the existing server-first setup flow and expands its form recovery guidance. Call `stripe.handleNextAction({clientSecret})` in the browser to finish confirmation of a SetupIntent in `requires_action`. The method throws for any other status.
+
+- **Handle a next action, lines 7–11 and 24–26.** Pass the SetupIntent’s own client secret as `options.clientSecret` in the server-finalized flow.
+- **Handle a next action, lines 13–14.** Depending on the payment method and required action, the customer may temporarily leave the site and return to the `return_url` supplied when confirming the SetupIntent.
+- **Handle a next action, lines 16–18.** The call may take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. If the call returns an error result, display the error to the customer, re-enable the form and hide the indicator. This differs from the exception thrown for an invalid SetupIntent status.
+- **Handle a next action, lines 20–22.** A 3D Secure challenge may cause a context switch that screen-reader users find difficult to follow. Ensure that success and error messages are read aloud clearly.
 
 ## Overview
 
@@ -69,5 +80,11 @@ The setup methods describe saving or authorizing the method, with no live bank o
 - [[source-stripe-js-payment-intents]] — distinct payment-confirmation browser reference.
 
 ## Raw Sources
+- [[raw/stripe-js-setup-intents-handle-next-action-2026-11-07|js/setup_intents/handle_next_action · 2026-11-07]]
 
 - [[raw/stripe-js-setup-intents-2026-11-07|Stripe.js Setup Intents chapter (2026-11-07)]]
+
+## Related raw API references
+- [[raw/stripe-js-setup-intents-retrieve-setup-intent-2026-11-07|js/setup_intents/retrieve_setup_intent · 2026-11-07]]
+
+- [[raw/stripe-js-setup-intents-payment-method-2026-11-07|js/setup_intents/payment_method · 2026-11-07]]

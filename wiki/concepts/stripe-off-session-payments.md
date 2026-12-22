@@ -43,4 +43,12 @@ The November companion describes [[stripe-orchestration|Orchestration]] for Off-
 
 ## Sources
 
+- [[source-stripe-off-session-payments-api#November 2026 · payments/off-session-payments/integrate-with-off-session-payments]] — November 2026 v2 preview integration guide covering supported payment methods, asynchronous events, retry controls, terminal recovery and sandbox testing.
+- [[source-stripe-off-session-payments-api#November 2026 · payments/off-session-payments/migrate-from-payment-intents]] — November 2026 migration guide for direct off-session Payment Intents integrations, covering v2 request mapping, retry defaults, webhook verification and sandbox testing.
+
+> [!warning] Contradiction
+> The November migration guide required `2026-04-22.preview` for payment requests, while the integration guide specified `2026-08-26.preview`. The captures do not reconcile the difference. See [[source-stripe-off-session-payments-api#November 2026 · payments/off-session-payments/migrate-from-payment-intents]].
+
+- [[source-stripe-off-session-payments-api#November 2026 · payments/off-session-payments/smart-retries]] — November 2026 Off-Session Payments Smart Retries guide covering policy limits, strategy selection, ACH Direct Debit setup, retry events and hard declines.
+
 - [[source-stripe-off-session-payments-api]] — overview: features, API, compatible APIs, compliance

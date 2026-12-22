@@ -67,4 +67,9 @@ The May 2026 guide says detaching a saved PayPal PaymentMethod revokes its Strip
 
 ## Sources
 
+- [[source-stripe-paypal-import#November 2026 · payments/paypal/import-saved-payment-method]] — November 2026 server-side guide to importing existing PayPal billing agreements, associating Customers and understanding cancellation risks.
+
+> [!warning] Contradiction
+> The earlier summary’s no-redirect claim exceeded the evidence. The November example included a return URL alongside offline acceptance and established only that renewed billing agreement authorization was unnecessary. See [[source-stripe-paypal-import#November 2026 · payments/paypal/import-saved-payment-method]].
+
 - [[source-stripe-subscriptions-paypal]] — May 2026 Stripe PayPal subscription guide (Stripe-hosted Checkout + Direct API); November 2026 canonical capture links variant routes only

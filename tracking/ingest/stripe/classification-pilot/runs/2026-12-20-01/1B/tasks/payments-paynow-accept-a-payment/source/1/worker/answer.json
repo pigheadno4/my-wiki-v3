@@ -1,0 +1,29 @@
+{
+  "quotes": [
+    {
+      "text": "Accept online payments with PayNow, a funds transfer service popular in Singapore.",
+      "location": "# Accept a PayNow payment, L7"
+    },
+    {
+      "text": "This article has multiple variants.",
+      "location": "## Index, L11"
+    },
+    {
+      "text": "- [Checkout](https://docs.stripe.com/payments/paynow/accept-a-payment.md?payment-ui=checkout)",
+      "location": "## Index, L13"
+    },
+    {
+      "text": "- [Direct API](https://docs.stripe.com/payments/paynow/accept-a-payment.md?payment-ui=direct-api)",
+      "location": "## Index, L14"
+    }
+  ],
+  "title": "Accept a PayNow Payment",
+  "summary": "2026-11-07 addendum. The canonical page identifies PayNow as a funds transfer service popular in Singapore and replaces the implementation sections with links to Checkout and Direct API variants. The retained 2026-05-06 guide remains the evidence for single-use QR payments, Checkout compatibility, PaymentIntent confirmation, fulfillment and testing.",
+  "details": "- **2026-11-07 — `## Index`**. The two links provide navigation to Checkout and Direct API. They do not establish that these are the only integration options or exclude Elements.\n- **2026-05-06 — `# Checkout` and `## Determine compatibility`**. PayNow is single-use. Checkout supports SG businesses, SGD presentment and payment mode only. All line items must have one-time prices in `sgd`. Setup and subscription modes are unsupported. Completing payment redirects the customer back to the merchant’s website.\n- **2026-05-06 — `# Checkout` and `### Enable PayNow as a payment method`**. Stripe can dynamically present relevant payment methods based on currency, restrictions and other parameters. For manual configuration, add `paynow` to the Checkout Session’s `payment_method_types`.\n- **2026-05-06 — `# Direct API`, `## Set up Stripe`, `## Create a PaymentIntent [Server-side]` and `### Retrieve the client secret`**. A Stripe account is required. Create the PaymentIntent on the server with the amount and currency, enable `paynow` in the payment method types and pass the client secret to the client. The example includes `payment_method_data.type: 'paynow'` without establishing that field as mandatory.\n- **2026-05-06 — `## Display the PayNow QR Code [Client-side]`**. Calling `stripe.confirmPayNowPayment(clientSecret)` with Stripe.js displays a QR code on the webpage. The customer scans it and authenticates payment in a supported app. The guide recommends keeping the page open until fulfillment and the payment outcome are known.\n- **2026-05-06 — `## Fulfill the order [Server-side]`**. When the customer completes payment, the PaymentIntent transitions to `succeeded` and emits `payment_intent.succeeded`. Stripe recommends server-side fulfillment using a method such as webhooks instead of relying on the customer returning to the status page.\n- **2026-05-06 — `## Test your integration` under both `# Checkout` and `# Direct API`**. In Checkout testing, select PayNow and click **Generate QR code**. Scanning the test QR code opens a Stripe-hosted page where the tester can authorize or fail the payment. Live payments use a PayNow-supported app from a participating bank or non-bank financial institution.\n\n> [!WARNING]\n> The historical summary overstates the integration restrictions and confirmation behavior. Neither capture rules out Elements. The May Direct API guide describes an on-page QR code without guaranteeing that redirects never occur. A scan alone does not establish success. The sample’s modal-close comment does not define a cancellation status or an exhaustive set of promise outcomes.",
+  "concept_note": "Stripe payment methods — PayNow online payment integration. The 2026-11-07 variant index routes to Checkout and Direct API. The retained 2026-05-06 guide documents Checkout’s return redirect and Direct API’s on-page QR confirmation. Remove the blanket no-redirect and exclusive-path claims from source descriptions.",
+  "warnings": [
+    "Keep the 2026-05-06 guide as implementation evidence. The 2026-11-07 selector supplies no updated payment requirements or lifecycle behavior.",
+    "Correct the historical claim that Direct API requires both payment_method_types and payment_method_data.type. The latter appears in the example only.",
+    "Do not equate a QR scan with successful payment or modal closure with a documented cancellation status. The guide ties succeeded and payment_intent.succeeded to completed payment."
+  ]
+}

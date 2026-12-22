@@ -113,5 +113,40 @@ tags: [stripe, reporting, report-run, report-type, reconciliation]
 
 ## Sources
 
+- [[source-stripe-reports-activity-breakdown]] — November 2026 Dashboard guide to platform account activity breakdown, inherited report settings and filtered CSV exports.
+- [[source-stripe-reports-all-fees]] — November 2026 Fees report guide to transaction attribution, date selection, balance reconciliation, organization exports and version 2 report schemas.
+
+> [!warning] Contradiction
+> The Fees report guide excluded fees invoiced after service use but documented invoice settlement fields without clarifying their coverage. See [[source-stripe-reports-all-fees]].
+
+- [[source-stripe-reports-api]] — November 2026 Reports API overview of Dashboard CSV report categories and scheduled or on-demand access.
+- [[source-stripe-reports-balance]] — November 2026 Dashboard Balance summary guide covering period reconciliation, balance timing, export limits and versioned Reporting API tables.
+- [[source-stripe-reports-balance-transaction-types]] — November 2026 balance transaction type guide covering activity triggers, account balance effects and accounting classification.
+- [[source-stripe-reports-metadata]] — November 2026 guide to financial report metadata columns, persistent key limits and the connected account Dashboard exception.
+- [[source-stripe-reports-multiple-accounts]] — November 2026 Dashboard guide to multi-account consolidation, settlement currency, download permissions, export formats and file limits.
+- [[source-stripe-reports-options]] — November 2026 Dashboard financial report configuration guide covering filters, download timing and exceptions, Connect visibility and scheduling.
+- [[source-stripe-reports-payout-reconciliation]] — November 2026 Dashboard payout reconciliation guide covering automatic payout matching, export limits, failed payouts and versioned Reporting API columns.
+- [[source-stripe-api-v2-reporting-query-runs#November 2026 · reports/query-runs]] — November 2026 Reporting Query Runs guide covering Sigma access, organization scope, result retrieval, operating limits and the replacement API for new integrations.
+- [[source-stripe-reports-report-types-balance]] — November 2026 Balance report reference covering versioned API parameters, CSV defaults and reconciliation of activity, payouts and balances.
+- [[source-stripe-reports-report-types-connect]] — November 2026 Connect report reference covering account selection, versioned run parameters, CSV defaults and reconciliation fields.
+- [[source-stripe-reports-report-types-fees]] — November 2026 Fees report guide covering six versioned report types, date and invoice-month parameters, CSV tax treatment and deprecated columns.
+- [[source-stripe-reports-report-types-financial-accounts]] — November 2026 Financial account report guide covering reconciliation, connected-account filters and version-specific CSV columns.
+- [[source-stripe-reports-report-types-payout-reconciliation]] — November 2026 payout reconciliation reference covering versioned report IDs, run parameters, CSV defaults and transaction matching fields.
+- [[source-stripe-reports-report-types-tax]] — November 2026 Tax report reference covering run parameters, CSV schemas and restricted-key access for itemized, summarized and Connect platform exports.
+- [[source-stripe-reports-reporting-categories]] — November 2026 guide to balance transaction types, reporting categories and partial-capture reversals.
+
+> [!warning] Contradiction
+> The prose grouped Connect platform fee refunds under `fee` (L17), while the table mapped `application_fee_refund` to `platform_earning_refund` (L46). See [[source-stripe-reports-reporting-categories]].
+
+- [[source-stripe-reports-reserves]] — November 2026 Dashboard guide to the Reserve releases report, scheduled amounts, processing dates, data freshness and CSV exports.
+- [[source-stripe-reports-select-a-report]] — November 2026 report selection guide covering accounting models, reporting dates and a worked reconciliation across Balance and Payout reconciliation reports.
+- [[source-stripe-reports-v2-api]] — November 2026 guide to the deprecated Reports API v2 private preview, Organization account selection, file retrieval, operational limits and successor API.
+- [[source-stripe-reports-v2-api-supported-reports]] — November 2026 deprecated v2 Reporting API catalog with environment-specific report IDs, connected-account variants and aggregation limits.
+
+- [[source-stripe-plan-integration-get-started-reporting-reconciliation]] — November 2026 integration planning guide to payout matching, financial report selection and automation, balance reconstruction and custom Sigma reporting.
+
+- [[source-stripe-network-sponsor-reporting]] — Related November 2026 guide to network sponsor CSV reports delivered over SFTP, including clearing reconciliation limits and merchant reporting schedules.
+
+
 - [[source-stripe-api-reporting-report-run]] — 2026-11-07 Report Run family, operations, and events.
 - [[source-stripe-api-reporting-report-type]] — 2026-11-07 Report Types family, discovery, and update event.

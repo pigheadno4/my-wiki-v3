@@ -2,13 +2,32 @@
 title: "Control Billing Details Collection in the Payment Element"
 type: source
 date_ingested: 2026-04-21
-date_updated: 2026-12-03
+date_updated: 2026-12-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/payment-element/control-billing-details-collection"
 raw_files:
+  - "stripe-payments-payment-element-control-billing-details-collection-2026-11-07.md"
   - "stripe-changelog-endive-2026-09-30-strict-billing-details-validation-2026-11-07.md"
   - "stripe-payment-element-billing-details-2025.md"
 tags: [stripe, payment-element, billing-details, address-collection, fields, if_required, never, auto]
 ---
+
+## November 2026 · payments/payment-element/control-billing-details-collection
+
+The November 7, 2026 web guide described how to configure Payment Element billing fields, including an `always` option for billing names and payment-method-specific overrides.
+
+> [!warning] Contradiction
+> The earlier three-mode summary omitted `always` and described `if_required` too broadly. The November guide documented `always` for billing names and limited `if_required` to billing address fields (L11–16, L53–55, L67–81).
+
+- All fields defaulted to `auto`. Stripe selected fields for each payment method based on customer friction and authorization success rates. This mode required no additional billing details at confirmation (L14–16).
+- Setting `fields.billingDetails.name` to `always` collected the billing name even when a payment method normally omitted it. Method-specific settings took precedence. The example set `fields.klarna.billingDetails.name` to `always` while leaving the top-level name setting at `auto` (L67–96).
+- `if_required` collected only the billing address fields needed to complete payment with the selected method. It could reduce friction but might increase network fees for businesses on network cost plus pricing and affect authorization rates (L53–65).
+- `never` hid all billing fields or selected fields collected elsewhere. The standalone `stripe.confirmPayment()` example required the integration to supply omitted fields manually and illustrated an address under `payment_method.billing_details`. The example did not establish Endive Checkout Sessions validation rules (L11, L18–48).
+- For a full billing address, the guide described pairing the Payment Element with the Address Element in billing mode. The collected details attached automatically at confirmation (L98–100).
+
+See [[stripe-elements]].
+
+- [[stripe]]
 
 ## Summary
 
@@ -75,6 +94,8 @@ For full billing address collection, use the Address Element in billing mode alo
 - [[stripe-address-element]] — Address Element for full billing address collection
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-element-control-billing-details-collection-2026-11-07|payments/payment-element/control-billing-details-collection · 2026-11-07]]
 
 - [[raw/stripe-changelog-endive-2026-09-30-strict-billing-details-validation-2026-11-07|September 30, 2026 Endive Stripe.js billing details validation changelog]]
 - [[stripe-payment-element-billing-details-2025]] — verbatim billing details control guide

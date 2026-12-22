@@ -3,11 +3,26 @@ title: "Stripe: Migrate to the Payment Element (Payment Intents API)"
 type: source
 date_ingested: 2026-04-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/payment-element/migration-ct"
 raw_files:
+  - "stripe-payments-payment-element-migration-ct-2026-11-07.md"
   - "stripe-payment-element-migration-2025.md"
   - "stripe-confirmation-tokens-migration-2025.md"
 tags: [stripe, payment-element, card-element, migration, payment-intents, setup-intents, elements, confirmPayment, elements-submit, confirmation-tokens]
+date_updated: 2026-12-21
 ---
+
+## November 2026 · payments/payment-element/migration-ct
+
+The November 7, 2026 web Payment Element guide described migrating from client-created PaymentMethods to ConfirmationTokens for server-side PaymentIntent confirmation. It also explained parameter precedence and conditional payment method settings for PaymentIntents and SetupIntents.
+
+- The browser called `stripe.createConfirmationToken()` with Elements and supplied PaymentMethod parameters through `params.payment_method_data`. It could also supply `shipping` and `return_url`. After handling immediate errors, it sent the token ID in the JSON request body. (L13–17, L44–82)
+- The server example created a PaymentIntent with `confirm: true` and passed the token ID as `confirmation_token`. Shipping and return URL already supplied on the token did not need to be repeated. The example described `automatic_payment_methods` as enabled by default only for the then-latest API version, which it did not identify. (L86–90, L121–136)
+- For both PaymentIntents and SetupIntents, parameters supplied directly at confirmation took precedence over corresponding token properties, including `shipping`. (L145)
+- ConfirmationToken validation checked consistency between client and server settings. If that validation conflicted with setting `setup_future_usage` or `capture_method` according to the customer's chosen payment method, the guide advised omitting those settings from Elements initialization and the Intent's top level. Each applicable setting belonged under the corresponding method in the Intent's `payment_method_options`. (L147–153)
+- The PaymentIntent example set `setup_future_usage` to `off_session` for both cards and iDEAL and set `capture_method` to `manual` only for cards. (L155–169)
+
+- [[stripe]]
 
 ## Summary
 
@@ -154,5 +169,15 @@ const { error, confirmationToken } = await stripe.createConfirmationToken({
 
 ## Raw Sources
 
+- [[raw/stripe-payments-payment-element-migration-ct-2026-11-07|payments/payment-element/migration-ct · 2026-11-07]]
+
 - [[stripe-payment-element-migration-2025]] — Full migration: PaymentIntent + SetupIntent paths, 11 Elements options, submit handler pattern, CVC recollection, comprehensive test tables
 - [[stripe-confirmation-tokens-migration-2025]] — ConfirmationToken migration: createConfirmationToken vs createPaymentMethod, confirmation_token param on PaymentIntent, per-PM setup_future_usage pattern
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-payment-element-migration-2026-11-07|payments/payment-element/migration · 2026-11-07]] — Payment Element migration with the Payment Intents API for one-time payments (PaymentIntent) and future payments (SetupIntent).
+  - PaymentIntent migration `?integration-path=one-time` (uncollected)
+  - SetupIntent migration `?integration-path=future` (uncollected)

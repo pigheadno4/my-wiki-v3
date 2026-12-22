@@ -5,9 +5,23 @@ date_ingested: 2026-11-09
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/advanced/charge-shipping"
 raw_files:
+  - "stripe-payments-mobile-charge-shipping-2026-11-07.md"
   - "stripe-charge-shipping-2025.md"
 tags: [stripe, shipping, shipping-rates, checkout-sessions, payment-intents, stripe-tax, elements]
+date_updated: 2026-12-21
 ---
+
+## November 2026 · payments/mobile/charge-shipping
+
+The November 7, 2026 mobile guide said Stripe Elements lacked built-in shipping rate calculation and definition. Stripe recommended implementing that functionality yourself or using Checkout. The guide described the Payment Element flow without specifying a mobile SDK or payment API.
+
+- For a custom implementation, the merchant could determine shipping costs using criteria such as destination, weight or distance and include shipping in the product price or order total so the customer paid a single amount. (L11–16)
+- The guide directed merchants to collect payment information through the Payment Element, display the shipping-inclusive total at checkout and process the payment on the server when the customer submitted their information. (L17–19)
+- The guide linked to Checkout as an alternative without describing its implementation. (L9)
+
+See [[stripe-inapp-payments]].
+
+- [[stripe]]
 
 ## Summary
 
@@ -85,5 +99,7 @@ The later base-URL capture links Checkout Sessions (`payment-ui=embedded-compone
 - [[stripe-payment-intents]] — Payment Intents (no built-in shipping-rate calculation or definition)
 
 ## Raw Sources
+
+- [[raw/stripe-payments-mobile-charge-shipping-2026-11-07|payments/mobile/charge-shipping · 2026-11-07]]
 
 - [[raw/stripe-charge-shipping-2025|2026-04-21 combined guide]] — verbatim Checkout Sessions and Payment Intents variants

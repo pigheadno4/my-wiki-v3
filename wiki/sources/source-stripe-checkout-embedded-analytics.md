@@ -3,10 +3,28 @@ title: "Stripe Checkout: Track Analytics Events in Embedded Checkout"
 type: source
 date_ingested: 2026-04-20
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/checkout/embedded-analytics"
 raw_files:
+  - "stripe-payments-checkout-embedded-analytics-2026-11-07.md"
   - "stripe-checkout-embedded-analytics-2025.md"
 tags: [stripe, checkout, embedded, analytics, events, onAnalyticsEvent, client-metadata, segment, ga4]
+date_updated: 2026-12-21
 ---
+
+## November 2026 · payments/checkout/embedded-analytics
+
+The November 7, 2026 guide describes private-preview analytics for the embedded Checkout page. It covers six best-effort browser events for tracking customer behavior and a server-side webhook example for attributing conversions to campaigns.
+
+- The guide offers an email request for preview access. Its payment-mode example creates a Session with `ui_mode: 'embedded_page'` and registers `onAnalyticsEvent` through `stripe.createEmbeddedCheckoutPage()` in the browser. Session `client_metadata` appears as `clientMetadata` in events. Keep sensitive and confidential data out of these client-visible fields (L9–22, L48–59, L183–218).
+- The event table covers rendering, successful promotion code application, cart or currency changes, payment submission and submission failure. `checkoutSubmitFailed` applies after a valid submission and distinguishes API errors, customer cancellation, Link reverification and unexpected errors (L39–46, L151–179).
+- `checkoutRendered` omits `quantity` for metered items. Its item array and those for `lineItemChange`, `checkoutSubmitted` and `checkoutSubmitFailed` can include optional `product`, `price`, `rateCard` and `pricingPlan` identifiers. The latter three events define each item’s `amount` as the total for that line, distinct from a unit price (L85–97, L114–126, L133–145, L155–168).
+- Use the supplied amounts in the smallest currency unit without recalculating them on the client. Division by 100 appears in the Segment and webhook examples and does not establish a conversion rule for every currency (L149, L249–255, L379–384).
+- Browser event delivery is best effort. The server example verifies the webhook signature and records a Segment purchase on `checkout.session.completed`, using `session.client_metadata` for attribution (L149, L349–393).
+
+> [!warning] Contradiction
+> The guide describes Session completion as a successful payment, but its conversion example never checks `payment_status`. The Checkout concept distinguishes completion from payment success for delayed methods. The example alone cannot establish that a paid order is ready for fulfillment (L351, L372–387).
+
+- [[stripe]]
 
 ## Summary
 
@@ -94,5 +112,7 @@ if (event.type === 'checkout.session.completed') {
 - [[source-stripe-checkout-conversion-funnel]] — GA4 funnel tracking for hosted Checkout
 
 ## Raw Sources
+
+- [[raw/stripe-payments-checkout-embedded-analytics-2026-11-07|payments/checkout/embedded-analytics · 2026-11-07]]
 
 - [[stripe-checkout-embedded-analytics-2025]] — Embedded analytics (private preview): 6 event types + schemas, failureReason table, onAnalyticsEvent callback, client_metadata, Segment + custom backend examples, TypeScript types

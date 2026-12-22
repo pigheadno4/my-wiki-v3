@@ -3,10 +3,31 @@ title: "Stripe Payment Element: Integration Best Practices"
 type: source
 date_ingested: 2026-04-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/payment-element/best-practices"
 raw_files:
+  - "stripe-payments-payment-element-best-practices-2026-11-07.md"
   - "stripe-payment-element-best-practices-2025.md"
 tags: [stripe, payment-element, elements, best-practices, checkout-sessions, payment-intents, link, address-element, dynamic-payment-methods]
+date_updated: 2026-12-21
 ---
+
+## November 2026 · payments/payment-element/best-practices
+
+The November 7, 2026 web integration guide covered eight Payment Element integration checks and five additional features. It recommended Checkout Sessions for most checkout workflows and described payment collection options for Payment Intents.
+
+> [!warning] Contradiction
+> The earlier summary counted seven integration checks and recommended accordion for four or more payment methods. Both captures listed eight checks and recommended accordion for more than four (L17–46). For physical goods with shipping address collection and prefilling, the April guide named the Link Authentication Element. The November guide recommended the Contact Details Element for a single email field serving both email collection and Link authentication (L53–54). This change in guidance does not establish a rename or removal.
+
+- With Checkout Sessions and `ui_mode: "elements"`, the client secret initialized Checkout. The React example used `CheckoutElementsProvider` and `checkout.confirm()`. The HTML example used `stripe.initCheckoutElementsSdk`, loaded actions and called `actions.confirm()` on the client (L9).
+- With Payment Intents, the guide allowed payment collection before or after creating the `PaymentIntent` and preferred collecting first. It described creating the Intent with an amount and currency, then confirming it to create a charge (L23–28).
+- The guide recommended testing layouts, styling with the Appearance API, sending searchable metadata and checking the API version (L17–21, L30–34).
+- Dynamic payment methods displayed eligible options ordered by conversion probability using factors such as amount, currency and location. Merchants could select methods in the Dashboard and apply custom display rules (L36–40).
+- The Dashboard’s **Review displayed payment methods** form used a transaction ID to review availability for that transaction. A separate simulation varied amount, currency, capture method and future usage to preview which methods would appear (L42–43).
+- The Payment Element’s iframe sent payment information securely to Stripe over HTTPS. The guide advised against nesting it in another iframe because some payment methods require a redirect for confirmation (L45–46).
+- The guide recommended enabling Link after integrating the UI and dynamic payment methods. The Address Element’s `shipping` mode let customers reuse their shipping address for billing. Its `billing` mode hid billing fields in the Payment Element to avoid duplicate entry (L50–60).
+- The remaining recommendations covered promoting buy now, pay later options ahead of checkout and displaying one-click payment buttons with the Express Checkout Element (L62–69).
+
+- [[stripe]]
 
 ## Summary
 
@@ -75,5 +96,7 @@ const error = await actions.confirm();
 - [[source-stripe-elements-advanced-payments]] — Checkout Sessions vs Payment Intents comparison
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-element-best-practices-2026-11-07|payments/payment-element/best-practices · 2026-11-07]]
 
 - [[stripe-payment-element-best-practices-2025]] — Best practices: LLM instruction, HTML confirm pattern, 7-item integration checklist, 5-item features checklist

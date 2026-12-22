@@ -1,0 +1,67 @@
+from config import *
+cfg=load(W/'freeze.json')
+check(not (run/'events.jsonl').exists(),'already started')
+check(cfg['manifest']==h(W/'manifest.json')=='fd680ec138232dce66b2e2a3b77c2fde68ea16cbe199ccc3fd73d4d888b927c7','unexpected manifest')
+check(statepins()==load(D/'before.json'),'drift')
+for x in ['runtime','triage','draft','close','phases','pipeline_sources','parallel_sources','overview_checks']:
+ copy(old/(x+'.py'),W/(x+'.py'))
+copy(D/'protocol.md',W/'protocol.md')
+edit(W/'pipeline_sources.py','from parallel_sources import HOLDOUT_SHA256',"S40_SHA256 = '"+cfg['manifest']+"'")
+edit(W/'pipeline_sources.py','manifest_sha256 != HOLDOUT_SHA256','manifest_sha256 != S40_SHA256 or len(jobs) != 100')
+edit(W/'pipeline_sources.py','the second Stripe replay','the isolated S40 pilot')
+p=W/'runtime.py'
+edit(p,"  check(text.strip() and text in raw,","  check(text.strip() and '\\n' not in text and text in raw,")
+edit(p,"  if job.startswith(prefix):","  if job.startswith(prefix):")
+edit(p,"   ('payments-place-a-hold'", """   ('js-setup-intents',['setup-intents','saved-payment-methods','elements'],['js-setup-intents','js-payment-intents']),
+   ('js-tokens',['api-tokens','elements'],['js','api-tour']),
+   ('keys',['api-tokens','node-sdk','accounts-v2'],['api-authentication','get-started-api-request','get-started-account-orgs']),
+   ('metadata',['industry-metadata','payment-intents','node-sdk'],['api-metadata','api-tour']),
+   ('pagination',['node-sdk','php-sdk'],['api-pagination','api-pagination-search']),
+   ('localization',['checkout','elements','payment-methods'],['payment-element','accept-a-payment']),
+   ('masterpass',['wallets','payment-methods'],['payment-methods']),
+   ('managed-support',['accounts-v2','managed-payments'],['get-started-account-set-up']),
+   ('mcp',['agentic-commerce','cli'],['agentic-commerce-monetize-mcp']),
+   ('money-management',['money-management-v2','treasury-money-movement'],['api-tour']),
+   ('network-sponsor',['financial-reporting','accounts-v2'],['data-analytics']),
+   ('open-banking',['bank-transfers','payment-methods'],['payment-methods']),
+   ('mobile-android',['android-sdk','payment-methods'],['accept-a-payment']),
+   ('mobile-ios',['ios-sdk','payment-methods'],['accept-a-payment']),
+   ('no-code',['payment-links','subscriptions-invoices','checkout'],['payment-links','get-started-use-cases-invoices']),
+   ('partners',['apps','terminal','accounts-v2'],['get-started-account-set-up']),
+   ('payment-links',['payment-links','checkout'],['payment-links']),
+   ('payment-authentication',['3d-secure','radar','sigma-scheduled-query-runs'],['3d-secure-authentication-flow','data-analytics']),
+   ('payments-3d-secure',['3d-secure','payment-intents'],['3d-secure-authentication-flow']),
+   ('payments-accept-a-payment',['payment-intents','checkout','elements'],['accept-a-payment','payment-element','payment-intents']),
+   ('payments-bacs',['bacs-direct-debit','setup-intents'],['bacs-direct-debit','bacs-accept-payment']),
+   ('payments-ach',['ach-direct-debit','setup-intents'],['ach-direct-debit','ach-nacha-compliance']),
+   ('payments-advanced',['checkout','elements','payment-intents'],['js-custom-checkout','payment-element']),
+   ('payments-analytics',['payment-intents','3d-secure','ab-testing-payment-methods'],['data-analytics','data-analytics-supported-metrics']),
+   ('payments-checkout',['checkout','payment-intents','elements'],['accept-a-payment','payment-element']),
+   ('payments-card-element',['elements','payment-intents'],['payment-element-vs-card-element','payment-element']),
+   ('payments-',['payment-intents','payment-methods'],['payment-methods','payment-intents']),
+   ('payments',['payment-methods','payment-intents','checkout'],['accept-a-payment','payment-methods']),
+   ('payments-place-a-hold'""")
+edit(p,"files=list((base/'wiki'/sub).glob('*.md'))","files=list((base/'wiki'/sub).glob('stripe-*.md' if sub=='concepts' else 'source-stripe-*.md'))")
+p=W/'phases.py'
+edit(p,"check(not any((run/'tasks'/j/'approved.json').exists() for j in cases),'prior draft')","check(not (run/'closed.json').exists(),'sealed trial')")
+edit(p,"  priority=[cfg['triage_audit']['standard'],max(first","  priority=[cfg['triage_audit']['standard'] if cfg['triage_audit']['standard'] in first else first[0],max(first")
+edit(p,"  base=run/meta['group']","  base=run/meta['group']")
+p=W/'triage.py'
+edit(p," check(r['verdict'] in", """ check(r['job_id']==job and r['attempt']==attempt,'wrong review identity')
+ check(r['verdict'] in""")
+edit(p," if overview:extra+=",r""" extra+='\n'+route_choices(routing)+'\nChoose the most relevant route. A related concept for navigation must stay neutral. Use "new" for a distinct subject or platform variant that needs a separate source. Preserve the exact canonical variant, integration, date, platform and limitations. For very short captures use 3 short different substrings from headings, signature and prose. A signature or title does not establish unstated behavior.'
+ if overview:extra+=""")
+p=W/'close.py'
+edit(p,"changes['wiki/log.md']='# Offline log\\n'+msg","changes['wiki/log.md']=read(base/'wiki/log.md').rstrip()+'\\n'+msg")
+edit(p," if ref in new:return new"," if ref in new:return new") if False else None
+edit(p,"  for p,ids in sections.items():\n   if not verify_merge(run,group,p,changes[p],ids,approved):", """  merged=gather(cfg['slots'],[p for p,ids in sections.items() if len(ids)>1],lambda p:verify_merge(run,group,p,changes[p],sections[p],approved))
+  for p,ids in sections.items():
+   if len(ids)>1 and not merged.get(p):""")
+edit(p,"  if any(k in unresolved for k in jobs):","  wait_open()\n  if any(k in unresolved for k in jobs):")
+edit(p,"  if (not", "  if (not") if False else None
+p=W/'draft.py'
+edit(p," if ref in new:return new"," if ref in new:return new")
+edit(p," if load(t/'index-entry.json')['kind']=='overview':",r""" packet+='\nOnly write about the pinned canonical variant, preserving eligibility and platform. If this is a short reference, choose three distinct short exact substrings from the heading, prose or signature. Supplied older pages and route excerpts are context, not additional raw evidence.'
+ if load(t/'index-entry.json')['kind']=='overview':""")
+for f in W.glob('*.py'):compile(f.read_text(),f.name,'exec')
+print('ready for preflight')

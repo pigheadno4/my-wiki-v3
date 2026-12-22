@@ -93,4 +93,39 @@ April linked [iOS Payment Element address collection](https://docs.stripe.com/pa
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-mobile-accept-payment-variant-446e168219-2026-11-07|payments/mobile/accept-payment?platform=android · 2026-11-07]] — Payment Sheet guides for iOS, Android and React Native — accept a payment, set up a payment method, or accept and set up a payment.
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=ios&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=android&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=react-native&type=paymentsfu` (uncollected)
+
+- [[raw/stripe-payments-mobile-accept-payment-variant-32408288dc-2026-11-07|payments/mobile/accept-payment?platform=ios · 2026-11-07]] — Payment Sheet guides for iOS, Android and React Native covering payment acceptance, payment method setup, and combined payment acceptance and setup.
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=ios&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=android&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=react-native&type=paymentsfu` (uncollected)
+
+- [[raw/stripe-payments-mobile-accept-payment-variant-59bf2e349f-2026-11-07|payments/mobile/accept-payment?platform=react-native · 2026-11-07]] — Payment Sheet guides for iOS, Android and React Native to accept a payment, set up a payment method, or accept and set up a payment.
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=ios&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=android&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=react-native&type=paymentsfu` (uncollected)
+
 - [[raw/stripe-payments-mobile-tap-to-add-2026-11-07|Payment Sheet Tap to Add guide]] — November 7, 2026 capture, access request and Android scope, lines 5-35.

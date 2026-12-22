@@ -144,3 +144,7 @@ CSP requirement: add `https://maps.googleapis.com` to `connect-src` and `script-
 - [[raw/stripe-changelog-endive-2026-09-30-skip-format-validation-empty-optional-address-fields-2026-11-07|September 30, 2026 Endive Stripe.js optional Checkout address validation changelog]]
 - [[raw/stripe-changelog-dahlia-2026-03-25-address-element-getvalue-and-change-event-formatting-2026-11-07|March 25, 2026 Dahlia Stripe.js Address Element state formatting changelog]]
 - [[stripe-collect-addresses-2025]] — verbatim integration guide (both API paths)
+
+## Related raw API references
+
+- [[raw/stripe-payments-advanced-collect-additional-info-2026-11-07|payments/advanced/collect-additional-info · 2026-11-07]]

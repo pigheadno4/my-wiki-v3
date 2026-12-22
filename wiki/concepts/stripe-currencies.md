@@ -60,4 +60,11 @@ Stripe's captured EEA card-pricing inventory contains 43 country or territory en
 
 ## Sources
 
+- [[source-stripe-checkout-local-currency#November 2026 · payments/currencies/localize-prices]] — November 2026 guide comparing local currency pricing options, integration support, FX fees, rate locks and refund conversions.
+
+> [!warning] Contradiction
+> The earlier summary assigns Elements with Checkout Sessions to all three options. The November comparison lists different integration support for each option. See [[source-stripe-checkout-local-currency#November 2026 · payments/currencies/localize-prices]].
+
+- [[source-stripe-payments-currencies-settlement-payouts]] — Settlement and payout guide covering country-specific fee rules, manual payouts without a matching bank account, and conversion of Stripe fees.
+
 - [[source-stripe-currencies]] — primary: API formatting, special cases (ISK/HUF/TWD/UGX), min/max charge amounts, EEA card list, Connect FX

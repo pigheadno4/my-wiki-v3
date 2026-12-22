@@ -83,6 +83,13 @@ The April guide uses Stripe's test cards to check whether the Mobile Payment Ele
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-mobile-filter-card-funding-2026-11-07|payments/mobile/filter-card-funding · 2026-11-07]] — PaymentSheet card funding filters for iOS, Android and React Native
+  - iOS `?platform=ios` (uncollected)
+  - Android `?platform=android` (uncollected)
+  - React Native `?platform=react-native` (uncollected)
+
 - [[raw/stripe-payments-mobile-filter-card-brands-2026-11-07]] — navigation index, November 7, 2026, linking to iOS, Android, and React Native variants
 - [[raw/stripe-payments-mobile-embedded-filter-card-brands-2026-11-07]] — separate EmbeddedPaymentElement navigation index, November 7, 2026
 

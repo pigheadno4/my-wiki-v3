@@ -565,6 +565,9 @@ Terminal shares the same Dashboard and payment infrastructure as Stripe's online
 
 ## Sources
 
+- [[source-stripe-no-code-in-person]] — The November 7, 2026 guide explains how merchants can use Tap to Pay through the Stripe Dashboard mobile app without writing code. It also covers manual card entry, public-preview standalone reader payments and private-preview Terminal app access.
+
+
 - [[source-stripe-terminal-mobile-readers]] — May and November 2026 market lists, hardware-specific routes, SDK connectivity, and update and reboot behavior.
 - [[source-github-stripe-terminal-android]] — exact `stripeterminal@5.8.0` Android SDK baseline: permissions, lifecycle, reader connection, payments, SetupIntents, refunds, offline forwarding, Tap to Pay, updates, and support policy
 - [[changelog-github-stripe-terminal-android]] — package-qualified Android Terminal history: v5 migration boundary, `5.6.0` offline migration risk, and exact `5.8.0` permission, buzzer, printing, Keystore, update, and PIN changes

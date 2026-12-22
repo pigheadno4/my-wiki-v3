@@ -2,9 +2,11 @@
 title: "Stripe — Review Payments (Radar)"
 type: source
 date_ingested: 2026-05-10
-date_updated: 2026-12-02
+date_updated: 2026-12-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/radar/transaction-reviews"
 raw_files:
+  - "stripe-radar-transaction-reviews-2026-11-07.md"
   - "stripe-changelog-clover-2025-09-30-radar-manual-review-enum-2026-11-07.md"
   - "stripe-changelog-basil-2025-07-30-add-new-enum-value-to-review-close-reasons-2026-11-07.md"
   - "stripe-api-radar-reviews-approve-2026-11-07.md"
@@ -12,6 +14,24 @@ raw_files:
   - "stripe-radar-reviews-2026.md"
 tags: [stripe, radar, reviews, fraud, smart-refunds, review-queue, fraud-teams]
 ---
+
+## November 2026 · radar/transaction-reviews
+
+The November 7, 2026 guide described manual payment reviews for Radar plans that supported the feature. Merchants could define criteria for a prioritized Dashboard queue of completed payments and payments awaiting capture, investigate fraud risk and decide how to handle each payment.
+
+- The May guide named Radar for Fraud Teams. November conditioned queue access on plan support and excluded ACH and SEPA Direct Debit from manual review. For unsupported methods, Stripe recommended creating an allow or block rule and checking its test results on **Review new rule**. The separate closure-reason changelog did not establish method eligibility (lines 18–24).
+- Review rules could automatically place payments in the queue. Reviewers could scan the list or open payment details to examine metadata, risk factors and related payments (lines 28–52 and 79–81).
+
+> [!warning] Contradiction
+> The transaction reviews guide identified related payments by email address, IP address or card number (line 52). The dedicated Risk Insights guide listed customer ID in place of email address. The identifier difference remained unresolved.
+
+- Smart Refunds used additional signals from other transactions processed in the hours after payment completion. The quick filter initially showed high and very high confidence recommendations. Reviewers could change the confidence level to see more. The percentages estimated the chance of an early fraud warning or fraudulent dispute, ranging from 15% to 72% (lines 56–66).
+- Approval closed the review without changing the payment. Reviewers could still refund an approved payment and optionally report fraud. With delayed capture, **Capture** was available before or after approval and **Cancel** replaced **Refund** (lines 70–74).
+- A completed refund was irreversible and collecting payment again required a new payment. **Refund and report fraud** also added the card fingerprint and customer email to block lists. A customer dispute automatically closed an open review for that payment (lines 74–77).
+- Reviewers could change only their own assignments, but could act on another team member’s review or assign it to themselves. The timeline recorded all assignment changes and other actions (lines 85–96).
+- `review.opened` indicated that a transaction entered the queue and generated a Review object. `review.closed` indicated closure and supplied the `reason` (lines 98–103).
+
+- [[stripe]]
 
 ## Summary
 
@@ -120,6 +140,8 @@ Python, PHP, Node.js, and Go list the new enum values. Ruby, Java, and .NET are 
 - [[source-stripe-radar-risk-settings]] — risk controls that auto-place elevated payments in review
 
 ## Raw Sources
+
+- [[raw/stripe-radar-transaction-reviews-2026-11-07|radar/transaction-reviews · 2026-11-07]]
 
 - [[raw/stripe-changelog-clover-2025-09-30-radar-manual-review-enum-2026-11-07|September 30, 2025 Clover Radar Review closure reason changelog]]
 - [[raw/stripe-changelog-basil-2025-07-30-add-new-enum-value-to-review-close-reasons-2026-11-07|July 30, 2025 Radar Review closure reasons preview changelog]]

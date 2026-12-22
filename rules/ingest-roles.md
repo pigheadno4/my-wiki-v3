@@ -24,6 +24,12 @@ auditors, or the coordinator. It grants no campaign execution authority itself.
   client/server, merchant/platform, environment, time and modal qualifications.
 - Read related authority only for a retained claim or discovered relevant
   conflict. Unread targets provide navigation, never behavioral evidence.
+- For a website triage order with structured navigation, give the coordinator
+  the exact variant destinations, labels, inventory status and required scope
+  in the triage handoff. The reviewer checks those fields against the raw,
+  including distinctions such as one-time versus subscription payments.
+  Keep these fields outside the source and review receipt schemas below.
+  A link to a missing variant supplies no evidence about its implementation.
 
 ## Worker
 
@@ -104,6 +110,13 @@ Three to five grounding quotes are not exhaustive per-sentence citations:
 a navigation label verified in the fully read raw needs no separate quote
 solely because its exact phrase is absent from the selected quote slots.
 Navigation must still be accurate, resolve and avoid behavioral claims.
+
+For a separate shared-page merge order, review the combined additions and
+their dependencies. Check existing and new scope, eligibility, dates, actors,
+warnings and conflicting claims together. Request more context if a change is
+ambiguous. Return every material finding with the affected page and change.
+The coordinator verifies mechanical edits and complete path coverage. The
+merge decision covers only the inputs named in the order.
 
 Make one blocker-completeness pass and return all material issues together.
 Prefer narrow/remove claim, restore qualification, add warning or repair route.

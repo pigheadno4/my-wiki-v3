@@ -145,6 +145,43 @@ Accounts v2: manage cash balance via `v1/customers/acct_xxxxx/cash_balances`.
 
 ## Sources
 
+- [[source-stripe-payments-mx-bank-transfers]] — November 2026 Mexico bank transfers guide covering domestic MXN payments, Citi confirmation timing, refund failures and Connect charge naming.
+
+> [!warning] Contradiction
+> The Mexico guide marked recurring payments unsupported while allowing customer-funded subscription balances, described gated access to `on_behalf_of` and prohibited refund cancellation. These qualifications conflict with the general concept’s broader statements. See [[source-stripe-payments-mx-bank-transfers]].
+
+- [[source-stripe-payments-sources-credit-transfers]] — Deprecated Sources credit transfer guide covering ACH migration, method-specific limits and Multibanco beta product support for customers in Portugal.
+
+- [[source-stripe-payments-customer-balance-ach-ct-automigration]] — Deprecated guide to automatic ACH Credit Transfer migration for USD invoices and subscriptions, including webhook and Billing API changes.
+- [[source-stripe-payments-customer-balance-direct-sepa-ct-sources-migration]] — Superseded direct SEPA Credit Transfer migration guide covering EUR bank transfers on PaymentIntents, bank-detail checks and legacy integration retirement.
+- [[source-stripe-payments-customer-balance-direct-sources-migration]] — Deprecated direct Sources or Charges migration guide for legacy ACH Credit Transfers, covering bank-detail verification and the switch to USD bank transfers on PaymentIntents.
+- [[source-stripe-payments-customer-balance-invoicing-migration]] — Deprecated Invoicing and Billing migration guide for legacy ACH Credit Transfers, covering USD bank-detail continuity, staged rollout and separate Sources API usage checks.
+- [[source-stripe-payments-customer-balance-invoicing-sepa-ct-migration]] — November 2026 Invoicing and Billing migration guide for legacy SEPA Credit Transfers, same-customer bank detail checks and individual EUR bank transfer rollout.
+
+> [!warning] Contradiction
+> The EUR SEPA migration guide’s deprecation notice addresses ACH and USD and gives no SEPA removal date. See [[source-stripe-payments-customer-balance-invoicing-sepa-ct-migration]].
+
+- [[source-stripe-payments-customer-balance-migrating-from-sepa-credit-transfer]] — Deprecated November 2026 SEPA Credit Transfer migration guide covering Source conversion, customer migration triggers and replacement EUR virtual bank accounts.
+
+> [!warning] Contradiction
+> The deprecated SEPA migration guide says old virtual accounts reject incoming funds without notice but also says new transfers to the Source account reach customer cash balance. Old-account routing remains unresolved. See [[source-stripe-payments-customer-balance-migrating-from-sepa-credit-transfer]].
+
+- [[source-stripe-payments-customer-balance-migrating-from-sources]] — Deprecated ACH Credit Transfer migration guide covering the move from Sources to USD Bank Transfers, customer migration triggers and virtual account continuity.
+
+> [!warning] Contradiction
+> The migration table describes unreconciled funds as returned to the customer, while the overview allows a sweep to the merchant’s balance if bank details remain unavailable by 90 days. See [[source-stripe-payments-customer-balance-migrating-from-sources]].
+
+- [[source-stripe-payments-customer-balance-sepa-ct-connect-migration]] — Deprecated Standard Connect guide for migrating SEPA Credit Transfer direct charges to EUR Bank Transfers, including VBAN changes and migration checks.
+- [[source-stripe-payments-customer-balance-standard-connect-migration]] — Deprecated Standard Connect direct-charge migration guide covering ACH Credit Transfers, USD Bank Transfers, bank-detail continuity and Stripe-assisted rollout.
+
+> [!warning] Contradiction
+> The mandatory migration notice conflicts with the guide’s continued legacy-use guidance. The guide also uses both `bank_transfer_payments` and `us_bank_transfer_payments` for activation checks. See [[source-stripe-payments-customer-balance-standard-connect-migration]].
+
+- [[source-stripe-bank-transfers-vban#November 2026 · payments/customer-balance/virtual-bank-account-numbers]] — November 7, 2026 customer balance guide covering VBAN allocation, invoice amount due, reconciliation and regional limits.
+
+> [!warning] Contradiction
+> The existing concept and May 5, 2026 guide list 1,000 new Japanese VBANs every 24 hours. The November 7, 2026 guide lists 600. See [[source-stripe-bank-transfers-vban#November 2026 · payments/customer-balance/virtual-bank-account-numbers]].
+
 - [[source-stripe-bank-transfers]] — May 5 and November 7, 2026 full overviews: virtual-account and customer-cash-balance model, expanded GBP account eligibility, Checkout Sessions and PaymentIntents support, sender-info examples, Connect, and unresolved cross-border/SWIFT and USD/CAD dispute contradictions.
 - [[source-stripe-bank-transfers-accept-payment]] — May 5, 2026 full PaymentIntent, Checkout and Direct API guide, plus November 7 variant-index navigation (including an unread Elements Checkout Sessions route); consult the source's dated qualifications.
 - [[source-stripe-bank-transfers-vban]] — VBAN permanence, allocation triggers, best practices, per-region daily/lifetime limits

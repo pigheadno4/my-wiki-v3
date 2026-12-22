@@ -60,11 +60,15 @@ This requires beta access and server-side eligibility/validation. Supplying it d
 
 ## Disputes
 
+> [!warning] Contradiction
+> The November 7 guide applies the second-dispute threshold below to Payment Intents. For legacy Charges, a dispute for `debit_not_authorized` or `bank_account_unusable` blocks the bank account immediately. See [[source-stripe-payments-ach-direct-debit-blocked-bank-accounts]].
+
+
 - **Personal accounts**: up to 60 calendar days
 - **Business accounts**: up to 2 business days
 - **Final and uncontestable** through ACH network — resolve directly with customer
 - A disputed payment invalidates the mandate associated with that PaymentMethod. Resolve the dispute with the customer and collect new mandate authorization before attempting another charge with it.
-- If a subsequent payment from the same bank account is disputed, Stripe blocks that account from further reuse. This is a same-bank-account threshold, not an unrelated second dispute; the dated 2026-05-02 [[source-stripe-ach-accept-payment]] guide also describes it as more than one disputed payment from that account.
+- For Payment Intents, if a subsequent payment from the same bank account is disputed, Stripe blocks that account from further reuse. This is a same-bank-account threshold, not an unrelated second dispute; the dated 2026-05-02 [[source-stripe-ach-accept-payment]] guide also describes it as more than one disputed payment from that account.
 
 **Proof of Authorization inquiry**: when Stripe requests proof before the bank decides a late return, `charge.dispute.created` can carry `warning_needs_response`; submit authorization evidence only on request and only once via Dashboard or Files API. This inquiry is not an appeal of a final ACH dispute.
 
@@ -111,7 +115,7 @@ Max 2 retries; within 40 days of original payment. For recurring subscriptions o
 
 Nacha requires `PURCHASE` in the Company Entry Description for e-commerce ACH debits (WEB or TEL SEC code, consumer, physical/digital goods). Excludes services, donations, and bill payments.
 
-**Configure via Dashboard** (global): Settings > Payment methods > ACH Direct Debit > ACH classification → auto / all goods / none.
+**Configure via Dashboard** — Settings > Payment methods > ACH Direct Debit > ACH classification → auto / all goods / none.
 
 **Configure via API** (per-transaction): `payment_method_options.us_bank_account.transaction_purpose` on PaymentIntent:
 
@@ -119,7 +123,8 @@ Nacha requires `PURCHASE` in the Company Entry Description for e-commerce ACH de
 - `services` / `other` — no label
 - Omitted — falls back to Dashboard setting, then auto-classify
 
-Connect: platform Dashboard setting covers direct charges + destination charges + separate charges without `on_behalf_of`. Connected accounts configured separately.
+> [!warning] Contradiction
+> The November 7 [[source-stripe-ach-nacha-compliance]] guide qualifies the earlier description of a global Dashboard setting. The platform setting covers direct charges on the platform account, plus destination charges and separate charges and transfers without `on_behalf_of`. For direct charges on connected accounts or charges with `on_behalf_of`, use Settings > Connect > Payment methods > ACH Direct Debit > Configure Nacha classification.
 
 - [[source-stripe-ach-direct-debit#February 2026 Clover ACH transaction purpose|February 2026 Clover ACH transaction purpose]] — February 2026 Clover changelog gives the optional PaymentIntent input, its `unspecified` default, and operation/readback scope.
 
@@ -150,6 +155,10 @@ PPD requires offline customer acceptance and `payment_method_options.us_bank_acc
 ACH takes precedence over Link Instant Bank Payments for the same eligible transaction. See [[source-stripe-instant-bank-payments]] for dated object-specific request rules and the unresolved Mobile Payment Element disagreement between the dedicated guides and [[source-stripe-bank-debits|combined bank-debits matrix]].
 
 ## Sources
+
+- [[source-stripe-payments-ach-direct-debit-blocked-bank-accounts]] — November 7, 2026 ACH block diagnostics, removal events and reason-specific recovery evidence. The second-dispute threshold applies to Payment Intents. Legacy Charges blocks immediately for `debit_not_authorized` or `bank_account_unusable` disputes.
+- [[source-stripe-ach-migrate-from-processor#November 2026 · payments/ach-direct-debit/migrating-from-another-processor]] — November 7, 2026 guide to migrating verified ACH Direct Debit accounts from another processor through a Stripe-assisted import or a manual SetupIntent flow with a temporary, Stripe-enabled verification bypass.
+
 
 - [[source-stripe-ach-direct-debit]] — primary source: settlement, mandates, disputes, verification, refunds, Connect, testing
 - [[source-stripe-ach-accept-payment]] — integration guide: Checkout/Elements/PaymentIntents, verification options, Financial Connections, payment reference, target debit date

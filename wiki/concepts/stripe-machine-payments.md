@@ -65,6 +65,14 @@ HTTP 402 middleware pattern: `Mppx.create({ methods, secretKey })` → `mppx.cha
 
 ## Sources
 
+- [[source-stripe-machine-payments#November 2026 · payments/machine]] — May and November 2026 machine payments overviews covering agent credentials, payment minimums, network currencies, geographic access and Directory submission.
+
+> [!warning] Contradiction
+> The May source’s US-only framing, New York and Texas stablecoin exclusions and Tempo USDC label differ from the November overview’s non-US access routes, New York-only US exclusion and Tempo USDC.e label. See [[source-stripe-machine-payments#November 2026 · payments/machine]].
+
+- [[source-stripe-payments-machine-mpp-collect-customer-information]] — November 2026 MPP endpoint guide covering fulfillment validation, deferred Customer association and SPT billing details.
+- [[source-stripe-payments-machine-mpp-sessions]] — November 2026 MPP sessions guide for Tempo escrow, per-event streaming charges, whole-cent settlement and sub-cent forfeiture.
+
 - [[source-stripe-machine-payments]] — overview: seller/agent use cases, networks, protocols, geo restrictions
 - [[source-stripe-machine-payments-mpp]] — MPP implementation: mppx library, crypto + SPT payment flows, PaymentIntent, testing with link-cli
 - [[source-stripe-machine-payments-mpp-quickstart]] — May 2026 structured Hono quickstart and November 2026 MPP guide with a Stripe profile, default SPTs, configured Tempo addresses, fee sponsorship limits and sandbox/live testing.

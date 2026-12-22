@@ -112,13 +112,17 @@ The November 2026 [[source-stripe-api-payment-intents-object|PaymentIntent objec
 
 ## Webhook Events
 
+> [!warning] Contradiction
+> The November 7 intent-first guide generally advises waiting for verified payment success. It allows merchants to consider earlier fulfillment of digital goods during processing. A processing payment can still fail. See [[source-stripe-payments-accept-a-payment-intent-first]].
+
+
 Listen server-side for reliability (clients can close browser):
 
 - `payment_intent.succeeded` — fulfill order
 - `payment_intent.processing` — show processing state (e.g. bank debit initiated)
 - `payment_intent.payment_failed` — notify customer
 
-**Delayed notification payment methods** (9 methods — funds not immediate): Bacs Direct Debit, Bank transfers, Boleto, Canadian pre-authorized debits, Konbini, OXXO, Pay by Bank, SEPA Direct Debit, ACH Direct Debit. For these, delay fulfillment until `payment_intent.succeeded` fires (may be days after `processing`).
+**Delayed notification payment methods** (9 methods — funds not immediate): Bacs Direct Debit, Bank transfers, Boleto, Canadian pre-authorized debits, Konbini, OXXO, Pay by Bank, SEPA Direct Debit, ACH Direct Debit. For these, generally delay fulfillment until `payment_intent.succeeded` fires (may be days after `processing`).
 
 - [[raw/stripe-api-payment-intents-2026-11-07]] — Payment Intents API family and event list. See the separate capture and bank-transfer guides for method-specific outcomes.
 
@@ -180,6 +184,24 @@ The separate Endive REST changelog cited in [[source-stripe-payment-intents#Desc
 - [[stripe-checkout]] — Stripe Checkout (Checkout Sessions API — recommended alternative)
 
 ## Sources
+
+- [[source-stripe-payment-intents#November 2026 · payments/payment-intents/verifying-status]] — November 2026 payment status guide covering conditional Dashboard mappings, Stripe.js outcome checks, server webhook fulfillment and Charge history.
+- [[source-stripe-payment-intents-quickstart#November 2026 · payments/quickstart-payment-intents]] — November 7, 2026 web quickstart for deferred PaymentIntent creation, client confirmation, Next.js return handling and saved cards on Customers or customer-configured Accounts.
+
+> [!warning] Contradiction
+> The earlier quickstart initializes Elements with an existing Intent’s client secret. The November guide defers creation until form validation succeeds and supplies the secret at confirmation. See [[source-stripe-payment-intents-quickstart#November 2026 · payments/quickstart-payment-intents]].
+
+- [[source-stripe-plan-integration-get-started-server-side-integration]] — November 2026 server-side integration guide covering authentication, request retries, saved payment methods, refunds, disputes and recommended webhook events.
+
+- [[source-stripe-payments-flexible-payments]] — November 2026 overview comparing five flexible authorization and capture features and their stated availability under IC+ pricing.
+
+- [[source-stripe-payments-accept-a-payment-intent-first]] — November 2026 intent-first web guide to server-created PaymentIntents, browser confirmation, saving precedence, wallet setup and method-specific returns. Verified success is the usual fulfillment trigger, with optional earlier fulfillment for digital goods while payment remains pending.
+- [[source-stripe-payments-accept-a-payment-variant-28eac89300]] — The 2026-11-07 Android PaymentSheet guide covers server-created PaymentIntents, CustomerSession access, and app-side confirmation. It generally advises waiting for payment success before fulfillment but suggests considering earlier delivery of digital goods during processing.
+- [[source-stripe-payments-accept-a-payment-variant-ddefdc6c31]] — November 7, 2026 native iOS PaymentSheet guide covering pre-created PaymentIntents, CustomerSession access, authentication returns and delayed payment outcomes. The guide generally advises waiting for success before fulfillment but allows merchants to consider earlier fulfillment of digital goods while payment is processing.
+- [[source-stripe-payments-accept-a-payment-variant-bd83b80120]] — November 7, 2026 React Native PaymentSheet guide for server-created PaymentIntents, CustomerSession identity, iOS redirects and separate in-app confirmation. The guide generally defers fulfillment until success but allows merchants to consider earlier delivery of digital goods while payment is processing.
+- [[source-stripe-payments-build-a-two-step-confirmation-legacy]] — November 7, 2026 historical guide to unsupported two-step web confirmation using a manually created PaymentMethod for review or validation before client-side PaymentIntent confirmation. Stripe recommends migration to Confirmation Tokens.
+- [[source-stripe-payments-cards-save-and-reuse]] — November 7, 2026 card guide to credential-on-file usage types, consent and subsequent on-session and off-session payments with saved cards.
+
 
 - [[source-stripe-api-tour]] — conceptual same-URL tour of PaymentIntent, PaymentMethod, Charge, and Event roles; its state sketch is simplified and its Charge/retry language is conditional.
 - [[source-stripe-payment-intents]] — April and November 2026 combined reference for server creation and reuse, scoped client secrets, lifecycle and setup, and asynchronous capture. Async creation can leave Charge balance data unavailable even after confirmation and expansion. The sample response shape and creation default have separate version scopes.

@@ -181,6 +181,14 @@ The [[source-stripe-payment-links]] customize capture describes an API-only US p
 
 ## Sources
 
+- [[source-stripe-payment-links#November 2026 · payments/no-code/charge-shipping]] — November 7, 2026 shipping guide for one-time Payment Link prices, Dashboard setup and API rate creation and attachment.
+
+- [[source-stripe-no-code]] — Related navigation for Payment Links — the November 7, 2026 no-code overview places reusable online payment links alongside in-person payments, mobile card entry, recurring billing and Dashboard Workflows.
+- [[source-stripe-no-code-get-started]] — November 7, 2026 no-code integration guide covering customer-choice Payment Link restrictions, recurring donation setup, quote conversion and Dashboard mobile payments. Customer-choice links allow one item at quantity 1 and exclude discounts, promotion codes, optional items and recurring payments.
+- [[source-stripe-no-code-payment-links]] — November 7, 2026 no-code guide to Dashboard Payment Link creation, customer-chosen pricing limits, iOS restrictions, QR codes, link deactivation and delayed payment confirmation.
+- [[source-stripe-payment-links-post-payment]] — November 7, 2026 Payment Links guide covering post-payment tracking, delayed confirmation, fulfillment, redirects, analytics limitations and Dashboard refunds.
+
+
 - [[source-stripe-payment-links]] — Payment Links overview, features table, Invoicing vs Payment Links comparison, API creation details
 - [[source-stripe-inapp-digital-goods-payment-links]] — April/November 2026 iOS digital-goods guide: a static Dashboard Payment Link needs no application endpoint for link creation, while production fulfillment calls for a trusted webhook endpoint or receiver; US/EEA Apple Pay is a dated can-accept statement, and `client_reference_id` is reconciliation context rather than authenticated identity (https://docs.stripe.com/mobile/digital-goods/payment-links; old raw/stripe-inapp-digital-goods-payment-links-2025.md:8-14,123-129,142-146; new raw/stripe-mobile-digital-goods-payment-links-2026-11-07.md:9-15,122-128,141-145).
 - [[source-stripe-managed-payments-payment-links]] — Managed Payments variant in the April/November 2026 guides. The setting belongs to the Payment Link at creation and applies to resulting resources as applicable. This variant uses dynamic payment methods and excludes Connect. Its subscription authorization covers Managed Payments charges, with separate consent for outside charges.

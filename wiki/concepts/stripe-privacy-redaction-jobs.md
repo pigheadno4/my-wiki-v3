@@ -37,4 +37,23 @@ The [[source-stripe-api-privacy-redaction-job|Redaction Jobs API]] says redactio
 
 ## Related routes
 
+> [!warning] Contradiction
+> The November 7, 2026 [[source-stripe-privacy-deletion-requests|deletion guide]] stated a 90-day wait for transactions (L25). The [[source-stripe-privacy-redaction|public-preview Redaction Jobs guide]] gave 90 days from creation for most transactions, with immediate eligibility for failed and sandbox transactions and eligibility after refund completion for refunded transactions (L118–126). The [[source-stripe-privacy-redaction-integration|private-preview individual redaction guide]] described a 90-day dispute window (L146). The captures do not establish which rule takes precedence.
+
+- [[source-stripe-privacy-deletion-requests]] — Business guide to choosing redaction or deletion for customer requests, checking eligibility, and handling invoices.
+- [[source-stripe-privacy-redaction]] — November 2026 public-preview guide to redaction roots, cascading effects, automatic fixes, transaction waiting periods and irreversible consequences.
+
+> [!warning] Contradiction
+> The API overview described redacted objects as permanently inaccessible, while the guide said the Dashboard and API could still show placeholders on inoperable objects. See [[source-stripe-privacy-redaction]].
+
+- [[source-stripe-privacy-redaction-integration]] — November 2026 private preview integration guide for individual resource redaction, transaction eligibility and Customer deletion.
+
+> [!warning] Contradiction
+> The individual redaction guide retained masked API and Dashboard access, while the Redaction Jobs API described permanent object inaccessibility. The relationship between the workflows was unspecified. See [[source-stripe-privacy-redaction-integration]].
+
+- [[source-stripe-privacy-redaction-example]] — Sandbox walkthrough of Customer redaction, recovery from an incomplete PaymentIntent, overlapping jobs and post-redaction API responses.
+
+> [!warning] Contradiction
+> The API overview’s broad inaccessibility claim needs qualification. The sandbox example returned a deleted Customer and a related PaymentIntent with a redacted description but visible amounts and identifiers. See [[source-stripe-privacy-redaction-example]].
+
 - [[source-stripe-api-privacy-redaction-job|Redaction Jobs API]] lists Create, Update, Retrieve, List, Cancel, Run and Validate.

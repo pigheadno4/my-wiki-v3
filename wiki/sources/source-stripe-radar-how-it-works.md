@@ -53,3 +53,7 @@ For Connect, Stripe charges Radar account fees to the platform and applies the c
 
 - [[raw/stripe-radar-how-radar-works-2026-11-07|November 7, 2026 How Radar works]] — Full guide with plan matrices and fee documentation
 - [[raw/stripe-radar-how-it-works-2026|May 10, 2026 How Radar works]] — Earlier full overview preserving May labels and fees
+
+## Related raw API references
+
+- [[raw/stripe-radar-2026-11-07|radar · 2026-11-07]] — Stripe Radar overview for supported payment methods, buyer and connected account fraud, and customer abuse including free trials and pay-as-you-go subscriptions.

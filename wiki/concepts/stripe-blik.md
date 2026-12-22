@@ -58,6 +58,9 @@ BLIK is Poland's dominant online payment method. In the one-time checkout flow, 
 
 ## Sources
 
+- [[source-stripe-payments-blik-recurring-payments]] — November 7, 2026 recurring BLIK guide covering Model O mandates, eligibility, disclosures and bank declines. It explicitly documents Checkout `subscription` mode and `charge_automatically` for recurring invoices.
+
+
 - [[source-github-stripe-js]] - version-qualified BLIK setup confirmer and required code contract
 
 - [[source-stripe-blik]] — May 3 and November 7, 2026 BLIK overview captures: code payment, reusable mandate setup, refunds, disputes, Connect prerequisites and dated support conflicts

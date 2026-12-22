@@ -52,4 +52,9 @@ Must obtain connected account approval before debiting. Recommended language: au
 
 ## Sources
 
+- [[source-stripe-balance-pay#November 2026 · payments/pay-with-balance]] — November 2026 Accounts V2 preview guide to Balance Pay subscription eligibility, country-specific currencies, settlement and reporting.
+
+> [!warning] Contradiction
+> The November guide listed 14 currencies and CAD and USD only for Canada. It limited Australian and Singaporean platforms to domestic collections but omitted both countries from its platform local-settlement list. See [[source-stripe-balance-pay#November 2026 · payments/pay-with-balance]].
+
 - [[source-stripe-balance-pay]] — primary source: eligibility, settlement, currencies, failure handling, reporting

@@ -2,9 +2,11 @@
 title: "Stripe — Instant Payouts for Dashboard Users"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-22
+date_updated: 2026-12-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payouts/instant-payouts-with-advance-funding"
 raw_files:
+  - "stripe-payouts-instant-payouts-with-advance-funding-2026-11-07.md"
   - "stripe-payouts-instant-payouts-2026-11-07.md"
   - "stripe-payouts-instant-payouts-banks-2026-11-07.md"
   - "stripe-payouts-instant-2026.md"
@@ -12,6 +14,18 @@ raw_files:
   - "stripe-payouts-instant-advance-funding-2026.md"
 tags: [stripe, payouts, instant-payouts, liquidity, debit-card, api, daily-limit]
 ---
+
+## November 2026 · payouts/instant-payouts-with-advance-funding
+
+The November 7, 2026 guide explained how Stripe used pending balances to fund Instant Payouts exceeding the available balance, tracked the resulting balance transactions and handled failures, cancellations and existing deficits.
+
+- Stripe allocated `advance_funding` debits by the original availability date of the pending funds. In the example with zero available funds, a USD 40 payout drew USD 25 from T+1 and USD 15 from T+2. One `advance` credited USD 40 to the available balance. (L13–29)
+- If the payout failed or was canceled, Stripe created offsetting transactions for the corresponding `advance` and `advance_funding` entries. The failure example restored USD 25 to T+1 and USD 15 to T+2 and deducted USD 40 from the available balance. (L31–37)
+- With a negative available balance, Stripe funded only the requested payout amount and left the existing deficit unchanged. It drew from future dates with a positive cumulative balance. In the example, the cumulative balance was negative USD 5 on T+1 and positive USD 25 on T+2, so the USD 10 payout drew from T+2, preserving earlier funds for recovery. (L39–52)
+- To reconcile the funding entries, the guide instructed users to export a date range from **Balances > All activity** and match the balance history CSV’s `source` column to the Instant Payout token. The curl example used `GET /v1/balance_transactions` with `source=po_123` as a query parameter. The May 8, 2024 example illustrated two pending funding debits, an available advance credit and an available payout debit. Its amounts, dates and statuses were illustrative. (L54–149)
+
+> [!warning] Contradiction
+> The payouts concept says failed or canceled Instant Payouts reverse all transactions. The November guide specifically documented offsetting entries for the corresponding `advance` and `advance_funding` transactions. It did not establish that every linked transaction reverses. (L31–37)
 
 ## Summary
 
@@ -82,6 +96,8 @@ US USD 0.50–9,999, CA CAD 0.60–9,999, GB GBP 0.40–9,999, Euro Area EUR 0.4
 - [[source-stripe-dashboard-mobile#November 2026 Stripe Dashboard mobile app]] — Stripe Dashboard mobile workflows and platform availability.
 
 ## Raw Sources
+
+- [[raw/stripe-payouts-instant-payouts-with-advance-funding-2026-11-07|payouts/instant-payouts-with-advance-funding · 2026-11-07]]
 
 - [[raw/stripe-payouts-instant-payouts-2026-11-07|November 7, 2026 Instant Payouts guide]]
 - [[raw/stripe-payouts-instant-payouts-banks-2026-11-07|November 7, 2026 institution directory]] — exact multicountry debit-card, bank-account and rail lookup

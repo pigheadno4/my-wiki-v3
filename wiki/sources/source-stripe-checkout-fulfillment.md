@@ -108,3 +108,7 @@ if (
 
 - [[stripe-checkout-after-payment-2025]] — Navigation index: fulfill orders, redirect behavior, abandoned carts, GA4, receipts
 - [[stripe-checkout-fulfillment-2025]] — Full fulfillment guide: fulfill_checkout function, webhook handler, dual-trigger pattern, Stripe CLI, landing page config, hosted + embedded variants
+
+## Related raw API references
+
+- [[raw/stripe-payments-checkout-after-the-payment-2026-11-07|payments/checkout/after-the-payment · 2026-11-07]]

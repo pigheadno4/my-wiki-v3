@@ -1,0 +1,112 @@
+from runtime import *
+from overview_checks import overview_candidate,route_choices,coverage_order,verify_coverage
+policy=read(F/'rules/psp/stripe.md').split('### Overview coverage check')[1].split('## Known')[0]
+policy=policy[policy.index('1. Check'):].strip()
+URLS=set(load(F/'urls.json'))
+GUIDE=ROLE+roles.split('## Worker')[0]
+NOTICE='This article has multiple variants. Fetch one of the following URLs to view specific content for your use case:'
+def classify(job,base,data):
+ j=cases[job];raw=data['raw'];url=j['canonical_url']
+ state={'path':j['raw_path'],'digest':j['raw_sha256'],'url':url,'action':'semantic_triage','kind':'guide'}
+ lines=[s.strip() for s in raw.splitlines() if s.strip()]
+ if 'prior_raw' in data:
+  state.update(kind='refresh',prior=j['prior_raw_sha256'],diff=j['diff_sha256'],delta=len(data['diff'].splitlines()),comparison='full old, new, diff and prior source')
+ elif len(lines)>=8 and lines[3].startswith('# ') and lines[5:7]==['## Index',NOTICE] and all(re.fullmatch(r'- \[[^\]]+\]\('+re.escape(url)+r'\.md\?[^)]+\)',s) for s in lines[7:]):
+  targets=[s.split('](')[1][:-1].replace('.md?','?',1) for s in lines[7:]]
+  state.update(kind='directory',variants=targets,missing=[s for s in targets if s not in URLS])
+  if re.fullmatch(r'(?:Take your integration live|Learn how to [a-zA-Z ]{1,60})\.',lines[4]) and re.fullmatch(r'# [A-Za-z ]{1,64}',lines[3]):
+   state['action']='directory_check'
+ elif '/api/' in url:
+  raise ValueError('REST job in semantic classification')
+ elif overview_candidate(url):state['kind']='overview'
+ elif '/js/' in url:state['kind']='client_reference'
+ return state
+def review(run,out,base,job,key,attempt,packet,candidate,more=''):
+ prompt=GUIDE+roles[roles.index('## Independent reviewer'):roles.index('## Mechanical handoff repair')]+'''
+Your specific order is an independent full review of one '''+key+''' for the local replay. Reread all supplied raw material, regardless of the conclusion. Verify the two answers and quotes if present, disposition, risks and scope. For a draft, verify the entire candidate contribution, including changes, all new claims and the suggested concept link. For an existing summary the dated contribution can supersede old text explicitly while retaining history. An omitted routine parameter with a usable raw path is not a blocker. Historical context is routing evidence only. Protect eligibility, effects, exclusions and lifecycles, and require new or changed knowledge to have a discoverable route. No style blockers. If you block, give all precise corrections. The pilot coordinator checks mechanical locators, hashes, aggregates and renders markup separately. Use the exact reviewer JSON fields above; job_id='''+job+', attempt='+str(attempt)+'. All first reviews and factual retries are full.\n'+more+'\nCANDIDATE\n'+json.dumps(candidate,ensure_ascii=False)+'\n'+packet
+ r=ask(run,out,key+'-review',job,prompt,True)
+ check(r['job_id']==job and r['attempt']==attempt,'wrong review identity')
+ check(r['verdict'] in ['approved','changes_requested','rejected'],'invalid verdict')
+ check(r['review_scope']=='full','full review required')
+ if r['verdict']=='approved':check(not r['required_changes'],'approval with findings')
+ return r
+def packet_for(base,j,data,routing):
+ info={k:v for k,v in cases[j].items() if k in ('raw_path','raw_sha256','canonical_url','job_id','prior_raw_path')}
+ return '\nTRUSTED ORDER '+json.dumps(info)+ctx(routing)+evidence(data)
+def triage(run,job):
+ wait_open()
+ t=run/'tasks'/job
+ if (t/'triage.json').is_file():return load(t/'triage.json')
+ event(run,op='triage_start',job=job)
+ j=cases[job];base=run/j['group'];data=exact(job,base);routing=route(base,job)
+ dump(t/'historical-routes.json',routing)
+ proposed=run.name.endswith('B')
+ routing_check=classify(job,base,data) if proposed else {}
+ if proposed:dump(t/'index-entry.json',routing_check)
+ overview=routing_check.get('kind')=='overview'
+ if overview:
+  slug=next(iter(routing['sources']))
+  prior=read(base/'wiki/sources'/(slug+'.md'))
+  data['prior coverage only '+slug]=prior
+  dump(t/'coverage.json',dict(target=slug,sha256=sha(prior.encode()),concepts=list(routing['concepts']),sources=list(routing['sources'])))
+ packet=packet_for(base,job,data,routing)
+ err=''
+ if routing_check.get('action')=='directory_check':
+  x=dict(job_id=job,disposition='raw_reference',needs_summary=False,concept=next(iter(routing['concepts'])),target=next(iter(routing['sources'])),q1='Navigation only. Title, introduction and same-document links checked against the full selector.',q2='Selector links are recorded as navigation only. Missing targets remain open collection gaps, with no claim to their content.',quotes=[],route=routing_check,mode='directory')
+  steps(t,1);dump(t/'triage.json',x);event(run,op='triage_end',job=job,mode='directory')
+  return x
+ if proposed:
+  extra='''Pilot classification rules: repetitive prose overviews with equivalent verified coverage can remain a related raw link. A substantive overview with unique instructions, scope or a consequential recommendation needs a source. A refresh may omit redrafting only for verified nonsemantic changes with no evidence or repair owed. Never discard a prior claim because a new page became a selector. Record the affected target separately. Machine classification is a hint: '''+json.dumps(routing_check,ensure_ascii=False)[:1900]
+ else:extra='Approved standard Stripe documentation triage. Evaluate the complete capture and relevant coverage.'
+ extra+='\n'+route_choices(routing)+'\nChoose the most relevant route. A related concept for navigation must stay neutral. Use "new" for a distinct subject or platform variant that needs a separate source. Preserve the exact canonical variant, integration, date, platform and limitations. For very short captures use 3 short different substrings from headings, signature and prose. A signature or title does not establish unstated behavior.'
+ if overview:extra+='\n'+coverage_order(routing,policy)
+ for a in range(1,4):
+  wait_open();folder=t/'triage'/str(a)
+  try:
+   prompt=GUIDE+'''
+You are the semantic triage worker for one November 7, 2026 Stripe capture. Read all evidence end to end. Before reasoning about a disposition select exactly 3–5 short verbatim, single-line, unique raw quotes from NEW capture, with an exact heading as location. Text can be a substring, preserve punctuation/Markdown. Historical routes include suggested concept and source excerpts. Use them for coverage and select the best existing relevant concept slug. Q1: what does this capture establish, with prerequisites, inputs, failures, transitions, limitations and consequential gaps? Q2: which disposition and route is justified, which evidence is factual vs navigation and what must stay qualified? If refresh compare old/new plus entire diff AND existing summary for corrections, provenance, conflicting facts or missing retrieval routes. Respond concisely, focus on material evidence, and use quote anchors. Keep uniquely supported durable or high-retrieval knowledge, including sole authority for required inputs, scope, destructive effects, idempotency, lifecycle or consequential errors. Routine detail, samples, navigation or adequately covered content can remain raw_reference under a related source. A verb, title, or duplicate passage cannot decide by itself. A selector is not evidence of its variants. A missing important retrieval route can warrant a new source. Do not use outside facts.
+'''+extra+'''
+JSON only with keys quotes:[{text,location}], q1, q2, disposition (source_required or raw_reference, refresh also allows no_substantive_update), needs_summary (boolean, true if source_required OR a refresh warrants summary correction or provenance work independent of its new raw disposition), concept (one exact listed concept slug without .md), target (one exact listed source slug without .md, or "new" for a distinct new summary when needed). For refreshes target must be the supplied existing summary. For a reference without a good direct source pick the closest existing discovery source. No new source for references. Give one compact paragraph for each answer. Attempt '''+str(a)+'\n'+err+'\n'+packet
+   x=ask(run,folder/'worker','triage',job,prompt)
+   x['quote_lines']=check_quotes(x,data['raw'])
+   check(x['q1'] and x['q2'],'missing answers')
+   check(x['concept'] in routing['concepts'],'choose listed concept')
+   check(x['target'] in routing['sources'] or x['target']=='new','choose listed target')
+   check(x['disposition'] in ['source_required','raw_reference']+(['no_substantive_update'] if j['group']=='S05' else []),'invalid disposition')
+   check(isinstance(x['needs_summary'],bool) and (x['needs_summary'] or x['target']!='new'),'bad target')
+   if j['group']=='S05':check('wiki/sources/'+x['target']+'.md' in j['source_before_sha256'],'refresh must target its supplied summary')
+   else:check(x['needs_summary']==(x['disposition']=='source_required'),'summary mismatch')
+   if overview:verify_coverage(x,slug,prior)
+   x.update(job_id=job,attempt=a,mode='full')
+   dump(folder/'receipt.json',x)
+   r=review(run,folder/'reviewer',base,job,'triage',a,packet,x,extra)
+   if r['verdict']!='approved':
+    err='Previous candidate and required correction: '+json.dumps([x,r['required_changes']],ensure_ascii=False)
+    note(run.name+' triage review retry '+job+' '+str(r['required_changes'])[:130]);continue
+   steps(t,1)
+   dump(t/'triage.json',x);event(run,op='triage_end',job=job,attempt=a,mode='full')
+   note(run.name+' triage '+job+' '+x['disposition']+' '+x['target'])
+   return x
+  except Exception as e:
+   err=(err+'\n' if err else '')+'Previous issue to fix: '+str(e)[:260]+'\n'+route_choices(routing)
+   event(run,op='issue',kind='triage',job=job,error=err)
+   note(run.name+' triage retry '+job+' '+err[:220])
+ raise RuntimeError('triage blocked')
+def initialize(run):
+ if (run/'initialized.json').exists():return
+ t=event(run,op='verification_start')
+ for group in manifest['rounds']:
+  name=group['round']
+  base=run/name
+  shutil.copytree(F/name,base,dirs_exist_ok=True)
+  for p,dig in load(base/'pins.json').items():check(h(base/p)==dig,p)
+  for job in group['captures']:exact(job['job_id'],base)
+ dump(run/'initialized.json',dict(start=t,complete=event(run,op='verified')))
+def perform(run):
+ initialize(run)
+ ids=sorted(cases,key=lambda k:-len((run/cases[k]['group']/cases[k]['raw_path']).read_bytes()))
+ results=gather(cfg['slots'],ids,lambda j:triage(run,j))
+ event(run,op='triage_closed',n=sum(bool(x) for x in results.values()))
+ note(run.name+' triage accepted '+str(sum(bool(x) for x in results.values())))
+ return results
+if __name__=='__main__':perform(D/'runs'/sys.argv[1])

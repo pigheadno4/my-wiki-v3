@@ -28,3 +28,7 @@ Activate Identity in the Dashboard. The overview then links to [session-based do
 ## Raw Sources
 
 - [[raw/stripe-identity-2026-11-07|November 2026 Stripe Identity product overview]]
+
+## Related raw API references
+
+- [[raw/stripe-samples-identity-redirect-2026-11-07|samples/identity/redirect · 2026-11-07]] — Stripe Identity verification sample for the redirect integration

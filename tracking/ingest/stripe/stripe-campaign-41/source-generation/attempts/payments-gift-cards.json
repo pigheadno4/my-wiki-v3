@@ -1,0 +1,221 @@
+{
+  "order": {
+    "job_id": "payments-gift-cards",
+    "canonical_url": "https://docs.stripe.com/payments/gift-cards",
+    "raw_path": "raw/stripe-payments-gift-cards-2026-11-07.md",
+    "raw_sha256": "25bd2d7b1228eaca7120a70c762aaafae0f3d7ce420fa8cecaadde8e6f602a49",
+    "raw_lines": 195,
+    "complete_lines": [
+      1,
+      195
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-gift-cards",
+      "stripe-terminal-gift-cards",
+      "stripe-payment-methods",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2"
+    ],
+    "sources": [
+      "source-stripe-payment-methods",
+      "source-stripe-api-terminal-readers-activate-gift-card",
+      "source-stripe-payments",
+      "source-stripe-cards",
+      "source-stripe-api-cards-object",
+      "source-stripe-api-issuing-cards",
+      "source-stripe-api-issuing-cards-create"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts"
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-gift-cards",
+          "start": 1797855273.950815,
+          "end": 1797855321.9704168,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 48.019601821899414,
+          "bytes": 21123,
+          "usage": {
+            "input_tokens": 22426,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1045,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "2418efe3f060c11ee30bc9b6123fdb4edcbc02879b003f57e0cbe036e964e457",
+          "session_sha256": "1b0840d778f3362e825288ae3d4ddbecd3aa163d4d9c82b2e9ca0c69c3371aae",
+          "answer_sha256": "319034fe75272da54bffcbbd15c7cca8cf2d152ff5bef017f9ca0afe8be80d61"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Closed-loop gift cards are stored-value instruments that customers can redeem only with a single business or a related group of businesses.",
+              "location": "L17"
+            },
+            {
+              "text": "Stripe contacts the gift card provider to authorize the redemption and returns a `PaymentRecord` (not a `Charge`, because no funds move on Stripe).",
+              "location": "L99"
+            },
+            {
+              "text": "Use `on_behalf_of` to specify the account that has the gift card provider credentials.",
+              "location": "L105"
+            },
+            {
+              "text": "SVS returns `previous_balance` only for `cashout` operations.",
+              "location": "L151"
+            },
+            {
+              "text": "This code is provider-specific and not normalized by Stripe.",
+              "location": "L185"
+            }
+          ],
+          "title": "Gift card payments",
+          "summary": "The November 7, 2026 guide describes a private preview for US businesses and US customers using USD closed-loop gift cards from Stored Value Solutions (SVS). Customers redeem stored value with a single business or related group. Stripe requests authorization from the provider and returns a `PaymentRecord` rather than a `Charge`. Settlement occurs outside Stripe, with no funds moving on Stripe at redemption.",
+          "details": "- Request preview access through an Account Executive or the listed email address. Acceptance requires an existing provider agreement and submission of provider credentials to Stripe during onboarding. The guide lists Connect and Terminal support. (L9–15, L21–78)\n- For Direct API redemption, create a gift card object with the card number and PIN, which is optional for supported cards. Create a `gift_card` `PaymentIntent` and confirm it with the gift card ID as a token in `payment_method_data`. There is no redirect or customer-side authentication step. (L84–99)\n- Gift card payment methods cannot be saved or attached to a `Customer`. Recurring payments and manual capture are unsupported. Individual operations can be retrieved by ID but cannot be listed. (L39–57, L79–82)\n- Connect platforms use `on_behalf_of` to identify the account holding provider credentials. Platforms using destination charges or application fees must include both `ignore_transfer_data` and `ignore_application_fee` in the gift card options or confirmation fails. The example uses `2026-10-28.preview`. (L101–122)\n- Platforms that need to settle with connected accounts must move funds separately. Use a transfer for underlying funds held on Stripe and arrange settlement out of band for funds held elsewhere. The guide directs platforms to Account Debit for usage fees. (L107–108)\n- Disputes and chargebacks do not apply. Handle customer issues through support. Full and partial refunds are unsupported, and `POST /v1/refunds` returns an error for a gift card `PaymentIntent`. Restore value by manually reloading the original card or activating a new one. (L59–61, L124–132)\n- The provider and program govern load amounts, denominations, balance limits and expiration. A past expiration date does not prevent use if the provider still honors the card. Exceeding the provider’s maximum balance on activation or reload produces `invalid_amount`. Stripe sets no separate balance cap. (L134–143, L179–181)\n- For SVS, an inactive card balance check succeeds with zero balance. Other operations on inactive cards fail with `card_not_activated`. When the requested payment exceeds the remaining balance, SVS authorizes the available balance. Set `payment_method_options.gift_card.request_partial_authorization` to `if_available`. SVS supplies `previous_balance` only for `cashout`. In a sandbox, the SVS `payment_reference` on a `PaymentRecord` is not unique per transaction. (L147–152)\n- Provider declines return `gift_card_declined`, a reason in `decline_code` and a `gift_card_operation` for tracing. A failed redemption may also include a raw provider-specific `network_decline_code`. Non-payment operations use a Stripe-normalized `decline_code` instead. (L154–156, L183–187)\n\n> [!warning] Contradiction\n> The generic error example shows `decline_code` as `invalid_account` and a failed `balance_check` with `failure_code` set to `card_not_activated`. The SVS section says inactive-card balance checks succeed with zero balance. The example does not identify the provider or explain the differing codes, so it does not establish an exception to the SVS rule or a mapping between the codes. (L149, L158–175)",
+          "concept_note": "Private-preview guide to US closed-loop gift card redemption, Connect settlement, SVS constraints and decline handling.",
+          "warnings": [
+            "The generic failed balance-check example leaves the provider and the relationship between its two error codes unresolved. The capture does not establish live preview access or successful execution."
+          ],
+          "concept_warning": "The generic example shows a failed balance check with `invalid_account` and `card_not_activated`, while the SVS section says inactive-card balance checks succeed with zero balance. The example does not identify its provider or reconcile the codes."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-gift-cards",
+          "start": 1797855321.973595,
+          "end": 1797855340.94821,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 18.9746150970459,
+          "bytes": 25528,
+          "usage": {
+            "input_tokens": 23490,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 129,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "85f7e20c8c95399894e2d470e8a63d0f393fd4407dd8efcbf4e7a4d5a0959331",
+          "session_sha256": "38783f18dc2acde61ef72b2834c2855d3e96f382e99070d54a73e3545144e6c3",
+          "answer_sha256": "a2d369b7514388fcb8b217e8129a6eb80e3f34e75e6ec8ad6cddbe670af3c316"
+        },
+        "result": {
+          "job_id": "payments-gift-cards",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately covers the November guide’s private-preview scope, redemption flow, Connect requirements and example version, settlement, refund limitations, SVS constraints, and decline handling. It preserves the sandbox qualification and explains the unresolved balance-check example without inferring a provider or code mapping. All five quotes match the supplied raw. The proposed concept update and reciprocal source link are relevant and correctly routed.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "payments-gift-cards"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "payments-gift-cards",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Gift card payments\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/gift-cards\"\nraw_files:\n  - \"stripe-payments-gift-cards-2026-11-07.md\"\ntags: [stripe, gift-cards]\n---\n\n## Overview\n\nThe November 7, 2026 guide describes a private preview for US businesses and US customers using USD closed-loop gift cards from Stored Value Solutions (SVS). Customers redeem stored value with a single business or related group. Stripe requests authorization from the provider and returns a `PaymentRecord` rather than a `Charge`. Settlement occurs outside Stripe, with no funds moving on Stripe at redemption.\n\n## Key takeaways and detail locators\n\n- Request preview access through an Account Executive or the listed email address. Acceptance requires an existing provider agreement and submission of provider credentials to Stripe during onboarding. The guide lists Connect and Terminal support. (L9–15, L21–78)\n- For Direct API redemption, create a gift card object with the card number and PIN, which is optional for supported cards. Create a `gift_card` `PaymentIntent` and confirm it with the gift card ID as a token in `payment_method_data`. There is no redirect or customer-side authentication step. (L84–99)\n- Gift card payment methods cannot be saved or attached to a `Customer`. Recurring payments and manual capture are unsupported. Individual operations can be retrieved by ID but cannot be listed. (L39–57, L79–82)\n- Connect platforms use `on_behalf_of` to identify the account holding provider credentials. Platforms using destination charges or application fees must include both `ignore_transfer_data` and `ignore_application_fee` in the gift card options or confirmation fails. The example uses `2026-10-28.preview`. (L101–122)\n- Platforms that need to settle with connected accounts must move funds separately. Use a transfer for underlying funds held on Stripe and arrange settlement out of band for funds held elsewhere. The guide directs platforms to Account Debit for usage fees. (L107–108)\n- Disputes and chargebacks do not apply. Handle customer issues through support. Full and partial refunds are unsupported, and `POST /v1/refunds` returns an error for a gift card `PaymentIntent`. Restore value by manually reloading the original card or activating a new one. (L59–61, L124–132)\n- The provider and program govern load amounts, denominations, balance limits and expiration. A past expiration date does not prevent use if the provider still honors the card. Exceeding the provider’s maximum balance on activation or reload produces `invalid_amount`. Stripe sets no separate balance cap. (L134–143, L179–181)\n- For SVS, an inactive card balance check succeeds with zero balance. Other operations on inactive cards fail with `card_not_activated`. When the requested payment exceeds the remaining balance, SVS authorizes the available balance. Set `payment_method_options.gift_card.request_partial_authorization` to `if_available`. SVS supplies `previous_balance` only for `cashout`. In a sandbox, the SVS `payment_reference` on a `PaymentRecord` is not unique per transaction. (L147–152)\n- Provider declines return `gift_card_declined`, a reason in `decline_code` and a `gift_card_operation` for tracing. A failed redemption may also include a raw provider-specific `network_decline_code`. Non-payment operations use a Stripe-normalized `decline_code` instead. (L154–156, L183–187)\n\n> [!warning] Contradiction\n> The generic error example shows `decline_code` as `invalid_account` and a failed `balance_check` with `failure_code` set to `card_not_activated`. The SVS section says inactive-card balance checks succeed with zero balance. The example does not identify the provider or explain the differing codes, so it does not establish an exception to the SVS rule or a mapping between the codes. (L149, L158–175)\n\n## Related\n\n- [[stripe]]\n- [[stripe-gift-cards]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-gift-cards-2026-11-07|payments/gift-cards · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Closed-loop gift cards are stored-value instruments that customers can redeem only with a single business or a related group of businesses.",
+            "location": "L17"
+          },
+          {
+            "text": "Stripe contacts the gift card provider to authorize the redemption and returns a `PaymentRecord` (not a `Charge`, because no funds move on Stripe).",
+            "location": "L99"
+          },
+          {
+            "text": "Use `on_behalf_of` to specify the account that has the gift card provider credentials.",
+            "location": "L105"
+          },
+          {
+            "text": "SVS returns `previous_balance` only for `cashout` operations.",
+            "location": "L151"
+          },
+          {
+            "text": "This code is provider-specific and not normalized by Stripe.",
+            "location": "L185"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "payments-gift-cards",
+              "target_path": "wiki/concepts/stripe-gift-cards.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-payments-gift-cards]] — Private-preview guide to US closed-loop gift card redemption, Connect settlement, SVS constraints and decline handling.\n\n> [!warning] Contradiction\n> The generic example shows a failed balance check with `invalid_account` and `card_not_activated`, while the SVS section says inactive-card balance checks succeed with zero balance. The example does not identify its provider or reconcile the codes. See [[source-stripe-payments-gift-cards]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The generic failed balance-check example leaves the provider and the relationship between its two error codes unresolved. The capture does not establish live preview access or successful execution."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-payments-gift-cards-2026-11-07.md",
+        "raw_sha256": "25bd2d7b1228eaca7120a70c762aaafae0f3d7ce420fa8cecaadde8e6f602a49",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Closed-loop gift cards are stored-value instruments that customers can redeem only with a single business or a related group of businesses.",
+          "line": 17
+        },
+        {
+          "text": "Stripe contacts the gift card provider to authorize the redemption and returns a `PaymentRecord` (not a `Charge`, because no funds move on Stripe).",
+          "line": 99
+        },
+        {
+          "text": "Use `on_behalf_of` to specify the account that has the gift card provider credentials.",
+          "line": 105
+        },
+        {
+          "text": "SVS returns `previous_balance` only for `cashout` operations.",
+          "line": 151
+        },
+        {
+          "text": "This code is provider-specific and not normalized by Stripe.",
+          "line": 185
+        }
+      ],
+      "input": {
+        "job_id": "payments-gift-cards",
+        "canonical_url": "https://docs.stripe.com/payments/gift-cards",
+        "raw_path": "raw/stripe-payments-gift-cards-2026-11-07.md",
+        "raw_sha256": "25bd2d7b1228eaca7120a70c762aaafae0f3d7ce420fa8cecaadde8e6f602a49",
+        "complete_lines": [
+          1,
+          195
+        ],
+        "target": "wiki/sources/source-stripe-payments-gift-cards.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-gift-cards.md",
+        "concept_sha256": "a045fe09888a54a83bc5eb24ac5f5f278909f130a35938577159c36fbef464d5",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

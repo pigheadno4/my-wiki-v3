@@ -1,0 +1,31 @@
+{
+  "quotes": [
+    {
+      "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`.",
+      "location": "# Capture a PaymentIntent, L7"
+    },
+    {
+      "text": "Uncaptured PaymentIntents are cancelled a set number of days (7 by default) after their creation.",
+      "location": "# Capture a PaymentIntent, L9"
+    },
+    {
+      "text": "The amount to capture from the PaymentIntent, which must be less than or equal to the original amount. Defaults to the full `amount_capturable` if it’s not provided.",
+      "location": "## Parameters, L86"
+    },
+    {
+      "text": "You can only use this setting when [multicapture](https://docs.stripe.com/payments/multicapture.md) is available for PaymentIntents.",
+      "location": "## Parameters, L92"
+    },
+    {
+      "text": "Returns a PaymentIntent object with `status=\"succeeded\"` if the PaymentIntent is capturable. Returns an error if the PaymentIntent isn’t capturable or if an invalid amount to capture is provided.",
+      "location": "## Returns, L120"
+    }
+  ],
+  "title": "Capture a PaymentIntent",
+  "summary": "The 2026-11-07 API reference documents `POST /v1/payment_intents/{id}/capture` for an uncaptured PaymentIntent in `requires_capture`. Capture defaults to the full capturable amount. When multicapture is available, callers can retain uncaptured funds for later requests. Uncaptured PaymentIntents are cancelled seven days after creation by default.",
+  "details": "- **Capture prerequisites and cancellation** — `# Capture a PaymentIntent`, L7–9, `## Request` and `## Parameters` (`id`). Supply the required string ID of an existing uncaptured PaymentIntent in `requires_capture`. The default seven-day cancellation period runs from PaymentIntent creation and is distinct from payment-method authorization windows.\n- **Amount and remaining funds** — `## Parameters`, L85–92. The optional integer `amount_to_capture` cannot exceed the original amount and defaults to the full `amount_capturable`. `final_capture` defaults to `true`. Only when multicapture is available can callers set it to `false` to tell Stripe to retain the uncaptured remainder for future capture requests.\n- **Application fees and transfers** — `## Parameters` (`application_fee_amount`, `transfer_data`). The application fee requested for the application owner’s Stripe account is capped at the total amount captured. `transfer_data` can configure an automatic transfer after capture.\n- **Metadata removal** — `## Parameters` (`metadata`). Posting an empty value to an individual key removes that key. Posting an empty value to `metadata` removes all keys.\n- **Statement descriptors** — `## Parameters` (`statement_descriptor`, `statement_descriptor_suffix`). For non-card charges, `statement_descriptor` overrides the account default. Setting it for a card charge returns an error. Use `statement_descriptor_suffix` for card charges, which Stripe combines with the account prefix. The reference lists a 22-character maximum for each parameter.\n- **Outcomes** — `## Returns`, L120. The reference describes a PaymentIntent with `status=\"succeeded\"` when capturable and an error for an uncapturable PaymentIntent or an invalid capture amount. It does not specify the status after an intermediate multicapture request.",
+  "concept_note": "Stripe Payment Intents — Add `requires_capture` to the PaymentIntent Statuses table for an uncaptured Intent whose funds can be captured. Route to the November 2026 capture API reference for amount limits, conditional multicapture, cancellation timing and errors.",
+  "warnings": [
+    "The `## Prerequisites` creation example does not show how the PaymentIntent reaches `requires_capture`. It specifies an amount of 2000, while `### Response` shows 1000, `capture_method` set to `automatic` and `livemode` set to `false`. Do not present these examples as one verified payment sequence. `2026-10-28.endive` is the version shown in the example request."
+  ]
+}

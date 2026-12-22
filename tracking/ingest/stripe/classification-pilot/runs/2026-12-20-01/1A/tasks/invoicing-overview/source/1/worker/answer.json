@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "text": "You can also change the status of a paid invoice back to open by [unapplying payments](https://docs.stripe.com/invoicing/apply-payments.md) from it.",
+      "location": "## Invoice lifecycle"
+    },
+    {
+      "text": "The customer has paid the invoice. This status is terminal, which means that the invoice’s status can never change.",
+      "location": "### Paid invoices"
+    },
+    {
+      "text": "You receive the `invoice.payment_succeeded` event only when an invoice-related PaymentIntent is created and completes successfully.",
+      "location": "### Paid invoices > #### API, first occurrence"
+    },
+    {
+      "text": "You can only void an invoice in `open` or `uncollectible` status.",
+      "location": "### Void invoices"
+    },
+    {
+      "text": "You can’t create credit notes for uncollectible invoices through the Dashboard.",
+      "location": "### Issue a credit note"
+    }
+  ],
+  "title": "How invoicing works",
+  "summary": "The November 7, 2026 overview describes how manually created and subscription invoices move from editable drafts to finalized invoices awaiting payment. It covers status-dependent actions, payment webhooks, bad-debt tracking, voiding and credit notes. The guide contradicts itself on whether a paid invoice can reopen.",
+  "details": "- **Invoice lifecycle** — Invoices start as `draft`. Finalization changes the status to `open`. Stripe can wait for the customer to pay or attempt collection using the customer’s default payment method. Successful payment changes the status to `paid`. Failed or partial payment leaves the invoice `open`.\n- **Draft invoices** and **Open invoices** — Only drafts without an associated subscription can be deleted. Deletion is irreversible. Finalized invoices cannot be deleted, and only limited edits are possible. Substantive changes require a replacement invoice. The **Invoice statuses** table directs users to void the old invoice.\n- **Open invoices** — If the amount due falls below the minimum chargeable amount, Stripe automatically marks the invoice `paid` and debits the amount from the customer’s credit balance. Dashboard badges such as `Past due` and `Retrying` can represent `open` invoices. An open non-subscription invoice awaiting an initiated but pending payment shows `Pending` in the list and `Open` on its details page.\n\n> [!WARNING]\n> **Invoice lifecycle** describes reopening a paid invoice by unapplying payments. The **Invoice statuses** table also lists reopening and detaching payments as possible actions for `paid` invoices. **Paid invoices** calls `paid` terminal and says the status can never change. The capture does not resolve this conflict.\n\n- **Paid invoices → API** and **Out of band invoices** — With webhook endpoints configured, `invoice.paid` signals a transition to `paid`. `invoice.payment_succeeded` requires creation and successful completion of an invoice-related PaymentIntent. Trials, free subscriptions, customer credit balance coverage, amounts below the minimum charge and invoices marked `paid_out_of_band` can produce `invoice.paid` alone. For payment received outside Stripe, an open invoice can be marked paid in the Dashboard or through the Pay endpoint with `paid_out_of_band`.\n- **Uncollectible invoices** and **Invoice statuses** — An open invoice can be marked `uncollectible` through the Dashboard or API to track the amount owed as bad debt. It can subsequently become `paid` or `void`.\n- **Void invoices** — Only `open` or `uncollectible` invoices can be voided. Voiding is irreversible and preserves a record searchable by invoice number. The invoice becomes nonpayable and counts as zero for reporting. Its hosted page remains accessible and displays the void status. Local rules may require another invoice or a credit note instead. Stripe recommends consulting legal counsel.\n- **Credit notes**, **Effects on the invoice lifecycle** and **Issue a credit note** — Credit notes reduce finalized invoices without voiding and replacing them. On an `open` invoice, reducing the balance to zero changes the status to `paid`. On a `paid` invoice, the credit can fund a refund to the original payment method, increase the customer’s credit balance for future invoices or record credit handled outside Stripe. The Dashboard and API support issuance for `open` and `paid` invoices. The guide also lists `uncollectible` invoices as eligible but excludes Dashboard issuance for them.",
+  "concept_note": "Add a reciprocal source route under stripe-subscriptions-invoices for the November 7, 2026 general invoicing overview covering status-dependent actions, payment events and credit notes. Flag the conflicting statements on reopening paid invoices and avoid treating `paid` as unconditionally terminal. Retain the separate subscription-specific lifecycle guidance.",
+  "warnings": [
+    "The lifecycle and status table allow reopening paid invoices, while the Paid invoices section explicitly rules out any status change. Neither interpretation can be presented as definitive from this capture.",
+    "The guide identifies uncollectible invoices as eligible for credit notes and excludes Dashboard issuance, but does not specify API requirements for that case."
+  ]
+}

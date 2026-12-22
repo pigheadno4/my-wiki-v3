@@ -44,7 +44,11 @@ Mandate events:
 
 ## Debit Notifications
 
-Bacs requires notice when bank details are collected/confirmed and before each debit. May said Stripe emailed by default; November excepts enterprise accounts with a custom service user number (SUN) from Stripe's default sending. Sending your own notices requires eligibility and approval. These mandate/advance-debit notices are not payment-success receipts; the SUN exception does not remove the notice duty.
+> [!warning] Contradiction
+> The November 7 customization guide qualifies the general notice rule. When both the recurring amount and schedule stay unchanged, one advance notice before the first payment can cover subsequent debits. Include the collection frequency. See [[source-stripe-payments-bacs-debit-email-customization]].
+
+
+Bacs requires notice when bank details are collected/confirmed and generally before each debit, subject to the recurring-payment exception above. May said Stripe emailed by default; November excepts enterprise accounts with a custom service user number (SUN) from Stripe's default sending. Sending your own notices requires eligibility and approval. These mandate/advance-debit notices are not payment-success receipts; the SUN exception does not remove the notice duty.
 
 ## Disputes
 
@@ -115,6 +119,12 @@ The 2026-05-13 and 2026-11-07 Bacs subscription guide documents a Checkout path 
 **Test account mandate behavior**: `debitNotAuthorized` failures → mandate `inactive` (PM cannot be reused); `insufficientFunds` failures → mandate stays `active` (PM can be retried).
 
 ## Sources
+
+- [[source-stripe-payments-bacs-debit-email-customization]] — November 7, 2026 guide to custom Bacs notification approval, mandatory email content, webhook timing and combined notices. For recurring debits with an unchanged amount and schedule, one advance notice before the first payment suffices.
+- [[source-stripe-payments-bacs-debit-export-data]] — November 7, 2026 guide to outbound Bacs bulk changes, sponsor bank approvals, payer notice and secure data transfer. Customers can continue with the new processor without renewed authorization. Stripe’s cancellation cutoff is disputed within the guide.
+- [[source-stripe-payments-bacs-debit-mandate-collection-requirements]] — November 7, 2026 guide to merchant-hosted online Bacs mandate forms, including payer information, prescribed checkbox wording, required disclosures and setup confirmation timing.
+- [[source-stripe-payments-bacs-debit-save-bank-details]] — November 7, 2026 hosted Checkout guide for saving Bacs bank details in `setup` mode, retrieving the PaymentMethod through the SetupIntent, checking mandate usability and initiating later debits.
+
 
 - [[source-stripe-bacs-direct-debit]] — 2026-05-02 and 2026-11-07 Bacs overview: dated merchant scope and limits, DDI mandate/notice conditions, delayed outcomes, refunds/disputes, Connect, branding and retries
 - [[source-stripe-bacs-accept-payment]] — May 2, 2026 full Checkout and web Elements Bacs payment guide, including delayed payment states, sandbox cases, optional target dates, and mandate prefix rules; November 7 capture is a Checkout/Elements variant index for navigation only.

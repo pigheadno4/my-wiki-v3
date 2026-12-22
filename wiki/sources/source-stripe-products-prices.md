@@ -223,3 +223,7 @@ The separate November 7 Payment Links create guide lists flat-rate or tiered pri
 - [[raw/stripe-products-prices-manage-prices-2026-11-07|November 7, 2026 Products and Prices management guide]] — Dashboard and API management paths.
 - [[raw/stripe-products-prices-2025|April 20, 2026 Products and Prices overview]] — custom IDs, amount replacement, price_data, compatibility, subscription constraints, and archive rules
 - [[raw/stripe-manage-products-prices-2025|April 20, 2026 Manage Products and Prices guide]] — CRUD operations, lookup_key and transfer_lookup_key, multi-currency per-API rules, rounding per line item, delete rules, one-time copy to live mode, and import synchronization
+
+## Related raw API references
+
+- [[raw/stripe-products-prices-overview-2026-11-07|products-prices/overview · 2026-11-07]] — Stripe products and prices overview with catalog management and flat-rate, per-seat, and usage-based pricing guides.

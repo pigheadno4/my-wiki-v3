@@ -6,6 +6,30 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-21] ingest | Stripe S43 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 4 existing sources with new evidence and kept 5 captures for navigation. 95 factual contributions bring the catalog to 1,880 Stripe sources. See [[stripe-index]] and the new topics [[stripe-api-operations]], [[stripe-revenue-recognition-reports]], [[stripe-revenue-recognition]], [[stripe-revenue-recognition-data-import]], [[stripe-sandboxes]], [[stripe-sdks]].
+
+The reviewed material covers financial reports, Revenue Recognition, Radar, sandboxes and SDKs. Navigation links preserve their original November snapshots.
+
+## [2026-12-21] ingest | Stripe S42 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 34 sources, updated 27 existing sources with new evidence and kept 36 captures for navigation. 64 factual contributions bring the catalog to 1,789 Stripe sources. See [[stripe-index]] and the new topics [[stripe-momo]], [[stripe-qris]], [[stripe-projects]].
+
+The Android and iOS mobile quickstart URLs returned the same multi-platform article as [[source-stripe-payments-mobile-quickstart]]. Both retain their exact URLs for navigation. Across 26 selectors, 71 distinct variant URLs remain outside the November inventory. No new collection was performed.
+
+## [2026-12-21] ingest | Stripe S41 documentation
+
+Of 100 November 7 captures, 53 contributed evidence to 35 new and 16 existing sources. The Stripe catalog now has 1,755 sources. See [[stripe-index]], [[stripe-gift-cards]] and [[stripe-gopay]]. The Checkout Studio analytics and configuration guides share one source. Two more Checkout updates share [[source-stripe-how-checkout-works]].
+
+The remaining 47 captures provide navigation. Across 37 selectors, 97 distinct linked variants are missing from the November inventory. Their implementation details remain unverified. No new collection was performed.
+
+## [2026-12-20] ingest | Stripe S40 documentation
+
+Of 100 November 7 captures, 91 contributed facts and nine remain navigation only. The 74 new sources and 17 factual updates bring the Stripe catalog to 1,720. Eight updates reuse earlier guides found under different URLs. The five Accept a payment variants retain separate implementation routes. See [[stripe-index]] and the new [[stripe-api-keys]], [[stripe-partners]], [[stripe-metadata]], [[stripe-pagination]] and [[stripe-payments-analytics]] topics.
+
+The Sigma setup example uses different multipliers for the raw and deduplicated rates. See [[source-stripe-3ds-sigma-query]] for the qualification. Four synchronous-payment selector destinations remain collection gaps. No new collection was performed.
+
 ## [2026-12-19] ingest | Stripe S39 documentation
 
 Added 2 source summaries and updated 1 existing summaries. See [[stripe-index]] for the sources.

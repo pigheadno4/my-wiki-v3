@@ -53,6 +53,19 @@ A SetupAttempt records one SetupIntent confirmation attempt. It carries its own 
 
 ## Sources
 
+- [[source-stripe-js-setup-intents-confirm-cashapp-setup]] — November 2026 Stripe.js reference for Cash App Pay SetupIntent confirmation, payment method inputs and integration-controlled QR code display or authorization redirects.
+- [[source-stripe-js-setup-intents-confirm-ideal-setup]] — November 7, 2026 Stripe.js reference for confirming an iDEAL SetupIntent to prepare SEPA Direct Debit for future payments, including PaymentMethod inputs and authorization redirect handling.
+- [[source-stripe-js-setup-intents-confirm-klarna-setup]] — November 2026 Stripe.js reference for Klarna SetupIntent confirmation, authorization redirects, self-collected billing requirements and form error recovery.
+- [[source-stripe-js-setup-intents-confirm-paypal-setup]] — November 7, 2026 Stripe.js reference for PayPal SetupIntent confirmation, automatic authorization redirects and form error recovery.
+- [[source-stripe-js-setup-intents-confirm-payto-setup]] — November 2026 Stripe.js reference for PayTo SetupIntent confirmation, customer authorization requests, payment method inputs and polling controls.
+- [[source-stripe-js-setup-intents-confirm-sepa-debit-setup]] — November 7, 2026 Stripe.js reference for SEPA Debit SetupIntent confirmation, PaymentMethod options, required billing details and form error handling.
+- [[source-stripe-js-setup-intents-confirm-setup]] — November 7, 2026 Stripe.js reference for browser SetupIntent confirmation with `stripe.confirmSetup`, conditional inputs, payment method data precedence and redirect handling.
+- [[source-stripe-js-setup-intents-confirm-sofort-setup]] — November 7, 2026 Stripe.js reference for confirming a SetupIntent with SOFORT bank details to set up SEPA Direct Debit for future payments, including billing inputs and redirect handling.
+- [[source-stripe-js-setup-intents-confirm-twint-setup]] — November 7, 2026 Stripe.js reference for TWINT SetupIntent confirmation, PaymentMethod inputs, authorization redirects and form error recovery.
+- [[source-stripe-js-setup-intents-confirm-us-bank-account-setup]] — November 2026 Stripe.js reference for ACH Direct Debit SetupIntent confirmation, PaymentMethod reuse and manually collected bank account details.
+- [[source-stripe-js-setup-intents-verify-microdeposits-for-setup]] — November 2026 Stripe.js method reference for SetupIntent micro-deposit verification, including call conditions, verification inputs and the unresolved PaymentIntent webhook wording.
+
+
 - [[source-stripe-api-setup-attempts-object]] — November 2026 API object reference for confirmation-time attributes and attempt diagnostics.
 - [[source-stripe-payment-intents#November 2026 SetupIntent Cancel API]] — Cancel API states, Checkout Session boundary and the unresolved retrieval qualification.
 - [[source-stripe-api-setup-intents-confirm]] — November 2026 Confirm API reference for setup outcomes, credentials and client next actions.

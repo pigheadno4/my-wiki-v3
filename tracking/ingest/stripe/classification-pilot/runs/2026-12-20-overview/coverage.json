@@ -1,0 +1,158 @@
+[
+  {
+    "job_id": "disputes",
+    "route": {
+      "target": "source-stripe-disputes-how-disputes-work",
+      "sha256": "9701f8b09ed105af18995d8064e05aedd2b43c5ccf5456e5a0539eb23366ad58",
+      "concepts": [
+        "stripe-dispute-monitoring-programs",
+        "stripe-refunds",
+        "stripe-radar",
+        "stripe-bank-reconciliation",
+        "stripe-bank-redirects"
+      ],
+      "sources": [
+        "source-stripe-disputes-how-disputes-work",
+        "source-stripe-disputes-api",
+        "source-stripe-disputes-card-testing",
+        "source-stripe-disputes-visa-ce3",
+        "source-stripe-disputes-visa-compliance",
+        "source-stripe-api-disputes-close"
+      ]
+    },
+    "prior_text": "---\ntitle: \"Stripe — How Disputes Work\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/disputes/how-disputes-work\"\nraw_files:\n  - \"stripe-api-radar-early-fraud-warnings-object-2026-11-07.md\"\n  - \"stripe-disputes-how-disputes-work-2026-11-07.md\"\n  - \"stripe-disputes-how-disputes-work-2026.md\"\ntags: [stripe, disputes, chargebacks, early-fraud-warnings, inquiries, dispute-fees, chargeback-lifecycle]\n---\n\n## Summary\n\nStripe's guide to the card dispute lifecycle: early fraud warnings (EFWs) and inquiries before a chargeback, formal dispute timing and fees, issuer decisions, and local payment method differences. The 2026-11-07 capture revises the EFW escalation estimate; the 2026-05-09 capture remains historical evidence.\n\n## Pre-Dispute Phase\n\n### Early Fraud Warnings (EFWs)\n\n- Issuer fraud reports from Visa, Mastercard, and JCB include Visa TC40 and Mastercard SAFE. An EFW is a fraud signal, not itself a formal dispute, and requires no response.\n- In the 2026-11-07 capture, Stripe says that **about 40% of Visa and Mastercard EFWs become fraud disputes when the charge is not refunded**; the rate varies by network and payment amount. This is an approximate observation, not an account-level prediction or a rate for all networks. The 2026-05-09 capture instead said 80% of EFWs converted if no action was taken without liability shift; retain that as the older dated statement, not the November estimate (new line 32; old line 31).\n- Liability shift does not rule out a dispute; in that case Stripe says it automatically provides some evidence, such as 3D Secure data. Automatic refunds of every EFW can refund payments that would never have been disputed.\n- Stripe's analysis suggests considering refunds for charges roughly no more than the dispute fee, with charges more than 35% above that fee likely not worth refunding, all else equal. More aggressive refunds can make sense when the dispute's account or business effect matters (new lines 34–46; old lines 33–45).\n- A proactive refund does not remove the warning. Only a refund processed as a reversal, usually within two hours of capture, can prevent the fraud *report* itself; this is not a guarantee against a later dispute (new line 38; old line 37).\n- EFWs can even arrive after a fraud dispute because reporting and dispute systems differ. The guide links [Early Fraud Warnings API](https://docs.stripe.com/api/radar/early_fraud_warnings) for webhook listening (new line 40; old line 39).\n\n- [[raw/stripe-api-radar-early-fraud-warnings-2026-11-07]] — Early Fraud Warnings API endpoint and event map.\n\n- [[raw/stripe-api-radar-early-fraud-warnings-retrieve-2026-11-07]] — Retrieve an Early Fraud Warning by its ID.\n\n- [[source-stripe-api-radar-early-fraud-warnings-list]] — List Early Fraud Warnings through the dated API reference.\n\n#### Early Fraud Warning object API\n\nThe [2026-11-07 object reference](https://docs.stripe.com/api/radar/early_fraud_warnings/object) defines `radar.early_fraud_warning`. The `actionable` flag is true when the associated payment has received no dispute and has not been fully refunded. The reference presents a proactive refund as an option. See the dated guide above for the refund decision context (lines 26–30).\n\n`charge` is an expandable Charge ID. `payment_intent` is a separate nullable, expandable PaymentIntent ID. `fraud_type` is labeled by the issuer (lines 32–45). The object illustration shows a non-live warning with `actionable: true` and no `payment_intent` field (lines 9–19). See [[source-stripe-api-radar-early-fraud-warnings-list|List Early Fraud Warnings]] for lookup by Charge or PaymentIntent.\n\n### Inquiries\n\n- An inquiry is a preliminary issuer request, not yet a formal chargeback. American Express and Discover most often use it; the guide says Visa and Mastercard no longer do, while Mexico Domestic disputed charges across brands use inquiries (new lines 48–50; old lines 47–49).\n- The guide says satisfactory evidence or a full refund can resolve an inquiry without a dispute fee. A partially refunded charge can still escalate. Failure to answer can lead to a formal, likely unwinnable chargeback; escalation is possible, not automatic (new lines 52–61; old lines 51–60).\n- The Dashboard calls these inquiries; API terminology includes `warning`. `warning_needs_response` means evidence has not been provided, `warning_under_review` means evidence awaits issuer review, and `warning_closed` means the inquiry remained open for 120 days without chargeback escalation. At that point the network will not escalate it, but inquiry closure is not a card-network win message (new lines 63–80; old lines 62–79).\n\n## Formal Dispute (Chargeback)\n\nWhen a formal dispute is filed, Stripe notifies the merchant through the Dashboard, email, webhooks and API, and debits the disputed amount plus a dispute fee from the Stripe balance. Funds remain held while the dispute is open; a refund outside the dispute process is unavailable, and the card-network dispute rate increases. The disputed amount can differ from the original payment (new lines 9–19, 82–99; old lines 8–18, 81–98). The issuer decides the outcome; Stripe facilitates the case but does not control that decision.\n\n### Timing\n\n| Stage | Guide's qualified timeframe |\n| --- | --- |\n| Cardholder filing | Typically within 120 days of payment; rules allow longer in some cases, and future services can start the window on the event date |\n| Merchant response after chargeback | Usually 7–21 days, depending on card network |\n| Issuer evidence review | Usually 60–75 days, depending on card network |\n| Full lifecycle | Can take 2–3 months; accepting the dispute can shorten it |\n\nSee the 2026-11-07 guide lines 101–109 and 2026-05-09 guide lines 100–108. These are typical or possible windows, not guaranteed deadlines for a particular case.\n\n### Dispute Fees\n\n- The dispute-received fee is charged when the cardholder initiates a formal dispute. Outside Mexico it is nonrefundable unless the Stripe contract states otherwise. In Mexico it **might** be returned if the merchant wins or the cardholder withdraws. SEPA businesses incur no dispute-received fee for a card payment processed on the Cartes Bancaires network (new lines 124–130; old lines 121–127).\n- Countering a dispute incurs a separate dispute-countered fee in addition to any received fee. It is returned on a win. The guide says it does not apply to businesses in Mexico or Japan; the issuer can take up to three months to decide (new lines 132–136; old lines 129–133).\n- The guide directs readers to [Stripe's pricing details](https://support.stripe.com/questions/june-2025-pricing-updates-for-disputes#fee-details) for amounts by country; it does not establish a particular account's fee.\n\n### Response, Withdrawals, and Unchallengeable Cases\n\nFor an active challengeable dispute, submit evidence by the deadline to seek reversal. A customer saying they withdrew the dispute does not itself close the chargeback in the merchant's favor; Stripe says a response with evidence is still needed (new lines 138–149; old lines 135–146).\n\nSome disputes cannot be challenged under network rules or local regulation and are generally closed as lost immediately without an evidence opportunity. The guide names unanswered Discover inquiries, Cartes Bancaires card payments processed by SEPA businesses (not merely cards issued by Cartes Bancaires elsewhere), and Nigerian payment methods (new lines 151–167; old lines 148–164).\n\nRarely, one payment can have multiple disputes, each requiring separate acceptance or response. A disputed amount can differ due to currency conversion, bundled recurring charges, partial disputes, or full disputes after a partial refund. The guide's amounts are examples rather than a promise of the amount in a real case (new lines 169–184; old lines 166–181).\n\n### Decision and Late Wins\n\nThe issuer's decision changes the formal dispute to `won` or `lost`. On a win, the chargeback amount returns to Stripe and then the merchant; on a loss, no new merchant-side movement is needed because Stripe already credited the issuer. An ordinary lost dispute cannot be overturned by the merchant or customer, and Stripe does not support arbitration escalation. A customer can withdraw even after loss, but withdrawal is not itself a win. Rare issuer-driven credits or corrections can later change `lost` to `won` as a **late win**; Stripe says it cannot predict when or why (new lines 111–122, 186–196; old lines 110–119, 183–193).\n\n## Local Payment Method Disputes\n\nThe lifecycle above primarily describes cards. Local payment methods such as Klarna and PayPal have their own decision-makers, windows, fees, evidence deadlines and sometimes inquiries. The guide says LPMs typically allow up to 180 days to file versus the common 120-day card window, but the exact process depends on the method (new lines 198–212; old lines 195–209).\n\n## Related Pages\n\n- [[disputes]] — cross-provider dispute concept and Stripe lifecycle route\n- [[stripe-declines]] — decline types and Radar blocking\n- [[stripe-3d-secure]] — 3D Secure and liability shift\n- [[source-stripe-declines-overview]] — declines overview\n\n## Raw Sources\n\n- [[raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07|November Early Fraud Warning object, 2026-11-07]]\n- [[raw/stripe-disputes-how-disputes-work-2026-11-07|Stripe card dispute lifecycle guide, fetched 2026-11-07]]\n- [[raw/stripe-disputes-how-disputes-work-2026|Stripe card dispute lifecycle guide, fetched 2026-05-09]]\n",
+    "decision": {
+      "quotes": [
+        {
+          "text": "a cardholder questions your payment with their *card issuer*",
+          "location": "# Disputes"
+        },
+        {
+          "text": "the issuer creates a formal dispute on the *card network*",
+          "location": "# Disputes"
+        },
+        {
+          "text": "which immediately reverses the payment. This pulls the money for the payment—as well as one or more network dispute fees—from Stripe.",
+          "location": "# Disputes"
+        },
+        {
+          "text": "After that, Stripe debits your balance for the payment amount and dispute fee.",
+          "location": "# Disputes"
+        },
+        {
+          "text": "Stripe guides you through the process in the [Dashboard](https://dashboard.stripe.com/test/disputes), where you can provide the appropriate text and images for the [dispute reason](https://docs.stripe.com/disputes/reason-codes-defense-requirements.md), and your counterargument.",
+          "location": "# Disputes"
+        }
+      ],
+      "q1": "The November 7 capture describes a card chargeback. The cardholder questions the payment with the issuer, who creates the formal dispute on the card network. This immediately reverses the payment, pulling the payment funds and one or more network dispute fees from Stripe. Stripe then debits the merchant’s balance for the payment amount and dispute fee. Stripe guides responses through the Dashboard, where merchants can provide text and images appropriate to the dispute reason and their counterargument. The link points to the test Dashboard. The overview gives no specific evidence requirements, deadlines, fee amounts, submission failure handling or assurance that every dispute can be challenged.",
+      "q2": "Add dated overview evidence to the existing lifecycle source. Its Formal Dispute and Dispute Fees sections cover the merchant debit and describe cardholder initiation, but omit the issuer’s formal network filing, immediate reversal and preceding withdrawal of funds and network fees from Stripe. Clarify the initiation shorthand while preserving the guide’s qualifications about disputed amounts and fee exceptions. Its response section covers deadlines and challengeability but lacks the Dashboard guidance on reason-specific text, images and counterarguments. The opening prose supports these additions. The link lists provide navigation only. Use stripe-dispute-monitoring-programs solely for reciprocal related navigation and keep the process facts on the lifecycle source.",
+      "disposition": "source_required",
+      "needs_summary": true,
+      "concept": "stripe-dispute-monitoring-programs",
+      "target": "source-stripe-disputes-how-disputes-work",
+      "quote_lines": [
+        {
+          "text": "a cardholder questions your payment with their *card issuer*",
+          "locator": "L9"
+        },
+        {
+          "text": "the issuer creates a formal dispute on the *card network*",
+          "locator": "L11"
+        },
+        {
+          "text": "which immediately reverses the payment. This pulls the money for the payment—as well as one or more network dispute fees—from Stripe.",
+          "locator": "L11"
+        },
+        {
+          "text": "After that, Stripe debits your balance for the payment amount and dispute fee.",
+          "locator": "L11"
+        },
+        {
+          "text": "Stripe guides you through the process in the [Dashboard](https://dashboard.stripe.com/test/disputes), where you can provide the appropriate text and images for the [dispute reason](https://docs.stripe.com/disputes/reason-codes-defense-requirements.md), and your counterargument.",
+          "locator": "L13"
+        }
+      ],
+      "job_id": "disputes",
+      "attempt": 1,
+      "mode": "full"
+    }
+  },
+  {
+    "job_id": "financial-connections",
+    "route": {
+      "target": "source-stripe-api-financial-connections-accounts",
+      "sha256": "15093dc506f4ef293aa20ef7c9e098c7f10877603c73f97498b496befc1ec0e8",
+      "concepts": [
+        "stripe-payment-methods",
+        "stripe-instant-bank-payments",
+        "stripe-bank-transfers",
+        "stripe-financial-account-disclosures",
+        "stripe-treasury-financial-accounts"
+      ],
+      "sources": [
+        "source-stripe-api-financial-connections-accounts",
+        "source-stripe-ach-direct-debit",
+        "source-stripe-api-financial-connections-accounts-list",
+        "source-stripe-api-financial-connections-ownership-list",
+        "source-stripe-api-financial-connections-sessions-create",
+        "source-stripe-api-financial-connections-accounts-disconnect"
+      ]
+    },
+    "prior_text": "---\ntitle: \"Stripe — Financial Connections Accounts API overview\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/financial_connections/accounts\"\nraw_files:\n  - \"stripe-changelog-dahlia-2026-07-29-financial-connections-deactivation-event-notifications-2026-11-07.md\"\n  - \"stripe-api-financial-connections-accounts-2026-11-07.md\"\ntags: [stripe, api-v1, financial-connections, bank-accounts, webhooks]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture defines a Financial Connections Account as an account outside Stripe for which access has been granted to some degree. The granted scope depends on the relevant integration; the family page does not enumerate access permissions (raw line 71).\n\n## Operations\n\nThe collection `/v1/financial_connections/accounts` serves List. Under `/{id}`, the family maps Retrieve and the `disconnect`, `refresh`, `subscribe` and `unsubscribe` actions (raw lines 7–31).\n\n- [[source-stripe-api-financial-connections-accounts-list]] — list Accounts.\n- [[source-stripe-api-financial-connections-accounts-disconnect]] — disconnect an Account.\n- [[source-stripe-api-financial-connections-accounts-refresh]] and [[source-stripe-api-financial-connections-accounts-subscribe]] — request or subscribe to data refresh.\n- [[source-stripe-api-financial-connections-accounts-object]] — Account fields and statuses.\n\n## Account and refresh events\n\nThe `financial_connections.account.deactivated` and `.reactivated` events track `active → inactive` and `inactive → active` respectively. `.disconnected` marks disconnection. Expected deactivation-date changes, upcoming deactivation and upcoming account number expiry have separate events (raw lines 35–51 and 62–69).\n\nThe `.refreshed_balance`, `.refreshed_ownership` and `.refreshed_transactions` events occur when their respective refresh status moves from `pending` to either `succeeded` or `failed`. Check the relevant status before relying on updated data (raw lines 53–60). The family gives no refresh retry or timing contract. See [[source-stripe-api-events-types]] for the dated v1 snapshot catalog and [[stripe-ach-direct-debit#Verification|ACH verification]] for bank linking.\n\n- [[source-stripe-api-financial-connections-accounts-object#June 2026 Dahlia upcoming Financial Connections deactivations]] — 2026-06-24.dahlia reference. Dated upcoming deactivation readback and lifecycle boundary.\n\n### July 2026 Dahlia Financial Connections deactivation notifications\n\nThe July 29, 2026 Dahlia changelog lists four Financial Connections webhook events. The first pair of triggers concerns setting or updating the expected date. The advance warning is sent 30 days before expected `inactive` status. Each event carries the corresponding resource (changelog raw lines 9–14).\n\n| Event type | Trigger and payload |\n| --- | --- |\n| `financial_connections.account.expected_deactivation_date_updated` | Expected date set or updated. Updated Account. |\n| `financial_connections.account.upcoming_deactivation` | 30 days before expected inactivity. Relevant Account. |\n| `financial_connections.authorization.expected_deactivation_date_updated` | Expected date set or updated. Updated Authorization. |\n| `financial_connections.authorization.upcoming_deactivation` | 30 days before expected inactivity. Relevant Authorization. |\n\nREST lists the Authorization resource, all four values on `Event.type` and WebhookEndpoint Create and Update `enabled_events`, and the respective Account and Authorization event types. The SDK coverage differs. Direct REST upgrade uses `Stripe-Version: 2026-07-29.dahlia` (changelog raw lines 22–127 and 131–138).\n\nStripe gives asking users to reauthenticate as an example of acting on advance warning. The note gives no scheduling edge cases, delivery guarantees, reauthentication result or actual deactivation outcome. See the [[source-stripe-api-financial-connections-accounts-object#June 2026 Dahlia upcoming Financial Connections deactivations|separate June account readback]], the [[source-stripe-api-financial-connections-accounts-object#November 2025 Clover tokenized account number lifecycle|tokenized account number lifecycle]], [[source-stripe-api-events-types#Trigger distinctions|v1 event trigger distinctions]] and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]] (changelog raw line 18).\n\n## Related raw API references\n\n- [[raw/stripe-api-financial-connections-accounts-retrieve-2026-11-07|Retrieve an Account]]\n- [[raw/stripe-api-financial-connections-accounts-unsubscribe-2026-11-07|Unsubscribe from data refreshes for an Account]]\n\n## Raw Sources\n\n- [[raw/stripe-changelog-dahlia-2026-07-29-financial-connections-deactivation-event-notifications-2026-11-07|July 2026 Dahlia Financial Connections deactivation notifications changelog]]\n- [[raw/stripe-api-financial-connections-accounts-2026-11-07|Financial Connections Accounts, captured 2026-11-07]]\n",
+    "decision": {
+      "quotes": [
+        {
+          "text": "Access permissioned data from your users' financial accounts.",
+          "location": "Stripe Financial Connections"
+        },
+        {
+          "text": "You can use one integration to instantly verify bank accounts for ACH payments",
+          "location": "Stripe Financial Connections"
+        },
+        {
+          "text": "allowing them to save and reuse their bank account details across Stripe businesses.",
+          "location": "Stripe Financial Connections"
+        },
+        {
+          "text": "Financial Connections is available for businesses in the following countries, for use with US bank accounts.",
+          "location": "Availability"
+        },
+        {
+          "text": "Access account owners’ names and mailing addresses.",
+          "location": "Supported data types"
+        }
+      ],
+      "q1": "The November 7, 2026 capture describes permissioned financial data sharing through one integration. Businesses in the 36 listed countries can use Financial Connections with US bank accounts. Uses include instant bank verification for ACH payments, collecting accounts for Connect payouts, assessing underwriting risk with current and available balances, mitigating fraud with ownership details, and building products with transaction history. Link lets users connect in fewer steps and save and reuse bank details across Stripe businesses. The capture gives no API inputs, permission-grant procedure, failure handling, lifecycle transitions or guarantee of payment success or risk reduction.",
+      "q2": "A distinct product overview is warranted. The historical Accounts API source establishes integration-dependent access, operations and refresh events, but omits the business-country list, US bank account restriction, single-integration use cases, Link reuse and specific data contents. Its ACH navigation does not establish instant verification. Preserve the API source's access qualifications and lifecycle claims separately. The opening prose, availability list and use-case and data descriptions provide factual evidence. Linked destinations offer navigation only. Use stripe-payment-methods as related navigation through ACH and keep the broader product facts on the new source.",
+      "disposition": "source_required",
+      "needs_summary": true,
+      "concept": "stripe-payment-methods",
+      "target": "new",
+      "quote_lines": [
+        {
+          "text": "Access permissioned data from your users' financial accounts.",
+          "locator": "L7"
+        },
+        {
+          "text": "You can use one integration to instantly verify bank accounts for ACH payments",
+          "locator": "L9"
+        },
+        {
+          "text": "allowing them to save and reuse their bank account details across Stripe businesses.",
+          "locator": "L11"
+        },
+        {
+          "text": "Financial Connections is available for businesses in the following countries, for use with US bank accounts.",
+          "locator": "L15"
+        },
+        {
+          "text": "Access account owners’ names and mailing addresses.",
+          "locator": "L66"
+        }
+      ],
+      "job_id": "financial-connections",
+      "attempt": 1,
+      "mode": "full"
+    }
+  }
+]

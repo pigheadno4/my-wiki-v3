@@ -168,6 +168,16 @@ Disable built-in UI with `enableSave: 'never'` + `enableRedisplay: 'never'`, the
 
 ## Sources
 
+- [[source-stripe-payment-element-saved-pms#November 2026 · payments/save-customer-payment-methods]] — November 2026 Payment Element guide to business and Link saving choices, consent for future use, Customer Session redisplay and subscription removal.
+
+> [!warning] Contradiction
+> The earlier Link ordering claim exceeds the November evidence, which confirms that the business-saved method appears after page load when both kinds exist. See [[source-stripe-payment-element-saved-pms#November 2026 · payments/save-customer-payment-methods]].
+
+- [[source-stripe-cit-mit#November 2026 · payments/cits-and-mits]] — November 2026 guide to card transaction classification, consent for saved credentials and renewed authorization after a card brand change.
+
+> [!warning] Contradiction
+> The earlier summary requires a written agreement. The November guide requires prior agreement and record retention without prescribing an agreement format. See [[source-stripe-cit-mit#November 2026 · payments/cits-and-mits]].
+
 - [[source-stripe-checkout-save-during-payment]] — CS path: setup_future_usage, saved_payment_method_options, allow_redisplay semantics
 - [[source-stripe-payment-element-saved-pms]] — display/management: allow_redisplay values, CVC re-collection, subscription removal warning, unspecified legacy PMs
 - [[source-stripe-save-during-payment-elements]] — April 2026 web save-during-payment guide for Checkout Sessions with Elements and Payment Intents, with consent, redisplay and later charging. November links the two variants.

@@ -1,0 +1,33 @@
+{
+  "quotes": [
+    {
+      "text": "Setup Intents use 3DS to authenticate a payment method without charging it, then create a mandate or agreement for future charges.",
+      "location": "## Authentication, line 19"
+    },
+    {
+      "text": "Create the PaymentIntent as soon as you know the amount to charge so Stripe can record all attempted payments.",
+      "location": "## Lifecycle, Requires payment method row, line 27"
+    },
+    {
+      "text": "In that case, attempting to capture the funds moves it to `processing` or `succeeded` depending on the payment method.",
+      "location": "## Lifecycle, Processing row, line 33"
+    },
+    {
+      "text": "Cancellation invalidates the PaymentIntent for future payment attempts, releases any held funds, and can’t be undone.",
+      "location": "## Lifecycle, Canceled row, line 35"
+    },
+    {
+      "text": "Cancellation invalidates the SetupIntent for future setup attempts, and can’t be undone.",
+      "location": "## Lifecycle, Canceled row, line 35"
+    }
+  ],
+  "title": "PaymentIntents and SetupIntents Lifecycle",
+  "summary": "The 2026-11-07 lifecycle guide compares PaymentIntents for collecting payment with SetupIntents for saving credentials without charging. It preserves the 2026-04-19 guidance on confirmation, authentication, retries, separate capture and irreversible cancellation. Both Intents can be canceled before processing or success. PaymentIntent cancellation also releases held funds and can be attempted during processing for six specified payment methods within limited, variable windows.",
+  "details": "- **Purpose and authentication** (2026-11-07, lines 13–19, `## Authentication`). PaymentIntents collect funds. SetupIntents prepare credentials for future payments without creating a charge. Where 3DS applies, the guide describes authenticating the customer for the payment or authenticating the payment method for setup, followed by a mandate or agreement for future charges. Retain the separate April Setup Intents guide's distinctions between authentication, consent and future charging agreements.\n- **Creation and confirmation** (2026-11-07, `## Lifecycle`, lines 27–32). Stripe recommends creating the PaymentIntent once the amount is known so it can record all attempted payments. Both Intents remain in `requires_payment_method` until a method is attached. Most integrations skip `requires_confirmation` by submitting payment details at confirmation. Additional steps such as 3DS lead to `requires_action`. API versions before 2019-02-11 use `requires_source` for `requires_payment_method` and `requires_source_action` for `requires_action`.\n- **Processing and capture** (2026-11-07, `## Lifecycle`, Processing row, line 33). After required actions, asynchronous payments can remain in `processing` for several days with the outcome uncertain. Separate authorization and capture can instead put a PaymentIntent in `requires_capture`. Attempting capture leads to `processing` or `succeeded` depending on the payment method. Setup processing can also take several days.\n- **Dated card qualification** (2026-04-19, `#### PaymentIntents` → `## Processing`, compared with 2026-11-07, `## Lifecycle`, line 33). April explicitly says cards skip PaymentIntent `processing`. November omits that statement and mentions fast card processing only in the SetupIntent column. The omission establishes no change in card behavior.\n- **Success and retry** (2026-11-07, `## Lifecycle`, Succeeded row, line 34). A `succeeded` PaymentIntent indicates completed payment and supports fulfillment. A `succeeded` SetupIntent permits attaching the payment method to a Customer for future use. A failed payment or setup attempt returns the corresponding Intent to `requires_payment_method`.\n- **Cancellation** (2026-11-07, `## Lifecycle`, Canceled row, line 35, and 2026-04-19, both `## Canceled` sections). Both guides allow cancellation before `processing` or `succeeded`. Cancellation permanently prevents further attempts on that Intent. PaymentIntent cancellation releases any held funds. During `processing`, cancellation can be attempted for ACH, ACSS, AU BECS, BACS, NZ BECS or SEPA, but the limited cancellation window varies and the attempt can fail. Excessive confirmations can automatically move a PaymentIntent to `canceled`. Neither capture specifies a confirmation threshold or exact cancellation window.\n- **Checkout Session restriction** (retained combined source, `## Lifecycle and cancellation`, separate 2026-11-07 Cancel API reference, lines 7–25). A Checkout Session's PaymentIntent can be canceled directly only in `requires_capture`. Otherwise use Session expiration where applicable. The general lifecycle guidance does not supersede this restriction.",
+  "concept_note": "In the PaymentIntent Statuses table, add `requires_capture` for separate authorization and capture. Attempting capture can lead to `processing` or `succeeded` depending on the payment method. Retain the existing combined source route and identify both the 2026-04-19 and 2026-11-07 lifecycle guides as evidence for cancellation and retry behavior.",
+  "warnings": [
+    "The November introduction to the lifecycle table says both Intents share the same states, but its Processing row describes `requires_capture` only for PaymentIntents. Keep that transition specific to payment collection.",
+    "The November 3DS description does not establish unconditional fraud liability protection, customer consent or authorization of future charges.",
+    "The added Dashboard status mapping and changed quickstart and BACS links provide navigation only. The CLI aside does not verify that a help command provisions a sandbox or working credentials."
+  ]
+}

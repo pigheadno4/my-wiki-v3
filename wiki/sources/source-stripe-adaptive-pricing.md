@@ -108,3 +108,19 @@ North America (23), South America (9), Europe (44), Asia (39), Oceania (5), Afri
 - [[raw/stripe-changelog-basil-2025-03-31-add-presentment-details-2026-11-07|March 2025 Basil Adaptive Pricing presentment details changelog]]
 - [[stripe-checkout-local-currency-2025]] — Navigation index: Adaptive Pricing, FX Quotes API, Manual currency prices
 - [[stripe-checkout-adaptive-pricing-2025]] — Full Adaptive Pricing reference: 150+ countries, 20 local PMs, presentment_details, testing, restrictions, pricing, refunds
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-localize-prices-adaptive-pricing-2026-11-07|payments/checkout/localize-prices/adaptive-pricing · 2026-11-07]]
+  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)
+  - Full embedded page `?payment-ui=embedded-page` (uncollected)
+  - Embedded form `?platform=web&payment-ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-currencies-localize-prices-adaptive-pricing-2026-11-07|payments/currencies/localize-prices/adaptive-pricing · 2026-11-07]]
+  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)
+  - Full embedded page `?payment-ui=embedded-page` (uncollected)
+  - Embedded form `?platform=web&payment-ui=checkout-form` (uncollected)
+  - Elements `?payment-ui=embedded-components` (uncollected)
+  - Hosted invoice page `?payment-ui=invoices` (uncollected)

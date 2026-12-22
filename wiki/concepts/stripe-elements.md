@@ -170,7 +170,7 @@ const error = await actions.confirm();
 
 ## Best Practices Highlights
 
-- **Accordion layout** recommended when 4+ payment methods
+- **Accordion layout** is recommended for more than four payment methods.
 - **Address Element billing mode**: hides billing fields within Payment Element — prevents duplicate entry
 - **No iframe nesting**: Payment Element is already an iframe; nesting breaks redirect-based methods
 - **Dynamic payment methods** → enables **payment method rules** (custom criteria)
@@ -355,6 +355,50 @@ The v6.8.0 release note adds `TermsElement`. Both the root and `/checkout` imple
 **PCI compliance**: always load Stripe.js from js.stripe.com — never bundle or self-host.
 
 ## Sources
+
+- [[source-stripe-sdks-stripejs-testing-assistant]] — November 7, 2026 Stripe.js testing assistant guide covering sandbox Elements debugging, inspector limits, Appearance editing and opt-out settings.
+
+- [[source-stripe-payment-element-vs-card-element#November 2026 · payments/payment-card-element-comparison]] — November 7, 2026 comparison of Payment Element and legacy Card Element capabilities, integration complexity and migration guidance.
+
+> [!warning] Contradiction
+> The earlier summary claimed equal support for future usage and subscriptions. The comparison listed enhanced Payment Element options for both flows without detailing them. See [[source-stripe-payment-element-vs-card-element#November 2026 · payments/payment-card-element-comparison]].
+
+- [[source-stripe-payment-element#November 2026 · payments/payment-element]] — November 7, 2026 web Payment Element guide covering Checkout initialization and confirmation in React and HTML, payment method activation, localized decline messages and migration choices.
+
+> [!warning] Contradiction
+> The earlier source described all eight options, but the November 7, 2026 guide explicitly identified its eight-option list as incomplete. See [[source-stripe-payment-element#November 2026 · payments/payment-element]].
+
+- [[source-stripe-payment-element-best-practices#November 2026 · payments/payment-element/best-practices]] — November 7, 2026 Payment Element best practices guide covering web checkout integration, payment collection timing, method display testing and complementary Elements.
+
+> [!warning] Contradiction
+> Both captures listed eight integration checks and recommended accordion for more than four payment methods, despite the earlier summary’s seven checks and four-or-more threshold. For physical goods with shipping address collection and prefilling, November recommended Contact Details where April named Link Authentication. Neither capture established a rename or removal. See [[source-stripe-payment-element-best-practices#November 2026 · payments/payment-element/best-practices]].
+
+- [[source-stripe-payment-element-billing-details#November 2026 · payments/payment-element/control-billing-details-collection]] — November 7, 2026 Payment Element guide to billing name overrides, minimum address collection and supplying hidden fields at confirmation.
+
+> [!warning] Contradiction
+> The earlier three-mode summary omitted the billing-name option `always` and overstated the scope of `if_required`, which the November guide limited to billing address fields. See [[source-stripe-payment-element-billing-details#November 2026 · payments/payment-element/control-billing-details-collection]].
+
+- [[source-stripe-payment-element-migration#November 2026 · payments/payment-element/migration-ct]] — November 7, 2026 web Payment Element migration guide covering server-side PaymentIntent confirmation with ConfirmationTokens, parameter precedence and conditional payment method settings.
+
+- [[source-stripe-web-elements-overview#November 2026 · payments/elements]] — November 7, 2026 web Elements overview covering Payment Element API choices and client-side Checkout initialization and confirmation in React and HTML.
+
+> [!warning] Contradiction
+> The earlier source describes seven Elements as exhaustive, but the November guide points to additional Elements. April lists Link Authentication and November lists Contact Details without establishing a rename, replacement or removal. See [[source-stripe-web-elements-overview#November 2026 · payments/elements]].
+
+- [[source-stripe-payments-elements-build-a-payment-page]] — November 7, 2026 web guide to mounting Express Checkout, Address and Payment Elements on one Checkout Session and handling wallet or form confirmation.
+
+- [[source-stripe-localization]] — Related guide from November 7, 2026 on self-localizing bank account onboarding labels through supported APIs, distinct from automatic Elements form localization.
+
+> [!warning] Contradiction
+> The API and XLIFF examples use different identifiers for the account number label. Their exact mapping remains unresolved. The guide does not specify how to resubmit a translation file version. The linked preview reference and XLIFF download were not independently verified. See [[source-stripe-localization]].
+
+
+> [!warning] Contradiction
+> Preserve the April 21, 2026 notes as historical evidence. Their claims of shared custom payment method and multi-step flow support conflict with the November 7, 2026 Elements matrix. The integration comparison alone does not establish whether a PaymentIntent or SetupIntent accepts the `custom` type. Consult the separate Custom Payment Methods guide and Payment Methods API reference for their respective scopes. See [[source-stripe-elements-advanced-payments]].
+
+- [[source-stripe-payments-card-element]] — November 7, 2026 deprecated Card Element quickstart covering web and mobile PaymentIntent confirmation, Connect account matching, live-mode receipts and off-session card reuse.
+- [[source-stripe-checkout-sessions-vs-payment-intents]] — November 7, 2026 Elements comparison of Checkout Sessions and Payment Intents covering API selection, checkout ownership, client confirmation, expiration and webhook scope.
+
 
 - [[source-stripe-web-elements-overview]] — Elements overview: 7 elements, API comparison table + diagram, features
 - [[source-stripe-checkout-elements-quickstart]] — Checkout Elements quickstart (Checkout Sessions + Elements)

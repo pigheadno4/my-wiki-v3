@@ -69,8 +69,6 @@ Operations history: [[stripe-log]]
 - [[source-stripe-payment-intents-quickstart]] — Stripe Payment Intents Quickstart: Elements wiring, confirmPayment, return page status, Stripe Tax, email receipts, off-session (notes, 2026-04-21)
 - [[source-stripe-web-elements-overview]] — Stripe Elements Overview: 7 elements, Checkout Sessions vs Payment Intents API comparison diagram (notes, 2026-04-21)
 
-- [[source-stripe-js]] — November 2026 Stripe guide — Stripe.js reference.
-
 - [[source-stripe-payment-element]] — Stripe Payment Element: layout, Appearance API, 8 options, element combining, 17 error codes (notes, 2026-04-21)
 - [[source-stripe-payment-element-best-practices]] — Stripe Payment Element Best Practices: LLM instruction, HTML confirm pattern, 7-item + 5-item checklists (webpage, 2026-04-21)
 - [[source-stripe-payment-element-vs-card-element]] — Stripe Payment Element vs Card Element: 7 comparison tables, Card Element legacy, migration guide (webpage, 2026-04-21)
@@ -5513,8 +5511,6 @@ Operations history: [[stripe-log]]
 
 - [[source-stripe-checkout-form-quickstart]] — November 2026 Checkout Form quickstart
 
-- [[source-stripe-js-custom-checkout]] — November 2026 Stripe guide — Elements with the Checkout Sessions API.
-
 - [[source-stripe-js-custom-checkout-confirm]] — November 2026 Stripe guide — Confirm the Checkout Session.
 
 - [[source-stripe-js-custom-checkout-create-payment-element]] — November 2026 Stripe guide — Create a Payment Element.
@@ -6538,8 +6534,6 @@ Operations history: [[stripe-log]]
 
 - [[source-stripe-js-react-stripe-js]] — November 2026 Stripe guide — React Stripe.js reference.
 
-- [[source-stripe-js-setup-intents]] — November 2026 Stripe guide — Setup Intents.
-
 ### Stripe documentation S38
 
 #### Stripe.js browser API references
@@ -6555,7 +6549,368 @@ Operations history: [[stripe-log]]
 - [[source-stripe-js-react-stripe-js]] — Stripe.js — React Stripe.js reference
 - [[source-stripe-js-setup-intents]] — Stripe.js — Setup Intents
 
+### Stripe documentation S40
+
+#### Stripe.js and SetupIntents
+
+- [[source-stripe-js-setup-intents-confirm-cashapp-setup]] — Confirm a Cash App Pay setup with Stripe.js
+- [[source-stripe-js-setup-intents-confirm-ideal-setup]] — Confirm iDEAL setup
+- [[source-stripe-js-setup-intents-confirm-klarna-setup]] — Confirm a Klarna setup
+- [[source-stripe-js-setup-intents-confirm-paypal-setup]] — Stripe.js — Confirm a PayPal setup
+- [[source-stripe-js-setup-intents-confirm-payto-setup]] — Confirm a PayTo setup
+- [[source-stripe-js-setup-intents-confirm-sepa-debit-setup]] — Confirm SEPA Debit setup
+- [[source-stripe-js-setup-intents-confirm-setup]] — Stripe.js — Confirm a setup
+- [[source-stripe-js-setup-intents-confirm-sofort-setup]] — Confirm Sofort setup
+- [[source-stripe-js-setup-intents-confirm-twint-setup]] — Stripe.js — Confirm TWINT setup
+- [[source-stripe-js-setup-intents-confirm-us-bank-account-setup]] — Confirm an ACH Direct Debit setup
+- [[source-stripe-js-setup-intents-verify-microdeposits-for-setup]] — Stripe.js — Verify with micro-deposits for setup
+
+#### API keys and permissions
+
+- [[source-stripe-keys]] — API Keys and Dashboard Key Management
+- [[source-stripe-keys-best-practices]] — Best practices for managing secret API keys
+- [[source-stripe-keys-managed-api-keys]] — Managed API keys
+- [[source-stripe-keys-organization-api-keys]] — Organization API keys
+- [[source-stripe-keys-permissions-reference]] — API permissions reference
+- [[source-stripe-keys-restricted-api-keys]] — Restricted API keys
+
+#### Developer and platform guides
+
+- [[source-stripe-localization]] — Localization
+- [[source-stripe-managed-support]] — Managed Support
+- [[source-stripe-mcp]] — Model Context Protocol (MCP) Server for AI Agents
+- [[source-stripe-metadata-use-cases]] — Metadata use cases
+- [[source-stripe-mobile-android-sources]] — Getting started with Sources in the Android SDK (deprecated)
+- [[source-stripe-mobile-ios-sources]] — Getting started with Sources in the iOS SDK (deprecated)
+- [[source-stripe-money-management]] — Money management
+- [[source-stripe-network-sponsor-reporting]] — Network sponsor reporting
+- [[source-stripe-payments]] — Payments Overview
+
+#### Payment methods and account balances
+
+- [[source-stripe-masterpass]] — [Deprecated] Masterpass guide
+- [[source-stripe-open-banking]] — Open banking support
+- [[source-stripe-payment-links-post-payment]] — After a payment link payment
+- [[source-stripe-payments-ach-direct-debit-blocked-bank-accounts]] — Blocked bank accounts
+- [[source-stripe-payments-aeon-pay]] — AEON Pay payments
+- [[source-stripe-payments-au-pay]] — au PAY payments
+- [[source-stripe-payments-bacs-debit-email-customization]] — Bacs Direct Debit email notification requirements
+- [[source-stripe-payments-bacs-debit-export-data]] — Export Bacs data from Stripe
+- [[source-stripe-payments-bacs-debit-mandate-collection-requirements]] — Requirements for online Bacs Direct Debit mandate collection
+- [[source-stripe-payments-bacs-debit-save-bank-details]] — Save Bacs Direct Debit bank details
+- [[source-stripe-payments-balances]] — Balances and settlement time
+- [[source-stripe-payments-blik-recurring-payments]] — BLIK recurring payments
+
+#### No-code workflows
+
+- [[source-stripe-no-code]] — No-code options for using Stripe
+- [[source-stripe-no-code-customer-portal]] — Set up the no-code customer portal
+- [[source-stripe-no-code-get-started]] — Design a no-code integration
+- [[source-stripe-no-code-in-person]] — Accept in-person payments without writing code
+- [[source-stripe-no-code-invoices]] — Use invoices without code
+- [[source-stripe-no-code-payment-links]] — Create Payment Links
+- [[source-stripe-no-code-payout]] — Pay Out to People Without Code
+- [[source-stripe-no-code-quotes]] — Send quotes
+- [[source-stripe-no-code-subscriptions]] — Create and Manage Subscriptions Without Code
+
+#### Partner Ecosystem
+
+- [[source-stripe-partners]] — Partner Ecosystem
+- [[source-stripe-partners-apps]] — Apps partners
+- [[source-stripe-partners-payment-methods]] — Payment method partners
+- [[source-stripe-partners-platforms]] — SaaS platform partners
+- [[source-stripe-partners-services]] — Services partners
+- [[source-stripe-partners-training-and-certification]] — Certification and training for partners
+
+#### Authentication
+
+- [[source-stripe-payments-3d-secure]] — 3D Secure authentication
+- [[source-stripe-payments-3d-secure-data-only]] — Data Only 3D Secure
+- [[source-stripe-payments-3d-secure-japan-exemptions]] — Japan 3DS mandate exemptions
+- [[source-stripe-payments-3d-secure-standalone-3d-secure-3ri]] — Authenticate without cardholder present (3RI)
+
+#### Checkout and payment integrations
+
+- [[source-stripe-payments-accept-a-payment-intent-first]] — Create a PaymentIntent before collecting payment details
+- [[source-stripe-payments-accept-a-payment-variant-66e2b44856]] — Accept a Payment with a Full Embedded Checkout Page
+- [[source-stripe-payments-accept-a-payment-variant-4a413a7044]] — Accept a Payment with the Payment Element and Checkout Sessions
+- [[source-stripe-payments-accept-a-payment-variant-28eac89300]] — Accept a Payment with PaymentSheet for Android
+- [[source-stripe-payments-accept-a-payment-variant-ddefdc6c31]] — Accept a Payment with PaymentSheet on iOS
+- [[source-stripe-payments-accept-a-payment-variant-bd83b80120]] — Accept a Payment with React Native PaymentSheet
+- [[source-stripe-payments-advanced-collect-names]] — Collect customer names with Checkout Elements
+- [[source-stripe-payments-advanced-surcharge]] — Collect automatic surcharges with Checkout Sessions and the Payment Element
+- [[source-stripe-payments-build-a-two-step-confirmation-legacy]] — Build Two-Step Confirmation (Legacy)
+- [[source-stripe-payments-card-element]] — Card Element quickstart (deprecated)
+- [[source-stripe-payments-cards-save-and-reuse]] — Save a card and charge it later
+- [[source-stripe-payments-checkout-studio]] — Checkout studio
+
+#### Payments analytics
+
+- [[source-stripe-payments-analytics]] — Payments analytics
+- [[source-stripe-payments-analytics-acceptance]] — Acceptance analytics
+- [[source-stripe-payments-analytics-authentication]] — Authentication analytics
+- [[source-stripe-payments-analytics-disputes]] — Disputes analytics
+- [[source-stripe-payments-analytics-payment-methods]] — Payment methods analytics
+
+### Stripe documentation S41
+
+#### Checkout and subscriptions
+
+- [[source-stripe-payments-checkout-client]] — Deprecated client-only Checkout for one-time payments
+- [[source-stripe-payments-checkout-cross-sells]] — Cross-sells in Checkout
+- [[source-stripe-payments-checkout-fee-coverage]] — Let donors help cover processing fees
+- [[source-stripe-payments-checkout-metronome-credit-purchases]] — Sell prepaid usage credits with Checkout
+- [[source-stripe-payments-checkout-migrating-prices]] — Checkout prices migration guide
+- [[source-stripe-payments-checkout-migration]] — Checkout migration guide
+- [[source-stripe-payments-checkout-multi-page-checkout]] — Build a multi-page checkout
+- [[source-stripe-payments-checkout-subscriptions-update-payment-details]] — Update subscription payment details with Checkout
+- [[source-stripe-payments-checkout-surcharge-automatic-surcharge]] — Collect automatic surcharges with Checkout Sessions
+- [[source-stripe-payments-checkout-trial-offers]] — Use Trial Offers with Checkout
+
+#### Currencies and bank transfers
+
+- [[source-stripe-payments-currencies-settlement-payouts]] — Settle in additional currencies
+- [[source-stripe-payments-customer-balance-ach-ct-automigration]] — Deprecated automatic migration from ACH Credit Transfers to Bank Transfers
+- [[source-stripe-payments-customer-balance-direct-sepa-ct-sources-migration]] — Deprecated direct SEPA Credit Transfer migration to EUR bank transfers
+- [[source-stripe-payments-customer-balance-direct-sources-migration]] — Deprecated direct ACH Credit Transfers migration to USD bank transfers
+- [[source-stripe-payments-customer-balance-invoicing-migration]] — Migrating from ACH Credit Transfers to USD bank transfers with Invoicing or Billing (deprecated)
+- [[source-stripe-payments-customer-balance-invoicing-sepa-ct-migration]] — Migrate from SEPA Credit Transfers to EUR bank transfers with Invoicing or Billing
+- [[source-stripe-payments-customer-balance-migrating-from-sepa-credit-transfer]] — Deprecated migration from Sources-based SEPA Credit Transfer to EUR bank transfers
+- [[source-stripe-payments-customer-balance-migrating-from-sources]] — Migrating Sources-based ACH Credit Transfers to USD Bank Transfers (deprecated)
+- [[source-stripe-payments-customer-balance-sepa-ct-connect-migration]] — Deprecated EUR Bank Transfers migration guide for Standard Connect accounts
+- [[source-stripe-payments-customer-balance-standard-connect-migration]] — Deprecated Standard Connect migration from ACH Credit Transfers to USD Bank Transfers
+
+#### Payment methods
+
+- [[source-stripe-payments-d-barai]] — d-Barai payments and early access
+- [[source-stripe-payments-giropay]] — giropay payments (deprecated)
+- [[source-stripe-payments-gopay]] — GoPay payments
+- [[source-stripe-payments-link-instant-bank-payments-disputed-payments]] — Disputed Instant Bank Payments
+- [[source-stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api]] — Set up a restaurant for French meal vouchers with the Payment Locations API
+- [[source-stripe-payments-merpay]] — Merpay payments and early access
+
+#### Authentication and integration guides
+
+- [[source-stripe-payments-electronic-commerce-indicator]] — Electronic Commerce Indicator on Card Payments
+- [[source-stripe-payments-elements-build-a-payment-page]] — Build a payment page with multiple Elements
+- [[source-stripe-payments-external-payment-methods]] — External payment methods in the Payment Element (deprecated)
+- [[source-stripe-payments-flexible-payments]] — Flexible payment scenarios
+
+#### Gift cards
+
+- [[source-stripe-payments-gift-cards]] — Gift card payments
+- [[source-stripe-payments-gift-cards-decline-codes]] — Gift card decline codes
+- [[source-stripe-payments-gift-cards-operations]] — Non-payment operations for gift cards
+
+#### Machine payments
+
+- [[source-stripe-payments-machine-mpp-collect-customer-information]] — Collect customer information for machine payments
+- [[source-stripe-payments-machine-mpp-sessions]] — Accept streaming payments with MPP sessions on Tempo
+
+### Stripe documentation S42
+
+#### Mobile payments
+
+- [[source-stripe-payments-mobile-embedded-tap-to-add]] — Tap to Add Your Card for Payment Element
+- [[source-stripe-payments-mobile-migrating-to-mobile-payment-element-from-basic-integration]] — Migrate from the Basic Integration to the Payment Sheet
+- [[source-stripe-payments-mobile-quickstart]] — Build a mobile checkout with PaymentIntents and PaymentSheet
+- [[source-stripe-payments-mobile-tap-to-add]] — Tap to Add Your Card for Payment Sheet
+
+#### Payment methods
+
+- [[source-stripe-payments-momo]] — MoMo payments
+- [[source-stripe-payments-mx-bank-transfers]] — Mexico bank transfer payments
+- [[source-stripe-payments-payto-use-au-becs-customer-details-to-set-up-payto-agreements]] — Use existing AU BECS customer details to set up PayTo agreements
+- [[source-stripe-payments-qris]] — QRIS payments
+- [[source-stripe-payments-rakuten-pay]] — Rakuten Pay payments and early access
+- [[source-stripe-payments-sofort-replace]] — Remove and replace SOFORT in your integration
+- [[source-stripe-payments-sources-credit-transfers]] — Credit transfers through the deprecated Sources API
+- [[source-stripe-payments-unionpay]] — UnionPay card payments and Apple Pay on the web
+
+#### Payment integrations
+
+- [[source-stripe-payments-payment-methods-migrate-from-legacy-cards-sources]] — Migrate card payments from the legacy Cards or Sources APIs
+
+#### Payouts, reporting and integration planning
+
+- [[source-stripe-plan-integration-get-started-reporting-reconciliation]] — Reporting and reconciliation
+- [[source-stripe-plan-integration-get-started-server-side-integration]] — Server-side integration
+
+#### Privacy and redaction
+
+- [[source-stripe-privacy-deletion-requests]] — Handling customer deletion requests
+- [[source-stripe-privacy-redaction]] — Redact personal data
+- [[source-stripe-privacy-redaction-integration]] — Redaction API integration guide
+- [[source-stripe-privacy-redaction-example]] — Complete a redaction job
+
+#### Projects and provisioning
+
+- [[source-stripe-projects-facilitator-countries]] — Projects facilitator countries and indirect tax responsibilities
+- [[source-stripe-projects-provider-intake]] — Provider intake for Stripe Projects
+- [[source-stripe-projects-templates]] — Create a build template
+- [[source-stripe-provisioning]] — Integrate the Provisioning API into your platform
+
+#### Products, integration guides and quotes
+
+- [[source-stripe-quotes]] — How quotes work
+- [[source-stripe-quotes-clone]] — Renegotiate a quote
+
+#### Radar
+
+- [[source-stripe-radar-account-farming]] — Radar account farming prevention
+- [[source-stripe-radar-account-fraud-prevention]] — Radar account fraud prevention for Connect platforms
+- [[source-stripe-radar-account-security-events]] — Radar account security event reporting
+- [[source-stripe-radar-customer-abuse-prevention]] — Radar customer abuse prevention
+- [[source-stripe-radar-customer-account-activity]] — Radar customer account activity
+- [[source-stripe-radar-customer-labeling]] — Radar Customer Labeling
+- [[source-stripe-radar-customer-risk]] — Radar customer risk
+- [[source-stripe-radar-payment-delinquency-exposure]] — Radar payment delinquency exposure
+- [[source-stripe-radar-refund-abuse]] — Radar refund abuse prevention
+
+#### Existing guides referenced in S42
+
+- [[source-stripe-paypal-custom-payment-method]] — PayPal custom payment method
+- [[source-stripe-paypal-accept-payment]] — Accept a PayPal Payment
+- [[source-stripe-paypal-import]] — Import Saved PayPal Payment Methods
+
+### Stripe documentation S43
+
+#### API operations
+
+- [[source-stripe-rate-limits]] — API rate limits, concurrency and read allocations
+- [[source-stripe-release-phases]] — Product release phases
+- [[source-stripe-search]] — API Search query language and limitations
+
+#### Financial reports and analytics
+
+- [[source-stripe-reports-activity-breakdown]] — Activity breakdown
+- [[source-stripe-reports-all-fees]] — Fees report
+- [[source-stripe-reports-api]] — How the Reports API works
+- [[source-stripe-reports-balance]] — Balance summary report
+- [[source-stripe-reports-balance-transaction-types]] — Balance transaction types
+- [[source-stripe-reports-marketing-analytics]] — Marketing analytics
+- [[source-stripe-reports-metadata]] — Create custom columns using metadata
+- [[source-stripe-reports-multiple-accounts]] — Reports for multiple accounts
+- [[source-stripe-reports-options]] — Financial report configuration options
+- [[source-stripe-reports-payout-reconciliation]] — Payout reconciliation report
+- [[source-stripe-reports-report-types-balance]] — Balance report parameters and CSV schemas
+- [[source-stripe-reports-report-types-commerce]] — Commerce report
+- [[source-stripe-reports-report-types-connect]] — Connect financial report types and CSV reconciliation
+- [[source-stripe-reports-report-types-fees]] — Fees report schema and parameters
+- [[source-stripe-reports-report-types-financial-accounts]] — Financial account report
+- [[source-stripe-reports-report-types-payout-reconciliation]] — Payout reconciliation report schemas and parameters
+- [[source-stripe-reports-report-types-tax]] — Tax report parameters and CSV schemas
+- [[source-stripe-reports-reporting-categories]] — Reporting categories and types
+- [[source-stripe-reports-reserves]] — Reserve releases report
+- [[source-stripe-reports-select-a-report]] — How to select a financial report
+- [[source-stripe-reports-v2-api]] — Deprecated Reports API v2 guide
+- [[source-stripe-reports-v2-api-supported-reports]] — Deprecated v2 Reporting API supported reports
+
+#### Revenue Recognition methods and settings
+
+- [[source-stripe-revenue-recognition-activity-logs]] — Review Revenue Recognition activity
+- [[source-stripe-revenue-recognition-api]] — Revenue Recognition API
+- [[source-stripe-revenue-recognition-chart-of-accounts]] — Revenue Recognition chart of accounts mapping
+- [[source-stripe-revenue-recognition-chart-of-accounts-bulk-account-mappings]] — Bulk account mapping
+- [[source-stripe-revenue-recognition-connect]] — Revenue Recognition for Connect platforms
+- [[source-stripe-revenue-recognition-connect-charges-transfers]] — Revenue Recognition for separate charges and transfers
+- [[source-stripe-revenue-recognition-connect-destination-charges]] — Revenue Recognition for destination charges
+- [[source-stripe-revenue-recognition-connect-direct-charges]] — Revenue Recognition for Connect direct charges
+- [[source-stripe-revenue-recognition-data-freshness]] — Revenue Recognition data freshness
+- [[source-stripe-revenue-recognition-data-reconciliation]] — Reconcile your balance with Revenue Recognition
+- [[source-stripe-revenue-recognition-get-started]] — Getting started with Revenue Recognition
+- [[source-stripe-revenue-recognition-invite-accountant]] — Invite your accountant to Revenue Recognition
+- [[source-stripe-revenue-recognition-methodology]] — How Revenue Recognition works
+- [[source-stripe-revenue-recognition-methodology-bank-transfers]] — Revenue Recognition with bank transfers
+- [[source-stripe-revenue-recognition-methodology-multi-currency]] — Revenue Recognition with multiple currencies
+- [[source-stripe-revenue-recognition-methodology-refunds-and-disputes]] — Revenue Recognition with refunds and disputes
+- [[source-stripe-revenue-recognition-methodology-subscriptions-and-invoicing]] — Revenue Recognition with subscriptions and invoicing
+- [[source-stripe-revenue-recognition-overrides]] — Revenue Recognition transaction overrides
+- [[source-stripe-revenue-recognition-performance-obligations-api]] — Revenue Recognition Performance Obligations API
+- [[source-stripe-revenue-recognition-revenue-settings]] — Revenue Recognition settings
+- [[source-stripe-revenue-recognition-revenue-settings-accounting-period-control]] — Revenue Recognition accounting period control
+- [[source-stripe-revenue-recognition-revenue-settings-examples]] — Revenue Recognition settings examples
+- [[source-stripe-revenue-recognition-rules]] — Revenue Recognition rules
+- [[source-stripe-revenue-recognition-rules-create-a-rule]] — Create a Revenue Recognition rule
+- [[source-stripe-revenue-recognition-standalone-selling-price]] — Standalone selling prices
+
+#### Revenue Recognition data imports
+
+- [[source-stripe-revenue-recognition-data-import]] — Revenue Recognition data import
+- [[source-stripe-revenue-recognition-data-import-apple-app-store]] — Apple App Store connector for Revenue Recognition
+- [[source-stripe-revenue-recognition-data-import-error-handling]] — Revenue Recognition data import error handling
+- [[source-stripe-revenue-recognition-data-import-examples]] — Revenue Recognition data import examples
+- [[source-stripe-revenue-recognition-data-import-google-play]] — Connector for Google Play in Revenue Recognition
+- [[source-stripe-revenue-recognition-data-import-manage-imported-data]] — Manage imported data in Revenue Recognition
+
+#### Revenue Recognition examples
+
+- [[source-stripe-revenue-recognition-examples]] — Revenue Recognition examples
+- [[source-stripe-revenue-recognition-examples-contra]] — Revenue Recognition contra examples
+- [[source-stripe-revenue-recognition-examples-credit-notes]] — Revenue Recognition credit note examples
+- [[source-stripe-revenue-recognition-examples-currency]] — Revenue Recognition FX and currency examples
+- [[source-stripe-revenue-recognition-examples-exclusion]] — Revenue Recognition exclusion examples
+- [[source-stripe-revenue-recognition-examples-other-examples]] — Revenue Recognition examples for external payments, refunds and fees
+- [[source-stripe-revenue-recognition-examples-subscriptions]] — Revenue recognition for subscriptions
+- [[source-stripe-revenue-recognition-examples-tax]] — Revenue Recognition tax examples
+
+#### Revenue Recognition reports
+
+- [[source-stripe-revenue-recognition-reports]] — Revenue Recognition reports
+- [[source-stripe-revenue-recognition-reports-accounts-receivable-aging]] — Accounts receivable aging
+- [[source-stripe-revenue-recognition-reports-activity-breakdown]] — Revenue Recognition activity breakdown and AR aging drilldown
+- [[source-stripe-revenue-recognition-reports-audit-numbers]] — Audit your numbers in Revenue Recognition
+- [[source-stripe-revenue-recognition-reports-balance-sheet]] — Revenue Recognition balance sheet
+- [[source-stripe-revenue-recognition-reports-debits-and-credits]] — Revenue Recognition debits and credits report
+- [[source-stripe-revenue-recognition-reports-income-statement]] — Revenue Recognition income statement
+- [[source-stripe-revenue-recognition-reports-period-summary]] — Revenue Recognition period summary
+- [[source-stripe-revenue-recognition-reports-sigma-and-sdp]] — Revenue Recognition reports in Sigma and SDP
+- [[source-stripe-revenue-recognition-reports-trial-balance]] — Revenue Recognition trial balance
+- [[source-stripe-revenue-recognition-reports-waterfall]] — Revenue waterfall
+
+#### Sandboxes
+
+- [[source-stripe-sandboxes]] — Sandboxes
+- [[source-stripe-sandboxes-claimable-sandboxes]] — Create claimable sandboxes for app-building platform users
+- [[source-stripe-sandboxes-dashboard-manage]] — Manage sandboxes in the Dashboard
+- [[source-stripe-sandboxes-dashboard-manage-access]] — Manage sandbox API keys and access
+- [[source-stripe-sandboxes-dashboard-organizations]] — Manage organization sandboxes in the Dashboard
+- [[source-stripe-sandboxes-dashboard-sandbox-settings]] — Sandbox settings
+
+#### SDKs and versioning
+
+- [[source-stripe-sdks]] — SDKs and API versioning
+- [[source-stripe-sdks-community]] — Community SDKs
+- [[source-stripe-sdks-ios]] — iOS SDK payment UI options
+- [[source-stripe-sdks-mobile-sdk-versioning]] — Mobile SDK versioning and support policy
+- [[source-stripe-sdks-react-native]] — React Native SDK payment UI options
+- [[source-stripe-sdks-server-side]] — Introduction to server-side SDKs
+- [[source-stripe-sdks-stripejs-esmodule]] — ES Module Stripe.js SDK installation and initialization
+- [[source-stripe-sdks-stripejs-testing-assistant]] — Stripe.js testing assistant
+- [[source-stripe-sdks-stripejs-versioning]] — Stripe.js versioning and support policy
+- [[source-stripe-sdks-versioning]] — How SDK versioning works
+
 ## Concepts
+
+- [[stripe-api-operations]] — API rate limits, search and release stages
+- [[stripe-revenue-recognition-reports]] — Reports, journal entries and exported statements
+- [[stripe-revenue-recognition]] — Accrual accounting and revenue recognition methods
+- [[stripe-revenue-recognition-data-import]] — External transactions and adjustments to recognition schedules
+- [[stripe-sandboxes]] — Isolated test environments and access management
+- [[stripe-sdks]] — Client and server libraries and version policies
+
+- [[stripe-momo]] — MoMo wallet payments in Vietnam
+- [[stripe-qris]] — QRIS real-time payments in Indonesia
+- [[stripe-projects]] — Projects CLI, provider services and platform provisioning
+
+- [[stripe-gift-cards]] — Closed-loop gift cards, declines and operations in private preview
+- [[stripe-gopay]] — Indonesian wallet access, payment authorization and reuse
+
+- [[stripe-api-keys]] — API keys, permissions, rotation and platform management
+- [[stripe-metadata]] — Metadata updates, propagation and application examples
+- [[stripe-pagination]] — List and Search traversal, cursors and ordering
+- [[stripe-partners]] — Partner Ecosystem, tracks, services and certification
+- [[stripe-payments-analytics]] — Payment performance, authentication, acceptance and disputes reports
 
 - [[stripe-apps]] — Stripe Dashboard app platform: manifests, UI extensions, permissions, distribution, API-access models, sandbox support, and evidence boundaries
 - [[stripe-payment-links]] — Stripe Payment Links — reviewed source routes and dated qualifications (S02, 2026-11-09)
@@ -6660,3 +7015,11 @@ Operations history: [[stripe-log]]
 ## Comparisons involving Stripe
 
 See the root [[index]] Comparisons section (e.g. Stripe vs PayPal).
+
+## Related raw API references
+
+- [[raw/stripe-revenue-2026-11-07|revenue · 2026-11-07]] — Stripe revenue guides for one-time invoicing, recurring subscriptions, usage-based billing, Scripts (public preview), customer management, subscription payment recovery, Tax and Revenue Recognition.
+
+- [[raw/stripe-risk-2026-11-07|risk · 2026-11-07]] — Stripe risk products for transaction fraud, risky accounts and customer abuse, identity verification, and Managed Risk for platforms facing losses from negative connected account balances.
+
+- [[raw/stripe-products-2026-11-07|products · 2026-11-07]] — Stripe product guide directory covering payments, revenue, risk, data, embedded finance, money management and prebuilt components including Payment Links, Checkout and Elements.

@@ -190,6 +190,12 @@ The dated [[source-stripe-billing-subscriptions-payto-setup-intents]] shows a sp
 
 ## Sources
 
+- [[source-stripe-payments-payto-use-au-becs-customer-details-to-set-up-payto-agreements]] — November 2026 REST guide to obtaining fresh PayTo authorization using existing AU BECS details, including advance notice, bulk requests and PaymentMethod retrieval.
+- [[source-stripe-real-time-payments#November 2026 · payments/real-time]] — May and November 2026 real-time payments overview and support matrices, including November’s UPI beta entry, Checkout restrictions and collection-method footnotes.
+
+> [!warning] Contradiction
+> Both product matrices marked PayTo Express Checkout Element unsupported and applied the `send_invoice` restriction only to marked cells, contrary to the earlier source summary. See [[source-stripe-real-time-payments#November 2026 · payments/real-time]].
+
 - [[source-stripe-real-time-payments]] — overview: 5 methods, product/API support matrices, PayTo standout
 - [[source-stripe-upi]] — May and November direct UPI overviews with 35 account locations, app authorization, AutoPay limits, refund outcomes and non-contestable disputes after bank or provider acceptance
 - [[source-stripe-upi-accept-payment]] — May 2026 UPI acceptance guide covering Checkout and two Elements APIs, with November variant navigation

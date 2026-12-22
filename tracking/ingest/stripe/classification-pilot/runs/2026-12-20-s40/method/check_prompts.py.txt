@@ -1,0 +1,86 @@
+"""Rebuild the pilot's prompts from frozen evidence and receipts without a model."""
+from config import *
+import tempfile
+sys.path.insert(0,str(W))
+import runtime
+def refuse(*args,**kwargs):
+ raise AssertionError("This is offline verification")
+runtime.ask=runtime._isolated_call=refuse
+import triage,draft,phases,close
+from collections import Counter
+
+def verify(final):
+    receipts={}
+    codes=load(D/'code.json')
+    check(all(h(W/f)==v for f,v in codes.items()),"code drift")
+    with tempfile.TemporaryDirectory(dir=D) as tmp:
+        sandbox=Path(tmp)/arm
+        sandbox.mkdir()
+        shutil.copytree(base,sandbox/'S40')
+        runtime.steps=runtime.note=lambda *a,**k:None
+        def replay(unused,folder,kind,job,prompt,review=False):
+            loc=str(folder.relative_to(sandbox))
+            at=run/loc
+            call=load(at/'call.json')
+            pin=jobs.get(job)
+            check(call['job']==job and call['kind']==kind,loc)
+            check(call['prompt_sha256']==sha(prompt.encode()) and call['bytes']==len(prompt.encode()),'prompt drift '+loc)
+            check(review==(kind.endswith(('-review','-audit'))or kind=='merge'),'wrong role '+loc)
+            rec={'location':loc,'job':job,'kind':kind,'prompt_sha256':call['prompt_sha256']}
+            if kind!='merge':
+                raw=(base/pin['raw_path']).read_bytes()
+                check(sha(raw)==pin['raw_sha256'] and '\nBEGIN COMPLETE raw\n'+raw.decode()+'\nEND COMPLETE raw' in prompt,'raw missing '+loc)
+                check('TRUSTED ORDER 'in prompt and pin['canonical_url'] in prompt and pin['raw_sha256'] in prompt,'lost order '+loc)
+                rec['complete_raw']=pin['raw_sha256']
+            check(loc not in receipts,'reused call')
+            receipts[loc]=rec
+            if not (at/'answer.json').exists():
+                if (at/'submitted.txt').is_file():
+                    return runtime.parse_json((at/'submitted.txt').read_text())
+                failure=next(e for e in rows(run/'events.jsonl') if e['op']=='call_error' and e['job']==job and e['kind']==kind and abs(e['time']-call['end'])<1)
+                raise RuntimeError(failure['error'])
+            rec['answer_sha256']=h(at/'answer.json')
+            copy(at/'answer.json',folder/'answer.json')
+            return load(folder/'answer.json')
+        for mod in (runtime,triage,draft,phases,close):
+            mod.ask=replay
+            mod.note=lambda *a,**kw:None
+            mod.steps=lambda *a,**kw:None
+        accepted={}
+        routes={}
+        starts=rows(run/'events.jsonl')
+        failed={(e['job'],e['stage'])for e in starts if e['op']=='job_error'}
+        for j in jobs:
+            real=run/'tasks'/j
+            if (real/'triage.json').exists() or (j,'triage')in failed:
+                try: t=triage.triage(sandbox,j)
+                except RuntimeError as err:
+                    check((j,'triage')in failed and 'triage blocked' in str(err),'triage mismatch '+j)
+                    continue
+                check(load(real/'triage.json')==t,'triage drift '+j)
+                routes[j]=t
+                if (real/'approved.json').exists() or (j,'source')in failed:
+                    try: a=draft.draft(sandbox,j,t)
+                    except RuntimeError as err:
+                        check((j,'source')in failed and 'source blocked' in str(err),'draft mismatch '+j)
+                        continue
+                    check(a==load(real/'approved.json'),'source drift '+j)
+                    accepted[j]=a
+        if final:
+            for phase,items in [('triage',routes),('source',accepted)]:
+                for j,r in load(run/'audits'/(phase+'.json')).items():
+                    check(phases.audit_one(sandbox,phase,j,items)==r,'audit drift '+j)
+            opened=load(run/'open.json')
+            eligible=[j for j in jobs if j not in opened]
+            edits,sections=close.compose(sandbox,'S40',eligible,routes,accepted)
+            for p,ids in sections.items():
+                if len(ids)>1:close.verify_merge(sandbox,'S40',p,edits[p],ids,accepted)
+            finished=load(run/'closed.json')
+            exclude={k for k,t in finished['unresolved'].items() if t=='merge'}
+            edits,sections=close.compose(sandbox,'S40',[j for j in eligible if j not in exclude],routes,accepted)
+            check(sections==finished['rounds']['S40']['targets'],'merge group drift')
+            check(all(sha(b.encode())==h(run/'S40'/f) for f,b in edits.items()),'merged content drift')
+            check(set(receipts)=={str(p.parent.relative_to(run)) for p in run.rglob('call.json')},'missing calls')
+            jsonl(D/'prompt-checks.jsonl',[receipts[x]for x in sorted(receipts)])
+        print('Reconstructed',len(receipts),'calls,',len(routes),'triage and',len(accepted),'source approvals.')
+if __name__=='__main__':verify('--final'in sys.argv)

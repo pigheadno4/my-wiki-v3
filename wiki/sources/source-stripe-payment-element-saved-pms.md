@@ -3,10 +3,29 @@ title: "Save and Retrieve Customer Payment Methods"
 type: source
 date_ingested: 2026-04-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/save-customer-payment-methods"
 raw_files:
+  - "stripe-payments-save-customer-payment-methods-2026-11-07.md"
   - "stripe-payment-element-saved-payment-methods-2025.md"
 tags: [stripe, payment-element, saved-payment-methods, allow-redisplay, cvc-recollection, link, customer-session, subscription]
+date_updated: 2026-12-21
 ---
+
+## November 2026 · payments/save-customer-payment-methods
+
+The November 7, 2026 Payment Element guide described saving payment methods with GDPR-compliant customer consent for one-time payments and recurring transactions. It covered saving with a business or Link, redisplaying existing methods and managing methods used by subscriptions.
+
+- New customers could save a payment method with a specific business only, with Link only, or with both. Link required no additional configuration for this feature. Customers with both kinds of saved method saw their business-saved method after the page loaded. (L18–23)
+- For a subscription or recurring transaction, selecting the future-purchases checkbox when it appeared at confirmation set `allow_redisplay` to `always`, indicating consent for the subscription and future sessions. Leaving it unchecked set `limited`, restricting use to the subscription being set up. The guide described redisplay in order of most recently added, with the customer's default method first if set. (L41–45)
+- Removing a reusable method from **Saved** also removed it from an ongoing subscription if that subscription used the method. Stripe recommended disabling removal in the Payment Element and managing changes on an account page showing existing subscriptions. (L47–49)
+- Existing customer-attached methods with `allow_redisplay` set to `unspecified` did not appear by default. With proper consent collected when saving, the business could update an individual method to `always`. Alternatively, it could include `unspecified` in the Customer Session redisplay filters. Both approaches required a Customer Session. (L51–61)
+- When collecting consent outside the Payment Element, an integration could override the checkbox-derived value by passing an explicit `allow_redisplay` to `stripe.confirmPayment`, `stripe.confirmSetup` or `stripe.createConfirmationToken`. (L63–67)
+- For additional security on a card transaction, the integration could request CVC re-collection with `payment_method_options.card.require_cvc_recollection`. (L31–39)
+
+> [!warning] Contradiction
+> The earlier summary and concept say business-saved methods appear before Link methods. The November guide confirms visibility after page load but gives no relative ordering between those two groups. Its default-first and most-recently-added ordering appears in the subscription or recurring transaction section. (L22–23, L41–45)
+
+- [[stripe]]
 
 ## Summary
 
@@ -108,5 +127,7 @@ Features configured on CustomerSession: `payment_method_redisplay`, `payment_met
 - [[stripe-link-authentication-element]] — Link authentication and autofill
 
 ## Raw Sources
+
+- [[raw/stripe-payments-save-customer-payment-methods-2026-11-07|payments/save-customer-payment-methods · 2026-11-07]]
 
 - [[stripe-payment-element-saved-payment-methods-2025]] — verbatim saved PMs guide

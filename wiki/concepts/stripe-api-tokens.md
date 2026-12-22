@@ -7,6 +7,9 @@ tags: [stripe, tokenization, tokens, api-v1]
 
 ## Overview
 
+- [[source-stripe-js]] — November 2026 Stripe.js overview of client-side tokenization and when the Payment Intents API makes explicit token creation unnecessary.
+
+
 Stripe API Tokens represent sensitive information for a single use. Stripe’s November overview recommends client-side collection and distinguishes applicable direct-API compliance responsibilities. See [[source-stripe-legacy-apis#November 2026 Tokens API overview]].
 
 ## Token types and operations

@@ -82,3 +82,12 @@ Fires when: session completes successfully OR `checkout.session.completed` webho
 ## Raw Sources
 
 - [[stripe-checkout-custom-success-page-2025]] — Custom redirect: hosted success page, embedded return page, redirect_on_completion (3 modes), onComplete callback, React + HTML+JS examples
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-custom-success-page-2026-11-07|payments/checkout/custom-success-page · 2026-11-07]]
+  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)
+  - Full embedded page `?payment-ui=embedded-page` (uncollected)
+  - Embedded form `?payment-ui=checkout-form` (uncollected)

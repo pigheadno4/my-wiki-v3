@@ -87,5 +87,7 @@ In [[source-stripe-add-link-elements-integration|the dated custom PaymentIntent 
 
 ## Sources
 
+- [[source-stripe-elements-link#November 2026 · payments/elements/contact-details-element]] — November 7, 2026 Contact Details Element guide for standard Web Elements, covering email events, authentication on arrival and Payment Element prefill.
+
 - [[source-stripe-link-authentication-element]] — primary reference: dual-purpose email/auth, onChange, prefill patterns, combining elements
 - [[source-stripe-express-checkout-link]] — May 2026 navigation uses Link Authentication Element and the November capture points to Contact Details Element. The May 27 Dahlia rename keeps both standard creation strings. The separate contact field is outside the Express Checkout mount sample.

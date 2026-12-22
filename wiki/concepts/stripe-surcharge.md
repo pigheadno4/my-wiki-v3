@@ -7,7 +7,11 @@ tags: [stripe, surcharge, compliance, payment-intent, multicapture, preview, us,
 
 ## Overview
 
-Stripe surcharging (public preview) lets merchants offset card processing costs. The November 7, 2026 table lists US/Canada/New Zealand; the May 11, 2026 table also listed Australia. The omission does not establish current Australian permission or prohibition. Merchant is **fully responsible** for compliance with laws, regulations, and card network rules.
+> [!warning] Contradiction
+> The public-preview table, manual amount and version guidance below concern PaymentIntents. The separate US Checkout Sessions guide describes provider-calculated automatic surcharges for the web Payment Element in private preview. See [[source-stripe-payments-advanced-surcharge]].
+
+
+Stripe PaymentIntent surcharging (public preview) lets merchants offset card processing costs. The November 7, 2026 table lists US/Canada/New Zealand; the May 11, 2026 table also listed Australia. The omission does not establish current Australian permission or prohibition. Merchant is **fully responsible** for compliance with laws, regulations, and card network rules.
 
 ## Availability
 
@@ -55,6 +59,11 @@ Cannot change after setting.
 - ✗ Autocapture with partial authorizations
 
 ## Sources
+
+- [[source-stripe-payments-checkout-surcharge-automatic-surcharge]] — November 7, 2026 US private-preview Checkout guide to enabling provider-calculated surcharges when creating a Session and checking the calculation afterward.
+
+- [[source-stripe-payments-advanced-surcharge]] — November 7, 2026 private-preview guide to provider-calculated automatic surcharges for US Checkout Sessions using the web Payment Element, distinct from the public-preview PaymentIntent integration.
+
 
 - [[source-stripe-surcharge]] — availability table, enforce_validation, API examples, refund rules, compatibility, migration from private preview
 

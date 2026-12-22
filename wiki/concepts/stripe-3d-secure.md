@@ -167,15 +167,28 @@ Read an Authentication’s `status` and `outcome` separately. The Object descrip
 
 ## Sigma Analytics
 
+> [!warning] Contradiction
+> The earlier 59% and 80% figures are displayed sample values. Both captures weight the final-attempt numerator by 2.0 versus 1.0 for all attempts. The difference cannot be attributed to deduplication alone. The listed success outcomes apply to the illustrated 3DS setup calculation. See [[source-stripe-3ds-sigma-query]].
+
+
 **Table**: `authentication_report_attempts` (Analytics Tables). One row per attempt; use `is_final_attempt` to deduplicate retried payments.
 
 **Key columns**: `threeds_outcome_result`, `authentication_flow`, `sca_exemption_requested/mechanism/status`, `charge_outcome/reason`, `is_final_attempt`.
 
-**Auth success**: `threeds_outcome_result` in `('attempt_acknowledged', 'authenticated', 'delegated', 'exempted')`.
+**Success in the setup example** — `threeds_outcome_result` in `('attempt_acknowledged', 'authenticated', 'delegated', 'exempted')`.
 
-Deduplication impact example: raw auth rate 59% → deduped 80% (dedup groups same `customer_id`+`currency`+`amount` close in time).
+Displayed example (see the calculation warning above) — raw 59%, deduplicated 80% (dedup groups same `customer_id`+`currency`+`amount` close in time).
 
 ## Sources
+
+- [[source-stripe-payments-electronic-commerce-indicator]] — November 2026 guide to Visa and Mastercard authorization-response ECI, including wallet payments, 3DS downgrades and fraud-dispute evidence.
+
+- [[source-stripe-3ds-sigma-query#November 2026 · payment-authentication/writing-queries]] — November 7, 2026 Sigma guide to 3DS attempts, SCA exemptions and retry grouping. The four success outcomes apply to the setup example. Its printed SQL doubles the final-attempt success fraction, so the displayed 59% to 80% comparison does not isolate the effect of deduplication.
+- [[source-stripe-payments-3d-secure]] — November 7, 2026 payments overview of possible regional 3DS requirements, issuer prompts and the distinction between standalone Stripe authentication and importing external results.
+- [[source-stripe-payments-3d-secure-data-only]] — November 2026 Data Only guide for Authorization Boost merchants covering challenge-free 3DS data sharing, the usual absence of liability shift, regional Visa DCAP requirements and dated Charge reporting.
+- [[source-stripe-payments-3d-secure-japan-exemptions]] — November 7, 2026 guide to Japan’s conditional 3DS exemptions, saved-card authentication, CIT risk and login controls, MIT and Link eligibility, and fraud liability consequences.
+- [[source-stripe-payments-3d-secure-standalone-3d-secure-3ri]] — November 2026 standalone 3RI guide covering prior authentication tokens, cumulative amount limits, recurring payment requirements and the two-stage Visa sandbox test.
+
 
 - [[source-stripe-3d-secure-authentication-flow]] — May and November 2026 Web/mobile authentication-flow guide, manual triggering, sandbox tests, and conditional fraud-dispute liability guidance
 - [[source-stripe-sca-exemptions]] — captured EEA/Swiss/UK SCA request and issuer-approval scope, dated low-value/TRA limits, qualifying MIT, and Data Only network-versus-issuer routing without liability shift

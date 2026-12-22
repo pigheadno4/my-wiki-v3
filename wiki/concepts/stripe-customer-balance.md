@@ -112,6 +112,8 @@ Live mode: Stripe says each customer receives a unique **set of bank-transfer de
 
 ## Sources
 
+- [[source-stripe-customer-balance-funding-instructions#November 2026 · payments/customer-balance/funding-instructions/account-ownership-letter]] — November 7, 2026 Dashboard guide to obtaining a dated ownership letter for a customer’s virtual bank-transfer account details.
+
 - [[source-stripe-customer-balance]] — 2026-05-05 and 2026-11-07 full customer-balance guides: cash versus invoice ledger, `cus_`/`acct_` retrieval, November Accounts v2 access scope and bank-transfer enablement before a cash-balance PaymentIntent, and seven transaction types; requested payment is not confirmed success.
 - [[source-stripe-customer-balance-reconciliation]] — May 5 and November 7, 2026 webpage captures: automatic and manual reconciliation, transaction versus aggregate webhook examples, and aged-portion 75/90-day handling
 - [[source-stripe-customer-balance-funding-instructions]] — May/November 2026 funding-instructions guide: Customer/API address shapes, UK CHAPS table addition, Accounts v2 customer-configured Account route, SEPA VBAN limit, and dated ownership-letter route

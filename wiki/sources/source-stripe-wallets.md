@@ -50,3 +50,11 @@ See May product footnotes at line 88 and API footnotes at line 113, and November
 
 - [[raw/stripe-payments-wallets-2026-11-07]] — November 7, 2026 full Wallets overview and matrices
 - [[raw/stripe-wallets-2025]] — May 7, 2026 full Wallets overview and representative mobile and web illustrations
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-samsung-pay-accept-a-payment-2026-11-07|payments/samsung-pay/accept-a-payment · 2026-11-07]] — Accepting Samsung Pay payments in South Korea with Checkout or Direct API
+  - Checkout `?payment-ui=checkout` (uncollected)
+  - Direct API `?payment-ui=direct-api` (uncollected)

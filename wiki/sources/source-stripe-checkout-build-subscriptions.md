@@ -2,9 +2,11 @@
 title: "Stripe Checkout: Build a Subscriptions Integration"
 type: source
 date_ingested: 2026-04-20
-date_updated: 2026-12-12
+date_updated: 2026-12-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/subscriptions"
 raw_files:
+  - "stripe-payments-subscriptions-2026-11-07.md"
   - "stripe-get-started-use-cases-saas-subscriptions-2026-11-07.md"
   - "stripe-checkout-build-subscriptions-2025.md"
   - "stripe-checkout-free-trials-2025.md"
@@ -14,6 +16,13 @@ raw_files:
   - "stripe-checkout-yearly-price-display-2025.md"
 tags: [stripe, checkout, subscriptions, recurring-payments, billing, customer-portal, webhooks, entitlements, flexible-billing, free-trials, limit-subscriptions, billing-cycle, prorations, upsells, yearly-pricing, monthly-display]
 ---
+
+## November 2026 · payments/subscriptions
+
+The November 7, 2026 Checkout Sessions overview distinguished private-preview Trial Offers for introductory subscription pricing from free trials that delayed payment.
+
+- The guide covered flat-rate, usage-based and tiered pricing. It instructed merchants to create a pricing model through the Products and Prices APIs, pass the Price in `line_items.price` and set the Checkout Session’s `mode` to `subscription` (raw lines 9–13).
+- Checkout Trial Offers were in private preview. The guide described charging an introductory price for a subscription item and then switching to its regular price. Free trial periods separately allowed merchants to defer payment (raw lines 17–19).
 
 ## Summary
 
@@ -179,6 +188,8 @@ See [[#Billing cycle anchor during an active Session]] for the dated full-period
 
 ## Raw Sources
 
+- [[raw/stripe-payments-subscriptions-2026-11-07|payments/subscriptions · 2026-11-07]]
+
 - [[raw/stripe-get-started-use-cases-saas-subscriptions-2026-11-07|November 2026 hosted SaaS subscriptions guide]]
 - [[stripe-checkout-build-subscriptions-2025]] — Full subscription integration: product/price setup, Checkout Session (hosted + embedded), webhook provisioning, customer portal, flexible billing mode, test cards
 - [[stripe-checkout-free-trials-2025]] — Free trials: trial_period_days/trial_end params, no-PM option, cancel vs pause end behavior, trial_will_end webhook, reminder emails, compliance requirements
@@ -186,3 +197,31 @@ See [[#Billing cycle anchor during an active Session]] for the dated full-period
 - [[stripe-checkout-billing-cycle-2025]] — Billing cycle anchor: billing_cycle_anchor param, proration_behavior (create_prorations vs none), payment_status=no_payment_required, limitations (no trials, no one-time prices, no amount_off coupons)
 - [[stripe-checkout-upsells-2025]] — Subscription upsells: Dashboard-only setup, price pair requirements, session eligibility, savings display, fulfillment, trial + coupon behavior (3 GIFs)
 - [[stripe-checkout-yearly-price-display-2025]] — Yearly prices in monthly terms: Dashboard setting, per-month display in Checkout/Payment Links/pricing tables/buy buttons, restrictions (3 CDN images)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-billing-cycle-2026-11-07|payments/checkout/billing-cycle · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-build-subscriptions-2026-11-07|payments/checkout/build-subscriptions · 2026-11-07]]
+  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)
+  - Full embedded page `?payment-ui=embedded-page` (uncollected)
+  - Embedded form `?payment-ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-free-trials-2026-11-07|payments/checkout/free-trials · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-limit-subscriptions-2026-11-07|payments/checkout/limit-subscriptions · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-upsells-2026-11-07|payments/checkout/upsells · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-yearly-price-display-2026-11-07|payments/checkout/yearly-price-display · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)

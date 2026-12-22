@@ -1,0 +1,89 @@
+from parallel_sources import run_sources
+from draft import *
+def audits(run,phase,selected,items):
+ def do(job):
+  wait_open();folder=run/'audits'/phase/job
+  if (folder/'verdict.json').exists():return load(folder/'verdict.json')
+  t=run/'tasks'/job; x=items[job]
+  base=run/cases[job]['group']
+  ds=exact(job,base)
+  if phase=='source':ds['historical concept '+x['concept']]=read(base/x['concept'])
+  if phase=='triage' and x['mode']=='directory':
+   import bisect
+   inventory=load(F/'urls.json')
+   found=[]
+   for url in x['route']['variants']:
+    i=bisect.bisect_left(inventory,url)
+    found.append(dict(url=url,exact_matches=inventory.count(url),neighbors=inventory[max(0,i-1):i+2]))
+   proof=dict(sha256=h(F/'urls.json'),rows=len(inventory),method='Exact lookup of the canonical URL preserving the variant query in the full sorted collection inventory',results=found)
+   dump(t/'directory-lookup.json',proof)
+   ds['coordinator inventory lookup']=json.dumps(proof)
+  packet=packet_for(base,job,ds,load(t/'historical-routes.json'))
+  if phase=='source':x=x['receipt']
+  prompt=GUIDE+'''Independent audit of one offline Stripe '''+phase+''' result. Reread all supplied evidence. Check each central finding for subject, action, scope, actor, conditions and historical qualifications. For a directory check introduction, links and missing variants against the provided recorded inventory lookup. A verified navigation-only directory is exempt from quotation extraction here. For semantic work verify evidence anchors and disposition or candidate. Only concrete material defects or retrieval failures merit a partial or failure. Do not request stylistic changes, extra routine parameters or claims outside this page. Output JSON only {verdict:"pass"|"partial"|"fail", reason:"short concrete explanation", evidence:"short exact supporting quote"}. 
+RESULT\n'''+json.dumps(x,ensure_ascii=False)+packet
+  for k in [1,2]:
+   try:
+    r=ask(run,folder/str(k),phase+'-audit',job,prompt,True)
+    check(r['verdict'] in ['pass','partial','fail'],'bad audit verdict')
+    dump(folder/'verdict.json',r)
+    return r
+   except Exception as e:
+    note('Audit issue '+job+' '+str(e)[:80]);wait_open()
+  raise RuntimeError('Audit incomplete')
+ event(run,op=phase+'_audit_start')
+ got=gather(cfg['slots'],selected,do)
+ failed=lambda out:[j for j,r in out.items() if not r or r.get('verdict')!='pass']
+ others=[k for k in items if k not in got]
+ if failed(got) and others:
+  note(run.name+' '+phase+' expanding audit '+str(failed(got)))
+  got.update(gather(cfg['slots'],others,do))
+ event(run,op=phase+'_audit_end',n=len(got),failures=failed(got))
+ dump(run/'audits'/(phase+'.json'),got)
+ return failed(got)
+def execute(run):
+ wait_open()
+ if not (run/'triage_done.json').exists():
+  if (run/'initialized.json').exists() and any(e.get('op')=='triage_closed' for e in [json.loads(l) for l in read(run/'events.jsonl').splitlines()]):
+   res={j:load(run/'tasks'/j/'triage.json') if (run/'tasks'/j/'triage.json').exists() else None for j in cases}
+  else:res=perform(run)
+  wait_open();dump(run/'triage_done.json',res)
+ res=load(run/'triage_done.json')
+ tri={j:r for j,r in res.items() if r}
+ open_jobs={k:'triage' for k,x in res.items() if x is None}
+ samples=list(dict.fromkeys(list(cfg['triage_audit'].values())+[k for k in tri if cases[k]['group']=='S05' or tri[k]['mode']=='directory']))
+ fails=audits(run,'triage',[k for k in samples if k in tri],tri)
+ for j in fails:open_jobs[j]='triage_audit'
+ jobs=[k for k in cases if k in tri and k not in open_jobs and tri[k]['needs_summary']]
+ first=[k for k in jobs if cases[k]['group']!='S05']
+ if first:
+  ordered=sorted(first)
+  priority=[cfg['triage_audit']['standard'],max(first,key=lambda k:(run/cases[k]['group']/cases[k]['raw_path']).stat().st_size),ordered[len(ordered)//2]]+first
+  fixed=list(dict.fromkeys(k for k in priority if k in first))[:3]
+ else:fixed=[]
+ fixed.extend(k for k in jobs if cases[k]['group']=='S05')
+ dump(run/'source-order.json',dict(jobs=jobs,fixed=fixed,open=open_jobs))
+ event(run,op='source_order',jobs=jobs,fixed=fixed)
+ note(run.name+' source order '+str(len(jobs))+' jobs, open '+str(open_jobs))
+ for job in cases:
+  if job in tri and job not in open_jobs and not tri[job]['needs_summary']:steps(run/'tasks'/job,2)
+ targets={k:target(k,tri[k]) for k in jobs}
+ dump(run/'reservations.json',targets)
+ def cycle(k):
+  wait_open()
+  event(run,op='reserve',job=k,target=targets[k])
+  try:
+   b=draft(run,k,tri[k])
+   check(b['ordered_target']==targets[k],'destination drift')
+   return b
+  finally:event(run,op='release',job=k,target=targets[k])
+ accepted,failed=run_sources(jobs,targets.get,cycle,slots=cfg['source_slots'],check_active=wait_open,manifest_sha256=h(D/'manifest.json'))
+ if failed:note('Open source jobs '+str(failed))
+ for k in failed:open_jobs[k]='source'
+ wait_open()
+ fails=audits(run,'source',[k for k in fixed if k in accepted],accepted)
+ for j in fails:open_jobs[j]='source_audit'
+ dump(run/'open.json',open_jobs)
+ event(run,op='ready_for_close',n=len(accepted),unresolved=open_jobs)
+ note(run.name+' source phase finished. open '+str(open_jobs))
+if __name__=='__main__':execute(D/'runs'/sys.argv[1])

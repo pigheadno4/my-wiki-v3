@@ -37,3 +37,11 @@ The `2026-10-28.endive` fixture uses a monthly Price prerequisite, but its non-l
 ## Raw Sources
 
 - [[raw/stripe-api-quotes-create-2026-11-07|Create a quote, captured 2026-11-07]]
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-quotes-create-2026-11-07|quotes/create · 2026-11-07]] — Create, send, and accept a quote using the Dashboard or API.
+  - Dashboard `?testing-method=without-code` (uncollected)
+  - API `?testing-method=with-code` (uncollected)

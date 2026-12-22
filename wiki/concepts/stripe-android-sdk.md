@@ -253,6 +253,9 @@ The tagged default request-header path uses `2026-10-28.endive`, unlike the rele
 
 ## Sources
 
+- [[source-stripe-mobile-android-sources]] — November 2026 guide to the deprecated Android Sources API, covering mandatory migration for existing users, the exclusion of new integrations, threading, redirect handling and webhook-based charge creation.
+
+
 - `raw/github/stripe/stripe-android/snapshots/2026-07-31-dc874ce/manifest.json` - exact-SHA `23.13.1` source capsule
 - `raw/github/stripe/stripe-android/snapshots/2026-07-31-dc874ce/files/README.md` - purpose, capabilities, requirements, installation, and security boundary
 - `raw/github/stripe/stripe-android/snapshots/2026-07-31-dc874ce/files/MIGRATING.md` - major-version migration requirements

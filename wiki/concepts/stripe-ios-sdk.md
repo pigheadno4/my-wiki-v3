@@ -307,6 +307,11 @@ The SDK README states that digital products or services consumed inside the app,
 
 ## Sources
 
+- [[source-stripe-sdks-ios]] — November 2026 iOS SDK guide to choosing payment UI for Swift and Objective-C apps, including the PaymentSheet recommendation and legacy Card Element designation.
+
+- [[source-stripe-mobile-ios-sources]] — November 2026 deprecated iOS Sources guide covering mandatory migration, `STPSource` customer-action flows, redirect handling and backend charging on `source.chargeable`.
+
+
 - [[source-github-stripe-ios]] - cumulative GitHub source for `stripe/stripe-ios`
 - [[changelog-github-stripe-ios]] - package-qualified release history
 - [[source-stripe-billing-ios-sdk]] - separate private-preview BillingSDK with buy buttons, entitlements, and customer portal APIs

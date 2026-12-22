@@ -1,5 +1,21 @@
 # Wiki Log
 
+## [2026-12-21] ingest | Stripe S43 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 4 existing sources with new evidence and kept 5 captures for navigation. See [[stripe-log]].
+
+## [2026-12-21] ingest | Stripe S42 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 34 sources, updated 27 existing sources with new evidence and kept 36 captures for navigation. See [[stripe-log]].
+
+## [2026-12-21] ingest | Stripe S41 documentation
+
+Reviewed 100 Stripe captures. Added 35 sources, updated 16 with new evidence and retained 47 captures for navigation. See [[stripe-log]].
+
+## [2026-12-20] ingest | Stripe S40 documentation
+
+Reviewed 100 Stripe captures. Added 74 sources, updated 17 with new evidence and kept nine captures as navigation only. See [[stripe-log]].
+
 ## [2026-12-19] ingest | Checkout Components `4d94f89` (unreleased)
 
 Delta for saved-payment-methods iframe sizing; tagged `5.0.442` remains separate. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].

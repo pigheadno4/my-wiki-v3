@@ -87,3 +87,17 @@ Multiple promotion codes can map to one coupon: `FALLPROMO` and `SPRINGPROMO` �
 - [[stripe-checkout-discounts-upsells-2025]] — Navigation index: discounts, free trials, upsells, optional items, no-cost orders
 - [[stripe-checkout-discounts-2025]] — Coupon API, apply to session, promotion codes, all restriction params, uniqueness rules, lifecycle
 - [[stripe-checkout-no-cost-orders-2025]] — No-cost orders: unit_amount=0 path, 100% coupon path, fulfillment via checkout.session.completed only, guest customer limitation, Payment Links/pricing tables opt-in, sandbox testing
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-discounts-2026-11-07|payments/checkout/discounts · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-no-cost-orders-2026-11-07|payments/checkout/no-cost-orders · 2026-11-07]] — No-cost orders and 100% discounts for one-time payments.
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-checkout-promotions-2026-11-07|payments/checkout/promotions · 2026-11-07]] — Promotions directory covering subscription trials and upsells, optional items and 100% discounts in payment mode.

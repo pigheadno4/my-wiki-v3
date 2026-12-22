@@ -90,4 +90,9 @@ Mid-market rate fallback: the captures limit it to some non-card payment methods
 
 ## Sources
 
+- [[source-stripe-fx-quotes-api#November 2026 · payments/currencies/localize-prices/fx-quotes-api]] — November 2026 currencies guide for merchant price localization, preview PaymentIntent examples and quote invalidation thresholds by usage.
+
+> [!warning] Contradiction
+> The example caveat is too broad for the currencies guide. Its UK merchant example uses `hour` and `amount=12500` for 125 USD, unlike the same-date custom guide. See [[source-stripe-fx-quotes-api#November 2026 · payments/currencies/localize-prices/fx-quotes-api]].
+
 - [[source-stripe-fx-quotes-api]] — primary reference: preview FX rates, payment/transfer duration matrix, fee groups, versioned examples, minor-unit and expiry caveats

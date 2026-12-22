@@ -1,0 +1,35 @@
+import runtime,triage,phases,close,raw_only
+from runtime import *
+run=D/'runs'/cfg['run_order'][0]
+refs=raw_only.scope(D/'manifest.json')
+other={k:v for k,v in cases.items() if k not in refs}
+check(len(other)==14 and len(refs)==10,'scope')
+phases.cases=triage.cases=other
+close.manifest=dict(manifest,rounds=[g for g in manifest['rounds'] if g['round'] not in ('S10','S12')])
+check(sum(len(g['captures']) for g in close.manifest['rounds'])==14,'semantic scope')
+check(cfg['run_order']==['overviewB'] and cfg['source_slots']==8 and cfg['slots']==8,'one treatment')
+pinned=load(D/'baselines.json')
+for g in manifest['rounds']:
+ name=g['round']
+ check(h(F/name/'pins.json')==pinned['paired_snapshots'][name],'unpaired snapshot '+name)
+triage.initialize(run)
+if not (run/'api-index.json').exists():
+ index={}
+ for k,r in refs.items():
+  event(run,op='triage_start',job=k)
+  x=raw_only.entry(run/r['group'],r)
+  index[k]=x;t=run/'tasks'/k
+  dump(t/'triage.json',x);dump(t/'index-entry.json',x)
+  dump(t/'todo.json',{key:'not applicable for raw-only indexing' for key in load(t/'todo.json')})
+  event(run,op='triage_end',job=k,mode='raw_only')
+ dump(run/'api-index.json',index)
+ note('Index ready, no model orders. '+str(raw_only.audit(run,refs)))
+if not (run/'open.json').exists():
+ phases.execute(run)
+if not (run/'semantic-triage.json').exists():
+ dump(run/'semantic-triage.json',load(run/'triage_done.json'))
+dump(run/'triage_done.json',{**load(run/'semantic-triage.json'),**load(run/'api-index.json')})
+dump(run/'index-audit.json',raw_only.audit(run,refs))
+close.close(run)
+dump(run/'index-audit.json',raw_only.audit(run,refs))
+note('Final index check '+str(load(run/'index-audit.json')))

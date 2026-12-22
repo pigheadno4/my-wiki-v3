@@ -106,4 +106,21 @@ Use the server-side PaymentIntent events to determine payment status. `payment_i
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal. A collected URL can itself be a selector. Collection status alone does not establish that implementation instructions were captured.
+
+- [[raw/stripe-payments-mobile-save-during-payment-variant-48618a550f-2026-11-07|payments/mobile/save-during-payment?platform=android&mobile-ui=payment-sheet · 2026-11-07]] — Saving payment details during an in-app payment with Payment Sheet for iOS, Android and React Native
+  - iOS `?platform=ios&mobile-ui=payment-sheet` (collected separately)
+  - Android `?platform=android&mobile-ui=payment-sheet` (collected separately)
+  - React Native `?platform=react-native&mobile-ui=payment-sheet` (collected separately)
+
+- [[raw/stripe-payments-mobile-save-during-payment-variant-fd597f397d-2026-11-07|payments/mobile/save-during-payment?platform=ios&mobile-ui=payment-sheet · 2026-11-07]] — Payment Sheet guides for saving payment details during an in-app payment on iOS, Android and React Native
+  - iOS `?platform=ios&mobile-ui=payment-sheet` (collected separately)
+  - Android `?platform=android&mobile-ui=payment-sheet` (collected separately)
+  - React Native `?platform=react-native&mobile-ui=payment-sheet` (collected separately)
+
+- [[raw/stripe-payments-mobile-save-during-payment-variant-dac5c9962b-2026-11-07|payments/mobile/save-during-payment?platform=react-native&mobile-ui=payment-sheet · 2026-11-07]] — Saving payment details during an in-app payment with Payment Sheet for iOS, Android, and React Native
+  - iOS `?platform=ios&mobile-ui=payment-sheet` (collected separately)
+  - Android `?platform=android&mobile-ui=payment-sheet` (collected separately)
+  - React Native `?platform=react-native&mobile-ui=payment-sheet` (collected separately)
+
 - [[raw/stripe-payments-mobile-save-during-payment-2026-11-07|2026-11-07 platform variant index]] — navigation to iOS, Android, and React Native Payment Sheet guides

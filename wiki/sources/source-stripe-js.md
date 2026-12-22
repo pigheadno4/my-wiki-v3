@@ -2,10 +2,11 @@
 title: "Stripe.js browser reference"
 type: source
 date_ingested: 2026-12-17
-date_updated: 2026-12-19
+date_updated: 2026-12-20
 original_format: webpage
 canonical_url: "https://docs.stripe.com/js"
 raw_files:
+  - "stripe-js-tokens-2026-11-07.md"
   - "stripe-js-payment-request-can-make-payment-2026-11-07.md"
   - "stripe-js-payment-request-create-2026-11-07.md"
   - "stripe-js-elements-object-update-2026-11-07.md"
@@ -13,6 +14,15 @@ raw_files:
   - "stripe-js-2026-11-07.md"
 tags: [stripe, stripe-js, elements, checkout-sessions, payment-intents, setup-intents]
 ---
+
+## November 2026 · js/tokens
+
+The November 7, 2026 Stripe.js overview explains how tokens protect sensitive client information during collection. When using the Payment Intents API, the client handles tokenization, so developers do not need to create tokens explicitly.
+
+- **Payment Intents API.** The client handles tokenization when an integration uses this API. Developers need no separate token creation step (Tokens, line 7).
+- **Explicit token creation.** The overview mentions a Stripe.js method for creating Tokens. The capture ends before giving its name, signature or usage instructions (Tokens, line 9).
+
+See [[stripe-api-tokens]].
 
 ## Overview
 
@@ -374,6 +384,7 @@ These options describe creation of the underlying object and presentation of the
 - [[raw/stripe-js-react-stripe-js-elements-other-card-expiry-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other card expiry element.
 
 ## Related raw API references
+- [[raw/stripe-js-tokens-create-token-2026-11-07|js/tokens/create_token · 2026-11-07]]
 
 - [[raw/stripe-js-appendix-supported-browsers-2026-11-07|Supported browsers appendix]]
 - [[raw/stripe-js-appendix-supported-locales-2026-11-07|Supported locales appendix]]
@@ -402,6 +413,7 @@ These options describe creation of the underlying object and presentation of the
 - [[raw/stripe-js-initializing-2026-11-07]] — November 2026 raw reference — Initializing Stripe.js.
 
 ## Raw Sources
+- [[raw/stripe-js-tokens-2026-11-07|js/tokens · 2026-11-07]]
 
 - [[raw/stripe-js-payment-request-can-make-payment-2026-11-07|PaymentRequest readiness and custom buttons (2026-11-07)]]
 - [[raw/stripe-js-payment-request-create-2026-11-07|PaymentRequest creation options (2026-11-07)]]

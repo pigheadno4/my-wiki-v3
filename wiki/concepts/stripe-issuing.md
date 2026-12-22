@@ -7,6 +7,9 @@ tags: [stripe, issuing, cards, cardholders, authorizations, transactions, disput
 
 ## Overview
 
+- [[source-stripe-managed-support]] — Related November 2026 guide to Managed Support for Issuing and Treasury platforms, covering eligibility, service models, escalation responsibilities and email setup.
+
+
 Stripe Issuing provides physical and virtual cards for cardholders. The API has separate resources for the issued card, authorization decisions, transactions and Issuing disputes. See [[stripe]] and the dated API references below.
 
 - [[source-stripe-api-account-sessions#January 2025 Acacia Issuing and Treasury embedded components]] — 2025-01-27.acacia reference. Four Issuing and Treasury Account Session Create component controls.

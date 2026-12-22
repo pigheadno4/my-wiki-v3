@@ -1,0 +1,1279 @@
+{
+  "payments-paymentintents-lifecycle": {
+    "quotes": [
+      {
+        "text": "Setup Intents use 3DS to authenticate a payment method without charging it, then create a mandate or agreement for future charges.",
+        "location": "## Authentication"
+      },
+      {
+        "text": "Create the PaymentIntent as soon as you know the amount to charge so Stripe can record all attempted payments.",
+        "location": "## Lifecycle"
+      },
+      {
+        "text": "In that case, attempting to capture the funds moves it to `processing` or `succeeded` depending on the payment method.",
+        "location": "## Lifecycle"
+      },
+      {
+        "text": "Cancellation invalidates the PaymentIntent for future payment attempts, releases any held funds, and can’t be undone.",
+        "location": "## Lifecycle"
+      },
+      {
+        "text": "However, cancellation might fail due to a limited and varying cancellation time window.",
+        "location": "## Lifecycle"
+      }
+    ],
+    "q1": "The November guide distinguishes collecting payment from saving credentials without charging. Create a PaymentIntent once the amount is known. Both Intents require a payment method, commonly skip `requires_confirmation` when details accompany confirmation, may require 3DS or another action, and return to `requires_payment_method` after failure. Before 2019-02-11, `requires_source` and `requires_source_action` were the corresponding method and action statuses. Asynchronous payments can remain uncertain for days. Separate authorization can lead to `requires_capture`, then processing or success on attempted capture. Payment success supports fulfillment, while setup success permits attaching the method to a Customer for future use. Both Intents can be irreversibly canceled before processing or success. PaymentIntent cancellation releases holds and can also succeed during processing for ACH, ACSS, AU BECS, BACS, NZ BECS or SEPA within variable windows. Excessive confirmations may automatically cancel a PaymentIntent. No precise window or confirmation limit is given.",
+    "q2": "Refresh the existing lifecycle source and add the November raw to its metadata, locators and source links. The new comparison table largely preserves April’s transitions, but the summary still attributes cancellation to April alone and should explicitly distinguish irreversible cancellation for both Intents from PaymentIntent-only hold release and processing exceptions. Preserve the separate Checkout Session cancellation restriction. April explicitly says cards skip PaymentIntent `processing`. November omits that statement and mentions fast cards only for setup, so retain the earlier claim as April-specific. Keep 3DS liability and mandate wording qualified without promising protection, consent or future authorization. The Dashboard mapping and changed quickstart and BACS links provide navigation only. The added CLI aside does not verify provisioning through a help command.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-intents",
+    "target": "source-stripe-payment-intents",
+    "quote_lines": [
+      {
+        "text": "Setup Intents use 3DS to authenticate a payment method without charging it, then create a mandate or agreement for future charges.",
+        "locator": "L19"
+      },
+      {
+        "text": "Create the PaymentIntent as soon as you know the amount to charge so Stripe can record all attempted payments.",
+        "locator": "L27"
+      },
+      {
+        "text": "In that case, attempting to capture the funds moves it to `processing` or `succeeded` depending on the payment method.",
+        "locator": "L33"
+      },
+      {
+        "text": "Cancellation invalidates the PaymentIntent for future payment attempts, releases any held funds, and can’t be undone.",
+        "locator": "L35"
+      },
+      {
+        "text": "However, cancellation might fail due to a limited and varying cancellation time window.",
+        "locator": "L35"
+      }
+    ],
+    "job_id": "payments-paymentintents-lifecycle",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "api-payment-intents-create": {
+    "quotes": [
+      {
+        "text": "When you use `confirm=true` during creation, it’s equivalent to creating and confirming the PaymentIntent in the same call.",
+        "location": "# Create a PaymentIntent"
+      },
+      {
+        "text": "The PaymentIntent returns to the `requires_confirmation` state after handling `next_action`s, and requires your server to initiate each payment attempt with an explicit confirmation.",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Set to `true` to fail the payment attempt if the PaymentIntent transitions into `requires_action`.",
+        "location": "## Parameters"
+      },
+      {
+        "text": "If you omit this parameter with `confirm=true`, `customer.default_source` attaches as this PaymentIntent’s payment instrument to improve migration for users of the Charges API.",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Setting this value for a card charge returns an error.",
+        "location": "## Parameters"
+      }
+    ],
+    "q1": "Creation returns a PaymentIntent. By default, attach a payment method and confirm separately. `confirm=true` attempts immediate confirmation, accepts Confirm API parameters and is required for `mandate`, `mandate_data`, `off_session`, `return_url` and `error_on_requires_action`. The last option fails the attempt on `requires_action`. Automatic confirmation permits a publishable key and needs no reconfirmation after actions. Manual confirmation requires a secret key and explicit server reconfirmation after actions. Request values override overlapping ConfirmationToken fields. Stripe recommends an explicit `payment_method` given the `customer.default_source` fallback. A Customer-owned method requires that Customer’s ID, and methods belonging to other Customers or Accounts are barred. With `setup_future_usage`, non-`card_present` methods attach to the supplied Customer or customer Account after confirmation and required actions. Non-wallet `card_present` uses a `generated_card` instead. The capture labels amount and currency optional, specifies a positive integer in minor units with a US $0.50 equivalent minimum and eight-digit maximum, and calls for a supported lowercase three-letter ISO code. It does not explain when omission works. Card charges reject `statement_descriptor` and use `statement_descriptor_suffix` instead.",
+    "q2": "Create a dedicated source under `stripe-payment-intents`. The supplied lifecycle and quickstart excerpts lack a direct route to the creation-specific confirmation restrictions, failure behavior, token precedence and payment instrument fallback. Preserve these contracts alongside the application fee cap at the captured amount and the live-mode receipt override. The parameter prose identifies `automatic_async` as the recommended default for latency and limits manual capture to supporting methods. The example shows `automatic` and `requires_payment_method` with `livemode=false`. Keep `2026-10-28.endive` scoped to the example request and leave the discrepancy unresolved. Keep enum lists and routine schema in indexed raw. Linked guides and unexpanded objects provide navigation only. This November 7, 2026 snapshot establishes neither current eligibility nor successful execution or retry guarantees.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-intents",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "When you use `confirm=true` during creation, it’s equivalent to creating and confirming the PaymentIntent in the same call.",
+        "locator": "L11"
+      },
+      {
+        "text": "The PaymentIntent returns to the `requires_confirmation` state after handling `next_action`s, and requires your server to initiate each payment attempt with an explicit confirmation.",
+        "locator": "L422"
+      },
+      {
+        "text": "Set to `true` to fail the payment attempt if the PaymentIntent transitions into `requires_action`.",
+        "locator": "L450"
+      },
+      {
+        "text": "If you omit this parameter with `confirm=true`, `customer.default_source` attaches as this PaymentIntent’s payment instrument to improve migration for users of the Charges API.",
+        "locator": "L650"
+      },
+      {
+        "text": "Setting this value for a card charge returns an error.",
+        "locator": "L693"
+      }
+    ],
+    "job_id": "api-payment-intents-create",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "payments-payment-line-items": {
+    "quotes": [
+      {
+        "text": "Visa Level 2 was sunset in April 2026 and is no longer available. Visa savings are now available through Product 3 (CEDP) only.",
+        "location": "Visa CEDP Program"
+      },
+      {
+        "text": "For **Visa Product 3**: Purchasing, Corporate, and Business cards",
+        "location": "Cards L2 and L3 rates eligibility"
+      },
+      {
+        "text": "Can replace `amount_details[line_item][tax][total_tax_amount]` for L3",
+        "location": "General supported fields"
+      },
+      {
+        "text": "Stripe API doesn’t reject line items that don’t meet the network MCC and/or tax requirements, but these transactions don’t qualify for the corresponding Level 2/3 savings.",
+        "location": "Cards L2 and L3 rates eligibility"
+      },
+      {
+        "text": "such as surcharge, multicaptures, overcaptures, incremental authorization, decremental authorization, and partial authorization.",
+        "location": "Flexible payment scenarios"
+      }
+    ],
+    "q1": "The November 7 guide documents potential IC+ interchange savings for eligible US domestic and intra-EU commercial cards, reconciliation benefits and possible Klarna/PayPal authorization improvements. Visa L2 ended in April 2026. Visa Product 3 includes Business, Purchasing and Corporate cards, while Mastercard L3 covers Purchasing and Corporate only. Network-specific MCC and tax failures forfeit savings without API rejection. PaymentIntent line items require a product name, nonnegative unit cost and positive quantity. L2 requires transaction tax and an order reference. L3 adds product code, unit of measure and order reference to the basic fields, with accurate tax at either transaction or item level, including zero when none is collected. Tax and discount each permit only one level. Checkout has separate requirements. Confirmation data persists through capture, which can accept updated details and a matching amount except when setting items for PayPal. Arithmetic mismatches normally return HTTP 400. Disabling enforcement per request exposes `amount_details.error` and withholds erroneous card data from networks, losing savings. The guide explicitly includes partial and decremental authorization but leaves detailed scenario restrictions to linked documentation.",
+    "q2": "Refresh the existing source under the payment-line-items concept and retain both dated raw references. The November guide supersedes May’s partial and decremental authorization exclusions, corrects the summary’s blanket L3 card restriction and item-only tax requirement, and explicitly retires Visa L2 despite residual Visa L2 tax and MCC rows. Update network-specific exclusions, including Mastercard’s expanded 3000–3350 range, Visa’s addition of 7011, removal of 5962/5966/5967 from its exclusion lists and special federal GSA T&E Product 3 exclusions. Industry labels alone do not establish eligibility. Restore Checkout’s explicit product requirement, distinguish reference truncation from input limits, qualify merchant-location support and potential benefits, and link the existing flexible-payments source for discovery. The guide establishes broad compatibility only. Linked articles supply no independently verified fees or scenario mechanics, and the switch to curl and automatic payment method examples establishes no new mandatory integration setting or successful execution.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-line-items",
+    "target": "source-stripe-payment-line-items",
+    "quote_lines": [
+      {
+        "text": "Visa Level 2 was sunset in April 2026 and is no longer available. Visa savings are now available through Product 3 (CEDP) only.",
+        "locator": "L36"
+      },
+      {
+        "text": "For **Visa Product 3**: Purchasing, Corporate, and Business cards",
+        "locator": "L44"
+      },
+      {
+        "text": "Can replace `amount_details[line_item][tax][total_tax_amount]` for L3",
+        "locator": "L112"
+      },
+      {
+        "text": "Stripe API doesn’t reject line items that don’t meet the network MCC and/or tax requirements, but these transactions don’t qualify for the corresponding Level 2/3 savings.",
+        "locator": "L40"
+      },
+      {
+        "text": "such as surcharge, multicaptures, overcaptures, incremental authorization, decremental authorization, and partial authorization.",
+        "locator": "L717"
+      }
+    ],
+    "job_id": "payments-payment-line-items",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "payments-payment-intents-three-d-secure-import": {
+    "quotes": [
+      {
+        "text": "(Private preview) All other countries in which Stripe supports card payments.",
+        "location": "Import 3D Secure results"
+      },
+      {
+        "text": "the parameters set in the `three_d_secure` object must identically match the values returned by your 3DS provider.",
+        "location": "Import 3D Secure results"
+      },
+      {
+        "text": "include the non-payment authentication cryptogram and either the card details or PaymentMethod ID",
+        "location": "Set up future payments"
+      },
+      {
+        "text": "If there’s a mismatch where `exemption_indicator=none` and the bitmap in `cb_exemption` indicates that the applied exemption is a low risk exemption, Stripe rejects the request.",
+        "location": "Exemptions with Cartes Bancaires"
+      },
+      {
+        "text": "Agreement to maintain additional controls on top of Stripe’s default security settings",
+        "location": "Raw PAN usage"
+      }
+    ],
+    "q1": "The November capture documents importing external 3DS results from travel aggregators or third-party providers. Create and confirm a PaymentIntent in one call with card details or a PaymentMethod ID and matching provider values for version, ECI, cryptogram and transaction ID. Set `confirm=true` and `error_on_requires_action=true` to prevent another 3DS request on soft decline. Stripe recommends raw card data for payment shortly after tokenization, subject to PCI DSS validation, Stripe review and additional controls. Future-payment setup requires a confirmed SetupIntent with a non-payment authentication cryptogram and either card input. Stripe reassesses low-risk exemptions and conditionally requests one from the issuer. Inspect `latest_charge.payment_method_details.card.three_d_secure.exemption_indicator_applied` to determine whether Stripe requested it. Cartes Bancaires imports on both intent types require the authenticated network and `cb_avalgo`. Granted exemptions require at least one exemption indicator, preferably `cb_exemption` alone when available. Both must agree if supplied, with the quoted mismatch causing rejection. Sandbox simulations accept correctly formatted results, with card `4000 0000 0001 6123` exercising the low-risk false outcome. The capture establishes neither live authorization success nor account eligibility.",
+    "q2": "Refresh the existing dedicated import source under `stripe-3d-secure` and retain both dated raw references. November changes May’s beta designation to private preview for other Stripe card-payment countries, while explicitly excluding IN, MY and TH and listing AU, CA, CH, EU, GB, HK, MX, NZ, SG and US as available without an explicit GA designation. Correct the summary’s universal confirmation flags by limiting the soft-decline instruction to PaymentIntents. Restore exact provider matching, raw-data safeguards, the immediate-payment recommendation, conditional Cartes Bancaires exemption requirements and rejection, sandbox qualifications and the custom-pricing network-cost condition when Stripe is specified as acquirer. The Node-to-curl switch, added `return_url`, omitted `payment_method_types`, sample expiry and formatting changes do not establish new API requirements. The linked API and support pages provide navigation only, including the SetupIntent link attached to PaymentIntent confirmation instructions. The changed availability qualification and existing summary gaps warrant independent review.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-3d-secure",
+    "target": "source-stripe-3ds-import",
+    "quote_lines": [
+      {
+        "text": "(Private preview) All other countries in which Stripe supports card payments.",
+        "locator": "L29"
+      },
+      {
+        "text": "the parameters set in the `three_d_secure` object must identically match the values returned by your 3DS provider.",
+        "locator": "L37"
+      },
+      {
+        "text": "include the non-payment authentication cryptogram and either the card details or PaymentMethod ID",
+        "locator": "L99"
+      },
+      {
+        "text": "If there’s a mismatch where `exemption_indicator=none` and the bitmap in `cb_exemption` indicates that the applied exemption is a low risk exemption, Stripe rejects the request.",
+        "locator": "L222"
+      },
+      {
+        "text": "Agreement to maintain additional controls on top of Stripe’s default security settings",
+        "locator": "L289"
+      }
+    ],
+    "job_id": "payments-payment-intents-three-d-secure-import",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "issuing-purchases-authorizations": {
+    "quotes": [
+      {
+        "text": "If you don’t approve or decline the `issuing_authorization.request` within 2 seconds, Stripe uses your [webhook timeout settings](https://dashboard.stripe.com/settings/issuing) to approve or decline the authorization.",
+        "location": "# Issuing authorizations"
+      },
+      {
+        "text": "| The authorization is approved, expired by Stripe, and then fully captured | Expired |",
+        "location": "## Authorization updates"
+      },
+      {
+        "text": "If you partially approve a cashback authorization, you must approve the full cashback amount.",
+        "location": "#### Partial authorization"
+      },
+      {
+        "text": "Stripe permits recurring authorizations on expired cards.",
+        "location": "## Recurring authorizations"
+      },
+      {
+        "text": "If the card network approved an authorization that Stripe declined, treat the authorization as approved. Stripe doesn’t hold the funds, but they might still be captured.",
+        "location": "## Authorization outcomes "
+      }
+    ],
+    "q1": "Stripe checks Issuing funds, card activity and spending controls before requesting a synchronous decision. It can decline immediately or approve an otherwise eligible request without a configured webhook. A missed two-second deadline invokes configured defaults. Creation events normally report decisions, but verification visibility requires support and some declines leave no event or record. Approval reserves funds, decline closes without a hold, and full capture normally creates a transaction and closes the authorization. Partial capture or reversal generally leaves it pending. Expiry releases funds but permits late capture, with status depending on prior operations. Partial approval requires amount control and must cover cashback. Incremental requests use the original authorization and a pending amount representing the increase. Approval extends expiry and reserves additional funds, while refusal preserves the original approval. The guide also covers currency conversion, fuel holds and dispute risk, recurring charges on expired cards, network fallback without a hold, and investigation through request_history.reason or support.",
+    "q2": "Create a distinct source under stripe-issuing. The supplied API routes do not establish equivalent coverage of decision timing, bypass conditions, mixed lifecycle transitions, cashback limits, recurring authorization controls, network fallback or unrecorded declines. Preserve the guide’s conflicting expiry boundary explicitly. Its prose includes 2025-03-31.basil in both expired and reversed ranges, while the table assigns expired to that version and newer for ordinary expiry. Keep the recurring section’s statement about previously approved captures scoped to that discussion. Distinguish test helpers and the deprecated approval endpoint from direct webhook responses. The November 7 capture supports these documented rules, while linked guides and historical routes provide navigation only and establish no live execution or eligibility.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-issuing",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "If you don’t approve or decline the `issuing_authorization.request` within 2 seconds, Stripe uses your [webhook timeout settings](https://dashboard.stripe.com/settings/issuing) to approve or decline the authorization.",
+        "locator": "L19"
+      },
+      {
+        "text": "| The authorization is approved, expired by Stripe, and then fully captured | Expired |",
+        "locator": "L74"
+      },
+      {
+        "text": "If you partially approve a cashback authorization, you must approve the full cashback amount.",
+        "locator": "L97"
+      },
+      {
+        "text": "Stripe permits recurring authorizations on expired cards.",
+        "locator": "L234"
+      },
+      {
+        "text": "If the card network approved an authorization that Stripe declined, treat the authorization as approved. Stripe doesn’t hold the funds, but they might still be captured.",
+        "locator": "L256"
+      }
+    ],
+    "job_id": "issuing-purchases-authorizations",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "invoicing-overview": {
+    "quotes": [
+      {
+        "text": "You can also change the status of a paid invoice back to open by [unapplying payments](https://docs.stripe.com/invoicing/apply-payments.md) from it.",
+        "location": "Invoice lifecycle"
+      },
+      {
+        "text": "This status is terminal, which means that the invoice’s status can never change.",
+        "location": "Paid invoices"
+      },
+      {
+        "text": "You receive the `invoice.payment_succeeded` event only when an invoice-related PaymentIntent is created and completes successfully.",
+        "location": "Paid invoices"
+      },
+      {
+        "text": "You can only void an invoice in `open` or `uncollectible` status.",
+        "location": "Void invoices"
+      },
+      {
+        "text": "You can’t create credit notes for uncollectible invoices through the Dashboard.",
+        "location": "Issue a credit note"
+      }
+    ],
+    "q1": "The November 7 capture covers manual and subscription invoices. Finalization moves `draft` to `open` and restricts edits. Only non-subscription drafts can be deleted, irreversibly. Collection can await customer payment or use the default payment method. Failed or partial payment leaves the invoice open. Below-minimum amounts automatically become paid with a customer credit balance debit. `invoice.paid` records the transition, while `invoice.payment_succeeded` requires a successful invoice-related PaymentIntent. Trials, free subscriptions, credit-covered or below-minimum amounts and `paid_out_of_band` can produce only the former. Open invoices can be marked uncollectible for bad-debt reporting and later paid or voided. Only open or uncollectible invoices can be voided, permanently preserving a nonpayable, zero-reporting-value record. Credit notes can reduce open balances to zero and trigger paid status, or refund or credit paid amounts. Uncollectible invoices are eligible but excluded from Dashboard issuance. The lifecycle and status table allow reopening paid invoices, contradicting the Paid invoices section’s terminal-status claim.",
+    "q2": "Create a distinct general invoicing source under the invoice concept. The supplied subscription and API routes do not establish equivalent coverage of the cross-status rules, webhook distinctions, credit-note restrictions or conflicting paid-state guidance. Preserve both paid-state claims as unresolved, without assuming when reopening works. Retain the configured-webhook qualification for event delivery and Stripe’s recommendation to check local rules and consult counsel before voiding. The capture directly supports these statements. Linked guides and historical excerpts provide navigation only, and the examples establish no live execution or account eligibility.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-subscriptions-invoices",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "You can also change the status of a paid invoice back to open by [unapplying payments](https://docs.stripe.com/invoicing/apply-payments.md) from it.",
+        "locator": "L29"
+      },
+      {
+        "text": "This status is terminal, which means that the invoice’s status can never change.",
+        "locator": "L88"
+      },
+      {
+        "text": "You receive the `invoice.payment_succeeded` event only when an invoice-related PaymentIntent is created and completes successfully.",
+        "locator": "L103"
+      },
+      {
+        "text": "You can only void an invoice in `open` or `uncollectible` status.",
+        "locator": "L127"
+      },
+      {
+        "text": "You can’t create credit notes for uncollectible invoices through the Dashboard.",
+        "locator": "L190"
+      }
+    ],
+    "job_id": "invoicing-overview",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "js-payment-request-create": {
+    "quotes": [
+      {
+        "text": "Creating a `PaymentRequest` requires that you configure it with an `options` object.",
+        "location": "Create a PaymentRequestObject"
+      },
+      {
+        "text": "We highly recommend you collect name as this also results in collection of billing address for Apple Pay.",
+        "location": "Create a PaymentRequestObject"
+      },
+      {
+        "text": "This can be up front at the time `stripe.paymentRequest` is called, or in response to a `shippingaddresschange` event using the `updateWith` callback.",
+        "location": "Create a PaymentRequestObject"
+      },
+      {
+        "text": "If set, you must also supply a freeCancellationDateTimeZone.",
+        "location": "Create a PaymentRequestObject"
+      },
+      {
+        "text": "This should match the [on_behalf_of](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-on_behalf_of) provided on the Intent used when confirming payment.",
+        "location": "Create a PaymentRequestObject"
+      }
+    ],
+    "q1": "The November 7 capture documents client-side `stripe.paymentRequest(options)`, using Apple Pay in Safari and the Payment Request API elsewhere. It requires an options object and describes account country, currency and total. Display items need not sum to the total. Stripe dynamically selects the most permissive supported networks and disallows tightening them. It recommends requesting payer name to collect Apple Pay billing addresses. Shipping requires valid options at creation or through `shippingaddresschange` and `updateWith`, with the first option selected by default. The capture also documents wallet exclusions, Apple Pay funding restrictions and recurring, deferred and reload requests. Deferred cancellation date and time zone require each other. The business-of-record `onBehalfOf` should match the confirmation Intent. No specific error responses, eligibility guarantees or successful payment execution are established.",
+    "q2": "Create a distinct reviewed source under `stripe-elements` for the lower-level PaymentRequest creation contract. The existing Stripe.js excerpt distinguishes this object from the deprecated React button, but the supplied routes do not establish equivalent coverage of shipping timing, network restrictions, Apple Pay billing address collection, paired cancellation fields or Intent alignment. These instructions are direct evidence. Linked update, appendix, Apple Pay and Connect pages provide navigation only. Preserve the capture date, browser scope and distinction between requirements and recommendations. Do not extend button removal to the underlying object or infer additional required fields from the option list.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-elements",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "Creating a `PaymentRequest` requires that you configure it with an `options` object.",
+        "locator": "L10"
+      },
+      {
+        "text": "We highly recommend you collect name as this also results in collection of billing address for Apple Pay.",
+        "locator": "L40"
+      },
+      {
+        "text": "This can be up front at the time `stripe.paymentRequest` is called, or in response to a `shippingaddresschange` event using the `updateWith` callback.",
+        "locator": "L52"
+      },
+      {
+        "text": "If set, you must also supply a freeCancellationDateTimeZone.",
+        "locator": "L93"
+      },
+      {
+        "text": "This should match the [on_behalf_of](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-on_behalf_of) provided on the Intent used when confirming payment.",
+        "locator": "L112"
+      }
+    ],
+    "job_id": "js-payment-request-create",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "api-payment-intents-capture": {
+    "quotes": [
+      {
+        "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`.",
+        "location": "# Capture a PaymentIntent"
+      },
+      {
+        "text": "Uncaptured PaymentIntents are cancelled a set number of days (7 by default) after their creation.",
+        "location": "# Capture a PaymentIntent"
+      },
+      {
+        "text": "Defaults to the full `amount_capturable` if it’s not provided.",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Defaults to `true`. When capturing a PaymentIntent, setting `final_capture` to `false` notifies Stripe to not release the remaining uncaptured funds to make sure that they’re captured in future requests.",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Returns an error if the PaymentIntent isn’t capturable or if an invalid amount to capture is provided.",
+        "location": "## Returns"
+      }
+    ],
+    "q1": "POST `/v1/payment_intents/{id}/capture` requires the ID of an uncaptured PaymentIntent in `requires_capture`. Uncaptured Intents are cancelled seven days after creation by default. Optional `amount_to_capture` cannot exceed the original amount and defaults to the full `amount_capturable`. `final_capture` defaults to true. Only when multicapture is available can false preserve remaining funds for later requests. Application fees are capped at the captured total. Empty metadata values can clear individual keys or all metadata. Card charges reject `statement_descriptor` and use `statement_descriptor_suffix` instead. Returns documents `succeeded` for a capturable Intent and errors for an uncapturable Intent or invalid amount. It does not specify the intermediate status after a nonfinal capture or retry semantics.",
+    "q2": "Create a distinct capture API summary under `stripe-payment-intents`. The supplied lifecycle and authorization guides cover related states, partial capture and expiry, but their excerpts do not establish the capture endpoint’s amount defaults, multicapture restriction, fee cap or failure contract. The November 7 snapshot directly supports those rules. Keep the default cancellation period separate from authorization windows. The `2026-10-28.endive` header is illustrative. The creation snippet does not demonstrate reaching `requires_capture`, and its amount differs from the sample response, so the examples cannot establish a continuous successful flow. Linked guides and nested parameter pages provide navigation only.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-intents",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`.",
+        "locator": "L7"
+      },
+      {
+        "text": "Uncaptured PaymentIntents are cancelled a set number of days (7 by default) after their creation.",
+        "locator": "L9"
+      },
+      {
+        "text": "Defaults to the full `amount_capturable` if it’s not provided.",
+        "locator": "L86"
+      },
+      {
+        "text": "Defaults to `true`. When capturing a PaymentIntent, setting `final_capture` to `false` notifies Stripe to not release the remaining uncaptured funds to make sure that they’re captured in future requests.",
+        "locator": "L92"
+      },
+      {
+        "text": "Returns an error if the PaymentIntent isn’t capturable or if an invalid amount to capture is provided.",
+        "locator": "L120"
+      }
+    ],
+    "job_id": "api-payment-intents-capture",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "event-destinations-overview": {
+    "quotes": [
+      {
+        "text": "Use thin events for new integrations.",
+        "location": "# Events"
+      },
+      {
+        "text": "Use snapshot events if a third-party integration requires the full event payload, or if you need to access changed attributes on a resource without making an additional API call.",
+        "location": "# Events"
+      },
+      {
+        "text": "An event delivered as a lightweight notification containing the event type and the IDs of the Event object and the related resource.",
+        "location": "# Events"
+      },
+      {
+        "text": "Retrieve the complete event or the latest resource state from the API when you need more data.",
+        "location": "# Events"
+      },
+      {
+        "text": "which are lightweight, unversioned, and fully typed in the Stripe SDKs.",
+        "location": "# Events"
+      }
+    ],
+    "q1": "The November 7 capture recommends thin events for new integrations and snapshot events when a third party requires the full payload or changed attributes must be available without another API call. Account activity generates events, and destinations route selected events to webhook endpoints, Amazon EventBridge, or Azure Event Grid. Thin notifications carry the event type and event and resource IDs, are unversioned and fully typed in Stripe SDKs, and support fetching the complete event or latest resource state when needed. The page gives no configuration requirements, failure handling, retry or ordering guarantees, or migration procedure.",
+    "q2": "Create a distinct overview source under stripe-event-destinations. The existing API and thin-event excerpts cover transports, payload formats and retrieval, but do not establish the explicit recommendation for new integrations or both snapshot selection criteria. Preserve those as dated guidance, not mandatory constraints. The setup, delivery behavior and migration links provide navigation only and do not establish operational guarantees or a disruption-free transition.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-event-destinations",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "Use thin events for new integrations.",
+        "locator": "L9"
+      },
+      {
+        "text": "Use snapshot events if a third-party integration requires the full event payload, or if you need to access changed attributes on a resource without making an additional API call.",
+        "locator": "L9"
+      },
+      {
+        "text": "An event delivered as a lightweight notification containing the event type and the IDs of the Event object and the related resource.",
+        "locator": "L13"
+      },
+      {
+        "text": "Retrieve the complete event or the latest resource state from the API when you need more data.",
+        "locator": "L13"
+      },
+      {
+        "text": "which are lightweight, unversioned, and fully typed in the Stripe SDKs.",
+        "locator": "L13"
+      }
+    ],
+    "job_id": "event-destinations-overview",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "get-started-data-migrations-overview": {
+    "quotes": [
+      {
+        "text": "Your end goal is to migrate 100% of new customers, then migrate existing customers.",
+        "location": "Build a Stripe integration"
+      },
+      {
+        "text": "Send the Stripe Migrations team details about your previous processor, Stripe account number, number of records to be migrated, and types of payment methods that you plan to import.",
+        "location": "Plan a migration and connect with an existing processor"
+      },
+      {
+        "text": "Parse JSON mapping file and update your database accordingly.",
+        "location": "Migrate and update"
+      },
+      {
+        "text": "For each type of data migration, we can only assist you if your request includes both customer records and the associated payment data.",
+        "location": "PAN data"
+      },
+      {
+        "text": "You can perform PAN data migrations without using Stripe’s Sigma or Data Pipeline products.",
+        "location": "PAN data"
+      }
+    ],
+    "q1": "The November 7, 2026 guide recommends building a payments integration with subscriptions where applicable, planning for card updates, and moving all new customers before existing customers. Scope payment details, methods and record counts, account for processor timing and deadlines, send Stripe the four listed inputs and introduce the previous processor. Respond to migration issues, parse the emailed JSON mapping file, update the database, implement card updates and plan remapping, including subscriptions where applicable, before charging existing customers on Stripe. For PAN imports, transfers between Stripe accounts and exports, Stripe requires both customer records and associated payment data for assistance. It directs customer-only operations to the Customer API. Sigma and Data Pipeline are unnecessary, and PCI compliance remains shared. The guide gives no fixed timeline, mapping schema or specific failure recovery procedure.",
+    "q2": "Create a distinct source under stripe-saved-payment-methods. The supplied organization sharing and payment method routes do not cover processor migration, the assistance requirement across all three PAN transfer types, the intake details or the database and subscription remapping workflow. The guide directly supports those points. The linked transfer guides and object references provide navigation only. Preserve the new-customer sequence as a recommended rollout goal and the paired-data condition as a prerequisite for Stripe assistance, without implying account eligibility, successful transfer or automatic subscription migration.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-saved-payment-methods",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "Your end goal is to migrate 100% of new customers, then migrate existing customers.",
+        "locator": "L20"
+      },
+      {
+        "text": "Send the Stripe Migrations team details about your previous processor, Stripe account number, number of records to be migrated, and types of payment methods that you plan to import.",
+        "locator": "L34"
+      },
+      {
+        "text": "Parse JSON mapping file and update your database accordingly.",
+        "locator": "L46"
+      },
+      {
+        "text": "For each type of data migration, we can only assist you if your request includes both customer records and the associated payment data.",
+        "locator": "L61"
+      },
+      {
+        "text": "You can perform PAN data migrations without using Stripe’s Sigma or Data Pipeline products.",
+        "locator": "L63"
+      }
+    ],
+    "job_id": "get-started-data-migrations-overview",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "api-payment-intents-object": {
+    "quotes": [
+      {
+        "text": "The amount of the application fee collected will be capped at the total amount captured.",
+        "location": "## Attributes"
+      },
+      {
+        "text": "The PaymentIntent returns to the `requires_confirmation` state after handling `next_action`s, and requires your server to initiate each payment attempt with an explicit confirmation.",
+        "location": "## Attributes"
+      },
+      {
+        "text": "Payment methods attached to other Accounts cannot be used with this PaymentIntent.",
+        "location": "## Attributes"
+      },
+      {
+        "text": "It will be cleared if the PaymentIntent is later updated for any reason.",
+        "location": "## Attributes"
+      },
+      {
+        "text": "Setting this value for a card charge returns an error.",
+        "location": "## Attributes"
+      }
+    ],
+    "q1": "The November 7 capture defines a positive integer amount in the smallest currency unit, up to eight digits, with a US $0.50 or equivalent minimum and a supported lowercase three-letter currency code. Stripe filters allowed methods for compatibility. Automatic confirmation permits a publishable key and needs no reconfirmation after required actions. Manual confirmation requires a secret key and explicit server reconfirmation after those actions. Manual capture holds funds where supported. Pages containing the client secret require TLS, and it should never be stored, logged or exposed beyond the customer. Methods attached to other Customers or Accounts are barred. With `setup_future_usage` set and a Customer or customer Account supplied, a non-`card_present` method attaches to that recipient after confirmation and completion of required actions. For non-wallet `card_present` payments, Stripe creates and attaches a `generated_card` instead. If no Customer was supplied, the method can still be attached to a Customer after the transaction completes. Any subsequent update clears `last_payment_error`, and `latest_charge` is null until confirmation is attempted. Application fees cannot exceed captured funds. Card charges reject `statement_descriptor` and use `statement_descriptor_suffix`. A live-mode `receipt_email` overrides email settings.",
+    "q2": "Create an independently reviewed PaymentIntent object summary under `stripe-payment-intents`. The supplied lifecycle and quickstart excerpts do not establish equivalent coverage of error clearing, Account ownership, the application fee cap or descriptor failures. The attribute descriptions establish these contracts. Keep routine schema, enum catalogs and the test example in indexed raw, and treat links to nested fields and guides as navigation. The capture identifies `automatic_async` as the default and recommends it for lower latency, while the example shows `automatic`. Preserve existing API-version qualifications because this capture specifies no version. It establishes neither live payment method eligibility nor successful execution.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-intents",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "The amount of the application fee collected will be capped at the total amount captured.",
+        "locator": "L393"
+      },
+      {
+        "text": "The PaymentIntent returns to the `requires_confirmation` state after handling `next_action`s, and requires your server to initiate each payment attempt with an explicit confirmation.",
+        "locator": "L439"
+      },
+      {
+        "text": "Payment methods attached to other Accounts cannot be used with this PaymentIntent.",
+        "locator": "L457"
+      },
+      {
+        "text": "It will be cleared if the PaymentIntent is later updated for any reason.",
+        "locator": "L639"
+      },
+      {
+        "text": "Setting this value for a card charge returns an error.",
+        "locator": "L710"
+      }
+    ],
+    "job_id": "api-payment-intents-object",
+    "attempt": 2,
+    "mode": "full"
+  },
+  "issuing-cards-replacements": {
+    "quotes": [
+      {
+        "text": "Stripe doesn’t automatically replace expiring cards.",
+        "location": "## Replacements for expired or damaged cards"
+      },
+      {
+        "text": "Activating the replacement card cancels the original card if it isn’t already canceled.",
+        "location": "## Replacements for expired or damaged cards"
+      },
+      {
+        "text": "We need to cancel the original cards before we can create the replacement card.",
+        "location": "## Replacements for lost or stolen cards"
+      },
+      {
+        "text": "Authorizations made on the original cards are migrated to the replacements, but might still clear on the original cards.",
+        "location": "## All replacements"
+      },
+      {
+        "text": "Stripe doesn’t update businesses with the new card number, expiration, and security code of a replacement card if the old card is marked as being lost or stolen.",
+        "location": "### Card lost or stolen"
+      }
+    ],
+    "q1": "The November 7 capture establishes that expired or damaged cards retain their number, while lost or stolen cards require cancellation before replacement and receive a new number. Every replacement gets a new security code and expiry and requires activation before use. Physical and virtual cards expire. Users must identify approaching expirations, cancel cards and create replacements themselves. An unexpired, usable original can remain in use until replacement activation cancels it. Authorizations migrate but may clear on the original. Many programs automatically update merchant records for expired or damaged cards, supporting recurring payments, but Stripe withholds replacement details when the original is marked lost or stolen. The capture does not specify API inputs, errors or detailed Dashboard steps.",
+    "q2": "A distinct reviewed source under stripe-issuing is warranted. The supplied Create Card and Card object routes establish related coverage but do not demonstrate equivalent coverage of expiration management, cancellation timing, authorization clearing or the lost-or-stolen exception to merchant updates. The scenario table and lifecycle prose provide factual evidence. The Dashboard and API selectors provide navigation only. Preserve the program limitation on automatic updates and the possibility of clearing on the original card without implying guaranteed payment continuity or live eligibility.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-issuing",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "Stripe doesn’t automatically replace expiring cards.",
+        "locator": "L27"
+      },
+      {
+        "text": "Activating the replacement card cancels the original card if it isn’t already canceled.",
+        "locator": "L25"
+      },
+      {
+        "text": "We need to cancel the original cards before we can create the replacement card.",
+        "locator": "L40"
+      },
+      {
+        "text": "Authorizations made on the original cards are migrated to the replacements, but might still clear on the original cards.",
+        "locator": "L51"
+      },
+      {
+        "text": "Stripe doesn’t update businesses with the new card number, expiration, and security code of a replacement card if the old card is marked as being lost or stolen.",
+        "locator": "L63"
+      }
+    ],
+    "job_id": "issuing-cards-replacements",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "js-react-stripe-js": {
+    "quotes": [
+      {
+        "text": "from the checkout object and display in your UI, otherwise an error will be thrown.",
+        "location": "## Confirm the Checkout Session"
+      },
+      {
+        "text": "This method doesn't verify that the Checkout Session can be confirmed.",
+        "location": "## Validate Elements"
+      },
+      {
+        "text": "If your function doesn't resolve within 20 seconds, `runServerUpdate` returns an error.",
+        "location": "## Run server update"
+      },
+      {
+        "text": "calling `confirm()` throws an `IntegrationError` because the Tax ID Element collects the business name directly.",
+        "location": "## Update the Customer's business name"
+      },
+      {
+        "text": "The `'compact'` layout is in private preview.",
+        "location": "## CheckoutForm"
+      }
+    ],
+    "q1": "The November 7 capture documents three React integration paths. Checkout Sessions use a Stripe object initialized with a publishable key and a Session client secret, either of which can be supplied as a promise, with CheckoutElementsProvider/useCheckoutElements or CheckoutFormProvider/useCheckoutForm. Both hooks expose loading, error and success states. useCheckout is deprecated. Direct Elements requires an Intent client secret for Payment and Contact Details Elements. Without an Intent, Payment and Express Checkout Elements require mode and currency, plus amount for payment or subscription, with zero allowed for subscriptions. Checkout confirmation throws unless the UI reads and displays total.total.amount or derives the displayed total from total.total.minorUnitsAmount, currency and minorUnitsAmountDivisor. It requires returnUrl if creation omitted return_url. validateElements checks mounted inputs only. From Stripe.js endive onward, canConfirm also becomes false during confirmation or pending asynchronous updates. runServerUpdate returns an error if its wrapped asynchronous function does not resolve within 20 seconds. The capture establishes no timeout or cancellation of the underlying server operation. Using updateBusinessName while the Tax ID Element displays its business name field causes IntegrationError on confirmation. A complete Session can still have payment processing underway, and an Express Checkout cancel event can follow confirmation, requiring a refund if the order is canceled.",
+    "q2": "Create a distinct independently reviewed source under stripe-elements. The May React summary and general Stripe.js provider route do not establish equivalent coverage of the embedded form, provider-specific hook migration, mandatory total display, validation boundary, update error or business-name conflict. Preserve the distinct billing-field obligations, wallet-supplied customer data and client-only card restrictions. CheckoutElementsProvider documents 'auto' defaults for enableRedisplay and enableSave, both previously 'never' before Clover. CheckoutFormProvider documents 'auto' for both without a historical Clover qualification. Keep the compact layout qualified as private preview and real-time tax ID verification subject to Tax Complete or Tax Custom pricing, with loaderror for ineligible accounts. Historical useCheckout examples remain dated evidence. Linked guides and example titles provide navigation only. The capture establishes neither live eligibility nor successful payment execution. Flag the duplicated expiration-date description under CardCvcElement as unresolved.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-elements",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "from the checkout object and display in your UI, otherwise an error will be thrown.",
+        "locator": "L1337"
+      },
+      {
+        "text": "This method doesn't verify that the Checkout Session can be confirmed.",
+        "locator": "L1418"
+      },
+      {
+        "text": "If your function doesn't resolve within 20 seconds, `runServerUpdate` returns an error.",
+        "locator": "L1434"
+      },
+      {
+        "text": "calling `confirm()` throws an `IntegrationError` because the Tax ID Element collects the business name directly.",
+        "locator": "L1248"
+      },
+      {
+        "text": "The `'compact'` layout is in private preview.",
+        "locator": "L3241"
+      }
+    ],
+    "job_id": "js-react-stripe-js",
+    "attempt": 2,
+    "mode": "full"
+  },
+  "api-events-retrieve": {
+    "quotes": [
+      {
+        "text": "Retrieves the details of an event if it was created in the last 30 days.",
+        "location": "# Retrieve an event"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Returns an event object if a valid identifier was provided.",
+        "location": "## Returns"
+      },
+      {
+        "text": "In each case, the `data` dictionary will have an attribute called `object` and its value will be the same as retrieving the same object directly from the API.",
+        "location": "## Returns"
+      },
+      {
+        "text": "In cases where the attributes of an object have changed, `data` will also contain a dictionary containing the changes.",
+        "location": "## Returns"
+      }
+    ],
+    "q1": "The November 7 capture documents retrieval of an event created within the last 30 days using its required unique string ID, potentially obtained from a webhook. The request example uses `/v1/events/{{EVENT_ID}}`, a secret key and Stripe-Version `2026-10-28.endive`. A valid ID returns an Event with a common structure and event-specific `data`. Stripe describes `data.object` as equivalent to direct object retrieval and says changed attributes also produce a changes dictionary. The capture specifies no error response for an invalid ID or older event, no state transition, and no guarantee that the embedded object reflects later updates.",
+    "q2": "A distinct curated source is warranted because the 30-day retrieval window, required identifier and returned data contract are absent from the supplied coverage. The API tour provides Event discovery, and the Payment Intents webhook section is the closest listed concept route. SDK notification helpers and subscription handling do not establish this v1 retrieval contract. Keep the request version, response `api_version` of `2019-02-19` and test-mode SetupIntent details qualified as examples. The capture establishes no general version-selection rule or live retrieval outcome.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-intents",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "Retrieves the details of an event if it was created in the last 30 days.",
+        "locator": "L7"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "locator": "L76"
+      },
+      {
+        "text": "Returns an event object if a valid identifier was provided.",
+        "locator": "L81"
+      },
+      {
+        "text": "In each case, the `data` dictionary will have an attribute called `object` and its value will be the same as retrieving the same object directly from the API.",
+        "locator": "L83"
+      },
+      {
+        "text": "In cases where the attributes of an object have changed, `data` will also contain a dictionary containing the changes.",
+        "locator": "L85"
+      }
+    ],
+    "job_id": "api-events-retrieve",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "api-payment-intents-amount-details-line-items": {
+    "quotes": [
+      {
+        "text": "Lists all LineItems of a given PaymentIntent.",
+        "location": "# List all PaymentIntent LineItems"
+      },
+      {
+        "text": "curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/amount_details_line_items \\",
+        "location": "## Request"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Limit can range between 1 and 100, and the default is 10.",
+        "location": "## Parameters"
+      },
+      {
+        "text": "If no other line items are available, the resulting array is empty.",
+        "location": "## Returns"
+      }
+    ],
+    "q1": "The capture documents a dedicated endpoint for listing a PaymentIntent’s line items by required PaymentIntent ID. The example creates a PaymentIntent first and uses a secret key with Stripe-Version 2026-10-28.endive. The creation parameters and version are example-specific. Optional object-ID cursors `ending_before` and `starting_after` retrieve previous and next pages respectively. The `data` array contains up to `limit` separate line items, defaults to 10 with a permitted limit of 1–100, and is empty when no further items are available. No failure conditions or payment state transitions are documented.",
+    "q2": "A new source is warranted because the existing line-items coverage describes expanding `amount_details.line_items` but lacks the dedicated paginated retrieval route, its required ID and its empty-result contract. Route it through `stripe-payment-line-items`. The request, parameters and returns establish the listing contract. The prerequisite POST belongs to PaymentIntent creation, and the listing example does not explicitly name an HTTP method. Keep the sample response fields and setup values in raw evidence without inferring live behavior or guaranteed results.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-line-items",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "Lists all LineItems of a given PaymentIntent.",
+        "locator": "L7"
+      },
+      {
+        "text": "curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/amount_details_line_items \\",
+        "locator": "L19"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "locator": "L52"
+      },
+      {
+        "text": "Limit can range between 1 and 100, and the default is 10.",
+        "locator": "L59"
+      },
+      {
+        "text": "If no other line items are available, the resulting array is empty.",
+        "locator": "L66"
+      }
+    ],
+    "job_id": "api-payment-intents-amount-details-line-items",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "issuing-onboarding-overview": {
+    "job_id": "issuing-onboarding-overview",
+    "disposition": "raw_reference",
+    "needs_summary": false,
+    "concept": "stripe-issuing",
+    "target": "source-stripe-api-issuing-cardholders-create",
+    "q1": "Navigation only. Title, introduction and same-document links checked against the full selector.",
+    "q2": "All variants indexed separately. No claim of coverage for unmatched variants.",
+    "quotes": [],
+    "route": {
+      "path": "raw/stripe-issuing-onboarding-overview-2026-11-07.md",
+      "digest": "52262251605fa569d34566d6c91bc3f36c83b8beccd8740facb708e6857a0c4e",
+      "url": "https://docs.stripe.com/issuing/onboarding-overview",
+      "action": "directory_check",
+      "kind": "directory",
+      "variants": [
+        "https://docs.stripe.com/issuing/onboarding-overview?onboarding-overview-variant=embedded-finance",
+        "https://docs.stripe.com/issuing/onboarding-overview?onboarding-overview-variant=b2b-payments",
+        "https://docs.stripe.com/issuing/onboarding-overview?onboarding-overview-variant=expense-management"
+      ],
+      "missing": [
+        "https://docs.stripe.com/issuing/onboarding-overview?onboarding-overview-variant=embedded-finance",
+        "https://docs.stripe.com/issuing/onboarding-overview?onboarding-overview-variant=b2b-payments",
+        "https://docs.stripe.com/issuing/onboarding-overview?onboarding-overview-variant=expense-management"
+      ]
+    },
+    "mode": "directory"
+  },
+  "api-payment-intents-retrieve": {
+    "quotes": [
+      {
+        "text": "You can retrieve a PaymentIntent client-side using a publishable key when the `client_secret` is in the query string.",
+        "location": "# Retrieve a PaymentIntent"
+      },
+      {
+        "text": "If you retrieve a PaymentIntent with a publishable key, it only returns a subset of properties.",
+        "location": "# Retrieve a PaymentIntent"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "- `client_secret` (string, Required if you use a publishable key.)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Returns a PaymentIntent if a valid identifier was provided.",
+        "location": "## Returns"
+      }
+    ],
+    "q1": "The November 7 capture documents retrieval of an existing PaymentIntent by required string ID. A valid identifier returns a PaymentIntent. Client-side retrieval with a publishable key requires the PaymentIntent’s `client_secret` in the query string and returns only a subset of properties. The secret-key request illustrates API version `2026-10-28.endive`. The prerequisite POST creates the example object, and `requires_payment_method` is an example response status. The capture specifies no retrieval-induced transition, invalid-ID error, missing-secret error or exact client-visible property list.",
+    "q2": "Create a distinct source under `stripe-payment-intents`. The supplied lifecycle and quickstart excerpts do not establish the retrieval-specific query-string requirement and restricted publishable-key response together. The opening paragraphs, Parameters and Returns directly support that contract. The linked object reference provides navigation only. Keep the creation parameters, versioned request and response example in raw, without treating their values as universal requirements or evidence of successful execution.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-intents",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "You can retrieve a PaymentIntent client-side using a publishable key when the `client_secret` is in the query string.",
+        "locator": "L9"
+      },
+      {
+        "text": "If you retrieve a PaymentIntent with a publishable key, it only returns a subset of properties.",
+        "locator": "L11"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "locator": "L92"
+      },
+      {
+        "text": "- `client_secret` (string, Required if you use a publishable key.)",
+        "locator": "L95"
+      },
+      {
+        "text": "Returns a PaymentIntent if a valid identifier was provided.",
+        "locator": "L100"
+      }
+    ],
+    "job_id": "api-payment-intents-retrieve",
+    "attempt": 2,
+    "mode": "full"
+  },
+  "js-payment-request-can-make-payment": {
+    "quotes": [
+      {
+        "text": "resolves with `null`. The resolution object has the properties",
+        "location": "## Check if a payment can be made"
+      },
+      {
+        "text": "When using a custom button, inspect the return object's properties to determine which wallet branding to display.",
+        "location": "## Check if a payment can be made"
+      },
+      {
+        "text": ">   * or when the “Allow websites to check if Apple Pay is set up” preference is disabled",
+        "location": "## Check if a payment can be made"
+      },
+      {
+        "text": ">   * or when the browser has a saved card (i.e. autofill)",
+        "location": "## Check if a payment can be made"
+      },
+      {
+        "text": "Link is not supported in custom button configurations.",
+        "location": "### Return object properties"
+      }
+    ],
+    "q1": "The November 7 capture documents the no-argument Stripe.js paymentRequest.canMakePayment() method. Its Promise resolves to an object with applePay, googlePay and link readiness flags or to null when no wallet is available. It specifies null outside these desktop and mobile cases: Safari 10.1+ with a saved Apple Pay card, Private Browsing or the Apple Pay setup-check preference disabled, and Chrome 61+ with a saved Google Pay card or browser autofill card. Custom buttons must use the flags to select appropriate Apple Pay or Google Pay branding and follow the corresponding guidelines. Link, also called Onelink in the UK, is unsupported for custom buttons. The capture documents neither rejection handling nor successful payment execution.",
+    "q2": "A new reviewed source is warranted for the browser-specific null conditions, wallet readiness flags and custom-button restrictions. The supplied Stripe.js excerpt distinguishes the lower-level PaymentRequest object from the deprecated Button Element but does not verify equivalent coverage of this contract. Route through stripe-elements and cross-link from the Stripe.js reference. Keep the browser conditions dated and scoped to this method. The external branding links provide navigation only, and the empty example supplies no execution evidence.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-elements",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "resolves with `null`. The resolution object has the properties",
+        "locator": "L11"
+      },
+      {
+        "text": "When using a custom button, inspect the return object's properties to determine which wallet branding to display.",
+        "locator": "L14"
+      },
+      {
+        "text": ">   * or when the “Allow websites to check if Apple Pay is set up” preference is disabled",
+        "locator": "L21"
+      },
+      {
+        "text": ">   * or when the browser has a saved card (i.e. autofill)",
+        "locator": "L24"
+      },
+      {
+        "text": "Link is not supported in custom button configurations.",
+        "locator": "L38"
+      }
+    ],
+    "job_id": "js-payment-request-can-make-payment",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "api-external-account-bank-accounts-retrieve": {
+    "quotes": [
+      {
+        "text": "By default, you can see the 10 most recent external accounts stored on a [connected account](https://docs.stripe.com/connect/accounts.md) directly on the object.",
+        "location": "# Retrieve a bank account"
+      },
+      {
+        "text": "You can also retrieve details about a specific bank account stored on the account.",
+        "location": "# Retrieve a bank account"
+      },
+      {
+        "text": "- `account_id` (string, required)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Returns the bank account object.",
+        "location": "## Returns"
+      }
+    ],
+    "q1": "The November 7 capture documents a default view of the 10 most recent external accounts on a connected Account object and a separate lookup for a specific stored bank account. The lookup requires two strings, `account_id` and the external account’s unique `id`, and returns a bank account object. The example uses `/v1/accounts/{{ACCOUNT_ID}}/external_accounts/{{BANK_ACCOUNT_ID}}` with Stripe version `2026-10-28.endive`. It documents no failure cases or status transitions. The example’s `new` status is not a guaranteed result.",
+    "q2": "A new source under `stripe-payouts` should preserve the default visibility limit and the account-scoped retrieval contract. The supplied Account object summary qualifies embedded `external_accounts` visibility with `controller.is_controller=true`. Retain that qualification for the embedded view without extending it to the separate lookup. Neither that summary nor the bank account status route covers the two required identifiers and default limit. The connected-account link provides navigation only, and the request version and response values are illustrative.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payouts",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "By default, you can see the 10 most recent external accounts stored on a [connected account](https://docs.stripe.com/connect/accounts.md) directly on the object.",
+        "locator": "L7"
+      },
+      {
+        "text": "You can also retrieve details about a specific bank account stored on the account.",
+        "locator": "L7"
+      },
+      {
+        "text": "- `account_id` (string, required)",
+        "locator": "L40"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "locator": "L41"
+      },
+      {
+        "text": "Returns the bank account object.",
+        "locator": "L46"
+      }
+    ],
+    "job_id": "api-external-account-bank-accounts-retrieve",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "api-external-account-bank-accounts-delete": {
+    "quotes": [
+      {
+        "text": "is `application` (includes [Custom accounts](https://docs.stripe.com/connect/custom-accounts.md)).",
+        "location": "# Delete a bank account"
+      },
+      {
+        "text": "There are restrictions for deleting a bank account with `default_for_currency` set to true.",
+        "location": "# Delete a bank account"
+      },
+      {
+        "text": "- The bank account’s `currency` is the same as the connected account’s [default_currency](https://docs.stripe.com/api/accounts/object.md#account_object-default_currency).",
+        "location": "# Delete a bank account"
+      },
+      {
+        "text": "- There is another external account (card or bank account) with the same currency as the bank account.",
+        "location": "# Delete a bank account"
+      },
+      {
+        "text": "To delete a bank account, you must first replace the default external account by setting `default_for_currency` with another external account in the same currency.",
+        "location": "# Delete a bank account"
+      }
+    ],
+    "q1": "The November 7 capture documents deletion of a destination bank account from a connected account with `controller.requirement_collection=application`, including Custom accounts. `DELETE /v1/accounts/{account_id}/external_accounts/{id}` requires both string IDs and returns the deleted bank account object. For a bank account marked `default_for_currency=true`, either matching the connected account’s default currency or having another same-currency external card or bank account blocks deletion. Stripe instructs callers to make another same-currency external account the default first. It does not clarify the case of a sole default in a non-default currency or specify error codes. The response shows `deleted: true` and the request uses `2026-10-28.endive` as examples.",
+    "q2": "Create a separately reviewed source under `stripe-payouts`. The supplied routes cover replacing a payout destination through an account update, bank account status, and deletion of the connected account itself. None preserves the direct deletion endpoint’s controller scope, two default-account restrictions, and required reassignment. Those rules come from the capture’s prose. The linked Account fields and Custom account guide provide navigation only. Preserve the replacement instruction alongside the conditional restrictions without inferring an exception or claiming live eligibility.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payouts",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "is `application` (includes [Custom accounts](https://docs.stripe.com/connect/custom-accounts.md)).",
+        "locator": "L7"
+      },
+      {
+        "text": "There are restrictions for deleting a bank account with `default_for_currency` set to true.",
+        "locator": "L9"
+      },
+      {
+        "text": "- The bank account’s `currency` is the same as the connected account’s [default_currency](https://docs.stripe.com/api/accounts/object.md#account_object-default_currency).",
+        "locator": "L11"
+      },
+      {
+        "text": "- There is another external account (card or bank account) with the same currency as the bank account.",
+        "locator": "L12"
+      },
+      {
+        "text": "To delete a bank account, you must first replace the default external account by setting `default_for_currency` with another external account in the same currency.",
+        "locator": "L14"
+      }
+    ],
+    "job_id": "api-external-account-bank-accounts-delete",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "js-payment-request-events-on-cancel": {
+    "quotes": [
+      {
+        "text": "`paymentRequest.on(event: string, handler: function)`",
+        "location": "Cancel event"
+      },
+      {
+        "text": "when the browser‘s payment interface is dismissed.",
+        "location": "Cancel event"
+      },
+      {
+        "text": "Note that in some browsers, the payment interface may be dismissed by the customer even after they authorize the payment.",
+        "location": "Cancel event"
+      },
+      {
+        "text": "This means that you may receive a `cancel` event on your PaymentRequest object after receiving a `token`, `paymentmethod`, or `source` event.",
+        "location": "Cancel event"
+      },
+      {
+        "text": "If you’re using the `cancel` event as a hook for canceling the customer’s order, make sure you also refund the payment that you just created.",
+        "location": "Cancel event"
+      }
+    ],
+    "q1": "The November 7 capture documents registering a callback with `paymentRequest.on('cancel', handler)` for dismissal of the browser’s payment interface. In some browsers, dismissal can occur after authorization, so `cancel` may follow `token`, `paymentmethod`, or `source`. Dismissal alone therefore cannot establish that payment failed. If the integration uses `cancel` to cancel the order, Stripe instructs it to refund any payment it just created. The capture gives no refund procedure, failure handling or idempotency guidance.",
+    "q2": "Create an independently reviewed source under `stripe-elements` for the PaymentRequest callback and its consequential event ordering and refund guidance. The existing Stripe.js and Express Checkout routes describe a similar warning for a different interface and do not cover the three PaymentRequest predecessor events. The linked PaymentRequest page and example title provide navigation only. Preserve the browser qualification and the conditional refund instruction without implying automatic cancellation or refund.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-elements",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "`paymentRequest.on(event: string, handler: function)`",
+        "locator": "L7"
+      },
+      {
+        "text": "when the browser‘s payment interface is dismissed.",
+        "locator": "L9"
+      },
+      {
+        "text": "Note that in some browsers, the payment interface may be dismissed by the customer even after they authorize the payment.",
+        "locator": "L11"
+      },
+      {
+        "text": "This means that you may receive a `cancel` event on your PaymentRequest object after receiving a `token`, `paymentmethod`, or `source` event.",
+        "locator": "L12"
+      },
+      {
+        "text": "If you’re using the `cancel` event as a hook for canceling the customer’s order, make sure you also refund the payment that you just created.",
+        "locator": "L13"
+      }
+    ],
+    "job_id": "js-payment-request-events-on-cancel",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "api-payment-method-domains-retrieve": {
+    "quotes": [
+      {
+        "text": "Retrieves the details of an existing payment method domain.",
+        "location": "# Retrieve a payment method domain"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Unique identifier for the object.",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Returns a payment method domain object.",
+        "location": "## Returns"
+      }
+    ],
+    "q1": "The November 7 capture documents retrieval of an existing payment method domain by its required unique string `id`. It returns a payment method domain object. The request illustrates secret-key authentication and API version `2026-10-28.endive`. The response illustrates a non-live, enabled domain with active Apple Pay, Google Pay, Link and PayPal statuses. It specifies no failure behavior, state transitions or eligibility guarantees.",
+    "q2": "Keep the required identifier and return contract in a new reviewed source under `stripe-payment-methods`. The supplied routes cover payment methods, configurations, rules and support, but none provides a direct retrieval route for payment method domains. The Parameters and Returns sections establish the contract. The request version and response statuses are examples only, and the historical routes provide navigation.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-payment-methods",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "Retrieves the details of an existing payment method domain.",
+        "locator": "L7"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "locator": "L44"
+      },
+      {
+        "text": "Unique identifier for the object.",
+        "locator": "L45"
+      },
+      {
+        "text": "Returns a payment method domain object.",
+        "locator": "L49"
+      }
+    ],
+    "job_id": "api-payment-method-domains-retrieve",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "api-fee-refunds-retrieve": {
+    "quotes": [
+      {
+        "text": "By default, you can see the 10 most recent refunds stored directly on the application fee object, but you can also retrieve details about a specific refund stored on the application fee.",
+        "location": "# Retrieve an application fee refund"
+      },
+      {
+        "text": "curl https://api.stripe.com/v1/application_fees/{{APPLICATION_FEE_ID}}/refunds/{{FEE_REFUND_ID}} \\",
+        "location": "## Request"
+      },
+      {
+        "text": "- `fee_id` (string, required)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "location": "## Parameters"
+      },
+      {
+        "text": "Returns the application fee refund object.",
+        "location": "## Returns"
+      }
+    ],
+    "q1": "The November 7 capture establishes that the application fee object shows the 10 most recent refunds by default. Retrieving a specific refund requires both the application fee ID (`fee_id`) and the refund ID (`id`) as strings. The request example places both IDs in the nested refund path and uses Stripe API version `2026-10-28.endive`. The operation returns an application fee refund object. The capture describes no failure conditions, lifecycle transitions or account eligibility requirements.",
+    "q2": "A new source under `stripe-refunds` is warranted because the default 10-refund visibility limit and the two required identifiers establish a distinct retrieval contract. The existing Application Fees overview covers fee retrieval and refund events, while its Fee Refunds family link provides navigation only. Preserve the visibility limit as a default, without inferring a total refund cap. Keep the version and response values qualified as examples.",
+    "disposition": "source_required",
+    "needs_summary": true,
+    "concept": "stripe-refunds",
+    "target": "new",
+    "quote_lines": [
+      {
+        "text": "By default, you can see the 10 most recent refunds stored directly on the application fee object, but you can also retrieve details about a specific refund stored on the application fee.",
+        "locator": "L7"
+      },
+      {
+        "text": "curl https://api.stripe.com/v1/application_fees/{{APPLICATION_FEE_ID}}/refunds/{{FEE_REFUND_ID}} \\",
+        "locator": "L12"
+      },
+      {
+        "text": "- `fee_id` (string, required)",
+        "locator": "L34"
+      },
+      {
+        "text": "- `id` (string, required)",
+        "locator": "L35"
+      },
+      {
+        "text": "Returns the application fee refund object.",
+        "locator": "L40"
+      }
+    ],
+    "job_id": "api-fee-refunds-retrieve",
+    "attempt": 1,
+    "mode": "full"
+  },
+  "payments-paynow-accept-a-payment": {
+    "quotes": [
+      {
+        "text": "Accept online payments with PayNow, a funds transfer service popular in Singapore.",
+        "location": "# Accept a PayNow payment"
+      },
+      {
+        "text": "This article has multiple variants.",
+        "location": "## Index"
+      },
+      {
+        "text": "- [Checkout](https://docs.stripe.com/payments/paynow/accept-a-payment.md?payment-ui=checkout)",
+        "location": "## Index"
+      },
+      {
+        "text": "- [Direct API](https://docs.stripe.com/payments/paynow/accept-a-payment.md?payment-ui=direct-api)",
+        "location": "## Index"
+      }
+    ],
+    "q1": "The November capture identifies PayNow as a funds transfer service popular in Singapore and indexes Checkout and Direct API. It supplies no implementation requirements, failure handling or payment transitions. The retained May 6 guide documents single-use payments, SG businesses and one-time SGD line items for Checkout, payment mode only, dynamic or manual configuration, and a return redirect after payment. For Direct API it describes a Stripe account, server-created PaymentIntent with amount, currency and PayNow enabled, client-secret delivery and client-side `stripe.confirmPayNowPayment(clientSecret)` displaying a QR code. Keep the page open until the outcome is known. Completed payment transitions to `succeeded` and emits `payment_intent.succeeded`. The guide recommends server-side fulfillment using a method such as webhooks. Test QR scans allow authorization or failure on a Stripe-hosted page, while live scans use participating apps.",
+    "q2": "Keep the November Index as a raw navigation reference under the existing PayNow integration source and update that summary for provenance and accuracy. The full diff replaces both implementation sections with links, so retain May 6 as the factual authority and record November 7 separately. The two links do not establish exclusive integration paths or rule out Elements. Distinguish manual Checkout configuration from dynamic presentation. The Direct API example includes `payment_method_data.type` without establishing it as mandatory. Describe the on-page QR and recommended wait without guaranteeing no redirect. The modal-close comment illustrates a sample branch, not an exhaustive promise contract or a documented cancellation status. A scan alone does not establish successful payment.",
+    "disposition": "raw_reference",
+    "needs_summary": true,
+    "concept": "stripe-payment-methods",
+    "target": "source-stripe-paynow-accept-payment",
+    "quote_lines": [
+      {
+        "text": "Accept online payments with PayNow, a funds transfer service popular in Singapore.",
+        "locator": "L7"
+      },
+      {
+        "text": "This article has multiple variants.",
+        "locator": "L11"
+      },
+      {
+        "text": "- [Checkout](https://docs.stripe.com/payments/paynow/accept-a-payment.md?payment-ui=checkout)",
+        "locator": "L13"
+      },
+      {
+        "text": "- [Direct API](https://docs.stripe.com/payments/paynow/accept-a-payment.md?payment-ui=direct-api)",
+        "locator": "L14"
+      }
+    ],
+    "job_id": "payments-paynow-accept-a-payment",
+    "attempt": 1,
+    "mode": "full"
+  }
+}

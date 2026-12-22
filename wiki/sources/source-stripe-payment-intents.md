@@ -2,9 +2,11 @@
 title: "Stripe PaymentIntents and SetupIntents Lifecycle"
 type: source
 date_ingested: 2026-04-19
-date_updated: 2026-12-03
+date_updated: 2026-12-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/payment-intents/verifying-status"
 raw_files:
+  - "stripe-payments-payment-intents-verifying-status-2026-11-07.md"
   - "stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07.md"
   - "stripe-changelog-endive-2026-09-30-duplicate-reference-validation-for-india-pending-mandates-2026-11-07.md"
   - "stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07.md"
@@ -28,6 +30,20 @@ raw_files:
   - "stripe-setup-intents-api-2025.md"
 tags: [stripe, payment-intents, setup-intents, lifecycle, 3ds, checkout-sessions]
 ---
+
+## November 2026 · payments/payment-intents/verifying-status
+
+The November 7, 2026 payment status guide explained how to interpret Dashboard payment labels, check PaymentIntent outcomes in Stripe.js, handle fulfillment through server webhooks and inspect associated Charges.
+
+- Dashboard labels summarized payment state. The guide directed readers to the API or Workbench Inspector for the authoritative PaymentIntent `status`. Expired attempts and specific decline codes could affect the mapping (raw lines 15–21).
+- `requires_payment_method`, `requires_confirmation` and `requires_action` generally appeared as **Incomplete**. For `requires_payment_method`, the payment method, amounts and errors could produce **Partially paid**, **Waiting on funding** or **Failed**. Authentication or error conditions could produce the same alternatives for `requires_action` (raw lines 25–27).
+- `processing` appeared as **Pending** for asynchronous methods after required actions were complete. Confirmation could take several days and success remained uncertain. With separate capture, `requires_capture` appeared as **Uncaptured** when no amount had been received and **Partial capture** when any amount had been received (raw lines 28–29).
+- `succeeded` indicated a completed payment flow. Later refunds, disputes and other Charge outcomes could change the Dashboard display while the Intent remained `succeeded`. A failed attempt returned the Intent to `requires_payment_method` for retry. A `canceled` Intent generally appeared as **Canceled**, but could appear as **Failed** if canceled during a failed invoice flow and its latest Charge failed (raw lines 30–35).
+- The Stripe.js example used `confirmPayment` with `redirect: 'if_required'`. The guide described a successful returned Intent as `succeeded`, or `requires_capture` for later capture. Required authentication delayed resolution until completion or timeout. Stripe.js normally handled additional actions automatically, while advanced integrations could inspect `next_action` for method-specific steps (raw lines 37–43 and 45–73).
+- Independently, `retrievePaymentIntent(clientSecret)` exposed status, amount and currency while hiding metadata and customer information. The guide illustrated `requires_action` for incomplete checkout and `requires_payment_method` for failure. Its example also accounted for processing, cancellation and API errors (raw lines 75–96).
+- Client checks supported customer feedback. The guide advised asynchronous server fulfillment on `payment_intent.succeeded` because customers could leave the page. Its Ruby example verified the webhook signature and rejected invalid payloads or signatures with HTTP 400. Polling was less reliable and could trigger rate limits (raw lines 100–149).
+- For delayed confirmation, the guide advised waiting through `processing` for success or failure. `amount_capturable_updated` signaled authorization and readiness for capture. On failure, inspect `last_payment_error`, invite another payment method and reuse the same Intent for the purchase (raw lines 153–164).
+- `latest_charge` identified the most recent Charge. To retrieve the full history, including unsuccessful Charges, the guide showed `GET /v1/charges` with the PaymentIntent ID in the `payment_intent` query parameter (raw lines 175–197).
 
 ## Summary
 
@@ -294,6 +310,8 @@ April's link text says `charge.updated` but links to `charge.created`. November 
 - [[source-stripe-api-payment-intents-list]] — List PaymentIntents using documented Customer, Account, date and cursor filters.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-intents-verifying-status-2026-11-07|payments/payment-intents/verifying-status · 2026-11-07]]
 
 - [[raw/stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07|September 2026 preview card-on-file usage indicators]]
 - [[raw/stripe-changelog-endive-2026-09-30-duplicate-reference-validation-for-india-pending-mandates-2026-11-07|September 2026 Endive India pending mandate duplicate references]]

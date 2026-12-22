@@ -98,3 +98,11 @@ if (recoveredFrom) {
 ## Raw Sources
 
 - [[stripe-checkout-abandoned-carts-2025]] — Abandoned cart recovery: consent setup, after_expiration.recovery, checkout.session.expired webhook, recovery URL, anti-spam, expires_at, conversion tracking, promo codes
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-abandoned-carts-2026-11-07|payments/checkout/abandoned-carts · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)

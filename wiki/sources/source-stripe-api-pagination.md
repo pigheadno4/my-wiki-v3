@@ -2,14 +2,27 @@
 title: "Stripe — API v1 List pagination"
 type: source
 date_ingested: 2026-12-01
-date_updated: 2026-12-02
+date_updated: 2026-12-20
 original_format: webpage
 canonical_url: "https://docs.stripe.com/api/pagination"
 raw_files:
+  - "stripe-pagination-2026-11-07.md"
   - "stripe-changelog-basil-2025-03-31-deprecate-total-count-expansion-2026-11-07.md"
   - "stripe-api-pagination-2026-11-07.md"
 tags: [stripe, api-v1, pagination, list]
 ---
+
+## November 2026 · pagination
+
+The November 7, 2026 guide supplements the List reference with manual traversal for List and Search, automatic stopping and an ordering exception. Processing only the current page’s `data` can miss objects when `has_more` is true. List calls continue with an object ID, while Search calls use a continuation token. List auto-pagination with `ending_before` returns objects oldest first.
+
+- **How pagination works** — List and Search calls return one page of up to 10 objects by default. Use `limit` to adjust the page size. Objects appear in `data`, normally newest first. Check `has_more` to determine whether additional objects remain.
+- **Manual pagination → List** — When `has_more` is true, pass the last object’s ID from the current page as `starting_after` in the next request.
+- **Manual pagination → Search** — When `has_more` is true, pass the response’s `next_page` value as `page` in the next request. The v1 Customers example retains the original search query.
+- **Manual pagination → List and Search** — Repeat the appropriate request until you have the objects you want or `has_more` is false. The guide supplies these traversal steps separately from the original List reference’s single-page example.
+- **Auto-pagination** — Automatic traversal makes successive API calls until `has_more` is false. The guide illustrates this with Ruby’s `auto_paging_each` on a v1 Customers list. When auto-paginating a List endpoint with `ending_before`, results run oldest first. This qualifies the ordinary newest-first ordering described in the List reference.
+
+See [[stripe-pagination]].
 
 ## Overview
 
@@ -54,6 +67,7 @@ The separate November 7, 2026 [[source-stripe-api-pagination-search#Search pagin
 - [[raw/stripe-api-webhook-endpoints-list-2026-11-07]] — Dated List Webhook Endpoints example using v1 cursor paging.
 
 ## Raw Sources
+- [[raw/stripe-pagination-2026-11-07|pagination · 2026-11-07]]
 
 - [[raw/stripe-changelog-basil-2025-03-31-deprecate-total-count-expansion-2026-11-07|March 31, 2025 Basil List total_count expansion changelog]]
 - [[raw/stripe-api-pagination-2026-11-07|Stripe API pagination, captured 2026-11-07]]

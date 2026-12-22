@@ -90,3 +90,11 @@ The [fixed amount query](https://docs.stripe.com/api/shipping_rates/update.md?qu
 - [[raw/stripe-api-shipping-rates-object-2026-11-07|Shipping Rate object API, captured 2026-11-07]]
 - [[raw/stripe-api-shipping-rates-update-2026-11-07|Update a shipping rate API, captured 2026-11-07]]
 - [[stripe-checkout-charge-shipping-2025]] — Charge for shipping: ShippingRate API, shipping_options, delivery estimates, shipping tax (txcd_92010001), post-payment fulfillment, hosted + embedded modes (3 CDN images)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-during-payment-charge-shipping-2026-11-07|payments/during-payment/charge-shipping · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)

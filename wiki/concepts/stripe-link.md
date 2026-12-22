@@ -181,6 +181,9 @@ Its typed events are `ready`, `focus`, `blur`, `escape`, `loaderstart`, and `loa
 
 ## Sources
 
+- [[source-stripe-link#November 2026 · payments/link]] — November 2026 Link wallet overview covering country restrictions, returning-customer authentication, post-enrollment options and funding availability.
+- [[source-stripe-link-payment-methods#November 2026 · payments/link/link-payment-methods]] — November 2026 US Link payment methods guide covering flat-rate funding groups, session eligibility, agreement-based fees and the disabling rule for Groups 1–3.
+
 - [[source-github-stripe-android]] - versioned native Link wallet-button visibility contract at 23.19.0, with prior contract retained
 - [[source-github-react-stripe-js]] - beta Link Signup React wrapper and provider restrictions at 6.10.0
 

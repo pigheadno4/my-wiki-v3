@@ -2,13 +2,29 @@
 title: "Stripe Web Elements Overview"
 type: source
 date_ingested: 2026-04-21
-date_updated: 2026-12-02
+date_updated: 2026-12-21
 original_format: notes
+canonical_url: "https://docs.stripe.com/payments/elements"
 raw_files:
+  - "stripe-payments-elements-2026-11-07.md"
   - "stripe-changelog-clover-2025-09-30-client-secret-reuse-2026-11-07.md"
   - "stripe-web-elements-overview-2025.md"
 tags: [stripe, elements, payment-element, express-checkout, link, address-element, adaptive-pricing, checkout-sessions, payment-intents]
 ---
+
+## November 2026 · payments/elements
+
+The November 7, 2026 web Elements guide recommends Checkout Sessions with the Payment Element for most integrations and describes separate React and HTML paths for initializing Checkout and confirming payment on the client.
+
+- With `ui_mode: "elements"`, the Checkout Session client secret initializes Checkout. The React example imports from `@stripe/react-stripe-js/checkout`, passes the secret to `CheckoutElementsProvider` and calls `checkout.confirm()`. (L9)
+- The HTML example passes a client secret promise to `stripe.initCheckoutElementsSdk()`, creates and mounts the Payment Element, then awaits `checkout.loadActions()` and calls `actions.confirm()` on the returned actions. (L9)
+- The API comparison concerns the Payment Element. Checkout Sessions supports basic payments with `price_data` and fuller checkout flows. With Payment Intents, the developer supplies the final amount and builds the surrounding checkout logic, including taxes, discounts, shipping, subscriptions and currency conversion. (L53–65)
+- Adaptive Pricing is available only with Checkout Sessions. The guide restricts the Currency Selector Element to that API for local-currency payments. (L9, L47)
+
+> [!warning] Contradiction
+> The earlier summary describes seven Elements as the complete set. The November guide explicitly points to additional Elements in the Stripe.js reference. The April 21, 2026 overview lists Link Authentication Element where the November guide lists Contact Details Element for Link autofill. The change in labels does not establish a rename, replacement or removal. (April overview, Available Elements, and November L35–49)
+
+- [[stripe]]
 
 ## Summary
 
@@ -81,6 +97,8 @@ Stripe directs integrations to handle initialization validation errors and initi
 - [[raw/stripe-js-appendix-supported-browsers-2026-11-07]] — November 2026 raw reference — Supported browsers.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-elements-2026-11-07|payments/elements · 2026-11-07]]
 
 - [[raw/stripe-changelog-clover-2025-09-30-client-secret-reuse-2026-11-07|September 30, 2025 Clover Stripe.js Intent state validation changelog]]
 - [[stripe-web-elements-overview-2025]] — Elements overview: 7 elements, 2 compatible APIs, API comparison diagram (Checkout Sessions vs Payment Intents), features list

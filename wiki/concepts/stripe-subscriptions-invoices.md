@@ -20,6 +20,8 @@ Stripe generates one invoice per subscription billing period. This page covers t
 | `charge_automatically` | Immediately | No |
 | `send_invoice` | ~1h after creation | Yes (~1h) |
 
+For a subscription that starts immediately when a Dashboard quote is converted, the initial invoice stays in draft for one hour before automatic finalization. See [[source-stripe-no-code-get-started]].
+
 - First invoice unpaid → invoice `open`, `auto_advance=false`, subscription `incomplete`
 - Upgrade/downgrade also creates new invoice with `auto_advance=false`
 - **`billing_mode=flexible` + metered-only items**: no invoice at creation — sub goes active immediately. Invoice only generated if backdated (prior usage) or pending items exist.
@@ -94,7 +96,11 @@ The November 7, 2026 [[source-stripe-subscriptions-invoices#Update an Invoice|Up
 
 ## Getting a draft window on `charge_automatically` subscriptions
 
-Since the first invoice finalizes immediately, use one of:
+> [!warning] Contradiction
+> The November 7 quote-conversion flow has different timing. If the subscription starts immediately, its initial invoice remains in draft for an hour before automatic finalization. See [[source-stripe-no-code-get-started]].
+
+
+For subscriptions where the first invoice finalizes immediately, use one of these options.
 - `trial_end` set a few seconds in future → $0 first invoice, then real invoice has ~1h draft
 - Create via subscription schedule → initial status `active` with ~1h draft invoice
 
@@ -189,6 +195,10 @@ Both: → `active` after first invoice paid. **23-hour rule**: first invoice unp
 - [[source-stripe-api-invoices-create-preview]] — November 2026 API reference for next-invoice previews, recurring estimates and preview-only behavior.
 
 ## Sources
+
+- [[source-stripe-no-code-customer-portal]] — November 7, 2026 no-code customer portal guide covering self-service access to subscriptions and invoices, email matching and Connect restrictions.
+- [[source-stripe-no-code-invoices]] — November 7, 2026 no-code Dashboard guide to invoice collection, first-time payment method defaults, invoice-specific restrictions and automatic reconciliation.
+
 
 - [[source-stripe-subscriptions-invoices]] — Stripe docs: full subscription invoice guide (lifecycle, payment priority, draft window, void rules, metadata)
 - [[source-stripe-billing-collection-method]] — Collection methods: charge_automatically vs send_invoice, payment_behavior options, 23h incomplete_expired rule, unpaid draft behavior

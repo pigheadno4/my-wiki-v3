@@ -140,6 +140,13 @@ Decision rule:
 
 ## Sources
 
+- [[source-stripe-paypal-custom-payment-method#November 2026 · payments/payment-methods/custom-payment-methods/paypal]] — November 2026 PayPal custom payment method preview guide covering full-page Checkout, embedded forms, Elements, merchant hosting, fees and access.
+
+> [!warning] Contradiction
+> The global/non-EU decision rule overstates the guide’s conditional European recommendation and omits the preview access requirement. See [[source-stripe-paypal-custom-payment-method#November 2026 · payments/payment-methods/custom-payment-methods/paypal]].
+
+- [[source-stripe-payments-external-payment-methods]] — Deprecated web Payment Element guide covering Divido redirects, regional external method types, Dashboard status and removal obligations.
+
 - [[source-stripe-payment-element-custom-payment-methods]] — primary reference: setup flow, display types, submit handler, recording pattern, XSS warning
 - [[source-stripe-custom-payment-methods]] — May and November custom payment method type and instance boundaries, Checkout and Express Checkout product scope, Connect request examples, and merchant and PSP responsibilities
 - [[source-stripe-paypal-custom-payment-method]] — PayPal as CPM: low-code adapter for Checkout, decision rule (EU→standard PM vs global→CPM adapter)

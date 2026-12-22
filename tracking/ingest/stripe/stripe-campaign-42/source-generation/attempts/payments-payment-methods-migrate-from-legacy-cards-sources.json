@@ -1,0 +1,226 @@
+{
+  "order": {
+    "job_id": "payments-payment-methods-migrate-from-legacy-cards-sources",
+    "canonical_url": "https://docs.stripe.com/payments/payment-methods/migrate-from-legacy-cards-sources",
+    "raw_path": "raw/stripe-payments-payment-methods-migrate-from-legacy-cards-sources-2026-11-07.md",
+    "raw_sha256": "b21c5526cd93e0296fea9967e2ab0f743bf39f2af6955ba4bf65d97a8cf0fc7c",
+    "raw_lines": 531,
+    "complete_lines": [
+      1,
+      531
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-payment-intents",
+      "stripe-elements",
+      "stripe-checkout",
+      "stripe-payment-methods",
+      "stripe-ab-testing-payment-methods",
+      "stripe-custom-payment-methods",
+      "stripe-dynamic-payment-methods"
+    ],
+    "sources": [
+      "source-stripe-payment-intents",
+      "source-stripe-legacy-apis",
+      "source-stripe-accept-a-payment",
+      "source-stripe-payment-methods",
+      "source-stripe-payments",
+      "source-stripe-migrate-payment-methods-dashboard",
+      "source-stripe-api-payment-methods-list",
+      "source-stripe-cards"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-payment-methods-migrate-from-legacy-cards-sources",
+          "start": 1797861837.6457431,
+          "end": 1797861883.821651,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 46.1759078502655,
+          "bytes": 59564,
+          "usage": {
+            "input_tokens": 31811,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1245,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "e97515db5164786f51bda241775672e6f7016eaea3625f1f11edfdbd8773a2f1",
+          "session_sha256": "639fc5d00ee7a1a9d320b72f43af5a8eb6382a657c3bfc6563f8fc549799dcf1",
+          "answer_sha256": "addaff1182d57860746110d00dfcaedadd9858ecc57d910a1a90313870d7bceb"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "A `PaymentIntent` doesn’t automatically use the customer’s default source.",
+              "location": "L92"
+            },
+            {
+              "text": "However, Stripe doesn’t recommend handling raw card data, which requires PCI compliance.",
+              "location": "L96"
+            },
+            {
+              "text": "The object hierarchy overrides `PaymentMethod` precedence.",
+              "location": "L406"
+            },
+            {
+              "text": "Changes to either of them don’t affect the other.",
+              "location": "L468"
+            },
+            {
+              "text": "For any references to specific `Card` or `Source` objects, you can use the `metadata.migrated_to` property to identify the corresponding `PaymentMethod` object.",
+              "location": "L484"
+            }
+          ],
+          "title": "Migrate card payments from the legacy Cards or Sources APIs",
+          "summary": "The November 7, 2026 guide described Stripe’s planned end of support for creating Cards or Sources, including through the Tokens API, and using them for payments. It covered moving from Charges to PaymentIntents, managing cards with PaymentMethods and saving cards without a payment through SetupIntents. Checkout Sessions could be a simpler alternative depending on the integration. Migration of existing Cards was still in private preview.",
+          "details": "- The guide advised switching payments first. For an unmigrated Card or Source, it used the undocumented PaymentIntent `source` parameter and required the `customer` ID if the instrument was attached. It said Card and Source IDs could no longer go in `payment_method` on either kind of Intent. For a SetupIntent using an unmigrated instrument that was not the Customer’s default source, it directed integrations to create a PaymentMethod from the corresponding Token. (L43–49, L58–64, L79, L329)\n\n> [!warning] Contradiction\n> The migration guide required explicit `source` selection even for the Customer’s default source (L92), conflicting with the fallback described in the PaymentIntent Create API reference. Its general Customer attachment requirement (L48) also needs qualification. The guide described automatic attachment on confirmation (L174) and showed a one-off payment without a Customer (L206–230). An already attached PaymentMethod required its Customer’s ID.\n\n- For new cards, Stripe recommended dynamic payment methods or an explicit list of allowed types. To save a card during payment, the guide specified a Customer and `setup_future_usage` of `on_session` for reuse only with the customer present or `off_session` for reuse with or without them. Confirmation attached the PaymentMethod. A SetupIntent could validate or save a card without charging it. Neither Intent could use a PaymentMethod belonging to another Customer. (L172–204, L250–257, L294–329)\n- Stripe discouraged handling raw card data and said doing so required PCI compliance. It recommended tokens or processes such as Elements. The guide identified `payment_method_data.card` as undocumented on both Intent types and placed cardholder information in `payment_method_data.billing_details`. Passing raw data to a PaymentIntent could not create a reusable legacy Card or Source. (L94–100, L204, L278–280, L331–345)\n- In the legacy payment examples, `confirm=true` attempted immediate confirmation and required a `return_url`. Deferred capture used `capture_method=manual` and a later PaymentIntent capture request. For 3D Secure, server-only integrations without cardholder interaction could set `error_on_requires_action=true` on PaymentIntents. SetupIntents lacked that option and required handling `requires_action` even if the integration canceled the Intent. (L77, L118–147, L348–350)\n- For a saved card, the guide required both IDs even when the PaymentMethod was the Customer’s invoice default. It recommended Intent-based attachment. A POST to the PaymentMethod detach endpoint permanently prevented further payments or reattachment to any Customer. The Customer’s `sources` omitted PaymentMethods. The card list used the `type=card` query filter on `GET /v1/customers/{id}/payment_methods`. (L352–400, L529–531)\n- For mixed billing records, the guide gave first priority to the Invoice’s explicit `payment_method`, followed by Invoice defaults, Subscription defaults and Customer defaults, in that order. At each level the attached default PaymentMethod took precedence over `default_source`. The Customer field was `invoice_settings.default_payment_method`. (L404–414, L526–528)\n- For Connect direct charges, the platform called the Payment Methods API with its platform key, the connected account ID in `Stripe-Account`, and the platform Customer and PaymentMethod IDs in the request body. Only the PaymentMethod was cloned. The copy had a new ID and changes did not synchronize. Reuse required a separate Customer on the connected account and attachment through a PaymentIntent or SetupIntent. (L454–470)\n- The guide advised blocking new Card or Source creation in the Dashboard and monitoring errors. Enforcement could be disabled temporarily to fix remaining creation paths. Separately, the existing-Card migration tool was in private preview and was not generally available. Integrations could still stop creating legacy instruments and Charge-only payments. (L50–52, L472–478)\n- After object migration, the guide directed integrations to find corresponding PaymentMethods through `metadata.migrated_to`, replace legacy property and default references, and stop setting `default_source` on new Customers, Subscriptions and Invoices. The parameter tables mapped creation, updates, payment, listing and retrieval. (L480–531)",
+          "concept_note": "November 2026 legacy card migration guide covering the transition to PaymentIntents and PaymentMethods, mixed billing defaults, Connect cloning and private-preview Card migration.",
+          "warnings": [
+            "The guide’s explicit default-source instruction conflicts with the PaymentIntent Create API fallback.",
+            "The guide’s broad Customer attachment requirement is qualified by automatic attachment on confirmation and its one-off payment example."
+          ],
+          "concept_warning": "The migration guide required explicit selection of the default source despite the PaymentIntent Create API fallback. Its general Customer attachment rule was qualified by automatic attachment and a one-off payment example."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-payment-methods-migrate-from-legacy-cards-sources",
+          "start": 1797861883.8271759,
+          "end": 1797861903.307422,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 19.48024606704712,
+          "bytes": 65660,
+          "usage": {
+            "input_tokens": 33159,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 129,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "2a84f810f793ac07029b5fe6eb29a0154b8ea3175fe17aa0a25dc51ef4e2bf6c",
+          "session_sha256": "62297ae1d28dcb7ebb66d8a2ee7bf3d4e90be06175e51d4ebfd254cc08b5f0c3",
+          "answer_sha256": "956a28d5d3541c82792a3a4c73c91403c0a48fe0424d239fbd9cc62370fedd0e"
+        },
+        "result": {
+          "job_id": "payments-payment-methods-migrate-from-legacy-cards-sources",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the migration sequence, undocumented inputs, Customer requirements and exceptions, authentication handling, billing precedence, Connect cloning, reversible enforcement and private-preview Card migration. It preserves both required warnings. All five quotes match the supplied raw, and the proposed concept update provides an accurate reciprocal route under Sources.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "payments-payment-methods-migrate-from-legacy-cards-sources"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "payments-payment-methods-migrate-from-legacy-cards-sources",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Migrate card payments from the legacy Cards or Sources APIs\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-methods/migrate-from-legacy-cards-sources\"\nraw_files:\n  - \"stripe-payments-payment-methods-migrate-from-legacy-cards-sources-2026-11-07.md\"\ntags: [stripe, payment-methods]\n---\n\n## Overview\n\nThe November 7, 2026 guide described Stripe’s planned end of support for creating Cards or Sources, including through the Tokens API, and using them for payments. It covered moving from Charges to PaymentIntents, managing cards with PaymentMethods and saving cards without a payment through SetupIntents. Checkout Sessions could be a simpler alternative depending on the integration. Migration of existing Cards was still in private preview.\n\n## Key takeaways and detail locators\n\n- The guide advised switching payments first. For an unmigrated Card or Source, it used the undocumented PaymentIntent `source` parameter and required the `customer` ID if the instrument was attached. It said Card and Source IDs could no longer go in `payment_method` on either kind of Intent. For a SetupIntent using an unmigrated instrument that was not the Customer’s default source, it directed integrations to create a PaymentMethod from the corresponding Token. (L43–49, L58–64, L79, L329)\n\n> [!warning] Contradiction\n> The migration guide required explicit `source` selection even for the Customer’s default source (L92), conflicting with the fallback described in the PaymentIntent Create API reference. Its general Customer attachment requirement (L48) also needs qualification. The guide described automatic attachment on confirmation (L174) and showed a one-off payment without a Customer (L206–230). An already attached PaymentMethod required its Customer’s ID.\n\n- For new cards, Stripe recommended dynamic payment methods or an explicit list of allowed types. To save a card during payment, the guide specified a Customer and `setup_future_usage` of `on_session` for reuse only with the customer present or `off_session` for reuse with or without them. Confirmation attached the PaymentMethod. A SetupIntent could validate or save a card without charging it. Neither Intent could use a PaymentMethod belonging to another Customer. (L172–204, L250–257, L294–329)\n- Stripe discouraged handling raw card data and said doing so required PCI compliance. It recommended tokens or processes such as Elements. The guide identified `payment_method_data.card` as undocumented on both Intent types and placed cardholder information in `payment_method_data.billing_details`. Passing raw data to a PaymentIntent could not create a reusable legacy Card or Source. (L94–100, L204, L278–280, L331–345)\n- In the legacy payment examples, `confirm=true` attempted immediate confirmation and required a `return_url`. Deferred capture used `capture_method=manual` and a later PaymentIntent capture request. For 3D Secure, server-only integrations without cardholder interaction could set `error_on_requires_action=true` on PaymentIntents. SetupIntents lacked that option and required handling `requires_action` even if the integration canceled the Intent. (L77, L118–147, L348–350)\n- For a saved card, the guide required both IDs even when the PaymentMethod was the Customer’s invoice default. It recommended Intent-based attachment. A POST to the PaymentMethod detach endpoint permanently prevented further payments or reattachment to any Customer. The Customer’s `sources` omitted PaymentMethods. The card list used the `type=card` query filter on `GET /v1/customers/{id}/payment_methods`. (L352–400, L529–531)\n- For mixed billing records, the guide gave first priority to the Invoice’s explicit `payment_method`, followed by Invoice defaults, Subscription defaults and Customer defaults, in that order. At each level the attached default PaymentMethod took precedence over `default_source`. The Customer field was `invoice_settings.default_payment_method`. (L404–414, L526–528)\n- For Connect direct charges, the platform called the Payment Methods API with its platform key, the connected account ID in `Stripe-Account`, and the platform Customer and PaymentMethod IDs in the request body. Only the PaymentMethod was cloned. The copy had a new ID and changes did not synchronize. Reuse required a separate Customer on the connected account and attachment through a PaymentIntent or SetupIntent. (L454–470)\n- The guide advised blocking new Card or Source creation in the Dashboard and monitoring errors. Enforcement could be disabled temporarily to fix remaining creation paths. Separately, the existing-Card migration tool was in private preview and was not generally available. Integrations could still stop creating legacy instruments and Charge-only payments. (L50–52, L472–478)\n- After object migration, the guide directed integrations to find corresponding PaymentMethods through `metadata.migrated_to`, replace legacy property and default references, and stop setting `default_source` on new Customers, Subscriptions and Invoices. The parameter tables mapped creation, updates, payment, listing and retrieval. (L480–531)\n\n## Related\n\n- [[stripe]]\n- [[stripe-payment-methods]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-methods-migrate-from-legacy-cards-sources-2026-11-07|payments/payment-methods/migrate-from-legacy-cards-sources · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "A `PaymentIntent` doesn’t automatically use the customer’s default source.",
+            "location": "L92"
+          },
+          {
+            "text": "However, Stripe doesn’t recommend handling raw card data, which requires PCI compliance.",
+            "location": "L96"
+          },
+          {
+            "text": "The object hierarchy overrides `PaymentMethod` precedence.",
+            "location": "L406"
+          },
+          {
+            "text": "Changes to either of them don’t affect the other.",
+            "location": "L468"
+          },
+          {
+            "text": "For any references to specific `Card` or `Source` objects, you can use the `metadata.migrated_to` property to identify the corresponding `PaymentMethod` object.",
+            "location": "L484"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "payments-payment-methods-migrate-from-legacy-cards-sources",
+              "target_path": "wiki/concepts/stripe-payment-methods.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-payments-payment-methods-migrate-from-legacy-cards-sources]] — November 2026 legacy card migration guide covering the transition to PaymentIntents and PaymentMethods, mixed billing defaults, Connect cloning and private-preview Card migration.\n\n> [!warning] Contradiction\n> The migration guide required explicit selection of the default source despite the PaymentIntent Create API fallback. Its general Customer attachment rule was qualified by automatic attachment and a one-off payment example. See [[source-stripe-payments-payment-methods-migrate-from-legacy-cards-sources]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide’s explicit default-source instruction conflicts with the PaymentIntent Create API fallback.",
+                "The guide’s broad Customer attachment requirement is qualified by automatic attachment on confirmation and its one-off payment example."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-payments-payment-methods-migrate-from-legacy-cards-sources-2026-11-07.md",
+        "raw_sha256": "b21c5526cd93e0296fea9967e2ab0f743bf39f2af6955ba4bf65d97a8cf0fc7c",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "A `PaymentIntent` doesn’t automatically use the customer’s default source.",
+          "line": 92
+        },
+        {
+          "text": "However, Stripe doesn’t recommend handling raw card data, which requires PCI compliance.",
+          "line": 96
+        },
+        {
+          "text": "The object hierarchy overrides `PaymentMethod` precedence.",
+          "line": 406
+        },
+        {
+          "text": "Changes to either of them don’t affect the other.",
+          "line": 468
+        },
+        {
+          "text": "For any references to specific `Card` or `Source` objects, you can use the `metadata.migrated_to` property to identify the corresponding `PaymentMethod` object.",
+          "line": 484
+        }
+      ],
+      "input": {
+        "job_id": "payments-payment-methods-migrate-from-legacy-cards-sources",
+        "canonical_url": "https://docs.stripe.com/payments/payment-methods/migrate-from-legacy-cards-sources",
+        "raw_path": "raw/stripe-payments-payment-methods-migrate-from-legacy-cards-sources-2026-11-07.md",
+        "raw_sha256": "b21c5526cd93e0296fea9967e2ab0f743bf39f2af6955ba4bf65d97a8cf0fc7c",
+        "complete_lines": [
+          1,
+          531
+        ],
+        "target": "wiki/sources/source-stripe-payments-payment-methods-migrate-from-legacy-cards-sources.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-payment-methods.md",
+        "concept_sha256": "52b482c872fe602bff88d2a35b6653abffb52e5237e03124cc4ee5190c263d3f",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

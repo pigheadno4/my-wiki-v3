@@ -58,3 +58,16 @@ Multi-platform integration guide for accepting PayPal payments via Stripe. Cover
 ## Raw Sources
 
 - [[stripe-paypal-accept-payment-2025]] — verbatim multi-platform guide (1,609 lines); 14 italic fixes
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-paypal-accept-a-payment-2026-11-07|payments/paypal/accept-a-payment · 2026-11-07]] — Accepting a PayPal payment with Checkout, Elements (Checkout Sessions API or Payment Intents API), Direct API, or mobile (iOS, Android and React Native)
+  - Checkout `?payment-ui=checkout` (uncollected)
+  - Checkout Sessions API `?payment-ui=elements&api-integration=checkout` (uncollected)
+  - Payment Intents API `?payment-ui=elements&api-integration=paymentintents` (uncollected)
+  - Direct API `?payment-ui=direct-api` (uncollected)
+  - iOS `?payment-ui=mobile&platform=ios` (uncollected)
+  - Android `?payment-ui=mobile&platform=android` (uncollected)
+  - React Native `?payment-ui=mobile&platform=react-native` (uncollected)

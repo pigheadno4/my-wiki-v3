@@ -93,6 +93,23 @@ See [[stripe-dynamic-payment-methods]] for the AI-driven dynamic selection syste
 
 ## Sources
 
+- [[source-stripe-payments-payment-methods-migrate-from-legacy-cards-sources]] — November 2026 legacy card migration guide covering the transition to PaymentIntents and PaymentMethods, mixed billing defaults, Connect cloning and private-preview Card migration.
+
+> [!warning] Contradiction
+> The migration guide required explicit selection of the default source despite the PaymentIntent Create API fallback. Its general Customer attachment rule was qualified by automatic attachment and a one-off payment example. See [[source-stripe-payments-payment-methods-migrate-from-legacy-cards-sources]].
+
+- [[source-stripe-payments-unionpay]] — November 2026 UnionPay guide covering Apple Pay on the web, eligible Stripe account locations, managed and custom wallet requests, and the setup-only exclusion.
+
+> [!warning] Contradiction
+> The November 7 guide qualifies automatic handling. Stripe stores and returns a TLID when Mastercard supplies it. The automatic merchant-initiated transmission guidance covers cards originally saved on Stripe. See [[source-stripe-mastercard-tlid]].
+
+
+- [[source-stripe-open-banking]] — Related navigation — November 2026 open banking overview covering PSD2 account access, AISP and PISP permissions, and regional API documentation for Payments, Issuing and FinancialAccounts-based products.
+- [[source-stripe-payments-aeon-pay]] — November 7, 2026 early-access guide for AEON Pay, a digital wallet in Japan, covering eligibility review and conditional waitlisting.
+- [[source-stripe-payments-au-pay]] — November 7, 2026 overview of Japan’s au PAY digital wallet and Stripe’s eligibility-based early-access waitlist.
+- [[source-stripe-mastercard-tlid]] — November 2026 Mastercard TLID guide covering processor deadlines, Charge retrieval and automatic MIT transmission for cards originally saved on Stripe. Users might need to supply TLIDs that Stripe lacks.
+
+
 - [[source-stripe-payment-methods-overview]] — May and November payment method families, regional use and dated Dashboard activation, with exact eligibility routed to method guides
 - [[source-stripe-payment-methods]] — April and November Payment Methods API guides on PaymentMethod roles, customer actions, immediate versus delayed outcomes, and verified webhook handling
 - [[source-stripe-payment-method-integration-options]] — Dated web comparison, Dashboard and code boundaries, versioned allowlists, compatibility, order and wallet registration

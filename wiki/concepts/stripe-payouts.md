@@ -136,6 +136,22 @@ The November 7, 2026 [[source-stripe-api-balance-transactions-object|Balance Tra
 
 ## Sources
 
+- [[source-stripe-payouts-instant#November 2026 · payouts/instant-payouts-with-advance-funding]] — November 2026 Instant Payouts advance-funding guide covering dated pending balance debits, reversals, negative balances and reconciliation by payout token.
+
+> [!warning] Contradiction
+> The guide specifies offsetting reversals of `advance` and `advance_funding` entries after failure or cancellation. The concept’s claim that all transactions reverse exceeds that documented scope. See [[source-stripe-payouts-instant#November 2026 · payouts/instant-payouts-with-advance-funding]].
+
+- [[source-stripe-payouts-multicurrency#November 2026 · payouts/multi-currency-settlement]] — November 2026 account-level multi-currency settlement guide covering presentment, currency setup, payout minimums and non-primary settlement fees.
+
+> [!warning] Contradiction
+> The earlier no-FX-fees wording needs qualification. Avoiding conversion could save FX fees, while settlement into a non-primary currency incurred the applicable fee at settlement. See [[source-stripe-payouts-multicurrency#November 2026 · payouts/multi-currency-settlement]].
+
+- [[source-stripe-payouts-trace-ids#November 2026 · payouts/trace-id]] — November 2026 guide to payout Trace ID retrieval, status changes, bank inquiries and destination exceptions.
+
+- [[source-stripe-no-code-payout]] — November 2026 no-code Connect guide to funding a platform balance and paying connected accounts through the Dashboard, a separate flow from collecting subscription fees from connected account balances.
+- [[source-stripe-payments-balances]] — November 7, 2026 guide to Stripe balance availability, country and payment method settlement schedules, eligible faster access options and negative balance management.
+
+
 - [[source-stripe-payouts]] — payout timing, schedule options, multi-currency, 80+ country bank account tables
 - [[source-stripe-payouts-reconciliation]] — reconciliation: API flow, BalanceTransaction types, expand pattern
 - [[source-stripe-payouts-trace-ids]] — Trace IDs: 3 statuses, access methods, unsupported countries

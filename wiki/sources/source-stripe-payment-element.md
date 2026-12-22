@@ -2,15 +2,34 @@
 title: "Stripe Payment Element"
 type: source
 date_ingested: 2026-04-21
-date_updated: 2026-12-02
+date_updated: 2026-12-21
 original_format: notes
+canonical_url: "https://docs.stripe.com/payments/payment-element"
 raw_files:
+  - "stripe-payments-payment-element-2026-11-07.md"
   - "stripe-changelog-dahlia-2026-03-25-disallow-booleans-for-radios-2026-11-07.md"
   - "stripe-changelog-clover-2025-09-30-stripejs-deprecated-elements-removal-2026-11-07.md"
   - "stripe-changelog-basil-2025-03-31-default-layout-of-payment-element-2026-11-07.md"
   - "stripe-payment-element-2025.md"
 tags: [stripe, payment-element, elements, dynamic-payment-methods, appearance-api, link, express-checkout, layout]
 ---
+
+## November 2026 · payments/payment-element
+
+The November 7, 2026 web guide described the Payment Element as an embeddable component that supported more than 100 payment methods, validated input and handled errors. It recommended Checkout Sessions for most integrations and described Payment Intents for businesses that needed to manage their own checkout logic.
+
+- Checkout Sessions supported basic payments with `price_data` and full checkout with line items, tax, discounts, shipping and subscriptions. Adaptive Pricing was exclusive to Checkout Sessions. With Payment Intents, the business supplied the final amount and implemented checkout features itself, including currency conversion. (L9, L13–29)
+- With Checkout Sessions and `ui_mode: "elements"`, the client secret initialized Checkout. The React example imported from `@stripe/react-stripe-js/checkout`, passed the secret to `CheckoutElementsProvider` and confirmed with `checkout.confirm()`. The HTML example used `stripe.initCheckoutElementsSdk({clientSecret: promise})`, created and mounted the Payment Element, then awaited `checkout.loadActions()` and called `actions.confirm()` on the returned actions. (L9)
+- The separate layout and appearance examples used `stripe.elements({ clientSecret, appearance })`, while the business-name example used `stripe.elements(appearance, clientSecret)`. These examples did not establish that the two signatures were interchangeable. (L80–82, L144–146, L162–165)
+- Stripe enabled some payment methods by default and said it might enable others after notifying the business. Businesses could enable or disable methods in the Dashboard. Dynamic payment methods could prioritize options using customer location, currency and transaction amount. (L45–53)
+- The November form illustration labeled the contact component Contact Details Element. The earlier example used Link Authentication Element. The illustration did not establish a rename or replacement. (L34–39)
+- Automatic error handling covered localized messages shown to customers during client confirmation for the 17 listed decline codes. The guide directed readers to separate error-code and error-handling references for other errors. (L182–202)
+- Both migration routes replaced the Card Element or individual payment method Elements. Stripe recommended the Checkout Sessions route for built-in checkout features. Businesses retaining their own checkout logic could continue with Payment Intents or Setup Intents, with separate paths for accepting payments and saving details for future use. (L206–208)
+
+> [!warning] Contradiction
+> The earlier source called its table “All 8 Options.” The November guide explicitly said the list was incomplete. The eight entries describe selected options only. (L153, L168–178)
+
+- [[stripe]]
 
 ## Summary
 
@@ -117,9 +136,15 @@ When combined with **Express Checkout Element**: wallets (Apple Pay, Google Pay)
 
 ## Raw Sources
 
+- [[raw/stripe-payments-payment-element-2026-11-07|payments/payment-element · 2026-11-07]]
+
 - [[raw/stripe-changelog-dahlia-2026-03-25-disallow-booleans-for-radios-2026-11-07|March 2026 Dahlia Stripe.js Payment Element radio values changelog]]
 - [[raw/stripe-changelog-clover-2025-09-30-stripejs-deprecated-elements-removal-2026-11-07|September 30, 2025 Clover Stripe.js deprecated Element removal changelog]]
 - [[raw/stripe-changelog-basil-2025-03-31-default-layout-of-payment-element-2026-11-07|March 2025 Basil Payment Element layout defaults changelog]]
 - [[stripe-payment-element-2025]] — Payment Element: layout (3 options), Appearance API, 8 options, element combining, dynamic payment methods, 17 auto-handled error codes (4 CDN images)
 - [[stripe-payment-element-billing-details-2025]] — Billing details control: auto/never/if_required modes, never requires manual confirm injection, if_required trade-offs
 - [[stripe-payment-element-saved-payment-methods-2025]] — Saved PMs: allow_redisplay, CVC re-collection, subscription removal warning, unspecified legacy PMs, consent override
+
+## Related raw API references
+
+- [[raw/stripe-payments-advanced-payment-methods-manage-2026-11-07|payments/advanced/payment-methods/manage · 2026-11-07]]

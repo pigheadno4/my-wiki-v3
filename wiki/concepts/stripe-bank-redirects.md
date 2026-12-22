@@ -42,6 +42,10 @@ The May FPX legacy Elements guide said Billing and recurring/additional payments
 
 ## Sources
 
+- [[source-stripe-payments-sofort-replace]] — November 7, 2026 SOFORT discontinuation and replacement guide covering integration removal, existing SEPA mandates and alternatives including Klarna pay in full.
+
+- [[source-stripe-payments-giropay]] — Deprecated giropay overview covering the June 2024 cutoff, historical bank redirect flow, eligibility, chargebacks and refund deadline.
+
 - [[source-stripe-bank-redirects]] — May 3 and November 7, 2026 product/API matrices: method-specific footnotes, BLIK and Bancontact changes, and TWINT's November row omission
 - [[source-stripe-bancontact]] — Bancontact overviews (2026-05-03 and 2026-11-07): updated refund and eligibility boundaries and dated setup conflict
 - [[source-stripe-blik]] — May 3 and November 7, 2026 BLIK overviews: reusable mandate path, operational limits, and route-specific support qualifications

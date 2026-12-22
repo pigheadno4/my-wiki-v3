@@ -114,3 +114,7 @@ For those two components, dismissal can send `cancel` after `confirm` in some br
 ## Raw Sources
 
 - [[raw/stripe-js-custom-checkout-2026-11-07|Stripe.js Checkout Sessions browser SDK chapter (2026-11-07)]]
+
+## Related raw API references
+
+- [[raw/stripe-payments-advanced-dynamically-update-discounts-2026-11-07|payments/advanced/dynamically-update-discounts · 2026-11-07]]

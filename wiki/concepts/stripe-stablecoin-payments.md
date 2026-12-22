@@ -55,6 +55,11 @@ Check status: `account.capabilities.crypto_payments = 'active'`.
 
 ## Sources
 
+- [[source-stripe-crypto-deposit-mode#November 2026 · payments/deposit-mode-stablecoin-payments]] — November 2026 API-only deposit mode guide covering US business eligibility, USDC deposit addresses, PaymentIntent validation, refunds and sandbox simulation.
+
+> [!warning] Contradiction
+> The May and November guides specify different required preview versions. The November lifecycle leaves unresolved when the PaymentIntent remains in `requires_action` despite the documented success sequence. See [[source-stripe-crypto-deposit-mode#November 2026 · payments/deposit-mode-stablecoin-payments]].
+
 - [[source-stripe-stablecoin-payments]] — May and November 2026 direct Crypto overviews with dated eligibility, presentment and settlement, checkout token networks, product-matrix differences, refunds and Connect activation.
 - [[source-stripe-stablecoins-on-link]] — separate Link funding path and dated eligibility, wallet selection and USD Stripe-balance settlement
 - [[source-stripe-accept-stablecoin-payments]] — dated May 2026 bundled integration guide: Dashboard request/review/approval, default dynamic methods for eligible customers, Checkout, Elements with Checkout Sessions API, Elements with Payment Intents API, Direct API, iOS, Android, and MetaMask + Polygon Amoy test examples. The November 2026 base page indexes those six variants but their current detailed content was not captured; its index alone does not refresh route behavior or account access.

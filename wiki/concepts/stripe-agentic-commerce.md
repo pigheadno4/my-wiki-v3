@@ -126,6 +126,9 @@ See [[source-stripe-mcp-monetize]] for the full feature comparison.
 
 ## Sources
 
+- [[source-stripe-mcp]] — Related guide from November 7, 2026 on Stripe’s own MCP server for agent access to Stripe APIs and knowledge searches, including authentication and Dashboard approval.
+
+
 - [[source-stripe-agentic-commerce-for-sellers]] — seller integration guide: catalog feed upload, order fulfillment, hooks, manual capture
 - [[source-stripe-agentic-commerce-custom-integration]] — custom integration (third-party processors): reverse API hooks, SPT resolve, payment recording
 - [[source-stripe-mcp-monetize]] — MCP app monetization: Redirect vs Instant Checkout (OpenAI private beta) comparison

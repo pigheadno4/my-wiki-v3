@@ -1,0 +1,226 @@
+{
+  "order": {
+    "job_id": "reports-balance-transaction-types",
+    "canonical_url": "https://docs.stripe.com/reports/balance-transaction-types",
+    "raw_path": "raw/stripe-reports-balance-transaction-types-2026-11-07.md",
+    "raw_sha256": "db17bc36afa92400ec9b3a665d07345f37facbe7aa9dbbadaa7f3c8e978bbe27",
+    "raw_lines": 225,
+    "complete_lines": [
+      1,
+      225
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-financial-reporting",
+      "stripe-bank-reconciliation",
+      "stripe-payouts",
+      "stripe-balance-pay",
+      "stripe-customer-balance",
+      "stripe-balance-debit-agreements",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-api-reporting-report-run",
+      "source-stripe-api-reporting-report-type",
+      "source-stripe-plan-integration-get-started-reporting-reconciliation",
+      "source-stripe-api-balance",
+      "source-stripe-api-balance-balance-object",
+      "source-stripe-api-events-types",
+      "source-stripe-balance-pay",
+      "source-stripe-customer-balance"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "reports-balance-transaction-types",
+          "start": 1797863775.9769118,
+          "end": 1797863818.1650739,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 42.188162088394165,
+          "bytes": 37506,
+          "usage": {
+            "input_tokens": 25698,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1037,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ad3c249d9bd3d639b0db3ba586d15fe8acb5f121799a0284e04f5cf783e99802",
+          "session_sha256": "01f6a1ed2c6be15043de1486ccc120dae727b4209e13235d3005e9d4a7358116",
+          "answer_sha256": "7675f7dbc7b1c9ebf1141d024a92b9b05a21854c889e49aa8a0cd5e1e835aa1a"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "To classify transactions for [accounting purposes](https://docs.stripe.com/reports/reporting-categories.md), use the `reporting_category` field instead of the `type` field.",
+              "location": "L15"
+            },
+            {
+              "text": "If you’re not using the Connect API or Issuing API, your balance transactions belong in the first two groups (“related to charges and payments” or “related to Stripe balance changes”).",
+              "location": "L27"
+            },
+            {
+              "text": "The returned funds are represented as a Balance transaction with the type `payment_refund`.",
+              "location": "L45"
+            },
+            {
+              "text": "In the past, Connect platform fee refunds were represented as adjustments.",
+              "location": "L71"
+            },
+            {
+              "text": "Transfer failures add to your platform’s balance and subtract from the connected account’s balance.",
+              "location": "L215"
+            }
+          ],
+          "title": "Balance transaction types",
+          "summary": "The November 7, 2026 guide described how balance transaction types identify the activity behind funds moving through a Stripe account, including payments, balance changes, Issuing, Connect and Fee Credits. It recommended balance transactions as a starting point for reporting and `reporting_category` for accounting classification instead of `type`.",
+          "details": "- Payments initially appeared as `pending` after Stripe fees and became `available` according to settlement timing, which could vary by market, payment method or transaction type. `status` indicated the balance state. The `source` field identified the related Stripe object, and Sigma supported joins through `source_id` (L9–21).\n- `charge` identified a successful credit card charge and `payment` a successful local payment method charge. For delayed notification methods, an initial pending `payment` could be followed by `payment_failure_refund` if the payment failed. `payment_reversal` removed previously credited merchant funds following a banking partner debit or failure (L33–48).\n- `payment_refund` covered initiation of a local payment method refund and `refund` initiation of a credit card refund. With separate authorization and partial capture, the guide showed a `charge` for the full authorization and a `refund` for the uncaptured portion (L42–53).\n- The guide gave overlapping descriptions of funds returned after a refund failed. It listed `payment_refund` for bank or issuer processing problems, `refund_failure` for failed credit card refunds and `adjustment` for bank or issuer failures where the description identified the refund. It gave no rule for choosing among these descriptions (L45, L55–58, L64–67).\n- Dispute deductions and returns after a dispute win appeared as `adjustment` entries with a dispute as the source. The guide described software and service fees and Connect platform fee refunds as historical uses of `adjustment`. It separately listed `stripe_fee` and `application_fee_refund` for those activities (L68–73, L150–151, L197–198).\n- `advance` credited a new settlement date and `advance_funding` debited the original date. The guide also covered Brazilian anticipation loan repayments, balance transfers, currency conversions, network reserves and customer funds unreconciled for more than 90 days (L75–115).\n- A `payout` moved funds to a bank account. Cancellation or failure returned funds to the Stripe balance. For Stripe reserves, `reserved_funds` recorded the account debit and later credit, while `reserve_hold` credited the reserve balance and `reserve_release` debited it. Fee, tax and top-up entries appear at L150–166 (L117–139).\n- For Issuing, an approved authorization held funds until capture or void. Capture released the hold through `issuing_authorization_release` and simultaneously deducted the purchase through `issuing_transaction`. The guide separately identified dispute returns, provisional credits and their reversals (L168–188).\n- For Connect, `reserve_transaction` temporarily held platform funds when a connected account went negative and released a corresponding amount as the deficit shrank. After 180 days of a negative balance, `connect_collection_transfer` moved platform funds to bring that account to zero (L190–206).\n- A Connect `transfer` moved platform funds to a connected account. Both `transfer_failure` and `transfer_refund` increased the platform balance and reduced the connected account balance. The latter covered platform reversals and reversals caused by failed delayed notification payments (L208–218).\n- The guide placed accounts using neither Connect nor Issuing in the first two groups only. It also listed a separate Fee Credits group with `fee_credit_funding` for credit creation, without explaining how that group fit the earlier qualification (L25–27, L220–225).",
+          "concept_note": "November 2026 balance transaction type guide covering activity triggers, account balance effects and accounting classification.",
+          "warnings": [
+            "The guide gave overlapping refund failure descriptions without specifying how to select a single transaction type.",
+            "The guide did not reconcile its two-group qualification for accounts using neither Connect nor Issuing with the separate Fee Credits group."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "reports-balance-transaction-types",
+          "start": 1797863818.167799,
+          "end": 1797863835.586936,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 17.419137001037598,
+          "bytes": 41979,
+          "usage": {
+            "input_tokens": 26699,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 108,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "72d8b2e6e91dd2887bafce60edbb79c91046a8c4feb497ae2ef07054f86ce42a",
+          "session_sha256": "d81f7a8dfececcc29d69e0a2161a5fffae5897bd2bfad230eedf32fea61775ac",
+          "answer_sha256": "7951ca498f96fb359514b5eb3f3e0bed2acbdba8d06a3d0ee96047944369d1ab"
+        },
+        "result": {
+          "job_id": "reports-balance-transaction-types",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November source accurately summarizes the documented transaction triggers and balance effects, preserves the accounting field distinction and historical adjustment examples, and explicitly identifies both unresolved qualifications. The five quotes match the supplied raw. The reciprocal link is relevant and correctly placed under Sources in the financial reporting concept.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "reports-balance-transaction-types"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "reports-balance-transaction-types",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Balance transaction types\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/reports/balance-transaction-types\"\nraw_files:\n  - \"stripe-reports-balance-transaction-types-2026-11-07.md\"\ntags: [stripe, financial-reporting]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how balance transaction types identify the activity behind funds moving through a Stripe account, including payments, balance changes, Issuing, Connect and Fee Credits. It recommended balance transactions as a starting point for reporting and `reporting_category` for accounting classification instead of `type`.\n\n## Key takeaways and detail locators\n\n- Payments initially appeared as `pending` after Stripe fees and became `available` according to settlement timing, which could vary by market, payment method or transaction type. `status` indicated the balance state. The `source` field identified the related Stripe object, and Sigma supported joins through `source_id` (L9–21).\n- `charge` identified a successful credit card charge and `payment` a successful local payment method charge. For delayed notification methods, an initial pending `payment` could be followed by `payment_failure_refund` if the payment failed. `payment_reversal` removed previously credited merchant funds following a banking partner debit or failure (L33–48).\n- `payment_refund` covered initiation of a local payment method refund and `refund` initiation of a credit card refund. With separate authorization and partial capture, the guide showed a `charge` for the full authorization and a `refund` for the uncaptured portion (L42–53).\n- The guide gave overlapping descriptions of funds returned after a refund failed. It listed `payment_refund` for bank or issuer processing problems, `refund_failure` for failed credit card refunds and `adjustment` for bank or issuer failures where the description identified the refund. It gave no rule for choosing among these descriptions (L45, L55–58, L64–67).\n- Dispute deductions and returns after a dispute win appeared as `adjustment` entries with a dispute as the source. The guide described software and service fees and Connect platform fee refunds as historical uses of `adjustment`. It separately listed `stripe_fee` and `application_fee_refund` for those activities (L68–73, L150–151, L197–198).\n- `advance` credited a new settlement date and `advance_funding` debited the original date. The guide also covered Brazilian anticipation loan repayments, balance transfers, currency conversions, network reserves and customer funds unreconciled for more than 90 days (L75–115).\n- A `payout` moved funds to a bank account. Cancellation or failure returned funds to the Stripe balance. For Stripe reserves, `reserved_funds` recorded the account debit and later credit, while `reserve_hold` credited the reserve balance and `reserve_release` debited it. Fee, tax and top-up entries appear at L150–166 (L117–139).\n- For Issuing, an approved authorization held funds until capture or void. Capture released the hold through `issuing_authorization_release` and simultaneously deducted the purchase through `issuing_transaction`. The guide separately identified dispute returns, provisional credits and their reversals (L168–188).\n- For Connect, `reserve_transaction` temporarily held platform funds when a connected account went negative and released a corresponding amount as the deficit shrank. After 180 days of a negative balance, `connect_collection_transfer` moved platform funds to bring that account to zero (L190–206).\n- A Connect `transfer` moved platform funds to a connected account. Both `transfer_failure` and `transfer_refund` increased the platform balance and reduced the connected account balance. The latter covered platform reversals and reversals caused by failed delayed notification payments (L208–218).\n- The guide placed accounts using neither Connect nor Issuing in the first two groups only. It also listed a separate Fee Credits group with `fee_credit_funding` for credit creation, without explaining how that group fit the earlier qualification (L25–27, L220–225).\n\n## Related\n\n- [[stripe]]\n- [[stripe-financial-reporting]]\n\n## Raw Sources\n\n- [[raw/stripe-reports-balance-transaction-types-2026-11-07|reports/balance-transaction-types · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "To classify transactions for [accounting purposes](https://docs.stripe.com/reports/reporting-categories.md), use the `reporting_category` field instead of the `type` field.",
+            "location": "L15"
+          },
+          {
+            "text": "If you’re not using the Connect API or Issuing API, your balance transactions belong in the first two groups (“related to charges and payments” or “related to Stripe balance changes”).",
+            "location": "L27"
+          },
+          {
+            "text": "The returned funds are represented as a Balance transaction with the type `payment_refund`.",
+            "location": "L45"
+          },
+          {
+            "text": "In the past, Connect platform fee refunds were represented as adjustments.",
+            "location": "L71"
+          },
+          {
+            "text": "Transfer failures add to your platform’s balance and subtract from the connected account’s balance.",
+            "location": "L215"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "reports-balance-transaction-types",
+              "target_path": "wiki/concepts/stripe-financial-reporting.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-reports-balance-transaction-types]] — November 2026 balance transaction type guide covering activity triggers, account balance effects and accounting classification.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide gave overlapping refund failure descriptions without specifying how to select a single transaction type.",
+                "The guide did not reconcile its two-group qualification for accounts using neither Connect nor Issuing with the separate Fee Credits group."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-reports-balance-transaction-types-2026-11-07.md",
+        "raw_sha256": "db17bc36afa92400ec9b3a665d07345f37facbe7aa9dbbadaa7f3c8e978bbe27",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "To classify transactions for [accounting purposes](https://docs.stripe.com/reports/reporting-categories.md), use the `reporting_category` field instead of the `type` field.",
+          "line": 15
+        },
+        {
+          "text": "If you’re not using the Connect API or Issuing API, your balance transactions belong in the first two groups (“related to charges and payments” or “related to Stripe balance changes”).",
+          "line": 27
+        },
+        {
+          "text": "The returned funds are represented as a Balance transaction with the type `payment_refund`.",
+          "line": 45
+        },
+        {
+          "text": "In the past, Connect platform fee refunds were represented as adjustments.",
+          "line": 71
+        },
+        {
+          "text": "Transfer failures add to your platform’s balance and subtract from the connected account’s balance.",
+          "line": 215
+        }
+      ],
+      "input": {
+        "job_id": "reports-balance-transaction-types",
+        "canonical_url": "https://docs.stripe.com/reports/balance-transaction-types",
+        "raw_path": "raw/stripe-reports-balance-transaction-types-2026-11-07.md",
+        "raw_sha256": "db17bc36afa92400ec9b3a665d07345f37facbe7aa9dbbadaa7f3c8e978bbe27",
+        "complete_lines": [
+          1,
+          225
+        ],
+        "target": "wiki/sources/source-stripe-reports-balance-transaction-types.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-financial-reporting.md",
+        "concept_sha256": "0d28b07788f7293fd40b11840038a33a35953ffa33bc7a08d6d961aa3eca7aba",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

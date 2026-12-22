@@ -2,7 +2,103 @@
 
 > This rule governs answering questions and filing the result as a comparison or analysis page. You arrived here from the CLAUDE.md Workflow Index.
 
-**Flow**: Wiki summaries first (fast) → raw files for depth (fallback) → sweep for gaps → synthesize → optionally file.
+Choose the evidence route before reading summaries. For a precise question about
+one indexed API operation or object, use [direct API lookup](#direct-api-lookup).
+For broader questions, follow the [standard steps](#steps) below. Apply the
+[completeness check](#answer-completeness) to both routes before answering.
+
+## Answer completeness
+
+Give the direct answer first. In the same reading pass, check each part of the
+question against the evidence. Include every condition that could change what
+the reader can do or what result to expect. A simple lookup may need only one
+sentence. Let consequential conditions take precedence over a length preference.
+
+- **Permission or eligibility.** Name the actor, scope and prerequisites.
+  State each independent blocker, its trigger and any required order of
+  operations. Saying that restrictions apply leaves the decision incomplete.
+  Distinguish request acceptance or validation from the downstream outcome.
+- **Lifecycle or change.** Use a [before-and-after answer](#before-and-after-answers)
+  when the question asks how a state, rule or documented behavior changes.
+  For a comparison without a time dimension, pair the relevant variants directly.
+- **Responsibility and effects.** Apply the [formal action check](#formal-actions-and-money-movement)
+  when multiple parties can initiate, file, decide or execute different steps.
+
+Read the cited passages in context, including adjacent warnings, lists and
+tables. Verify that the answer itself states the decisive qualifications, even
+when they also appear in a citation. Omit unrelated details. If a material point
+is missing from the summary, consult the relevant full raw under the applicable
+route. If the evidence still falls short, say exactly what remains uncertain.
+Do this check within the answer pass, without a routine second model call.
+
+### Before-and-after answers
+
+Make both sides visible in the answer. For one transition, use a short
+“Before … After …” sentence naming the trigger. When groups or outcomes differ,
+use one bullet or table row per affected group with **Before**, **After** and
+**Effect**. Cite the evidence for both sides. Keep simple lookups direct.
+
+- **Lifecycle.** Start with who could do what in the prior state, including
+  restrictions already in force for each affected subtype. Name the event,
+  resulting state and which actions become available, stay blocked or become
+  irreversible. Show where success, failure, partial completion or an exception
+  leaves the object, including paths that leave its state unchanged.
+- **Change over time.** Label the dates or versions. Pair each relevant old
+  value with its new value for the same group or method. Check the adjacent
+  tables for additions, removals, exclusions and unchanged limits. Give concrete
+  changes to ranges or lists and a precise locator for long lists. Explain how
+  each affects eligibility or outcomes separately from request validation.
+  If either side is undocumented, say which one. A later omission alone cannot
+  establish a change in behavior.
+
+### Formal actions and money movement
+
+Separate the initial request or challenge from the formal action and any
+later decision. Identify who performs each relevant step and where it is
+recorded. State what happens immediately to the payment, then whose funds
+move, in what order and which fees apply to each party. Keep different
+balances and exceptions distinct. Cite the passages that establish the
+actors and effects. Avoid inferring a formal actor from shorthand such as
+“initiates”, a timing table or the party that ultimately decides the case.
+
+When asked who performs a formal financial action, verify the sequence
+against the full dated primary page even if the summary appears sufficient.
+A verified direct API read that covers the action already satisfies this check.
+
+For a standard lookup, identify the relevant overview **before the first
+answer call**. Require one matching provider, topic, date, version, language
+and variant. Verify the canonical URL, raw path, capture date and SHA-256
+against the accepted snapshot. Include the complete verified overview
+alongside the selected summaries and lifecycle guidance in that first call.
+Read the opening paragraphs and the rest of the page in context. Cite the
+dated raw passages for the formal step and its effects, and cite any
+additional qualifications where documented.
+
+Finish in one call when the evidence is sufficient and the citations check
+out. If the match is missing, ambiguous or stale, exclude unverified material
+and follow the standard evidence search. If a conflict, unsupported claim or
+missing citation remains, use a targeted follow-up for that gap. State any
+remaining uncertainty. Do not repeat a successful read of the same overview.
+
+## Direct API lookup
+
+1. Use the provider's applicable website API index. A canonical documentation URL,
+   an exact reference title, or an unambiguous resource and operation can identify
+   the page. Respect the requested date, API version, language, platform and query
+   variants. An example version header cannot establish the page's version.
+2. Require one matching identity and a verified snapshot. Check the canonical URL,
+   date, raw path and SHA-256 against the accepted capture. If the index is missing,
+   ambiguous, stale or inconsistent, return to the standard steps. Exclude suspect
+   entries and disclose any remaining gap.
+3. Read the entire verified raw page and answer in one pass. Skip the catalog,
+   summary search and general raw sweep when this page fully answers the question.
+   Include applicable restrictions, prerequisites and exceptions. Cite the dated
+   raw file and the supporting section or lines. Only the underlying page supplies
+   factual evidence. A lookup never triggers drafting or promotion.
+4. If the page is insufficient or conflicts with other evidence, keep the verified
+   evidence and use the standard steps for the gaps. Start there for cross-provider,
+   multi-operation, version-comparison and integration questions. SDK and repository
+   questions retain the GitHub evidence order below.
 
 ## Steps
 
@@ -13,7 +109,11 @@
 
 3. **Deep dive into raw files when needed**: if the source summary lacks sufficient detail, consult both its factual evidence (`raw_files:` frontmatter and `## Raw Sources`) and its navigation-only `## Related raw API references`. Read the relevant raw file completely for the full original content. Raw files are the source of truth; a related raw reference is not evidence until it has been read.
 
+   Check the provider's API index for relevant unlinked references. Apply the
+   same identity, full-read and citation checks as in direct API lookup.
+
    **Triggers for raw file deep dive**:
+   - Formal financial responsibility or a summary that collapses distinct actors, events or balance movements
    - Query asks for specific code samples, exact parameters, limits, or edge cases not in the summary
    - Summary uses vague language (e.g., "supports multiple methods") but query asks for the exact list
    - Query asks about testing/sandbox details often omitted from summaries
@@ -41,7 +141,8 @@
    Search a related repository only when the documented responsibility boundary requires it. Name the different repository and evidence authority in the answer. Label default-branch or untagged SHA evidence as unreleased.
 
 4. **Sweep unlinked and related raw files**: grep `raw/` for filenames matching the query topic and inspect relevant `## Related raw API references`. Read a relevant unlinked or related raw page completely when the query needs it. Answering from raw does not itself authorize a source-page write. When the raw contributes reusable knowledge, an important boundary, or repeated query value, recommend promotion; ingest begins only after approval.
-5. Synthesize an answer with `[[wikilinks]]` citations to wiki pages.
+5. Cite the wiki pages used with `[[wikilinks]]`. For claims from raw evidence,
+   cite the dated raw file and supporting section or lines directly.
 6. **Offer to file the answer** if it meets any of these criteria:
    - **Comparison**: answer compares two or more platforms/products → offer to file as a **comparison page** in `wiki/comparisons/`.
    - **Cross-cutting**: answer synthesizes 3+ source pages into a unified view → offer to file as an **analysis page** in `wiki/analyses/`.

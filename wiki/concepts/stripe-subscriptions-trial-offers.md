@@ -69,6 +69,11 @@ The [[source-stripe-subscriptions-trial-offers#November 2026 trial-offer compari
 
 ## Sources
 
+- [[source-stripe-payments-checkout-trial-offers]] — November 2026 private preview guide for paid item-level Trial Offers in Stripe-hosted Checkout with flexible billing.
+
+> [!warning] Contradiction
+> The Checkout private preview guide specifies both `subscription_write` and `trial_offer_write` for offer creation without resolving which permission is required. See [[source-stripe-payments-checkout-trial-offers]].
+
 - [[source-stripe-subscriptions-trial-offers]] — full API guide, 4 use cases, status behavior, billing anchor, opt-in pattern
 - [[source-stripe-subscriptions-trial-compliance]] — Visa compliance: 7-day reminder emails, statement descriptor 22-char limit + `* TRIAL OVER`, manual path
 - [[source-stripe-subscriptions-trial-compliance#November 2026 trial compliance guidance]] — November Stripe guidance for card-network documentation, trial reminder and cancellation routes, and descriptor text. The Visa-linked wording belongs to the May capture.

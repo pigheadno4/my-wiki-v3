@@ -1,0 +1,35 @@
+---
+title: "Stripe — Sandbox settings"
+type: source
+date_ingested: 2026-12-21
+original_format: webpage
+canonical_url: "https://docs.stripe.com/sandboxes/dashboard/sandbox-settings"
+raw_files:
+  - "stripe-sandboxes-dashboard-sandbox-settings-2026-11-07.md"
+tags: [stripe, sandboxes]
+---
+
+## Overview
+
+The November 7, 2026 Dashboard guide described how to create a blank sandbox or copy selected live account settings and capabilities, how API versions were selected, and which products required separate sandbox setup. Copied settings and capabilities could diverge from the live account at any time because Stripe did not synchronize them.
+
+## Key takeaways and detail locators
+
+- Leaving **Copy live account to sandbox** enabled supplied placeholder business data in the live account’s country. Disabling it copied nothing and allowed a different country to be set under **Business settings** → **Account details** (L9–23).
+- A copied sandbox inherited the live account’s default API version, while a blank sandbox defaulted to the latest version. Choosing another version at creation changed only the sandbox default. An explicit SDK or `Stripe-Version` request version took precedence (L25–31).
+- The guide listed seven copied account capabilities and warned that some capabilities could not be disabled after activation. It did not identify which were permanent (L37–49).
+- With copying enabled, Stripe copied all Capital and Financial Connections settings. Copied payout settings included enabled currencies, minimum balances, payout schedule, custom start of day, and instant payout settings and thresholds (L73–75, L90–92, L120–132).
+- Billing automations and their states were excluded. Customer portal and custom domains required new domains for testing. Stripe supplied placeholder domains for public business details (L51–71).
+- Connect onboarding Tax options and tax reporting settings copied only if Tax was enabled on the live platform. Testing OAuth redirects and email domains required adding a redirect URI and a new email domain. The separate Tax settings required a new head office address for testing (L77–88, L142–150).
+- Issuing settings copied only if Issuing was enabled on the live platform. Testing authorization webhooks and personalization designs required new endpoints and designs. Issuing digital wallets were unavailable in sandboxes (L94–104).
+- Stripe enabled payment methods that were enabled or pending on the live account, plus unspecified additional methods for testing. Payment method domains required fresh setup. The Checkout and Payment Links conversion testing setting was excluded, and enrollment was handled in the live account (L106–118).
+- Stripe copied no Radar or Sigma settings. The guide described sandbox Sigma use as free and unlimited without an active Sigma plan (L134–140).
+
+## Related
+
+- [[stripe]]
+- [[stripe-sandboxes]]
+
+## Raw Sources
+
+- [[raw/stripe-sandboxes-dashboard-sandbox-settings-2026-11-07|sandboxes/dashboard/sandbox-settings · 2026-11-07]]

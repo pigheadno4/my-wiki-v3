@@ -38,4 +38,14 @@ Stripe Billing Quotes model prices offered to a customer. The [[source-stripe-ap
 
 ## Sources
 
+- [[source-stripe-quotes]] — November 7, 2026 Dashboard and API guide to quote statuses, revision numbering, acceptance outcomes, cancellation and streamed PDF downloads.
+
+> [!warning] Contradiction
+> The no-code subscription instructions described finalization as acceptance, while this guide distinguished an open finalized quote from an accepted quote. See [[source-stripe-quotes]].
+
+- [[source-stripe-quotes-clone]] — November 7, 2026 Dashboard and API guide to quote revisions, automatic cancellation and independent duplication.
+
+- [[source-stripe-no-code-quotes]] — November 7, 2026 no-code Dashboard guide to sending quote PDFs for review and converting accepted quotes into invoices or subscriptions. Its subscription instructions describe finalization as acceptance, while the Quotes API distinguishes an `open` finalized quote from an `accepted` quote.
+
+
 - [[source-stripe-api-quotes]] — 2026-11-07 API family, event triggers, and endpoint routes.

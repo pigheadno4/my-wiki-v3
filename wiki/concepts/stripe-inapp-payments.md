@@ -97,6 +97,17 @@ Stripe provides configurable consent and redisplay controls. The April 2026 mobi
 
 ## Sources
 
+- [[source-stripe-charge-shipping#November 2026 · payments/mobile/charge-shipping]] — November 2026 mobile shipping guide covering merchant-calculated shipping, Payment Element collection and server-side processing of a single total.
+- [[source-stripe-inapp-payment-element#November 2026 · payments/mobile/embedded]] — November 2026 mobile Payment Element overview for iOS, Android and React Native, covering embedded selection, saved-method controls, tap-to-add private preview and address autocomplete.
+
+> [!warning] Contradiction
+> The overview claimed automatic consent collection ensured global compliance, while the mobile saving guidance retained merchant responsibility for applicable rules and purpose-specific consent. See [[source-stripe-inapp-payment-element#November 2026 · payments/mobile/embedded]].
+
+- [[source-stripe-payments-mobile-embedded-tap-to-add]] — November 2026 Android private preview guide for saving tapped NFC cards through the embedded Payment Element, including Terminal setup, the server-side SetupIntent and reader testing.
+- [[source-stripe-payments-mobile-migrating-to-mobile-payment-element-from-basic-integration]] — November 2026 Basic Integration migration guide covering the iOS, Android and React Native SDK support cutoff and the iOS and Android checkout and wallet paths to Payment Sheet.
+- [[source-stripe-payments-mobile-quickstart]] — November 2026 native iOS and Android PaymentSheet quickstart covering server-created PaymentIntents, client confirmation, delayed payment outcomes and optional payment method reuse.
+- [[source-stripe-payments-mobile-tap-to-add]] — November 2026 Android Payment Sheet private-preview guide for NFC card saving with Terminal and a server-created SetupIntent.
+
 - [[source-stripe-inapp-payments-overview]] — April and November 2026 native overview. The November tap-to-add private preview has separate Payment Sheet and Payment Element routes for compatible NFC Android devices, with access-request and versioned SetupIntent details.
 - [[source-stripe-inapp-payment-sheet]] — April and November 2026 Payment Sheet guides for layout, appearance, saved methods, customer identity and billing address collection. The linked Tap to Add guide describes the separate request-access Android NFC private preview.
 - [[source-stripe-inapp-appearance-api]] — Mobile Appearance API: fonts (family + sizeScaleFactor), colors (categories), shapes, primary button; dark mode patterns per platform

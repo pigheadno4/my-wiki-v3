@@ -7,9 +7,17 @@ tags: [stripe, checkout, checkout-sessions, payment-element, adaptive-pricing, e
 
 ## Stripe Checkout
 
+> [!warning] Contradiction
+> The integration comparison describes the API path. The November 7 Checkout studio guide also describes a no-code Dashboard workflow. See [[source-stripe-payments-checkout-studio]].
+
+
 Stripe's low/no-code hosted or embedded payment form, built on the Checkout Sessions API. Peer product to [[stripe-payment-links]] — Checkout requires a website but offers deeper integration and customization; Payment Links work without a website at all.
 
 ## Two UI Options
+
+> [!warning] Contradiction
+> The April comparison below covers two options. The November 7 overview distinguishes Full page, Embedded form and Elements. Embedding a Full page is distinct from choosing Embedded form. See [[source-stripe-build-payments-page]].
+
 
 | | Checkout Page (Recommended) | Checkout Elements |
 | --- | --- | --- |
@@ -230,7 +238,7 @@ The November 7, 2026 [[source-stripe-elements-advanced-payments|Advanced Element
 - **Save during payment**: two strategies — (1) `payment_intent_data.setup_future_usage: 'off_session'` (saves, won't prefill, `allow_redisplay: 'limited'`); (2) `saved_payment_method_options.payment_method_save: 'enabled'` (customer checkbox, prefills, `allow_redisplay: 'always'`); requires `customer_creation: 'always'` if no existing customer; consult legal team (GDPR)
 - **Optional items**: `optional_items` array (same structure as `line_items`); up to 10; supports `adjustable_quantity`; customers can always remove; incompatible with upsells, custom amounts, `setup` mode, recurring in payment mode; cross-sells (product catalog-based) auto-appear but disappear when `optional_items` is explicitly set
 - **Phone number collection**: `phone_number_collection: { enabled: true }` — required field; `payment`/`subscription` modes only (not `setup`); E.164 format guaranteed except wallets; retrievable from `Account.contact_phone`, `Customer.phone`, or `CheckoutSession.customer_details.phone`
-- **Name collection**: `name_collection` with `business` and/or `individual` sub-objects; first-class top-level fields (separate from billing/shipping names); required business name disables express checkout buttons; `Customer.name` auto-set from business_name or individual_name
+- **Name collection**: `name_collection` with `business` and/or `individual` sub-objects; first-class top-level fields (separate from billing/shipping names); in the Elements integration a required business name may reposition or disable express checkout buttons ([[source-stripe-payments-advanced-collect-names]]); `Customer.name` auto-set from business_name or individual_name
 - **Promotional email consent**: `consent_collection: { promotions: 'auto' }` adds a jurisdiction-aware checkbox; consent stored in `CheckoutSession.consent.promotions`; retrieve via `checkout.session.completed` webhook
 - **Custom fields**: `custom_fields` array on session create; up to 3; types: `text` (255 chars), `numeric` (255 digits), `dropdown` (200 options); not in `setup` mode; optional, default values, min/max length; retrieved via `checkout.session.completed` webhook
 - **Custom text**: `custom_text` param; 4 placements (`shipping_address`, `submit`, `after_submit`, `terms_of_service_acceptance`); up to 1200 chars; Markdown supported
@@ -252,7 +260,6 @@ The November 7, 2026 [[source-stripe-elements-advanced-payments|Advanced Element
 - [[raw/stripe-js-custom-checkout-update-phone-number-2026-11-07]] — November 2026 raw reference — Update the Customer's phone number.
 
 - [[raw/stripe-js-custom-checkout-update-shipping-option-2026-11-07]] — November 2026 raw reference — Update the selected shipping option.
-
 
 ## Server SDK 23.2.0: Automatic-Tax Address Precision
 
@@ -360,6 +367,81 @@ The APIs remain private preview. Host visibility/resume and per-controller confi
 - [[source-stripe-build-payments-page]] — Checkout Page vs Elements comparison table
 
 ## Sources
+
+- [[source-stripe-checkout-elements-quickstart#November 2026 · payments/quickstart]] — November 7, 2026 Checkout Elements web quickstart covering HTML and React confirmation, Account-based prefill and saving, and return-page status handling.
+
+> [!warning] Contradiction
+> The November quickstart used `useCheckoutElements()` and an initial status lookup. Its `complete` success message and `open` failure description oversimplify Session status. Paid fulfillment requires separate payment-success verification, including delayed outcomes. See [[source-stripe-checkout-elements-quickstart#November 2026 · payments/quickstart]].
+
+- [[source-stripe-payments-checkout-studio#November 2026 · payments/checkout-studio/analytics]] — November 7, 2026 Checkout studio Performance guide covering metric definitions, integration exclusions, recurring revenue attribution, conversion funnel exceptions and peer benchmarks.
+- [[source-stripe-payments-checkout-studio#November 2026 · payments/checkout-studio/how-it-works]] — November 7, 2026 Checkout studio setup guide covering API coexistence, integration attribution, launch requirements, payment method experiments and transaction privacy.
+
+> [!warning] Contradiction
+> The Dashboard’s no-code launch description needs qualification. Full page and Embedded form have a launch checklist that includes Checkout Session creation and webhook setup. Payment Links explicitly requires no API integration. See [[source-stripe-payments-checkout-studio#November 2026 · payments/checkout-studio/how-it-works]].
+
+- [[source-stripe-payments-checkout-client]] — November 7, 2026 deprecated client-only Checkout guide for one-time card payments, browser redirects, webhook acknowledgement, shipping validation and duplicate Customer creation.
+
+> [!warning] Contradiction
+> The deprecated client-only guide uses `stripe.redirectToCheckout` despite its documented Clover removal. Its `shipping` field and new Customer creation on successful completion differ from the general Checkout concept’s `shipping_details` and guest-customer descriptions. Keep these claims specific to the historical integration. See [[source-stripe-payments-checkout-client]].
+
+- [[source-stripe-how-checkout-works#November 2026 · payments/checkout/compliant-promotional-emails]] — November 7, 2026 Checkout guide to promotional email consent, recovery addresses, unsubscribe requests and privacy disclosures.
+- [[source-stripe-payments-checkout-cross-sells]] — November 7, 2026 Dashboard guide to Checkout cross-sell eligibility, configuration, customer choices and fulfillment.
+- [[source-stripe-checkout-embedded-analytics#November 2026 · payments/checkout/embedded-analytics]] — November 7, 2026 private-preview guide to Embedded Checkout analytics event payloads, campaign attribution and server-side conversion tracking.
+
+> [!warning] Contradiction
+> The analytics guide uses `checkout.session.completed` to record a purchase without checking payment status. For delayed methods, Session completion can precede payment success. See [[source-stripe-checkout-embedded-analytics#November 2026 · payments/checkout/embedded-analytics]].
+
+- [[source-stripe-payments-checkout-fee-coverage]] — November 7, 2026 private-preview guide to optional processing-fee contributions for one-time nonprofit donations through Checkout Sessions and Payment Links.
+
+> [!warning] Contradiction
+> Key Capabilities and Checkout vs Payment Links describe Adaptive Pricing as always enabled for Payment Links. The November 7, 2026 private-preview guide excludes Adaptive Pricing from fee coverage (L43) while explicitly supporting fee coverage on Payment Links (L80–92). How Stripe reconciles these conditions remains undocumented in the guide. See [[source-stripe-payments-checkout-fee-coverage]].
+
+- [[source-stripe-how-checkout-works#November 2026 · payments/checkout/guest-customers]] — November 7, 2026 Checkout guest customers guide covering Account and Customer associations, confirmation-time creation, shared-card grouping and Dashboard exports.
+
+> [!warning] Contradiction
+> The earlier Customer-only rule overlooks customer-configured Accounts. Guest payments require no specific customer association, even when the Session creates no new customer. See [[source-stripe-how-checkout-works#November 2026 · payments/checkout/guest-customers]].
+
+- [[source-stripe-payments-checkout-metronome-credit-purchases]] — November 7, 2026 private-preview guide to prepaid Metronome commits through hosted Checkout or the embedded form, including credit schedules and entitlement webhooks.
+
+> [!warning] Contradiction
+> General Checkout payment-success fulfillment guidance is insufficient for Metronome credit purchases. Wait for Metronome’s `commit.create` webhook before granting credits, including for synchronous payments. See [[source-stripe-payments-checkout-metronome-credit-purchases]].
+
+- [[source-stripe-payments-checkout-migrating-prices]] — November 7, 2026 Checkout Prices migration guide covering legacy plan compatibility, server-side line-item mappings and webhook item retrieval.
+
+> [!warning] Contradiction
+> The expansion example uses payment_method_types, which the Checkout concept records as removed from Session creation in the Endive Node 23.0.0 and PHP 22.0.0 SDKs. See [[source-stripe-payments-checkout-migrating-prices]].
+
+- [[source-stripe-payments-checkout-migration]] — November 7, 2026 migration guide for six paths from legacy Checkout to hosted Checkout Sessions or Payment Links, including direct charges, payment setup and legacy parameter conversions.
+- [[source-stripe-payments-checkout-multi-page-checkout]] — November 7, 2026 preview guide to saving and restoring Checkout Session details across pages or views before payment confirmation with Elements.
+- [[source-stripe-checkout-save-and-reuse#November 2026 · payments/checkout/save-and-reuse?payment-ui=embedded-page]] — November 7, 2026 full embedded Checkout guide to setup-mode payment method collection, JavaScript and React mounting, off-session charging and payment-mode recovery.
+
+> [!warning] Contradiction
+> The earlier summary overstates the setup-mode currency requirement. The embedded guide shows USD as an example, and the Checkout concept scopes the Create reference’s requirement to requests with `allowed_payment_method_types` unset. See [[source-stripe-checkout-save-and-reuse#November 2026 · payments/checkout/save-and-reuse?payment-ui=embedded-page]].
+
+- [[source-stripe-checkout-manual-approval#November 2026 · payments/custom/manual-approval]] — November 7, 2026 custom Checkout guide to the manual approval preview, server-side checks, dynamic line item compatibility and the Payment Intents alternative.
+
+> [!warning] Contradiction
+> The earlier source summary claims an implementation guide is available through the full Checkout Sessions integration path. The November guide documents development status and preview registration only. See [[source-stripe-checkout-manual-approval#November 2026 · payments/custom/manual-approval]].
+
+> [!warning] Contradiction
+> For the November 7 Elements integration, requiring a business name can move express checkout and one-click buttons to the bottom of the form or disable them. See [[source-stripe-payments-advanced-collect-names]].
+
+
+- [[source-stripe-payments]] — Related navigation — November 7, 2026 Payments overview covering Checkout alongside other online payment options, Terminal, Connect business models and Global Payouts.
+- [[source-stripe-payments-accept-a-payment-variant-66e2b44856]] — November 7, 2026 full embedded web Checkout guide covering `embedded_page` Session creation, Stripe.js and React mounting, return-page retries, webhook handling, wallet restrictions and saved-card consent. Session completion can precede payment success.
+
+> [!warning] Contradiction
+> Preserve the April 20, 2026 Accept a Payment guide and the November 7, 2026 base-page selector separately. This full embedded variant supplies implementation evidence only for its own web integration. The guide’s return-page status descriptions are narrower than the existing Checkout concept’s Session semantics. Retain the concept’s distinction between Session completion and payment success, including server-side verification of `payment_status=paid` for paid orders and separate asynchronous success and failure handling when pending. The return-page samples disagree on endpoint spelling, and the JavaScript sample checks the fetch response before parsing its JSON body. The existing concept’s Apple Pay browser version 12 or later appears in its Stripe Tax discussion. For this embedded web guide, preserve the separately documented Safari 17 or later or iOS 17 or later display requirement. Do not generalize either threshold across integrations. The introductory anonymous sandbox statement concerns a separate coding-agent workflow. The full embedded integration walkthrough explicitly starts with account registration. See [[source-stripe-payments-accept-a-payment-variant-66e2b44856]].
+
+- [[source-stripe-payments-accept-a-payment-variant-4a413a7044]] — November 7, 2026 web implementation guide for Checkout Sessions with the Payment Element in HTML and React, including merchant-rendered order summaries, client confirmation and delayed payment tests.
+- [[source-stripe-checkout-adjustable-quantities#November 2026 · payments/advanced/adjustable-quantity]] — November 7, 2026 advanced Checkout Elements guide covering server-configured quantity limits, client updates to existing line items and reconciliation after payment.
+- [[source-stripe-payments-advanced-collect-names]] — The November 7, 2026 Checkout Elements guide covers name collection, Tax ID Element conflicts and retrieval. Requiring a business name can move express checkout and one-click buttons to the bottom of the form or disable them.
+- [[source-stripe-checkout-dynamic-line-items#November 2026 · payments/advanced/dynamically-update-line-items]] — November 7, 2026 advanced Checkout Elements guide covering subscription price changes, full-array line-item updates, removal by ID omission and `runServerUpdate` failure handling.
+- [[source-stripe-checkout-dynamic-trials#November 2026 · payments/advanced/dynamically-update-trials]] — November 7, 2026 private-preview guide to changing or removing subscription trials during Checkout, including server validation and client Session updates.
+- [[source-stripe-checkout-dynamic-shipping#November 2026 · payments/advanced/shipping]] — November 7, 2026 web Checkout Elements guide to payment-mode dynamic shipping, server-only address validation and rate calculation, wallet restrictions and client updates through `runServerUpdate`.
+- [[source-stripe-build-payments-page#November 2026 · payments/checkout]] — The November 7, 2026 website overview compares three Checkout Sessions UIs, distinguishes Embedded form from an embedded Full page, and rates maintenance for the recommended Full page as low.
+- [[source-stripe-payments-checkout-studio]] — The November 7, 2026 Checkout studio guide documents a no-code Dashboard workflow for launching and monitoring integrations, replaying transactions, and running live A/B experiments.
+
 
 - [[source-github-stripe-react-native]] - native 0.81.0 private-preview presentation/confirmation bridge and fulfillment/status boundary
 - [[source-stripe-checkout-sessions]] — April and November 2026 Checkout Sessions API overviews cover hosted, embedded and custom Elements UI routes and built-in tax, discounts, shipping, subscriptions and Adaptive Pricing. Both include a dated server-side metadata example with literal `ui_mode=custom`. The separate version-qualified React custom path on this page uses `ui_mode='elements'`. The overview sample does not establish the React SDK contract or payment completion. Checkout Session creation under `2026-03-25.dahlia` rejects `hosted`, `embedded`, and `custom` and replaces them with `hosted_page`, `embedded_page`, and `elements`. The version adds `form` separately. See [[source-stripe-accept-a-payment]] for the dated decision guide and the distinct Form and full embedded page routes.

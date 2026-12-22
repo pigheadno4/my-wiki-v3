@@ -399,6 +399,13 @@ Session: `mode: 'subscription'` + `ui_mode: 'elements'` + `customer` or `custome
 
 ## Sources
 
+- [[source-stripe-checkout-build-subscriptions#November 2026 · payments/subscriptions]] — November 2026 Checkout Sessions overview of subscription pricing models, private-preview Trial Offers and free trials.
+
+- [[source-stripe-payments-checkout-subscriptions-update-payment-details]] — November 2026 Checkout guide to changing future invoice payment defaults for an existing subscription or customer using setup mode and REST updates.
+
+- [[source-stripe-no-code-subscriptions]] — November 2026 no-code Dashboard guide to manual subscription setup, usage-based invoicing, cancellation, payment collection pauses and iOS app limitations.
+
+
 - [[source-stripe-checkout-build-subscriptions]] — Full Checkout subscription integration: product/price setup, session creation, webhook provisioning, customer portal, flexible billing mode, test cards
 - [[source-stripe-build-subscriptions-elements]] — End-to-end Elements subscriptions guide: entitlements, plan change, proration preview, cancel pattern, Accounts v2
 - [[source-stripe-inapp-digital-goods-custom-checkout]] — April/November 2026 iOS digital-goods subscription guide: merchant-owned Elements web checkout, Accounts v2 or Customers v1 identity, default_incomplete initial payment, verified invoice/subscription webhooks, and universal-link return; Apple Pay US/EEA scope is a dated guide statement

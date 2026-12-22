@@ -7,6 +7,9 @@ tags: [stripe, money-management, treasury, api-v2]
 
 ## Overview
 
+- [[source-stripe-money-management]] — Related navigation for the November 2026 Treasury product overview, covering account funding, transfers, third-party payments and embedded finance for Connect platforms.
+
+
 This page covers the Money Management v2 references for Financial Addresses, Inbound Transfers, Outbound Payments and Received Credits. The [[stripe-treasury-money-movement|Treasury v1]] families and [[stripe-treasury-transactions|Treasury v1 transaction records]] have separate contracts. The [[source-stripe-api-v2-core-events-event-types#Trigger and family locators|public thin-event catalog]] identifies the v2 money-management triggers.
 
 - [[source-stripe-api-changelog#April 2025 Global Payouts preview launch|April 2025 Global Payouts preview launch]] — April 2025 preview launch in the US and UK, resource directions and historical API scope.

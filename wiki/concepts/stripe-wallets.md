@@ -389,6 +389,14 @@ The May 2026 method guide lists 20 merchant locations. The November guide lists 
 
 ## Sources
 
+- [[source-stripe-payments-rakuten-pay]] — November 2026 Rakuten Pay guide covering the Japanese wallet, conditional early-access waitlist and preview registration example.
+
+- [[source-stripe-payments-d-barai]] — November 2026 d-Barai guide covering the Japanese wallet’s conditional early-access waitlist and registration example.
+- [[source-stripe-payments-merpay]] — November 2026 guide to Merpay in Japan, early-access eligibility and waitlist registration.
+
+- [[source-stripe-masterpass]] — The November 7, 2026 deprecated Masterpass web guide covers the restriction on new integrations, required migration to Secure Remote Commerce and the historical redirect and PaymentIntent confirmation flow.
+
+
 - [[source-github-stripe-js]] - WeChat Pay `mobile_web` confirmation typing in 10.1.0, with explicit outcome/availability limits
 - [[source-stripe-wallets]] — May and November 2026 Wallets hub matrices, preview request and method-specific coverage. Compare the dated Samsung Pay, WeChat Pay, Satispay, stablecoin, MB WAY, TWINT and Alipay qualifications.
 - [[source-stripe-apple-pay]] — Apple Pay: iOS/RN/Web, Stripe CSR required, domain registration, request-type-dependent merchant-token support, real card test

@@ -243,5 +243,7 @@ The package root now exports `useCheckout`, `createCheckout` and `CheckoutPaymen
 
 ## Sources
 
+- [[source-stripe-sdks-react-native]] — React Native SDK overview of Android and iOS checkout UI choices, including recommended, beta and legacy options.
+
 - [[source-github-stripe-react-native]] — cumulative GitHub source through v0.85.1, including iOS 15 migration, bridge settlement, Messaging and versioned Checkout preview boundaries
 - [[changelog-github-stripe-react-native]] — package-qualified release history and migration impact

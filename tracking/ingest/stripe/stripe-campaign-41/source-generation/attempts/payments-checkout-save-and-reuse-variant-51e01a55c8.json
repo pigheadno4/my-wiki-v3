@@ -1,0 +1,231 @@
+{
+  "order": {
+    "job_id": "payments-checkout-save-and-reuse-variant-51e01a55c8",
+    "canonical_url": "https://docs.stripe.com/payments/checkout/save-and-reuse?payment-ui=embedded-page",
+    "raw_path": "raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07.md",
+    "raw_sha256": "52a2589110a2fd1b65c1b4b777001c198805c610814ab734fec1128c0f4237ea",
+    "raw_lines": 278,
+    "complete_lines": [
+      1,
+      278
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-checkout",
+      "stripe-saved-payment-methods",
+      "stripe-setup-intents",
+      "stripe-express-checkout-element",
+      "stripe-terminal-save-payment-details",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-checkout-save-and-reuse",
+      "source-stripe-inapp-set-up-future-payments",
+      "source-stripe-checkout-save-during-payment",
+      "source-stripe-payments",
+      "source-stripe-link-save-and-reuse",
+      "source-stripe-payments-cards-save-and-reuse"
+    ],
+    "historical_candidates": [
+      {
+        "prior_url": "",
+        "prior_raw": "raw/stripe-checkout-save-and-reuse-2025.md",
+        "possible_sources": [
+          "wiki/sources/source-stripe-checkout-save-and-reuse.md"
+        ]
+      },
+      {
+        "prior_url": "https://docs.stripe.com/payments/mobile/set-up-future-payments",
+        "prior_raw": "raw/stripe-inapp-set-up-future-payments-2025.md",
+        "possible_sources": [
+          "wiki/sources/source-stripe-inapp-set-up-future-payments.md"
+        ]
+      }
+    ],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts"
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-checkout-save-and-reuse-variant-51e01a55c8",
+          "start": 1797855105.1959648,
+          "end": 1797855138.4752362,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 33.279271364212036,
+          "bytes": 117725,
+          "usage": {
+            "input_tokens": 42910,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 820,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "0756b747f3bf92f5a22e705767c8f0959f94a6b6c42ecb3aa4453453f94df539",
+          "session_sha256": "bdf6e510e29c0964370451e7c24e8bdc31e73a074287c58e6bae74392cbee0c4",
+          "answer_sha256": "4cf3e14eaf9709887ca4cae0bc86879ab015a675278a915b4554ea2c79b3ee1f"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Checkout automatically substitutes the variable with the Checkout Session ID before redirecting.",
+              "location": "L36"
+            },
+            {
+              "text": "In Checkout, Stripe evaluates the currency and any restrictions, then dynamically presents the supported payment methods to the customer.",
+              "location": "L70"
+            },
+            {
+              "text": "Avoid placing Checkout within another iframe because some payment methods require redirecting to another page for payment confirmation.",
+              "location": "L174"
+            },
+            {
+              "text": "If the conditions for exemption aren’t met, the PaymentIntent might throw an error.",
+              "location": "L250"
+            },
+            {
+              "text": "This status appears as \"requires_source\" in API versions before 2019-02-11",
+              "location": "L264"
+            }
+          ],
+          "title": "Set up future payments with the full embedded Checkout page",
+          "summary": "The November 7, 2026 guide for `payment-ui=embedded-page` shows how to save payment details through a setup-mode Checkout Session, mount the full embedded page in JavaScript or React, and attempt a later off-session payment with a separate PaymentIntent.",
+          "details": "- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the new payment method. Return the Session’s `client_secret` to the browser for mounting. The Ruby example uses USD, and Checkout considers currency and restrictions when selecting payment methods dynamically. (L32–70)\n- The HTML example loads Endive Stripe.js, initializes it with a publishable key, passes `fetchClientSecret` to `stripe.createEmbeddedCheckoutPage()` and calls `checkout.mount('#checkout')`. In React, call `loadStripe` outside render and pass its promise and the `fetchClientSecret` options to `EmbeddedCheckoutProvider` around `EmbeddedCheckout`. Avoid nesting Checkout’s iframe inside another iframe because some methods require redirects. (L76–174)\n- For a custom return page, include `{CHECKOUT_SESSION_ID}` in `return_url`. The server can retrieve the Session using the substituted ID or read it from `checkout.session.completed`. Webhooks cover customers who close the tab before returning. The `success_url` field appears in a test webhook example marked API version `2019-03-14`. (L36, L182–196, L198–229)\n- Retrieve the Session’s `setup_intent` to obtain its `payment_method` ID, or expand the SetupIntent during synchronous Session retrieval. If the Session was created without an existing Customer, attach the PaymentMethod to a Customer before charging it. (L196, L232–247)\n- For the later charge, create a PaymentIntent on the server with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate. If a payment partner requests authentication, Stripe requests an exemption using prior on-session information. The attempt can fail if the exemption conditions are unmet. (L249–262)\n- The guide describes a failed attempt returning HTTP 402 with PaymentIntent status `requires_payment_method`, called `requires_source` before API version `2019-02-11`. Notify the customer to return and choose another method. The recovery example creates a new embedded Session with `mode=payment` and line items. (L264–276)\n\n> [!warning] Contradiction\n> The earlier summary states that every setup Session requires `currency`. The November embedded guide shows `currency` in the example and explains dynamic method selection without establishing a universal requirement. The Checkout concept records the Create reference’s requirement when `allowed_payment_method_types` is unset. (L56–70)",
+          "concept_note": "November 7, 2026 full embedded Checkout guide to setup-mode payment method collection, JavaScript and React mounting, off-session charging and payment-mode recovery.",
+          "warnings": [],
+          "concept_warning": "The earlier summary overstates the setup-mode currency requirement. The embedded guide shows USD as an example, and the Checkout concept scopes the Create reference’s requirement to requests with `allowed_payment_method_types` unset."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-checkout-save-and-reuse-variant-51e01a55c8",
+          "start": 1797855138.47837,
+          "end": 1797855174.497837,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 36.01946711540222,
+          "bytes": 124092,
+          "usage": {
+            "input_tokens": 45262,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 150,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "024c161411c4d2df409e9fbcf6e3d30c3c7d41646c8d84971e4b25cb98c76176",
+          "session_sha256": "30dee91ec977a75b26b5d08e877f5e5ad3a54d1db792a6deac400c11dba8bd52",
+          "answer_sha256": "5d3ef485e610b5f4c81cd14f14fafa09d7566978fd6ade1ce2858d6470ab2810"
+        },
+        "result": {
+          "job_id": "payments-checkout-save-and-reuse-variant-51e01a55c8",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately covers embedded setup, client mounting, Session and SetupIntent retrieval, conditional authentication exemptions, and versioned failure handling. It distinguishes payment-mode recovery from setup and the historical webhook example from embedded return instructions. All five quotes match the supplied raw. The currency warning is supported by the supplied Checkout concept, and the proposed link points to the correct dated section.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "payments-checkout-save-and-reuse-variant-51e01a55c8"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "payments-checkout-save-and-reuse-variant-51e01a55c8",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe Checkout: Set Up Future Payments\"\ntype: source\ndate_ingested: 2026-04-20\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/save-and-reuse?payment-ui=embedded-page\"\nraw_files:\n  - \"stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07.md\"\n  - \"stripe-checkout-save-and-reuse-2025.md\"\ntags: [stripe, checkout, setup-mode, setup-intents, payment-methods, save-payment, off-session, recurring]\ndate_updated: 2026-12-21\n---\n\n## November 2026 · payments/checkout/save-and-reuse?payment-ui=embedded-page\n\nThe November 7, 2026 guide for `payment-ui=embedded-page` shows how to save payment details through a setup-mode Checkout Session, mount the full embedded page in JavaScript or React, and attempt a later off-session payment with a separate PaymentIntent.\n\n- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the new payment method. Return the Session’s `client_secret` to the browser for mounting. The Ruby example uses USD, and Checkout considers currency and restrictions when selecting payment methods dynamically. (L32–70)\n- The HTML example loads Endive Stripe.js, initializes it with a publishable key, passes `fetchClientSecret` to `stripe.createEmbeddedCheckoutPage()` and calls `checkout.mount('#checkout')`. In React, call `loadStripe` outside render and pass its promise and the `fetchClientSecret` options to `EmbeddedCheckoutProvider` around `EmbeddedCheckout`. Avoid nesting Checkout’s iframe inside another iframe because some methods require redirects. (L76–174)\n- For a custom return page, include `{CHECKOUT_SESSION_ID}` in `return_url`. The server can retrieve the Session using the substituted ID or read it from `checkout.session.completed`. Webhooks cover customers who close the tab before returning. The `success_url` field appears in a test webhook example marked API version `2019-03-14`. (L36, L182–196, L198–229)\n- Retrieve the Session’s `setup_intent` to obtain its `payment_method` ID, or expand the SetupIntent during synchronous Session retrieval. If the Session was created without an existing Customer, attach the PaymentMethod to a Customer before charging it. (L196, L232–247)\n- For the later charge, create a PaymentIntent on the server with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate. If a payment partner requests authentication, Stripe requests an exemption using prior on-session information. The attempt can fail if the exemption conditions are unmet. (L249–262)\n- The guide describes a failed attempt returning HTTP 402 with PaymentIntent status `requires_payment_method`, called `requires_source` before API version `2019-02-11`. Notify the customer to return and choose another method. The recovery example creates a new embedded Session with `mode=payment` and line items. (L264–276)\n\n> [!warning] Contradiction\n> The earlier summary states that every setup Session requires `currency`. The November embedded guide shows `currency` in the example and explains dynamic method selection without establishing a universal requirement. The Checkout concept records the Create reference’s requirement when `allowed_payment_method_types` is unset. (L56–70)\n\n- [[stripe]]\n\n## Summary\n\nGuide for using Checkout's setup mode to save payment details for future use. Covers the full flow from session creation through SetupIntent retrieval to off-session charging, for both hosted and embedded modes.\n\n## Key Takeaways\n\n- **Setup mode**: `mode: 'setup'` — saves payment method without charging; uses Setup Intents API\n- **`currency` required** in setup mode (needed for Dynamic payment methods selection)\n- **Optionally pass `customer`** to auto-attach the payment method to an existing customer\n- **Full flow**: session create → customer completes → retrieve session → get `setup_intent` ID → retrieve SetupIntent → get `payment_method` → attach to Customer → charge later\n- **Two retrieval methods**: async (`checkout.session.completed` webhook, recommended) or sync (session ID from `success_url`/`return_url`)\n- **Expand tip**: expand SetupIntent in session retrieve call to avoid 2 API calls\n- **Off-session charge**: `paymentIntents.create({ off_session: true, confirm: true })` — on 402 failure → redirect customer to new Checkout session\n\n## Integration Flow\n\n```\n1. stripe.checkout.sessions.create({ mode: 'setup', currency: 'usd', customer: '...' })\n2. Customer completes → checkout.session.completed event fires\n3. Get setup_intent from session object\n4. stripe.setupIntents.retrieve(setup_intent_id) → payment_method ID\n   (or expand in step 3 to save one API call)\n5. stripe.paymentMethods.attach(pm_id, { customer: cus_id })   ← if no customer in step 1\n6. Later: stripe.paymentIntents.create({\n     customer, payment_method, off_session: true, confirm: true\n   })\n7. On 402 failure: redirect customer to new Checkout session\n```\n\n## Checkout Session Payload (Setup Mode)\n\nKey fields in `checkout.session.completed`:\n- `mode: \"setup\"`\n- `setup_intent: \"seti_...\"` — ID to retrieve the SetupIntent\n- No `payment_intent` or `subscription`\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page (3 modes: payment, subscription, setup)\n- [[source-stripe-checkout-build-subscriptions]] — Subscription integration (for recurring charges after save)\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07|payments/checkout/save-and-reuse?payment-ui=embedded-page · 2026-11-07]]\n\n- [[stripe-checkout-save-and-reuse-2025]] — Setup mode: session creation, webhook vs sync retrieval, SetupIntent retrieval, off-session charging, 402 failure handling, hosted + embedded variants\n",
+        "quotes": [
+          {
+            "text": "Checkout automatically substitutes the variable with the Checkout Session ID before redirecting.",
+            "location": "L36"
+          },
+          {
+            "text": "In Checkout, Stripe evaluates the currency and any restrictions, then dynamically presents the supported payment methods to the customer.",
+            "location": "L70"
+          },
+          {
+            "text": "Avoid placing Checkout within another iframe because some payment methods require redirecting to another page for payment confirmation.",
+            "location": "L174"
+          },
+          {
+            "text": "If the conditions for exemption aren’t met, the PaymentIntent might throw an error.",
+            "location": "L250"
+          },
+          {
+            "text": "This status appears as \"requires_source\" in API versions before 2019-02-11",
+            "location": "L264"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "payments-checkout-save-and-reuse-variant-51e01a55c8",
+              "target_path": "wiki/concepts/stripe-checkout.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-checkout-save-and-reuse#November 2026 · payments/checkout/save-and-reuse?payment-ui=embedded-page]] — November 7, 2026 full embedded Checkout guide to setup-mode payment method collection, JavaScript and React mounting, off-session charging and payment-mode recovery.\n\n> [!warning] Contradiction\n> The earlier summary overstates the setup-mode currency requirement. The embedded guide shows USD as an example, and the Checkout concept scopes the Create reference’s requirement to requests with `allowed_payment_method_types` unset. See [[source-stripe-checkout-save-and-reuse#November 2026 · payments/checkout/save-and-reuse?payment-ui=embedded-page]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07.md",
+        "raw_sha256": "52a2589110a2fd1b65c1b4b777001c198805c610814ab734fec1128c0f4237ea",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Checkout automatically substitutes the variable with the Checkout Session ID before redirecting.",
+          "line": 36
+        },
+        {
+          "text": "In Checkout, Stripe evaluates the currency and any restrictions, then dynamically presents the supported payment methods to the customer.",
+          "line": 70
+        },
+        {
+          "text": "Avoid placing Checkout within another iframe because some payment methods require redirecting to another page for payment confirmation.",
+          "line": 174
+        },
+        {
+          "text": "If the conditions for exemption aren’t met, the PaymentIntent might throw an error.",
+          "line": 250
+        },
+        {
+          "text": "This status appears as \"requires_source\" in API versions before 2019-02-11",
+          "line": 264
+        }
+      ],
+      "input": {
+        "job_id": "payments-checkout-save-and-reuse-variant-51e01a55c8",
+        "canonical_url": "https://docs.stripe.com/payments/checkout/save-and-reuse?payment-ui=embedded-page",
+        "raw_path": "raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07.md",
+        "raw_sha256": "52a2589110a2fd1b65c1b4b777001c198805c610814ab734fec1128c0f4237ea",
+        "complete_lines": [
+          1,
+          278
+        ],
+        "target": "wiki/sources/source-stripe-checkout-save-and-reuse.md",
+        "baseline_sha256": "80e243eacd1c5a064569d7c999da2d907e72bd556191bd77478caeca717c4eab",
+        "concept": "wiki/concepts/stripe-checkout.md",
+        "concept_sha256": "944a57d84098e11fddd47b22642163a2356b80c0b2f5d0b0ac03e2433065b230",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

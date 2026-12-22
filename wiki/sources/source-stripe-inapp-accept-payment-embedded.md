@@ -145,4 +145,39 @@ Useful when you have external payment options (e.g. Apple Pay button) and need t
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-mobile-accept-payment-embedded-variant-446e168219-2026-11-07|payments/mobile/accept-payment-embedded?platform=android · 2026-11-07]] — In-app Payment Element guides for iOS, Android and React Native covering payment acceptance, payment method setup, and combined payment acceptance and setup.
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=ios&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=android&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=react-native&type=paymentsfu` (uncollected)
+
+- [[raw/stripe-payments-mobile-accept-payment-embedded-variant-32408288dc-2026-11-07|payments/mobile/accept-payment-embedded?platform=ios · 2026-11-07]] — In-app Payment Element guides for iOS, Android, and React Native covering payment acceptance, payment method setup, and combined payment acceptance and setup.
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=ios&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=android&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=react-native&type=paymentsfu` (uncollected)
+
+- [[raw/stripe-payments-mobile-accept-payment-embedded-variant-59bf2e349f-2026-11-07|payments/mobile/accept-payment-embedded?platform=react-native · 2026-11-07]] — In-app Payment Element guides for iOS, Android, and React Native covering payment acceptance, payment method setup, and combined payment acceptance and setup.
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=ios&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=android&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=react-native&type=paymentsfu` (uncollected)
+
 - [[raw/stripe-payments-mobile-accept-payment-embedded-2026-11-07|2026-11-07 platform and intent variant index]] — navigation for iOS, Android and React Native payment, setup and pay-and-save guides. The linked November variant bodies were outside the capture.

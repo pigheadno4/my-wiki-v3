@@ -2,12 +2,22 @@
 title: "Stripe Docs — Link payment methods"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-21
 original_format: webpage
+canonical_url: "https://docs.stripe.com/payments/link/link-payment-methods"
 raw_files:
+  - "stripe-payments-link-link-payment-methods-2026-11-07.md"
   - "stripe-link-payment-methods-2025.md"
 tags: [stripe, link, link-payment-methods, instant-bank-payments, klarna, pix, upi, stablecoins, bnpl, us-only]
 ---
+
+## November 2026 · payments/link/link-payment-methods
+
+The November 7, 2026 US guide distinguishes the payment methods Link displays for each checkout session from the Link Group fees that apply under the business’s Stripe Pricing Agreement.
+
+- Enabling Link automatically enables all four flat-rate funding groups. Group 1 covers stablecoins, Group 2 covers Pix and UPI, Group 3 covers Instant Bank Payments, and Group 4 covers Klarna. Cards have a separate classification, `lfsg_000` (lines 8–23).
+- Link filters methods for each session based on business eligibility, presentment currency, transaction limits, customer location and support for recurring or off-session payments. Link Group fees apply under the business’s Stripe Pricing Agreement regardless of its eligibility for any particular method (lines 42–54).
+- Groups 1–3 remain active while Link is enabled. Disabling methods in those groups requires turning off Link entirely, which also removes accelerated checkout for cards and other saved methods and the conversion benefits from returning customers. The guide does not specify a Group 4 disabling rule (lines 13 and 79–81).
 
 ## Summary
 
@@ -61,5 +71,7 @@ Use [[source-stripe-link|the general Link overview]] for overall wallet availabi
 - [[stripe]] — provider overview
 
 ## Raw Sources
+
+- [[raw/stripe-payments-link-link-payment-methods-2026-11-07|payments/link/link-payment-methods · 2026-11-07]]
 
 - [[raw/stripe-link-payment-methods-2025]] — May 8, 2026 US alternative funding guide
