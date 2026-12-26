@@ -6,6 +6,10 @@ tags: [braintree, github-repository, operations]
 
 > Braintree-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-26] ingest | Braintree PHP `braintree_php@6.40.1`
+
+Focused delta `github-55fad8270260485344fa` from `6.40.0` (`b116668`) to `6.40.1` (`5b201c4`). PHP restores integer path IDs and retains them in dispute messages. Compared customer, payment-method and transaction ID checks across PHP, Node.js and Ruby in [[braintree-server-sdk]]. The PHP zero-value restrictions remain method-specific. Verified 452 PHP file identities and the unchanged changelog history. Four retained files changed; two upstream tests were outside the collection policy. Node and Ruby helper checks ran offline. PHP was reviewed from source, with no gateway calls. Updated [[source-github-braintree-php]], [[changelog-github-braintree-php]], company and index; 797 sources retained.
+
 ## [2026-12-26] ingest | Braintree Node `braintree@3.41.1`
 
 Focused delta `github-670c31d3a921e8a97360` from `3.41.0` (`5d24276`) to `3.41.1` (`5a28ddb`). Safe integer IDs pass the shared path check again. The change affects customer, vaulted-token and transaction paths, not vault creation, sale or reversal rules. All 23 upstream changes accounted for, three retained files changed and 167 unchanged. Verified both snapshot inventories and ran nine offline helper checks per version. No live gateway calls. Updated [[braintree-server-sdk]], [[source-github-braintree-node]], [[changelog-github-braintree-node]], company and index. Earlier history and 797 sources retained.

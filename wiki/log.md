@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-26] ingest | Braintree PHP `braintree_php@6.40.1`
+
+Documented the integer ID fix and dispute messages in [[source-github-braintree-php]]. Compared PHP, Node.js and Ruby lookup rules in [[braintree-server-sdk]]. See [[braintree-log]].
+
 ## [2026-12-26] ingest | Braintree Node `braintree@3.41.1`
 
 Restored safe integer ID support in existing vault and transaction paths. No change to sale or vault creation. See [[braintree-log]] and [[source-github-braintree-node]].

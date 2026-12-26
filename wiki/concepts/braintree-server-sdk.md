@@ -36,6 +36,25 @@ Both retained SDKs support merchant API-key credentials and OAuth access tokens 
 
 The Node and PHP baselines expose `preferredPaymentMethodToken` during client-token generation; the Ruby `4.40.0` client-token signature does not. All three warn that legacy Venmo SDK parameters are unsupported in favor of Pay with Venmo. This confirms the broad gateway contract while also demonstrating why optional fields must remain package-qualified. Current enablement and client experience still require client-SDK and product documentation evidence.
 
+## Identifier Validation Across Server SDKs
+
+For customer, payment-method and transaction lookups, **keep the original ID or token as a string**. Parsing `"00123"` as a number loses leading zeros, and JavaScript can lose precision on large IDs. Validate the input type before calling the SDK. The table describes local checks before HTTP, not whether the gateway will find the resource.
+
+| Lookup input | Node.js `3.41.1` | PHP `6.40.1` | Ruby `4.42.0` |
+| --- | --- | --- | --- |
+| `12345`, `"12345"` or `"00123"` | Pass | Pass | Pass |
+| `0` or `"0"` as customer ID | Pass | Pass | Pass |
+| `0` or `"0"` as payment-method token or transaction ID | Pass | Reject | Pass |
+| Numeric `12345.0` | Pass | Reject | Reject |
+| `1.5` or an empty string | Reject | Reject | Reject |
+| Boolean `true` | Reject | Reject | Passes as `"true"` |
+
+- **Node.js** converts only JavaScript safe integers to strings for the character check. `12345.0` and `12345` are the same JavaScript number. An invalid lookup ID rejects with `NotFoundError`. [[source-github-braintree-node]]
+- **PHP** accepts native integers, not floats. Customer lookup checks for `null`; payment-method and transaction lookups use `empty()` first, rejecting both forms of zero with `InvalidArgumentException`. Converting `0` to `"0"` does not fix those calls. [[source-github-braintree-php]]
+- **Ruby** validates `value.to_s`, not the original type. Even a boolean can produce a valid-looking string. Rejected lookup IDs raise `ArgumentError`. [[source-github-braintree-ruby]]
+
+These rules describe URL identifiers, not request-body validation. They do not change how the merchant creates a vault entry or submits a sale.
+
 ## Node.js `3.40.0` Security and Search Boundary
 
 The Node.js `braintree@3.40.0` update at SHA `deb5227f1c4824b1f622115caf2ba4302134d375` expands path-ID/token checks across gateway operations. The shared helper now accepts only nonempty strings matching `^[A-Za-z0-9_-]+$`; affected calls reject locally with `NotFoundError` before HTTP dispatch. Existing Address and Dispute helper callers inherit this stricter rule even though those files are unchanged. This is path-segment validation, not merchant authorization or proof that an object is absent. Audit custom IDs and error handling rather than sanitizing IDs into a different identity. Request-body IDs are not universally covered.
@@ -75,6 +94,10 @@ Transaction create/sale and static `CreditCardVerification::create()` accept `ex
 `braintree_php@6.40.0` explicitly declares `SignatureService::$key` and `$digest`, and annotates `Error\Validation` with `#[\AllowDynamicProperties]` to avoid PHP 8.2+ dynamic-property deprecation notices. Signing still calls the configured digest and formats hash plus payload; validation's existing additional-key storage/conversion remains. No new cryptographic algorithm, webhook-verification scheme or payment API is demonstrated. The AchMandate change is a future-major review comment, not removal. [[source-github-braintree-php]]
 
 The unchanged Composer requirement remains PHP `>=7.3.0`. The updated README lists tested branches 7.4/8.2/8.3/8.4/8.5, recommends latest-patch PHP 8.4 or 8.5, and reports minimum patched versions 8.2.35/8.3.36/8.4.27/8.5.12 in an upstream runtime security notice. These are distinct minimum/tested/recommended statements. The advisory is retained as Braintree's dated claim, not an independently verified PHP security assessment or a runtime patch supplied by installing this SDK. All earlier PHP sections remain historical evidence. [[changelog-github-braintree-php]]
+
+## PHP `6.40.1` Integer IDs and Dispute Messages
+
+In `6.38.0` through `6.40.0`, the customer lookup rejected integer `12345` before HTTP. In `braintree_php@6.40.1`, the shared helper converts integers to strings before applying the existing character check. The separate zero checks in the table above still apply. Dispute and evidence not-found messages now include integer IDs instead of leaving them blank. See [[source-github-braintree-php]] and [[changelog-github-braintree-php]].
 
 ## Ruby `4.41.0` Token and Security Boundary
 
