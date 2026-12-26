@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-21] ingest | Braintree v6 sample `cd61bc4`
+
+Updated the PayPal React wrapper imports and documented how Braintree nonce processing differs from direct PayPal creation callbacks. Earlier checkout, vaulting and returning-buyer history retained. See [[paypal-log]] and [[paypal-braintree-integration]].
+
 ## [2026-12-19] ingest | Checkout Components `4d94f89` (unreleased)
 
 Delta for saved-payment-methods iframe sizing; tagged `5.0.442` remains separate. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].

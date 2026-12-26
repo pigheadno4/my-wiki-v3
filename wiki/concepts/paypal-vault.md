@@ -23,6 +23,8 @@ PayPal's Vault is a tokenization system that stores a buyer's payment method so 
 
 These paths use `BraintreePayPalProvider`, a Braintree client token, and `paypalCheckoutV6`. Approval data is converted to a payment-method nonce with `tokenizePayment()`, then processed server-side with a Braintree SDK. They are not Payment Method Tokens v3 or Orders v2 vault flows. See [[paypal-braintree-integration]].
 
+At `cd61bc4`, the Braintree React sample uses that nonce for `paymentMethod.create()` when saving without a purchase, or `transaction.sale()` with `storeInVaultOnSuccess: true` when charging and saving. Neither flow sends the nonce to the direct PayPal setup-token exchange. See [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]] and [[paypal-braintree-integration#Direct PayPal vs Braintree v6 callbacks|the callback comparison]].
+
 ## Token Types
 
 | Token | Created by | Lifetime | Purpose |

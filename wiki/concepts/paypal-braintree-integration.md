@@ -7,7 +7,7 @@ tags: [paypal, braintree, checkout, vault, billing-agreements, messages, pay-lat
 
 ## Braintree PayPal Integration
 
-Braintree merchants can present PayPal through Braintree's `paypalCheckoutV6` module and the `@paypal/react-paypal-js/sdk-v6` React surface. This is a Braintree payment flow, not a standard PayPal Orders API integration.
+Braintree merchants can present PayPal through Braintree's `paypalCheckoutV6` module. The React sample used `@paypal/react-paypal-js/sdk-v6` with wrapper v10 and imports from `@paypal/react-paypal-js` with v11. The package entry point changed, but the merchant still processes payments through Braintree. See [[source-github-paypal-js]] and [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]].
 
 ## Client Architecture
 
@@ -55,9 +55,22 @@ This hook presents messaging content; it is not a payment session and does not p
 
 - [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-server-side-node]] - 2026-09-16 Braintree-hosted Node-routed PayPal Order server-side reference for creating or attaching a Vault payment method after buyer authentication, updating an approved payment resource before customer creation with a replacement nonce, transaction-operation navigation and payment-method deletion as the documented void path; preserves missing-method rendering, SDK-version, eligibility and execution-proof boundaries.
 
-Unlike standard PayPal buttons, merchants pass amount and currency rather than implementing `createOrder`. The Braintree SDK creates the payment session. After approval, the merchant calls `tokenizePayment()` and sends the resulting payment-method nonce to its server for processing with a Braintree server SDK, not PayPal's Orders API.
+In the Braintree purchase examples, merchants pass amount and currency rather than implementing `createOrder`. The Braintree SDK creates the payment session. After approval, the merchant calls `tokenizePayment()` and sends the resulting payment-method nonce to its server for processing with a Braintree server SDK, not PayPal's Orders API.
 
 The independently retained `braintree@3.39.0` Node.js, `braintree_php@6.37.0` PHP, and `braintree@4.40.0` Ruby sources confirm the server half: each language SDK accepts a payment-method nonce or vaulted token for a transaction sale and can submit the transaction for settlement. Their PayPal account and payment-resource gateways remain Braintree operations; they do not turn this flow into a direct PayPal Orders API integration. Exact methods and release findings remain package-qualified under [[braintree-server-sdk]].
+
+## Direct PayPal vs Braintree v6 callbacks
+
+Both samples use `onApprove`. The difference is who creates the payment and what the server receives after approval. The direct example supplies a creation callback when configuring the session, then calls `start()` on click. The Braintree React buttons take session options instead; the merchant's approval handler calls `tokenizePayment(data)` to obtain a nonce. These are the patterns shown in [[source-github-v6-web-sdk-sample-integration]] (`a8cdccf`) and [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]] (`cd61bc4`), not a list of every supported SDK option.
+
+| Buyer action | Direct PayPal v6 | Braintree PayPal v6 |
+| --- | --- | --- |
+| Pay once | `createOrder` returns `{ orderId }`. On approval the merchant server captures the order. | Pass amount and currency. On approval send the nonce and amount to the server for `transaction.sale()`. |
+| Pay and save | Use `savePayment: true` and request vaulting on success in the order created by `createOrder`. Capture the approved order. | Supply `billingAgreementDetails` for consent. Send the nonce for a sale with `storeInVaultOnSuccess: true`. |
+| Save without paying | `createVaultSetupToken` returns `{ vaultSetupToken }`. After approval the server exchanges it for a payment token. | The billing-agreement button obtains consent. Send the nonce to the server for `paymentMethod.create()` against a customer, without a sale. |
+
+> [!warning] Contradiction
+> At `cd61bc4` the React README still says v10, but the manifest declares `^11.0.0` and the code uses root imports. The vault-only page also sets `vaulted: true` after a JSON response without checking the save result. Its confirmation text proves neither a successful save nor a charge. Check the server result before displaying success. See [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]].
 
 ## Runnable Sample Evidence at `f1c7123`
 
