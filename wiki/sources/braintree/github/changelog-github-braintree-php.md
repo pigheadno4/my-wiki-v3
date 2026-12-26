@@ -2,9 +2,10 @@
 title: "GitHub changelog: braintree/braintree_php"
 type: source
 date_ingested: 2026-08-19
-date_updated: 2026-10-29
+date_updated: 2026-12-26
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/manifest.json"
   - "github/braintree/braintree_php/snapshots/2026-10-29-b116668/manifest.json"
   - "github/braintree/braintree_php/snapshots/2026-10-29-883a219/manifest.json"
   - "github/braintree/braintree_php/snapshots/2026-10-10-2a97c3d/manifest.json"
@@ -15,6 +16,20 @@ tags: [braintree, php-sdk, server-sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `braintree/braintree_php`. Cumulative implementation knowledge belongs in [[source-github-braintree-php]] and the linked immutable snapshots.
+
+## `braintree_php@6.40.1` (ingested 2026-12-26)
+
+`braintree_php@6.40.0` to `braintree_php@6.40.1`, SHA `5b201c452ece50dc96c2125f76843a5a76ef6022`. Focused delta. The release manifest is dated 2026-12-01 and has an empty release-note body.
+
+- **Fix:** Restores native integer IDs in URL paths after the `6.38.0` regression. For example, customer lookup with integer `12345` can now reach the gateway. Dispute not-found messages also retain integer IDs.
+- **Migration:** Keep original string IDs. Customer lookup accepts zero locally, but payment-method and transaction validators still reject both `0` and `'0'`. No change to vault creation, sale or reversal semantics, or Composer dependencies.
+- **Coverage:** Four changed and 222 unchanged retained files; two tests excluded by policy. See [[source-github-braintree-php]] for the method-specific checks and [[braintree-server-sdk]] for the cross-SDK comparison. No PHP runtime or live transaction testing.
+
+Evidence:
+- [Snapshot](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/manifest.json): `raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/manifest.json`
+- [Release record](../../../../raw/github/braintree/braintree_php/releases/braintree_php/6.40.1/2026-12-26/manifest.json) and [empty notes](../../../../raw/github/braintree/braintree_php/releases/braintree_php/6.40.1/2026-12-26/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/braintree/braintree_php/comparisons/braintree_php/6.40.0--6.40.1/comparison.json), [summary](../../../../tracking/github/repos/braintree/braintree_php/comparisons/braintree_php/6.40.0--6.40.1/comparison.md) and [exact patch](../../../../tracking/github/repos/braintree/braintree_php/comparisons/braintree_php/6.40.0--6.40.1/diff.patch)
+- [Changelog](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/CHANGELOG.md#L3), [helper](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/Util.php#L471), [dispute messages](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/DisputeGateway.php#L244) and [version](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/Version.php#L11)
 
 ## `braintree_php@6.40.0` (ingested 2026-10-29)
 

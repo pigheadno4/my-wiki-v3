@@ -2541,6 +2541,31 @@
   Release: [manifest](../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.437/2026-10-15/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.436--5.0.437/comparison.json)
 
+## `github-55fad8270260485344fa`
+
+- Repository: `braintree/braintree_php`
+- SHA: `5b201c452ece50dc96c2125f76843a5a76ef6022`
+- Collection date: `2026-12-26`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/manifest.json)
+- Packet: [review packet](repos/braintree/braintree_php/ingest-packets/github-55fad8270260485344fa/packet.md)
+- Review priority: `normal`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `braintree_php@6.40.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/braintree/braintree_php/releases/braintree_php/6.40.1/2026-12-26/manifest.json)
+  Comparison: [manifest](repos/braintree/braintree_php/comparisons/braintree_php/6.40.0--6.40.1/comparison.json)
+
 ## `github-56161f716353751f6a01`
 
 - Repository: `paypal/paypal-checkout-components`

@@ -2,9 +2,10 @@
 title: "GitHub: braintree/braintree_php"
 type: source
 date_ingested: 2026-08-19
-date_updated: 2026-10-29
+date_updated: 2026-12-26
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/manifest.json"
   - "github/braintree/braintree_php/snapshots/2026-10-29-b116668/manifest.json"
   - "github/braintree/braintree_php/snapshots/2026-10-29-883a219/manifest.json"
   - "github/braintree/braintree_php/snapshots/2026-10-10-2a97c3d/manifest.json"
@@ -18,7 +19,7 @@ tags: [braintree, php-sdk, server-sdk, checkout, paypal, venmo, subscriptions, w
 
 Repository: <https://github.com/braintree/braintree_php>
 
-Latest ingested package: `braintree_php@6.40.0`, exact SHA `b116668cb1c66b10aceb71e7753a49fbf4e44fd6`. The original baseline and all subsequent version-qualified sections remain historical evidence.
+Latest ingested package: `braintree_php@6.40.1`, exact SHA `5b201c452ece50dc96c2125f76843a5a76ef6022`. It restores integer IDs in request paths. The previous `6.40.0` runtime guidance and all earlier release findings remain below.
 
 ## Evidence Boundary
 
@@ -180,6 +181,38 @@ Locations below are under `raw/github/braintree/braintree_php/snapshots/2026-10-
 - `README.md:26`: `PHP version >= 7.3 is required. The Braintree PHP SDK is tested against PHP versions 7.4, 8.2, 8.3, 8.4 and 8.5.`
 - `lib/Braintree/AchMandate.php:12`: `// TODO: Review removing in NEXT_MAJOR_VERSION`
 
+## `6.40.1` Additive Delta Findings
+
+### Integer IDs and Zero Values
+
+From `6.38.0` through `6.40.0`, `$gateway->customer()->find(12345)` threw `InvalidArgumentException` before HTTP, while `find('12345')` passed the local check. In `6.40.1` the shared `Util::isInvalidPathSegment()` helper casts only native PHP integers to strings for validation. The existing character check still applies. Floats (including `12345.0`), booleans and other non-string, non-integer values still fail the helper.
+
+The caller matters. These gateway files are unchanged from `6.40.0`:
+
+| Call | Local behavior in `6.40.1` |
+| --- | --- |
+| `customer()->find($id)` | Checks for `null` first. Both `0` and `'0'` pass the path check. |
+| `paymentMethod()->find($token)` | Checks `empty($identifier)` first. Both `0` and `'0'` throw `InvalidArgumentException`. |
+| `transaction()->find($id)`, `refund()` and `reverse()` | The same transaction ID validator rejects both forms of zero before the shared check. A nonzero integer such as `12345` passes the ID check. |
+
+Keep the original string when leading zeros or precision matter. The patch does not change sale or vault creation payloads, refund options, reversal rules, or Composer requirements. Passing the local ID check does not establish that a record exists, a merchant is authorized or a transaction will succeed. See [[braintree-server-sdk]] for the Node.js and Ruby differences.
+
+### Dispute Diagnostics
+
+`DisputeGateway::_idForMessage()` previously returned an empty string for every non-string ID. It now includes the decimal text of integer IDs in `NotFound` messages, including both dispute and evidence IDs in `removeEvidence()`. Other non-string values still render as blank. The exception can come from local validation or a gateway response; the message alone does not distinguish them.
+
+### Evidence and Reading Scope
+
+Focused delta from `braintree_php@6.40.0` to `braintree_php@6.40.1`, collected and ingested 2026-12-26. The release record has no note body. The repository changelog identifies the regression, and the patch changes `Util.php`, `DisputeGateway.php`, `Version.php` and `CHANGELOG.md`. The other 222 retained files are unchanged. The packet accounts separately for two excluded test paths. Both inventories and the unchanged changelog history were checked mechanically. PHP behavior is based on source review; no PHP runtime or gateway calls were used.
+
+Grounding excerpts from the `6.40.1` snapshot:
+
+- [`Util.php:477`](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/Util.php#L477): `$value = (string) $value;`
+- [`DisputeGateway.php:247`](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/DisputeGateway.php#L247): `return (string) $id;`
+- [`CustomerGateway.php:545`](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/CustomerGateway.php#L545): `if (is_null($id)) {`
+- [`PaymentMethodGateway.php:348`](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/PaymentMethodGateway.php#L348): `if (empty($identifier)) {`
+- [`TransactionGateway.php:1002`](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/TransactionGateway.php#L1002): `if (empty($id)) {`
+
 ## Related
 
 - [[changelog-github-braintree-php]] - package-qualified release ledger
@@ -191,6 +224,12 @@ Locations below are under `raw/github/braintree/braintree_php/snapshots/2026-10-
 
 ## Raw Sources
 
+- Snapshot manifest: `raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/manifest.json`
+- Release manifest: `raw/github/braintree/braintree_php/releases/braintree_php/6.40.1/2026-12-26/manifest.json` and [empty release notes](../../../../raw/github/braintree/braintree_php/releases/braintree_php/6.40.1/2026-12-26/release-notes.md)
+- Comparison: `tracking/github/repos/braintree/braintree_php/comparisons/braintree_php/6.40.0--6.40.1/comparison.json`, [summary](../../../../tracking/github/repos/braintree/braintree_php/comparisons/braintree_php/6.40.0--6.40.1/comparison.md) and [patch](../../../../tracking/github/repos/braintree/braintree_php/comparisons/braintree_php/6.40.0--6.40.1/diff.patch)
+- `6.40.1` [changelog](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/CHANGELOG.md#L3), [version](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/Version.php#L11), [ID helper](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/Util.php#L471) and [disputes](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/DisputeGateway.php#L200)
+- Lookup paths: [customer](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/CustomerGateway.php#L225), [payment method](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/PaymentMethodGateway.php#L53) and [transaction](../../../../raw/github/braintree/braintree_php/snapshots/2026-12-26-5b201c4/files/lib/Braintree/TransactionGateway.php#L674)
+- `6.40.0` [prior ID helper](../../../../raw/github/braintree/braintree_php/snapshots/2026-10-29-b116668/files/lib/Braintree/Util.php#L471) and [dispute message formatter](../../../../raw/github/braintree/braintree_php/snapshots/2026-10-29-b116668/files/lib/Braintree/DisputeGateway.php#L244)
 - Snapshot manifest: `raw/github/braintree/braintree_php/snapshots/2026-10-29-b116668/manifest.json`
 - Release manifest: `raw/github/braintree/braintree_php/releases/braintree_php/6.40.0/2026-10-29/manifest.json` - adjacent empty release-notes.md
 - Comparison: `tracking/github/repos/braintree/braintree_php/comparisons/braintree_php/6.39.0--6.40.0/comparison.json` - adjacent comparison.md/diff.patch

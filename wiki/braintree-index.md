@@ -913,8 +913,8 @@ Operations history: [[braintree-log]]
 - [[changelog-github-graphql-api]] - commit-qualified schema history `3a89f42` -> `9f76e60`, six dated milestones and migration boundaries (github-repo, updated 2026-10-23)
 - [[source-github-braintree-node]] - Node SDK through `braintree@3.41.1`: safe integer IDs in vault and transaction paths, reversal, external vault, search and refunds (github-repo, updated 2026-12-26)
 - [[changelog-github-braintree-node]] - Node releases `3.39.0` through `3.41.1`, including the string-only ID regression and safe integer fix (github-repo, updated 2026-12-26)
-- [[source-github-braintree-php]] - cumulative PHP knowledge through `6.40.0`: runtime/deprecation boundaries, reversal, external vault and all earlier security/settlement/search history (github-repo, updated 2026-10-29)
-- [[changelog-github-braintree-php]] - package-qualified PHP ledger from `6.37.0` through `6.40.0`, preserving earlier findings and migration/runtime-advisory limits (github-repo, updated 2026-10-29)
+- [[source-github-braintree-php]] - PHP SDK through `6.40.1`: integer path IDs, method-specific zero checks, dispute diagnostics, runtime guidance, reversal and vault operations (github-repo, updated 2026-12-26)
+- [[changelog-github-braintree-php]] - PHP releases `6.37.0` through `6.40.1`, including the integer ID regression and fix (github-repo, updated 2026-12-26)
 - [[source-github-braintree-ruby]] - cumulative Ruby history through 4.42.0: reversal/external vault, preferred token, path-ID/security and ACH/refund/query boundaries; all earlier knowledge retained (github-repo, updated 2026-10-29)
 - [[changelog-github-braintree-ruby]] - package-qualified Ruby ledger through 4.42.0 with migration/error/implementation limits (github-repo, updated 2026-10-29)
 - [[source-github-braintree-web]] — cumulative `braintree-web` knowledge through `3.148.0`: v6 cleanup, conditional shopper-session forwarding and Instant Verification shim fix; all earlier version history preserved (github-repo, updated 2026-11-06)
@@ -972,7 +972,7 @@ Operations history: [[braintree-log]]
 - [[braintree-webhooks]] — gateway notification purpose, setup routes, permissions, and volume boundaries
 - [[braintree-control-panel]] — gateway administration, Dashboard limits, and separate environments
 
-- [[braintree-server-sdk]] - shared server-side gateway boundary with independent Node.js, PHP, and Ruby package evidence
+- [[braintree-server-sdk]] - shared gateway operations and a Node.js, PHP and Ruby comparison of ID validation, zero values and lookup errors
 - [[braintree-web-sdk]] — modular client/nonce architecture and exact-version evidence boundaries
 - [[braintree-web-drop-in]] - prebuilt checkout UI, pinned SDK dependency, and scheduled deprecation
 - [[braintree-android-sdk]] - native Android request/launcher/result architecture, PayPal/Venmo behavior, and independently versioned Drop-in boundary

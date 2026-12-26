@@ -930,6 +930,8 @@ The Node `braintree@3.40.0` update expands local path-ID/token validation to a n
 
 ## PHP Server SDK Surface
 
+PHP `braintree_php@6.40.1` restores integer IDs in URL paths and includes them in dispute not-found messages. Customer lookup accepts zero locally, but payment-method and transaction lookups still reject `0` and `"0"`. See [[braintree-server-sdk]] for the Node.js and Ruby differences, [[source-github-braintree-php]] for the PHP checks and [[changelog-github-braintree-php]] for the upgrade history.
+
 PHP `braintree_php@6.40.0` fixes PHP 8.2+ dynamic-property deprecation notices in SignatureService and Error\Validation without changing signing or transaction logic. Composer still declares PHP >=7.3.0; the README separately updates tested branches, recommends latest-patch 8.4/8.5 and reports a PHP-runtime security advisory. These dated upstream claims are not an independent security assessment, and upgrading the SDK does not patch the interpreter. All earlier PHP knowledge remains preserved. [[source-github-braintree-php]] [[changelog-github-braintree-php]]
 
 PHP `braintree_php@6.39.0` adds `reverse()` / `reverseNoValidate()` for a gateway-selected void or full refund, plus previous Mastercard external-vault link inputs and five validation constants. Reversal allows `apiRequestKey`, not a partial-refund amount; `reverseNoValidate()` still validates and throws on an unsuccessful validation result. Static card-verification enforces its expanded signature, unlike the direct gateway wrapper. Older PHP history remains intact. [[source-github-braintree-php]] [[changelog-github-braintree-php]]
@@ -1078,7 +1080,8 @@ Repository evidence is not current enablement guidance. PayPal, Venmo, and Fastl
 - Latest retained GraphQL API ref: `default-branch@3a89f42` at `3a89f427466a0a978dbfcfd953913f4e76c3264a`
 - Latest ingested Braintree Node release: `braintree@3.41.1` at `5a28ddb21445e36e4b5dc5bae8d6115a23553d37` (ingested 2026-12-26)
 - Previous Braintree Node release: `braintree@3.41.0` at `5d24276b0a8345735c657c45af13b93af40e945d` (ingested 2026-10-30; all earlier history preserved)
-- Latest ingested Braintree PHP release: `braintree_php@6.40.0` at `b116668cb1c66b10aceb71e7753a49fbf4e44fd6` (ingested 2026-10-29; all earlier history preserved)
+- Latest ingested Braintree PHP release: `braintree_php@6.40.1` at `5b201c452ece50dc96c2125f76843a5a76ef6022` (ingested 2026-12-26)
+- Previous Braintree PHP release: `braintree_php@6.40.0` at `b116668cb1c66b10aceb71e7753a49fbf4e44fd6` (ingested 2026-10-29; all earlier history preserved)
 - Latest retained Braintree Ruby release: `braintree@4.42.0` at `647f4bb8a45a869cb4d664077d28287881d299b1`; all 4.40.0/4.41.0 history preserved
 - Latest retained Braintree Web release: `braintree-web@3.147.0` at `f3357c49c7b71f079d031c3ddf89cdfe444f6511`
 - Latest retained card-brand detector release: `credit-card-type@10.3.1` at `b1ca7027bcba9377382abaf7db8d6902c8842ec1` (ingested 2026-11-07; 10.3.0 baseline and notes revision preserved)

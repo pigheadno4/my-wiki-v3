@@ -1,0 +1,59 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 968dda2..8aacb2d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,8 @@
+ # Changelog
+ 
++## 6.40.1
++* Fix regression in 6.38.0 where integer IDs (e.g. `Customer::find(12345)`) were rejected as invalid by the path traversal validation. Integer IDs are accepted again; all other non-string values and path-traversal strings are still rejected
++
+ ## 6.40.0
+ * Verify compatibility with the patched PHP releases 8.2.35, 8.3.36, 8.4.27 and 8.5.12, which fix critical remote code execution (RCE) vulnerabilities in PHP (CVE-2026-109618, CVE-2026-109619). Upgrade your PHP runtime to one of these releases or later; see the README for supported and recommended PHP versions
+ * Fix PHP 8.2+ deprecation notices for dynamic properties in `SignatureService` and `Error\Validation`
+diff --git a/lib/Braintree/DisputeGateway.php b/lib/Braintree/DisputeGateway.php
+index 97e0327..5b1d9fd 100644
+--- a/lib/Braintree/DisputeGateway.php
++++ b/lib/Braintree/DisputeGateway.php
+@@ -243,6 +243,10 @@ class DisputeGateway
+ 
+     private static function _idForMessage($id)
+     {
++        if (is_int($id)) {
++            return (string) $id;
++        }
++
+         return is_string($id) ? $id : '';
+     }
+ 
+diff --git a/lib/Braintree/Util.php b/lib/Braintree/Util.php
+index f0f546e..e6593a0 100644
+--- a/lib/Braintree/Util.php
++++ b/lib/Braintree/Util.php
+@@ -470,6 +470,13 @@ class Util
+      */
+     public static function isInvalidPathSegment($value)
+     {
++        // Integer ids (e.g. from a merchant's own database) are accepted. They
++        // are stringified first, so they must still satisfy the allowlist
++        // below. Integers can never contain "/", "." or "%".
++        if (is_int($value)) {
++            $value = (string) $value;
++        }
++
+         return !is_string($value)
+             || preg_match('/^[A-Za-z0-9_-]+$/', $value) !== 1;
+     }
+diff --git a/lib/Braintree/Version.php b/lib/Braintree/Version.php
+index c1f57cc..56cacb4 100644
+--- a/lib/Braintree/Version.php
++++ b/lib/Braintree/Version.php
+@@ -10,7 +10,7 @@ class Version
+ {
+     const MAJOR = 6;
+     const MINOR = 40;
+-    const TINY = 0;
++    const TINY = 1;
+ 
+     protected function __construct()
+     {
