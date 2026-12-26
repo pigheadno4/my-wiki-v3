@@ -141,6 +141,8 @@ Braintree merchants use a separate React provider backed by Braintree's `paypalC
 
 The independent `paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration` baseline at `f1c7123` makes that handoff runnable with Braintree Web `3.142.0`, React `@paypal/react-paypal-js@^10.1.0`, and a Node/Braintree server. It covers one-time capture, shipping updates, checkout plus vault, vault-only billing agreements with recurring/subscription/unscheduled metadata, PayPal Messages, and eligibility-gated Pay Later/Credit. Its server trusts browser-provided amounts, creates a new customer for each vault request, and is sandbox-only; the README's PayPal/Venmo feature-setting instruction does not establish an implemented Venmo session.
 
+At `cd61bc4` the Braintree sample moves to `@paypal/react-paypal-js@^11.0.0` and root imports. Its three React flows still tokenize approval into a nonce for a Braintree sale or save. The separate direct PayPal sample (`a8cdccf`) instead supplies order or setup-token creation callbacks. See [[paypal-braintree-integration#Direct PayPal vs Braintree v6 callbacks|the callback comparison]] for the server operations and the demo's unchecked save confirmation.
+
 ### PayPal Orders REST API
 
 Server-side API for order lifecycle management:
@@ -298,8 +300,8 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[source-paypal-disputes-overview]] — Disputes overview: internal (180-day window, 20-day amicable, 10-day PayPal adjudication) vs external (chargeback + ACH return); pre-chargeback alert 20-hour refund window; 6 buyer issue types; 2 flow diagrams
 - [[source-github-v6-web-sdk-sample-integration]] — cumulative v6 samples through `a8cdccf`: callback-based checkout and save-payment, twelve integration guides, v6 root imports, and earlier history
 - [[changelog-github-v6-web-sdk-sample-integration]] — commit-qualified history through `a8cdccf`, method-specific inputs and sample documentation/payment-state limits
-- [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — Braintree-merchant v6 sample through `06bc2de`: static saved-payment editing, server token context and nonce/token submission; earlier checkout, vault, React and Node baseline preserved
-- [[changelog-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — commit-qualified `f1c7123` to `06bc2de` history, focused-reading scope and production limitations
+- [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — Braintree v6 sample through `cd61bc4`: React wrapper v11, approval-to-nonce flows and static saved-payment editing
+- [[changelog-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — `f1c7123` to `06bc2de` to `cd61bc4`: baseline, returning buyers and import migration
 - [[source-github-paypal-sdk-server-side-integration]] — historical JS SDK 5.1.x client/server sample for Orders, partners, Hosted Fields, shipping, and Subscriptions
 - [[changelog-github-paypal-sdk-server-side-integration]] — commit-qualified `5409a3b` baseline, migration boundary, and retained sample defects
 - [[source-github-paypal-android-sdk-demo-app]] — Jetpack Compose Android SDK `2.3.0` checkout and hosted Payment Link reference

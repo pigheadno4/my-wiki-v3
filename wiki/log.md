@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-21] ingest | Braintree v6 sample `cd61bc4`
+
+Updated the PayPal React wrapper imports and documented how Braintree nonce processing differs from direct PayPal creation callbacks. Earlier checkout, vaulting and returning-buyer history retained. See [[paypal-log]] and [[paypal-braintree-integration]].
+
 ## [2026-12-21] ingest | Stripe S43 documentation
 
 Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 4 existing sources with new evidence and kept 5 captures for navigation. See [[stripe-log]].

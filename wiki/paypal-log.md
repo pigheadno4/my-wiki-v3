@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-21] ingest | Braintree v6 sample `cd61bc4`
+
+Approved full additive ingest with focused reading, `github-a9d9bde9cffe8dc1d5c1`, `06bc2de` to `cd61bc4`. The React wrapper moves to `^11.0.0` and root imports. The Braintree flows still tokenize approval for server sale or save, unlike direct PayPal's order and setup-token callbacks. Recorded stale README versions and the unchecked vault-only confirmation. Preserved the two earlier checkpoints and their supplements. See [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]], [[changelog-github-v6-web-sdk-with-braintree-sdk-sample-integration]] and [[paypal-braintree-integration]].
+
 ## [2026-12-19] ingest | Checkout Components `4d94f89` (unreleased)
 
 Approved focused delta `github-fdcd441407a41906f0c2`: saved-payment-methods iframe height becomes 100%; unchanged release-specific files remain in earlier evidence. Tagged `5.0.442` and prior history preserved. No callback or vault API change. See [[source-github-paypal-checkout-components]] and [[changelog-github-paypal-checkout-components]].

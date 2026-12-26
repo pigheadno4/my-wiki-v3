@@ -2,9 +2,10 @@
 title: "GitHub: paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration"
 type: source
 date_ingested: 2026-08-17
-date_updated: 2026-10-02
+date_updated: 2026-12-21
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/manifest.json"
   - "github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-10-02-06bc2de/manifest.json"
   - "github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/supplements/2026-10-02-06bc2de-9592883c/manifest.json"
   - "github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-08-16-f1c7123/manifest.json"
@@ -18,6 +19,8 @@ tags: [paypal, braintree, web-sdk-v6, checkout, vault, billing-agreements, pay-l
 
 Repository: <https://github.com/paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration>
 
+**Latest ingested sample:** `default-branch@cd61bc4` (December 21, 2026). The React example moves to wrapper v11 and package-root imports. It still sends a Braintree nonce to the merchant server after approval. For the differences from the direct PayPal v6 examples, see [[paypal-braintree-integration#Direct PayPal vs Braintree v6 callbacks|the callback comparison]].
+
 ## Evidence Boundary
 
 - The first immutable snapshot retains 64 policy-selected files totaling 130,398 bytes. One test file totaling 1,151 bytes was excluded.
@@ -25,6 +28,37 @@ Repository: <https://github.com/paypal-examples/v6-web-sdk-with-braintree-sdk-sa
 - The code demonstrates sample integration contracts at one commit. It does not prove production readiness, merchant enablement, regional availability, buyer eligibility, or behavior delegated to an uncollected runtime.
 - This repository remains independent from `paypal/paypal-js` and `braintree/braintree-web`; their package-qualified histories must not be merged into this commit history.
 - The October 2 collection retains 68 files (137,194 bytes) plus an approved two-file saved-payment frontend supplement (10,784 bytes). Additive full ingest used the user's one-item focused-reading exception: changed retained files, supplemental frontend and affected prior/dependency code were read fully; unchanged files and inventories were hash-checked. This is not a whole-repository read or runtime test.
+- The December 21 snapshot retains 68 files (137,047 bytes). Ten React files changed; the other 58 match `06bc2de` byte-for-byte. The two static saved-payment editor files remain outside the snapshot; their upstream Git blob IDs match the October supplement.
+
+## `default-branch@cd61bc4` - PayPal React wrapper v11, unchanged payment flows
+
+The [comparison](../../../../tracking/github/repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/comparisons/default-branch/06bc2de--cd61bc4/comparison.json) from `06bc2de96264a29f33ff7b6eb0d566c1cd162b0a` to `cd61bc4dd9ca4f7c01a62be05f8383a30c040aa1` covers seven TSX files, two READMEs and the React manifest. The [provider and routes](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/src/App.tsx), prebuilt buttons, types and three custom hooks now import from `@paypal/react-paypal-js` instead of `@paypal/react-paypal-js/sdk-v6`. The [HTML entry](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/index.html) still loads Braintree Web `3.142.0`. The custom-button hooks are reference examples; the routed checkout pages use prebuilt buttons. See [[source-github-paypal-js]] for the separate package release and its deprecated v6 alias.
+
+> [!warning] Contradiction
+> The [React README](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/README.md) still labels the wrapper v10 and lists `^10.1.0`, even though its examples use the new imports. The [manifest](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/package.json) declares `^11.0.0`. Use the manifest and source together for this commit. The v10 examples below describe earlier commits.
+
+### What happens after buyer approval
+
+The page fetches a Braintree client token and passes it with `window.braintree` to `BraintreePayPalProvider`. The [three integrations](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/src/paymentIntegrations/README.md) wait for the checkout instance. Each `onApprove(data)` handler calls `tokenizePayment(data)` and obtains a payment-method nonce. The [request helpers](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/utils.ts) send it as `paymentMethodNonce`. A nonce is an input to the server operation, not a saved credential or proof of payment.
+
+| React page | Merchant server operation | What the UI checks |
+| --- | --- | --- |
+| [One-time checkout](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/src/paymentIntegrations/OneTimePaymentCheckout.tsx) | `POST /braintree-api/transaction/sale` with nonce and amount. The [sale handler](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/server/node/src/routes/transactionRouteHandler.ts) requests `submitForSettlement: true`. | Checks `result.success` before clearing the cart and navigating. Settlement is not verified. |
+| [Checkout with vault](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/src/paymentIntegrations/VaultWithPurchaseCheckout.tsx) | The button includes billing-agreement details. The same sale request adds `options.storeInVaultOnSuccess: true`. | Checks sale success, then sets `vaulted: true` without independently checking a saved credential. |
+| [Save without purchase](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/src/paymentIntegrations/SavePaymentPage.tsx) | The billing-agreement button sends a nonce to `POST /braintree-api/payment-method/save`. The [save handler](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/server/node/src/routes/paymentMethodRouteHandler.ts) creates a customer and calls `paymentMethod.create()` without a sale. | Logs the result and navigates with `vaulted: true` without checking `result.success`. |
+
+> [!warning] Contradiction
+> The shared [confirmation page](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/src/storeDemo/pages/ConfirmationPage.tsx) says a payment succeeded even for the no-charge flow. A parsed failure response can also reach that page because the save helper does not check HTTP status and its caller does not test the gateway result. Verify the save and returned payment method on the server before reporting success. This pre-existing demo limitation is not a regression introduced by v11.
+
+**Contrast with direct PayPal:** In [[source-github-v6-web-sdk-sample-integration]] at `a8cdccf`, the recommended HTML sessions call merchant-provided `createOrder` or `createVaultSetupToken` before approval. The merchant then captures the approved order or exchanges the approved setup token. The Braintree examples above do neither directly. The change to imports adds no React saved-payment editor; the static editor at `06bc2de` remains a separate nonce-or-token path. This is sample source evidence, not a test of the hosted SDK or a claim about every integration option.
+
+### Code references at `cd61bc4`
+
+- `"@paypal/react-paypal-js": "^11.0.0",` - `client/prebuiltPages/react/package.json:16`
+- `import { BraintreePayPalProvider } from "@paypal/react-paypal-js";` - `client/prebuiltPages/react/src/App.tsx:3`
+- `await braintreePayPalCheckoutInstance.tokenizePayment(data);` - `client/prebuiltPages/react/src/paymentIntegrations/OneTimePaymentCheckout.tsx:29`
+- `storeInVaultOnSuccess: true,` - `client/prebuiltPages/react/utils.ts:78`
+- `const result = await vaultPaymentMethod(nonce);` - `client/prebuiltPages/react/src/paymentIntegrations/SavePaymentPage.tsx:27`
 
 ## Grounding Excerpts
 
@@ -95,7 +129,7 @@ The Messages page creates a Braintree v6 Messages instance and renders `<paypal-
 
 ## React Integration
 
-The React sample declares React `19.2.4`, `@paypal/react-paypal-js@^10.1.0`, and React Router `7.13.1`. Its `BraintreePayPalProvider` is backed by the Braintree CDN scripts loaded in the supplemented HTML entry point.
+At `f1c7123` the [baseline manifest](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-08-16-f1c7123/files/client/prebuiltPages/react/package.json) declares React `19.2.4`, `@paypal/react-paypal-js@^10.1.0` and `react-router-dom@^7.1.5`. The earlier summary's React Router `7.13.1` is not a declared pin. Its `BraintreePayPalProvider` is backed by the Braintree CDN scripts loaded in the supplemented HTML entry point.
 
 The retained application demonstrates prebuilt and custom-hook variants for:
 
@@ -209,8 +243,9 @@ Setup clears a prior approved nonce, but cancellation/error callbacks do not. Th
 
 ## Raw Sources
 
-- [Current snapshot manifest](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-10-02-06bc2de/manifest.json) - immutable 68-file commit evidence
-- [Current frontend supplement manifest](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/supplements/2026-10-02-06bc2de-9592883c/manifest.json) - two approved exact-SHA saved-payment files
+- [December 21 snapshot](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/manifest.json) - `cd61bc4`, [selected comparison](../../../../tracking/github/repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/comparisons/default-branch/06bc2de--cd61bc4/comparison.json) and [patch](../../../../tracking/github/repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/comparisons/default-branch/06bc2de--cd61bc4/diff.patch)
+- [October 2 snapshot](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-10-02-06bc2de/manifest.json) - immutable 68-file commit evidence
+- [October 2 frontend supplement](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/supplements/2026-10-02-06bc2de-9592883c/manifest.json) - two approved exact-SHA saved-payment files
 - [Commit comparison](../../../../tracking/github/repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/comparisons/default-branch/f1c7123--06bc2de/comparison.md) - selected upstream transition, not a semantic package release
 - `raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-08-16-f1c7123/manifest.json` - immutable 64-file exact-SHA baseline
 - `raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-08-16-f1c7123/files/README.md` - repository purpose and merchant setup

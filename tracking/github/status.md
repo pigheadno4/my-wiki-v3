@@ -5973,6 +5973,33 @@
   Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.72.0/2026-07-30/manifest.json)
   Comparison: Not applicable
 
+## `github-a9d9bde9cffe8dc1d5c1`
+
+- Repository: `paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration`
+- SHA: `cd61bc4dd9ca4f7c01a62be05f8383a30c040aa1`
+- Collection date: `2026-12-21`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/manifest.json)
+- Packet: [review packet](repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/ingest-packets/github-a9d9bde9cffe8dc1d5c1/packet.md)
+- Review priority: `high`
+- Required reading: `147` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@cd61bc4` (recommended `full`)
+  Ref: `main`
+  From SHA: `06bc2de96264a29f33ff7b6eb0d566c1cd162b0a`
+  To SHA: `cd61bc4dd9ca4f7c01a62be05f8383a30c040aa1`
+  Comparison: [manifest](repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/comparisons/default-branch/06bc2de--cd61bc4/comparison.json)
+
 ## `github-aa80084a50abf57e06d7`
 
 - Repository: `paypal/paypal-js`

@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration"
 type: source
 date_ingested: 2026-08-17
-date_updated: 2026-10-02
+date_updated: 2026-12-21
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/manifest.json"
   - "github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-10-02-06bc2de/manifest.json"
   - "github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/supplements/2026-10-02-06bc2de-9592883c/manifest.json"
   - "github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-08-16-f1c7123/manifest.json"
@@ -15,6 +16,17 @@ tags: [paypal, braintree, web-sdk-v6, samples, changelog, github-repository]
 ## Overview
 
 Commit-qualified history for `paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration`. Durable architecture and implementation guidance belongs in [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]].
+
+## `default-branch@cd61bc4` - PayPal React wrapper v11 imports (2026-12-16 UTC)
+
+**Transition:** `main` from `06bc2de96264a29f33ff7b6eb0d566c1cd162b0a` to `cd61bc4dd9ca4f7c01a62be05f8383a30c040aa1`. Collected and ingested December 21, 2026 as one full additive work item, `github-a9d9bde9cffe8dc1d5c1`. Approved focused reading covered the ten modified files, affected prior code, dependencies, comparison and cumulative history. Both snapshot inventories and 58 unchanged files were verified by hash. The upstream React lockfile and three CI workflow edits are outside the retained comparison.
+
+- **Migration:** The [React manifest](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/package.json) changes `@paypal/react-paypal-js` from `^10.1.0` to `^11.0.0`. Import the provider, components, hooks and types from the package root instead of `/sdk-v6`. The [README](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/README.md) examples migrated, but its version labels still describe v10.
+- **Payment behavior:** No change to the [sample handlers](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/files/client/prebuiltPages/react/src/paymentIntegrations/README.md), Braintree CDN scripts or Node routes. Buyer approval still leads to nonce tokenization, then a sale, a sale with vaulting requested, or payment-method creation without a sale. No new merchant `createOrder` or `createVaultSetupToken` callbacks. The separate static editor from `06bc2de` remains unchanged.
+- **Limits:** The save-only page does not verify the save result before showing confirmation. Neither the import migration nor the demo UI proves runtime success. No build or sandbox transaction was performed.
+- **Updated:** [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]], [[paypal-braintree-integration]], PayPal company, catalog and logs. Both earlier checkpoints and supplements remain available.
+
+**Evidence:** [Snapshot](../../../../raw/github/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/snapshots/2026-12-21-cd61bc4/manifest.json) | [Comparison manifest](../../../../tracking/github/repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/comparisons/default-branch/06bc2de--cd61bc4/comparison.json) | [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/comparisons/default-branch/06bc2de--cd61bc4/diff.patch)
 
 ## `default-branch@06bc2de` - Additive Full Ingest (2026-10-01)
 

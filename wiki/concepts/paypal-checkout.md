@@ -171,6 +171,8 @@ The December 19, 2026 sample adopts core `^12.0.0` and React `^11.0.0` root impo
 
 The new guides preserve precreated IDs and the explicit second-argument promise as alternatives, not cumulative inputs. For fallback between presentation modes, retain one promise across `start()` attempts; a callback may create another order each time. Do not await a network request before calling `start()`. With `commit: false`, the guide requires a merchant review and final confirmation before capture; redirect flows need separate return handling. This is exact sample guidance, not a new SDK capability or tested payment outcome.
 
+For a Braintree merchant, the v11 React package import can look identical while the server contract differs. The `cd61bc4` example passes amount and currency to the Braintree button and tokenizes approval for a Braintree sale, without a merchant `createOrder` callback. See [[paypal-braintree-integration#Direct PayPal vs Braintree v6 callbacks|the two callback patterns]] and [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]].
+
 ### Direct v6 sample dependency update at `b724ff9`
 
 The direct sample declares core loader `^11.3.1` in its TypeScript one-time checkout and React wrapper `^10.6.2` in its prebuilt pages. This adopts the package versions documented in [[source-github-paypal-js]] without adding a new checkout, Credit save-payment, or returning-buyer example. See [[source-github-v6-web-sdk-sample-integration]].
