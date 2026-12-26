@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-26] ingest | Braintree Node `braintree@3.41.1`
+
+Restored safe integer ID support in existing vault and transaction paths. No change to sale or vault creation. See [[braintree-log]] and [[source-github-braintree-node]].
+
 ## [2026-12-21] ingest | Braintree v6 sample `cd61bc4`
 
 Updated the PayPal React wrapper imports and documented how Braintree nonce processing differs from direct PayPal creation callbacks. Earlier checkout, vaulting and returning-buyer history retained. See [[paypal-log]] and [[paypal-braintree-integration]].

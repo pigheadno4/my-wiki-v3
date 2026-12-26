@@ -2,9 +2,10 @@
 title: "GitHub: braintree/braintree_node"
 type: source
 date_ingested: 2026-10-06
-date_updated: 2026-10-30
+date_updated: 2026-12-26
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/manifest.json"
   - "github/braintree/braintree_node/snapshots/2026-10-30-5d24276/manifest.json"
   - "github/braintree/braintree_node/snapshots/2026-10-06-deb5227/manifest.json"
   - "github/braintree/braintree_node/snapshots/2026-08-09-7a9270a/manifest.json"
@@ -17,7 +18,7 @@ tags: [braintree, node-js-sdk, server-sdk, checkout, paypal, venmo, subscription
 
 Repository: <https://github.com/braintree/braintree_node>
 
-Latest ingested Node package: `braintree@3.41.0`, exact SHA `5d24276b0a8345735c657c45af13b93af40e945d`. All earlier baseline and version sections remain historical evidence, not replaced by this update.
+Latest ingested Node package: `braintree@3.41.1`, exact SHA `5a28ddb21445e36e4b5dc5bae8d6115a23553d37`. It restores safe integer IDs in request paths. The previous release, `braintree@3.41.0` at `5d24276b0a8345735c657c45af13b93af40e945d`, introduced transaction reversal and expanded external-vault support.
 
 History now also includes `braintree@3.40.0` at SHA `deb5227f1c4824b1f622115caf2ba4302134d375`, released 2026-09-23 and ingested 2026-10-06. The original broad implementation sections below remain the `3.39.0` baseline; the new version-qualified section adds knowledge without replacing older findings. This is the Node repository's package, independently versioned from Ruby's identically named `braintree` package.
 
@@ -212,9 +213,42 @@ Locations below are under `raw/github/braintree/braintree_node/snapshots/2026-10
 - `lib/braintree/validation_error_codes.js:441`: `CannotReverseAtThisTime: "915282",`
 - `lib/braintree/util.js:298`: `return typeof value !== "string" || !/^[A-Za-z0-9_-]+$/.test(value);`
 
+## `3.41.1` Additive Delta from `3.41.0`
+
+### Integer IDs in Request Paths
+
+In `3.40.0` and `3.41.0`, `gateway.customer.find(12345)` rejected with a local `NotFoundError` before making an HTTP request. In `3.41.1`, `Util.isInvalidPathSegment` converts JavaScript safe integers to strings for validation and applies the same nonempty ASCII letter, digit, underscore and hyphen rule. The lookup can now reach the gateway. The check does not establish that the customer exists or that a caller is authorized.
+
+| ID supplied to the path check | `3.41.0` | `3.41.1` |
+| --- | --- | --- |
+| `12345` or `Number.MAX_SAFE_INTEGER` | Reject | Pass |
+| `"12345"`, `"00123"` or `"acct_01"` | Pass | Pass |
+| `1.5`, `Number.MAX_SAFE_INTEGER + 1`, `null` or `true` | Reject | Reject |
+
+Keep identifiers as their original strings when leading zeros or precision matter. Converting an already rounded number back to a string cannot recover the original ID. Existing string callers need no change; strings containing a period, slash or percent sign still fail validation.
+
+### Vault and Transaction Impact
+
+- Customer lookup, update and deletion use this check. So do payment-method and PayPal-account lookup, update and deletion, nonce creation from a vaulted token and nonce lookup. The change concerns the identifier passed in the URL, not a new vaulting or tokenization flow.
+- Transaction lookup, authorization adjustment, refund, reversal, void and full or partial settlement submission inherit the same check. `reverse()` still uses the `3.41.0` gateway-selected void or full refund. No transaction state or refund rules changed in this patch.
+- `paymentMethod.create()` and `transaction.sale()` request bodies, `options.storeInVaultOnSuccess`, client-token `preferredPaymentMethodToken` handling and external-vault fields are unchanged. This server patch introduces no PayPal client callbacks. The package version changed without changes to Node/npm requirements or declared dependencies.
+
+### Evidence and Checks
+
+Approved focused delta, collected and ingested 2026-12-26. The GitHub release-note body is empty; the repository changelog and exact patch identify the regression. Of 170 retained files, only `lib/braintree/util.js`, `CHANGELOG.md` and `package.json` changed. The comparison also covers 19 test paths and a lockfile outside the snapshot policy. Both inventories and the unchanged changelog history were verified mechanically. Nine offline inputs per version exercised the helper above, not the upstream suite or live gateway.
+
+The first excerpt is from `3.41.0`; the remaining excerpts are from `3.41.1`:
+
+- [`util.js:298`](../../../../raw/github/braintree/braintree_node/snapshots/2026-10-30-5d24276/files/lib/braintree/util.js#L298): `return typeof value !== "string" || !/^[A-Za-z0-9_-]+$/.test(value);`
+- [`util.js:301`](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/util.js#L301): `const segment = Number.isSafeInteger(value) ? String(value) : value;`
+- [`util.js:303`](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/util.js#L303): `return typeof segment !== "string" || !/^[A-Za-z0-9_-]+$/.test(segment);`
+- [`customer_gateway.js:47`](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/customer_gateway.js#L47): `if (Util.isInvalidPathSegment(customerId)) {`
+- [`transaction_gateway.js:110`](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/transaction_gateway.js#L110): `if (Util.isInvalidPathSegment(transactionId)) {`
+
 ## Related
 
 - [[changelog-github-braintree-node]] - package-qualified release ledger
+- [[braintree-server-sdk]] - version-specific server SDK behavior across languages
 - [[braintree]] - company and knowledge-status page
 - [[braintree-web-sdk]] - browser tokenization and nonce boundary
 - [[recurring-payments]] - cross-provider recurring-payment concepts
@@ -222,6 +256,10 @@ Locations below are under `raw/github/braintree/braintree_node/snapshots/2026-10
 
 ## Raw Sources
 
+- `3.41.1` snapshot: `raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/manifest.json`
+- Release: `raw/github/braintree/braintree_node/releases/braintree/3.41.1/2026-12-26/manifest.json` and [empty notes](../../../../raw/github/braintree/braintree_node/releases/braintree/3.41.1/2026-12-26/release-notes.md)
+- Comparison: `tracking/github/repos/braintree/braintree_node/comparisons/braintree/3.41.0--3.41.1/comparison.json`, [summary](../../../../tracking/github/repos/braintree/braintree_node/comparisons/braintree/3.41.0--3.41.1/comparison.md) and [patch](../../../../tracking/github/repos/braintree/braintree_node/comparisons/braintree/3.41.0--3.41.1/diff.patch)
+- `3.41.1` [changelog](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/CHANGELOG.md), [package](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/package.json), [path check](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/util.js), [customer](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/customer_gateway.js), [payment method](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/payment_method_gateway.js), [nonce](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/payment_method_nonce_gateway.js), [PayPal account](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/paypal_account_gateway.js), [client token](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/client_token_gateway.js) and [transaction](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/transaction_gateway.js)
 - Snapshot manifest: `raw/github/braintree/braintree_node/snapshots/2026-10-30-5d24276/manifest.json`
 - Release manifest: `raw/github/braintree/braintree_node/releases/braintree/3.41.0/2026-10-30/manifest.json` - adjacent empty release-notes.md
 - Exact comparison: `tracking/github/repos/braintree/braintree_node/comparisons/braintree/3.40.0--3.41.0/comparison.json` - adjacent comparison.md/diff.patch

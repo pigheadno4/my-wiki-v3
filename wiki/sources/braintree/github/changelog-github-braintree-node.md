@@ -2,9 +2,10 @@
 title: "GitHub changelog: braintree/braintree_node"
 type: source
 date_ingested: 2026-10-06
-date_updated: 2026-10-30
+date_updated: 2026-12-26
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/manifest.json"
   - "github/braintree/braintree_node/snapshots/2026-10-30-5d24276/manifest.json"
   - "github/braintree/braintree_node/snapshots/2026-10-06-deb5227/manifest.json"
   - "github/braintree/braintree_node/snapshots/2026-08-09-7a9270a/manifest.json"
@@ -14,6 +15,20 @@ tags: [braintree, node-js-sdk, server-sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `braintree/braintree_node`. Cumulative implementation knowledge belongs in [[source-github-braintree-node]] and the linked immutable snapshots.
+
+## `braintree@3.41.1` (ingested 2026-12-26)
+
+Node.js `braintree@3.41.0` to `braintree@3.41.1`, SHA `5a28ddb21445e36e4b5dc5bae8d6115a23553d37`. Approved delta with focused reading. The release record carries the December 1 tag/commit timestamp, not a verified publication time. Its notes are empty.
+
+- **Fix:** Customer lookups such as `gateway.customer.find(12345)` no longer fail locally solely because the ID is a safe integer. Existing token and transaction paths, including refund, reversal and settlement, share the fix. Passing validation permits a request; it does not guarantee a result.
+- **Upgrade:** Existing string IDs still work. Keep zero-padded and large identifiers as strings. Fractions and unsafe numbers remain invalid. No change to vault creation, sale options, reversal semantics, dependencies or Node/npm requirements.
+- **Coverage:** Three retained files changed, 167 unchanged. All 23 upstream paths accounted for. Added the ID compatibility and vault/transaction sections to [[source-github-braintree-node]] and updated [[braintree-server-sdk]]. Nine offline helper checks per version; no gateway calls.
+
+Evidence:
+- [Snapshot](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/manifest.json): `raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/manifest.json`
+- [Release record](../../../../raw/github/braintree/braintree_node/releases/braintree/3.41.1/2026-12-26/manifest.json) and [empty notes](../../../../raw/github/braintree/braintree_node/releases/braintree/3.41.1/2026-12-26/release-notes.md)
+- [Comparison](../../../../tracking/github/repos/braintree/braintree_node/comparisons/braintree/3.41.0--3.41.1/comparison.json), [summary](../../../../tracking/github/repos/braintree/braintree_node/comparisons/braintree/3.41.0--3.41.1/comparison.md) and [exact diff](../../../../tracking/github/repos/braintree/braintree_node/comparisons/braintree/3.41.0--3.41.1/diff.patch)
+- [Previous helper](../../../../raw/github/braintree/braintree_node/snapshots/2026-10-30-5d24276/files/lib/braintree/util.js#L298), [updated helper](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/lib/braintree/util.js#L301), [changelog](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/CHANGELOG.md#L3) and [package metadata](../../../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/files/package.json)
 
 ## `braintree@3.41.0` (ingested 2026-10-30)
 

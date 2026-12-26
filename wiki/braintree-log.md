@@ -6,6 +6,10 @@ tags: [braintree, github-repository, operations]
 
 > Braintree-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-26] ingest | Braintree Node `braintree@3.41.1`
+
+Focused delta `github-670c31d3a921e8a97360` from `3.41.0` (`5d24276`) to `3.41.1` (`5a28ddb`). Safe integer IDs pass the shared path check again. The change affects customer, vaulted-token and transaction paths, not vault creation, sale or reversal rules. All 23 upstream changes accounted for, three retained files changed and 167 unchanged. Verified both snapshot inventories and ran nine offline helper checks per version. No live gateway calls. Updated [[braintree-server-sdk]], [[source-github-braintree-node]], [[changelog-github-braintree-node]], company and index. Earlier history and 797 sources retained.
+
 ## [2026-11-30] ingest | Braintree Mobile SDK Tooling `42661bf`
 
 Delta from `a3b0ffe` with approved focused reading. The Slack digest switches to three review stages sorted oldest first; the stale-activity threshold and inner-source weekday restriction are removed. The README, workflow schedule, and August baseline remain unchanged. No workflow was executed. See [[source-github-mobile-sdk-tooling]] and [[changelog-github-mobile-sdk-tooling]].

@@ -3281,6 +3281,31 @@
   Release: [manifest](../../raw/github/braintree/braintree_ios/releases/braintree-ios/7.13.0/2026-10-04/manifest.json)
   Comparison: [manifest](repos/braintree/braintree_ios/comparisons/braintree-ios/7.12.0--7.13.0/comparison.json)
 
+## `github-670c31d3a921e8a97360`
+
+- Repository: `braintree/braintree_node`
+- SHA: `5a28ddb21445e36e4b5dc5bae8d6115a23553d37`
+- Collection date: `2026-12-26`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree_node/snapshots/2026-12-26-5a28ddb/manifest.json)
+- Packet: [review packet](repos/braintree/braintree_node/ingest-packets/github-670c31d3a921e8a97360/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `braintree@3.41.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/braintree/braintree_node/releases/braintree/3.41.1/2026-12-26/manifest.json)
+  Comparison: [manifest](repos/braintree/braintree_node/comparisons/braintree/3.41.0--3.41.1/comparison.json)
+
 ## `github-6714266673554498ace5`
 
 - Repository: `braintree/braintree_php`

@@ -50,6 +50,12 @@ Node package `braintree@3.41.0` adds `gateway.transaction.reverse(transactionId,
 
 `externalVault.previousMastercardTransactionLinkId` is added to the transaction signature used by sale and the card-verification create signature. Direct transaction create/credit already forward attributes without that signature validation; the field addition must not be described as new forwarding in every entry point. Five validation constants cover reversal availability and transaction/verification external-vault errors. Node/npm requirements and dependencies are unchanged; all older Node and independently versioned Ruby/PHP history remain preserved. [[changelog-github-braintree-node]]
 
+## Node.js `3.41.1` Integer IDs in Request Paths
+
+The Node SDK rejected `gateway.customer.find(12345)` locally with `NotFoundError` in `3.40.0` and `3.41.0`. In `braintree@3.41.1` the shared path check converts JavaScript safe integers to strings before applying the same character rules. The request can now reach the gateway. The string `"12345"` works with either rule; keep IDs with leading zeros or more than safe integer precision as strings.
+
+The same check applies to existing vaulted-token lookups and transaction operations such as refund and reversal. It does not change vault creation, sale request bodies or gateway eligibility. This is a Node-specific fix. See [[source-github-braintree-node]] and [[changelog-github-braintree-node]].
+
 ## PHP `6.38.0` Security and Transaction Boundary
 
 `braintree_php@6.38.0` at SHA `2a97c3d516a1ee66e710db8140a835d79789627a` extends use of the existing `Util::isInvalidPathSegment()` helper across 14 gateway classes. It requires a string matching `^[A-Za-z0-9_-]+$`; several gateway validators additionally reject PHP `empty()` values. Numeric IDs must therefore be passed as valid strings, and the string `"0"` is rejected by the validators using `empty()`. Existing regex checks are replaced in some classes, while others gain new checks before HTTP dispatch. Transaction-line-item lookup broadens its previous lowercase-only allowlist. These checks do not establish merchant authorization, object existence, or validation of every identifier in request bodies.
