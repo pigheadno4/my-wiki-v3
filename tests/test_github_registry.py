@@ -2415,7 +2415,7 @@ class RegistryTests(unittest.TestCase):
                 "7",
                 "7.9.0",
                 16,
-                19,
+                20,
             ),
             (
                 "stripe/stripe-ios",
@@ -2477,6 +2477,18 @@ class RegistryTests(unittest.TestCase):
                 self.assertEqual(5000000, capsule.max_capsule_utf8_bytes)
                 self.assertEqual(550, capsule.max_packet_files)
                 self.assertEqual(6000000, capsule.max_packet_utf8_bytes)
+
+    def test_braintree_ios_pay_later_paths_preserve_cocoapods_policy(self):
+        repo = next(r for r in load_registry(ROOT / "tracking/github/repo-registry.toml")
+                    if r.id == "braintree/braintree_ios")
+        capsule = repo.capsules[0]
+        self.assertNotIn("Braintree.podspec", capsule.include_paths)
+        self.assertIn("Sources/BraintreeUIComponents/PayPalPayLaterButton.swift", capsule.include_paths)
+        self.assertIn("Sources/BraintreeUIComponents/PayPalPayLaterButtonColor.swift", capsule.include_paths)
+        self.assertIn(
+            "ff8e129db7d093b573292ad058f50414834a8eb79ccc818e64c2d333292306fc",
+            capsule.historical_policy_hashes,
+        )
 
     def test_stripe_node_major_comparison_budget_preserves_source_limits(self):
         repo = next(r for r in load_registry(ROOT / "tracking/github/repo-registry.toml")

@@ -2,9 +2,11 @@
 title: "GitHub changelog: braintree/braintree_ios"
 type: source
 date_ingested: 2026-10-04
-date_updated: 2026-10-30
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/manifest.json"
+  - "github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/manifest.json"
   - "github/braintree/braintree_ios/snapshots/2026-10-30-9cfa623/manifest.json"
   - "github/braintree/braintree_ios/snapshots/2026-10-04-020dfb7/manifest.json"
   - "github/braintree/braintree_ios/snapshots/2026-10-04-09bc25a/manifest.json"
@@ -17,6 +19,36 @@ tags: [braintree, ios, mobile-sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `braintree/braintree_ios`. Cumulative implementation knowledge belongs in [[source-github-braintree-ios]] and the linked immutable snapshot.
+
+## `braintree-ios@7.14.0` (2026-11-10)
+
+Full additive ingest from `braintree-ios@7.13.1` to `braintree-ios@7.14.0`; SHA `5833ee87e01a383b41f919da3f2c96b04f682b89`; ingested 2026-12-27. The collection policy now retains both Pay Later source files. Earlier snapshots retain their original policies.
+
+**Changes and impact:** `BraintreeUIComponents` adds a branded SwiftUI Pay Later button and color enum. The button sets `offerPayLater` on the supplied checkout request during initialization and uses the existing PayPal tokenization flow. Create separate requests for standard PayPal and Pay Later. The new button does not enable vaulting or prove financing eligibility.
+
+**Migration:** CocoaPods support ends after 7.13.1. Prefer Swift Package Manager. PayPalMessages stays at 2.0.0 but moves from a direct binary target to a package dependency. The release reports a static archive fix for missing UIComponents; no binary or payment was tested.
+
+> [!warning] Contradiction
+> The README still shows pod commands despite the explicit cutoff and deleted podspec. Its ordinary PayPal example omits the Universal Link required by the tagged initializer. Use the migration notice and demo, not the stale examples.
+
+**Updated source sections:** Pay Later checkout, request reuse, nonce handling and distribution in [[source-github-braintree-ios]] and [[braintree-ios-sdk]].
+
+**Evidence:** `raw/github/braintree/braintree_ios/releases/braintree-ios/7.14.0/2026-12-27/manifest.json`; `raw/github/braintree/braintree_ios/releases/braintree-ios/7.14.0/2026-12-27/release-notes.md`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/manifest.json`; `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/comparison.json`; `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/diff.patch`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/README.md`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Package.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PayPalPayLaterButton.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PayPalPayLaterButtonColor.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Features/UIComponentsViewController.swift`.
+
+## `braintree-ios@7.13.1` (2026-10-29)
+
+Delta from `braintree-ios@7.13.0` to `braintree-ios@7.13.1`; SHA `ce6eb663d73baab33ade510cb166937fd35e7c26`; ingested 2026-12-27.
+
+**Changes and impact:** The tag ships the GraphQL header correction seen at `9cfa623`. The release notes report uppercase BIN flags and two-letter countries for card issuance and Venmo addresses. The REST version and wallet implementations did not change.
+
+**Migration:** Review case-sensitive comparisons and country mappings. Missing countries may still be empty or nil. The podspec remains present.
+
+> [!warning] Contradiction
+> The notes say `UNKNOWN`, but the unchanged parser uses `"Unknown"` for absent flags. Handle both; no live response was tested.
+
+**Updated source sections:** released GraphQL format changes, parser caveat and migration in [[source-github-braintree-ios]] and [[braintree-ios-sdk]]. The untagged comparison below remains a separate historical record.
+
+**Evidence:** `raw/github/braintree/braintree_ios/releases/braintree-ios/7.13.1/2026-12-27/manifest.json`; `raw/github/braintree/braintree_ios/releases/braintree-ios/7.13.1/2026-12-27/release-notes.md`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/manifest.json`; `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.0--7.13.1/comparison.json`; `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.0--7.13.1/diff.patch`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/BTCoreConstants.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/BTBinData.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/BTJSON.swift`.
 
 ## `default-branch@9cfa623` (unreleased; commit 2026-10-29)
 

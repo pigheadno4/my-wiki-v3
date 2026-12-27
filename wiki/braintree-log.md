@@ -6,6 +6,14 @@ tags: [braintree, github-repository, operations]
 
 > Braintree-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.14.0`
+
+Focused full additive ingest `github-fa60729e483fd9ee1440` from 7.13.1 (`ce6eb66`) to 7.14.0 (`5833ee8`). Verified both snapshots (292 and 293 files) and unchanged changelog history. Reviewed two added, 74 modified and one removed path plus affected prior code; 217 files were unchanged. Recorded the SwiftUI Pay Later button and color enum, request mutation, tokenization, CocoaPods cutoff and README conflicts in [[source-github-braintree-ios]], [[changelog-github-braintree-ios]] and [[braintree-ios-sdk]]. Updated company and index; 797 sources retained. No cross-company comparison, binary inspection, build or payment execution.
+
+## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.13.1`
+
+Focused delta `github-674c6ae8bd92565a15bb` from 7.13.0 (`020dfb7`) to 7.13.1 (`ce6eb66`). Verified both 292-file snapshots by hash and checked unchanged changelog history. Reviewed four changed files and affected prior code; 288 files were unchanged. Recorded the GraphQL header correction, card BIN and Venmo response formats and missing-field behavior in [[source-github-braintree-ios]], [[changelog-github-braintree-ios]] and [[braintree-ios-sdk]]. Preserved the separate `9cfa623` record. Updated company and index; 797 sources retained. No cross-company comparison, SDK build or payment execution.
+
 ## [2026-12-26] ingest | Braintree PHP `braintree_php@6.40.1`
 
 Focused delta `github-55fad8270260485344fa` from `6.40.0` (`b116668`) to `6.40.1` (`5b201c4`). PHP restores integer path IDs and retains them in dispute messages. Compared customer, payment-method and transaction ID checks across PHP, Node.js and Ruby in [[braintree-server-sdk]]. The PHP zero-value restrictions remain method-specific. Verified 452 PHP file identities and the unchanged changelog history. Four retained files changed; two upstream tests were outside the collection policy. Node and Ruby helper checks ran offline. PHP was reviewed from source, with no gateway calls. Updated [[source-github-braintree-php]], [[changelog-github-braintree-php]], company and index; 797 sources retained.

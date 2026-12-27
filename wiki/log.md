@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.14.0`
+
+Documented the dedicated SwiftUI Pay Later checkout button, request isolation and migration off CocoaPods in [[source-github-braintree-ios]]. See [[braintree-log]].
+
+## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.13.1`
+
+Recorded the released GraphQL correction and card BIN and Venmo response-format caveats in [[source-github-braintree-ios]]. See [[braintree-log]].
+
 ## [2026-12-26] ingest | Stripe S49 documentation
 
 Reviewed 65 November 7 Stripe captures. Added 61 sources, updated 0 existing sources with new evidence and kept 4 captures for navigation. See [[stripe-log]].

@@ -2,9 +2,11 @@
 title: "GitHub: braintree/braintree_ios"
 type: source
 date_ingested: 2026-10-04
-date_updated: 2026-10-30
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/manifest.json"
+  - "github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/manifest.json"
   - "github/braintree/braintree_ios/snapshots/2026-10-30-9cfa623/manifest.json"
   - "github/braintree/braintree_ios/snapshots/2026-10-04-020dfb7/manifest.json"
   - "github/braintree/braintree_ios/snapshots/2026-10-04-09bc25a/manifest.json"
@@ -15,6 +17,8 @@ tags: [braintree, ios, mobile-sdk, swift, paypal, venmo, apple-pay, github-repos
 ---
 
 ## Overview
+
+Latest retained tag: `braintree-ios@7.14.0`. See the 7.14.0 section for Pay Later checkout and migration off CocoaPods, and 7.13.1 for GraphQL response formats. Earlier sections describe their original releases.
 
 `braintree-ios@7.9.0` is the first retained exact-SHA baseline for Braintree's modular native iOS SDK. It accepts client authorization, runs payment-method-specific native or redirect flows, and returns Braintree payment-method nonces for merchant-server processing.
 
@@ -149,6 +153,55 @@ These are upstream-described outcomes associated with the header correction, not
 
 Before adopting a future release containing this commit, audit case-sensitive BIN comparisons, handling of absent/unknown values, and country-code storage/mapping assumptions. Verify actual responses in the relevant environment separately. Do not change internal constants as an integration workaround. Package/dependency/deployment declarations and all retained prior payment flows are hash-unchanged; no Swift build, SDK tests or payment execution was performed.
 
+## `7.13.1` Delta from `7.13.0`
+
+`braintree-ios@7.13.1` (2026-10-29, SHA `ce6eb663d73baab33ade510cb166937fd35e7c26`) ships the GraphQL correction previously recorded at `default-branch@9cfa623`. The tag is the release authority; the earlier commit remains separate evidence. Compared with 7.13.0, four of 292 retained files changed: the changelog, podspec, Core constants and Core Info.plist. The podspec and plist only change version numbers. The podspec still targets iOS 15 and Swift 5.10.
+
+`BTGraphQLHTTP` sends `Braintree-Version: 2024-08-23` instead of `2018-03-06`. The REST version stays `2016-10-07`. Card tokenization still uses GraphQL only when remote configuration enables `tokenize_credit_cards`. The release notes describe these response changes:
+
+| Field | Earlier format | 7.13.1 notes |
+| --- | --- | --- |
+| `BTBinData.prepaid`, `healthcare`, `debit`, `durbinRegulated`, `commercial`, `payroll` | `Yes`, `No`, `Unknown` | `YES`, `NO`, `UNKNOWN` |
+| `BTBinData.countryOfIssuance` and Venmo billing or shipping address `countryCodeAlpha2` | ISO alpha-3 | ISO alpha-2 |
+
+> [!warning] Contradiction
+> The 7.13.1 release notes specify uppercase flags. The unchanged `BTBinData` still documents mixed case, passes through received strings and defaults each missing flag to `"Unknown"`. Do not assume `"UNKNOWN"` is the only unknown value. See [[braintree-ios-sdk]].
+
+Allow for missing countries: the BIN parser uses an empty string, and a Venmo address or its country can be nil. `BTJSON.asAddress()` takes `country` before `countryCode` without converting existing values. Check stored mappings before mixing old and new responses. This is not a local conversion, a guarantee for every REST route or a change to PayPal or Venmo vaulting. No live gateway response was tested.
+
+## `7.14.0` Full Ingest after `7.13.1`
+
+`braintree-ios@7.14.0` (2026-11-10, SHA `5833ee87e01a383b41f919da3f2c96b04f682b89`) adds a first-party SwiftUI Pay Later button and removes CocoaPods support. This full ingest uses the expanded selection for the button and color enum. Of 293 retained files, two were added, 74 modified and 217 unchanged. The deleted 7.13.1 podspec remains in the prior snapshot. The 7.13.1 GraphQL version and parser caveats still apply.
+
+### Pay Later checkout
+
+Use `BraintreeUIComponents` and `BraintreePayPal`. The new `PayPalPayLaterButton` starts checkout, unlike promotional `BTPayPalMessagingView`. Its `PayPalPayLaterButtonColor` choices are blue (default), black and white. Width defaults to 300 points and is clamped to 158 through 300. The README ties availability to buyer country, currency and order amount. Rendering the button is not an eligibility check.
+
+1. Supply a client token or tokenization key, a dedicated HTTPS Universal Link allowlisted in the Braintree Control Panel and a `BTPayPalCheckoutRequest`. If using a fallback, pass the bare scheme without `://` and register it in Info.plist and with Braintree. The demo embeds SwiftUI in UIKit and explicitly enables app switch; the default checkout request does not. The request documentation still marks PayPal app switch as beta and production-only.
+2. **Create a fresh request for each button.** The request is a class. During initialization, not on tap, the Pay Later button writes `request.offerPayLater = true` through the SDK's `@_spi(BraintreeUIComponents)` access. The standard button retains its request, not a copy. Sharing would change an ordinary checkout even if the buyer never taps Pay Later. The demo creates two requests for the same amount. This does not create two merchant orders.
+
+   ```swift
+   // One cart, two independent request objects. Pass each to its own button.
+   let standardRequest = BTPayPalCheckoutRequest(amount: "10.00")
+   let payLaterRequest = BTPayPalCheckoutRequest(amount: "10.00")
+   ```
+
+3. On tap, the button calls `BTPayPalClient.tokenize(checkoutRequest)`. After the PayPal configuration check, the existing checkout path posts to `v1/paypal_hermes/create_payment_resource` and follows the approval response to the browser or PayPal app. The client encodes `offer_pay_later` separately from `offer_paypal_credit`. Leave Credit off on the Pay Later request: if both flags are true, the local funding-source helper selects Credit first for analytics and the app-switch URL. That does not prove which option a gateway would approve.
+4. Handle the completion's `BTPayPalAccountNonce` or error, including cancellation. Send the nonce to the merchant server to create the transaction. The button disables while loading and records separate presented and selected events. Returning to the foreground can also clear loading, so neither a stopped spinner nor tokenization proves a completed charge.
+
+The Pay Later button accepts only a checkout request. It does not set `requestBillingAgreement` (default false) or accept a standalone `BTPayPalVaultRequest`. Checkout-with-vault consent is a separate option. The ordinary `PayPalButton` still has checkout and vault overloads. Pay Later was already an initializer option in 7.13.1; the new capability is the branded button, not a new payment or recurring API.
+
+### Distribution and migration
+
+> [!warning] Contradiction
+> The README still advertises CocoaPods in the badge, installation summary and sample commands. Its version-specific notice names 7.13.1 as the last supported release. The 7.14.0 release notes and podspec deletion confirm the cutoff. The ordinary PayPal snippet also omits the required `universalLink`; follow the tagged initializers and demo. See [[braintree-ios-sdk]] and [[changelog-github-braintree-ios]].
+
+Migrate Braintree pods to Swift Package Manager (preferred) and select the products the app uses. Module names remain the same. Preserve any workspace and dependencies still needed by other pods. The README also lists Carthage and manual XCFrameworks. The documented floor is iOS 15, Xcode 16.2 and Swift 5.10.
+
+`Package.swift` replaces the direct PayPalMessages binary target with the `paypal-messages-ios` package product, still pinned to 2.0.0. The UI target depends on Core, Card, PayPal and Venmo, not Messaging. Resource bundle lookup and package analytics drop CocoaPods branches. Many client changes only remove conditional Core imports, including the PayPal and Venmo clients. The release reports restoring `BraintreeUIComponents` in the static XCFramework archive; the archive itself was not inspected.
+
+The demo clears a pending nonce on refresh and after settings changes. Its iDEAL example uses 1.00 and the same `ideal_eur` merchant account for the request and transaction. These are demo choices, not new API defaults. Tests, project files and logo assets are outside the retained scope. No build, UI rendering, buyer eligibility or payment was tested.
+
 ## Evidence Boundaries
 
 This capsule excludes tests, fixtures, CI, tooling, generated documentation, and binary framework internals. CardinalMobile, PPRiskMagnes, and PayPalMessages behavior beyond their declared versions is delegated evidence. The first exact-SHA baseline is 7.9.0; historical entries before that provide migration context, not retained version-to-version proof. Subsequent deltas have separately retained snapshots and comparisons. No build or live payment test was performed.
@@ -162,6 +215,21 @@ This capsule excludes tests, fixtures, CI, tooling, generated documentation, and
 - [[braintree]] - company and knowledge-status page
 
 ## Raw Sources
+
+- 7.14.0 snapshot: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/manifest.json`
+- 7.14.0 release: `raw/github/braintree/braintree_ios/releases/braintree-ios/7.14.0/2026-12-27/manifest.json`; `raw/github/braintree/braintree_ios/releases/braintree-ios/7.14.0/2026-12-27/release-notes.md`
+- 7.13.1--7.14.0 comparison: `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/comparison.json`; `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/comparison.md`; `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/diff.patch`
+- 7.14.0 packaging and compatibility: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/README.md`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/CHANGELOG.md`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Package.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCore/Analytics/FPTIBatchData.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/UIComponents+Bundle.swift`; removed podspec (7.13.1): `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Braintree.podspec`
+- 7.14.0 button and presentation: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PayPalPayLaterButton.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PayPalPayLaterButtonColor.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PaymentButtonView.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PaymentButtonStyle.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/UIComponentsAnalytics.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PayPalButton.swift`
+- 7.14.0 checkout and vault boundary: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalCheckoutRequest.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalClient.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/Models/PayPalCheckoutPOSTBody.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalVaultRequest.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCore/BTCoreConstants.swift`
+- 7.14.0 demo: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Features/UIComponentsViewController.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Base/ContainmentViewController.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Features/IdealView.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Features/IdealViewController.swift`
+
+- 7.13.1 snapshot: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/manifest.json`
+- 7.13.1 release: `raw/github/braintree/braintree_ios/releases/braintree-ios/7.13.1/2026-12-27/manifest.json`; `raw/github/braintree/braintree_ios/releases/braintree-ios/7.13.1/2026-12-27/release-notes.md`
+- 7.13.0--7.13.1 comparison: `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.0--7.13.1/comparison.json`; `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.0--7.13.1/comparison.md`; `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.0--7.13.1/diff.patch`
+- 7.13.1 version and packaging: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/CHANGELOG.md`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Braintree.podspec`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/BTCoreConstants.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/Info.plist`
+- 7.13.1 GraphQL routing and BIN handling: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/BTGraphQLHTTP.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCard/BTCardClient.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCard/BTCardNonce.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/BTBinData.swift`
+- 7.13.1 Venmo addresses: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeVenmo/BTVenmoAccountNonce.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/BTJSON.swift`; `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Sources/BraintreeCore/BTPostalAddress.swift`
 
 - Unreleased ref snapshot: `raw/github/braintree/braintree_ios/snapshots/2026-10-30-9cfa623/manifest.json`
 - Exact ref comparison: `tracking/github/repos/braintree/braintree_ios/comparisons/default-branch/020dfb7--9cfa623/comparison.json`; `tracking/github/repos/braintree/braintree_ios/comparisons/default-branch/020dfb7--9cfa623/comparison.md`; `tracking/github/repos/braintree/braintree_ios/comparisons/default-branch/020dfb7--9cfa623/diff.patch`
