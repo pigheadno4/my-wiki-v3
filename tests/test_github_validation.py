@@ -496,6 +496,49 @@ default_required_roots=[""" + roots + "]\n" + historical_policy + """default_gen
 
         self.assertEqual([], validate_github(inspect_github(self.root)))
 
+    def test_ingested_release_packet_survives_wiki_growth_but_requires_context(self):
+        self.write_ingested_pages()
+        packet = self.enable_packet()
+        original = packet.read_bytes()
+        self.work_item = replace(self.work_item, state="ingested", approved_mode="full")
+        self.save_work_items()
+        config = load_registry(self.root / "tracking/github/repo-registry.toml")[0]
+        with self.source_path.open("a", encoding="utf-8") as page:
+            page.write("x" * config.capsules[0].max_packet_utf8_bytes)
+
+        self.assertEqual([], validate_github(inspect_github(self.root)))
+        self.assertEqual(original, packet.read_bytes())
+        with self.assertRaisesRegex(ValueError, "max_packet_utf8_bytes"):
+            self.enable_packet()
+
+        self.source_path.unlink()
+        errors = validate_github(inspect_github(self.root))
+        self.assertIn("packet rebuild failed: evidence path is missing", "\n".join(errors))
+
+    def test_ingested_packet_still_limits_file_count_and_evidence_bytes(self):
+        self.write_ingested_pages()
+        packet = json.loads(self.enable_packet().read_text(encoding="utf-8"))
+        self.work_item = replace(self.work_item, state="ingested", approved_mode="full")
+        self.save_work_items()
+        required = packet["required_reading"]
+        evidence_bytes = sum(
+            (self.root / path).stat().st_size
+            for path in required
+            if path not in packet["wiki_context"]
+        )
+
+        self.write_registry(historical_policy_hashes=(packet["capsule_policy_sha256"],))
+        registry = self.root / "tracking/github/repo-registry.toml"
+        policy = registry.read_text(encoding="utf-8")
+        for limit, value in (
+            ("max_packet_files", len(required) - 1),
+            ("max_packet_utf8_bytes", evidence_bytes - 1),
+        ):
+            with self.subTest(limit=limit):
+                registry.write_text(policy + f"{limit}={value}\n", encoding="utf-8")
+                errors = validate_github(inspect_github(self.root))
+                self.assertIn("packet budget exceeds " + limit, "\n".join(errors))
+
     def test_release_record_must_link_an_existing_sha_snapshot(self):
         self.release_manifest["sha"] = "f" * 40
         self.write_release_manifest()
@@ -911,6 +954,9 @@ max_packet_utf8_bytes=20000
                 manifest_relative,
             )
             config = load_registry(registry)[0]
+            log = root / "wiki/log.md"
+            log.parent.mkdir()
+            log.write_text("# Log\n", encoding="utf-8")
             packet = build_ref_ingest_packet(
                 root,
                 config,
@@ -927,29 +973,37 @@ max_packet_utf8_bytes=20000
             )
             save_work_items(root / "tracking/github/work-items.json", (item,))
             summary = load_packet_summary(root, item.ingest_packet)
-            (root / "tracking/github/status.md").write_text(
-                render_status(
-                    (item,),
-                    {
-                        item.work_item_id: PacketStatusSummary(
-                            summary.packet_path,
-                            summary.priority,
-                            summary.required_reading_count,
-                            summary.unclassified_count,
-                            summary.evidence_gap_count,
-                        )
-                    },
-                ),
-                encoding="utf-8",
-            )
+            summaries = {
+                item.work_item_id: PacketStatusSummary(
+                    summary.packet_path,
+                    summary.priority,
+                    summary.required_reading_count,
+                    summary.unclassified_count,
+                    summary.evidence_gap_count,
+                )
+            }
+            status = root / "tracking/github/status.md"
+            status.write_text(render_status((item,), summaries), encoding="utf-8")
 
             self.assertEqual([], validate_github(inspect_github(root)))
 
             for relative in packet.document["expected_wiki_targets"]:
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text("# Ingested target\n", encoding="utf-8")
+                target.write_text(
+                    "# Ingested target\n" + change.display_identity + "\n" + manifest_relative,
+                    encoding="utf-8",
+                )
 
+            self.assertEqual([], validate_github(inspect_github(root)))
+
+            log.write_text("x" * config.capsules[0].max_packet_utf8_bytes, encoding="utf-8")
+            errors = validate_github(inspect_github(root))
+            self.assertIn("packet budget exceeds max_packet_utf8_bytes", "\n".join(errors))
+
+            item = replace(item, state="ingested", approved_mode="full")
+            save_work_items(root / "tracking/github/work-items.json", (item,))
+            status.write_text(render_status((item,), summaries), encoding="utf-8")
             self.assertEqual([], validate_github(inspect_github(root)))
 
 

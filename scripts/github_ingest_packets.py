@@ -216,6 +216,8 @@ def build_ingest_packet(
     expected_wiki_targets_override: Optional[Sequence[str]] = None,
     capsule_policy_sha256_override: Optional[str] = None,
     format_version: int = 2,
+    *,
+    replay_ingested: bool = False,
 ) -> IngestPacket:
     """Build one canonical packet without publishing or changing queue state."""
     root = Path(root).resolve()
@@ -294,7 +296,7 @@ def build_ingest_packet(
         )
     all_required.update(wiki_context)
     required = tuple(sorted(all_required))
-    _enforce_packet_budget(root, capsule, required)
+    _enforce_packet_budget(root, capsule, required, wiki_context if replay_ingested else ())
     unchanged_count = sum(
         package["retained_evidence"]["counts"]["unchanged"]
         for package in package_documents
@@ -334,6 +336,8 @@ def build_ref_ingest_packet(
     wiki_context_override: Optional[Sequence[str]] = None,
     expected_wiki_targets_override: Optional[Sequence[str]] = None,
     capsule_policy_sha256_override: Optional[str] = None,
+    *,
+    replay_ingested: bool = False,
 ) -> IngestPacket:
     """Build one canonical review packet for exact default-branch evidence."""
     root = Path(root).resolve()
@@ -480,7 +484,9 @@ def build_ref_ingest_packet(
         )
     required.update(wiki_context)
     required_reading = tuple(sorted(required))
-    _enforce_packet_budget(root, config.capsules[0], required_reading)
+    _enforce_packet_budget(
+        root, config.capsules[0], required_reading, wiki_context if replay_ingested else ()
+    )
     policy_hash = build_effective_policy(config.capsules[0], (), (), ()).policy_hash
     if capsule_policy_sha256_override is not None:
         if _SHA256.fullmatch(capsule_policy_sha256_override) is None:
@@ -1926,11 +1932,20 @@ def _validate_ref_wiki_paths(
 
 
 def _enforce_packet_budget(
-    root: Path, capsule: CapsuleConfig, required: Sequence[str]
+    root: Path,
+    capsule: CapsuleConfig,
+    required: Sequence[str],
+    replayed_wiki_context: Sequence[str] = (),
 ) -> None:
     if len(required) > capsule.max_packet_files:
         raise PacketBuildError("packet budget exceeds max_packet_files")
-    size = sum(_resolve_file(root, path).stat().st_size for path in required)
+    # Packets record wiki paths, not their sizes at ingest. Count those validated
+    # paths toward the file limit, but not their present-day bytes on replay.
+    size = sum(
+        _resolve_file(root, path).stat().st_size
+        for path in required
+        if path not in replayed_wiki_context
+    )
     if size > capsule.max_packet_utf8_bytes:
         raise PacketBuildError("packet budget exceeds max_packet_utf8_bytes")
 

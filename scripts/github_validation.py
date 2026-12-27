@@ -664,6 +664,10 @@ def _validate_packets(
 ) -> Dict[str, dict]:
     root = report.repositories.path.parents[2]
     repos = {repo.id: repo for repo in report.repositories.repositories}
+    ingested_packets = {
+        item.ingest_packet for item in report.work_items.items
+        if item.state == "ingested" and item.ingest_packet
+    }
     queued = {}
     for kind, artifacts in (
         ("queued", report.queued_packets),
@@ -757,6 +761,7 @@ def _validate_packets(
                         raise PacketBuildError(
                             "ad-hoc packet comparison path mismatch"
                         )
+                replay_ingested = kind == "queued" and label in ingested_packets
                 if is_ref_packet:
                     rebuilt = build_ref_ingest_packet(
                         root,
@@ -768,6 +773,7 @@ def _validate_packets(
                         document.get("wiki_context"),
                         document.get("expected_wiki_targets"),
                         stored_policy_hash,
+                        replay_ingested=replay_ingested,
                     )
                 else:
                     rebuilt = build_ingest_packet(
@@ -781,6 +787,7 @@ def _validate_packets(
                         document.get("expected_wiki_targets"),
                         stored_policy_hash,
                         format_version=document.get("format_version"),
+                        replay_ingested=replay_ingested,
                     )
             except (OSError, TypeError, ValueError) as error:
                 errors.append(label + ": packet rebuild failed: " + _bounded(error))
