@@ -1,0 +1,61 @@
+[
+  {
+    "verdict": "changes_requested",
+    "reason": "I reviewed all four direct sources, their shared captions, the complete new concept and the supplied Agent Ready and agentic commerce context. The definition and five-state lifecycle are supported by the overview at lines 15–25 and 39–63. The concept correctly distinguishes customer approval from payment completion. The integration and reference support the status-dependent funding rules, seller-specific multi-item support, full item replacement, shipping selection through `/update` and pickup deprecation. The integration source preserves the exception to the general funding instruction at line 1457. The reference preserves the conflicting shipping instructions at lines 940 and 1333. The quick start correctly identifies the conflicting post-completion instructions at lines 185 and 197. Four material qualifications remain necessary across the sources. The preflight lifecycle and payment flags are otherwise resolved. The market, currency, channel and environment flags do not establish additional restrictions. The guides limit availability to supported regions and distinguish sandbox testing from live transactions. US addresses and USD amounts are examples. Store Sync eligibility and Google Pay UCP merchant requirements do not transfer to Commerce Cart. The UCP evidence at lines 15–26 and 129–145 also supports keeping its Orders v2 integration distinct from Commerce Cart. The supplied routes, dates, canonical URLs, raw links and source locators are consistent. No separate receipt quote arrays were supplied for verbatim comparison. There are no prior findings, paired versions or comparison rows requiring separate copies.",
+    "scope_confirmed": true,
+    "required_changes": [
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api.md",
+        "positions": [
+          3
+        ],
+        "claim": "The API creates a vault artifact during payment completion if requested.",
+        "evidence": [
+          "raw/paypal-new/api/rest/integration/commerce-cart-api-2026-12-26.md lines 34 and 47",
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/integrate-2026-12-26.md lines 1101–1111 and 1149–1157",
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/reference-2026-12-26.md lines 1143, 1302–1306, 1314–1320 and 1444–1445"
+        ],
+        "proposed_minimal_correction": "Replace the second sentence of Integration detail with “The overview describes vault creation on request. The [[source-paypal-portal-api-rest-integration-commerce-cart-api-integrate|integration guide]] explains that vaulting can fail even after the purchase succeeds. Check `payment_method.paypal.vault.status` for `VAULTED` before relying on the token.”"
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api.md",
+        "positions": [
+          3
+        ],
+        "claim": "No further cart operations are possible after `COMPLETED`.",
+        "evidence": [
+          "raw/paypal-new/api/rest/integration/commerce-cart-api-2026-12-26.md lines 49 and 61",
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/quick-start-2026-12-26.md lines 185 and 197",
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/integrate-2026-12-26.md lines 796, 968–974 and 1482",
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/reference-2026-12-26.md lines 905, 1021–1026 and 1401"
+        ],
+        "proposed_minimal_correction": "Replace “No further cart operations are possible.” with “The cart cannot be modified after completion. The overview rules out further operations, while the [[source-paypal-portal-api-rest-integration-commerce-cart-api-quick-start|quick start]] also describes status retrieval by `GET` at any time.” This preserves the conflicting guidance for readers checking an uncertain payment outcome."
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api-quick-start.md",
+        "positions": [
+          5
+        ],
+        "claim": "Reusing a cart creation request ID returns the existing cart with HTTP `200` without a stated time limit.",
+        "evidence": [
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/quick-start-2026-12-26.md line 88",
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/integrate-2026-12-26.md line 146",
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/reference-2026-12-26.md lines 53 and 90"
+        ],
+        "proposed_minimal_correction": "Replace the second sentence of Integration detail with “The [[source-paypal-portal-api-rest-integration-commerce-cart-api-reference|API reference]] specifies that retrying cart creation with the same ID within 72 hours returns the existing cart with HTTP `200`.” The quick start alone omits the documented limit on duplicate prevention."
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api-reference.md",
+        "positions": [
+          6
+        ],
+        "claim": "Retrying payment completion with the same request ID within 72 hours always returns the original response with HTTP `200` without another payment attempt.",
+        "evidence": [
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/reference-2026-12-26.md line 921",
+          "raw/paypal-new/api/rest/integration/commerce-cart-api/integrate-2026-12-26.md lines 1482 and 1507–1509"
+        ],
+        "proposed_minimal_correction": "Add after the replay instruction “The [[source-paypal-portal-api-rest-integration-commerce-cart-api-integrate|integration guide]] specifies that `4xx` responses are excluded from replay. Correct the request and retry with a new key.” This prevents readers from relying on replay after a rejected completion request."
+      }
+    ]
+  }
+]

@@ -6,9 +6,25 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | PayPal developer portal P04
+
+Added 63 reviewed sources across 15 topics including [[paypal-commerce-cart]], SDK migration, checkout, vaulting, subscriptions, payouts and platforms. Compared 16 related July routes with the December 26, 2026 guides. See [[paypal-index]].
+
+## [2026-12-27] ingest | PayPal developer portal P03
+
+Added 84 reviewed sources for 28 payment methods under [[paypal-apm]]. The December 26, 2026 guides cover eligibility, client and server integrations and Pay Upon Invoice risk checks. Compared one earlier BLIK version and six related July guides at other URLs. See [[paypal-index]].
+
+## [2026-12-27] ingest | PayPal developer portal P02
+
+Compared the July 15 and December 26 captures of 48 updated portal guides. Added 48 reviewed sources and 0 direct reference routes in [[paypal-index]]. New topics cover [[paypal-order-tracking]], [[paypal-partner-reports]], [[paypal-reports]] and [[paypal-reconciliation]]. Earlier PayPal documentation and repository evidence remain separate.
+
 ## [2026-12-27] ingest | PayPal Messaging Components `95a481d` (unreleased)
 
 Focused delta `github-778e7166ff88660a4341`, `develop` from `0fc759a` to `95a481d`. Read both German-market offer templates, `locale.js` and `Calculator.jsx` against the prior files; verified 723 unchanged files. Recorded the net credit amount labels and Backspace handling for currency suffixes in [[paypal-pay-later]], [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]]. Tagged `1.101.0`, prior checkpoints and source count unchanged.
+
+## [2026-12-27] ingest | PayPal developer portal P01
+
+Compared the July 15 and December 26 captures of 53 updated portal guides. Added 52 independently reviewed sources and one direct checkout directory in [[paypal-index]]. New topics cover [[paypal-web-sdk]], [[paypal-platforms]], [[paypal-embedded-integration]] and [[paypal-developer-integration]]. Kept the earlier PayPal documentation and repository evidence separate.
 
 ## [2026-12-27] ingest | PayPal SDK Client `@paypal/sdk-client@4.0.206`
 

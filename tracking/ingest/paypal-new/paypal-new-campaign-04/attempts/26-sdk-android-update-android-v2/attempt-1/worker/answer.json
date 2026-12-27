@@ -1,0 +1,27 @@
+{
+  "quotes": [
+    {
+      "line": 16,
+      "text": "SDK v2 replaces listener-based callbacks with sealed result types, requires you to present 3D Secure auth challenges, and removes PayPal Native Payments."
+    },
+    {
+      "line": 18,
+      "text": "This migration doesn't require server-side changes or additional platform enrollment."
+    },
+    {
+      "line": 279,
+      "text": "Without this call, the SDK drops auth challenge completions that arrive through `onNewIntent`, and the buyer sees no outcome for a completed 3D Secure challenge."
+    },
+    {
+      "line": 401,
+      "text": "The `PayPalPresentAuthChallengeResult.Success` result from `start()` or `vault()` only confirms the Chrome Custom Tab opened."
+    },
+    {
+      "line": 417,
+      "text": "Leaving it in place alongside v2 artifacts causes a build failure."
+    }
+  ],
+  "current": "Merchants upgrading the PayPal Android SDK from v1 to v2 should check country availability first. The capture lists no markets. The migration requires no server changes or additional platform enrollment (lines 16–24).\n\n- Replace v1 listeners with sealed results and pass `Context` to both client constructors. Despite the statement that only callbacks change, v2 also changes call signatures and removes `removeObservers()` (lines 53–93, 135).\n- For card approval and vaulting, handle `Success`, `Failure` and `AuthorizationRequired`. The app must present required 3D Secure challenges. In v1, `approveOrder()` launched them automatically, while the vault example checked manually (lines 157–225).\n- PayPal web `start()` and `vault()` require an `Activity` and callback. Launch success only confirms the tab opened. Retrieve the outcome through `finishStart()` or `finishVault()` (lines 328–401).\n- Dispatch redirects from both `onResume()` and `onNewIntent()` to the applicable client’s finish methods. Reassigning the intent alone loses completions. Handle cancellation and treat `NoResult` as a no-op. The card example associates unrelated intents with `NoResult`, while the troubleshooting table says the methods return `null` (lines 229–281, 399, 465–470).\n- After successful approval, the server captures or authorizes the order. Vault success leads to server-side payment token creation (lines 161–169, 199–208, 363–385).",
+  "change": "PayPal discontinued the underlying Native Checkout dependency without a replacement. If the app uses `PayPalNativeClient`, migrate to `PayPalWebCheckoutClient` and remove `PayPalNativePayments` from `build.gradle` before upgrading. Keeping the module alongside v2 artifacts causes a build failure (lines 405–417).",
+  "caption": "PayPal Android SDK v1-to-v2 migration guide for card and PayPal web checkout and vaulting, with explicit 3D Secure and redirect handling and required migration from discontinued Native Payments to web checkout for affected apps"
+}

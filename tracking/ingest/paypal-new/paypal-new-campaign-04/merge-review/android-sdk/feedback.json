@@ -1,0 +1,184 @@
+[
+  {
+    "verdict": "changes_requested",
+    "reason": "I reviewed all eight direct sources, their shared captions, the complete Android concept, the Vault cross-checks and both columns of both dated comparisons. The proposed Android ownership covers the decision. Neither comparison needs separate copies. The July and December card guides retain the same 35 markets and server token exchange, while December corrects the description of card attachment. The PayPal pair retains live vetting, token exchange and customer-initiated risk-data requirements, while December aligns the request and helper names with its example. The July Android integration and December overview have distinct URLs and are correctly distinguished. The version, lifecycle, market, channel and environment flags are otherwise resolved by the dated evidence. The card guide preserves manual 3D Secure handling and production ACDC enablement. The buttons guide correctly distinguishes rendering from checkout, accessibility and localization. The PayPal guide correctly limits App Switch by merchant and buyer geography, distinguishes production enablement and preserves the Pay Later and Credit restrictions. Setup correctly distinguishes App Links from card return schemes. The migration guides preserve the different server-change requirements and the removal of Native Payments. The v2 guide also preserves its conflicting null and NoResult descriptions. The historical repository baselines, demo limitations and separate Venmo client remain distinguishable from the portal guides. No additional prior feedback or source edits were supplied. Material issues remain in the treatment of vault completion, order URL requirements, challenge routing and version-specific signatures. The inherited wallet guidance also omits a consequential warning and overstates when the vault ID is available.",
+    "scope_confirmed": true,
+    "required_changes": [
+      {
+        "target": "wiki/concepts/paypal-android-sdk.md",
+        "positions": [
+          21,
+          23,
+          25
+        ],
+        "claim": "The PayPal Wallet Vault (Save During Purchase) section says the capture response contains both IDs and instructs merchants to store them unconditionally. It also presents the historical flow without the cited guide's explicit warning against saving PayPal during purchase. A reader asking whether successful capture guarantees a reusable wallet credential would receive an incorrect answer.",
+        "evidence": [
+          "raw/paypal-save-paypal-android-sdk.md lines 14, 71–79, 119–124, 135–149, 176–191, 193–216",
+          "raw/paypal-new/sdk/android/add-payment-methods/paypal-checkout-2026-12-26.md lines 217–239, 325–335, 371"
+        ],
+        "proposed_minimal_correction": "Identify this section as historical web-checkout guidance. Replace the unconditional capture-response bullet with “After authorization or capture, check `vault.status`. For `VAULTED`, store the returned vault and customer IDs. For `APPROVED`, the vault ID is pending. Subscribe to `VAULT.PAYMENT-TOKEN.CREATED` and obtain `resource.id` and `resource.customer.id`.” Add “The older Android guide warns against saving PayPal during purchase despite documenting that flow. The December 2026 v3 Checkout guide describes saving with purchase. The older guide also requires live wallet vetting.”"
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout.md",
+        "positions": [
+          21,
+          22,
+          23
+        ],
+        "claim": "The save-without-purchase instruction ends with storing the approval session ID. That accurately reflects this guide's result table but leaves the ID looking sufficient for future charges. The setup and dedicated wallet guides require a server-side payment-token exchange. Following the direct raw route alone would still leave that distinction unresolved.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/add-payment-methods/paypal-checkout-2026-12-26.md lines 241–283, 337–347, 372",
+          "raw/paypal-new/sdk/android/install-and-setup-2026-12-26.md lines 20–26",
+          "raw/paypal-new/sdk/android/save-without-purchase/paypal-2026-12-26.md lines 87–96, 312–335, 415–422"
+        ],
+        "proposed_minimal_correction": "Replace the save-without-purchase bullet with “For saving without purchase, initiate a `VAULT_ID` session, create a setup token server-side and call `vault()`. This guide says to store the `approvalSessionId` returned by successful `finishVault()`. That identifies approval. The [[source-paypal-portal-sdk-android-install-and-setup|setup guide]] and [[source-paypal-portal-sdk-android-save-without-purchase-paypal|wallet guide]] require the server to exchange the approved setup token for a payment token for future charges.” Retain the existing raw locators. Do not assert that the two identifiers are interchangeable."
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-android-update-android.md",
+        "positions": [
+          21,
+          25
+        ],
+        "claim": "The instruction to remove return and cancel URLs from session-based Orders v2 creation also encompasses the session-based save-with-purchase flow. The dedicated Checkout guide expressly requires both request fields for that flow. A merchant migrating wallet saving could remove required fields by following this entry.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/update-android-2026-12-26.md lines 17–24, 32–38, 114–116",
+          "raw/paypal-new/sdk/android/add-payment-methods/paypal-checkout-2026-12-26.md lines 84–91, 109–111, 217–239"
+        ],
+        "proposed_minimal_correction": "Replace the return-URL bullet with “The migration guide moves checkout return and cancel URLs into `ReturnToAppUrlConfig` at session creation and directs merchants to remove them from Orders v2 creation. Keep the manifest App Link and custom-scheme fallback. For saving PayPal with purchase, the [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout|dedicated v3 Checkout guide]] explicitly requires `payment_source.paypal.experience_context.return_url` and `cancel_url` in the order request. Placeholder values are allowed because the SDK handles the actual return.”"
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-android-troubleshooting.md",
+        "positions": [
+          19,
+          21,
+          24
+        ],
+        "claim": "The general card 3D Secure instruction directs every challenge return to `finishApproveOrder()`, including card vault challenges that require `finishVault()`. The session instruction also associates `vault()` with order creation even though PayPal saving without purchase uses a setup token.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/troubleshooting-2026-12-26.md lines 48–52, 92–96",
+          "raw/paypal-new/sdk/android/add-payment-methods/card-2026-12-26.md lines 131–146, 179–212",
+          "raw/paypal-new/sdk/android/add-payment-methods/paypal-checkout-2026-12-26.md lines 109–111, 241–270, 337–347"
+        ],
+        "proposed_minimal_correction": "Narrow the session instruction to “Call `createPayPalSession()` before PayPal `start()` or `vault()`. For checkout, initiate the session on tap before or alongside order creation. For PayPal saving without purchase, initiate the session before creating the setup token.” Replace the card instruction with “For card order approval, call `presentAuthChallenge()` on `AuthorizationRequired`, then `finishApproveOrder(intent)` in `onNewIntent` on return. For card vaulting, the [[source-paypal-portal-sdk-android-add-payment-methods-card|card guide]] uses `finishVault(intent)` instead.”"
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-android-update-android-v2.md",
+        "positions": [
+          25,
+          26
+        ],
+        "claim": "The categorical statement that both PayPal web methods require callbacks across v2 conflicts with the retained 2.3.0 baseline. That baseline documents a deprecated synchronous `start()` overload and a two-argument vault presentation call. The v2-to-v3 migration table also shows a two-argument v2 `start()`. This affects which signatures a merchant should expect to compile.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/update-android-v2-2026-12-26.md lines 87–91, 305–355, 399–401, 472",
+          "raw/paypal-new/sdk/android/update-android-2026-12-26.md lines 30–38, 87–89, 118–122"
+        ],
+        "proposed_minimal_correction": "Replace the opening of the PayPal web bullet with “This migration guide instructs developers to pass an `Activity` and callback to both web `start()` and `vault()`. The [[paypal-android-sdk#Web Payments|2.3.0 baseline]] also records a deprecated synchronous `start()` overload and two-argument `vault()` presentation. Check the exact v2 release when selecting signatures.” Keep the launch-versus-outcome distinction."
+      },
+      {
+        "target": "wiki/concepts/paypal-android-sdk.md",
+        "positions": [
+          19,
+          21,
+          22,
+          26
+        ],
+        "claim": "The inherited save-for-later sections present `PLATFORM` as the PayPal setup-token rule and `CREATED` as establishing that cards require no payer action. The supplied requests and responses are examples. The card guide explicitly permits 3D Secure verification and the v3 flow can require a buyer challenge. The wallet example does not establish a universal usage type for direct merchants.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/save-without-purchase/paypal-2026-07-15.md lines 220–241, 249–277",
+          "raw/paypal-new/sdk/android/save-without-purchase/paypal-2026-12-26.md lines 235–262, 264–293",
+          "raw/paypal-new/sdk/android/save-without-purchase/cards-2026-07-15.md lines 120–134, 178–218",
+          "raw/paypal-new/sdk/android/save-without-purchase/cards-2026-12-26.md lines 126–140, 173–194, 204–211",
+          "raw/paypal-new/sdk/android/add-payment-methods/card-2026-12-26.md lines 179–212",
+          "raw/paypal-new/sdk/android/update-android-v2-2026-12-26.md lines 179–214, 260–275"
+        ],
+        "proposed_minimal_correction": "Replace the wallet setup-token bullets with “The unversioned Android example sends `usage_type: PLATFORM` and shows `PAYER_ACTION_REQUIRED`. Confirm the applicable merchant or platform model before choosing `usage_type`. See [[paypal-vault#Android Version 3 Vault Lifecycle]] for the separate repository example.” Replace the card status bullet with “The empty-card setup-token example returns `CREATED`. Attaching the card can subsequently require buyer authentication through 3D Secure.” Qualify the inherited wallet purchase-later caption as an example as well."
+      }
+    ]
+  },
+  {
+    "verdict": "changes_requested",
+    "reason": "I independently reviewed positions 19–26, all 40 grounding quotes, the assembled Android concept, shared captions, source edits, Vault dependencies and both columns of both dated comparisons. The proposed ownership covers this decision. Neither pair needs separate copies. Both Android purchase-later comparisons retain the same 35 markets and server-side token exchange. December clarifies card attachment and corrects the wallet request and helper names. The July Android integration and December overview remain correctly distinguished by URL. All selected quotes match their supplied locations. The six prior findings have been addressed in the revised passages, including the historical wallet warning and pending vault ID, approval-session handling, order URL exception, challenge routing, v2 signature differences and example-specific setup-token values. The remaining findings concern related qualifications elsewhere and the attribution of newly revised guidance. The other version, lifecycle, market, channel and environment flags are resolved. Production ACDC enablement, App Switch conditions for both merchant and buyer, funding-source restrictions, button accessibility, cancellation, server capture, process recovery, Native Payments removal and the differing migration requirements are preserved. The repository baselines, separate Venmo client and demo limitations remain distinguishable from the portal guides. The JavaScript v5 Venmo eligibility flag concerns a separate integration. Its December risk-data warning agrees with the Android wallet guide, and its shipping restrictions and sandbox guidance establish no Android SDK behavior. The JavaScript and server-side Venmo examples likewise supply no Android vault eligibility or fulfillment guarantees.",
+    "scope_confirmed": true,
+    "required_changes": [
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-android-install-and-setup.md",
+        "positions": [
+          19,
+          21,
+          22
+        ],
+        "claim": "The setup entry states that vault flows require the merchant server to create setup and payment tokens through Payment Method Tokens v3. This reproduces the setup guide's broad wording but also encompasses saving during purchase. Both dedicated v3 payment guides describe saving during purchase through order attributes and retrieving the saved token after capture. A merchant choosing the server integration could incorrectly add a separate setup-token exchange to that flow.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/install-and-setup-2026-12-26.md lines 20–27, 111–116",
+          "raw/paypal-new/sdk/android/add-payment-methods/card-2026-12-26.md lines 162–202",
+          "raw/paypal-new/sdk/android/add-payment-methods/paypal-checkout-2026-12-26.md lines 217–270",
+          "raw/paypal-new/sdk/android/save-without-purchase/paypal-2026-12-26.md lines 87–96, 312–335"
+        ],
+        "proposed_minimal_correction": "Replace the vault prerequisite with “The setup guide calls for server-side setup and payment token creation through Payment Method Tokens v3 for vault flows (line 25). The [[source-paypal-portal-sdk-android-add-payment-methods-card|card]] and [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout|PayPal Checkout]] guides distinguish saving without purchase through a setup token from saving with purchase through Orders v2 vault attributes and token retrieval after capture.”"
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-android-overview.md",
+        "positions": [
+          19,
+          23,
+          24
+        ],
+        "claim": "The overview says the SDK handles required card 3D Secure challenges without identifying the app's mandatory presentation and return-handling calls. A developer asking whether v3 launches a card challenge automatically could infer that no app action is needed. The overview raw assigns presentation to the SDK, while the dedicated Android card guide explicitly rules out automatic presentation.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/overview-2026-12-26.md lines 28–34, 45–56",
+          "raw/paypal-new/sdk/android/add-payment-methods/card-2026-12-26.md lines 18–28, 103–146, 179–212",
+          "raw/paypal-new/sdk/android/troubleshooting-2026-12-26.md lines 92–96"
+        ],
+        "proposed_minimal_correction": "Replace the card sentence with “Cards skip the PayPal session. The [[source-paypal-portal-sdk-android-add-payment-methods-card|card guide]] clarifies that the app must call `presentAuthChallenge()` on `AuthorizationRequired` and resolve the return with `finishApproveOrder()` for order approval or `finishVault()` for vaulting.”"
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-android-overview.md",
+        "positions": [
+          19,
+          21,
+          22,
+          23
+        ],
+        "claim": "The setup-token instruction ends with storing the setup token. Although accurately attributed to the overview, it leaves the same consequential completion ambiguity corrected in the Checkout entry. A reader asking which credential to save for later charges could retain the setup token alone. The overview raw also stops at storage and does not explain the required exchange.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/overview-2026-12-26.md lines 45–54",
+          "raw/paypal-new/sdk/android/install-and-setup-2026-12-26.md lines 20–26",
+          "raw/paypal-new/sdk/android/save-without-purchase/cards-2026-12-26.md lines 255–291, 331–340",
+          "raw/paypal-new/sdk/android/save-without-purchase/paypal-2026-12-26.md lines 87–96, 312–335, 415–422"
+        ],
+        "proposed_minimal_correction": "Replace the final setup-token sentence with “The overview directs the merchant to store the setup token (line 52). For saving without purchase, the dedicated [[source-paypal-portal-sdk-android-save-without-purchase-cards|card]] and [[source-paypal-portal-sdk-android-save-without-purchase-paypal|wallet]] guides require the server to exchange the approved setup token for a payment token and retain that payment token for future charges.”"
+      },
+      {
+        "target": "wiki/concepts/paypal-android-sdk.md",
+        "positions": [
+          21,
+          23,
+          25,
+          26
+        ],
+        "claim": "The revised historical wallet section attributes its example to the earlier website guide while presenting the separate 2.3.0 callback and finish pattern. The cited website example uses a listener and `start(request)`. The adjacent purchase-later section similarly presents two-argument `vault()` and `finishVault()` alongside a website example that uses a listener and single-argument `vault()`. Developers selecting signatures from these sections could combine incompatible versions.",
+        "evidence": [
+          "raw/paypal-save-paypal-android-sdk.md lines 151–164",
+          "raw/paypal-save-paypal-purchase-later-android-sdk.md lines 141–176",
+          "raw/paypal-new/sdk/android/save-without-purchase/paypal-2026-12-26.md lines 204–233",
+          "raw/paypal-new/sdk/android/update-android-v2-2026-12-26.md lines 87–92, 305–355, 357–401",
+          "raw/paypal-new/sdk/android/update-android-2026-12-26.md lines 30–38, 87–110"
+        ],
+        "proposed_minimal_correction": "Retain the historical warning and vault-status correction. Introduce the during-purchase client calls with “The earlier website example uses a listener and `start(request)`. The client calls below follow the separate [[#Web Payments|2.3.0 repository baseline]].” Introduce the purchase-later client calls with “The [[#Web Payments|2.3.0 repository baseline]] uses the following presentation and completion methods. The unversioned website example uses `vault(request)` with a listener.”"
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-android-troubleshooting.md",
+        "positions": [
+          21,
+          24
+        ],
+        "claim": "The revised troubleshooting instruction correctly places PayPal session creation before setup-token creation, but its only locator points to troubleshooting lines 48–58. Those lines discuss order creation and never mention setup-token creation. The dedicated Checkout guide supplies the consequential ordering distinction, and the revised entry currently gives no route to that supporting passage.",
+        "evidence": [
+          "raw/paypal-new/sdk/android/troubleshooting-2026-12-26.md lines 48–58",
+          "raw/paypal-new/sdk/android/add-payment-methods/paypal-checkout-2026-12-26.md lines 109–111, 241–258"
+        ],
+        "proposed_minimal_correction": "Replace the save-without-purchase sentence with “For PayPal saving without purchase, the [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout|Checkout guide]] directs the app to initiate the session before the server creates the setup token (Checkout lines 241–258).” Retain the troubleshooting locator for the session error and configuration checks."
+      }
+    ]
+  }
+]

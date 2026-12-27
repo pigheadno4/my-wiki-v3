@@ -1,0 +1,52 @@
+{
+  "job_id": "81-verkkopankki-orders-api",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Integrate Verkkopankki using the Orders v2 API\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/verkkopankki/orders-api\"\nraw_files:\n  - \"paypal-new/verkkopankki/orders-api-2026-12-26.md\"\ntags: [paypal, apm]\n---\n\n## Overview\n\nThe Verkkopankki Orders v2 guide covers server-side checkout for EUR orders from payers in Finland. Onboard sellers before accepting payments. Progressive onboarding is unsupported. Collect the payer’s full name and email, obtain sandbox credentials and an access token, and configure a webhook listener (lines 15–31).\n\nCreate the order with `CAPTURE` and `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`. Redirect the payer using the returned `payer-action` link. PayPal captures on approval. The payer’s return does not confirm payment (lines 35, 85, 115–117).\n\nVerify webhook signatures on the server and match the order ID. Fulfill only once on `PAYMENT.CAPTURE.COMPLETED`. On `PAYMENT.CAPTURE.DECLINED`, withhold fulfillment and ask the payer to retry or choose another method (lines 121–128).\n\n## Integration detail\n\nIf a webhook is missed or delayed, use `GET /v2/checkout/orders/{id}` to check order status. Poll only as a fallback and observe API rate limits (December lines 158–168).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-apm]]\n\n## Raw Sources\n\n- [[raw/paypal-new/verkkopankki/orders-api-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "Onboard the seller for Verkkopankki before they accept payments.",
+      "location": "line 21"
+    },
+    {
+      "text": "Use `EUR` for the order. The payer must be in Finland (`FI`).",
+      "location": "line 25"
+    },
+    {
+      "text": "Set `intent` to `CAPTURE`, set `processing_instruction` to `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`, and pass a `payment_source.verkkopankki` object.",
+      "location": "line 35"
+    },
+    {
+      "text": "PayPal captures the payment when the payer approves it. Treat the return to your site as a hint only, because the webhook is the authoritative result.",
+      "location": "line 117"
+    },
+    {
+      "text": "Process events only when verification succeeds, and make fulfillment idempotent so repeated deliveries can't fulfill an order more than once.",
+      "location": "line 123"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "81-paypal-apm",
+        "target_path": "wiki/concepts/paypal-apm.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-verkkopankki-orders-api]] - 2026-12-26 · Verkkopankki server-side Orders v2 guide for pre-onboarded sellers accepting EUR from payers in Finland, with automatic PayPal capture on approval and fulfillment only after a verified `PAYMENT.CAPTURE.COMPLETED` webhook",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/verkkopankki/orders-api-2026-12-26.md",
+  "raw_sha256": "f413594d99e798f8a7749ce613f4a22b15cfc602430b8ad3a6dfaaad88bc1063",
+  "status": "candidate_ready"
+}

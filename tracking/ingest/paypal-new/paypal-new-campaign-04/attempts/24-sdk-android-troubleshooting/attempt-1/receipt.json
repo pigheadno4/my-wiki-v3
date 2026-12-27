@@ -1,0 +1,52 @@
+{
+  "job_id": "24-sdk-android-troubleshooting",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Android SDK · Troubleshooting\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/sdk/android/troubleshooting\"\nraw_files:\n  - \"paypal-new/sdk/android/troubleshooting-2026-12-26.md\"\ntags: [paypal, android-sdk]\n---\n\n## Overview\n\nPayPal’s December 26, 2026 troubleshooting guide helps Android developers diagnose and verify fixes for Mobile SDK v3.0.0 integration problems by symptom (lines 6–20).\n\n- Call `createPayPalSession()` before `start()` or `vault()`, in the button’s `onClick` before or alongside order creation. Check the sandbox or live environment and the required `merchantId`, which differs from the client ID (lines 48–58).\n- Configure at least one of `returnAppUrl` or `fallbackSchemeUrl`. PayPal recommends both. For App Links, verify the link and match return and cancel URLs to the registered host and path prefix (lines 64–68).\n- `start()` reports only whether checkout launched. Set the return activity to `singleTop` and call `finishStart(intent)` in `onNewIntent` for `Success`, `Canceled`, `Failure` or `NoResult`. Handle `null` separately when this process has no matching `start()` or `vault()` call (lines 70–74).\n- Browser fallback is expected if the buyer is ineligible for App Switch, lacks the PayPal app, is outside the US or supplies an identity email that differs from the signed-in PayPal account (lines 76–80).\n- For card 3D Secure, call `presentAuthChallenge()` on `AuthorizationRequired`, then `finishApproveOrder(intent)` in `onNewIntent` on return (lines 92–96).\n\n## Integration detail\n\nTo resume an in-flight card 3D Secure challenge after Android kills the app process, persist `cardClient.instanceState` before process death and call `cardClient.restore(instanceState)` when the activity is recreated (lines 98–106).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-android-sdk]]\n\n## Raw Sources\n\n- [[raw/paypal-new/sdk/android/troubleshooting-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "call `createPayPalSession(tokenType, userIdentity, urlConfig, userAction)` in your button's `onClick`, before or alongside order creation.",
+      "location": "line 51"
+    },
+    {
+      "text": "The SDK only requires at least one of `returnAppUrl` or `fallbackSchemeUrl` to be set, but setting both is the safer default.",
+      "location": "line 67"
+    },
+    {
+      "text": "Remember that the `start()` callback only reports `PayPalPresentAuthChallengeResult` (`Success` or `Failure`), meaning whether checkout launched.",
+      "location": "line 72"
+    },
+    {
+      "text": "A `null` result, meaning no matching `start()` or `vault()` call in this process, is a distinct case from `NoResult` and needs its own branch.",
+      "location": "line 72"
+    },
+    {
+      "text": "persist `cardClient.instanceState` before the process dies and call `cardClient.restore(instanceState)` on recreation.",
+      "location": "line 105"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "24-paypal-android-sdk",
+        "target_path": "wiki/concepts/paypal-android-sdk.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-sdk-android-troubleshooting]] - 2026-12-26 · PayPal Mobile SDK v3.0.0 for Android troubleshooting guide covering checkout launch versus return outcomes, separate handling for `null` and `NoResult`, App Switch eligibility and card 3D Secure recovery",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/sdk/android/troubleshooting-2026-12-26.md",
+  "raw_sha256": "2346a7c2beac583103aa9e8138a238b41d9834b00ba335b668c4c80fcf375193",
+  "status": "candidate_ready"
+}

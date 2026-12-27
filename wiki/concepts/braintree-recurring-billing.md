@@ -54,6 +54,10 @@ Retrieval route for Braintree-specific recurring-billing documentation. Keep art
 
 ## Related routes
 
+- [[source-braintree-docs-reference-response-add-on-node]] - 2026-12-26 · Node.js server-side Add On response reference for billing cycle increments on successful application and fields that are always null depending on subscription attachment
+- [[source-braintree-docs-reference-response-discount-node]] - 2026-12-26 · Node.js server-side `Discount` response reference for `Discount: All`, including how successful application increments `currentBillingCycle` and which fields are always null depending on subscription attachment
+- [[source-braintree-docs-reference-response-plan-node]] - 2026-12-26 · Node.js server-side Plan response reference for All, Create, Find and Update, including billing intervals and API overrides of subscription plan details for trial duration unit and trial period
+
 - [[source-braintree-docs-guides-paypal-recurring-payments-javascript-v3]] - JavaScript v3 Braintree website guide for PayPal Billing Without Purchase Checkout, creation-time recurring indicators and plan disclosure, client tokenization and the later merchant-initiated payment handoff; distinct from Braintree's plan-and-subscription engine and not current enablement, direct PayPal API or payment-execution evidence.
 
 - [[recurring-payments]] - generic recurring-payments mechanics and cross-platform context

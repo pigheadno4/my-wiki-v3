@@ -13,7 +13,7 @@ PayPal FXaaS is a contract-based currency conversion service that lets merchants
 
 FXaaS sits between the merchant's pricing layer and PayPal's Orders v2 API. The merchant requests a rate, PayPal locks it, the buyer pays in their local currency, and PayPal settles in the merchant's base currency using the locked rate.
 
-Key differentiator: **rate locking** — the exchange rate is guaranteed from the moment the merchant requests it until the payment is captured (within the contract's expiration interval), protecting against FX volatility.
+PayPal applies the locked rate at capture while it remains valid. Including the quoted rate ID when creating the order preserves the contractual grace period after a rate refresh. A market-moving event between quoting and order creation can suspend the lock and require repricing. See [[source-paypal-portal-v5-checkout-fx-integrate]].
 
 ## Key Numbers
 
@@ -41,7 +41,7 @@ Merchant requests rate (base/quote pair)
 
 ## Compatible Payment Methods
 
-Any Orders v2 API payment method:
+FXaaS supports payment methods that use the Orders v2 API for order capture. Examples follow.
 
 - PayPal wallet
 - Advanced credit/debit cards (Expanded Checkout)
@@ -57,5 +57,10 @@ Partners can implement **immediate or delayed disbursement** payout models with 
 - [[paypal]] — PayPal company overview
 
 ## Sources
+
+- [[source-paypal-portal-v5-checkout-fx-currency-codes]] - 2026-12-26 · FXaaS Currency Exchange v2 presentment and settlement codes, in-country account limits for BRL, CNY and MYR, MGA rounding and Bulgaria’s BGN replacement with EUR despite the table’s EURO entry
+- [[source-paypal-portal-v5-checkout-fx-get-started]] - 2026-12-26 · FXaaS sandbox testing and production Business account setup, including eligible base and quote currencies and when payments outside holding currencies require manual approval
+- [[source-paypal-portal-v5-checkout-fx-integrate]] - 2026-12-26 · FXaaS integration guide for eligible merchants with contract-based activation covering Currency Exchange v2 rate locking, Orders v2 capture within the quote validity window and repricing after a market-event 422
+- [[source-paypal-portal-v5-checkout-fx-overview]] - 2026-12-26 · FXaaS overview for merchants and partners requiring Business account approval, API-only integration with Orders v2 capture and a partner choice of immediate or delayed disbursement
 
 - [[source-paypal-fxaas-overview]] — FXaaS overview: workflow, eligibility, compatible payment methods

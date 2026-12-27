@@ -1,0 +1,35 @@
+---
+title: "PayPal developer portal · Accept Przelewy24 payments"
+type: source
+date_ingested: 2026-12-27
+original_format: webpage
+canonical_url: "https://developer.paypal.com/przelewy24"
+raw_files:
+  - "paypal-new/przelewy24-2026-12-26.md"
+  - "paypal-new/przelewy24-2026-07-15.md"
+tags: [paypal, apm]
+---
+
+## Overview
+
+Przelewy24 lets buyers in Poland pay online by bank redirect in PLN or EUR. The table lists a 1 PLN minimum and refunds within 180 days (lines 17–19).
+
+Merchants worldwide except those in Russia, Japan and Brazil need a company tax ID or VAT number. Individuals operating without a separately registered company are ineligible. Billing agreements, multiple-seller payments, shipping callbacks, chargebacks and buying online to pay in-store are unsupported (lines 32–39).
+
+The buyer authorizes payment at the bank and returns to the merchant’s site. The merchant initiates completion and PayPal transfers funds. Orders support capture only, not authorization (lines 25–30, 37).
+
+Integration options are PayPal-hosted JavaScript SDK payment fields or direct Orders REST API integration (lines 41–57).
+
+## Changes since July 15, 2026
+
+The December eligibility section (lines 34–39) adds a company tax ID or VAT number requirement and excludes individuals operating without a separately registered company. Neither condition appeared in the July eligibility section (lines 28–32).
+
+## Related
+
+- Company [[paypal]]
+- Topic [[paypal-apm]]
+
+## Raw Sources
+
+- [[raw/paypal-new/przelewy24-2026-12-26|December 26, 2026 website snapshot]]
+- [[raw/paypal-new/przelewy24-2026-07-15|July 15, 2026 comparison snapshot]]

@@ -1,0 +1,212 @@
+{
+  "files": {
+    "wiki/concepts/paypal-apm.md": [
+      [
+        "## APM Summary Table",
+        "## APM Summary Table\n\nThis table covers selected methods. For integration and eligibility details, see the December 2026 payment method guides below. Check the guide for your integration before choosing a capture or fulfillment flow."
+      ],
+      [
+        "- Poland/PLN only, 1 PLN minimum\n- Same restrictions as Bancontact: no chargebacks, capture-only, no billing agreements, global merchants (ex RU/JP/BR)\n- JS SDK: payment fields collect **name + email** (Bancontact collects name only); `enable-funding=blik&currency=PLN`\n- Orders API: same auto-capture pattern as Bancontact; `payment_source.blik` includes optional `email` field (Bancontact does not)",
+        "The [[source-paypal-portal-blik|December 26, 2026 BLIK guide]] specifies Polish payers, PLN, 33 listed seller countries and onboarding before acceptance. PayPal captures on approval. The December guide allows full, partial and multiple refunds within 13 months of capture. The July 15 version listed 180 days. The [[source-paypal-portal-blik-js-sdk|JavaScript SDK v6 guide]] shows a hosted full-name field. The [[source-paypal-portal-blik-orders-api|Orders v2 guide]] uses the account holder’s name and directs merchants to wait for the completed capture webhook before fulfillment.\n\n> [!warning] Check the guide and SDK version\n> The [[source-paypal-apm-blik|earlier BLIK material]] described global merchant coverage with exclusions and collected email alongside the name in the JavaScript payment fields. Keep its amount, chargeback, billing and field restrictions tied to that integration. An omission in the December guide does not establish a product change.\n\nEarlier guide details\n\n- Poland/PLN only, 1 PLN minimum\n- Same restrictions as Bancontact: no chargebacks, capture-only, no billing agreements, global merchants (ex RU/JP/BR)\n- JS SDK: payment fields collect **name + email** (Bancontact collects name only); `enable-funding=blik&currency=PLN`\n- Orders API: same auto-capture pattern as Bancontact; `payment_source.blik` includes optional `email` field (Bancontact does not)"
+      ],
+      [
+        "- Integrate the FraudNet JS library and PUI Legal Component for `PHYSICAL_GOODS`. The response status is `PENDING_APPROVAL`. Use `payment_reference` and `deposit_bank_details` on the buyer invoice.",
+        "- For the [[source-paypal-portal-pay-upon-invoice-integrate|December 2026 merchant integration]], distinguish `PENDING_APPROVAL` at checkout from successful capture. Wait for `PAYMENT.CAPTURE.COMPLETED` before fulfillment. The guide identifies `PAYMENT.CAPTURE.DENIED` and `CHECKOUT.PAYMENT-APPROVAL.REVERSED` as failure events.\n- Earlier integration details from [[source-paypal-apm-pay-upon-invoice]] follow. Integrate the FraudNet JS library and PUI Legal Component for `PHYSICAL_GOODS`. The response status is `PENDING_APPROVAL`. Use `payment_reference` and `deposit_bank_details` on the buyer invoice."
+      ],
+      [
+        "- FraudNet: `f` param (session ID) sent as `PAYPAL-CLIENT-METADATA-ID` header; `s` param = `<merchant_id>_<page_id>`; fixed `fncls` key",
+        "- The [[source-paypal-portal-pay-upon-invoice-fraudnet|December FraudNet guide]] requires `s` and `f` in both the JavaScript and fallback snippets. Send the session identifier `f` as `PAYPAL-CLIENT-METADATA-ID` when creating the order. Check the script’s `fncls` value against the JSON parameter tag."
+      ],
+      [
+        "All APMs use these 5 core webhooks: `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.DENIED`. Registered via `POST /v1/notifications/webhooks`.",
+        "The [[source-paypal-apm-subscribe-webhooks|earlier webhook subscription guide]] lists `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED` and `PAYMENT.CAPTURE.DENIED`. Register subscriptions through `POST /v1/notifications/webhooks`.\n\n> [!warning] Failure events depend on the integration\n> The December [[source-paypal-portal-blik-orders-api|BLIK Orders v2 guide]] uses `PAYMENT.CAPTURE.DECLINED`. The [[source-paypal-portal-pay-upon-invoice-integrate|Pay Upon Invoice integration guide]] uses `PAYMENT.CAPTURE.DENIED`. Check the method guide for the exact event names and fulfillment conditions."
+      ],
+      [
+        "Merchants using PayPal APMs must disclose to payers that PayPal processes the payment — either via checkout text or a pre-payment privacy notice linking to the PayPal Privacy Statement.",
+        "Inform buyers that PayPal processes the payment. The [[source-paypal-portal-payment-methods|payment methods guide]] and the [[source-paypal-portal-platforms-checkout-apm|platforms guide]] give two options. Display the prescribed checkout text with a link to the PayPal privacy notice, or include the prescribed disclosure in your own privacy notice and show it before payment."
+      ],
+      [
+        "- **Direct**: no redirect; payment completed inline (Apple Pay, Google Pay, Pay upon Invoice)",
+        "- **Direct** — The buyer selects the method at checkout without a redirect. For Pay Upon Invoice, checkout can finish before capture is confirmed. The buyer pays Ratepay later by bank transfer."
+      ],
+      [
+        "- **Redirect**: payer sent to external bank/provider to authorize, then returned to merchant",
+        "- **Redirect** — The buyer goes to the payment provider to authorize a payment or obtain payment instructions. The buyer may never return to the merchant. A return alone does not confirm payment.\n- **Offline payment** — The buyer can receive a code or voucher and pay later in person. Issuing a voucher does not confirm payment. Check the method guide for capture confirmation before fulfillment."
+      ],
+      [
+        " (vs `application_context` at root for other APMs)",
+        ""
+      ],
+      [
+        "(OXXO = unlisted Mexican voucher APM)",
+        "(the July 2025 [[source-paypal-apm-overview|APM overview table]] omitted OXXO)"
+      ],
+      [
+        "The December guide allows full, partial and multiple refunds within 13 months of capture. The July 15 version listed 180 days.",
+        "The dedicated December BLIK guide allows full, partial and multiple refunds within 13 months of capture. The July 15 BLIK guide and the [[source-paypal-portal-payment-methods|December 26 payment method comparison]] both list 180 days. The December guides disagree on the refund window."
+      ],
+      [
+        "| BLIK | bank redirect | redirect | Poland | PLN only |",
+        "| BLIK | push payment, listed as bank redirect in the comparison table | redirect | Poland | PLN only. The December guides disagree on refunds. |"
+      ],
+      [
+        "- Same restrictions as Bancontact/BLIK/EPS/iDEAL/MyBank:",
+        "- Same restrictions as Bancontact/EPS/iDEAL/MyBank:"
+      ],
+      [
+        "- Same restrictions as Bancontact/BLIK/EPS/iDEAL:",
+        "- Same restrictions as Bancontact/EPS/iDEAL:"
+      ],
+      [
+        "- Same restrictions as Bancontact/BLIK/EPS:",
+        "- Same restrictions as Bancontact/EPS:"
+      ],
+      [
+        "- Same restrictions as Bancontact/BLIK:",
+        "- Same restrictions as Bancontact:"
+      ],
+      [
+        "(same as BLIK)",
+        "(as in the earlier BLIK payment fields guide)"
+      ],
+      [
+        "BLIK also collects email",
+        "the earlier BLIK payment fields guide also collects email"
+      ],
+      [
+        "same restrictions as Bancontact/BLIK/EPS/iDEAL (capture-only, no chargebacks)",
+        "same restrictions as Bancontact/EPS/iDEAL (capture-only, no chargebacks)"
+      ],
+      [
+        "same restrictions as Bancontact/BLIK (capture-only, no chargebacks, global ex RU/JP/BR)",
+        "same restrictions as Bancontact and the earlier BLIK guide (capture-only, no chargebacks, global ex RU/JP/BR)"
+      ],
+      [
+        "— BLIK (Poland/PLN): same restrictions as Bancontact",
+        "— Earlier BLIK guide for Poland and PLN with the same restrictions as Bancontact"
+      ],
+      [
+        "- B2C only. A VAT ID and acceptance of separate Ratepay terms are required. For simplified integrations, the platforms guide requires shipment within seven calendar days.",
+        "- B2C only. The [[source-paypal-portal-pay-upon-invoice|December merchant guide]] requires approval, acceptance of the terms and shipment within seven days of the transaction. PayPal requests a valid VAT ID and must collect additional VAT on its fees as applicable without one. The platforms guide specifies seven calendar days for simplified integrations."
+      ],
+      [
+        "- Buyer info: full name, email, delivery + billing address, **date of birth**, phone (most extensive of all APMs)",
+        "- Collect the buyer’s birth date and the buyer information required by the integration. The December merchant integration lists the shipping name and address as optional."
+      ],
+      [
+        "- Dispute: 10-business-day response; retain proof 180 days; `notify_buyer: false` in Add Tracking API",
+        "- Send tracking on shipment with `notify_buyer` set to `false`. Retain proof of shipment and delivery for at least 180 days from order placement. Respond to disputes with evidence within 10 business days."
+      ],
+      [
+        "Wait for `PAYMENT.CAPTURE.COMPLETED` before fulfillment.",
+        "Confirm successful capture before fulfillment through the `PAYMENT.CAPTURE.COMPLETED` webhook. If the webhook is missed, use Show order details within API rate limits and check that both the order and its capture are `COMPLETED`."
+      ],
+      [
+        "- Earlier integration details from [[source-paypal-apm-pay-upon-invoice]] follow. Integrate the FraudNet JS library and PUI Legal Component for `PHYSICAL_GOODS`. The response status is `PENDING_APPROVAL`. Use `payment_reference` and `deposit_bank_details` on the buyer invoice.",
+        "- Only `PHYSICAL_GOODS` qualify. Integrate FraudNet and present the required English or German legal text through the PUI Legal Component or by displaying the supplied text directly. The successful Create order example returns `PENDING_APPROVAL`. After successful capture, use Show order details to retrieve `payment_reference` and `deposit_bank_details` for the transaction and include them on the buyer’s invoice. See also the [[source-paypal-apm-pay-upon-invoice|earlier Pay Upon Invoice integration]]."
+      ],
+      [
+        "VAT ID required, date of birth collected, 10-day dispute window",
+        "VAT ID requested, date of birth collected, 10-business-day merchant deadline to respond to disputes with evidence"
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-alfamart-orders-v2-api.md": [
+      [
+        "Alfamart captures automatically on approval. Skip a separate capture call (lines 22, 33, 118–120).",
+        "The Orders guide attributes automatic capture on approval to Alfamart and says to skip a separate capture call (lines 22, 33, 118–120). The [[source-paypal-portal-alfamart|Alfamart overview]] attributes capture to PayPal after the buyer pays in store. Wait for confirmation of successful capture before fulfillment."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-floa-orders-api.md": [
+      [
+        "For missed or delayed webhooks, poll within rate limits.",
+        "If a webhook is missed or delayed, you can poll order details as a fallback within API rate limits."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-scalapay-orders-v2-api.md": [
+      [
+        "Scalapay captures automatically on approval. Never call capture separately (lines 22, 33, 119).",
+        "Capture is automatic on buyer approval. Never call capture separately (lines 22, 33, 119). The Orders v2 guide attributes capture to Scalapay, while the [[source-paypal-portal-scalapay|Scalapay overview]] attributes it to PayPal."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-latvia-banks-js-sdk.md": [
+      [
+        "Request enablement and configure the seller’s business account to accept and convert payments.",
+        "Request enablement and have the seller configure their PayPal business account to accept payments and convert them to their default currency."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-blik.md": [
+      [
+        "Full, partial and multiple refunds are available within 13 months of capture (lines 21–38).",
+        "This guide allows full, partial and multiple refunds within 13 months of capture (lines 21–38). The [[source-paypal-portal-payment-methods|December 26 comparison table]] lists 180 days for BLIK (line 97). The two December guides disagree."
+      ]
+    ]
+  },
+  "captions": {
+    "15": {
+      "old": "- [[source-paypal-portal-dragonpay-orders-v2-api]] - 2026-12-26 · Dragonpay Orders v2 custom checkout guide for buyers in the Philippines with PHP presentment and processing, enablement approval, partner onboarding before sellers accept payments, automatic capture on approval and fulfillment after verified capture success",
+      "new": "- [[source-paypal-portal-dragonpay-orders-v2-api]] - 2026-12-26 · Dragonpay Orders v2 custom checkout guide for buyers in the Philippines with PHP presentment and processing, enablement approval, partners onboarding their sellers before those sellers accept payments, automatic capture on approval and fulfillment after verified capture success"
+    },
+    "53": {
+      "old": "- [[source-paypal-portal-oxxopay-js-sdk]] - 2026-12-26 · OxxoPay JavaScript SDK v6 and Orders v2 guide for onboarded sellers and payers in Mexico, MXN 1.00–10,000.00, with fulfillment only after verified `PAYMENT.CAPTURE.COMPLETED`",
+      "new": "- [[source-paypal-portal-oxxopay-js-sdk]] - 2026-12-26 · OxxoPay JavaScript SDK v6 and Orders v2 guide for onboarded sellers accepting payments from payers in Mexico, MXN 1.00–10,000.00, with fulfillment only after verified `PAYMENT.CAPTURE.COMPLETED`"
+    }
+  },
+  "related": {
+    "regional": {
+      "wiki/sources/source-paypal-apm-ideal.md": "eec09b0042fdeb9418721725168818a6fd9daee2c68af609b3cf3688f43fa8fb",
+      "raw/paypal-apm-ideal.md": "a9e3fb085f812aee2212b23ce4296dade1c17c5b897325a8639e284acee7c560",
+      "raw/paypal-apm-ideal-js-sdk.md": "68d5fa2541963e15f371c93612ec04ee146cc15a760c0b0f2fffc6a15601a53d",
+      "raw/paypal-apm-ideal-orders-api.md": "7d3b1a1bcfd22724ae97d32780e75f2973d84dc167c3f28a9eb6907839f625ef"
+    },
+    "voucher": {
+      "wiki/sources/source-paypal-apm-style-reference.md": "112e75ee1e046c4c465c9f0239cbc6293b59781ac86ab207d228d421475b5088",
+      "raw/paypal-apm-style-reference.md": "7ae7c5e4951a8ae787205ac18163cbe16bd35d9429c9ba441352663574cbc6eb"
+    },
+    "blik": {
+      "wiki/sources/source-paypal-apm-eps.md": "abdc7fe1a06d8ab2d1fa04ad09015e6856eb218a3ea2476bdbb54b17a428dfd9",
+      "raw/paypal-apm-eps.md": "d17904accc6d42f2e5659b9f5e6be6530154222bfaf2daa649fe3b5224406887",
+      "raw/paypal-apm-eps-js-sdk.md": "04c3b657485746ca9dd4226c20005b4ff90d5d05be7e37ba6dce310dc1096b21",
+      "raw/paypal-apm-eps-orders-api.md": "a27861dc08e00f6eb069c867d7a20228bba55f885cac53aa700097fdf0ef1e50",
+      "wiki/sources/source-paypal-apm-mybank.md": "00106d2abd1e0d874b221b4b25b816203f49630d6827dad676ac70aeb84a7354",
+      "raw/paypal-apm-mybank.md": "017ffb47ebf1403714dc014a242932d5a3877cfa31f37db24872d8c89f68f895",
+      "raw/paypal-apm-mybank-js-sdk.md": "11da34a70e89c0a91238a80c89193f185be8d9b6a3ff6c8bf82f293bc3a09e93",
+      "raw/paypal-apm-mybank-orders-api.md": "2d171c0a58b6fc4cf796e289086260d8e506928f00f33c478d5ae1b6b0833b70",
+      "wiki/sources/source-paypal-apm-przelewy24.md": "293b8584fe2ce4c681f5168fa58a184741f40a63d6746fa17dec1e8d7f26eb4f",
+      "raw/paypal-apm-przelewy24.md": "2d96b66bef9f9df56b0354e0061202a1f94b7c5f76db25993ea8f23b0887a7b3",
+      "raw/paypal-apm-przelewy24-js-sdk.md": "895b394713851d9fd48bba5dbf1c84025e3c49eb15fbb96e9c98bc305fc0ffa4",
+      "raw/paypal-apm-przelewy24-orders-api.md": "9d1ca4ca842e50097db6c05e2043cdddb0c9c7c936dadea526625beff360a369",
+      "wiki/sources/source-paypal-apm-ideal.md": "eec09b0042fdeb9418721725168818a6fd9daee2c68af609b3cf3688f43fa8fb",
+      "raw/paypal-apm-ideal.md": "a9e3fb085f812aee2212b23ce4296dade1c17c5b897325a8639e284acee7c560",
+      "raw/paypal-apm-ideal-js-sdk.md": "68d5fa2541963e15f371c93612ec04ee146cc15a760c0b0f2fffc6a15601a53d",
+      "raw/paypal-apm-ideal-orders-api.md": "7d3b1a1bcfd22724ae97d32780e75f2973d84dc167c3f28a9eb6907839f625ef"
+    }
+  },
+  "disposition": {
+    "cross-border-6a3eede4762970d0-1.json": "Tie the link to the checkout text and keep the pre-payment privacy notice as a separate option.",
+    "deferred-b17bfd1187478135-2.json": "Tie the link to the checkout text and keep the pre-payment privacy notice as a separate option.",
+    "blik-82a9cc10f2899d6a-5.json": "Tie the link to the checkout text and keep the pre-payment privacy notice as a separate option.",
+    "deferred-b17bfd1187478135-1.json": "Make return optional and distinguish receipt of offline instructions from successful capture.",
+    "regional-fd43e85c9dcf87fa-2.json": "Make return optional and distinguish receipt of offline instructions from successful capture.",
+    "voucher-213943f053dfc288-1.json": "Make return optional and distinguish receipt of offline instructions from successful capture.",
+    "regional-fd43e85c9dcf87fa-3.json": "Retain the iDEAL field location and remove the unsupported comparison across all other APMs.",
+    "blik-82a9cc10f2899d6a-4.json": "Retain the iDEAL field location and remove the unsupported comparison across all other APMs.",
+    "voucher-213943f053dfc288-2.json": "Preserve the capture attribution discrepancy and require confirmation after in-store payment.",
+    "voucher-213943f053dfc288-3.json": "Apply Mexico to payers and onboarding to sellers.",
+    "voucher-213943f053dfc288-4.json": "Scope the absence of OXXO to the older table.",
+    "regional-fd43e85c9dcf87fa-1.json": "Name sellers as the party onboarded by partners.",
+    "deferred-b17bfd1187478135-3.json": "Keep Floa polling optional.",
+    "deferred-b17bfd1187478135-4.json": "Show both Scalapay capture attributions and preserve automatic capture.",
+    "banks-fcc0d882a33008bc-1.json": "Remove the unsupported field placement generalization.",
+    "banks-fcc0d882a33008bc-2.json": "Require the link with the checkout text.",
+    "banks-fcc0d882a33008bc-3.json": "Identify the seller and the default currency for conversion.",
+    "blik-82a9cc10f2899d6a-1.json": "Keep both December refund windows, their respective authorities and the July value in view.",
+    "blik-82a9cc10f2899d6a-2.json": "Remove generalizations across BLIK versions and date the legacy coverage comparisons.",
+    "blik-82a9cc10f2899d6a-3.json": "Qualify email collection by reference to the earlier payment fields guidance.",
+    "invoice-dfb7d485bdda6f27-1.json": "Separate direct checkout from capture and later payment to Ratepay.",
+    "invoice-dfb7d485bdda6f27-2.json": "Correct the VAT ID condition in the topic and older caption and scope shipment by version.",
+    "invoice-dfb7d485bdda6f27-3.json": "Include the documented missed-webhook order and capture fallback.",
+    "invoice-dfb7d485bdda6f27-4.json": "Include both legal-text options and the physical-goods restriction.",
+    "invoice-dfb7d485bdda6f27-5.json": "Place transaction-specific invoice details after successful capture.",
+    "invoice-dfb7d485bdda6f27-6.json": "Correct the dispute-response deadline and responsible party."
+  }
+}

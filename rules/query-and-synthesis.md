@@ -15,6 +15,7 @@ the reader can do or what result to expect. A simple lookup may need only one
 sentence. Let consequential conditions take precedence over a length preference.
 
 - **Permission or eligibility.** Name the actor, scope and prerequisites.
+  Apply the [linked evidence check](#linked-evidence-for-eligibility-and-restrictions).
   State each independent blocker, its trigger and any required order of
   operations. Saying that restrictions apply leaves the decision incomplete.
   Distinguish request acceptance or validation from the downstream outcome.
@@ -30,6 +31,66 @@ when they also appear in a citation. Omit unrelated details. If a material point
 is missing from the summary, consult the relevant full raw under the applicable
 route. If the evidence still falls short, say exactly what remains uncertain.
 Do this check within the answer pass, without a routine second model call.
+
+### Linked evidence for eligibility and restrictions
+
+For a standard lookup, before the first answer call, check the source
+paragraphs that qualify availability, prerequisites, currency, limits or
+exceptions. Follow their supporting links. Include restrictions that change
+the answer even when the question omits the word “eligibility”. Keep the
+direct API shortcut when the verified reference fully answers the question.
+
+For PayPal portal guides use [`linked_guides`](../scripts/paypal_query_evidence.py)
+with the trusted inventory for the selected date, language and variant.
+Use the question and qualifying paragraphs to select factual links. Add
+known dependencies explicitly. Resolve aliases and headings to one verified
+owner. Check canonical URL, capture date, path, ownership and hashes.
+Use [selective evidence](#select-paypal-supporting-evidence) to assemble
+the first order. Follow additional material dependencies as needed with
+cycle detection. Skip navigation links.
+
+Attribute each restriction to the passage establishing it. A sample currency
+cannot establish eligibility. The December 2026 Venmo payouts guide states
+US availability. Its linked Payouts overview supplies the USD-only condition.
+Keep different editions, SDKs and conflicting channel instructions distinct.
+
+On a missing, ambiguous or stale match, stop automatic inclusion and follow
+the standard evidence search for that gap. Disclose unresolved points.
+Reverify the order before dispatch. Use a targeted follow-up only for
+a remaining material gap.
+
+### Select PayPal supporting evidence
+
+Use [`select_links` and `assemble`](../scripts/paypal_selective_evidence.py).
+Keep the primary guide, complete current and comparison captures, explicitly
+required authorities and original supplements. Treat a keyword as a search
+cue. Review each link against the exact question, including qualifications
+that affect the answer even when the question omits them.
+
+1. Default to the full linked source and dated raw. Keep both for
+   explicit authorities, conflicts, version comparisons, ambiguous scope,
+   heading-specific links and any requirement with unresolved context.
+   Keep the verified formal-action overview and all necessary channel
+   guidance. Never omit a restriction to meet a size target.
+2. A coordinator may mark a supporting summary redundant after checking
+   that its full linked raw alone establishes the required fact in context
+   and that no warning, exception or historical comparison would be lost.
+   Include the entire raw and pin the relevant lines. Do not substitute a
+   summary or excerpt for a required raw read.
+3. Reuse an already included complete capture for a redundant supporting
+   fact only after verifying the same operation, actor, scope, date, version
+   and exceptions in both complete documents. Require the identical rule at
+   both pinned locations. Keep both identities in the ledger. Cite the
+   document actually supplied. If the question asks for the specific
+   authority or its interpretation, include it in full.
+4. Bind each assessment to the exact questions, primary, linked claim,
+   authorities, dated hashes, locators and rationale. Reuse only reviewed
+   dependencies in the same scope. Never choose omissions from saved
+   answer grades. Union requirements across the order. A single request for
+   a full pair retains both files. Recheck the selected bytes before
+   dispatch. On stale proof, missing coverage or a different question,
+   rebuild from full verified evidence. Resolve identity problems through
+   the standard search. Record input bytes and missing-evidence follow-ups.
 
 ### Before-and-after answers
 

@@ -52,7 +52,7 @@ PREPAID = charged before delivery; POSTPAID = charged after delivery.
 
 ## Subscriptions API
 
-6-step flow: create product → create plan → show plan to buyer → buyer subscribes → activate subscription → charge automatically.
+The overview guides describe product and plan setup, button display, buyer agreement, subscription creation and confirmation. The December [[source-paypal-portal-subscriptions-integrate-v6|JavaScript SDK v6 guide]] gives a different sequence. The merchant’s server creates the subscription on button selection, before buyer approval. After `onApprove`, verify `ACTIVE` server-side before fulfillment. Activation alone does not establish a successful charge.
 
 ### TypeScript server SDK baseline at `2.3.0`
 
@@ -83,9 +83,7 @@ The Public APIs collection provides runnable examples for product and plan setup
 
 ### Billing plan structure (`billing_cycles` array)
 
-- Up to **3 cycles** per plan (e.g. trial → discounted → regular)
-- Each cycle: `tenure_type` (TRIAL/REGULAR), `pricing_scheme` (FIXED/variable), `frequency` (DAY/WEEK/MONTH/YEAR + count), `total_cycles`, `start_date`
-- `one_time_charges`: setup fees, product price, shipping, taxes — displayed but not recurring
+A plan can include up to two trial periods followed by regular billing. The `billing_cycles` entries describe tenure, sequence, frequency, cycle count and applicable pricing. `total_cycles` controls the number of billing occurrences, with `0` for indefinite regular billing. The plan examples place setup fees in `payment_preferences.setup_fee` and taxes in `taxes`. The future-start example uses `start_time` when creating the subscription.
 
 ### 4 pricing models
 
@@ -105,23 +103,36 @@ Fixed, quantity-based, volume, tiered. Volume vs tiered distinction: volume appl
 
 ## Payment Failure & Recovery
 
-**Intelligent retry**: PayPal automatically retries failed subscription payments using a proprietary algorithm (considers payment history, risk signals, bank availability). No merchant action required. Configure retry schedules in the PayPal dashboard.
+The May 2025 subscription recovery guide describes automatic retries every five days, up to twice per billing cycle. After the second unsuccessful retry, the failed amount enters the outstanding balance. The [[source-paypal-portal-subscriptions-dashboard-use-dashboard|December dashboard guide]] lets merchants set the missed-cycle limit before a pause and optionally enable automatic billing of outstanding payments. The recovery guide describes full or partial capture of an outstanding balance and shows retries stopping after cancellation.
 
-**Manual retry**: via PayPal Dashboard or Subscriptions API.
+The [[source-paypal-payment-failures|payment-failures guide captured April 19, 2026]] describes algorithmic retry timing, merchant-configurable dashboard schedules and manual retries through the dashboard or Subscriptions API. The May 2025 recovery guide gives a fixed cadence. The December dashboard guide documents missed-cycle limits and optional billing of the outstanding balance. The captures do not establish how these retry instructions fit together.
 
 **Key failure codes for subscriptions**:
 
 - `CANNOT_BILL_PAST_DUE_BALANCE` — subscription suspended; past due balance exceeded maximum
-- `REJECTED_DUE_TO_RISK_REVERSAL` — rejected due to chargeback or dispute
+- `REJECTED_DUE_TO_RISK_REVERSAL` — payment rejected due to a risk reversal, such as a chargeback or dispute.
 
 **Webhook events**:
 
 - `BILLING.SUBSCRIPTION.PAYMENT.FAILED` — failed subscription payment
-- `BILLING.SUBSCRIPTION.PAYMENT.SUCCEEDED` — successful subscription payment
+- The March 2025 Subscriptions webhook reference lists `PAYMENT.SALE.COMPLETED` for a subscription payment. The [[source-paypal-payment-failures|payment-failures guide captured April 19, 2026]] lists `BILLING.SUBSCRIPTION.PAYMENT.SUCCEEDED`. The captures do not establish whether these names are interchangeable. `BILLING.SUBSCRIPTION.ACTIVATED` denotes activation alone.
 
 See [[source-paypal-payment-failures]] for full error code reference.
 
 ## Sources
+
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-subscriptions-choose-solution]] - 2026-12-26 · PayPal Subscriptions comparison of manual, no-code Business dashboard management and REST API automation requiring backend development and OAuth 2.0 authentication
+- [[source-paypal-portal-subscriptions-dashboard-add-subscriptions]] - 2026-12-26 · PayPal Subscriptions dashboard guide for embedding a customized button, testing checkout with a sandbox buyer account and verifying active subscription status in the merchant’s PayPal account
+- [[source-paypal-portal-subscriptions-dashboard-customize-subscription-button]] - 2026-12-26 · PayPal Subscriptions dashboard guide for merchants with a PayPal business account to turn on a plan, customize its checkout button and copy the code
+- [[source-paypal-portal-subscriptions-dashboard-use-dashboard]] - 2026-12-26 · PayPal Subscriptions no-code dashboard guide for business owners and account admins with a PayPal Business account to save a draft or publish a plan for subscriber signup
+- [[source-paypal-portal-subscriptions-integrate-v5]] - 2026-12-26 · PayPal Subscriptions JavaScript SDK v5 guide for maintaining or troubleshooting existing integrations only, with v6 recommended for new integrations
+- [[source-paypal-portal-subscriptions-integrate-v6]] - 2026-12-26 · PayPal Subscriptions JavaScript SDK v6 integration guide covering recurring-payment eligibility before button display, `paypal-subscriptions` in place of deprecated `paypal-billing-agreements`, server-side creation and `ACTIVE` verification before fulfillment
+
+### Earlier entries
+
+- [[source-paypal-portal-subscriptions-about]] - 2026-12-26 · PayPal Subscriptions overview of recurring billing, dashboard buttons and JavaScript SDK checkout
 
 - [[source-paypal-checkout-recurring-payment]] — Orders API recurring: vault flow, `stored_credential` fields, billing agreement
 - [[source-paypal-subscriptions-overview]] — Subscriptions API: 6-step flow, billing plan structure, 4 pricing models, 12 customization capabilities

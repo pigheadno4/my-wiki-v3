@@ -22,15 +22,15 @@ PayPal Fastlane is a guest checkout acceleration product. It stores payment and 
 
 1. Buyer enters email → not found in Fastlane
 2. Buyer enters payment + shipping info manually
-3. Info is tokenized → passed in Orders API capture
-4. Buyer becomes a Fastlane member
+3. In the December [[source-paypal-portal-platforms-checkout-fastlane-integrate|platform integration guide]], the server submits the single-use token when creating the Orders v2 order with `CAPTURE` intent.
+4. Guests can check out without joining. The sandbox examples show profile creation when the buyer opts in and completes the transaction. Vaulting alone does not create a profile.
 
 ### Member Flow (returning Fastlane member)
 
 1. Buyer enters email → found in Fastlane
-2. PayPal retrieves stored payment + shipping info
-3. Buyer receives a **one-time confirmation code** (no password)
-4. Buyer confirms pre-filled info → tokenized → Orders API capture
+2. Authenticate the member before retrieving saved payment and shipping details. On each checkout reload, call `triggerAuthenticationFlow()`. The SDK can restore a session or request another one-time code. See the [[source-paypal-portal-platforms-checkout-fastlane-reference|December platform reference]].
+3. After successful authentication, retrieve the details for the buyer to confirm. If authentication fails or the buyer cancels, continue as a guest.
+4. For the platform guide’s direct-capture example, submit the single-use token when creating the order with `CAPTURE` intent.
 
 ## Integration Pattern
 
@@ -92,7 +92,17 @@ The independent `braintree-web@3.145.0` adapter still depends on `@paypal/fastla
 
 - [[paypal]] — PayPal company overview
 
+> [!info] Fastlane availability by guide
+> The July references limited payers to the US. Their December versions omit that FAQ. For platform integrations, the December [[source-paypal-portal-platforms-checkout-fastlane-integrate|integration guide]] lists desktop and mobile web markets, including Canada and the US. Check the integration before applying that list to the [[source-paypal-portal-v5-fastlane-reference|v5 route]] or the [[source-paypal-portal-platforms-checkout-fastlane-reference|platform reference]].
+
 ## Sources
+
+- [[source-paypal-portal-v5-fastlane-reference]] - 2026-12-26 · Fastlane reference on the v5 route for checkout troubleshooting, session restoration and reauthentication, vaulting limits and WCAG requirements, including guest fallback without profile creation when Fastlane is disabled in the PayPal dashboard
+- [[source-paypal-portal-v5-fastlane-upgrade]] - 2026-12-26 · BETA JavaScript SDK v5 Fastlane upgrade guide for existing Orders v2 integrations, with authentication before saved-detail retrieval, quickstart for guest payment and billing collection in PayPal integrations and the existing card flow for guest collection in card integrations, subject to business account eligibility for production
+- [[source-paypal-portal-platforms-checkout-fastlane-3d-secure]] - 2026-12-26 · Platforms Fastlane 3D Secure guide for JavaScript SDK v5 and Orders v2, including the one-attempt Orders limit, SDK retries and server-only enrollment status
+- [[source-paypal-portal-platforms-checkout-fastlane-getstarted]] - 2026-12-26 · Platforms Fastlane setup guide for guest and member checkout, sandbox Fastlane and Vault enablement, server-generated JS SDK client tokens with root domains only, and the Orders v2 upgrade required first for existing integrations
+- [[source-paypal-portal-platforms-checkout-fastlane-integrate]] - 2026-12-26 · Platforms Fastlane integration with JavaScript SDK v5 for quick start and flexible checkout, member authentication before saved-data retrieval, guest fallback and server-side Orders v2 creation
+- [[source-paypal-portal-platforms-checkout-fastlane-reference]] - 2026-12-26 · Unversioned Platforms Fastlane reference for checkout reload authentication, single-use tokens and profile changes that require server-side token and address submission through Orders v2
 
 - [[source-braintree-docs-guides-fastlane-setup-integration]] - collected unversioned Braintree website setup page for Sandbox-account creation, Account Settings enablement, CSP-update orientation and the client-side next-step route; not SDK-version, saved-method/profile lifecycle, current eligibility, deployed client/server behavior or payment-execution evidence
 

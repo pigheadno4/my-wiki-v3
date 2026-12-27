@@ -1,0 +1,27 @@
+{
+  "quotes": [
+    {
+      "line": 15,
+      "text": "This guide applies to PayPal merchants on the direct, connected, and embedded integration paths."
+    },
+    {
+      "line": 88,
+      "text": "The `allowed_auth_methods` value must be `PAN_ONLY`."
+    },
+    {
+      "line": 129,
+      "text": "Because the credential is an inline Google Pay token, PayPal can process it during the create call. You don't need a separate confirm-payment-source call."
+    },
+    {
+      "line": 165,
+      "text": "Google delivers `credential.token` as a JSON string, so encode that string directly and put the result in `payment_source.google_pay.token`."
+    },
+    {
+      "line": 167,
+      "text": "Don't run `JSON.stringify` on the token first. Doing so double-encodes the value, and PayPal can't parse it."
+    }
+  ],
+  "current": "PayPal merchants on direct, connected or embedded integrations can use Google Pay for Universal Commerce Protocol (UCP) checkout in Google AI Mode (Gemini) through Orders v2. The guide requires an active PayPal merchant account with Google Pay enabled, completed UCP merchant registration with Google and familiarity with Orders v2 and `payment_source.google_pay` (lines 15–26).\n\n- Configure `PAYMENT_GATEWAY` with `gateway` set to `paypalppcp` and `gatewayMerchantId` set to the individual merchant’s encrypted PayPal account ID. UCP supports only `PAN_ONLY`. PayPal’s tokenization specification needs no SDK version or tokenization key (lines 84–90).\n- Google tokenizes server-side and sends an encrypted ECv2 string to the merchant’s checkout completion endpoint. The instruction to forward it exactly as received (line 125) means preserving the original string before Base64 encoding. Do not parse, decrypt or call `JSON.stringify` on it. Put the Base64 result in `payment_source.google_pay.token` for PayPal to decode and decrypt (lines 19, 94, 165–167).\n- Post the token inline to `/v2/checkout/orders` without a separate payment-source confirmation. `CAPTURE` creates the order and captures payment. `AUTHORIZE` leaves capture to the merchant later (lines 129–145). The `CAPTURE` example shows separate order and capture IDs, both with `COMPLETED` status (lines 191–218).",
+  "change": "For Google Pay UCP orders, include `Prefer: return=representation` to receive the `captures` array. Generate a unique `PayPal-Request-Id` for each request and reuse it when retrying that request to avoid creating a duplicate order (lines 182–187).",
+  "caption": "Google Pay UCP checkout in Google AI Mode (Gemini) through PayPal Orders v2 for direct, connected or embedded merchants with Google Pay enabled and Google UCP registration complete — Base64-encode the original ECv2 string for PayPal to decrypt, then capture immediately or authorize for later capture"
+}

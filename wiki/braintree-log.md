@@ -6,6 +6,14 @@ tags: [braintree, github-repository, operations]
 
 > Braintree-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | Braintree website B48
+
+Reviewed 84 new and recovered December 26 website captures. Added 80 independently reviewed sources and four direct raw references in [[braintree-index]]. The 860 website sources and 17 GitHub sources total 877. New topics include [[braintree-fxaas]] and [[braintree-card-brand-monitoring]]. The round also covers [[braintree-3d-secure]], [[paypal-braintree-integration]], web and mobile SDK variants and In-Person reader management.
+
+## [2026-12-27] ingest | Braintree website B47
+
+Reviewed 45 revised Braintree website guides and references from December 26 against the September 16 captures. Updated 45 existing source pages and clarified two related historical entries. The 780 website sources and 17 GitHub sources still total 797. The refresh covers [[braintree-3d-secure]], [[braintree-auth]], [[braintree-forward-api]], [[braintree-payment-methods]] and mobile checkout. See [[braintree-index]].
+
 ## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.14.0`
 
 Focused full additive ingest `github-fa60729e483fd9ee1440` from 7.13.1 (`ce6eb66`) to 7.14.0 (`5833ee8`). Verified both snapshots (292 and 293 files) and unchanged changelog history. Reviewed two added, 74 modified and one removed path plus affected prior code; 217 files were unchanged. Recorded the SwiftUI Pay Later button and color enum, request mutation, tokenization, CocoaPods cutoff and README conflicts in [[source-github-braintree-ios]], [[changelog-github-braintree-ios]] and [[braintree-ios-sdk]]. Updated company and index; 797 sources retained. No cross-company comparison, binary inspection, build or payment execution.

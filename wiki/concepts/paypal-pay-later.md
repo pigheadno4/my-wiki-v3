@@ -7,9 +7,12 @@ tags: [paypal, pay-later, pay-in-4, pay-monthly, bnpl, installments, messaging, 
 
 ## PayPal Pay Later
 
-PayPal's buy now, pay later (BNPL) product suite. Merchants receive full payment at checkout; buyers pay in installments. Available in multiple countries — US offerings documented here.
+PayPal’s buy now, pay later products let eligible buyers pay in installments or defer a single payment, depending on the market and product. Merchants get paid up front. In Magento PayPal Express Checkout, Authorize delays capture and Sale captures immediately.
 
 ## Products by Country
+
+> [!warning] Check the country and guide date
+> The table and comparisons below reflect earlier guides. The [[source-paypal-portal-pay-later-overview|December 26, 2026 overview]] gives different purchase ranges for the US, Canada, France, Germany, Italy and Spain. It also lists longer French installment plans and UK Pay in 30 Days alongside Pay in 3. Its UK product list differs from the earlier PayPal Credit listing. The April 14 UK country guide gives £20–£3,000 for Pay in 3, while the April 17 overview gives £30–£2,000. The July and December Magento guides and portal overviews give £20–£3,000.
 
 | Country | Product | Payments | Schedule | Purchase range | APR |
 | ------- | ------- | -------- | -------- | -------------- | --- |
@@ -17,7 +20,7 @@ PayPal's buy now, pay later (BNPL) product suite. Merchants receive full payment
 | US | Pay Monthly | 3/6/12/24 | Monthly | $49–$10,000 USD | 9.99–35.99% |
 | AU | Pay in 4 | 4 | Biweekly (1st at checkout) | AUD $1–$1,999.99 | None |
 | CA | Pay in 4 | 4 | Biweekly (1st at checkout) | CAD $30–$1,500 | None |
-| FR | Pay in 4 | 4 | Monthly over 90 days (1st at checkout) | €30–€2,000 EUR | None |
+| FR | Pay in 4 | 4 | Monthly over 90 days (1st at checkout) | €30–€2,000 EUR | Not specified in the country guide |
 | DE | PayPal Ratenzahlung | 3/6/12/24 | Monthly | €99–€10,000 EUR | None |
 | DE | Pay in 30 | 1 | Single payment within 30 days | €1–€2,000 EUR | None |
 | IT | Pay in 3 | 3 | Monthly | €30–€2,000 EUR | None |
@@ -25,7 +28,7 @@ PayPal's buy now, pay later (BNPL) product suite. Merchants receive full payment
 | ES | Pay in 3 | 3 | Monthly | €30–€2,000 EUR | None |
 | ES | Pay in installments | 6/12/24 | Monthly | €120–€5,000 EUR | None |
 | UK | Pay in 3 | 3 | Monthly | £20–£3,000 GBP | None |
-| UK | PayPal Credit | Revolving | Revolving | ≥£99 for 0% promo | 0% for 4 months; then standard rate |
+| UK | PayPal Credit | Revolving | Revolving | over £99 for 0% promo | 0% for 4 months; then standard rate |
 
 US Pay Monthly lender: WebBank. US Pay in 4: PayPal NMLS #910457.
 
@@ -36,7 +39,7 @@ Country differences:
 - FR: higher cap (€2,000); payments monthly over 90 days (not biweekly); first payment at checkout
 - DE: widest product set — Ratenzahlung (analogous to US Pay Monthly, up to €10K) + Pay in 30 (unique deferred single payment, buyer pays full amount within 30 days)
 - IT + ES: identical product set — **Pay in 3** (not Pay in 4) + Pay in installments (6/12/24 months, up to €5,000)
-- UK: **limited availability**; only GBP country; Pay in 3 (£20–£3,000, highest cap among Pay in 3 countries) + PayPal Credit (revolving, 0% for 4 months on ≥£99)
+- UK: **limited availability**; only GBP country; Pay in 3 (£20–£3,000, highest cap among Pay in 3 countries) + PayPal Credit (revolving, 0% for 4 months on over £99) The July 2026 overview requires FCA credit broking permission to advertise PayPal Credit.
 
 ## Key Mechanics
 
@@ -142,6 +145,16 @@ Pay Later offerings differ by country — Australia, France, Germany, Italy, Spa
 - [[paypal]] — PayPal company overview
 
 ## Sources
+
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-v5-pay-later-magento-2-paypal-gb]] - 2026-12-26 · UK Pay Later Messaging for Magento 2.4.3 or later with PayPal Express Checkout, covering GBP one-time payments, vaulted payment and billing agreement exclusions, the US-only Pay Later button and UK financial promotion restrictions
+- [[source-paypal-portal-v5-pay-later-magento-2-paypal-fr]] - 2026-12-26 · Magento PayPal Express Checkout in France · Pay Later Messaging for merchants meeting French eligibility criteria on Magento 2.4.3 or higher, enabled for new merchants and requiring manual activation for existing merchants
+
+### Earlier entries
+
+- [[source-paypal-portal-pay-later-overview]] - 2026-12-26 · Pay Later overview for eight markets covering purchase ranges, one-time payment eligibility, recurring and reference transaction exclusions, messaging integrity, cross-border approval and limited UK availability with financial promotion risks
+- [[source-paypal-portal-pay-later-reference]] - 2026-12-26 · Pay Later Messages SDK web reference for fetching and styling offers, including the `INLINE` logo fallback and the `buyerCountry` restriction to merchants approved for cross-border presentment
 - [[source-braintree-paypal-messaging-javascript-v3]] - collected JavaScript v3 documentation route whose retained body instead records native iOS/Android Pay Later Messaging eligibility, Drop-in exclusion, one-time-payment and PayPal-checkout conditions, no-edit rules and category restrictions
 - [[source-braintree-paypal-pay-later-offers-javascript-v3]] - Braintree JavaScript v3 implementation route for Pay Later messaging, standalone-button rendering, amount and funding configuration, and eligibility-check boundaries
 - [[source-braintree-payment-methods-paypal-pay-later-offers]] - Braintree-specific Pay Later retrieval route for country-dependent offers, merchant and customer eligibility, Checkout with Vault enablement, and messaging presentation restrictions

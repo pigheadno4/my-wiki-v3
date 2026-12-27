@@ -4,6 +4,10 @@
 
 Recorded the CocoaPods migration and UnionPay fix, and compared native payment method disclaimers, accessibility and 3DS2 with Android `5.23.0`. See [[adyen-log]] and [[adyen-ios-sdk]].
 
+## [2026-12-27] ingest | PayPal developer portal P04
+
+Added 63 reviewed sources for PayPal developer integrations including [[paypal-commerce-cart]]. See [[paypal-index]] and [[paypal-log]].
+
 ## [2026-12-27] ingest | Adyen Android `5.23.0`
 
 Added payment method disclaimer behavior, accessibility updates and the `Configuration` binary compatibility change. See [[adyen-log]] and [[changelog-github-adyen-android]].
@@ -16,6 +20,10 @@ Recorded the 3DS2 build guidance, its relevance to the React Native wrapper and 
 
 Recorded Adyen's native 3DS2 release-build warning without changing the SDK baseline. See [[adyen-log]] and [[changelog-github-adyen-android]].
 
+## [2026-12-27] ingest | PayPal developer portal P03
+
+Added 84 reviewed sources for 28 PayPal payment methods. See [[paypal-apm]], [[paypal-index]] and [[paypal-log]].
+
 ## [2026-12-27] ingest | Adyen Web `6.51.0`
 
 Recorded payment method disclaimers, Click to Pay, the BECS mandate link and Pay button wrapping. See [[adyen-log]] and [[changelog-github-adyen-web]].
@@ -24,17 +32,33 @@ Recorded payment method disclaimers, Click to Pay, the BECS mandate link and Pay
 
 Added [[adyen-becs-direct-debit]] and recorded Secured Fields diagnostics, validation and button theme changes. See [[adyen-log]] and [[changelog-github-adyen-web]].
 
+## [2026-12-27] ingest | PayPal developer portal P02
+
+Added 48 reviewed sources and 0 direct reference routes for PayPal developer portal guides. Each route retains both dated captures. See [[paypal-log]] and [[paypal-index]].
+
 ## [2026-12-27] ingest | PayPal Messaging Components `95a481d` (unreleased)
 
 Recorded the German long-term offer label changes and Canadian calculator Backspace fix. See [[paypal-log]] and [[changelog-github-paypal-messaging-components]].
+
+## [2026-12-27] ingest | PayPal developer portal P01
+
+Added 52 reviewed PayPal developer portal sources and one direct directory. Each route retains both dated captures. See [[paypal-log]] and [[paypal-index]].
 
 ## [2026-12-27] ingest | PayPal SDK Client `4.0.206`
 
 Recorded v5/v6 load order and returning-buyer token handling in the independent [[source-github-paypal-sdk-client]] baseline. See [[paypal-log]].
 
+## [2026-12-27] ingest | Braintree website B48
+
+Added 80 reviewed Braintree website sources and four direct raw routes from the December 26 collection. See [[braintree-log]] and [[braintree-index]].
+
 ## [2026-12-27] ingest | PayPal SDK Release `811d1b3` (unreleased)
 
 The branch now pins SDK Client `4.0.206`; the tagged assembly remains `5.0.588`. See [[paypal-log]] and [[changelog-github-paypal-sdk-release]].
+
+## [2026-12-27] ingest | Braintree website B47
+
+Refreshed 45 Braintree website sources against the December 26 captures and kept the September evidence. See [[braintree-log]].
 
 ## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.14.0`
 

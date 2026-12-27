@@ -128,17 +128,21 @@ The later untagged Messages demo commit `develop@aede075` changes Compose messag
 
 ## PayPal Wallet Vault (Save During Purchase)
 
+This historical web-checkout example follows the [[source-paypal-save-paypal-android-sdk|earlier Android guide]], which warns against saving PayPal during purchase while documenting it and requires live wallet vetting. The [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout|December 2026 v3 Checkout guide]] describes saving with purchase. The earlier website example uses a listener and `start(request)`. The client calls below follow the separate [[paypal-android-sdk#Web Payments|2.3.0 repository baseline]].
+
 Uses `PayPalWebCheckoutClient` - the same client as non-vault web payments, with vault payload added:
 
 - Create Order with `payment_source.paypal.attributes.vault.store_in_vault: ON_SUCCESS`
 - `start(activity, request, callback)` launches the browser; payer approves; returns through the configured URL scheme
 - `finishStart(intent)` resolves the returned deep link before server capture or authorization
-- Capture response contains `vault.id` + `customer.id` — store both
+- After authorization or capture check `vault.status`. For `VAULTED`, store the returned vault and customer IDs. For `APPROVED`, the vault ID is pending. Subscribe to `VAULT.PAYMENT-TOKEN.CREATED` for `resource.id` and `resource.customer.id`.
 - Returning payer: pass `vault.id` as payment source in next Create Order
 
 See [[source-paypal-save-paypal-android-sdk]] for full detail.
 
 ## PayPal Wallet Vault Without Purchase (Save for Later)
+
+The [[paypal-android-sdk#Web Payments|2.3.0 repository baseline]] uses the following presentation and completion methods. The unversioned website example uses `vault(request)` with a listener.
 
 Uses `PayPalWebCheckoutClient.vault()` - the same client as web payments, with a vault-specific request:
 
@@ -146,8 +150,7 @@ Uses `PayPalWebCheckoutClient.vault()` - the same client as web payments, with a
 - `PayPalWebVaultRequest(setupTokenId)` — not `PayPalWebRequest(orderId)`
 - `vault(activity, request)` returns browser-presentation success or failure
 - `finishVault(intent)` returns `Success`, `Failure`, `Canceled`, or `NoResult`
-- Setup token uses `usage_type: PLATFORM` (vs `MERCHANT` for during-purchase)
-- Setup token response: `PAYER_ACTION_REQUIRED`
+- The unversioned Android example sends `usage_type: PLATFORM` and shows `PAYER_ACTION_REQUIRED`. Confirm the applicable merchant or platform model before choosing `usage_type`. See [[paypal-vault#Android Version 3 Vault Lifecycle]] for the separate repository example.
 
 See [[source-paypal-save-paypal-purchase-later-android-sdk]] for full detail.
 
@@ -159,7 +162,7 @@ Uses `CardClient.vault()` - separate from `approveOrder()`:
 - `CardVaultCallback` receives `Success`, `Failure`, or `AuthorizationRequired`
 - after a challenge, `finishVault(intent)` returns the final setup-token result
 - Returning customer: `customer.id` passed in setup token request body (not in Create Order)
-- Setup token response status: `CREATED` (no payer action required for cards)
+- The empty-card setup-token example returns `CREATED`. Attaching the card can subsequently require 3D Secure authentication.
 
 See [[source-paypal-save-cards-purchase-later-android-sdk]] for full detail.
 
@@ -177,8 +180,24 @@ See [[source-paypal-save-cards-android-sdk]] for full detail.
 
 ## Sources
 
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-sdk-android-add-payment-methods-card]] - 2026-12-26 · Android Mobile SDK v3 Advanced Credit and Debit Card checkout and card saving with or without purchase, with app-managed 3D Secure, server-side order capture and PayPal account team enablement for production ACDC
+- [[source-paypal-portal-sdk-android-add-payment-methods-payment-buttons]] - 2026-12-26 · Android Mobile SDK v3 guide to adding and customizing PayPal, Pay Later, and PayPal Credit buttons, with English-only module strings and a developer-supplied content description for `PayLaterButton`
+- [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout]] - 2026-12-26 · Android Mobile SDK v3 PayPal Checkout guide covering server-side capture after approval, US merchant and buyer eligibility for App Switch with production enablement through PayPal, and Pay Later and PayPal Credit for one-time checkout and saving with purchase only
+- [[source-paypal-portal-sdk-android-install-and-setup]] - 2026-12-26 · Android Mobile SDK v3 installation and `CoreConfig` setup for PayPal Checkout and Card (ACDC), with at least one nonblank return or fallback URL required for App Switch and no App Link required for cards
+- [[source-paypal-portal-sdk-android-overview]] - 2026-12-26 · PayPal Mobile SDK v3.0.0 for Android overview covering required PayPal sessions before checkout or vaulting, the card exception and server-side Orders v2 capture after buyer approval
+- [[source-paypal-portal-sdk-android-troubleshooting]] - 2026-12-26 · PayPal Mobile SDK v3.0.0 for Android troubleshooting guide covering checkout launch versus return outcomes, separate handling for `null` and `NoResult`, App Switch eligibility and card 3D Secure recovery
+- [[source-paypal-portal-sdk-android-update-android]] - 2026-12-26 · PayPal Checkout migration from Android SDK v2.x to v3.0.0, requiring `merchantId`, a session before `start()` or `vault()`, and SDK-managed return URLs for session-based checkout
+- [[source-paypal-portal-sdk-android-update-android-v2]] - 2026-12-26 · PayPal Android SDK v1-to-v2 migration guide for card and PayPal web checkout and vaulting, with explicit 3D Secure and redirect handling and required migration from discontinued Native Payments to web checkout for affected apps
+
+### Earlier entries
+
+- [[source-paypal-portal-sdk-android-save-without-purchase-cards]] - 2026-12-26 · Android SDK guide to saving cards without purchase for approved Advanced Card Payments merchants with Vault enabled, including server-side token exchange and an unversioned listener example with no confirmed v3 compatibility
+- [[source-paypal-portal-sdk-android-save-without-purchase-paypal]] - 2026-12-26 · Android SDK guide (version unspecified) for saving PayPal Wallets without purchase, with live vetting, required server-side token exchange and RDA for customer-initiated token payments
+
 - [[source-paypal-android-card-payments]] — Full Android SDK integration guide
-- [[source-paypal-save-paypal-purchase-later-android-sdk]] — PayPal Wallet vault without purchase: `PayPalWebCheckoutClient.vault()`, `usage_type: PLATFORM`, `PAYER_ACTION_REQUIRED` setup token
+- [[source-paypal-save-paypal-purchase-later-android-sdk]] — PayPal Wallet example without purchase using `PayPalWebCheckoutClient.vault()`, `usage_type: PLATFORM`, `PAYER_ACTION_REQUIRED` setup token
 - [[source-paypal-save-cards-purchase-later-android-sdk]] — historical version 1 card-vault guide; current callback and finish behavior is recorded here
 - [[source-paypal-save-paypal-android-sdk]] — PayPal Wallet vault during purchase: `PayPalWebCheckoutClient`, deep link, `vault.id` for returning payers
 - [[source-paypal-save-cards-android-sdk]] — Card vault during purchase: Compose checkbox, returning payer pattern, APPROVED/VAULTED, RTAU

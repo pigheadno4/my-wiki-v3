@@ -7,7 +7,7 @@ tags: [paypal, payment-links, buy-button, qr-code, no-code, invoicing]
 
 ## PayPal Payment Links and Buttons
 
-PayPal's suite of no-code payment acceptance tools. Customers complete payment on a PayPal-hosted page; no checkout integration required. 200+ countries, 23+ currencies, PCI compliance handled by PayPal.
+PayPal's suite of no-code payment acceptance tools. Payment links and QR codes take buyers to PayPal-hosted checkout. The December 26 UI guides describe on-site completion with stacked buttons, but also describe a checkout button that redirects to PayPal for more payment methods. 200+ countries, 23+ currencies, PCI compliance handled by PayPal.
 
 ## Four Options
 
@@ -18,7 +18,7 @@ PayPal's suite of no-code payment acceptance tools. Customers complete payment o
 | **Shopping Cart Button** | Multi-product cart with Add to Cart + View Cart buttons |
 | **QR Code** | In-person / contactless payments |
 
-All are no-code. Buy Button and Shopping Cart Button require basic HTML editing on a website.
+The dashboard offers no-code creation. Embedding a Buy Button or Shopping Cart Button requires basic HTML editing.
 
 ## API Details
 
@@ -28,11 +28,11 @@ The `paypal/postman-collections` baseline at `7f7240a` provides create, list, re
 
 ## Integration Options
 
-> [!info] API scope limitation
-> The Payment Links and Buttons **API supports payment links only**. Buy buttons and shopping cart buttons are dashboard-only.
+> [!warning] December 26 API guides disagree about buttons
+> The [[source-paypal-portal-api-payment-links-buttons|v1 API overview]] limits creation to links and says the response contains no button code. The [[source-paypal-portal-payment-links-buttons-stacked-buttons|stacked buttons guide]] describes `integration_mode=BUTTON` and HTML and React embed code in `code_snippets.stacked`. Confirm the supported mode for your integration. The [[source-paypal-portal-payment-links-buttons-cross-sells|cross-sells guide]] requires `LINK` mode on both sides.
 
 - **UI Editor**: dashboard, no-code, manual management, low-to-medium volume
-- **API**: programmatic creation, high-volume/dynamic, returns URLs to embed in your own flows
+- **API** — Programmatic creation for dynamic or high-volume integrations. Link mode returns a URL. See the differing descriptions of button mode above.
 
 ### Native mobile hosted-browser pattern
 
@@ -52,8 +52,8 @@ PayPal, Pay Later, Venmo, Apple Pay, debit/credit cards. Invoicing also adds Pay
 - **No expiration** — links never expire; no single-use support
 - **One-time payments only** — no subscriptions
 - **Venmo not testable in sandbox** — must test live
-- **Account shipping settings ignored** — bulk shipping profile doesn't apply
-- **PDT + IPN + webhooks** all supported
+- **Shipping settings** — The December 26 FAQ excludes the bulk shipping override. The dashboard guide offers **Use shipping from my settings**, and the API use cases show explicit `PREFERENCE` and `PROFILE` selections for configured rates. See [[source-paypal-portal-payment-links-buttons-faq]], [[source-paypal-portal-payment-links-buttons-manage-inventory-variants-taxes]] and [[source-paypal-portal-payment-links-buttons-use-cases]].
+- **Payment events** — The [[source-paypal-portal-payment-links-buttons-webhooks|December webhook guide]] excludes dashboard-created and pre-release resources. After a hold is released, PayPal sends no second payment-resource event announcing completion. Check capture details using the transaction ID. Subscribe separately to standard webhooks for refunds, reversals and disputes. Earlier integration guidance also covers PDT and IPN.
 
 ## Payment Links vs Invoicing
 
@@ -70,6 +70,23 @@ Both support: hosted payment page, discounts, taxes, PCI compliance, Dashboard o
 - See also [[stripe-payment-links]] — Stripe's equivalent product
 
 ## Sources
+
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-payment-links-buttons-cross-sells]] - 2026-12-26 · Payment Links and Buttons v1 REST API guide to cross-sells for up to five active links from the same seller in the same currency, requiring LINK mode on both sides and warning that omitting cross_sells on PUT clears the set
+- [[source-paypal-portal-payment-links-buttons-stacked-buttons]] - 2026-12-26 · PayPal Payment Links and Buttons v1 REST API guide to stacked buttons in `BUTTON` mode, HTML and React embeds, and label clearing on full replacement, with conflicting links-only guidance and no production availability established by the sandbox examples
+- [[source-paypal-portal-payment-links-buttons-webhooks]] - 2026-12-26 · Payment Links and Buttons v1 webhook guide for sellers and partners, excluding dashboard-created and pre-release resources, with capture polling to confirm completion after a hold is released
+
+### Earlier entries
+
+- [[source-paypal-portal-api-payment-links-buttons]] - 2026-12-26 · Payment Links and Buttons v1 REST API guide for merchants with a Business account and enabled app credentials, covering reusable payment links only, no button code, full replacement and permanent deletion
+- [[source-paypal-portal-payment-links-buttons-create-buy-button]] - 2026-12-26 · PayPal Business guide to embedding and testing single or stacked buy buttons, including when a currency code change requires replacing the embed code
+- [[source-paypal-portal-payment-links-buttons-customize]] - 2026-12-26 · Payment Links and Buttons UI guide covering region-dependent second-button options, conflicting stacked checkout directions and auto-return for all cart transactions or each individual Payment Link or Buy Button
+- [[source-paypal-portal-payment-links-buttons-faq]] - 2026-12-26 · Payment Links and Buttons FAQ covering one-time payments only for payment links, with no subscriptions, single-use links or expiration, Live-only Venmo testing and button code replacement after product currency changes
+- [[source-paypal-portal-payment-links-buttons-manage-inventory-variants-taxes]] - 2026-12-26 · Payment Links and Buttons no-code dashboard guide for Business Account merchants covering inventory, checkout fees and taxes, and up to five variations per item with images and prices limited to the first variant’s options
+- [[source-paypal-portal-payment-links-buttons-share-payment-link]] - 2026-12-26 · No-code guide to sharing and testing payment links and QR codes with a PayPal business account. QR codes do not expire, but deleting the link leads to Page not found. Payment methods depend on buyer country and eligibility
+- [[source-paypal-portal-payment-links-buttons-troubleshooting]] - 2026-12-26 · Payment Links and Buttons troubleshooting for Business accounts, JavaScript SDK v5 loading once per currency per page and product-specific locale overrides affecting all buyers
+- [[source-paypal-portal-payment-links-buttons-use-cases]] - 2026-12-26 · Payment Links and Buttons REST API v1 use cases for merchants with a business account and the app option enabled, covering payment links only, full replacement and permanent deletion, with no button code
 
 - [[source-paypal-payment-links-overview]] — 4-option comparison, Payment Links vs Invoicing table
 - [[source-paypal-invoicing-overview]] — Invoicing detailed docs

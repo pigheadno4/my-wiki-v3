@@ -1,0 +1,15 @@
+{
+  "job_id": "08-api-rest-integration-payments-api-v1-v2-migration",
+  "attempt": 1,
+  "verdict": "changes_requested",
+  "reason": "The full December 26 capture supports the migration scope, deprecation, environment separation, partner requirements, AS2 eligibility and completion state, webhook transition, Transaction Search replacement and idempotency warning. All five quotes match their stated lines. The provenance, raw link and reciprocal concept caption are accurate. The draft omits two consequential migration warnings that affect ordinary payment processing. The inherited inconsistency about the default void response is correctly identified. No earlier capture was assigned.",
+  "required_changes": [
+    "In Overview, the statement “Authorization leaves the order `SAVED` until a final capture with `final_capture: true` makes it `COMPLETED`” describes AS2 only. Add the general Payments v2 authorization capture warning from lines 801–811 and 1047–1053. The default changed from v1’s effective final capture behavior to `false`. Explicitly set `final_capture: true` on the final authorization capture or the authorization remains open and the buyer may experience an unexpected balance hold. A developer checking whether an ordinary successful capture releases the hold could incorrectly conclude that this flag matters only for AS2. The existing AS2 locator does not cover the general default inversion.",
+    "In Overview, expand “The general warning includes void among minimal JSON responses” to explain the response-data migration gap. Lines 43–45, 483 and 783–799 establish that order capture, authorization capture, order authorization and capture refund return minimal responses by default. The guide directs callers that need full response data to send `Prefer: return=representation`. Preserve the authorization void exception already identified and avoid implying that the header supplies a body for order PATCH. A developer looking for missing capture IDs or fee details would find only the void discrepancy in the summary, with no searchable header name or explanation of how to obtain the required response data."
+  ],
+  "review_scope": "full",
+  "retry_review_scope": "full",
+  "shared_update_decisions": [
+    "08-paypal-developer-integration"
+  ]
+}

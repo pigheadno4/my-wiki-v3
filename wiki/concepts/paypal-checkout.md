@@ -398,6 +398,19 @@ React `10.5.0` depends on core `^11.1.0`, adds the v6 LPM wrappers described in 
 See [[source-paypal-payment-failures]] for the full 19 error codes and recovery patterns.
 
 ## Sources
+
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-guides-low-code-buy-button]] - 2026-12-26 · Low-code PayPal Buy Button for Business accounts with JavaScript SDK v5 stacked buttons or a script-free HTML button, customer payment methods subject to country and eligibility, unique button IDs and one currency per page
+- [[source-paypal-portal-guides-nextjs-checkout]] - 2026-12-26 · One-time PayPal Checkout guide for Next.js 16 App Router and JavaScript SDK v6 using Server Actions to create orders and capture after buyer approval, with an API route needed for Pages Router
+- [[source-paypal-portal-guides-node-express]] - 2026-12-26 · PayPal Checkout one-time Sandbox guide for Node.js and Express with JavaScript SDK v6 and the PayPal Server SDK, covering server-side pricing, capture after buyer approval and safeguards before production
+- [[source-paypal-portal-guides-node-hono]] - 2026-12-26 · One-time PayPal Checkout Sandbox guide for Node.js and Hono with JavaScript SDK v6, server-side pricing and capture after buyer approval, with conflicting demo currency and Pay Later setup guidance
+
+### Earlier entries
+
+- [[source-paypal-portal-v5-checkout-add-shipping]] - 2026-12-26 · Checkout v5 shipping guide for Orders v2 server-side callbacks with PayPal and Venmo, including the Venmo incompatibility of JS SDK client-side shipping callbacks
+- [[source-paypal-portal-v5-checkout-uncaptured-payments]] - 2026-12-26 · Checkout v5 guide to handling missed captures after buyer approval, including the merchant-controlled 3-hour default, server-side reversal webhook and buyer notification when PayPal cancels the order
+- [[source-paypal-portal-venmo-test]] - 2026-12-26 · Pay with Venmo sandbox guide for JavaScript SDK button simulation with `buyer-country=US`, mobile app switching and error testing, excluding live desktop QR checkout and subsequent vault purchases
 - [[source-braintree-payment-methods-paypal-best-practices]] - Braintree-specific PayPal experience guidance for upstream versus merchant-checkout button placement, User Agreement presentation standards, shipping callbacks, the PayPal review page and the conditional full-height/no-iframe web-view best practice
 
 - [[source-paypal-checkout-getting-started]] — Official getting started guide

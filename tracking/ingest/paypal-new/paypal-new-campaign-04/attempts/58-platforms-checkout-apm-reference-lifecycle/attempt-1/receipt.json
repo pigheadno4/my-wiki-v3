@@ -1,0 +1,52 @@
+{
+  "job_id": "58-platforms-checkout-apm-reference-lifecycle",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Payment Lifecycle\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/platforms/checkout/apm/reference/lifecycle\"\nraw_files:\n  - \"paypal-new/platforms/checkout/apm/reference/lifecycle-2026-12-26.md\"\ntags: [paypal, apm]\n---\n\n## Overview\n\nFor Platforms alternative payment methods (APMs), track the Order and its individual Capture separately. Order `COMPLETED` starts the Capture lifecycle. Check the Capture status in the Order API response or a `PAYMENT.CAPTURE.*` webhook before fulfilling (lines 15–22, 73–80).\n\n- At `PAYER_ACTION_REQUIRED`, the JavaScript SDK redirects the payer. Orders API-only integrations must redirect using the `payer-action` link. The guide specifies no SDK version (lines 45–52).\n- At `PENDING_APPROVAL`, the payer has finished their action. Wait for `CHECKOUT.ORDER.APPROVED` before confirming approval to the payer. This can take several hours (lines 54–64).\n- PayPal recommends setting `processing_instruction` to `ORDER_COMPLETE_ON_PAYMENT_APPROVAL` at order creation so PayPal attempts capture automatically on approval. Manual integrations call the Order Capture API. PayPal reverses approved orders left uncaptured for three hours (lines 66–84).\n- For a `PENDING` capture, listen for `PAYMENT.CAPTURE.COMPLETED` and `PAYMENT.CAPTURE.DENIED`. Fulfill only on Capture `COMPLETED`. For `DECLINED`, update your records and notify the payer. PayPal automatically reverses funds if money already left the payer’s funding source (lines 97–123).\n\n## Integration detail\n\nOnly `CHECKOUT.PAYMENT-APPROVAL.REVERSED` reports Order `REVERSED`. GET requests return HTTP 404. Clean up the order and notify the payer of cancellation and reversal. Reversal timing depends on the payment method (December lines 86–91).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-apm]]\n\n## Raw Sources\n\n- [[raw/paypal-new/platforms/checkout/apm/reference/lifecycle-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "The Order and Capture objects have separate lifecycles. Track the status of each lifecycle in your integration.",
+      "location": "line 20"
+    },
+    {
+      "text": "When you set processing\\_instruction to ORDER\\_COMPLETE\\_ON\\_PAYMENT\\_APPROVAL in the Create Order API, PayPal automatically attempts to capture the payment on your behalf.",
+      "location": "line 66"
+    },
+    {
+      "text": "PayPal automatically reverses an order when you don't capture an approved order within 3 hours.",
+      "location": "line 84"
+    },
+    {
+      "text": "The CHECKOUT.PAYMENT-APPROVAL.REVERSED webhook is the only one that sends this status. GET requests on reversed orders return an HTTP 404 status code.",
+      "location": "line 86"
+    },
+    {
+      "text": "This status indicates that the capture is complete and the money is now available. You can fulfill the order.",
+      "location": "line 109"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "58-paypal-apm",
+        "target_path": "wiki/concepts/paypal-apm.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-platforms-checkout-apm-reference-lifecycle]] - 2026-12-26 · Platforms APM payment lifecycle for JavaScript SDK and Orders API-only checkout, with automatic or manual capture, three-hour reversal of uncaptured approved orders and fulfillment only after Capture `COMPLETED`",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/platforms/checkout/apm/reference/lifecycle-2026-12-26.md",
+  "raw_sha256": "0e6940d48baa42965079d586ab0c8b1d7457e0cecab74028b1b25f0a0f2db88a",
+  "status": "candidate_ready"
+}

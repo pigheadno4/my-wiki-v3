@@ -1,0 +1,27 @@
+{
+  "quotes": [
+    {
+      "line": 15,
+      "text": "The Orders API is a server-side API for creating a checkout order and capturing or authorizing payment after the buyer approves it."
+    },
+    {
+      "line": 38,
+      "text": "`DELETE /v1/checkout/orders/{id}` does not exist in v2. If your integration cancels orders, redesign that flow before migrating."
+    },
+    {
+      "line": 608,
+      "text": "v2 replaces it with a dedicated `authorize` endpoint, followed by a separate call to capture the authorization."
+    },
+    {
+      "line": 876,
+      "text": "Set `disbursement_mode` in `purchase_units[].payment_instruction.disbursement_mode` on create order or using `PATCH` before capture. If you send `disbursement_mode` on the capture call instead, the API either accepts the value without applying it or returns a validation error, depending on the request."
+    },
+    {
+      "line": 910,
+      "text": "Register webhooks and validate that `PAYMENT.CAPTURE.COMPLETED` events are received before removing v1 IPN listeners from live traffic."
+    }
+  ],
+  "current": "PayPal’s December 26, 2026 guide covers developers migrating existing server-side Orders REST API v1 integrations to v2. OAuth 2.0 remains unchanged. Test with sandbox credentials and sandbox buyer and seller accounts. Use separate live credentials for production (lines 23–34, 789, 809–810).\n\n- Replace v1 `SALE` with `CAPTURE`. After buyer approval, the server replaces v1 `/pay` with Orders v2 `/capture` or `/authorize` according to intent. Authorization returns an authorization ID. To capture the authorized payment, the server makes a separate Payments v2 capture call using that ID. Buyer approval alone does not establish payment completion (lines 573–631, 670–676, 797).\n- Redesign cancellation. Orders v2 has no delete endpoint or `CANCELED` state. The guide suggests recording cancellation locally and withholding capture or authorization so the order expires (lines 633–641).\n- Move redirects and checkout preferences into each payment source’s `experience_context`. Top-level `application_context` is deprecated. Handle approval links dynamically using `approve` without `payment_source` and `payer-action` with it (lines 227, 732–761).\n- Platform fees and disbursement mode require PayPal Complete Payments Platform approval. Line 396 directs developers to set disbursement mode at creation and says capture-time values are ignored. Line 876 also permits pre-capture `PATCH` and warns that capture-time values may instead trigger validation errors.\n- Orders v2 accepts `notify_url` without sending IPN. Verify webhook signatures before processing and confirm `PAYMENT.CAPTURE.COMPLETED` delivery before retiring live IPN listeners (lines 645–680, 910).",
+  "change": "The December guide recommends `PayPal-Request-Id` for idempotent retries of create, capture and authorize calls (lines 781 and 848).",
+  "caption": "PayPal Orders REST API v1 to v2 migration guide covering intent-based capture or authorization, cancellation redesign, verified webhooks replacing IPN and PayPal Complete Payments Platform approval for platform fees and disbursement mode"
+}

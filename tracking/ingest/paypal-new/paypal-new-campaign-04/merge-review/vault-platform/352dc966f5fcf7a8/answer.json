@@ -1,0 +1,75 @@
+{
+  "verdict": "changes_requested",
+  "reason": "The three December 26 guides belong under PayPal Vault. Their distinct URLs, raw routes and shared captions are accurate. The assembled concept still presents Venmo purchase-later support as awaiting product documentation, overlooks a material v6 callback conflict and overgeneralizes the purchase-time webhook lifecycle. The server-only source also narrows the risk-data instruction for later charges. I checked the SDK, lifecycle, geography, channel and environment flags against both concept versions and the full captures. Position 59 correctly distinguishes merchant and platform examples, sandbox enablement and live vetting. Position 60 correctly distinguishes seller ownership, authentication modes, optional eligibility checking, setup-token creation, approval and capture verification. Position 61 correctly requires approval verification after return and preserves the deprecated field and live-only subsequent purchase testing. The December purchase-later overview adds Venmo to both integration routes while retaining the client-only PayPal Wallet restriction. The July unversioned and December v5 purchase-time guides share the risk-data requirement but have distinct URLs. Their shipping restrictions, live testing and pending vault-ID webhook instructions do not establish the same behavior for every purchase-later integration. The December unversioned purchase-time guide separately documents v6 and US buyers. Both payment-method tables list Venmo in the United States. The flagged buyer countries, merchant or seller exclusions and 180-day refund windows belong to other payment methods. No additional seller-country restriction follows for Venmo. The supplied comparisons are sufficient without separate copies. No prior findings or post-approval source edits were supplied.",
+  "scope_confirmed": true,
+  "required_changes": [
+    {
+      "target": "wiki/concepts/paypal-vault.md",
+      "positions": [
+        59,
+        60,
+        61
+      ],
+      "claim": "The Eligibility and Save for Purchase Later sections leave readers with the impression that Venmo saving without a purchase has only package evidence and still awaits product documentation. A reader choosing an integration could incorrectly rule out all three documented routes despite the new source captions.",
+      "evidence": [
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later-2026-07-15.md lines 9–25",
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later-2026-12-26.md lines 15–31",
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-2026-12-26.md lines 15–25, 35–45, 60–79, 220–265",
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-v6-2026-12-26.md lines 15–39",
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/payment-tokens-api/venmo-2026-12-26.md lines 16–50, 87–91"
+      ],
+      "proposed_minimal_correction": "Retain the historical exclusion and package warnings. Update Eligibility and Save for Purchase Later to say that the December 26, 2026 platform portal documents US-only Venmo saving without a purchase through JavaScript SDK v5 and the server-side Payment Method Tokens API for direct merchants and platforms, and through JavaScript SDK v6 for platforms and marketplaces saving for sellers. Preserve the client-only PayPal Wallet limit, applicable onboarding and live approval requirements, and the distinction between documented flows and verified account or runtime availability."
+    },
+    {
+      "target": "wiki/concepts/paypal-vault.md",
+      "positions": [
+        59,
+        60
+      ],
+      "claim": "The generic Flow and package sections direct readers to obtain `vaultSetupToken` from approval data. The December v6 platform guide explicitly says the approval payload lacks that property. A reader following the shared callback guidance could send an undefined setup token for exchange.",
+      "evidence": [
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-2026-12-26.md lines 311–335, 598–600",
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-v6-2026-12-26.md lines 56–66, 124–135, 150–166, 314–325"
+      ],
+      "proposed_minimal_correction": "Scope the generic callback sequence to the Buttons flow and add a warning beside the v6 package evidence. The December 26 platform v6 guide says `start()` resolves when the setup token exists. Its `onApprove` payload has no `vaultSetupToken` property. The setup token is available as `orderId` or `session.vaultSetupToken`. Preserve the differing versioned package contract and the v5 `onApprove({ vaultSetupToken })` instructions separately."
+    },
+    {
+      "target": "wiki/concepts/paypal-vault.md",
+      "positions": [
+        59,
+        60,
+        61
+      ],
+      "claim": "The Android purchase-time sections describe the `APPROVED` versus `VAULTED` webhook pattern as applying to all vault integrations. That could lead readers to wait for a purchase-time vault status or webhook instead of exchanging the approved Venmo setup token.",
+      "evidence": [
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-2026-12-26.md lines 303–319, 388–390",
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-v6-2026-12-26.md lines 58–65, 76–82, 316–333",
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/payment-tokens-api/venmo-2026-12-26.md lines 56–71, 211–235, 275, 360–370",
+        "raw/paypal-new/sdk/js/v5/save-with-purchase/venmo-2026-12-26.md lines 456–481, 551"
+      ],
+      "proposed_minimal_correction": "Remove “same pattern as all other vault integrations” from both Android purchase-time sections. Keep the webhook instruction scoped to the applicable save-with-purchase flow. The December Venmo purchase-later guides obtain the payment token by server-side exchange after consent. The server-only guide also lists lifecycle webhooks for tracking token creation, creation failure and deletion."
+    },
+    {
+      "target": "wiki/concepts/paypal-vault.md",
+      "positions": [
+        59
+      ],
+      "claim": "The Save PayPal for Purchase Later section calls the `merchant-id` script parameter unique to that guide. The December Venmo v5 guide also instructs platforms processing for another merchant to include it.",
+      "evidence": [
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-2026-12-26.md lines 146–160, 548–558"
+      ],
+      "proposed_minimal_correction": "Remove “unique to this guide” from the `merchant-id` bullet. If retaining a comparison, state that the December Venmo v5 guide also includes `merchant-id` for platforms processing for another merchant."
+    },
+    {
+      "target": "wiki/sources/paypal/source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo.md",
+      "positions": [
+        61
+      ],
+      "claim": "The risk warning mentions sending the CMID only for customer-initiated charges. The guide separately instructs the server to retain the device-data session’s CMID and send it when charging the saved account without the payer present. The current summary could lead an integrator to omit it from the off-session Create Order request and risk declines.",
+      "evidence": [
+        "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/payment-tokens-api/venmo-2026-12-26.md lines 52, 337–339"
+      ],
+      "proposed_minimal_correction": "After the customer-initiated charge instruction, add “When charging without the payer present, send the CMID stored from the FraudNet session that collected the device data in the `PayPal-Client-Metadata-Id` header of the Create Order request (lines 52, 339).”"
+    }
+  ]
+}

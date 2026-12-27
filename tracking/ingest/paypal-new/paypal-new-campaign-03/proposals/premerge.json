@@ -1,0 +1,65 @@
+{
+  "at": "2026-12-27T10:39:26.358+00:00",
+  "baseline": "7d5071d177fe6701b2acfc8e45f3f34e96a058e458d9abe05f51ee4053f3c205",
+  "authorized": "cf9d8592193081cbc861d3f36215d830942ce117204b500c18bebe780041d254",
+  "inputs": {
+    "1": {
+      "receipt": "709af2154e59a88aa0c3636007c5e5d7f910c12559f5464fa8551d2f0b928dbb",
+      "approval": "73e3ed37d28182994ec81943c819352b28209525b8e59938722a5ffc3223eac2",
+      "raw": "1528f49476f8fb4d667163ded5534e944f60567868c0475f7b15cfbc853b0276"
+    },
+    "2": {
+      "receipt": "bbee0513c8f4347c4493667d55e6d362627b53f5463eca19cf812ef862ab6718",
+      "approval": "6f1353d5f35843b12612b950aced65cbd51fac98bb2a01676ca3676c43116194",
+      "raw": "6476ba56dd47e9c785f080a7f940c290973df355028632ba220d7a06a839ab53"
+    },
+    "3": {
+      "receipt": "50c931af3ce2a4bc33ccee1f2abf02c2ad350ab65919547962c666a87c0bc521",
+      "approval": "a2f8e0d5d66a620cdbe68350c54fa307509cb4928633a88fd3d1487b296ed861",
+      "raw": "0d2b38ac030030b749d6ed46027a3a64becb0f4c884f0c49481ab896055736e3"
+    },
+    "55": {
+      "receipt": "2e25be22dd7958edcbbe599ea73d62bf560a045d68b9d27173828bf82fe4a632",
+      "approval": "2dbd69d7fcac82fe799d78280ded61ae534030fc47ab1e6189d5c08f83f890c2",
+      "raw": "031ade473a5756eaff3fe0ed40fb75365de1b216c59e463d71a2637beb9be918"
+    },
+    "56": {
+      "receipt": "f329edb35ad96295f1de08b5474a2dfbf32187ce295eae4c11f3ff3988eb380b",
+      "approval": "0c867dad209cec835b8135bd16888f3d30445d05f67a3fd7ad70311810bbe3e7",
+      "raw": "8ac7d8095ce5c2262eec042e8a10861b0be8e4f6d7531b6756d8e1aa66b96f41"
+    },
+    "57": {
+      "receipt": "6063b121d68575853a3dca73faff1caf3b03f17d00dfe39a124b08c873c06f68",
+      "approval": "158e062d996ebf228dabd0c296a3575841643aeb4cdce5a862bfa514b9b96a8c",
+      "raw": "96f85486286ff2f846b183238f76249988f87f1ffa97954fc5ea9a7dec3d520b"
+    }
+  },
+  "proposals": {
+    "files": {
+      "wiki/concepts/paypal-apm.md": [
+        [
+          "## APM Summary Table",
+          "## APM Summary Table\n\nThis table covers selected methods. See the December 2026 payment method guides below for the full set of method guides added in December. Check the guide for your integration before choosing a capture or fulfillment flow."
+        ],
+        [
+          "- Poland/PLN only, 1 PLN minimum\n- Same restrictions as Bancontact: no chargebacks, capture-only, no billing agreements, global merchants (ex RU/JP/BR)\n- JS SDK: payment fields collect **name + email** (Bancontact collects name only); `enable-funding=blik&currency=PLN`\n- Orders API: same auto-capture pattern as Bancontact; `payment_source.blik` includes optional `email` field (Bancontact does not)",
+          "The [[source-paypal-portal-blik|December 26, 2026 BLIK guide]] specifies Polish payers, PLN, 33 listed seller countries and onboarding before acceptance. PayPal captures on approval. The [[source-paypal-portal-blik-js-sdk|JavaScript SDK v6 guide]] shows a hosted full-name field. The [[source-paypal-portal-blik-orders-api|Orders v2 guide]] uses the account holder’s name and directs merchants to wait for the completed capture webhook before fulfillment.\n\n> [!warning] Check the guide and SDK version\n> The [[source-paypal-apm-blik|earlier BLIK material]] described global merchant coverage with exclusions and collected email alongside the name in the JavaScript payment fields. Keep its amount, chargeback, billing and field restrictions tied to that integration. An omission in the December guide does not establish a product change.\n\nEarlier guide details\n\n- Poland/PLN only, 1 PLN minimum\n- Same restrictions as Bancontact: no chargebacks, capture-only, no billing agreements, global merchants (ex RU/JP/BR)\n- JS SDK: payment fields collect **name + email** (Bancontact collects name only); `enable-funding=blik&currency=PLN`\n- Orders API: same auto-capture pattern as Bancontact; `payment_source.blik` includes optional `email` field (Bancontact does not)"
+        ],
+        [
+          "- Integrate the FraudNet JS library and PUI Legal Component for `PHYSICAL_GOODS`. The response status is `PENDING_APPROVAL`. Use `payment_reference` and `deposit_bank_details` on the buyer invoice.",
+          "- For the [[source-paypal-portal-pay-upon-invoice-integrate|December 2026 merchant integration]], distinguish `PENDING_APPROVAL` at checkout from successful capture. Wait for `PAYMENT.CAPTURE.COMPLETED` before fulfillment. The guide identifies `PAYMENT.CAPTURE.DENIED` and `CHECKOUT.PAYMENT-APPROVAL.REVERSED` as failure events.\n- Earlier integration details from [[source-paypal-apm-pay-upon-invoice]] follow. Integrate the FraudNet JS library and PUI Legal Component for `PHYSICAL_GOODS`. The response status is `PENDING_APPROVAL`. Use `payment_reference` and `deposit_bank_details` on the buyer invoice."
+        ],
+        [
+          "- FraudNet: `f` param (session ID) sent as `PAYPAL-CLIENT-METADATA-ID` header; `s` param = `<merchant_id>_<page_id>`; fixed `fncls` key",
+          "- The [[source-paypal-portal-pay-upon-invoice-fraudnet|December FraudNet guide]] requires `s` and `f` in both the JavaScript and fallback snippets. Send the session identifier `f` as `PAYPAL-CLIENT-METADATA-ID` when creating the order. Check the script’s `fncls` value against the JSON parameter tag."
+        ],
+        [
+          "All APMs use these 5 core webhooks: `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.DENIED`. Registered via `POST /v1/notifications/webhooks`.",
+          "The [[source-paypal-apm-subscribe-webhooks|earlier webhook subscription guide]] lists `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED` and `PAYMENT.CAPTURE.DENIED`. Register subscriptions through `POST /v1/notifications/webhooks`.\n\n> [!warning] Failure events depend on the integration\n> The December [[source-paypal-portal-blik-orders-api|BLIK Orders v2 guide]] uses `PAYMENT.CAPTURE.DECLINED`. The [[source-paypal-portal-pay-upon-invoice-integrate|Pay Upon Invoice integration guide]] uses `PAYMENT.CAPTURE.DENIED`. Check the method guide for the exact event names and fulfillment conditions."
+        ]
+      ]
+    },
+    "captions": {}
+  },
+  "scope": "Private wording for independent full review."
+}

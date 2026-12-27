@@ -4,12 +4,16 @@ type: source
 date_ingested: 2026-09-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/articles/get-started/payment-methods"
+date_updated: 2026-12-27
 raw_files:
   - "braintree/articles/get-started/payment-methods-2026-09-16.md"
 tags: [braintree, payment-methods, cards, digital-wallets, eligibility]
 ---
 
 ## Overview
+
+> [!warning] Dated guidance on Visa Click to Pay
+> The limited-release language below belongs to the September 16 snapshot. See [[source-braintree-payment-methods-secure-remote-commerce]] for the December 26 notice about the January 20, 2026 end of support and the Hosted Fields route.
 
 This collected Braintree getting-started article is a retrieval guide to the payment-method categories and merchant or customer qualifications stated on the page. It covers ACH Direct Debit, Apple Pay, Google Pay, card types, PayPal, Local Payment Methods, Venmo and Secure Remote Commerce, while separately recording Samsung Pay and Visa Click to Pay deprecation boundaries. Its links route to dedicated integration guides; link presence is not evidence for those guides' behavior or for current support.
 

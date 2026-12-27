@@ -1,0 +1,52 @@
+{
+  "job_id": "02-articles-control-panel-transactions-declines",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Braintree Transaction Declines and Retry Guidance\"\ntype: source\ndate_ingested: 2026-10-05\ndate_updated: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/braintree/articles/control-panel/transactions/declines\"\nraw_files:\n  - \"braintree/articles/control-panel/transactions/declines-2026-12-26.md\"\n  - \"braintree/articles/control-panel/transactions/declines-2026-09-16.md\"\ntags: [braintree, control-panel, transactions, processor-declines, retry-guidance, response-codes]\n---\n\n## Overview\n\nBraintree distinguishes bank declines from gateway-setting rejections and authorization refusals from settlement declines after successful authorization. Hard declines require resolution before retrying. Soft declines may succeed on retry (lines 18–65). Visa Category 1 incurs a fee on every retry. Categories 2–4 limit retries to 15 per rolling 30 days. Mastercard uses only Merchant Advice Codes and charges $0.10 per retry beyond 10 in 24 hours for MAC 03 and 21 (lines 78–102).\n\nDecember adds settlement code `4027`, absent in September. A reused invoice number triggers Duplicate Invoice ID. All transactions and billing agreements require a unique Invoice ID for that PayPal business account (line 596).\n\n> [!warning] Contradiction\n> Visa lists `2007` in Categories 1 and 3. The `2044` row advises another attempt despite Category 1’s prohibition (lines 84–86, 158, 313).\n\nDecember 26, 2026 · [[braintree-control-panel]] · [[raw/braintree/articles/control-panel/transactions/declines-2026-12-26|Current guide]]\n\n## September 16, 2026 snapshot\n\nThis collected Braintree Control Panel article explains how to interpret and handle processor declines. The page metadata says it was updated on 2026-06-19, and the raw was collected on 2026-09-16. It distinguishes an issuer refusal from a gateway-setting rejection, separates authorization from settlement declines, and routes detailed handling to hard/soft classifications, response-code tables, card-network retry guidance, and processor-response fields.\n\n### Key takeaways\n\n- A processor decline means the customer's bank refused the request; the response code may indicate why, but the page says only that bank can confirm the specific reason. This differs from a gateway rejection caused by Braintree gateway settings. Response code `3000`, `Processor Network Unavailable - Try Again`, is separately described as a possible back-end processing-network problem rather than necessarily a payment-method problem.\n- Authorization declines occur when the bank refuses an authorization request. Settlement declines occur after a successful authorization when the bank denies settlement; the page describes them as much rarer.\n- A hard decline requires resolution, such as contacting support or the customer's bank, before retrying. A soft decline reflects a temporary issue for which retrying the supplied payment-method information may succeed; that possibility is not a blanket permission to ignore the response-code and network-specific rules below.\n- In the collected Visa table, Category 1 says `Do not retry`; Category 2 says `Reattempt Allowed` but limits retries to 15 over a rolling 30-day period; Categories 3 and 4 also specify a 15-retry rolling-30-day limit. The table associates fees with attempts beyond thresholds, and the article says each Category 1 retry is fined. The table itself must be consulted for the exact Braintree-response-code mapping.\n- For Mastercard, the article says retry decisions should use only `merchant_advice_code` and `merchant_advice_code_text`; it states a $0.10 fee for every reattempt beyond 10 retries in 24 hours for MAC 03 and MAC 21, and routes the specific rules to the separate Merchant Advice Codes page.\n- Additional processor responses are an optional, default-disabled Control Panel display. When enabled and the processor declines a transaction, the raw processor response appears in transaction details. The article says the API returns the additional processor response in the transaction object regardless of that display setting.\n\n> [!warning] Dated guidance with unresolved internal retry conflicts\n> Treat the network fees, thresholds, mappings, Smart Retries migration statement, and Control Panel/API behavior as claims in the 2026-09-16 snapshot, not proof of present rules, merchant eligibility, configuration, or successful execution. The Visa table lists response code `2007` in both Category 1 (`Do not retry`) and Category 3 (`Limit retries to 15`), and the code `2044` row tells the customer to try again while also labeling it Category 1 (`do not retry`); the page does not resolve those conflicts.\n\n### Detail locators\n\n- Source title and update timestamp: frontmatter, lines 5-10.\n- Processor decline identity, gateway-rejection boundary, and reason-confirmation limit: `# Declines`, lines 17-30.\n- Decline-ratio context and repeated-attempt inflation: `## Decline ratios`, lines 33-42.\n- Authorization versus settlement declines: `## Authorization declines` and `## Settlement declines`, lines 45-56.\n- Hard and soft decline handling: `## Handling declines`, lines 59-65.\n- Visa retry categories, response-code mappings, fees, and Category 1 warning: `## Retrying declined transactions > Visa`, lines 68-94.\n- Mastercard Merchant Advice Code condition and stated fee threshold: `## Retrying declined transactions > Mastercard`, lines 98-102.\n- Braintree Retry, Smart Retries, and migration wording: `## Retrying declined transactions > Braintree Smart Retries`, lines 104-114.\n- Optional Control Panel display and API-return statement for additional processor responses: `## Additional Processor Responses`, lines 117-128.\n- Response-specific authorization implications, hard/soft labels, payment-method or account qualifications, and retry guidance: `## Authorization decline codes`, lines 131-575.\n- Network-unavailable response `3000`: `## Authorization decline codes > code-3000`, lines 569-575.\n- Settlement response table, including processor, PayPal-risk, capture/refund, account, dispute, and attempt-limit cases: `## Settlement decline codes`, lines 578-595.\n\n## Related\n\n- Company: [[braintree]]\n- Main concept: [[braintree-control-panel]]\n\n## Raw Sources\n\n- [[raw/braintree/articles/control-panel/transactions/declines-2026-12-26|December 26, 2026 snapshot]]\n- [[raw/braintree/articles/control-panel/transactions/declines-2026-09-16|Braintree Control Panel transaction declines article]] - complete collected page covering decline identity and handling, network retry guidance, additional processor responses, and authorization and settlement response tables\n",
+  "quotes": [
+    {
+      "text": "A processor decline indicates that the customer’s bank has refused the transaction request.",
+      "location": "line 22"
+    },
+    {
+      "text": "Settlement declines happen when the bank denies the transaction after a successful authorization.",
+      "location": "line 54"
+    },
+    {
+      "text": "Retrying Category 1 declines carry the highest network fees because each retry attempt is fined.",
+      "location": "line 94"
+    },
+    {
+      "text": "For Mastercard, retries should be based only on the Merchant Advice Codes found in the merchant_advice_code field and its corresponding description merchant_advice_code_text.",
+      "location": "line 100"
+    },
+    {
+      "text": "The invoice number provided has already been used for this PayPal business account. All transactions and billing agreements require a unique Invoice ID.",
+      "location": "line 596"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "02-braintree-control-panel",
+        "target_path": "wiki/concepts/braintree-control-panel.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "- [[source-braintree-articles-control-panel-transactions-declines]] - 2026-09-16 Braintree transaction-decline snapshot distinguishing issuer processor declines, gateway-setting rejections and network-unavailable responses, with authorization/settlement timing, response-specific hard/soft handling, and Visa/Mastercard-qualified retry limits and fees; includes unresolved internal Visa retry conflicts and is not current network-rule, account-eligibility, configuration or execution evidence",
+        "proposed_markdown": "- [[source-braintree-articles-control-panel-transactions-declines]] - 2026-12-26 · Braintree authorization and settlement decline codes, PayPal duplicate invoice IDs, and Visa and Mastercard retry guidance with unresolved Visa conflicts",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/braintree/articles/control-panel/transactions/declines-2026-12-26.md",
+  "raw_sha256": "f3c7b0653fd5e26271ab302e206acfb07fa170556d18fdf9e4818400354c3755",
+  "status": "candidate_ready"
+}

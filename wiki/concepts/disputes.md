@@ -219,13 +219,13 @@ The exact REST-contract baseline at `90e8041` defines 15 Disputes 1.11 operation
 
 ### Dispute lifecycle stages (API)
 
-> [!warning] `CHARGEBACK` stage ≠ card chargeback
-> In the Disputes API, `dispute_life_cycle_stage: CHARGEBACK` means PayPal has taken over adjudication of an escalated internal claim. It is NOT a credit/debit card chargeback. Always check `dispute_channel` (INTERNAL vs EXTERNAL) alongside the stage.
+> [!warning] Check the dispute channel before identifying the adjudicator
+> `CHARGEBACK` is a lifecycle stage. Check `dispute_channel`. PayPal adjudicates internal claims, including those that bypass inquiry. For external disputes the issuer adjudicates `CHARGEBACK` and `PRE_ARBITRATION`, and the card network adjudicates `ARBITRATION`. See [[source-paypal-portal-api-disputes]].
 
 | Stage | Meaning |
 | --- | --- |
 | `INQUIRY` | Pre-claim; INR/SNAD only; 20-day window; internal disputes only; opt-out available via account manager |
-| `CHARGEBACK` | Escalated claim; PayPal adjudicates; merchant can accept/contest/offer |
+| `CHARGEBACK` | PayPal adjudicates internal claims and the issuer adjudicates external cases. Check the available actions for the case. |
 | `PRE_ARBITRATION` | First merchant appeal |
 | `ARBITRATION` | Second appeal; card network adjudicates external cases |
 
@@ -235,11 +235,12 @@ The exact REST-contract baseline at `90e8041` defines 15 Disputes 1.11 operation
 | --- | --- |
 | Buyer files dispute | `OPEN` |
 | PayPal notifies merchant | `WAITING_FOR_SELLER_RESPONSE` |
-| Merchant submits evidence/offer | `WAITING_FOR_BUYER_RESPONSE` |
-| Escalation or deadline missed | `UNDER_REVIEW` |
+| Seller messages during `INQUIRY` with requested evidence outstanding | `WAITING_FOR_SELLER_RESPONSE` persists. After evidence submission this status can be transitional. Check the returned status and available actions. |
 | PayPal adjudicates | `RESOLVED` |
 
-**Key rule**: missing `seller_response_due_date` auto-closes in buyer's favor.
+Escalating an inquiry moves the case to the `CHARGEBACK` lifecycle stage. Check the returned `status`, requested evidence and HATEOAS links to determine the next action.
+
+Check `seller_response_due_date` for the seller’s response deadline. Missing it risks automatic closure in the buyer’s favor. Accelerated Response has scenario-specific outcomes.
 
 ### Key time windows
 
@@ -253,10 +254,13 @@ The exact REST-contract baseline at `90e8041` defines 15 Disputes 1.11 operation
 
 | Stage | Status | Available actions |
 | --- | --- | --- |
-| INQUIRY | WAITING_FOR_SELLER_RESPONSE | send-message, make-offer, accept-claim, escalate, provide-evidence, acknowledge-returned-item |
-| CHARGEBACK/PRE_ARB/ARB | WAITING_FOR_SELLER_RESPONSE | provide-evidence, accept-claim, make-offer, appeal (if lost) |
+| INQUIRY | WAITING_FOR_SELLER_RESPONSE | send-message, make-offer, accept-claim, escalate, provide-evidence, acknowledge-return-item |
+| CHARGEBACK/PRE_ARB/ARB | WAITING_FOR_SELLER_RESPONSE | provide-evidence, accept-claim, make-offer, appeal (if lost), acknowledge-return-item |
 | CHARGEBACK/PRE_ARB/ARB | UNDER_REVIEW | provide-supporting-info only |
-| Any | WAITING_FOR_BUYER_RESPONSE or RESOLVED | None |
+| Any | WAITING_FOR_BUYER_RESPONSE | None listed |
+| Any | RESOLVED | The response table lists no actions. After a buyer-favorable resolution, the appeal instructions direct merchants to check Show dispute details for an appeal HATEOAS link. |
+
+For a SNAD refund-with-return offer, check the available acknowledgement types after the buyer ships and reports the return. The December [[source-paypal-portal-api-disputes|Disputes API guide]] describes evidence requirements and exemptions.
 
 Use HATEOAS `links[]` in the show-dispute response — it lists exactly which actions are valid at that moment.
 
@@ -282,7 +286,7 @@ MERCHANDISE_OR_SERVICE_NOT_RECEIVED, MERCHANDISE_OR_SERVICE_NOT_AS_DESCRIBED, UN
 
 ### Accelerated Response (rolling out)
 
-Merchant submits docs within 10 days of inquiry start. Post-escalation window: 3 days if buyer escalates after day 10 with message/offer sent, otherwise no additional time (case closed in buyer's favor).
+PayPal notifies eligible merchants when Accelerated Response becomes available. The initial evidence window is 10 days from inquiry start. Post-escalation time and the outcome without documents depend on who escalates, when, and whether a message or offer was sent. See the December 26 [[source-paypal-portal-api-disputes|Disputes API guide]], lines 93–100.
 
 ### Sandbox-only endpoints
 
@@ -290,7 +294,7 @@ Merchant submits docs within 10 days of inquiry start. Post-escalation window: 3
 - `POST /v2/customer-support/process-chargeback` — create chargeback
 - `POST /v1/customer/disputes/{id}/change-reason` — change dispute reason
 
-See [[source-paypal-disputes-api]] for full endpoint reference, test values, and webhook event details.
+See [[source-paypal-portal-api-disputes]] for the documented seller action paths, including `/acknowledge-return-item`. See [[source-paypal-disputes-api]] for sandbox scenarios, test values and webhook event details.
 See [[source-paypal-disputes-overview]] for setup guide, Resolution Center actions, and workflow diagrams.
 
 PayPal also offers [[paypal-fraud-risk]] products (Chargeback Protection, Fraud Protection Advanced) that can automatically absorb or manage chargeback liability.
@@ -343,7 +347,7 @@ Currency conversion rate drift, bundled recurring disputes, partial disputes, or
 | Decision-maker | Card issuer | PayPal |
 | Dispute window | ~120 days | 180 days |
 | Pre-dispute phase | EFWs + inquiries (AmEx/Discover) | INQUIRY stage (INR/SNAD) |
-| Response window | 7–21 days | 20 days (INQUIRY); 10 days (CHARGEBACK) |
+| Response window | 7–21 days | Check `seller_response_due_date` and applicable Accelerated Response rules |
 | Fee | Dispute received + countered fee | No explicit per-dispute fee (Chargeback Protection optional) |
 | Arbitration | Not supported | PRE_ARBITRATION + ARBITRATION stages |
 
@@ -371,6 +375,8 @@ See [[source-stripe-disputes-responding]] for full evidence submission workflow.
 - [[stripe]] — Stripe disputes handled via Dashboard, webhooks, and API
 
 ## Sources
+
+- [[source-paypal-portal-api-disputes]] - 2026-12-26 · PayPal Disputes API guide with SDKv6 and API v6 badges and `/v1` endpoints, covering seller evidence deadlines, account-qualified Accelerated Response, return acknowledgements and server-side webhook verification
 
 - [[source-braintree-docs-reference-response-dispute-node]] - 2026-09-16 unversioned Braintree Node.js website response-reference route for the Dispute object, preserving the results-limitation policy notice and Control Panel access qualification; not a request-operation contract, exact SDK package/version evidence, current merchant eligibility, successful execution, lifecycle transition, or dispute outcome proof
 

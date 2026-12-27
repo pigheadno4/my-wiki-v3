@@ -2,18 +2,31 @@
 title: "Braintree Transaction Declines and Retry Guidance"
 type: source
 date_ingested: 2026-10-05
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/articles/control-panel/transactions/declines"
 raw_files:
+  - "braintree/articles/control-panel/transactions/declines-2026-12-26.md"
   - "braintree/articles/control-panel/transactions/declines-2026-09-16.md"
 tags: [braintree, control-panel, transactions, processor-declines, retry-guidance, response-codes]
 ---
 
 ## Overview
 
+Braintree distinguishes bank declines from gateway-setting rejections and authorization refusals from settlement declines after successful authorization. Hard declines require resolution before retrying. Soft declines may succeed on retry (lines 18–65). Visa Category 1 prohibits retries and fines each attempt. Categories 2–4 limit retries to 15 per rolling 30 days. For Mastercard, merchants should base retry decisions only on Merchant Advice Codes. Mastercard charges $0.10 per retry beyond 10 in 24 hours for MAC 03 and 21 (lines 78–102).
+
+December adds settlement code `4027` (Duplicate Invoice ID), absent in September. It means the invoice number was already used for that PayPal business account. All transactions and billing agreements require a unique Invoice ID (line 596).
+
+> [!warning] Contradiction
+> Visa lists `2007` in Categories 1 and 3. The `2044` row advises another attempt despite Category 1’s prohibition (lines 84–86, 158, 313).
+
+December 26, 2026 · [[braintree-control-panel]] · [[raw/braintree/articles/control-panel/transactions/declines-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected Braintree Control Panel article explains how to interpret and handle processor declines. The page metadata says it was updated on 2026-06-19, and the raw was collected on 2026-09-16. It distinguishes an issuer refusal from a gateway-setting rejection, separates authorization from settlement declines, and routes detailed handling to hard/soft classifications, response-code tables, card-network retry guidance, and processor-response fields.
 
-## Key takeaways
+### Key takeaways
 
 - A processor decline means the customer's bank refused the request; the response code may indicate why, but the page says only that bank can confirm the specific reason. This differs from a gateway rejection caused by Braintree gateway settings. Response code `3000`, `Processor Network Unavailable - Try Again`, is separately described as a possible back-end processing-network problem rather than necessarily a payment-method problem.
 - Authorization declines occur when the bank refuses an authorization request. Settlement declines occur after a successful authorization when the bank denies settlement; the page describes them as much rarer.
@@ -25,7 +38,7 @@ This collected Braintree Control Panel article explains how to interpret and han
 > [!warning] Dated guidance with unresolved internal retry conflicts
 > Treat the network fees, thresholds, mappings, Smart Retries migration statement, and Control Panel/API behavior as claims in the 2026-09-16 snapshot, not proof of present rules, merchant eligibility, configuration, or successful execution. The Visa table lists response code `2007` in both Category 1 (`Do not retry`) and Category 3 (`Limit retries to 15`), and the code `2044` row tells the customer to try again while also labeling it Category 1 (`do not retry`); the page does not resolve those conflicts.
 
-## Detail locators
+### Detail locators
 
 - Source title and update timestamp: frontmatter, lines 5-10.
 - Processor decline identity, gateway-rejection boundary, and reason-confirmation limit: `# Declines`, lines 17-30.
@@ -47,4 +60,5 @@ This collected Braintree Control Panel article explains how to interpret and han
 
 ## Raw Sources
 
+- [[raw/braintree/articles/control-panel/transactions/declines-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/articles/control-panel/transactions/declines-2026-09-16|Braintree Control Panel transaction declines article]] - complete collected page covering decline identity and handling, network retry guidance, additional processor responses, and authorization and settlement response tables

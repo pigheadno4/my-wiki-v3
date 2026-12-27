@@ -11,12 +11,14 @@ Non-card, non-PayPal-wallet payment options that PayPal supports for checkout. C
 
 ## APM Summary Table
 
+This table covers selected methods. For integration and eligibility details, see the December 2026 payment method guides below. Check the guide for your integration before choosing a capture or fulfillment flow.
+
 | APM | Type | Flow | Countries | Notable |
 | --- | --- | --- | --- | --- |
 | Apple Pay | push | direct | Multi-country | 180-day refund |
 | Google Pay | push | direct | Multi-country | 180-day refund |
 | Bancontact | bank redirect | redirect | Belgium | Popular in BE |
-| BLIK | bank redirect | redirect | Poland | PLN only |
+| BLIK | push payment, listed as bank redirect in the comparison table | redirect | Poland | PLN only. The December guides disagree on refunds. |
 | eps | bank redirect | redirect | Austria | EUR only |
 | iDEAL | bank redirect | redirect | Netherlands | 0.01 EUR min; used by >50% of NL online shoppers |
 | MyBank | bank redirect | redirect | Italy | EUR only |
@@ -27,8 +29,9 @@ Non-card, non-PayPal-wallet payment options that PayPal supports for checkout. C
 
 ## Payment Flow Types
 
-- **Direct**: no redirect; payment completed inline (Apple Pay, Google Pay, Pay upon Invoice)
-- **Redirect**: payer sent to external bank/provider to authorize, then returned to merchant
+- **Direct** — The buyer selects the method at checkout without a redirect. For Pay Upon Invoice, checkout can finish before capture is confirmed. The buyer pays Ratepay later by bank transfer.
+- **Redirect** — The buyer goes to the payment provider to authorize a payment or obtain payment instructions. The buyer may never return to the merchant. A return alone does not confirm payment.
+- **Offline payment** — The buyer can receive a code or voucher and pay later in person. Issuing a voucher does not confirm payment. Check the method guide for capture confirmation before fulfillment.
 
 ## v6 Sample Completion Boundary
 
@@ -118,14 +121,16 @@ The unchanged hook skips undefined values and merges selected values after the `
 
 - Germany only (both buyer and merchant); **deferred payment** (BNPL); PayPal partners with Ratepay
 - **5 EUR min, 2,500 EUR max**; 180-day refunds
-- Merchant **funded immediately**; buyer pays Ratepay within 30 days via bank transfer
-- **VAT ID required**; **Terms acceptance required** (separate Ratepay T&C); B2C only; ship within 7 days
+- The merchant receives funding immediately after successful checkout. The buyer pays Ratepay by bank transfer. The [[source-paypal-portal-platforms-checkout-apm-pay-upon-invoice|December 26 platforms guide]] retains 30 days for SMEs and for orders placed before the November 20, 2026 cutover. From that date, large enterprises can continue offering the product only with a 14-day term arranged with PayPal and reflected in their buyer communications.
+- B2C only. The [[source-paypal-portal-pay-upon-invoice|December merchant guide]] requires approval, acceptance of the terms and shipment within seven days of the transaction. PayPal requests a valid VAT ID and must collect additional VAT on its fees as applicable without one. The platforms guide specifies seven calendar days for simplified integrations.
 - **Digital/virtual goods prohibited**
-- Buyer info: full name, email, delivery + billing address, **date of birth**, phone (most extensive of all APMs)
-- Dispute: 10-business-day response; retain proof 180 days; `notify_buyer: false` in Add Tracking API
+- Collect the buyer’s birth date and the buyer information required by the integration. The December merchant integration lists the shipping name and address as optional.
+- Send tracking on shipment with `notify_buyer` set to `false`. Retain proof of shipment and delivery for at least 180 days from order placement. Respond to disputes with evidence within 10 business days.
 - Error handling: must display Ratepay-specific error if risk declined (not generic error)
-- Integration: FraudNet JS library + PUI Legal Component required; `PHYSICAL_GOODS` only; `PENDING_APPROVAL` response status; `payment_reference` + `deposit_bank_details` for buyer invoice; `CHECKOUT.PAYMENT-APPROVAL.REVERSED` webhook unique to PUI
-- FraudNet: `f` param (session ID) sent as `PAYPAL-CLIENT-METADATA-ID` header; `s` param = `<merchant_id>_<page_id>`; fixed `fncls` key
+- For the [[source-paypal-portal-pay-upon-invoice-integrate|December 2026 merchant integration]], distinguish `PENDING_APPROVAL` at checkout from successful capture. Confirm successful capture before fulfillment through the `PAYMENT.CAPTURE.COMPLETED` webhook. If the webhook is missed, use Show order details within API rate limits and check that both the order and its capture are `COMPLETED`. The guide identifies `PAYMENT.CAPTURE.DENIED` and `CHECKOUT.PAYMENT-APPROVAL.REVERSED` as failure events.
+- Only `PHYSICAL_GOODS` qualify. Integrate FraudNet and present the required English or German legal text through the PUI Legal Component or by displaying the supplied text directly. The successful Create order example returns `PENDING_APPROVAL`. After successful capture, use Show order details to retrieve `payment_reference` and `deposit_bank_details` for the transaction and include them on the buyer’s invoice. See also the [[source-paypal-apm-pay-upon-invoice|earlier Pay Upon Invoice integration]].
+- The [[source-paypal-portal-platforms-checkout-apm|platforms guide]] covers `CHECKOUT.ORDER.APPROVED` for recovering unfinished payments. The [[source-paypal-portal-v5-checkout-uncaptured-payments|Checkout v5 guide]] describes `CHECKOUT.PAYMENT-APPROVAL.REVERSED` for missed captures across payment methods, including iDEAL.
+- The [[source-paypal-portal-pay-upon-invoice-fraudnet|December FraudNet guide]] requires `s` and `f` in both the JavaScript and fallback snippets. Send the session identifier `f` as `PAYPAL-CLIENT-METADATA-ID` when creating the order. Check the script’s `fncls` value against the JSON parameter tag.
 
 ### Google Pay
 
@@ -140,7 +145,7 @@ The unchanged hook skips undefined values and merges selected values after the `
 
 - AT, DE, DK, EE, ES, FI, GB, LT, LV, NL, NO, SE — broadest European bank redirect coverage
 - **EUR, DKK, SEK, GBP, NOK** (5 currencies — most of any bank redirect APM)
-- 0.01 EUR minimum; **365-day refund window** (longest of all APMs)
+- 0.01 EUR minimum; **365-day refund window**
 - **Non-instant**: up to 7 days settlement; merchant receives PENDING webhook → completion webhook → ships goods
 - Merchant exclusions: RU, BR, **BE, CZ, PL, SK, SI** (no Japan exclusion unlike other APMs)
 - JS SDK: name-only fields; `onApprove` does NOT capture (already auto-captured); non-instant webhook pattern (PENDING → 7 days → COMPLETED); currency must match country
@@ -149,14 +154,14 @@ The unchanged hook skips undefined values and merges selected values after the `
 ### Przelewy24 (Poland)
 
 - Poland, **PLN and EUR** (unlike BLIK which is PLN only), 1 PLN minimum, 180-day refunds — bank redirect
-- Same restrictions as Bancontact/BLIK/EPS/iDEAL/MyBank: no chargebacks, capture-only, global merchants (ex RU/JP/BR)
-- JS SDK: `enable-funding=p24` (short alias); name+email fields (same as BLIK); no mark image
+- Same restrictions as Bancontact/EPS/iDEAL/MyBank: no chargebacks, capture-only, global merchants (ex RU/JP/BR)
+- JS SDK: `enable-funding=p24` (short alias); name+email fields (as in the earlier BLIK payment fields guide); no mark image
 - Orders API: `payment_source.p24` with name + **email required** (unlike Bancontact/EPS name-only)
 
 ### MyBank (Italy)
 
 - Italy/EUR only, no minimum, 180-day refunds — bank redirect
-- Same restrictions as Bancontact/BLIK/EPS/iDEAL: no chargebacks, capture-only, global merchants (ex RU/JP/BR)
+- Same restrictions as Bancontact/EPS/iDEAL: no chargebacks, capture-only, global merchants (ex RU/JP/BR)
 - JS SDK: name-only fields; no dedicated mark image; no self-serve onboarding links in docs
 - Orders API: same auto-capture as Bancontact/EPS; `country_code: IT`; doc error: webhook heading mislabeled
 
@@ -173,20 +178,27 @@ The unchanged hook skips undefined values and merges selected values after the `
 ### iDEAL (Netherlands)
 
 - Netherlands/EUR only, **0.01 EUR minimum** (lowest of all APMs)
-- Same restrictions as Bancontact/BLIK/EPS: no chargebacks, capture-only, global merchants (ex RU/JP/BR)
+- Same restrictions as Bancontact/EPS: no chargebacks, capture-only, global merchants (ex RU/JP/BR)
 - Unique onboarding: Partners use Partner Referral API with `iDEAL` in `products` — **skip** `capabilities` array
 - Merchants outside 32 listed countries need offline onboarding via Customer Success Manager + CIP process
 - JS SDK: name-only fields; explicit onboarding error message documented (not seen in other APM guides)
-- Orders API: two failure scenarios documented for non-onboarded merchants; `experience_context` inside `payment_source.ideal` (vs `application_context` at root for other APMs)
+- Orders API: two failure scenarios documented for non-onboarded merchants; `experience_context` inside `payment_source.ideal`
 
 ### EPS (Austria)
 
 - Austria/EUR only, 1 EUR minimum
-- Same restrictions as Bancontact/BLIK: no chargebacks, capture-only, no billing agreements, global merchants (ex RU/JP/BR)
-- JS SDK: payment fields collect **name only** (same as Bancontact; BLIK also collects email); `enable-funding=eps&currency=EUR`
+- Same restrictions as Bancontact: no chargebacks, capture-only, no billing agreements, global merchants (ex RU/JP/BR)
+- JS SDK: payment fields collect **name only** (same as Bancontact; the earlier BLIK payment fields guide also collects email); `enable-funding=eps&currency=EUR`
 - Orders API: same auto-capture pattern as Bancontact; `payment_source.eps` with `name` + `country_code: AT` (no email field)
 
 ### BLIK (Poland)
+
+The [[source-paypal-portal-blik|December 26, 2026 BLIK guide]] specifies Polish payers, PLN, 33 listed seller countries and onboarding before acceptance. PayPal captures on approval. The dedicated December BLIK guide allows full, partial and multiple refunds within 13 months of capture. The July 15 BLIK guide and the [[source-paypal-portal-payment-methods|December 26 payment method comparison]] both list 180 days. The December guides disagree on the refund window. The [[source-paypal-portal-blik-js-sdk|JavaScript SDK v6 guide]] shows a hosted full-name field. The [[source-paypal-portal-blik-orders-api|Orders v2 guide]] uses the account holder’s name and directs merchants to wait for the completed capture webhook before fulfillment.
+
+> [!warning] Check the guide and SDK version
+> The [[source-paypal-apm-blik|earlier BLIK material]] described global merchant coverage with exclusions and collected email alongside the name in the JavaScript payment fields. Keep its amount, chargeback, billing and field restrictions tied to that integration. An omission in the December guide does not establish a product change.
+
+Earlier guide details
 
 - Poland/PLN only, 1 PLN minimum
 - Same restrictions as Bancontact: no chargebacks, capture-only, no billing agreements, global merchants (ex RU/JP/BR)
@@ -210,7 +222,7 @@ The unchanged hook skips undefined values and merges selected values after the `
 
 ## Privacy Disclosure
 
-Merchants using PayPal APMs must disclose to payers that PayPal processes the payment — either via checkout text or a pre-payment privacy notice linking to the PayPal Privacy Statement.
+Inform buyers that PayPal processes the payment. The [[source-paypal-portal-payment-methods|payment methods guide]] and the [[source-paypal-portal-platforms-checkout-apm|platforms guide]] give two options. Display the prescribed checkout text with a link to the PayPal privacy notice, or include the prescribed disclosure in your own privacy notice and show it before payment.
 
 ## Relevant Companies
 
@@ -218,13 +230,120 @@ Merchants using PayPal APMs must disclose to payers that PayPal processes the pa
 
 ## Standard APM Webhooks (shared reference)
 
-All APMs use these 5 core webhooks: `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.DENIED`. Registered via `POST /v1/notifications/webhooks`.
+The [[source-paypal-apm-subscribe-webhooks|earlier webhook subscription guide]] lists `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED` and `PAYMENT.CAPTURE.DENIED`. Register subscriptions through `POST /v1/notifications/webhooks`.
+
+> [!warning] Failure events depend on the integration
+> The December [[source-paypal-portal-blik-orders-api|BLIK Orders v2 guide]] uses `PAYMENT.CAPTURE.DECLINED`. The [[source-paypal-portal-pay-upon-invoice-integrate|Pay Upon Invoice integration guide]] uses `PAYMENT.CAPTURE.DENIED`. Check the method guide for the exact event names and fulfillment conditions.
 
 ## Sources
 
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-platforms-checkout-apm-reference-lifecycle]] - 2026-12-26 · Platforms APM payment lifecycle for JavaScript SDK and Orders API-only checkout, with automatic or manual capture, three-hour reversal of uncaptured approved orders and fulfillment only after Capture `COMPLETED`
+
+### December 2026 payment method guides
+
+- [[source-paypal-portal-blik]] - 2026-12-26 · BLIK overview for Orders v2 and JavaScript SDK checkout in PLN for payers in Poland, with advance onboarding in 33 seller countries, automatic capture on approval, fulfillment after webhook confirmation of capture and refunds within 13 months of capture
+- [[source-paypal-portal-blik-js-sdk]] - 2026-12-26 · BLIK JavaScript SDK v6 guide for pre-onboarded sellers accepting one-time PLN payments from payers in Poland, with automatic capture on approval and fulfillment after verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-blik-orders-api]] - 2026-12-26 · BLIK Orders v2 server integration for PLN payments by payers in Poland, with upfront seller onboarding, automatic PayPal capture on approval and fulfillment only after a verified `PAYMENT.CAPTURE.COMPLETED` webhook
+- [[source-paypal-portal-alfamart]] - 2026-12-26 · Alfamart cash voucher overview for Indonesian buyers and sellers in Australia, Canada, Mexico or the United States, covering Orders v2 and JavaScript SDK options, IDR payments without refunds and fulfillment only after `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-alfamart-js-sdk]] - 2026-12-26 · Alfamart JavaScript SDK v6 guide for PayPal’s button with seller approval and eligibility checks by seller account, buyer country and currency. Partners must have sellers complete onboarding before accepting payments. When `processing_instruction` is set to `ORDER_COMPLETE_ON_PAYMENT_APPROVAL` in Orders v2, PayPal completes the order on buyer approval. Skip manual capture in this flow and fulfill only after confirmed capture success
+- [[source-paypal-portal-alfamart-orders-v2-api]] - 2026-12-26 · Alfamart Orders v2 guide for onboarded sellers offering IDR cash payments to buyers in Indonesia through merchant-built checkout, with automatic capture and fulfillment after verified capture success
+- [[source-paypal-portal-bizum]] - 2026-12-26 · Bizum overview for Orders v2 and the JavaScript SDK covering EUR payments by payers in Spain to pre-onboarded sellers in 29 countries, automatic capture on payer approval and authoritative webhook confirmation
+- [[source-paypal-portal-bizum-js-sdk]] - 2026-12-26 · Bizum JavaScript SDK v6 guide for onboarded sellers accepting EUR payments from eligible payers in Spain, with pre-render eligibility checks, automatic PayPal capture and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED` webhooks
+- [[source-paypal-portal-bizum-orders-api]] - 2026-12-26 · Bizum Orders v2 server guide for EUR payments by payers in Spain, requiring prior account manager contact and seller onboarding, with automatic PayPal capture on approval and fulfillment only after verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-doku]] - 2026-12-26 · DOKU Orders v2 and JavaScript SDK overview for listed seller countries and Indonesian buyers, covering IDR push payments, no refunds, automatic PayPal capture and fulfillment only after `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-doku-js-sdk]] - 2026-12-26 · DOKU JavaScript SDK v6 and Orders v2 one-time checkout guide for approved sellers, with seller, buyer country and currency checks before rendering, automatic PayPal capture on approval and fulfillment on `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-doku-orders-v2-api]] - 2026-12-26 · DOKU Orders v2 API guide for custom checkout with Indonesian buyers and IDR presentment and processing, seller onboarding before payment for partners, automatic PayPal capture on approval and fulfillment on `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-dragonpay]] - 2026-12-26 · Dragonpay overview for Orders v2 and the JavaScript SDK (version unspecified) covering Philippine buyers, eligible sellers outside the Philippines, PHP payments without refunds and fulfillment on `PAYMENT.CAPTURE.COMPLETED` even if the buyer never returns
+- [[source-paypal-portal-dragonpay-js-sdk]] - 2026-12-26 · Dragonpay JavaScript SDK v6 and Orders v2 guide for eligible sellers and Philippine buyers paying in PHP, with automatic order completion on approval and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-dragonpay-orders-v2-api]] - 2026-12-26 · Dragonpay Orders v2 custom checkout guide for buyers in the Philippines with PHP presentment and processing, enablement approval, partners onboarding their sellers before those sellers accept payments, automatic capture on approval and fulfillment after verified capture success
+- [[source-paypal-portal-estonia-banks]] - 2026-12-26 · Estonia Banks overview for Orders v2 and JavaScript SDK integrations, covering eligible seller countries, EUR push transfers from buyers in Estonia, automatic capture and fulfillment only after `PAYMENT.CAPTURE.COMPLETED`, with no refunds, disputes or vaulting
+- [[source-paypal-portal-estonia-banks-js-sdk]] - 2026-12-26 · Estonia Banks one-time payments with JavaScript SDK v6 and Orders v2 for pre-onboarded sellers, with eligibility checks before rendering, automatic completion on approval and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-estonia-banks-orders-v2-api]] - 2026-12-26 · Estonia Banks Orders v2 server integration for sellers onboarded in advance and buyers in Estonia, with EUR presentment and processing, automatic capture on approval and fulfillment only after confirmed capture
+- [[source-paypal-portal-fiuu-cash]] - 2026-12-26 · Fiuu Cash overview for Orders v2 and JavaScript SDK checkout with Malaysian buyers and Australian, Canadian, Mexican or US sellers, MYR cash payments, automatic capture on approval, webhook-confirmed fulfillment and no refunds
+- [[source-paypal-portal-fiuu-cash-js-sdk]] - 2026-12-26 · Fiuu Cash JavaScript SDK v6 and Orders v2 guide for eligible sellers accepting MYR payments from buyers in Malaysia, with automatic order completion on approval and fulfillment only after confirmed capture
+- [[source-paypal-portal-fiuu-cash-orders-v2-api]] - 2026-12-26 · Fiuu Cash Orders v2 custom checkout for sellers approved to accept Fiuu Cash from buyers in Malaysia, with MYR presentment and processing, automatic PayPal capture and fulfillment on verified capture success even if the buyer closes checkout
+- [[source-paypal-portal-floa]] - 2026-12-26 · Floa pay later overview for Orders v2 API and JavaScript SDK, covering EUR capture-only ecommerce in seven payer and 33 seller countries, automatic capture on payer approval, fulfillment after webhook confirmation of payment and no refunds or vaulting
+- [[source-paypal-portal-floa-js-sdk]] - 2026-12-26 · Floa JavaScript SDK v6 guide for eligible seller accounts and payers located in one of seven supported European countries, with EUR orders, automatic PayPal capture and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-floa-orders-api]] - 2026-12-26 · Floa server-side Orders v2 guide for approved sellers accepting EUR from payers in Belgium, France, Germany, Italy, the Netherlands, Portugal or Spain, with automatic PayPal capture on approval and verified capture confirmation before fulfillment
+- [[source-paypal-portal-gopay]] - 2026-12-26 · GoPay wallet overview for eligible sellers accepting IDR from Indonesian payers through Orders v2 or the JavaScript SDK, with automatic PayPal capture, asynchronous webhook confirmation and no vaulting or subscriptions
+- [[source-paypal-portal-gopay-js-sdk]] - 2026-12-26 · GoPay JavaScript SDK v6 guide for onboarded sellers accepting one-time IDR payments from payers in Indonesia, with eligibility checks before rendering, automatic PayPal capture and fulfillment only after a verified `PAYMENT.CAPTURE.COMPLETED` webhook
+- [[source-paypal-portal-gopay-orders-v2-api]] - 2026-12-26 · GoPay Orders v2 API guide for pre-onboarded sellers accepting IDR from payers in Indonesia, with automatic capture after approval, verified completion webhooks and fallback capture checks for missed or delayed events
+- [[source-paypal-portal-indomaret]] - 2026-12-26 · Indomaret cash payments overview for Orders v2 API and JavaScript SDK, covering Indonesian payers, AU/CA/MX/US sellers, IDR payments with USD settlement, webhook confirmation of PayPal capture and no refunds through PayPal
+- [[source-paypal-portal-indomaret-js-sdk]] - 2026-12-26 · Indomaret JavaScript SDK v6 and Orders v2 guide for onboarded sellers accepting IDR from payers in Indonesia, with automatic capture on in-store payment and fulfillment only after a verified `PAYMENT.CAPTURE.COMPLETED` webhook
+- [[source-paypal-portal-indomaret-orders-v2-api]] - 2026-12-26 · Indomaret Orders v2 server checkout without the JavaScript SDK for approved sellers accepting IDR cash payments from payers in Indonesia, with automatic capture, verified completion before fulfillment and no refunds
+- [[source-paypal-portal-indonesia-banks]] - 2026-12-26 · Indonesia Banks overview for Orders v2 and the JavaScript SDK covering IDR push payments by Indonesian payers to sellers in listed countries, automatic capture, authoritative asynchronous webhooks and no PayPal refunds or disputes
+- [[source-paypal-portal-indonesia-banks-js-sdk]] - 2026-12-26 · Indonesia Banks JavaScript SDK v6 and Orders v2 guide for approved sellers accepting IDR from payers in Indonesia, with eligibility checks before rendering, automatic PayPal capture and fulfillment only after a verified `PAYMENT.CAPTURE.COMPLETED` webhook
+- [[source-paypal-portal-indonesia-banks-orders-v2-api]] - 2026-12-26 · Indonesia Banks Orders v2 server integration without the JavaScript SDK for IDR payments by payers in Indonesia, with prior seller onboarding, automatic capture and capture verification before fulfillment
+- [[source-paypal-portal-jenius-pay]] - 2026-12-26 · Jenius Pay overview for Indonesian buyers and listed seller countries outside Indonesia, covering IDR push payments, Orders v2 redirects, automatic capture, fulfillment after `PAYMENT.CAPTURE.COMPLETED` and no refunds
+- [[source-paypal-portal-jenius-pay-js-sdk]] - 2026-12-26 · Jenius Pay JavaScript SDK v6 and Orders v2 guide for onboarded sellers, with buyer country and currency eligibility checks, automatic order completion without manual capture and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-jenius-pay-orders-v2-api]] - 2026-12-26 · Jenius Pay Orders v2 custom checkout for pre-onboarded sellers and buyers in Indonesia paying in IDR, with automatic capture on approval and fulfillment based on confirmed capture, not order status alone
+- [[source-paypal-portal-kredivo]] - 2026-12-26 · Kredivo buy now, pay later overview for Orders v2 API and JavaScript SDK integrations, covering eligible seller countries, capture-only IDR payments for Indonesian payers, automatic PayPal capture on approval, webhook confirmation and no refunds through PayPal
+- [[source-paypal-portal-kredivo-js-sdk]] - 2026-12-26 · Kredivo JavaScript SDK v6 and Orders v2 guide for onboarded sellers accepting IDR from payers in Indonesia, with automatic PayPal capture and fulfillment only after verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-kredivo-orders-v2-api]] - 2026-12-26 · Kredivo Orders v2 server integration for onboarded sellers accepting IDR from payers in Indonesia, with automatic capture after approval, verified capture completion before fulfillment and no refunds
+- [[source-paypal-portal-latvia-banks]] - 2026-12-26 · Latvia Banks overview and Orders v2 and JavaScript SDK integration options for eligible sellers accepting EUR bank transfers from buyers in Latvia, with no refunds, disputes or vaulting and fulfillment only after `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-latvia-banks-js-sdk]] - 2026-12-26 · Latvia Banks JavaScript SDK v6 and Orders v2 guide for one-time pop-up payments, with seller, buyer country and currency eligibility checks, automatic order completion on approval and fulfillment only after confirmed capture
+- [[source-paypal-portal-latvia-banks-orders-v2-api]] - 2026-12-26 · Latvia Banks Orders v2 guide for merchant-built checkouts serving buyers in Latvia in EUR, covering seller enablement, automatic capture and how to verify capture status and amount when webhooks are late or missing
+- [[source-paypal-portal-linkaja]] - 2026-12-26 · LinkAja payment overview for Indonesian buyers and sellers in listed countries, covering IDR wallet redirects, Orders v2 and JavaScript SDK options, automatic capture, fulfillment after `PAYMENT.CAPTURE.COMPLETED` and no seller-initiated refunds
+- [[source-paypal-portal-linkaja-js-sdk]] - 2026-12-26 · LinkAja JavaScript SDK v6 one-time checkout guide covering enablement approval, seller and buyer eligibility checks, automatic Orders v2 completion without manual capture and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED` events
+- [[source-paypal-portal-linkaja-orders-v2-api]] - 2026-12-26 · LinkAja Orders v2 custom checkout guide for approved sellers serving buyers in Indonesia in IDR, with automatic PayPal capture on approval and fulfillment after `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-lithuania-banks]] - 2026-12-26 · Lithuania Banks overview for eligible ecommerce sellers accepting EUR push transfers from buyers in Lithuania via Orders v2 or the JavaScript SDK (version unspecified), with automatic PayPal capture, fulfillment after `PAYMENT.CAPTURE.COMPLETED` and no refunds, disputes or vaulting
+- [[source-paypal-portal-lithuania-banks-js-sdk]] - 2026-12-26 · Lithuania Banks JavaScript SDK v6 guide for approved, onboarded sellers covering buyer country and currency eligibility, Orders v2 automatic completion without manual capture and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-lithuania-banks-orders-v2-api]] - 2026-12-26 · Lithuania Banks Orders v2 custom checkout guide for pre-onboarded sellers and buyers in Lithuania, with EUR presentment and processing, automatic capture on approval and verified capture confirmation before fulfillment
+- [[source-paypal-portal-ovo]] - 2026-12-26 · OVO wallet overview for Orders v2 and the JavaScript SDK covering Indonesian payers, eligible seller countries, capture-only IDR payments, USD settlement at T+3, automatic capture with webhook confirmation and no PayPal refunds or vaulting
+- [[source-paypal-portal-ovo-js-sdk]] - 2026-12-26 · OVO JavaScript SDK v6 guide for approved sellers accepting IDR from payers in Indonesia, with eligibility checks before rendering, automatic PayPal capture and fulfillment only after a verified `PAYMENT.CAPTURE.COMPLETED` webhook
+- [[source-paypal-portal-ovo-orders-v2-api]] - 2026-12-26 · OVO Orders v2 guide for merchant-controlled checkout without the JavaScript SDK, seller enablement, IDR payments by payers in Indonesia, automatic capture on approval, verified capture confirmation before fulfillment and no refunds
+- [[source-paypal-portal-oxxopay]] - 2026-12-26 · OxxoPay overview for Orders v2 API and JavaScript SDK cash vouchers for Mexican payers and pre-onboarded AU, CA, MX or US sellers, MXN 1.00–10,000.00, capture only, with a five-day default and webhook confirmation after in-store payment
+- [[source-paypal-portal-oxxopay-js-sdk]] - 2026-12-26 · OxxoPay JavaScript SDK v6 and Orders v2 guide for onboarded sellers accepting payments from payers in Mexico, MXN 1.00–10,000.00, with fulfillment only after verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-oxxopay-orders-api]] - 2026-12-26 · OxxoPay Orders v2 server guide for onboarded sellers accepting MXN 1.00–10,000.00 cash vouchers from payers in Mexico, with up to five days to pay and fulfillment only after verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-pay-upon-invoice]] - 2026-12-26 · Pay Upon Invoice with Ratepay overview for approved German B2C merchants and German buyers, with 30-day SME terms and 14-day terms requiring PayPal coordination for large enterprises from 20 November 2026
+- [[source-paypal-portal-pay-upon-invoice-integrate]] - 2026-12-26 · Pay Upon Invoice with Ratepay integration guide for JavaScript SDK v5 and Orders v2 covering merchant approval, physical goods only, required FraudNet and legal notices, and capture confirmation after `PENDING_APPROVAL`
+- [[source-paypal-portal-pay-upon-invoice-fraudnet]] - 2026-12-26 · Pay Upon Invoice FraudNet integration guide for merchants using JavaScript and `noscript` at checkout and passing the same session ID in the Orders v2 Create order `PAYPAL-CLIENT-METADATA-ID` header
+- [[source-paypal-portal-paysafecard]] - 2026-12-26 · PaysafeCard prepaid PIN overview for Orders v2 and JavaScript SDK integrations in Australia, Canada, Mexico and the United States as seller markets, with 37 payer countries and capture-only payments requiring webhook confirmation before fulfillment
+- [[source-paypal-portal-paysafecard-js-sdk]] - 2026-12-26 · PaysafeCard JavaScript SDK v6 one-time pop-up guide covering seller account and payer country eligibility before rendering, Orders v2 auto-capture on approval and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-paysafecard-orders-api]] - 2026-12-26 · PaysafeCard Orders v2 server integration for approved sellers, eligible payer countries and supported currencies, with partners required to onboard sellers before they accept payments, automatic capture on payer approval and verified capture success required before fulfillment
+- [[source-paypal-portal-paysera]] - 2026-12-26 · Paysera wallet overview for Orders v2 and JavaScript SDK covering EUR capture-only payments for Estonian, Latvian and Lithuanian payers and sellers in 33 listed countries, webhook-confirmed fulfillment and no vaulting, refunds or disputes
+- [[source-paypal-portal-paysera-js-sdk]] - 2026-12-26 · Paysera JavaScript SDK v6 guide for onboarded sellers accepting EUR from payers in EE, LV or LT, with Orders v2 auto-capture, capture checks in `onApprove` and idempotent fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-paysera-orders-api]] - 2026-12-26 · Paysera Orders v2 server-side guide for pre-onboarded sellers accepting EUR from payers in EE, LV or LT, with automatic capture on approval, verified `PAYMENT.CAPTURE.COMPLETED` before fulfillment and no refunds
+- [[source-paypal-portal-payu]] - 2026-12-26 · PayU bank redirect overview for Orders v2 and JavaScript SDK checkout in CZK and PLN for Czech and Polish payers, with 33 eligible seller countries, upfront onboarding, capture only and webhook-confirmed fulfillment
+- [[source-paypal-portal-payu-js-sdk]] - 2026-12-26 · PayU JavaScript SDK v6 one-time checkout guide for sellers onboarded before payment and payers in Poland or Czechia using PLN or CZK, with Orders v2 automatic capture and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-payu-orders-api]] - 2026-12-26 · PayU Orders v2 server integration for pre-onboarded sellers and payers in Poland or Czechia using PLN or CZK, with automatic PayPal capture on approval and verified capture confirmation before fulfillment
+- [[source-paypal-portal-pix-international]] - 2026-12-26 · Pix International overview for Orders v2 and the JavaScript SDK covering listed seller countries, BRL push payments from buyers in Brazil, automatic PayPal capture, fulfillment only after `PAYMENT.CAPTURE.COMPLETED` and no refunds or vaulting
+- [[source-paypal-portal-pix-international-js-sdk]] - 2026-12-26 · Pix International JavaScript SDK v6 and Orders v2 one-time payment guide covering prior seller onboarding, buyer country and currency eligibility, automatic PayPal capture and fulfillment on `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-pix-international-orders-v2-api]] - 2026-12-26 · Pix International Orders v2 custom checkout guide for pre-onboarded sellers and buyers in Brazil, with BRL presentment and processing, automatic capture on approval and fulfillment after `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-scalapay]] - 2026-12-26 · Scalapay overview for Orders v2 and JavaScript SDK checkout in EUR, with nine European buyer markets, separate seller eligibility and fulfillment after `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-scalapay-js-sdk]] - 2026-12-26 · Scalapay JavaScript SDK v6 one-time popup payments with Orders v2 for onboarded sellers and eligible buyer countries and currencies, automatic completion on approval, no manual capture and fulfillment on `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-scalapay-orders-v2-api]] - 2026-12-26 · Scalapay Orders v2 custom checkout guide for pre-onboarded sellers and buyers in nine European countries, with EUR-only payments, automatic capture on approval, no separate capture call and fulfillment on `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-skrill]] - 2026-12-26 · Skrill payment overview for worldwide buyers and sellers in listed countries, covering Orders v2 redirects, automatic capture after buyer approval, fulfillment on `PAYMENT.CAPTURE.COMPLETED` and the JavaScript SDK option
+- [[source-paypal-portal-skrill-js-sdk]] - 2026-12-26 · Skrill JavaScript SDK v6 and Orders v2 guide for approved, onboarded sellers covering buyer country and currency eligibility, automatic order completion, reading the order in `onApprove` and fulfillment on `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-skrill-orders-v2-api]] - 2026-12-26 · Skrill Orders v2 guide for custom checkout in EUR, GBP and USD with prior seller onboarding, automatic capture on buyer approval and fulfillment on `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-thailand-banks]] - 2026-12-26 · Thailand Banks overview for Orders v2 and JavaScript SDK checkout in THB for buyers in Thailand and sellers in listed countries, with automatic capture on approval, fulfillment after webhook confirmation of capture and no refunds or vaulting
+- [[source-paypal-portal-thailand-banks-js-sdk]] - 2026-12-26 · Thailand Banks JavaScript SDK v6 and Orders v2 guide for one-time THB checkout with prior seller onboarding and eligibility checks, automatic completion on approval, no manual capture and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-thailand-banks-orders-v2-api]] - 2026-12-26 · Thailand Banks Orders v2 custom checkout guide for pre-onboarded sellers and buyers in Thailand, with THB presentment and processing, automatic capture on approval, no separate capture call and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-verkkopankki]] - 2026-12-26 · Verkkopankki overview for Orders v2 and the JavaScript SDK covering EUR bank redirects for Finnish payers and sellers in 33 eligible countries, automatic capture on bank approval, fulfillment after `PAYMENT.CAPTURE.COMPLETED` and refunds within 14 days of capture
+- [[source-paypal-portal-verkkopankki-js-sdk]] - 2026-12-26 · Verkkopankki JavaScript SDK v6 one-time checkout guide for onboarded sellers accepting EUR from payers in Finland, with automatic PayPal capture on approval and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-verkkopankki-orders-api]] - 2026-12-26 · Verkkopankki server-side Orders v2 guide for pre-onboarded sellers accepting EUR from payers in Finland, with automatic PayPal capture on approval and fulfillment only after a verified `PAYMENT.CAPTURE.COMPLETED` webhook
+- [[source-paypal-portal-wero]] - 2026-12-26 · Wero Orders v2 and JavaScript SDK overview for EU ecommerce sellers accepting EUR payments from buyers in Belgium, France, Germany, Luxembourg and the Netherlands, with automatic capture and fulfillment after `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-wero-js-sdk]] - 2026-12-26 · Wero one-time checkout with JavaScript SDK v6 and Orders v2 for approved, onboarded sellers · Check eligibility before rendering, skip manual capture on automatic completion and fulfill on `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-wero-orders-v2-api]] - 2026-12-26 · Wero Orders v2 custom checkout guide for onboarded sellers accepting EUR from buyers in Belgium, France, Germany, Luxembourg or the Netherlands, with automatic capture on approval, no separate capture call and fulfillment on `PAYMENT.CAPTURE.COMPLETED`
+
+### Other sources
+
+- [[source-paypal-portal-boleto-bancario]] - 2026-12-26 · Beta JavaScript SDK v5 and Orders v2 guide for Brazil-only merchants accepting capture-only Boleto vouchers in BRL up to 35,000, with voucher retrieval on approval and delivery after `PAYMENT.CAPTURE.COMPLETED`
+- [[source-paypal-portal-grabpay]] - 2026-12-26 · Beta Orders v2 guide to GrabPay wallet redirects for Singapore buyers, the SGD 5,000 limit, refunds within 365 days and automatic PayPal capture after buyer approval with `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`
+- [[source-paypal-portal-mbway]] - 2026-12-26 · Beta Orders v2 guide for Portugal’s MB WAY wallet, online EUR purchases with automatic capture after in-app approval, merchant enablement excluding Russia, Japan and Brazil, and upfront merchant onboarding for partners
+- [[source-paypal-portal-payment-methods]] - 2026-12-26 · PayPal payment method comparison covering buyer flows, funds availability, seller eligibility and refund limits, with OxxoPay seller countries linked separately and support ended for giropay and Sofort
+- [[source-paypal-portal-payment-methods-error-codes]] - 2026-12-26 · Alternative payment method cancel URL error codes and when to retry `order_completion_in_progress` after customer approval while PayPal is still capturing an `ORDER_COMPLETE_ON_PAYMENT_APPROVAL` order
+- [[source-paypal-portal-przelewy24]] - 2026-12-26 · Przelewy24 bank redirects for buyers in Poland via JavaScript SDK payment fields or the Orders REST API, with capture-only orders. Merchants in Russia, Japan and Brazil are excluded. Eligible merchants need a company tax ID or VAT number, and individuals without a separately registered company are ineligible
+- [[source-paypal-portal-satispay]] - 2026-12-26 · Beta Orders v2 guide to Satispay EUR wallet redirects and capture verification for 18 listed seller countries, with enablement approval, upfront partner onboarding of merchants and refunds within 90 days
+
+- [[source-paypal-portal-platforms-checkout-apm]] - 2026-12-26 · JavaScript SDK v5 Platforms checkout guide for select partners covering APM display defaults, incompatible configurations and webhook recovery of buyer-approved but unfinished payments
+- [[source-paypal-portal-platforms-checkout-apm-pay-upon-invoice]] - 2026-12-26 · Platforms guide to Pay Upon Invoice with Ratepay in Germany, upfront merchant onboarding, 30-day SME terms and the 14-day term large enterprises must arrange with PayPal before 20 November 2026 to continue offering it from that date
+
 - [[source-paypal-payment-methods-reference]] — Full payment method catalog: 18 entries; Google Pay mis-labeled "bank redirect"; Apple Pay "US only" (contradicts 34-country guide); iDEAL BIC restriction footnote; Multibanco absent
 - [[source-paypal-apm-error-codes]] — Error code reference: 19 codes in `cancel_url` query params; `payee_not_enabled`, `currency/country_not_supported`, `order_complete_on_payment_approval`
-- [[source-paypal-apm-style-reference]] — Payment fields style reference: 11 variables + 6 CSS rules; `paypal.FUNDING.OXXO` in example (OXXO = unlisted Mexican voucher APM)
+- [[source-paypal-apm-style-reference]] — Payment fields style reference: 11 variables + 6 CSS rules; `paypal.FUNDING.OXXO` in example (the July 2025 [[source-paypal-apm-overview|APM overview table]] omitted OXXO)
 - [[source-paypal-apm-js-sdk-reference]] — JS SDK reference: `paypal.FUNDING.*` constants (7 active + 2 sunset); vertical-layout-only; comma-separated `enable-funding`; `isEligible()` pattern; Trustly/Multibanco absent
 - [[source-paypal-apm-handle-uncaptured-payments]] — Uncaptured payment reference: `CHECKOUT.PAYMENT-APPROVAL.REVERSED` webhook; **3-hour default capture window** (merchant-configurable); cancel + refund
 - [[source-paypal-apm-method-icons]] — APM icon reference: color+white SVGs for Bancontact/BLIK/eps/iDEAL/MyBank/Przelewy24; iDEAL has no white variant; hosted at paypalobjects.com
@@ -232,16 +351,16 @@ All APMs use these 5 core webhooks: `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT
 - [[source-paypal-apm-overview]] — APM overview: full table, payment type taxonomy, refund windows, sunset notices
 - [[source-paypal-apm-apple-pay]] — Apple Pay integration: domain validation, 4 SDK touchpoints, non-Safari support, 34 countries/22 currencies, go-live onboarding
 - [[source-paypal-apm-trustly]] — Trustly (12 EU countries/5 currencies): broadest bank redirect coverage; 365-day refunds; non-instant (7-day) settlement; different merchant exclusions
-- [[source-paypal-apm-przelewy24]] — Przelewy24 (Poland/PLN+EUR): same restrictions as other bank redirect APMs; EUR support distinguishes from BLIK
-- [[source-paypal-apm-mybank]] — MyBank (Italy/EUR): no minimum, same restrictions as Bancontact/BLIK/EPS/iDEAL (capture-only, no chargebacks)
+- [[source-paypal-apm-przelewy24]] — Przelewy24 bank redirects in Poland support PLN and EUR. EUR support distinguishes this method from BLIK.
+- [[source-paypal-apm-mybank]] — MyBank (Italy/EUR): no minimum, same restrictions as Bancontact/EPS/iDEAL (capture-only, no chargebacks)
 - [[source-paypal-apm-multibanco]] — Multibanco (Portugal/EUR): voucher (non-instant), no minimum, 99,999.99 max, no refunds, no eligibility restrictions
 - [[source-paypal-apm-ideal]] — iDEAL (Netherlands/EUR): 0.01 EUR min, unique onboarding (ISU skip capabilities, offline via CSM for unlisted countries)
 - [[source-paypal-apm-swish]] — Swish (Sweden/SEK): push payment, 13-month refunds, 2 integration patterns (PayPal-hosted vs Merchant-hosted with `qr_details.qr_image`)
 - [[source-paypal-apm-crypto]] — Pay with Crypto (US merchants, global buyers): ~100 cryptos, auto local-currency settlement, refunds in PYUSD, no PayPal account needed
-- [[source-paypal-apm-pay-upon-invoice]] — Pay upon Invoice/Ratepay (Germany): BNPL, 5–2500 EUR, immediate merchant funding, VAT ID required, date of birth collected, 10-day dispute window
+- [[source-paypal-apm-pay-upon-invoice]] — Pay upon Invoice/Ratepay (Germany): BNPL, 5–2500 EUR, immediate merchant funding, VAT ID requested, date of birth collected, 10-business-day merchant deadline to respond to disputes with evidence
 - [[source-paypal-apm-google-pay]] — Google Pay: 36 countries, all browsers, dual SDK, `confirmOrder`/`initiatePayerAction`, Japan PAN_ONLY override
 - [[source-github-v6-web-sdk-sample-integration]] — v6 session constructors, eligibility checks, sandbox examples, and completion discrepancy
 - [[source-github-paypal-js]] — package-qualified core v11 LPM component and session type contracts
-- [[source-paypal-apm-eps]] — EPS (Austria/EUR): same restrictions as Bancontact/BLIK (capture-only, no chargebacks, global ex RU/JP/BR)
-- [[source-paypal-apm-blik]] — BLIK (Poland/PLN): same restrictions as Bancontact (capture-only, no chargebacks, global ex RU/JP/BR)
+- [[source-paypal-apm-eps]] — EPS (Austria/EUR): same restrictions as Bancontact and the earlier BLIK guide (capture-only, no chargebacks, global ex RU/JP/BR)
+- [[source-paypal-apm-blik]] — Earlier BLIK guide for Poland and PLN with the same restrictions as Bancontact (capture-only, no chargebacks, global ex RU/JP/BR)
 - [[source-paypal-apm-bancontact]] — Bancontact (Belgium): capture-only, no chargebacks, JS SDK integration (single/multi-page), Progressive Onboarding not supported for APMs

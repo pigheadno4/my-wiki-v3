@@ -2,18 +2,28 @@
 title: "Braintree Best Practices (Node.js)"
 type: source
 date_ingested: 2026-09-23
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/reference/general/best-practices/node"
 raw_files:
+  - "braintree/docs/reference/general/best-practices/node-2026-12-26.md"
   - "braintree/docs/reference/general/best-practices/node-2026-09-16.md"
 tags: [braintree, node-js, server-sdk, timeouts, tls, integration-guidance]
 ---
 
 ## Overview
 
+Braintree’s Node.js guide recommends using response codes because text can change (lines 29–42). A server SDK timeout below the gateway’s 60 seconds can leave a sale unresolved for the application. The customer may still be charged. Check gateway state before retrying (lines 110–128). The December snapshot lists Node SDK 2.24.0 as the minimum for secure communication, requires TLS 1.2 or higher and HTTPS for production payment forms, and discourages certificate pinning (lines 50–65, 135–165, 181–196).
+
+December drops September’s Drop-in UI rendering example and its mention of Drop-in in HTTP testing guidance. Neither omission establishes a policy change. JavaScript SDK Quirks Mode remains unsupported. HTTP testing still covers Hosted Fields and client-side PayPal in supported browsers. PayPal button tests in mobile webviews require HTTPS (lines 45–47, 176–178).
+
+December 26, 2026 · [[braintree-server-sdk]] · [[raw/braintree/docs/reference/general/best-practices/node-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This Braintree Node.js best-practices page is a retrieval entry for response handling, server-SDK version and upgrade routes, timeout uncertainty, identifier assumptions, and transport security. Exact commands, version and cipher lists, and certificate records remain in the pinned raw page; those collected tables are evidence of the page as fetched, not current support or security guarantees.
 
-## Key takeaways
+### Key takeaways
 
 - For behavior keyed to a Braintree response, use the programmatic code rather than the human-readable text: the page says text may change as wording is refined while codes remain consistent.
 - The collected page recommends using the latest SDK and lists `2.24.0` as the Node minimum for secure gateway communication. Treat that value as collected documentation, not proof of the currently supported or recommended Node SDK version. The exact `npm` inspection and update commands are under the raw locators; surrounding prose is visibly inconsistent because it names RubySDK and links a .NET-labeled changelog while showing Node commands.
@@ -24,7 +34,7 @@ This Braintree Node.js best-practices page is a retrieval entry for response han
 > [!warning] Collected security and version values are not current guarantees
 > The pinned page preserves a fetched minimum-version table, cipher-suite lists, and dated certificate records. Verify current support and security requirements with current Braintree authority before changing a live integration. Do not treat a shorter server-SDK timeout as proof that a transaction failed, and do not retry solely from that exception without checking gateway state.
 
-## Detail locators
+### Detail locators
 
 - Credit-card autocomplete example: `# Best Practices > ## Autocomplete`, lines 17-27.
 - Programmatic response code versus mutable human-readable text: `## Code vs text`, lines 29-42.
@@ -51,4 +61,5 @@ This Braintree Node.js best-practices page is a retrieval entry for response han
 
 ## Raw Sources
 
+- [[raw/braintree/docs/reference/general/best-practices/node-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/reference/general/best-practices/node-2026-09-16|Braintree Best Practices for Node.js]] - complete collected page covering response-code handling, SDK version and upgrade routes, timeout uncertainty, identifier guidance, TLS configuration, testing, and certificate-pinning warnings

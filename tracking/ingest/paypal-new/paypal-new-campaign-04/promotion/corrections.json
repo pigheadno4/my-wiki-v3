@@ -1,0 +1,509 @@
+{
+  "files": {
+    "wiki/concepts/paypal-payment-links.md": [
+      [
+        "> [!info] API scope limitation\n> The Payment Links and Buttons **API supports payment links only**. Buy buttons and shopping cart buttons are dashboard-only.",
+        "> [!warning] December 26 API guides disagree about buttons\n> The [[source-paypal-portal-api-payment-links-buttons|v1 API overview]] limits creation to links and says the response contains no button code. The [[source-paypal-portal-payment-links-buttons-stacked-buttons|stacked buttons guide]] describes `integration_mode=BUTTON` and HTML and React embed code in `code_snippets.stacked`. Confirm the supported mode for your integration. The [[source-paypal-portal-payment-links-buttons-cross-sells|cross-sells guide]] requires `LINK` mode on both sides."
+      ],
+      [
+        "- **PDT + IPN + webhooks** all supported",
+        "- **Payment events** — The [[source-paypal-portal-payment-links-buttons-webhooks|December webhook guide]] excludes dashboard-created and pre-release resources. After a hold is released, PayPal sends no second payment-resource event announcing completion. Check capture details using the transaction ID. Subscribe separately to standard webhooks for refunds, reversals and disputes. Earlier integration guidance also covers PDT and IPN."
+      ],
+      [
+        "All are no-code. Buy Button and Shopping Cart Button require basic HTML editing on a website.",
+        "The dashboard offers no-code creation. Embedding a Buy Button or Shopping Cart Button requires basic HTML editing."
+      ],
+      [
+        "- **API**: programmatic creation, high-volume/dynamic, returns URLs to embed in your own flows",
+        "- **API** — Programmatic creation for dynamic or high-volume integrations. Link mode returns a URL. See the differing descriptions of button mode above."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-payment-links-buttons-webhooks.md": [
+      [
+        "the separate December v1 API guide",
+        "the separate [[source-paypal-portal-api-payment-links-buttons|December v1 API guide]]"
+      ]
+    ],
+    "wiki/concepts/agentic-commerce.md": [
+      [
+        "- **Early/gated access**: PayPal's agentic commerce requires merchant application (form-based access request)",
+        "- **Google Pay UCP through PayPal Orders v2** — The [[source-paypal-portal-agent-ready-universal-commerce-protocol-with-paypal|December 26, 2026 integration guide]] requires an active PayPal merchant account with Google Pay enabled and completed UCP merchant registration with Google. Contact Google for enablement. The guide assumes familiarity with Orders v2 and `payment_source.google_pay`.\n- **Earlier access process** — The [[source-paypal-agentic-commerce|April 18, 2026 overview of Agent Ready and Store Sync]] asks merchants to contact PayPal’s AI team through a form. The UCP guide does not list that form among its prerequisites."
+      ],
+      [
+        "asks merchants to contact PayPal’s AI team through a form. The UCP guide",
+        "required merchants to complete a form to contact PayPal’s AI team and request access to those services. The December UCP guide"
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api.md": [
+      [
+        "The API creates a vault artifact during payment completion if requested (lines 34 and 47).",
+        "The overview describes vault creation on request (lines 34 and 47). The [[source-paypal-portal-api-rest-integration-commerce-cart-api-integrate|integration guide]] explains that a successful purchase can still leave vaulting in `FAILED`. Check `payment_method.paypal.vault.status` for `VAULTED` before relying on the token."
+      ],
+      [
+        "No further cart operations are possible.",
+        "The cart cannot be modified after completion. This overview rules out further operations, while the [[source-paypal-portal-api-rest-integration-commerce-cart-api-quick-start|quick start]] describes using `GET` to check status at any time."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api-quick-start.md": [
+      [
+        "Reusing the ID returns the existing cart with HTTP `200` instead of creating another cart.",
+        "The [[source-paypal-portal-api-rest-integration-commerce-cart-api-reference|API reference]] specifies that reusing this ID within 72 hours returns the existing cart with HTTP `200`."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api-reference.md": [
+      [
+        "Use a new ID for each payment (line 921).",
+        "Use a new ID for each payment (line 921). The [[source-paypal-portal-api-rest-integration-commerce-cart-api-integrate|integration guide]] excludes `4xx` responses from replay. Correct the request and retry with a new key."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-ios-add-payment-methods-card.md": [
+      [
+        "Success returns the setup token ID for storage (lines 150–176).",
+        "Success returns the setup token ID for storage (lines 150–176). The [[source-paypal-portal-sdk-ios-install-and-setup|iOS setup guide]] also requires server-side creation of a payment token through Payment Method Tokens v3 before future charges."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-ios-add-payment-methods-paypal-checkout.md": [
+      [
+        "Store `tokenID` and `approvalSessionID` on success.",
+        "Store `tokenID` and `approvalSessionID` on success. These approval identifiers alone cannot fund another purchase. The [[source-paypal-portal-sdk-ios-install-and-setup|iOS setup guide]] also requires server-side creation of a payment token through Payment Method Tokens v3 before future charges."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-ios-overview.md": [
+      [
+        "For setup, store the setup token.",
+        "For saving without purchase, the overview says to store the setup token. The [[source-paypal-portal-sdk-ios-install-and-setup|iOS setup guide]] also requires server-side creation of a payment token through Payment Method Tokens v3 before future charges."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-ios-install-and-setup.md": [
+      [
+        "Vault flows also require the server to create setup tokens and payment tokens through Payment Method Tokens v3 (lines 20–27).",
+        "The guide broadly calls for server-side setup-token and payment-token creation through Payment Method Tokens v3 (lines 20–27). The [[source-paypal-portal-sdk-ios-add-payment-methods-card|card]] and [[source-paypal-portal-sdk-ios-add-payment-methods-paypal-checkout|PayPal]] guides use that separate setup-token flow for saving without a purchase. For saving with a purchase, they request vaulting on the Orders v2 order and check for the saved token after capture."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-ios-troubleshooting.md": [
+      [
+        "For PayPal `start()` or `vault()`, call `createPayPalSession()` on `PayPalClient` in the button action before or alongside order creation.",
+        "Call `createPayPalSession()` on `PayPalClient` in the button action before `start()` or `vault()`. For checkout, prepare the session before or alongside order creation. For saving without purchase, the [[source-paypal-portal-sdk-ios-add-payment-methods-paypal-checkout|PayPal Checkout guide]] starts a `.vaultWithoutPurchase` session before server setup-token creation and `vault()`."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-ios-update-ios.md": [
+      [
+        "The toolchain remains Xcode 15+, iOS 16+ and Swift 5.9+ (lines 29–45, 64–71).",
+        "The December guide calls Xcode 15+, iOS 16+ and Swift 5.9+ unchanged (lines 29–45, 64–71). Versioned evidence in [[paypal-ios-sdk]] records iOS 14+ at `2.0.1` and `3.0.0`, rising to iOS 16+ at `3.1.0`. The later changelog marks `3.0.0` unsupported and directs users to `3.1.0`."
+      ]
+    ],
+    "wiki/concepts/paypal-ios-sdk.md": [
+      [
+        "## Save During Purchase\n",
+        "## Save During Purchase\n\n> [!warning] Check the wallet guide and version\n> The earlier [[source-paypal-save-paypal-ios-sdk|iOS wallet guide]] warns against saving PayPal during purchase while documenting that flow. The [[source-paypal-portal-sdk-ios-add-payment-methods-paypal-checkout|December v3 guide]] describes saving with purchase. The earlier guide requires live wallet vetting and distinguishes payment completion from vault completion. An `attributes.vault.status` of `APPROVED` leaves the vault ID pending. Subscribe to `VAULT.PAYMENT-TOKEN.CREATED` to obtain it. A `VAULTED` result can include vault and customer IDs.\n"
+      ]
+    ],
+    "wiki/concepts/paypal-payouts.md": [
+      [
+        "**Merchant cannot send payouts to India or Mexico** (receive/withdraw only).",
+        "Merchants cannot send payouts from India or Mexico. PayPal account holders there can receive and withdraw funds."
+      ],
+      [
+        "15 Caribbean + 17 LatAm countries (USD only — recipients withdraw locally)",
+        "15 Caribbean and 17 Latin American destinations where payout currency conversion is unavailable. Senders can pay in USD and recipients can withdraw locally through their banks"
+      ],
+      [
+        "Large Batch (FTP)",
+        "Large Batch (DropZone SFTP)"
+      ],
+      [
+        "- PayPal/Venmo payout rails; Venmo is US + USD only, requires U.S. mobile number",
+        "- Venmo payouts are US-only and USD-only. Venmo notifications are mobile-only and require a US mobile number."
+      ],
+      [
+        "US only; note required; message in recipient's Venmo feed. `recipient_type`: PHONE, EMAIL, or USER_HANDLE. `recipient_wallet: \"Venmo\"` (capital V). Supported across API, Payouts Web, and Large Batch.",
+        "The sender includes a note that appears in the recipient’s Venmo feed. The [[source-paypal-portal-payouts-use-payouts-venmo|December Venmo guide]] lists `PHONE`, `EMAIL` and `USER_HANDLE` for API recipients and shows `Venmo` for the wallet. The [[source-paypal-portal-api-payouts|API guide]] gives conflicting instructions on handles. The [[source-paypal-portal-payouts-use-payouts-send-money-use-web-ui|Web UI]] and [[source-paypal-portal-payouts-use-payouts-send-money-use-large-batch-file-transfer|large-batch]] field tables specify a US mobile number or handle, although the Web UI example uses email. The large-batch validation table conflicts with the `PAYOUT_VENMO` row instruction. Check the channel and file format before submitting."
+      ],
+      [
+        "- `recipient_type`: EMAIL, PHONE, or PAYPAL_ID; item-level overrides batch-level",
+        "- The December API guide lists `EMAIL`, `PHONE`, `PAYPAL_ID` and `USER_HANDLE` for `recipient_type`. An item can override the batch type. The Venmo instructions conflict between `USER_HANDLE` alone and `PHONE`, `EMAIL` or `USER_HANDLE`."
+      ],
+      [
+        "- `recipient_wallet`: PAYPAL or VENMO",
+        "- The December instructions show `PayPal` as the default `recipient_wallet` and `Venmo` for Venmo payouts. The July Standard API guide uses `VENMO` and instructs senders to include a US mobile number and a note."
+      ],
+      [
+        "For >15,000 payouts; no upper limit. SFTP upload to PayPal DropZone server.",
+        "Large-batch SFTP to PayPal DropZone supports more than 15,000 payouts in one file. The July guide describes unlimited recipients and parts of up to 500,000 records. The [[source-paypal-portal-payouts-use-payouts-send-money-use-large-batch-file-transfer|December guide]] describes processing in sections without stating those limits. Both guides identify a separate sandbox item limit."
+      ],
+      [
+        "- CSV file, one currency, UTF-8; parts processed up to 500k records each",
+        "- UTF-8 CSV file in a single currency"
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-api-payouts-customize.md": [
+      [
+        "The Payouts API guide explains how senders can pay recipients in any supported currency without holding a balance in that currency. Set `items.amount.currency` in the payout request. PayPal automatically converts the currency and applies relevant fees (line 19).",
+        "The December customization guide describes automatic conversion with fees when senders set `items.amount.currency` to a supported currency, even without a balance in that currency (line 19). The December [[source-paypal-portal-payouts-use-payouts-overview|Payouts overview]] limits this option to certain currencies and describes transferring the balance for others. The [[source-paypal-portal-api-payouts|API guide]] advises checking country exclusions and restrictions before sending across currencies."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-overview.md": [
+      [
+        "Senders need a PayPal Business account, Payouts access, confirmed identity and email, and a linked bank account.",
+        "This overview lists a PayPal Business account, Payouts access, confirmed identity and email, and a linked bank account for all payout options. The December [[source-paypal-portal-payouts-use-payouts-set-up|setup guide]] allows a bank account or credit card for live verification and funding. The guides do not resolve whether a card alone satisfies every Payouts prerequisite."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-plan-your-integration.md": [
+      [
+        " The PayPal Payouts concept page labels this integration FTP, while the December guide specifies SFTP.",
+        ""
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-venmo.md": [
+      [
+        "Venmo payouts are available only in the US. Senders can identify recipients by mobile number, email address or Venmo handle.",
+        "Venmo payouts are limited to the US and USD. The [[source-paypal-portal-payouts-use-payouts-overview|overview]] limits notifications to mobile and requires a US mobile number. This guide lists mobile numbers, emails and handles for API recipients. The [[source-paypal-portal-api-payouts|API guide]] gives conflicting recipient-type instructions. The [[source-paypal-portal-payouts-use-payouts-send-money-use-web-ui|Web UI]] and [[source-paypal-portal-payouts-use-payouts-send-money-use-large-batch-file-transfer|large-batch]] field tables specify a US mobile number or handle, although the Web UI example uses email. The large-batch validation table also conflicts with the `PAYOUT_VENMO` row instruction."
+      ],
+      [
+        "- After enabling Payouts Web, enter `Venmo` in the payment file’s **Recipient Wallet** column and include a **Message to recipient**. A blank wallet cell defaults to PayPal (lines 88–90).",
+        "- After enabling Payouts Web, include a **Recipient Wallet** column and a message for each Venmo recipient. This guide calls the wallet Venmo, while the [[source-paypal-portal-payouts-use-payouts-send-money-use-web-ui|December Web UI field table and CSV example]] use `VENMO`. A blank wallet cell defaults to PayPal (lines 88–90)."
+      ]
+    ],
+    "wiki/concepts/paypal-vault.md": [
+      [
+        "- **Venmo** can be vaulted during purchase. The older Vault Payment Methods guidance says save-for-purchase-later is unsupported, but the `@paypal/paypal-js@10.0.3` v6 type surface now declares a Venmo save-payment session; treat availability as unresolved pending matching runtime and product evidence.",
+        "- **Venmo** can be saved during US checkout. The 2025 matrix excluded saving without purchase. The December 26, 2026 platform guides document US purchase-later flows for merchants and platforms through JavaScript SDK v5 and Payment Method Tokens v3, plus a seller-owned v6 flow for platforms and marketplaces. Check live approval, applicable seller onboarding and the deployed runtime. Package types alone do not establish availability."
+      ],
+      [
+        "## Flow\n",
+        "## Flow\n\nThis sequence illustrates a Buttons setup-token integration. The Venmo session contract differs by SDK and version.\n"
+      ],
+      [
+        "### React `10.6.0` Venmo vault integration",
+        "> [!warning] Venmo setup-token delivery varies\n> The [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6|December v6 platform guide]] says `start()` resolves when the setup token exists. Its `onApprove` payload has no `vaultSetupToken` property. Obtain the token as `orderId` or `session.vaultSetupToken`. Keep that guide separate from the package contract above and the [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo|v5 Buttons flow]] with `onApprove({ vaultSetupToken })`.\n\n### React `10.6.0` Venmo vault integration"
+      ],
+      [
+        "- **APPROVED vs VAULTED** + webhook — same pattern as all other vault integrations",
+        "- **APPROVED vs VAULTED** + webhook — check this purchase flow separately from setup-token exchange"
+      ],
+      [
+        "- **APPROVED vs VAULTED** + `VAULT.PAYMENT-TOKEN.CREATED` webhook — same pattern as all other vault integrations",
+        "- **APPROVED vs VAULTED** + `VAULT.PAYMENT-TOKEN.CREATED` webhook — check this purchase flow separately from setup-token exchange"
+      ],
+      [
+        " (unique to this guide)",
+        " for this example"
+      ],
+      [
+        "## Save for Purchase Later (off-session)",
+        "## Save for Purchase Later (off-session)\n\nThe December 26, 2026 platform guides cover US Venmo saving without purchase for direct merchants and platforms through [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo|JavaScript SDK v5]] or the [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo|server API]]. The [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6|v6 guide]] covers platforms and marketplaces saving on behalf of sellers. The server exchanges the approved setup token for a payment token. Confirm live approval and any required onboarding for your account."
+      ],
+      [
+        "- **Desktop fallback**: QR code shown if Venmo app not installed",
+        "- The July guide and December v5 guide describe a QR code on desktop or when Venmo is absent. The December v6 guide describes automatic popup or redirect selection."
+      ],
+      [
+        "- **Incompatible callbacks**: `onShippingAddressChange`, `onShippingChange`, `onShippingOptionsChange` cannot be used",
+        "- The July and [[source-paypal-portal-sdk-js-v5-save-with-purchase-venmo|December v5]] guides exclude `onShippingAddressChange`, `onShippingChange` and `onShippingOptionsChange` when saving Venmo."
+      ],
+      [
+        "- **Richer capture response**: includes `user_name` (Venmo handle) and full address (vs PayPal Wallet which returns only `country_code`)",
+        "- The December v5 Venmo capture example includes `user_name` and a full address. The v5 PayPal example shows only `country_code` in its address object."
+      ],
+      [
+        "## Save PayPal Wallet (during purchase, JS SDK)",
+        "## Save PayPal Wallet (during purchase, JavaScript SDK v5)"
+      ],
+      [
+        "### Returning-buyer identity versus payment credentials",
+        "The December [[source-paypal-portal-sdk-js-save-with-purchase-paypal|JavaScript SDK v6 guide]] initializes with `clientId`, requests `ON_SUCCESS` vaulting on the order and retrieves `payment_source.paypal.attributes.vault.id` via Get Order after checking capture success.\n\n### Returning-buyer identity versus payment credentials"
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo.md": [
+      [
+        "Missing risk data makes declines likely (line 52).",
+        "Missing risk data makes declines likely (line 52). When charging without the payer present, send the CMID retained from the FraudNet device-data session in the `PayPal-Client-Metadata-Id` header of the Create Order request (lines 52 and 339)."
+      ]
+    ],
+    "wiki/concepts/paypal-android-sdk.md": [
+      [
+        "## PayPal Wallet Vault (Save During Purchase)",
+        "## PayPal Wallet Vault (Save During Purchase)\n\nThis historical web-checkout example follows the [[source-paypal-save-paypal-android-sdk|earlier Android guide]], which warns against saving PayPal during purchase while documenting it and requires live wallet vetting. The [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout|December 2026 v3 Checkout guide]] describes saving with purchase."
+      ],
+      [
+        "- Capture response contains `vault.id` + `customer.id` — store both",
+        "- After authorization or capture check `vault.status`. For `VAULTED`, store the returned vault and customer IDs. For `APPROVED`, the vault ID is pending. Subscribe to `VAULT.PAYMENT-TOKEN.CREATED` for `resource.id` and `resource.customer.id`."
+      ],
+      [
+        "- Setup token uses `usage_type: PLATFORM` (vs `MERCHANT` for during-purchase)\n- Setup token response: `PAYER_ACTION_REQUIRED`",
+        "- The unversioned Android example sends `usage_type: PLATFORM` and shows `PAYER_ACTION_REQUIRED`. Confirm the applicable merchant or platform model before choosing `usage_type`. See [[paypal-vault#Android Version 3 Vault Lifecycle]] for the separate repository example."
+      ],
+      [
+        "- Setup token response status: `CREATED` (no payer action required for cards)",
+        "- The empty-card setup-token example returns `CREATED`. Attaching the card can subsequently require 3D Secure authentication."
+      ],
+      [
+        "PayPal Wallet vault without purchase: `PayPalWebCheckoutClient.vault()`",
+        "PayPal Wallet example without purchase using `PayPalWebCheckoutClient.vault()`"
+      ],
+      [
+        "describes saving with purchase.",
+        "describes saving with purchase. The earlier website example uses a listener and `start(request)`. The client calls below follow the separate [[paypal-android-sdk#Web Payments|2.3.0 repository baseline]]."
+      ],
+      [
+        "## PayPal Wallet Vault Without Purchase (Save for Later)",
+        "## PayPal Wallet Vault Without Purchase (Save for Later)\n\nThe [[paypal-android-sdk#Web Payments|2.3.0 repository baseline]] uses the following presentation and completion methods. The unversioned website example uses `vault(request)` with a listener."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout.md": [
+      [
+        "(lines 241–283, 337–347).",
+        "(lines 241–283, 337–347). This identifies approval. The [[source-paypal-portal-sdk-android-install-and-setup|setup guide]] and [[source-paypal-portal-sdk-android-save-without-purchase-paypal|wallet guide]] require the server to exchange the approved setup token for a payment token for future charges."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-android-update-android.md": [
+      [
+        "For session-based checkout, pass",
+        "The migration guide directs session-based checkout integrations to pass"
+      ],
+      [
+        "(lines 35, 116).",
+        "(lines 35, 116). For saving PayPal with purchase, the [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout|v3 Checkout guide]] explicitly requires `payment_source.paypal.experience_context.return_url` and `cancel_url` in the order request. Placeholder values are allowed because the SDK handles the actual return."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-android-troubleshooting.md": [
+      [
+        "before `start()` or `vault()`, in the button’s `onClick` before or alongside order creation.",
+        "before PayPal `start()` or `vault()`. For checkout, start the session on tap before or alongside order creation. For PayPal saving without purchase, start it before creating the setup token."
+      ],
+      [
+        "For card 3D Secure,",
+        "For card order approval with 3D Secure,"
+      ],
+      [
+        "(lines 92–96).",
+        "(lines 92–96). For card vaulting, the [[source-paypal-portal-sdk-android-add-payment-methods-card|card guide]] uses `finishVault(intent)` instead."
+      ],
+      [
+        "For PayPal saving without purchase, start it before creating the setup token.",
+        "For PayPal saving without purchase, the [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout|Checkout guide]] directs the app to start the session before the server creates the setup token (Checkout lines 241–258)."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-android-update-android-v2.md": [
+      [
+        "PayPal web `start()` and `vault()` require an `Activity` and callback.",
+        "The migration guide directs developers to pass an `Activity` and callback to web `start()` and `vault()`. The [[paypal-android-sdk#Web Payments|2.3.0 baseline]] also records a deprecated synchronous `start()` overload and two-argument `vault()` presentation. Check the exact v2 release for signatures."
+      ]
+    ],
+    "wiki/concepts/paypal-pay-later.md": [
+      [
+        "PayPal's buy now, pay later (BNPL) product suite. Merchants receive full payment at checkout; buyers pay in installments. Available in multiple countries — US offerings documented here.",
+        "PayPal’s buy now, pay later products let eligible buyers pay in installments or defer a single payment, depending on the market and product. Merchants get paid up front. In Magento PayPal Express Checkout, Authorize delays capture and Sale captures immediately."
+      ],
+      [
+        "| UK | PayPal Credit | Revolving | Revolving | ≥£99 for 0% promo | 0% for 4 months; then standard rate |",
+        "| UK | PayPal Credit | Revolving | Revolving | over £99 for 0% promo | 0% for 4 months; then standard rate |"
+      ],
+      [
+        "- UK: **limited availability**; only GBP country; Pay in 3 (£20–£3,000, highest cap among Pay in 3 countries) + PayPal Credit (revolving, 0% for 4 months on ≥£99)",
+        "- UK: **limited availability**; only GBP country; Pay in 3 (£20–£3,000, highest cap among Pay in 3 countries) + PayPal Credit (revolving, 0% for 4 months on over £99) The July 2026 overview requires FCA credit broking permission to advertise PayPal Credit."
+      ],
+      [
+        "| FR | Pay in 4 | 4 | Monthly over 90 days (1st at checkout) | €30–€2,000 EUR | None |",
+        "| FR | Pay in 4 | 4 | Monthly over 90 days (1st at checkout) | €30–€2,000 EUR | Not specified in the country guide |"
+      ],
+      [
+        "Its UK product list differs from the earlier PayPal Credit listing.",
+        "Its UK product list differs from the earlier PayPal Credit listing. The April 14 UK country guide gives £20–£3,000 for Pay in 3, while the April 17 overview gives £30–£2,000. The July and December Magento guides and portal overviews give £20–£3,000."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-v5-pay-later-magento-2-paypal-gb.md": [
+      [
+        "UK buyers can pay",
+        "Eligible UK buyers can pay"
+      ],
+      [
+        "(lines 13–17, 27).",
+        "(lines 13–17, 27). The [[source-paypal-portal-pay-later-overview|December overview]] describes limited UK availability based on merchant status, sector and integration. Buyer eligibility depends on status and approval."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-v5-pay-later-magento-2-paypal-fr.md": [
+      [
+        "## Related July 15, 2026 guide",
+        "The [[source-paypal-portal-pay-later-overview|December overview]] requires a France-based PayPal merchant, a site serving France that is accessible in French, EUR transactions and a PayPal one-time payment integration. Reference Transaction and Recurring Payment integrations are excluded. Eligibility also depends on merchant status, sector and integration.\n\n## Related July 15, 2026 guide"
+      ],
+      [
+        "(December lines 17 and 54).",
+        "(December lines 17 and 54). The July Magento range conflicts with the [[source-paypal-portal-pay-later-overview|July and December Pay Later overviews]], which both give €20–€3,000 for the French four-payment product. December Magento gives no purchase range. July excludes certain categories, including digital or non-physical goods. December does not establish that these exclusions were lifted."
+      ]
+    ],
+    "wiki/concepts/paypal-expanded-checkout.md": [
+      [
+        "- Postal code\n",
+        ""
+      ],
+      [
+        "Customisable to match the merchant's branding.",
+        "The December [[source-paypal-portal-v5-expanded-integrate|v5 React example]] collects postal code in a separate billing-address input and passes it through `cardFieldsForm.submit({ billingAddress })`."
+      ],
+      [
+        "Passed server-side in the Create Order payload under `paymentSource.card.attributes.verification.method`:",
+        "The [[source-paypal-portal-v5-expanded-integrate|December 26, 2026 v5 CardFields guide]] describes the Create Order verification method as a `contingencies` parameter. It limits 3D Secure support to countries with a PSD2 mandate and requires additional context through payment indicators when a payment requires SCA. Check the exact integration before selecting a parameter.\n\nThe earlier integration uses `paymentSource.card.attributes.verification.method` in the server-side Create Order payload."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-v4-v6.md": [
+      [
+        "For one-time PayPal payments, replace `paypal.Buttons()` with a payment session. The merchant’s server creates and captures orders. The callback passed to `session.start()` must return `{ orderId }`. A string causes a runtime error. Buyer approval triggers `onApprove`, which requests capture. The sandbox checklist separately verifies `COMPLETED` in the capture response (lines 160–205, 465–468).",
+        "For one-time PayPal payments, replace `paypal.Buttons()` with a payment session. In the capture example, the merchant’s server creates the order and `onApprove` requests capture after buyer approval. The callback passed to `session.start()` must return `{ orderId }`. A plain string causes a runtime error. The sandbox checklist separately verifies `COMPLETED` in the capture response. For v4 integrations using `actions.order.authorize()`, the guide maps `onApprove` to server-side authorization (lines 160–213, 465–468)."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-subscriptions-integrate-v5.md": [
+      [
+        "Subscriptions does not support `onShippingChange`, `onShippingAddressChange` or `onShippingOptionsChange` (line 279).",
+        "The JavaScript SDK v5 guide lists `onShippingChange`, `onShippingAddressChange` and `onShippingOptionsChange` as incompatible with Subscriptions (line 279). The [[source-paypal-portal-subscriptions-integrate-v6|v6 guide]] describes optional shipping address and shipping option callbacks."
+      ]
+    ],
+    "wiki/concepts/paypal-subscriptions.md": [
+      [
+        "6-step flow: create product → create plan → show plan to buyer → buyer subscribes → activate subscription → charge automatically.",
+        "The overview guides describe product and plan setup, button display, buyer agreement, subscription creation and confirmation. The December [[source-paypal-portal-subscriptions-integrate-v6|JavaScript SDK v6 guide]] gives a different sequence. The merchant’s server creates the subscription on button selection, before buyer approval. After `onApprove`, verify `ACTIVE` server-side before fulfillment. Activation alone does not establish a successful charge."
+      ],
+      [
+        "- [[source-paypal-portal-subscriptions-about]] - 2026-12-26 · PayPal Subscriptions overview for recurring billing with a no-code PayPal Business dashboard button or a JavaScript SDK button that calls the Subscriptions API after buyer agreement",
+        "- [[source-paypal-portal-subscriptions-about]] - 2026-12-26 · PayPal Subscriptions overview of recurring billing, dashboard buttons and JavaScript SDK checkout"
+      ],
+      [
+        "- Up to **3 cycles** per plan (e.g. trial → discounted → regular)\n- Each cycle: `tenure_type` (TRIAL/REGULAR), `pricing_scheme` (FIXED/variable), `frequency` (DAY/WEEK/MONTH/YEAR + count), `total_cycles`, `start_date`\n- `one_time_charges`: setup fees, product price, shipping, taxes — displayed but not recurring",
+        "A plan can include up to two trial periods followed by regular billing. The `billing_cycles` entries describe tenure, sequence, frequency, cycle count and applicable pricing. `total_cycles` controls the number of billing occurrences, with `0` for indefinite regular billing. The plan examples place setup fees in `payment_preferences.setup_fee` and taxes in `taxes`. The future-start example uses `start_time` when creating the subscription."
+      ],
+      [
+        "**Intelligent retry**: PayPal automatically retries failed subscription payments using a proprietary algorithm (considers payment history, risk signals, bank availability). No merchant action required. Configure retry schedules in the PayPal dashboard.\n\n",
+        "The May 2025 subscription recovery guide describes automatic retries every five days, up to twice per billing cycle. After the second unsuccessful retry, the failed amount enters the outstanding balance. The [[source-paypal-portal-subscriptions-dashboard-use-dashboard|December dashboard guide]] lets merchants set the missed-cycle limit before a pause and optionally enable automatic billing of outstanding payments. The recovery guide describes full or partial capture of an outstanding balance and shows retries stopping after cancellation.\n\n"
+      ],
+      [
+        "**Manual retry**: via PayPal Dashboard or Subscriptions API.",
+        "The retry sequence above is specific to subscription recovery."
+      ],
+      [
+        "- `BILLING.SUBSCRIPTION.PAYMENT.SUCCEEDED` — successful subscription payment",
+        "- `PAYMENT.SALE.COMPLETED` — a payment was made on a subscription according to the March 2025 Subscriptions webhook reference. `BILLING.SUBSCRIPTION.ACTIVATED` denotes activation alone."
+      ],
+      [
+        "The retry sequence above is specific to subscription recovery.",
+        "The [[source-paypal-payment-failures|payment-failures guide captured April 19, 2026]] describes algorithmic retry timing, merchant-configurable dashboard schedules and manual retries through the dashboard or Subscriptions API. The May 2025 recovery guide gives a fixed cadence. The December dashboard guide documents missed-cycle limits and optional billing of the outstanding balance. The captures do not establish how these retry instructions fit together."
+      ],
+      [
+        "- `PAYMENT.SALE.COMPLETED` — a payment was made on a subscription according to the March 2025 Subscriptions webhook reference. `BILLING.SUBSCRIPTION.ACTIVATED` denotes activation alone.",
+        "- The March 2025 Subscriptions webhook reference lists `PAYMENT.SALE.COMPLETED` for a subscription payment. The [[source-paypal-payment-failures|payment-failures guide captured April 19, 2026]] lists `BILLING.SUBSCRIPTION.PAYMENT.SUCCEEDED`. The captures do not establish whether these names are interchangeable. `BILLING.SUBSCRIPTION.ACTIVATED` denotes activation alone."
+      ],
+      [
+        "- `REJECTED_DUE_TO_RISK_REVERSAL` — rejected due to chargeback or dispute",
+        "- `REJECTED_DUE_TO_RISK_REVERSAL` — payment rejected due to a risk reversal, such as a chargeback or dispute."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-customize-customize-web-ui.md": [
+      [
+        "The PayPal Payouts Web UI lets senders pay recipients in any supported currency even without a PayPal balance in that currency.",
+        "The December Web UI guide describes paying in any supported currency without holding a balance in that currency. The [[source-paypal-portal-payouts-use-payouts-overview|Payouts overview]] limits this option to certain currencies and describes transferring the balance for others. Country exclusions and currency restrictions also apply."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-android-install-and-setup.md": [
+      [
+        "Vault flows also require the server to create setup and payment tokens through Payment Method Tokens v3 (lines 20–27).",
+        "The setup guide calls for server-side setup and payment token creation through Payment Method Tokens v3 for vault flows (lines 20–27). The [[source-paypal-portal-sdk-android-add-payment-methods-card|card]] and [[source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout|PayPal Checkout]] guides distinguish saving without purchase through a setup token from saving with purchase through Orders v2 vault attributes and token retrieval after capture."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-android-overview.md": [
+      [
+        "Cards skip that session and the SDK handles 3D Secure when required (lines 45–62).",
+        "Cards skip the PayPal session (lines 45–62). The [[source-paypal-portal-sdk-android-add-payment-methods-card|card guide]] clarifies that the app must call `presentAuthChallenge()` on `AuthorizationRequired` and resolve the return with `finishApproveOrder()` for order approval or `finishVault()` for vaulting."
+      ],
+      [
+        "(lines 38–40, 51–52, 61–63).",
+        "(lines 38–40, 51–52, 61–63). For saving without purchase, the [[source-paypal-portal-sdk-android-save-without-purchase-cards|card]] and [[source-paypal-portal-sdk-android-save-without-purchase-paypal|wallet]] guides require the server to exchange the approved setup token for a payment token and retain that payment token for future charges."
+      ]
+    ]
+  },
+  "captions": {
+    "56": {
+      "old": "- [[source-paypal-portal-payouts-use-payouts-venmo]] - 2026-12-26 · US-only Venmo payouts by mobile number, email or handle through the Payouts API, Payouts Web or DropZone, with blank Recipient Wallet cells in Payouts Web defaulting to PayPal",
+      "new": "- [[source-paypal-portal-payouts-use-payouts-venmo]] - 2026-12-26 · US-only Venmo payouts in USD through the Payouts API, Payouts Web and DropZone, with channel-specific recipient identifiers and a PayPal default for blank Web wallet cells"
+    }
+  },
+  "related": {
+    "agentic-commerce": {
+      "wiki/sources/source-paypal-agentic-commerce.md": "802315d489cfa8f5a7253becae573a90c71ea317be9816c8b67dfd034de26937",
+      "raw/paypal-agentic-commerce-overview-2025.md": "0f4b14441b7b3f6ae203f742864cdb9fe458c7694113746ca9fb129dd3991143"
+    },
+    "android-sdk": {
+      "wiki/sources/source-paypal-save-paypal-purchase-later-android-sdk.md": "7e39f7e24e3cfdd7afa304a917cf3904a290665a82eb9cdcbada662f6653611f",
+      "raw/paypal-save-paypal-purchase-later-android-sdk.md": "bc9fbefc75d09275ff268e07d5d6da783d3b663fbbe11543fa42dc29f2661395"
+    },
+    "subscriptions": {
+      "wiki/sources/source-paypal-payment-failures.md": "3fbb1271168bfbfc2fd3ff53ef2f1c9f1f6184d0572f8c1feb8b609baf7458cd",
+      "raw/paypal-rest-api-payment-failures-2025.md": "c56243ea776e8bc7edf894d630524e781c5b8b830a5ccac48cdc3edfb0a54e62"
+    }
+  },
+  "disposition": {
+    "agentic-commerce-9cc5d70e1c102a75-1.json": "Separate the April 2026 form process from the December UCP guide and give both dated routes and the Google registration requirement.",
+    "commerce-cart-6313ff0509e5ea8a-1.json": "Linked the other December guides to distinguish vault failure, read-only status lookup, the creation retry window and the 4xx exception.",
+    "commerce-cart-6313ff0509e5ea8a-2.json": "Linked the other December guides to distinguish vault failure, read-only status lookup, the creation retry window and the 4xx exception.",
+    "commerce-cart-6313ff0509e5ea8a-3.json": "Linked the other December guides to distinguish vault failure, read-only status lookup, the creation retry window and the 4xx exception.",
+    "commerce-cart-6313ff0509e5ea8a-4.json": "Linked the other December guides to distinguish vault failure, read-only status lookup, the creation retry window and the 4xx exception.",
+    "ios-sdk-37cc7423c687b60e-1.json": "Distinguish setup approval from token creation, scope each session sequence, and qualify the toolchain and purchase-vault history against dated evidence.",
+    "ios-sdk-37cc7423c687b60e-2.json": "Distinguish setup approval from token creation, scope each session sequence, and qualify the toolchain and purchase-vault history against dated evidence.",
+    "ios-sdk-37cc7423c687b60e-3.json": "Distinguish setup approval from token creation, scope each session sequence, and qualify the toolchain and purchase-vault history against dated evidence.",
+    "ios-sdk-37cc7423c687b60e-4.json": "Distinguish setup approval from token creation, scope each session sequence, and qualify the toolchain and purchase-vault history against dated evidence.",
+    "ios-sdk-37cc7423c687b60e-5.json": "Distinguish setup approval from token creation, scope each session sequence, and qualify the toolchain and purchase-vault history against dated evidence.",
+    "ios-sdk-37cc7423c687b60e-6.json": "Distinguish setup approval from token creation, scope each session sequence, and qualify the toolchain and purchase-vault history against dated evidence.",
+    "ios-sdk-37cc7423c687b60e-7.json": "Distinguish setup approval from token creation, scope each session sequence, and qualify the toolchain and purchase-vault history against dated evidence.",
+    "payouts-api-989a924afd283289-1.json": "Resolve the shared country direction, recipient, wallet and conversion issues with both channels visible and the conflicting instructions preserved.",
+    "payouts-api-989a924afd283289-2.json": "Resolve the shared country direction, recipient, wallet and conversion issues with both channels visible and the conflicting instructions preserved.",
+    "payouts-api-989a924afd283289-3.json": "Resolve the shared country direction, recipient, wallet and conversion issues with both channels visible and the conflicting instructions preserved.",
+    "payouts-api-989a924afd283289-4.json": "Resolve the shared country direction, recipient, wallet and conversion issues with both channels visible and the conflicting instructions preserved.",
+    "payouts-channels-fef7b38305b8c07b-1.json": "Correct direction, currency and Venmo scope. Cite channel conflicts and preserve the differences on account setup, SFTP and file limits.",
+    "payouts-channels-fef7b38305b8c07b-2.json": "Correct direction, currency and Venmo scope. Cite channel conflicts and preserve the differences on account setup, SFTP and file limits.",
+    "payouts-channels-fef7b38305b8c07b-3.json": "Correct direction, currency and Venmo scope. Cite channel conflicts and preserve the differences on account setup, SFTP and file limits.",
+    "payouts-channels-fef7b38305b8c07b-4.json": "Correct direction, currency and Venmo scope. Cite channel conflicts and preserve the differences on account setup, SFTP and file limits.",
+    "payouts-channels-fef7b38305b8c07b-5.json": "Correct direction, currency and Venmo scope. Cite channel conflicts and preserve the differences on account setup, SFTP and file limits.",
+    "payouts-channels-fef7b38305b8c07b-6.json": "Correct direction, currency and Venmo scope. Cite channel conflicts and preserve the differences on account setup, SFTP and file limits.",
+    "payouts-channels-fef7b38305b8c07b-7.json": "Correct direction, currency and Venmo scope. Cite channel conflicts and preserve the differences on account setup, SFTP and file limits.",
+    "payouts-channels-fef7b38305b8c07b-8.json": "Correct direction, currency and Venmo scope. Cite channel conflicts and preserve the differences on account setup, SFTP and file limits.",
+    "vault-purchase-688403b4350e8226-1.json": "Qualify PayPal and Venmo flows by version, preserve the older matrix, and distinguish purchase-time vaulting from token exchange.",
+    "vault-purchase-688403b4350e8226-2.json": "Qualify PayPal and Venmo flows by version, preserve the older matrix, and distinguish purchase-time vaulting from token exchange.",
+    "vault-purchase-688403b4350e8226-3.json": "Qualify PayPal and Venmo flows by version, preserve the older matrix, and distinguish purchase-time vaulting from token exchange.",
+    "vault-purchase-688403b4350e8226-4.json": "Qualify PayPal and Venmo flows by version, preserve the older matrix, and distinguish purchase-time vaulting from token exchange.",
+    "vault-platform-352dc966f5fcf7a8-1.json": "Keep v5 callbacks, v6 session payloads and repository evidence separate. Scope the Android warning and the server risk identifier to the documented flows.",
+    "vault-platform-352dc966f5fcf7a8-2.json": "Keep v5 callbacks, v6 session payloads and repository evidence separate. Scope the Android warning and the server risk identifier to the documented flows.",
+    "vault-platform-352dc966f5fcf7a8-3.json": "Keep v5 callbacks, v6 session payloads and repository evidence separate. Scope the Android warning and the server risk identifier to the documented flows.",
+    "vault-platform-352dc966f5fcf7a8-4.json": "Keep v5 callbacks, v6 session payloads and repository evidence separate. Scope the Android warning and the server risk identifier to the documented flows.",
+    "vault-platform-352dc966f5fcf7a8-5.json": "Keep v5 callbacks, v6 session payloads and repository evidence separate. Scope the Android warning and the server risk identifier to the documented flows.",
+    "android-sdk-95776bce7388bffa-1.json": "Separate the historical Android checkout sample, approval identifiers and version-specific callbacks. Identify the save-with-purchase URL exception and qualify card setup.",
+    "android-sdk-95776bce7388bffa-2.json": "Separate the historical Android checkout sample, approval identifiers and version-specific callbacks. Identify the save-with-purchase URL exception and qualify card setup.",
+    "android-sdk-95776bce7388bffa-3.json": "Separate the historical Android checkout sample, approval identifiers and version-specific callbacks. Identify the save-with-purchase URL exception and qualify card setup.",
+    "android-sdk-95776bce7388bffa-4.json": "Separate the historical Android checkout sample, approval identifiers and version-specific callbacks. Identify the save-with-purchase URL exception and qualify card setup.",
+    "android-sdk-95776bce7388bffa-5.json": "Separate the historical Android checkout sample, approval identifiers and version-specific callbacks. Identify the save-with-purchase URL exception and qualify card setup.",
+    "android-sdk-95776bce7388bffa-6.json": "Separate the historical Android checkout sample, approval identifiers and version-specific callbacks. Identify the save-with-purchase URL exception and qualify card setup.",
+    "pay-later-c2a399180028bf1e-1.json": "Reconcile regional eligibility, permission, threshold, APR and conflicting dated amount ranges with the two Magento guides.",
+    "pay-later-c2a399180028bf1e-2.json": "Reconcile regional eligibility, permission, threshold, APR and conflicting dated amount ranges with the two Magento guides.",
+    "pay-later-c2a399180028bf1e-3.json": "Reconcile regional eligibility, permission, threshold, APR and conflicting dated amount ranges with the two Magento guides.",
+    "pay-later-c2a399180028bf1e-4.json": "Reconcile regional eligibility, permission, threshold, APR and conflicting dated amount ranges with the two Magento guides.",
+    "pay-later-c2a399180028bf1e-5.json": "Reconcile regional eligibility, permission, threshold, APR and conflicting dated amount ranges with the two Magento guides.",
+    "pay-later-c2a399180028bf1e-6.json": "Reconcile regional eligibility, permission, threshold, APR and conflicting dated amount ranges with the two Magento guides.",
+    "expanded-checkout-7c8afdf5c55cf8a8-1.json": "Separate the postal input from hosted fields and distinguish the two verification parameter descriptions.",
+    "expanded-checkout-7c8afdf5c55cf8a8-2.json": "Separate the postal input from hosted fields and distinguish the two verification parameter descriptions.",
+    "web-sdk-b09d8c5636d94818-1.json": "Separate the capture example from server authorization.",
+    "subscriptions-668b80fb6d873bec-1.json": "Qualify v5 and v6 shipping and creation order. Bind plan details, retry and payment events to the named guide. Supply the missing failures source for comparison.",
+    "subscriptions-668b80fb6d873bec-2.json": "Qualify v5 and v6 shipping and creation order. Bind plan details, retry and payment events to the named guide. Supply the missing failures source for comparison.",
+    "subscriptions-668b80fb6d873bec-3.json": "Qualify v5 and v6 shipping and creation order. Bind plan details, retry and payment events to the named guide. Supply the missing failures source for comparison.",
+    "subscriptions-668b80fb6d873bec-4.json": "Qualify v5 and v6 shipping and creation order. Bind plan details, retry and payment events to the named guide. Supply the missing failures source for comparison.",
+    "subscriptions-668b80fb6d873bec-5.json": "Qualify v5 and v6 shipping and creation order. Bind plan details, retry and payment events to the named guide. Supply the missing failures source for comparison.",
+    "agentic-commerce-64695054e76572de-1.json": "Restore the mandatory historical process without extending it to the later UCP prerequisites.",
+    "pay-later-b16196c7acd02d4b-1.json": "Preserve both April UK ranges and the July and December amounts.",
+    "payouts-channels-66c8ace7979d8e74-1.json": "Preserve the overview restriction and the wallet capitalization difference between the two December file guides.",
+    "payouts-channels-66c8ace7979d8e74-2.json": "Preserve the overview restriction and the wallet capitalization difference between the two December file guides.",
+    "subscriptions-58dd4653b6b4cb9d-1.json": "Preserve both retry descriptions and success events with dates. Treat risk reversal causes as examples.",
+    "subscriptions-58dd4653b6b4cb9d-2.json": "Preserve both retry descriptions and success events with dates. Treat risk reversal causes as examples.",
+    "subscriptions-58dd4653b6b4cb9d-3.json": "Preserve both retry descriptions and success events with dates. Treat risk reversal causes as examples.",
+    "android-sdk-2861acfc8d7c5262-1.json": "Specify who presents the card challenge, how the server completes saving, which guide owns the checkout ordering, and which callbacks belong to the 2.3.0 repository sample.",
+    "android-sdk-2861acfc8d7c5262-2.json": "Specify who presents the card challenge, how the server completes saving, which guide owns the checkout ordering, and which callbacks belong to the 2.3.0 repository sample.",
+    "android-sdk-2861acfc8d7c5262-3.json": "Specify who presents the card challenge, how the server completes saving, which guide owns the checkout ordering, and which callbacks belong to the 2.3.0 repository sample.",
+    "android-sdk-2861acfc8d7c5262-4.json": "Specify who presents the card challenge, how the server completes saving, which guide owns the checkout ordering, and which callbacks belong to the 2.3.0 repository sample.",
+    "android-sdk-2861acfc8d7c5262-5.json": "Specify who presents the card challenge, how the server completes saving, which guide owns the checkout ordering, and which callbacks belong to the 2.3.0 repository sample."
+  }
+}

@@ -2,18 +2,28 @@
 title: "Braintree Forward API Forward Request Reference"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/reference/forward-api/forward"
 raw_files:
+  - "braintree/docs/reference/forward-api/forward-2026-12-26.md"
   - "braintree/docs/reference/forward-api/forward-2026-09-16.md"
 tags: [braintree, braintree-extend, forward-api, api-reference, request-parameters, sandbox]
 ---
 
 ## Overview
 
+The December 26 Forward API reference identifies `POST https://forwarding.sandbox.braintreegateway.com/` for incoming sandbox requests. Production use remains subject to eligibility. Contact your Account Manager or Braintree’s Business Development team for details (lines 17–23). Callers can supply a `Trace-Id` header. Its value appears in all logs for that request (lines 26–28).
+
+The December capture ends at the empty `Parameters` heading (lines 31–32). September documented required `merchant_id` and `method`, production-required `name`, sandbox-only configuration and no-send debugging, and the `sensitive_data` logging exception. December provides no parameter definitions to confirm or revise those earlier rules. Their omission does not establish a policy change.
+
+December 26, 2026 · [[braintree-forward-api]] · [[raw/braintree/docs/reference/forward-api/forward-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected Braintree reference page lists the available keys on an incoming Forward API request and identifies the sandbox forwarding endpoint. It documents request construction and routing inputs, not an exhaustive end-to-end operation contract and not evidence that a destination received or accepted a request or that a payment was created, authorized, captured, settled, reconciled, or funded. This is Forward API evidence, not PayPal Orchestration evidence. See [[braintree]] and [[braintree-forward-api]].
 
-## Key takeaways
+### Key takeaways
 
 - Production Forward API use is subject to eligibility; the page directs readers to an Account Manager or Business Development. The snapshot does not establish a merchant's current eligibility, production enablement, account readiness, role permissions, destination credentials, or usable production configuration.
 - A caller can supply a `Trace-Id` header, whose value the page says appears in all logs for that request. Treat trace values as operational identifiers and avoid placing secrets or payment data in them.
@@ -28,7 +38,7 @@ This collected Braintree reference page lists the available keys on an incoming 
 > [!warning] Debug and logging boundaries
 > `debug_transformations` deliberately does not send a destination request, so its returned representation is not delivery or payment evidence. The page's no-logging statement is limited to values supplied through `sensitive_data`; it should not be generalized to every request field, destination system, response, or external log.
 
-## Detail locators
+### Detail locators
 
 - Production eligibility and Account Manager or Business Development inquiry route: `# Forward > AVAILABILITY`, raw lines 17-18.
 - Incoming-request identity, `POST`, and sandbox forwarding endpoint: `# Forward`, raw lines 20-23.
@@ -57,4 +67,5 @@ This collected Braintree reference page lists the available keys on an incoming 
 
 ## Raw Sources
 
+- [[raw/braintree/docs/reference/forward-api/forward-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/reference/forward-api/forward-2026-09-16|Braintree Forward API Forward request reference]] - complete collected request-reference snapshot covering production eligibility, sandbox endpoint, trace identity, request/config inputs, no-send debugging, required merchant/method fields, production naming and sensitive-data logging qualification

@@ -2,20 +2,30 @@
 title: "Braintree Forward API Stripe Destination Example"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/guides/extend/forward-api/stripe"
 raw_files:
+  - "braintree/docs/guides/extend/forward-api/stripe-2026-12-26.md"
   - "braintree/docs/guides/extend/forward-api/stripe-2026-09-16.md"
 tags: [braintree, braintree-extend, forward-api, stripe, sandbox]
 ---
 
 ## Overview
 
+The December guide clarifies that any merchant can select Braintree’s shared Stripe configurations by request `name` without submitting or uploading a configuration. Production Forward API use remains subject to eligibility (lines 16–32). For Stripe authorization, pass the Stripe secret key with the `Bearer` prefix in `sensitive_data.PLATFORM_SECRET_KEY` (line 37).
+
+September showed only a sandbox Payment Methods request with illustrative card fields. December removes those fields from that example and adds sandbox requests for Tokens and Charges. The examples use `stripe_create_payment_method`, `stripe_create_token` and `stripe_create_charge`, respectively, and show no execution results (lines 40–105). For optional fields, use a JSON or XML string in `override.body`. Braintree logs this data, so keep sensitive data and customer PII out of overrides (lines 107–109).
+
+December 26, 2026 · [[braintree-forward-api]] · [[raw/braintree/docs/guides/extend/forward-api/stripe-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected Braintree developer guide is a destination example for using Braintree Forward API configurations with Stripe API routes. It names Braintree configs for Stripe Payment Methods, Tokens and Charges. It is Braintree-hosted forwarding guidance, not Stripe-owned API authority, evidence of current Stripe capability, or proof that Stripe authorized a merchant, accepted a request, created a payment method or token, executed a charge, or completed a payment. See [[braintree]] and [[braintree-forward-api]].
 
 The snapshot was collected on 2026-09-16. Its displayed request targets Braintree's sandbox forwarding endpoint and Stripe's `/v1/payment_methods` route. It documents example request construction, not current production availability, account approval, destination credentials or configuration, successful forwarding, tokenization, authorization, capture, settlement, or funding.
 
-## Key takeaways
+### Key takeaways
 
 - The page states that production Forward API use is subject to eligibility and directs readers to an Account Manager or Business Development. Collection of the page and availability of a sandbox endpoint do not establish production approval or merchant enablement.
 - The page associates Stripe Payment Methods, Tokens and Charges routes with the Braintree config names `stripe_create_payment_method`, `stripe_create_token` and `stripe_create_charge`, respectively. Those are Braintree-documented destination config names; current Stripe API contracts, account eligibility and credential requirements require separate Stripe authority and account evidence.
@@ -32,7 +42,7 @@ The snapshot was collected on 2026-09-16. Its displayed request targets Braintre
 > [!warning] Config names and example requests are not payment proof
 > The snapshot names configs and contains a request example but no destination response or lifecycle evidence. It does not prove request acceptance, payment-method or token creation, charge authorization or capture, settlement, funding, or production readiness.
 
-## Detail locators
+### Detail locators
 
 - Production Forward API eligibility and contact routes: `**AVAILABILITY**`, raw lines 16-17.
 - Stripe API route and Braintree config-name associations for Payment Methods, Tokens and Charges: paragraph below `# Stripe`, raw line 19.
@@ -58,4 +68,5 @@ The snapshot was collected on 2026-09-16. Its displayed request targets Braintre
 
 ## Raw Sources
 
+- [[raw/braintree/docs/guides/extend/forward-api/stripe-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/guides/extend/forward-api/stripe-2026-09-16|Braintree Forward API Stripe destination guide]] - complete collected guide covering production eligibility, three named Stripe destination configs, a sandbox Payment Methods request example, override-body guidance and the logging warning

@@ -1,0 +1,98 @@
+[
+  {
+    "verdict": "changes_requested",
+    "reason": "I reviewed positions 27–34, the complete assembled iOS concept, its earlier entries, the shared captions, the Vault context and all supplied evidence. The routing and ownership are appropriate. The material issues concern setup-token finalization, conflicting save-with-purchase guidance, the distinction between orders and setup tokens, and version-specific deployment requirements. The remaining preflight flags are resolved. Card input validation, inline 3D Secure, cancellation and production enablement agree with the card guide. Troubleshooting correctly distinguishes the stronger approval URL check from the weaker vault check. Button rendering establishes neither financing eligibility nor payment completion. App Switch requires both a US merchant and a US buyer under the documented conditions. The optional identity hint for session creation does not remove the matching-email condition for App Switch. The custom fallback scheme remains distinct from the SDK’s internal browser and card callback scheme. The checkout-location flag at position 33 concerns separate browser and app-return paths. The July guide and December overview have different URLs and correctly remain distinct. The July and April delegate examples already use start(request:), while the December migration guide explicitly describes a rename from approveOrder(request:). The older examples do not identify an exact SDK release, so they do not establish that the migration guide’s version mapping is false. Position 34 preserves the beta-to-GA distinction, affected crash configurations, country check and server-side completion boundary. The historical repository evidence for Venmo, Messages, Android and the separate demo does not establish eligibility or alter the December iOS flows. The eight shared captions accurately identify their dated guides. No separate copies are needed. No prior group findings or additional draft edits were supplied.",
+    "scope_confirmed": true,
+    "required_changes": [
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-ios-add-payment-methods-card.md",
+        "positions": [
+          27
+        ],
+        "claim": "The save-without-purchase summary ends with storage of the returned setup token ID. This leaves a reader asking which credential to retain for future charges without the consequential server-side payment-token step. The card guide itself stops at setup-token storage.",
+        "evidence": [
+          "raw/paypal-new/sdk/ios/add-payment-methods/card-2026-12-26.md:150–176",
+          "raw/paypal-new/sdk/ios/install-and-setup-2026-12-26.md:22–25",
+          "raw/paypal-new/sdk/ios/update-ios-v2-2026-12-26.md:167–178"
+        ],
+        "proposed_minimal_correction": "Replace the final sentence of Save without purchase with “Success returns the setup token ID. The companion setup guide requires the merchant server to create the payment token through Payment Method Tokens v3. A setup token alone is insufficient for future charges.” Link the companion setup source."
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-ios-add-payment-methods-paypal-checkout.md",
+        "positions": [
+          29
+        ],
+        "claim": "The instruction to store tokenID and approvalSessionID ends the save-without-purchase flow without distinguishing approval identifiers from a reusable payment credential. The checkout guide’s test table even suggests the returned identifiers can be charged later, which conflicts with the server-side token requirement preserved in the setup guide and Vault concept.",
+        "evidence": [
+          "raw/paypal-new/sdk/ios/add-payment-methods/paypal-checkout-2026-12-26.md:212–235,261–265,289–290",
+          "raw/paypal-new/sdk/ios/install-and-setup-2026-12-26.md:22–25"
+        ],
+        "proposed_minimal_correction": "Replace “Store `tokenID` and `approvalSessionID` on success.” with “The guide says to store `tokenID` and `approvalSessionID` on success. The approved setup token still requires server-side exchange for a payment token through Payment Method Tokens v3 before future charges.” Link the companion setup source or the iOS Version 3 Vault Lifecycle section of [[paypal-vault]]."
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-ios-overview.md",
+        "positions": [
+          31
+        ],
+        "claim": "“For setup, store the setup token” presents the overview’s abbreviated instruction as the final action. The overview alone cannot answer whether this completes saving a reusable payment method.",
+        "evidence": [
+          "raw/paypal-new/sdk/ios/overview-2026-12-26.md:28,45–52",
+          "raw/paypal-new/sdk/ios/install-and-setup-2026-12-26.md:22–25"
+        ],
+        "proposed_minimal_correction": "Replace “For setup, store the setup token.” with “For saving without a purchase, the overview says to store the setup token. The companion setup guide also requires server-side payment-token creation through Payment Method Tokens v3.” Link the companion setup source."
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-ios-install-and-setup.md",
+        "positions": [
+          30
+        ],
+        "claim": "The blanket requirement for the merchant server to create both setup tokens and payment tokens for vault flows also encompasses saving with a purchase. The detailed December card and PayPal guides instead request saving on the order for that flow.",
+        "evidence": [
+          "raw/paypal-new/sdk/ios/install-and-setup-2026-12-26.md:22–25,97–100",
+          "raw/paypal-new/sdk/ios/add-payment-methods/card-2026-12-26.md:133–160",
+          "raw/paypal-new/sdk/ios/add-payment-methods/paypal-checkout-2026-12-26.md:188–214"
+        ],
+        "proposed_minimal_correction": "Replace the vault prerequisite with “The setup guide broadly calls for server-side setup-token and payment-token creation through Payment Method Tokens v3. The detailed card and PayPal guides use that separate setup-token flow for saving without a purchase. For saving during a purchase, they request vaulting on the Orders v2 order and retrieve the saved token after capture.” Link both payment-method sources."
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-ios-troubleshooting.md",
+        "positions": [
+          32
+        ],
+        "claim": "The first troubleshooting instruction applies order creation to both start() and vault(). PayPal vaulting without purchase uses a server-created setup token and requires the session call first. Following this instruction alone could lead a developer to create an unnecessary purchase order.",
+        "evidence": [
+          "raw/paypal-new/sdk/ios/troubleshooting-2026-12-26.md:36–40",
+          "raw/paypal-new/sdk/ios/add-payment-methods/paypal-checkout-2026-12-26.md:24–28,109–118,212–227,261–265"
+        ],
+        "proposed_minimal_correction": "Replace the first sentence with “Call `createPayPalSession()` on `PayPalClient` in the button action before `start()` or `vault()`. For checkout, prepare the session before or alongside order creation. For saving without a purchase, prepare a `.vaultWithoutPurchase` session before creating the setup token on the server and calling `vault()`.” Link the detailed PayPal Checkout source."
+      },
+      {
+        "target": "wiki/sources/paypal/source-paypal-portal-sdk-ios-update-ios.md",
+        "positions": [
+          33
+        ],
+        "claim": "“The toolchain remains Xcode 15+, iOS 16+ and Swift 5.9+” repeats the migration guide’s assertion as an established v2-to-v3.0.0 requirement. The supplied primary concept records iOS 14+ for both 2.0.1 and 3.0.0, with the increase to iOS 16 at 3.1.0. It also records that the later changelog marks 3.0.0 unsupported. This difference affects deployment-target and upgrade decisions.",
+        "evidence": [
+          "raw/paypal-new/sdk/ios/update-ios-2026-12-26.md:6–10,29–45",
+          "raw/paypal-new/sdk/ios/install-and-setup-2026-12-26.md:20–27",
+          "wiki/concepts/paypal-ios-sdk.md: Version 3 Session-First Integration and Version 2 Requirements and Modules"
+        ],
+        "proposed_minimal_correction": "Replace the toolchain sentence with “The December migration guide calls Xcode 15+, iOS 16+ and Swift 5.9+ unchanged. The versioned evidence in [[paypal-ios-sdk]] records iOS 14+ for 2.0.1 and 3.0.0, rising to iOS 16+ at 3.1.0. The later changelog marks 3.0.0 unsupported and directs users to 3.1.0.”"
+      },
+      {
+        "target": "wiki/concepts/paypal-ios-sdk.md",
+        "positions": [
+          29,
+          31
+        ],
+        "claim": "The shared Save During Purchase section and inherited PayPal wallet route omit the older iOS guide’s explicit warning against saving PayPal during purchase. The December guide describes that flow positively. The shared explanation also leaves out the older guide’s consequential distinction between successful order processing and the availability of a vault ID. A reader asking whether to offer the flow or whether capture guarantees a saved wallet would miss both qualifications.",
+        "evidence": [
+          "raw/paypal-save-paypal-ios-sdk.md:8–14,73–81,112–126,137–151,178–218",
+          "raw/paypal-new/sdk/ios/add-payment-methods/paypal-checkout-2026-12-26.md:188–210,261–265,289",
+          "raw/paypal-new/sdk/ios/overview-2026-12-26.md:28,49–50"
+        ],
+        "proposed_minimal_correction": "Add a warning under Save During Purchase. “The older [[source-paypal-save-paypal-ios-sdk|iOS wallet guide]] warns against saving PayPal during purchase while documenting that flow. The [[source-paypal-portal-sdk-ios-add-payment-methods-paypal-checkout|December v3 guide]] describes saving with purchase. The older guide also requires live wallet vetting and distinguishes payment completion from vault completion. If `attributes.vault.status` is `APPROVED`, the vault ID is pending. Subscribe to `VAULT.PAYMENT-TOKEN.CREATED` to obtain it. A `VAULTED` result can include the vault and customer IDs.”"
+      }
+    ]
+  }
+]

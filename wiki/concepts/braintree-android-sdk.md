@@ -107,6 +107,13 @@ Release `5.30.0` makes the principal Kotlin suspend functions public, removes th
 
 ## Related
 
+> [!warning] Contradiction in Drop-in lifecycle dates
+> The December 26 website uses October 1, 2026 for deprecation and October 1, 2027 for unsupported status. The [[source-github-braintree-android-drop-in|Android Drop-in README]] at 72c0586 uses September 1 in both years. The two schedules disagree. Neither date by itself confirms that processing stopped. Compare [[source-braintree-docs-guides-drop-in-overview-android-v5]] and [[source-braintree-docs-start-hello-client-android-v5]].
+
+- [[source-braintree-docs-guides-drop-in-overview-android-v5]] - 2026-12-26 · Drop-in overview on the Android v5 documentation path. Android SDK v5 excludes Drop-in UI. See the Hello Client guide for the v4 setup route and the migration warning.
+- [[source-braintree-docs-guides-hosted-fields-overview-android-v5]] - 2026-12-26 · Android v5 Hosted Fields overview limits Hosted Fields to JavaScript, directs Android developers to Card Fields and requires the PayPal privacy disclosure at or before collection
+- [[source-braintree-docs-start-hello-client-android-v5]] - 2026-12-26 · Android v5 client setup guide excluding Drop-In UI, directing developers to v4 setup documentation and covering certificate upgrades and Drop-in migration deadlines
+
 - [[source-braintree-docs-guides-hosted-fields-styling-android-v5]] - 2026-09-16 Android v5-routed styling-page snapshot whose captured body only says Hosted Fields is available for JavaScript; route/body mismatch evidence, not native Android styling behavior, current exact-package support, hosted rendering, tokenization or payment execution
 
 
@@ -140,7 +147,7 @@ Release `5.30.0` makes the principal Kotlin suspend functions public, removes th
 
 - [[source-braintree-docs-guides-paypal-messaging-android-v5]] - 2026-09-16 Android v5-routed website guide for eligible merchants adding Pay Later offer messaging with request/view rendering and optional lifecycle callbacks; excludes Drop-in and preserves internal constructor/callback naming conflicts; not current package-support, merchant-eligibility, offer-availability, credit-approval or payment-execution evidence
 
-- [[source-braintree-docs-guides-paypal-pay-later-offers-android-v5]] - 2026-09-16 Android v5-routed website guide for requesting Pay Later presentation with `PayPalCheckoutRequest.shouldOfferPayLater`, subject to buyer and merchant eligibility and a prohibition on extra promotional messaging; not current package-support, offer-availability, or payment-execution proof
+- [[source-braintree-docs-guides-paypal-pay-later-offers-android-v5]] - 2026-12-26 · Android v5 guide to PayPal Pay Later eligibility, the XML and Compose checkout button from SDK 5.35.0, and the manual request flag
 
 - [[source-braintree-docs-guides-paypal-client-side-android-v5]] - 2026-09-16 Android v5-routed website guide for PayPal account/return-routing prerequisites, direct client initialization, and SDK-managed XML or Compose button tokenization into a nonce; includes a dated mobile-certificate warning and is not current package-support, eligibility, or payment-execution proof
 
@@ -152,11 +159,15 @@ Release `5.30.0` makes the principal Kotlin suspend functions public, removes th
 
 - [[source-braintree-docs-guides-paypal-checkout-with-paypal-android-v5]] - 2026-09-16 Android v5 website guide for PayPal one-time checkout request, launch, activity-return handling, tokenization and eligibility-conditioned app-switch browser fallback; nonce receipt is a client handoff, not current package-support or transaction-lifecycle proof
 - [[source-braintree-premium-fraud-management-tools-client-side-android-v5]] - Android v5-routed Data Collector guide for device-data collection, server-request handoff, consent and location-disclosure responsibility, plus a historical mobile-certificate notice; not current package-support or named fraud-product evidence
-- [[source-braintree-3d-secure-advanced-options-android-v5]] - Android v5-routed advanced 3DS webpage snapshot for client liability-result handling and specialized verification options; its embedded Drop-in lifecycle notice is not modular SDK package-compatibility evidence
+- [[source-braintree-3d-secure-advanced-options-android-v5]] - 2026-12-26 · Android v5 advanced 3DS guide covering issuer challenge requests, client liability flags, eligible Google Pay cards, SCA exemptions and data-only verification
 - [[source-braintree-drop-in-customization-android-v5]] - Android v5-routed Drop-in customization guide for saved-method, Vault Manager, card-form, and fraud-tool configuration; source-specific lifecycle and package-version boundaries apply
 - [[source-braintree-drop-in-setup-and-integration-android-v5]] - Android v5-routed Drop-in setup snapshot for client authorization, method-specific prerequisites, customer-scoped saved-method lookup, browser-switch overrides, and its source-specific 2026/2027 lifecycle notice; not proof of modular v5 package compatibility or current support
 
-- [[source-braintree-credit-cards-client-side-android-v5]] - Android v5 website guide to standard Card Fields UI ownership, SDK 5.29.0-or-higher `ui-components` prerequisite, client authorization, tokenization and nonce handoff; not current package-support or execution evidence
+- [[source-braintree-credit-cards-client-side-android-v5]] - 2026-12-26 · Android v5 Card Fields for XML views and Jetpack Compose, the guide’s `ui-components` 5.29.0+ requirement and nonce handoff
+
+> [!info] Component and feature versions
+> The December 26 website guide gives 5.29.0 as the first SDK release with `ui-components` (line 34). The retained Android release history places Compose Card Fields in 5.33.0. The component minimum alone does not establish Compose availability. See [[source-braintree-credit-cards-client-side-android-v5]].
+
 - [[source-braintree-authorization-tokenization-key-android-v5]] - historical Android v5 client-authorization guide for static reduced-privilege tokenization keys, their lifecycle, environment binding, and capability limits; not current SDK-support evidence
 - [[source-braintree-client-sdk-setup-android-v5]] - historical Android client SDK v5 setup snapshot for captured environment requirements, modular dependencies, return routing, authorization choices, and the dated mobile-certificate warning; not current package support
 - [[source-braintree-client-sdk-migration-android-v5]] - historical website guide for migrating Braintree Android SDK v4 integrations to v5; not current package-support evidence

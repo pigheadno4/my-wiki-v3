@@ -1,0 +1,52 @@
+{
+  "job_id": "46-api-payouts",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Send payouts with the Payouts API\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/api/payouts\"\nraw_files:\n  - \"paypal-new/api/payouts-2026-12-26.md\"\n  - \"paypal-new/api/payouts/standard-2026-07-15.md\"\ntags: [paypal, payouts]\n---\n\n## Overview\n\nThe December 26, 2026 guide shows how a merchant server sends a batch to multiple PayPal or US-only Venmo recipients. Complete sandbox setup, set up and fund a PayPal Business account, then call `POST /v1/payments/payouts` with a valid access token. PayPal recommends the Payouts SDK without specifying a version (lines 15–17, 33–53 and 73).\n\n- The guide lists 400 `POST` requests per minute and warns of temporary throttling for unusual or abusive traffic (line 27). Cross-currency payouts incur conversion fees and are subject to country restrictions (line 70).\n- Venmo instructions conflict. The recipient type row directs senders to use `USER_HANDLE`, while the wallet row also permits `PHONE` and `EMAIL`. The sample mentions Venmo in a note but omits `recipient_wallet`, which defaults to PayPal (lines 72–73 and 98–107).\n- `201 Created` can return a `PENDING` batch. After a server error, retry with the same `sender_batch_id` within 30 days. Poll with the returned `payout_batch_id` or use webhooks. The server handler acknowledges notifications and verifies their source (lines 112–149 and 288–302).\n- Check individual items even when the batch succeeds. The sample shows `SUCCESS` alongside `UNCLAIMED` and `FAILED` items. PayPal returns unclaimed funds to the sender after 30 days (lines 37, 169–192, 241 and 277–279). Lines 317–328 cover sandbox testing and simulated errors without actual payouts.\n\n## Related July 15, 2026 guide\n\nThe July 15 guide at `/api/payouts/standard` and the December 26 guide at `/api/payouts` have different URLs. July instructs Venmo senders to include a US mobile number and a note (July lines 5 and 90), while December gives conflicting recipient type instructions and lists phone, email and handle in the US-only Venmo wallet row (December lines 11 and 72–73).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-payouts]]\n\n## Raw Sources\n\n- [[raw/paypal-new/api/payouts-2026-12-26|December 26, 2026 website snapshot]]\n- [[raw/paypal-new/api/payouts/standard-2026-07-15|July 15, 2026 related guide, different URL]]\n",
+  "quotes": [
+    {
+      "text": "Send payouts to multiple recipients with a single API call.",
+      "location": "line 15"
+    },
+    {
+      "text": "The Payouts API allows 400 `POST` requests each minute.",
+      "location": "line 27"
+    },
+    {
+      "text": "For Venmo payouts, set the recipient type to `USER_HANDLE` and pass the handle in `items.receiver`.",
+      "location": "line 72"
+    },
+    {
+      "text": "Use `PHONE`, `EMAIL`, or `USER_HANDLE` as the `recipient_type`.",
+      "location": "line 73"
+    },
+    {
+      "text": "To retry after a server error (such as HTTP `5xx`), send the request again with the same `sender_batch_id` within 30 days.",
+      "location": "line 138"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "46-paypal-payouts",
+        "target_path": "wiki/concepts/paypal-payouts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-api-payouts]] - 2026-12-26 · PayPal Payouts API v1 guide for creating and tracking batches, checking individual outcomes and retrying server errors with the same `sender_batch_id` within 30 days, with conflicting recipient type guidance for US-only Venmo payouts",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/api/payouts-2026-12-26.md",
+  "raw_sha256": "c57e0d1bcba4c289800eda1c940f3e55a3ead8de697c221fcc108d36db089be5",
+  "status": "candidate_ready"
+}

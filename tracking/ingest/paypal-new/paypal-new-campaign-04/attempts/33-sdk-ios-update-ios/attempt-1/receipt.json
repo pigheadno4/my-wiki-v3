@@ -1,0 +1,52 @@
+{
+  "job_id": "33-sdk-ios-update-ios",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · iOS SDK · Update iOS SDK from v2 to v3\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/sdk/ios/update-ios\"\nraw_files:\n  - \"paypal-new/sdk/ios/update-ios-2026-12-26.md\"\ntags: [paypal, ios-sdk]\n---\n\n## Overview\n\nPayPal’s guide helps merchants migrate their iOS SDK v2 integration to v3.0.0. For PayPal Checkout, replace `PayPalWebCheckoutClient` in `PayPalWebPayments` with `PayPalClient` in `PayPalPayments`. Add the merchant account ID, distinct from the client ID, to `CoreConfig`. The toolchain remains Xcode 15+, iOS 16+ and Swift 5.9+ (lines 29–45, 64–71).\n\n- Pass `PayPalURLConfig` to `createPayPalSession()` before `start(orderID:completion:)`. The example obtains the order ID from the merchant server and calls for capture after checkout success. Cancellation returns `.failure`. Use `PayPalError.isCheckoutCanceled(error)` to distinguish it from other errors (lines 33–37, 78–98).\n- V3 App Switch requires Universal Links, an Associated Domains entitlement and an AASA file. Forward the return through `handleReturnURL(url)`. PayPal recommends registering the optional `fallbackSchemeURL` as backup. The SDK still handles `sdk.ios.paypal` internally for Card 3D Secure and PayPal Checkout’s in-app-browser fallback. Do not register or handle it yourself (lines 44, 101–112).\n\n## Integration detail\n\nCard (ACDC) retains its own client and inherits the `CoreConfig` merchant ID requirement. Its `approveOrder()` still resolves 3D Secure inline on iOS (December line 39).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-ios-sdk]]\n\n## Raw Sources\n\n- [[raw/paypal-new/sdk/ios/update-ios-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "`CoreConfig` requires a `merchantID`.",
+      "location": "line 23"
+    },
+    {
+      "text": "You must call `createPayPalSession(sessionType:userIdentity:urlConfig:userAction:)` before `start()`",
+      "location": "line 33"
+    },
+    {
+      "text": "Add an **Associated Domains** entitlement and serve an AASA file for your return domain. V3 App Switch returns through Universal Links.",
+      "location": "line 44"
+    },
+    {
+      "text": "You don't register or handle `sdk.ios.paypal` yourself.",
+      "location": "line 112"
+    },
+    {
+      "text": "`createPayPalSession(sessionType:)` → `start(orderID:)` → return through `handleReturnURL(url)` → capture.",
+      "location": "line 117"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "33-paypal-ios-sdk",
+        "target_path": "wiki/concepts/paypal-ios-sdk.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-sdk-ios-update-ios]] - 2026-12-26 · PayPal iOS SDK v2 to v3.0.0 migration guide covering the required merchant ID, session creation before PayPal Checkout starts and mandatory Universal Links for App Switch with an optional fallback scheme",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/sdk/ios/update-ios-2026-12-26.md",
+  "raw_sha256": "c652b59dc973c4f8205436207f9bc1ac1439ca4bfaa87f010d83dd577986fb88",
+  "status": "candidate_ready"
+}

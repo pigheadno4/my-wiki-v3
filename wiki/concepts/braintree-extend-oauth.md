@@ -18,13 +18,13 @@ The merchant agrees to the requested OAuth scopes, Braintree returns `code`, `me
 Token refresh and revocation are separate operations. Use the source page for its snapshot-qualified token lifetimes, refreshed credential-pair behavior, platform revocation call, merchant Control Panel revocation and authentication-error consequence; do not treat an example response as proof that a token was issued or used successfully.
 
 ## Sources
-- [[source-braintree-extend-oauth-shared-vault-node]] - Node.js-route guide to the Shared Vault scope for using platform-owned Vault tokens and IDs when creating a transaction for a connected merchant
+- [[source-braintree-extend-oauth-shared-vault-node]] - 2026-12-26 · Braintree Extend OAuth Shared Vault (Node.js) guide to platform Vault tokens, connected-merchant transactions and required settlement scopes
 - [[source-braintree-extend-oauth-overview]] - unversioned product overview for separate-account OAuth, merchant scope consent and server-side delegation, with snapshot beta qualifications
 - [[source-braintree-extend-oauth-configuration]] - environment-specific Control Panel setup for a platform OAuth application, merchant-facing identity and support fields, redirect allowlisting, production closed-beta and sandbox open-beta qualifications, and an explicit boundary from undocumented client-secret handling
 - [[source-braintree-extend-oauth-client-side-javascript-v3]] - JavaScript v3 client-side Connect-button guide for starting merchant consent with a server-generated Extend OAuth URL, with return-page display and environment parameter qualifications
 - [[source-braintree-extend-oauth-client-side-android-v5]] - Android v5 client-side Connect route using a server-supplied URL, Android `Intent` and `IntentFilter`, with server-owned access-token creation and return redirect, production closed-beta and sandbox open-beta qualifications, a future Intent Filter verification note, and a dated Mobile SDK certificate/version warning
 - [[source-braintree-extend-oauth-connect-urls-node]] - Node.js Connect URL generation for merchant login and requested-scope consent, with environment-qualified application credentials, redirect allowlisting, scope selection and CSRF state controls
-- [[source-braintree-extend-oauth-reference]] - unversioned Extend OAuth catalog for resource-oriented and additional OAuth scopes, facilitator-qualified variants, snapshot availability and raw-table rendering limits
+- [[source-braintree-extend-oauth-reference]] - 2026-12-26 · Braintree Extend OAuth scope catalog with facilitator restrictions, a Shared Vault settlement link and a separate Shared Vault scope, closed beta in production and open beta in sandbox
 
 - [[source-braintree-extend-oauth-access-tokens-node]] - Node.js post-consent redirect values, server-side authorization-code exchange, token lifecycle and platform or merchant revocation routes
 

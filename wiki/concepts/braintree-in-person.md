@@ -11,6 +11,8 @@ Retrieval entry for collected Braintree In-Person website documentation. Follow 
 
 ## Sources
 
+- [[source-braintree-in-person-post-launch-activities-reader-management-system-rms-available-in-beta-only]] - 2026-12-26 · Braintree In-Person limited-beta Reader Management System guide covering the required Control Panel role permission, location management, reader pairing and firmware update initiation
+
 - [[source-braintree-in-person-reference-graphql-docs]] - 2026-09-16 unversioned Braintree website GraphQL landing page under the In-Person reference hierarchy, routing to the separate schema reference and a launch article; navigation and positioning are not exact-schema, In-Person-operation, account/environment, current-support, SDK/GitHub-implementation or payment-outcome evidence
 
 - [[source-braintree-in-person-reference-emv-receipt-reference]] - 2026-09-16 unversioned Braintree In-Person website reference for a merchant-varying example receipt and visual overlay explaining data elements in relation to EMV compliance; the example is not a complete textual field specification or proof of receipt compliance, current market/card/network/account/device/environment support, SDK/GitHub parity, printing or payment outcomes

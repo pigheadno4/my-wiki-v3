@@ -1,0 +1,632 @@
+{
+  "01-agent-ready-universal-commerce-protocol-with-paypal": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "For Google AI Mode (Gemini) UCP checkout, PayPal merchants on direct, connected, or embedded integrations must Base64-encode the original ECv2 credential string for Orders v2 and leave decryption to PayPal.",
+    "line": 165,
+    "text": "Google delivers `credential.token` as a JSON string, so encode that string directly and put the result in `payment_source.google_pay.token`.",
+    "caveat": "Forwarding the credential unchanged means preserving the original string before Base64 encoding. Calling `JSON.stringify` first prevents PayPal from parsing it. The UCP configuration supports only `PAN_ONLY`, and PayPal's tokenization specification requires no SDK version parameter. Google Pay enablement and completed Google UCP merchant registration are prerequisites.",
+    "answer_sha256": "bddc41691976dddf5db1a6da144721c83113f9ec6f296e8604b38fc485516763",
+    "input_sha256": "a1dac280483ef653e91a0c2f5815ccc27e605a9d174a828ef7d91f61988abd1c"
+  },
+  "02-api-rest-integration": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December REST integration guide directs Orders v1 integrations to Orders v2 and deprecated Payments v1 integrations to both Orders v2 and Payments v2.",
+    "line": 45,
+    "text": "Upgrade an existing Payments v1 integration to Orders v2 and Payments v2. Payments v1 is deprecated.",
+    "caveat": "The guide requires server-side REST calls and specifies no SDK version. It distinguishes agent-initiated Commerce Cart checkout from buyer-initiated Orders v2 checkout and limits its Payment Method Tokens v3 vaulting reference to the US.",
+    "answer_sha256": "4b8198948971fe7085d6a4e237bc4b7112cdd36958610d3c212985e8da2140b8",
+    "input_sha256": "051264f66f7a26c0d9da9d032ddd1f3055fa15e14e9a7942ee612f986603f175"
+  },
+  "03-api-rest-integration-commerce-cart-api": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "A dedicated PayPal Commerce Cart API topic is warranted because this guide defines five cart states for agent-initiated checkout and distinguishes flows that require customer approval from those that do not.",
+    "line": 63,
+    "text": "Your AI agent needs to handle all five cart statuses, because not every cart follows the same path.",
+    "caveat": "The guide covers server-to-server REST and specifies no SDK version. Access requires an approved scope, and availability is limited to supported regions.",
+    "answer_sha256": "df7590aaf1a92210981dc4010bb974684a58356fb266e8061c4a9b6c4a587d1f",
+    "input_sha256": "e4c40faf3750fb484ceba2a42ffc6a7a6f652c94d1cc40ee6e9660ad2dfb6d21"
+  },
+  "04-api-rest-integration-commerce-cart-api-integrate": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The proposed PayPal Commerce Cart API topic fits this integration guide because payment completion requires exactly one payment source for a `CREATED` cart but permits omission of `payment_method` for an `APPROVED` cart with an established PayPal wallet.",
+    "line": 798,
+    "text": "If the cart status is `CREATED`, provide exactly one payment source in `payment_method`",
+    "caveat": "The guide covers REST v1 and specifies no SDK version. It requires an enabled partner account and OAuth scopes. Availability is limited to supported regions and requires confirmation with a PayPal account representative.",
+    "answer_sha256": "c7f96c46ccfe5cb0b08b3e648d0f3676ea79c0e17453a2600eb4cf5e31236886",
+    "input_sha256": "908c996178c2d5579ef936f8f1c237bb57d2104a8907c6f5445b605b53bdb4b6"
+  },
+  "05-api-rest-integration-commerce-cart-api-quick-start": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal Commerce Cart API topic fits this sandbox guide, which requires partners to verify the APPROVED status before calling /complete when a cart requires customer approval.",
+    "line": 132,
+    "text": "If the cart requires customer approval, the cart status changes to `APPROVED` before you can call `/complete`.",
+    "caveat": "The guide uses REST v1 endpoints and specifies no SDK version. It requires a partner account with Commerce Cart API access and a connected sandbox seller storefront. Availability is limited to supported regions.",
+    "answer_sha256": "bc687fc902e33eee14fd15382ed42d42fc020ac381dc7a3b55a7d65f1125bada",
+    "input_sha256": "a83dfb105816790486d96d76f6aa7fc003e4b0d4e933e425c727cf0d95de608b"
+  },
+  "06-api-rest-integration-commerce-cart-api-reference": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal Commerce Cart API topic fits this v1 reference, which requires exactly one payment source to complete a CREATED cart but allows an APPROVED cart to use its established PayPal wallet method.",
+    "line": 907,
+    "text": "If the cart status is `CREATED`, provide exactly one payment source in `payment_method`",
+    "caveat": "Availability is limited to supported regions. The reference specifies no SDK version. The shipping option object mentions completion, but the completion endpoint explicitly rejects selected_shipping_option and directs callers to update the cart.",
+    "answer_sha256": "b8a148cc44050ffc150140ff5a412a896495ae3758e282773d7dd15dd5db82d1",
+    "input_sha256": "4cfeec9fa12dc980761860c1ecf1d2cb461bb8573ac2489aac543032395debe1"
+  },
+  "07-api-rest-integration-orders-api-v1-v2-migration": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The guide requires developers migrating server-side Orders v1 integrations to redesign cancellation and replace the pay call with capture or authorize according to order intent.",
+    "line": 38,
+    "text": "`DELETE /v1/checkout/orders/{id}` does not exist in v2.",
+    "caveat": "The guide covers REST APIs without specifying an SDK version. Disbursement mode requires PayPal Complete Payments Platform approval. Line 396 directs developers to set it at creation, while line 876 also permits PATCH before capture and warns that capture-time values may be ignored or rejected.",
+    "answer_sha256": "5d0c4e7a92c928d218ab0d0094afd2b37b3e09485e5d21244971c8d357498f21",
+    "input_sha256": "cd042514866e2f3debe2b40c037fd11ed36891797c2aea538a3caa5469b81de0"
+  },
+  "08-api-rest-integration-payments-api-v1-v2-migration": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The guide covers migration from deprecated Payments v1 to Orders v2 and Payments v2, with explicit Account Manager enablement required for the limited-release AS2 order-intent flow.",
+    "line": 613,
+    "text": "The AS2 feature requires explicit Account Manager enablement.",
+    "caveat": "This is a server-side REST migration guide with no specified SDK version. The general minimal-response warning includes void, but the operation-specific guidance says authorization void returns 204 No Content by default.",
+    "answer_sha256": "cc46d47ca551785b2bdbd392fd7a7adb9e359f9938339c9cd6cac76d73c11e0e",
+    "input_sha256": "da68cb01ca078af5f2cf77dbf853c53a8f1391454e68acd436930dcdf4272244"
+  },
+  "09-guides-low-code-buy-button": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December guide requires a PayPal Business account for the low-code Buy Button and warns that mixing currencies on one page silently prevents all but the first button from rendering.",
+    "line": 219,
+    "text": "Mixed currencies on a single page fail silently.",
+    "caveat": "Despite the overview’s no-SDK wording, the guide carries a JavaScript SDK v5 badge and the recommended stacked embed loads the SDK with components=hosted-buttons. The single HTML button requires no script. Payment methods depend on customer country and eligibility. Malformed emphasis on line 214 obscures the requirement for a unique hostedButtonId per button.",
+    "answer_sha256": "1d007c201313b206ab9a7438e3adef1b5d50643853a2b6397947a7cace77c34a",
+    "input_sha256": "0df51288a2ccb325d1cada71350469a8ea92d4e18808880085c9b152faa9df87"
+  },
+  "10-guides-nextjs-checkout": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal Checkout concept fits this Next.js 16 App Router guide for one-time payments using JavaScript SDK v6 and Server Actions to create orders and capture them after buyer approval.",
+    "line": 30,
+    "text": "The button renders with `@paypal/react-paypal-js` (SDK v6)",
+    "caveat": "The overview says Pay Later works out of the box, but the FAQ lists it as an additional component. The Pages Router requires an API route in place of Server Actions. Malformed Markdown at line 424 obscures the warning to look up or validate amounts server-side.",
+    "answer_sha256": "15642af1dce9528203b65484743de1318fdd1f838afe04904277e3fd28a19592",
+    "input_sha256": "5489f960dc5c55ae2ce4c28a192391ca6b0051ca0fd7f26e568c6cd32105fbd6"
+  },
+  "11-guides-node-express": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Node.js and Express Sandbox guide uses JavaScript SDK v6 for one-time checkout and distinguishes buyer approval from the server-side capture that moves funds.",
+    "line": 428,
+    "text": "Approving an order doesn't move any money on its own, capturing it does.",
+    "caveat": "The demo describes USD but its server catalogue specifies GBP. The overview says Pay Later works out of the box, while the FAQ describes it as an additional component. The guide warns that the demo needs further work before production use.",
+    "answer_sha256": "7361222c587fcd3b7a05634bf9bf7a72c3e9d7781488f6f12dd365a78c30ba78",
+    "input_sha256": "2bae283888d4e578a62d75aea3f77a754a7bd79aad9440e07efcaf131a5e4843"
+  },
+  "12-guides-node-hono": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Node.js and Hono Sandbox guide uses JavaScript SDK v6 for one-time checkout and distinguishes buyer approval from the server-side capture that moves money.",
+    "line": 422,
+    "text": "Approving an order doesn't move any money on its own, capturing it does.",
+    "caveat": "The overview specifies USD but the server example uses GBP. The overview also describes Pay Later as working out of the box, while the FAQ calls it an additional component. The demo does not establish payment method availability.",
+    "answer_sha256": "e5f5d90e9fc577298c38cb23331f9594883649bb8fe4326043caadd811145cc0",
+    "input_sha256": "9a44df1030d2e0606ee83ebced8fab748d4774cf6fa83c8f2b1db18eb6eb711a"
+  },
+  "13-sdk-js-save-with-purchase-cards": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The JavaScript SDK v6 guide combines a one-time Card Fields payment with opt-in Orders v2 vaulting and requires a webhook subscription to retrieve the vault ID when vault status is `APPROVED` after payment.",
+    "line": 703,
+    "text": "you'll need to subscribe to the `VAULT.PAYMENT-TOKEN.CREATED`",
+    "caveat": "The guide limits availability to listed markets, requires an existing card integration and PayPal approval for advanced card processing, and restricts 3D Secure to countries with a PSD2 mandate. The sandbox HTML calls Orders directly with a bearer token despite the server-side instructions. The v6 examples use `cardSession.submit()` while the response prose describes `onApprove()`.",
+    "answer_sha256": "ea9086fcb7013461e9e0c40ca20421d9e9685af716474c0858d340318be5ef3c",
+    "input_sha256": "42228855eb9a529dcc50d054712bee0630715abe6f524ec14f293eb8f3942d05"
+  },
+  "14-sdk-js-save-with-purchase-paypal": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal Vault route fits this JavaScript SDK v6 guide to saving a buyer's PayPal account during a one-time purchase and retrieving the vault token after successful capture.",
+    "line": 47,
+    "text": "After a successful capture, retrieve the vault token ID by calling `GET /v2/checkout/orders/:id`.",
+    "caveat": "The `onApprove` example omits the capture response check that troubleshooting instructs developers to perform before retrieving the order.",
+    "answer_sha256": "7135d14253964ee881d5a89cc07cd28d6bcbfc0b7d51ddb5a08cdca2eca0f602",
+    "input_sha256": "1fae75c1e8bf173963cfc53af45e4ac4a43ec99837bfab3dd1e1730ab5aade6d"
+  },
+  "15-sdk-js-v5-save-with-purchase-apple-pay": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The JavaScript SDK v5 guide covers saving Apple Pay during purchase for merchant-initiated recurring payments and requires a webhook subscription to retrieve the vault ID when vault status is `APPROVED`.",
+    "line": 465,
+    "text": "you'll need to subscribe to the `VAULT.PAYMENT-TOKEN.CREATED`",
+    "caveat": "Both captures warn against Apple Pay for returning buyers yet instruct merchants to display it for returning customers. The SDK lacks direct support for displaying saved payments. Preserve this conflict separately from saving another method and merchant-initiated recurring charges. The December guide explicitly identifies v5. Its deletion example has a malformed URL, and its webhook example shows a card payment source.",
+    "answer_sha256": "1f76c8af04dfe93588fbc3e05d1e3b5aba077ab09f8f08af08dedd7dc4b48e30",
+    "input_sha256": "4c38aeccf9af7aac1c11e4b59d6f3c74d4a9c99dc811a774fa9ea3ecfe63c3b2"
+  },
+  "16-sdk-js-v5-save-with-purchase-venmo": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December JavaScript SDK v5 guide covers US-only Venmo vaulting during purchase and requires a VAULT.PAYMENT-TOKEN.CREATED webhook subscription to retrieve the vault ID when vault status is APPROVED.",
+    "line": 479,
+    "text": "you'll need to subscribe to the `VAULT.PAYMENT-TOKEN.CREATED` [webhook](/api/rest/webhooks/)",
+    "caveat": "The July unversioned guide describes a similar flow but has separate provenance. December directs live testing and describes sandbox support as both limited and unavailable. Its VAULTED response uses singular `attribute`, while the request and APPROVED example use plural `attributes`.",
+    "answer_sha256": "5ae424cbd0e7ee0885ee4721ad6810c308deda86e6dd8ae1a82499c4aad19f9d",
+    "input_sha256": "3dda75f768b20141714d7276f74216dd9063952f6dca90f9630d95ce876a73c9"
+  },
+  "17-v4-v6": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The checkout.js v4 to Web SDK v6 migration requires integrations using Payments v1 callbacks to migrate their server to Orders v2 before continuing.",
+    "line": 28,
+    "text": "Your server also needs to move from the Payments v1 API to the Orders v2 API before you continue.",
+    "caveat": "The country availability widget contains no country list in this capture. The guide’s `/sdk-v6` imports are package-version sensitive. The December 17 repository snapshot documents v6 at the package root for core v12 and React v11.",
+    "answer_sha256": "8d412c8e38a70668b50a3713d3cbdf1984e65c55018a65200f5eb746cbe2f927",
+    "input_sha256": "421d0cb3a7f5ecbecafbdaaf18d5e57aba2167f935e5f1b039e0021007bdb856"
+  },
+  "18-v5-expanded-integrate": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Expanded Checkout guide covers HTML and React CardFields integration and server-side payment capture for troubleshooting existing JavaScript SDK v5 integrations.",
+    "line": 22,
+    "text": "This integration uses the JavaScript SDK v5. Use it only to troubleshoot existing integrations.",
+    "caveat": "The guide directs new integrations to v6 and HostedFields users to separate instructions. It limits 3D Secure support to countries with a PSD2 compliance mandate.",
+    "answer_sha256": "dc5b263c51621cfb745c0b574f80ee90652a8c63d3f732e6224b6fe64328312c",
+    "input_sha256": "7aabfec35c9676eb1cc7e4d5ca3983d320baab6329011a9325cf4073f127d432"
+  },
+  "19-sdk-android-add-payment-methods-card": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Android Mobile SDK v3 guide distinguishes launching a required 3D Secure challenge from resolving its outcome before server-side capture of an approved card order.",
+    "line": 206,
+    "text": "The `finishApproveOrder()` method carries the outcome after the buyer returns.",
+    "caveat": "Android opens the returned `payer-action` challenge URL without the PayPal page validation described for iOS. Merchants must contact their PayPal account team to enable ACDC for production traffic.",
+    "answer_sha256": "8469b0dab6f1e4dd834f7af2d7fc4ef4594a01bf91638853fc451a06403c6032",
+    "input_sha256": "d66cd05797b98a1464744c55201f9a2d85c4d4c74ac717a592a1a7c7f85e8c9d"
+  },
+  "20-sdk-android-add-payment-methods-payment-buttons": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Android Mobile SDK v3 guide requires developers to supply a content description for PayLaterButton, while PayPalButton and PayPalCreditButton set their own.",
+    "line": 72,
+    "text": "The `PayLaterButton` class does not set one, so add your own through `android:contentDescription` if you use it.",
+    "caveat": "The December 26, 2026 capture states that the payment-buttons module ships English strings only.",
+    "answer_sha256": "9733700af6ca92edbff223d807bda2828c3dea617399eb4e4a7e833d12073511",
+    "input_sha256": "349cfdb9f6c66dff1c26c361d255d3863a8d2f2e3d704a61f7b0473b4aa2980a"
+  },
+  "21-sdk-android-add-payment-methods-paypal-checkout": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Android Mobile SDK v3 guide supports Pay Later and PayPal Credit for one-time checkout and saving with purchase but excludes saving without purchase.",
+    "line": 298,
+    "text": "Pay Later and PayPal Credit support one-time checkout and save with purchase. They don't support save without purchase.",
+    "caveat": "App Switch requires a US merchant and buyer, an eligible integration, a physical device with the PayPal app, a matching buyer email and specified login settings. Production enablement requires contacting PayPal. Keep the v3 vault flow distinct from the separate unversioned save-without-purchase guide.",
+    "answer_sha256": "b2f4b8f597b26e81fa7cf8a58136c5a249710c5448d9015311129c772564ed99",
+    "input_sha256": "8f29d34af0e5aa956e9d2a166c94375ad39c502491030ccba78cbbee47b9e9a8"
+  },
+  "22-sdk-android-install-and-setup": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "For Android Mobile SDK v3 App Switch, PayPal requires at least one nonblank returnAppUrl or fallbackSchemeUrl and recommends registering both.",
+    "line": 78,
+    "text": "The SDK requires either `returnAppUrl` or `fallbackSchemeUrl`.",
+    "caveat": "The guide specifies v3 without an exact release. Card (ACDC) does not require App Links.",
+    "answer_sha256": "6fff23f45673168ade036eed0e8c908b764163d32d81436e8cfd18465bc0a645",
+    "input_sha256": "e1a4d581a94436f0dadac530fec30a7fa52db83b3fc5246365ce244760ad2c95"
+  },
+  "23-sdk-android-overview": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Android Mobile SDK v3.0.0 overview requires a PayPal session before checkout or vaulting and specifies the failure when it is missing, while card integrations skip that session.",
+    "line": 60,
+    "text": "Otherwise, the SDK returns a session-not-started error.",
+    "caveat": "The July capture covers a different, unversioned Android integration route and does not establish a migration to v3.0.0. SDK approval remains distinct from server-side order capture.",
+    "answer_sha256": "7dfbb1c1da3bd578855d347afab34c983a4fa31b3b69fd8ff04f10a252f85b60",
+    "input_sha256": "8927189c2fa931ecaee4526f59402a99167e704a40279d1749eb3dd32b1b2b4c"
+  },
+  "24-sdk-android-troubleshooting": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Android SDK v3.0.0 troubleshooting guide distinguishes checkout launch from the outcome returned by `finishStart(intent)` and requires separate handling for `null` and `NoResult`.",
+    "line": 72,
+    "text": "A `null` result, meaning no matching `start()` or `vault()` call in this process, is a distinct case from `NoResult` and needs its own branch.",
+    "caveat": "The December guide targets Mobile SDK v3.0.0 and does not establish behavior for the separately documented v3.2.0 release.",
+    "answer_sha256": "06b8c403e810c776abfd569c26c9d87eb5d371e83c6ba8030090cd83916cecea",
+    "input_sha256": "523db4f73d9f4630804aaf82c5b333d9c897fc75092fd278c07b5b7b3bff4345"
+  },
+  "25-sdk-android-update-android": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Android SDK v2.x to v3.0.0 migration requires a PayPal Checkout session before `start()` or `vault()` and moves return and cancel URLs from Orders v2 creation to the SDK for session-based checkout.",
+    "line": 34,
+    "text": "You must call `createPayPalSession()` before `start()` / `vault()`",
+    "caveat": "The `start()` callback reports only whether the checkout UI was presented. The checkout outcome arrives separately through `finishStart(intent)` in `onNewIntent`. Card (ACDC) retains its own client and result-type pattern.",
+    "answer_sha256": "c9466795c54b6a6eb700e26921196faaf78e477ae7c7c5dd431e29a2ddbcba45",
+    "input_sha256": "c2ae69b45f473690a96f508f4708f74d39c1c7106fb79c9322e83c666fe4e7d3"
+  },
+  "26-sdk-android-update-android-v2": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Android SDK v1-to-v2 migration guide requires explicit 3D Secure challenge handling, replaces listeners with sealed results and removes PayPal Native Payments.",
+    "line": 16,
+    "text": "SDK v2 replaces listener-based callbacks with sealed result types, requires you to present 3D Secure auth challenges, and removes PayPal Native Payments.",
+    "caveat": "The guide covers v2 migration only and does not establish v3 behavior. The country availability component is unrendered, so the capture supplies no supported market list.",
+    "answer_sha256": "1f31e34d9798c1f3af94a35ebf506577486f1fd5e66887e708d3698b7720f28c",
+    "input_sha256": "9e2b29307620941fcf64206fd58c0ebeac62a7976ef4a3ffba143d6f9d1ed3d8"
+  },
+  "27-sdk-ios-add-payment-methods-card": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The iOS Mobile SDK v3 card guide distinguishes SDK approval, which handles any required 3D Secure challenge, from server-side capture, which completes the payment.",
+    "line": 124,
+    "text": "After the SDK approves the order, capture it on your server to complete the payment.",
+    "caveat": "Merchants must build and validate their own card-entry UI and contact their PayPal account team to enable ACDC for production traffic.",
+    "answer_sha256": "8df4956dab1eff1f8282a708a8c85c3e0cbc13a31086456f068c1706cf353e15",
+    "input_sha256": "e81fb9715c2995ee806c6166ea1bdcf646f505405bced0a47f0b1560d1db4d0d"
+  },
+  "28-sdk-ios-add-payment-methods-payment-buttons": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The iOS guide distinguishes rendering a PayPal button without an order or session from starting checkout in the SwiftUI or UIKit tap handler.",
+    "line": 24,
+    "text": "The button renders without an order or session.",
+    "caveat": "The guide specifies PayPal Mobile SDK v3.0.0 and does not establish Pay Later or PayPal Credit eligibility.",
+    "answer_sha256": "87e311d4f4bd04fed9d7c8fa4f6d85096e7047ffe438cb7e80828e017a4fe3f6",
+    "input_sha256": "c5ad6e28a9b65b09b194081a49eef9261246dd2df197d5e33990678da92a78df"
+  },
+  "29-sdk-ios-add-payment-methods-paypal-checkout": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Mobile SDK v3 iOS PayPal Checkout guide supports Pay Later and PayPal Credit for one-time checkout and saving with a purchase but excludes saving without a purchase.",
+    "line": 250,
+    "text": "Both funding sources support one-time checkout and save with purchase. They don't support save without purchase.",
+    "caveat": "The guide specifies v3 without a minor version. Buyer identity is optional for session creation, but App Switch testing requires a matching email, a US merchant and buyer, an eligible integration and a configured physical device. Production App Switch requires PayPal account team enablement.",
+    "answer_sha256": "8a330fd557346193744c796b10fc450519fb8638194e8435e95ee8cf8a2e0ea9",
+    "input_sha256": "b7b5cf5c7776f905226e041d64e751289d4234c38af573256d78b4786a9e4a97"
+  },
+  "30-sdk-ios-install-and-setup": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The iOS Mobile SDK v3 guide specifies return-link setup for PayPal Checkout and exempts Card (ACDC) from Associated Domains and custom-scheme registration.",
+    "line": 93,
+    "text": "Card (ACDC) does not require Associated Domains or custom-scheme registration.",
+    "caveat": "PayPalURLConfig makes fallbackSchemeURL optional, but the guide recommends setting it because buyers cannot return to checkout if the Universal Link fails without a fallback.",
+    "answer_sha256": "f85a3b5ae9421aab40ebf92729f80865898370778289c33c4edb934a30872f0d",
+    "input_sha256": "9e44410c44f52fee981f5c21d6567a98ab5b57ecb30f319c3ee60c7b619ecb57"
+  },
+  "31-sdk-ios-overview": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The iOS Mobile SDK v3 overview requires a PayPal session before checkout or vaulting, while card payments skip that session.",
+    "line": 56,
+    "text": "Call `createPayPalSession()` before `start()` or `vault()` for PayPal. Otherwise, the SDK returns a session-not-started error.",
+    "caveat": "The July capture at /sdk/ios describes a separate delegate-based integration and does not establish v3 behavior or a migration path.",
+    "answer_sha256": "acba715e51c14af5e4cab3d639c9c37e7daa55d996044d66f618969ad311ec34",
+    "input_sha256": "db00964d4342b1bf41ad6a44f29ac855362fa91c132e56f789ddf70e007f96b6"
+  },
+  "32-sdk-ios-troubleshooting": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The iOS Mobile SDK v3.0.0 guide distinguishes Card 3D Secure URL validation for `approveOrder()`, which requires a genuine PayPal Helios `flow=3ds` page, from `vault()`, which checks only for `helios`.",
+    "line": 82,
+    "text": "it only confirms the URL contains `helios`, without also requiring `flow=3ds`.",
+    "caveat": "The December 26, 2026 guide identifies v3.0.0 and does not establish the same behavior for the separately ingested 3.2.0 package.",
+    "answer_sha256": "ce8efaf9b24418d102e3d314a5f10c3c10c0505ace34eaa6d65d33e34381718c",
+    "input_sha256": "60ebda924d9cfc6dda226e7b47533d388a194ad6972888e4c1856ef164721b79"
+  },
+  "33-sdk-ios-update-ios": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal iOS SDK topic fits this v2 to v3.0.0 migration guide because v3 PayPal Checkout requires session creation before starting checkout.",
+    "line": 33,
+    "text": "You must call `createPayPalSession(sessionType:userIdentity:urlConfig:userAction:)` before `start()`",
+    "caveat": "App Switch requires Universal Links. The custom fallback scheme is optional, and the SDK still handles `sdk.ios.paypal` internally for Card 3D Secure and the PayPal Checkout in-app browser fallback.",
+    "answer_sha256": "0784a8c6de84a3db6e4f3325a027fa90b2e8c8a8c93f1b580101bce3ef29e40c",
+    "input_sha256": "addaf8babdd9025ebdc16e263ed6df2bb57e32b3558558f08d0fc41eef648f8d"
+  },
+  "34-sdk-ios-update-ios-v2": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal iOS SDK v1-to-v2 migration guide distinguishes the renamed PayPal web checkout method from the unchanged card approval method and requires explicit cancellation handling in the error path.",
+    "line": 209,
+    "text": "In v2, it's renamed to `start(request:completion:)`. `CardClient` still uses `approveOrder`.",
+    "caveat": "The country availability component supplies no country list. The guide warns of async/await crashes on specified Xcode 16 and early iOS 18 beta combinations and affected Mac Catalyst configurations. The 2.0.0 beta-to-GA completion signature change applies only to beta integrations.",
+    "answer_sha256": "a33cf015eed7a3d5f982f498e68284e944a43f6d85d224ef4e69420af736c5e1",
+    "input_sha256": "e75283f2e64a4c19070c3d136c2baa50be30ae930b35f3c224df12246807848f"
+  },
+  "35-v5-pay-later-magento-2-paypal-gb": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The UK Magento 2.4.3 or later PayPal Express Checkout guide requires GBP and a one-time payment integration for Pay Later promotion but limits the Pay Later button to the US.",
+    "line": 55,
+    "text": "Only US **Pay Later** button is available.",
+    "caveat": "The UK examples do not establish UK button availability. Both captures retain the US-only restriction. December adds Pay in 30 Days, the GBP requirement and a warning about possible criminal sanctions for unauthorized financial promotions. The guide names the JavaScript SDK without specifying its version.",
+    "answer_sha256": "4d716a841c374fb73f529737a58b14f7c8508985001669ed00bf38236ecb342b",
+    "input_sha256": "e5a9709550173521fde1a0109065bfb50caaafd4bcae0f583b5e997fb4c71db0"
+  },
+  "36-v5-pay-later-magento-2-paypal-fr": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The French Magento PayPal Express Checkout guide requires Magento 2.4.3 or higher and distinguishes automatic Pay Later Messaging enablement for new merchants from manual enablement for existing merchants.",
+    "line": 22,
+    "text": "Pay Later Messaging is enabled for new merchants. If you're an existing merchant, enable the messaging.",
+    "caveat": "December includes Pay in 6, 12 or 24X alongside Pay in 4X for eligible French buyers. It omits the related July guide's US-only Pay Later button warning without confirming French button availability. The v5 route specifies no JavaScript SDK version in the body.",
+    "answer_sha256": "ac905cacd23e1dfc3acc99ced945d9eb9f8e61eca0f15e8eca0fcdd88346598f",
+    "input_sha256": "78ea9bda157a7537ef0dc92d127f7824068689e01897f91f544f608406049f16"
+  },
+  "37-payment-links-buttons-cross-sells": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December 26 Payment Links and Buttons v1 REST guide requires LINK mode for both primary and referenced payment links and warns that omitting cross_sells during a full PUT clears all cross-sells.",
+    "line": 33,
+    "text": "To clear all cross-sells, send `\"cross_sells\": []` or omit the field.",
+    "caveat": "",
+    "answer_sha256": "0ff404b232672450d30be476d4bd72ccb7ae3aa38744b036497dff66aef80184",
+    "input_sha256": "b9dbe0353f56c3b55798ed7fd04417a70a1fee5bb802f5d9e272c3f701681c72"
+  },
+  "38-payment-links-buttons-stacked-buttons": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "For stacked buttons in BUTTON mode, PUT replaces the entire payment resource and clears the label if customization is omitted.",
+    "line": 174,
+    "text": "If you omit `customization`, the API clears the label.",
+    "caveat": "The December stacked buttons guide documents HTML and React embed code despite the separate December API guide limiting support to payment links without button code. The sandbox examples specify no JavaScript SDK version and do not establish production availability.",
+    "answer_sha256": "d72a8d5c47a1ea2eecc618af08d9d6209fbfcc3e590826474c188ad99a062f33",
+    "input_sha256": "83e40b4cdbaaf686165414cc09c4c2913cdc6bd98f69028ec7ecf83cddf6fac5"
+  },
+  "39-payment-links-buttons-webhooks": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "For Payment Links and Buttons webhooks, PayPal sends no subsequent payment-completed event when a hold is released, so subscribers must poll captured payment details using the transaction ID to confirm completion.",
+    "line": 370,
+    "text": "When a hold is released, PayPal doesn't send the `CHECKOUT.PAYMENT-RESOURCE.PAYMENT-COMPLETED` event later for the same transaction",
+    "caveat": "Dashboard-created resources and resources created before webhook release are excluded. The webhook guide mentions buttons, but the separate December v1 API guide limits creation to payment links. No SDK version is specified.",
+    "answer_sha256": "08954592fcb47ec8391590d5f96330b30dc6c6ab4b7caecc18256a7087287f40",
+    "input_sha256": "8c608bedcfc36e3d13a1808f95b5f9942dec7066ae42b58a94531e8a3224ddda"
+  },
+  "40-subscriptions-choose-solution": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "PayPal Subscriptions supports manual, no-code management in the PayPal Business dashboard, while programmatic management through the REST API requires backend development and OAuth 2.0 authentication.",
+    "line": 52,
+    "text": "Requires backend development and REST API integration and OAuth 2.0 authentication",
+    "caveat": "The API integration link points to v6, but the comparison does not specify a JavaScript SDK version. Subscription volume recommendations are guidance, not eligibility limits.",
+    "answer_sha256": "db54a124bf4a86816a274ac1e2cd8d6a74897348b182da57bc669a1313d2c0ab",
+    "input_sha256": "42d4fcf9b983f6eaffeca4f2aef32ffb326e49ff01cb83026b762e9b2ad84894"
+  },
+  "41-subscriptions-dashboard-add-subscriptions": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The dashboard guide instructs merchants to test their customized subscription button with a sandbox buyer account and verify that the subscription appears as active in their PayPal account.",
+    "line": 37,
+    "text": "check that the subscription appears with an active status.",
+    "caveat": "The guide specifies no SDK version. Its sandbox test does not establish successful production checkout.",
+    "answer_sha256": "774346f2d9b53cc168a9275ef3957fa8fe85855d45ffd5d54d894fda60003932",
+    "input_sha256": "f2e447fb5925bfcbe6bdb8ee4ee6b738c627bc3cc9f03d00161a75251900100a"
+  },
+  "42-subscriptions-dashboard-customize-subscription-button": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal Subscriptions dashboard guide directs merchants to select Turn Plan On for the chosen plan before customizing the checkout button and copying its code.",
+    "line": 24,
+    "text": "Select the plan you want to customize and select **Turn Plan On**.",
+    "caveat": "The guide requires a PayPal business account and specifies no SDK version. Only Default App is available by default when choosing API credentials.",
+    "answer_sha256": "cb54b8742fa5437aabf3f2b943c4b32f001ef2131f6ed36e4d13ab6c709c4ded",
+    "input_sha256": "a1e5d7b1a55f68d6a545fd6088fbc535abdfd7689f37d9e38ffd13c0e4e9710d"
+  },
+  "43-subscriptions-dashboard-use-dashboard": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "In the PayPal Business dashboard, saving a draft leaves a subscription plan unpublished, while turning it on allows subscribers to sign up.",
+    "line": 86,
+    "text": "Publish the plan so subscribers can sign up.",
+    "caveat": "The guide requires a PayPal Business account and covers no-code dashboard setup without specifying an SDK version.",
+    "answer_sha256": "557027bd465468a41adb6ab9c298fba654a2d822d93a3edd2d787baa76c636c5",
+    "input_sha256": "dc1caba902be034e8dab3f1800fdbddb493ccaf70b3eda381df5e0ba489cb04d"
+  },
+  "44-subscriptions-integrate-v5": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December guide limits JavaScript SDK v5 to maintaining or troubleshooting existing PayPal Subscriptions integrations and recommends v6 for new integrations.",
+    "line": 18,
+    "text": "This v5 integration is for troubleshooting or maintaining existing integrations only.",
+    "caveat": "The July guide used an unversioned URL and lacked the SDK warning. The December v5 guide also identifies onShippingChange, onShippingAddressChange and onShippingOptionsChange as incompatible with Subscriptions.",
+    "answer_sha256": "4172070475c886d19401f3c13cd4c4375e77ea3be32deddb88eaeaf70cdd0559",
+    "input_sha256": "d73bbfe193209ef3ece1e5bdbd636d8101c3ebd83a440121cf7092200fb5ce74"
+  },
+  "45-subscriptions-integrate-v6": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "For JavaScript SDK v6 subscriptions, the merchant’s server creates the subscription and must verify ACTIVE status after buyer approval before fulfillment.",
+    "line": 43,
+    "text": "Your server verifies the subscription status is `ACTIVE`, then fulfills.",
+    "caveat": "In v6, `paypal-billing-agreements` is deprecated in favor of `paypal-subscriptions`. Pass the creation promise to `session.start()` without awaiting it first to avoid popup blocking. Flows that include Fastlane use `clientToken` instead of `clientId`.",
+    "answer_sha256": "fbe1c62f829d11cd2c9407b3d7ef19e4d5b3121d4e6206fe7082954e3117ba0e",
+    "input_sha256": "35245fc99b0ad09bbd5445011dc0ea49d1bc1b03356889d51ed3a339635ab1dd"
+  },
+  "46-api-payouts": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December v1 Payouts API guide instructs senders to reuse the same batch ID within 30 days when retrying after a server error.",
+    "line": 138,
+    "text": "send the request again with the same `sender_batch_id` within 30 days.",
+    "caveat": "December recommends the Payouts SDK without specifying a version and warns of conversion fees and country restrictions. Its US-only Venmo wallet row permits PHONE, EMAIL or USER_HANDLE despite the recipient type row directing senders to use USER_HANDLE. The separate July guide specifies a US mobile number and a note.",
+    "answer_sha256": "315df8872dd14a68b24cf83dbc565692a3db4286af933a951e7a40742cce76b5",
+    "input_sha256": "fff1fcda7f5f9ba87eaff88246930ebdec6616de2fe69bd1892567802067bd70"
+  },
+  "47-api-payouts-customize": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December Payouts API guide distinguishes duplicate batch rejection within 30 days from retries after HTTP 5xx errors that reuse the original sender_batch_id.",
+    "line": 160,
+    "text": "If you reuse a `sender_batch_id` from the last 30 days, the API rejects the request and returns an error with a HATEOAS link to the original batch.",
+    "caveat": "December describes automatic conversion with fees for any supported currency even without a balance in that currency. July’s separate Standard guide limits this to certain currencies, and the existing concept mentions manual transfers for some. December documents REST v1 endpoints without specifying an SDK version.",
+    "answer_sha256": "8335cbdbb39733b3b50c0957bc03e725a0e69b62e16e5473349bb0b877c78954",
+    "input_sha256": "88686e88efd8b7b5ce0005e94a8b082b15c499a1e81307cf9b706e34575d2a99"
+  },
+  "48-api-payouts-test-go-live": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The Payouts API guide covers sandbox simulations and live deployment and directs developers to retrieve the failed payout object with GET because webhook resources omit error objects.",
+    "line": 337,
+    "text": "Webhook resources don't contain error objects.",
+    "caveat": "December and the related July guide both show v1 REST calls and specify no JavaScript SDK version. The POST limit of 400 has no stated time window. The item detail test table mixes payouts-item and payouts-items paths, and the simulation links contain v5/standard despite the v1 examples.",
+    "answer_sha256": "73b880a6ece04d559e5396ee00baec2d04c94030b8f75924a6f8088fb2d7b533",
+    "input_sha256": "9ddfe280938cd75ca99faf01d77156c7d237a708ee05c506a6fb9bd93196019b"
+  },
+  "49-payouts-use-payouts-cancel-reverse-payouts": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "PayPal cannot reverse payments sent to an incorrect email address or phone number, but the payer can cancel an UNCLAIMED payout item and create a new payout with corrected recipient details.",
+    "line": 97,
+    "text": "PayPal cannot reverse payments that a payer sends to an incorrect email address or phone number.",
+    "caveat": "The sandbox example shows RETURNED, while the documented success condition is HTTP 200 OK with payout item details.",
+    "answer_sha256": "19ee65cfd1df683228f4e72b8a95d61c3246d3aa97190b9be024f2903cd9290b",
+    "input_sha256": "240e288228a38c67bc3aa44d268adc5478f616bf18fea0a4ca69d570b9f7f7b7"
+  },
+  "50-payouts-use-payouts-customize-customize-web-ui": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December PayPal Payouts Web UI guide requires one input file per payout currency and lets Business accounts enable an approval flow that bars creators from approving their own payouts.",
+    "line": 44,
+    "text": "The user who creates a payout can't approve the same payout.",
+    "caveat": "Payouts can use supported currencies even without a balance in that currency. PayPal displays conversion fees and exchange details after validating each file. The July URL covers transaction searches and reports, so it does not establish a migration. No SDK version applies to these Web UI procedures.",
+    "answer_sha256": "d0c0488fa94508ac8ea4f480aecc691588ebc61594d85aa9aeffdc377719f8db",
+    "input_sha256": "777a710530aeeb40e497da63d3d8946a9b7189d05e20f1ae31c2f8072f1c7938"
+  },
+  "51-payouts-use-payouts-overview": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal Payouts guide specifies sender access and funding prerequisites and restricts Venmo payouts to the US and US dollars.",
+    "line": 40,
+    "text": "Venmo payouts are available in the US and in US dollars only.",
+    "caveat": "December lists 90+ countries versus 96 in the separate July Standard Payouts guide and omits July’s integration options. These differences do not establish a migration or reduced availability. Only certain currencies support payments without a matching currency balance.",
+    "answer_sha256": "0c527fcd449a0c7d2b52282c4bbd53df169e055aa91c087f8d05fca8e77189b8",
+    "input_sha256": "d0ba8658b48fe3664729ffa5df6bc5a30428eafb13aa37e4aac51fd593ff00ee"
+  },
+  "52-payouts-use-payouts-plan-your-integration": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The PayPal Payouts guide helps businesses choose between manual dashboard uploads, large-batch SFTP transfers and API automation based on payout volume, frequency and technical expertise.",
+    "line": 25,
+    "text": "Requires some technical skill to set up and manage SFTP.",
+    "caveat": "The December guide specifies SFTP to PayPal's DropZone for large-batch transfers, while the topic page lists FTP. The guide gives usage recommendations and specifies no SDK version.",
+    "answer_sha256": "a14a2c32ce1622af7ee72b3d9b8618dfadeb6485ca3f5be10cc9c83410aedda8",
+    "input_sha256": "66149d73359ffd3aac29399f9b0bf67a7765eddfa2abf024881210318bcbc26e"
+  },
+  "53-payouts-use-payouts-send-money-use-large-batch-file-transfer": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "For PayPal Payouts via DropZone SFTP, an ACK confirms readiness for processing, while the Interim report shows payment results and the Final report covers unclaimed payments 31 days later.",
+    "line": 91,
+    "text": "File is ready for processing.",
+    "caveat": "December gives conflicting email subject limits of 256 and 255 characters and reference ID limits of 30 and 63 characters. Its item table allows PAYOUT_VENMO, but INVALID_FIRST_COLUMN specifies PAYOUT only. July’s unlimited recipient count, 500,000-record parts and seven-day duplicate-content check are absent from December. No SDK version governs this file-transfer guide.",
+    "answer_sha256": "2a6f0beff3483f9cb20554be0c8c66b64e6970349c4e422024a592a7d04b70bf",
+    "input_sha256": "8a4814fb955edc62ca9a0a3c9638a726f82395fa42ab879ef5100cb2a2d7f9c3"
+  },
+  "54-payouts-use-payouts-send-money-use-web-ui": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December Payouts Web UI guide distinguishes file submission from required approver authorization when a business account has a payout approval flow configured.",
+    "line": 81,
+    "text": "If you have set up a payout approval flow for your business account, PayPal sends the payout for approval and an approver must approve it.",
+    "caveat": "December specifies a different upload menu from July. Its sample rows have unequal column counts and show a Venmo email despite the field table specifying a US mobile number or Venmo handle.",
+    "answer_sha256": "c10940547641dff3f5183e86b5bf560917cc6eb626ece4860a2a9dfacd4683e3",
+    "input_sha256": "7445c472175b5dfdb487631c003d4068eb346649e79d0f3ec3ccf2f46d8b5125"
+  },
+  "55-payouts-use-payouts-set-up": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The guide distinguishes Payouts API sandbox testing from live use, which requires a verified PayPal Business account and a separate request for Payouts activation.",
+    "line": 89,
+    "text": "[Contact PayPal support](https://www.paypal.com/payoutsweb/landing) to enable Payouts on your account.",
+    "caveat": "The December guide permits linking either a bank account or a credit card for live verification and describes transferring funds to the PayPal balance. It specifies no SDK version.",
+    "answer_sha256": "511dc60754d644bee3d78ff8f3486b1839380574bcde343ff9af77fb205a9855",
+    "input_sha256": "1183d47e3451465ca400ac441fe57ac46bc7d509ec0f831c473b3cd936150e36"
+  },
+  "56-payouts-use-payouts-venmo": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The US-only Venmo payout guide belongs under PayPal Payouts and warns that a blank Recipient Wallet cell in a Payouts Web file defaults to PayPal.",
+    "line": 90,
+    "text": "If you leave a cell blank, **Recipient Wallet** defaults to PayPal.",
+    "caveat": "July documents the same default at a different URL. December specifies no SDK version and does not establish a USD-only restriction or a universal mobile-number requirement. Both captures wrap the CSV example in braces.",
+    "answer_sha256": "8bcbc2e4edaa80c2358dbd866c596634068aba81da64960ee583aac970e88c27",
+    "input_sha256": "32519800ab58e314497ef1e327b6966a545267b39ad33e2a7b925de992cef070"
+  },
+  "57-payouts-use-payouts-view-transactions": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December PayPal Payouts guide requires PayPal to enable settlements and transaction details reports for Business accounts and excludes declined payments from both reports.",
+    "line": 54,
+    "text": "It includes details of sent and refunded payouts but excludes declined payments.",
+    "caveat": "December documents CSV and TXT log downloads despite malformed emphasis markup, while July describes a BatchLog.txt dialog at a different URL. Both include exchange rates, fees and totals in both currencies when conversion was required. December distinguishes failed cancellation from an already cancelled item, which July conflates. No SDK version governs this account-based guide.",
+    "answer_sha256": "3335aaedbcd643e81c60487748509134594732ac0afcb8dc18131d3a12cff5f0",
+    "input_sha256": "dfe630c32abb1de6838a5b30fe98546e9b4ddccf29bce9750bd7405c327b81fb"
+  },
+  "58-platforms-checkout-apm-reference-lifecycle": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "For Platforms APM checkout, PayPal automatically reverses approved orders left uncaptured for three hours, and only the CHECKOUT.PAYMENT-APPROVAL.REVERSED webhook reports that status.",
+    "line": 84,
+    "text": "PayPal automatically reverses an order when you don't capture an approved order within 3 hours.",
+    "caveat": "The guide specifies no JavaScript SDK version. The SDK redirects the payer automatically, while Orders API-only integrations use the payer-action link. Order completion alone does not establish successful capture or permit fulfillment.",
+    "answer_sha256": "654dcf5f7981e9be26ec396bd6a03942ba7a095fc66dad3a0223f815d5be0165",
+    "input_sha256": "27a80830bdea189efc15237d8a70413e88d4184a3ad6c8a12ab07a28b7ea1056"
+  },
+  "59-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The US-only JavaScript SDK v5 guide covers saving Venmo without a purchase and requires the server to exchange the payer-approved setup token for a permanent payment token.",
+    "line": 313,
+    "text": "Exchange the approved setup token for a permanent payment token.",
+    "caveat": "SDK v6 uses different client integration and callback payloads. The combined back-end sample uses MERCHANT with platform-only headers, while the separate platform setup example uses PLATFORM. PayPal requires Risk Data Acquisition for subsequent charges and warns that missing risk data makes declines likely.",
+    "answer_sha256": "c042694aac5884abe6ce94febfffbc7b66362870c72a9985a18d37a3af4c72e2",
+    "input_sha256": "e3300c72789a34cecfda31c8fa3e017a9d9b34d0f32040b5e59f3e6c90ad5eaa"
+  },
+  "60-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The JavaScript SDK v6 guide explains how platforms and marketplaces save Venmo accounts in a seller’s vault without a purchase and exchange the setup token after payer approval.",
+    "line": 64,
+    "text": "The `start()` method resolves when the setup token exists, not when the payer approves. Approval arrives in `onApprove`.",
+    "caveat": "Venmo is US-only. The optional eligibility check requires a client token. Sandbox testing requires `sandboxSupport` and does not support subsequent purchases with saved Venmo tokens.",
+    "answer_sha256": "e3d560749b89fe65f6ff5baf0ee6e88bdee3162fc9f5fe323895840aba90bc00",
+    "input_sha256": "29faf77358ed83c6d89b22525ecc31ca0c9a59f0b2c7676974cecd93e7f7c498"
+  },
+  "61-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "PayPal Vault is the appropriate route for this US-only server-to-server Venmo guide, which requires checking payer approval before exchanging a setup token for a permanent payment token without an initial purchase.",
+    "line": 211,
+    "text": "Before you create a payment token, call `GET /v3/vault/setup-tokens/{SETUP-TOKEN-ID}` to check the status of the setup token.",
+    "caveat": "JavaScript SDK v5 is a separate integration. PayPal requires RDA and specifies a matching FraudNet session CMID for customer-initiated charges on saved Venmo tokens. Sandbox does not support subsequent purchases with saved Venmo tokens.",
+    "answer_sha256": "50a690778c963eba52a8b202858be83bb96bba677e73799dc34347f2dbbbef8e",
+    "input_sha256": "afee42b89cc32cf952921177c8f671c825924ad97f2212d60a0517af6b34d349"
+  },
+  "62-platforms-checkout-standard-customize-card-form-submit-button": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The December 26 guide documents custom card form submission worldwide for PayPal Checkout with JavaScript SDK v5 and explicitly excludes Advanced Credit and Debit Card Payments.",
+    "line": 30,
+    "text": "This customization doesn't apply to Advanced Credit and Debit Card Payments.",
+    "caveat": "Hiding the Pay button requires `expandCardForm` set to `true` and a replacement button that calls `submitCardForm()` on the object returned by `paypal.Buttons()`. The promise resolves without a value, so verify approval and server-side capture separately.",
+    "answer_sha256": "7e8edbaa26d34347031e3a6e653f354d0d4032b7373f8549f3b27dbfebc7a18d",
+    "input_sha256": "aeea42e879a32f11161d9ef7eb98640ba429bbc746b9bcdc121607e5cb2acd69"
+  },
+  "63-platforms-overview": {
+    "disposition": "source_required",
+    "route_ok": true,
+    "reason": "The platform overview explains how platforms can charge commissions on transactions they facilitate for sellers and explicitly excludes first-party integrations from platform fee support.",
+    "line": 100,
+    "text": "First-party integrations don't support platform fees.",
+    "caveat": "The December 26, 2026 capture specifies no SDK version. Sandbox testing uses a standard developer account, while going live requires platform or marketplace approval. PayPal must enable partner fee refunds for the partner account.",
+    "answer_sha256": "212c1e919a33b4c3600c39f74c6d87c38d5e82fffbf7d8d136151eace4e043c6",
+    "input_sha256": "7352ba6519e5c30dcbc1eb0de6772c06c2c4e5b477c0515661a3a530621d8f09"
+  }
+}

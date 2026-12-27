@@ -1,0 +1,52 @@
+{
+  "job_id": "39-kredivo-orders-v2-api",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Integrate Kredivo using the Orders v2 API\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/kredivo/orders-v2-api\"\nraw_files:\n  - \"paypal-new/kredivo/orders-v2-api-2026-12-26.md\"\ntags: [paypal, apm]\n---\n\n## Overview\n\nThe December 26, 2026 Kredivo Orders v2 guide covers server-side checkout for payers in Indonesia using IDR. Onboard sellers before accepting payments. Progressive onboarding and refunds are unsupported (lines 15–26).\n\nCollect the payer’s full name, email and phone. Create a `CAPTURE` order with `payment_source.kredivo` and `ORDER_COMPLETE_ON_PAYMENT_APPROVAL` for automatic capture. Redirect the payer using the returned `payer-action` link (lines 32–36, 92, 128, 201).\n\nThe payer may never return. Verify webhook signatures on the server and fulfill only once on `PAYMENT.CAPTURE.COMPLETED`. For a missed or delayed webhook, the guide also describes fallback polling and requires a `COMPLETED` capture before fulfillment. Order status alone is insufficient (lines 28, 134–146, 178–192).\n\n## Integration detail\n\nMatch capture completion and decline webhooks to the order using `resource.supplementary_data.related_ids.order_id`. For `CHECKOUT.ORDER.DECLINED`, use `resource.id` and inspect `most_recent_errors`. If capture fails, ask the payer to start a new order (lines 138–146).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-apm]]\n\n## Raw Sources\n\n- [[raw/paypal-new/kredivo/orders-v2-api-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "Kredivo doesn't support refunds, so this page doesn't cover them.",
+      "location": "line 17"
+    },
+    {
+      "text": "Onboard the seller for Kredivo before they accept payments.",
+      "location": "line 21"
+    },
+    {
+      "text": "Set `intent` to `CAPTURE`, set `processing_instruction` to `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`, and pass a `payment_source.kredivo` object.",
+      "location": "line 36"
+    },
+    {
+      "text": "Don't fulfill the order until you receive the `PAYMENT.CAPTURE.COMPLETED` webhook.",
+      "location": "line 28"
+    },
+    {
+      "text": "Check `purchase_units[].payments.captures[].status`, not just the order status.",
+      "location": "line 188"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "39-paypal-apm",
+        "target_path": "wiki/concepts/paypal-apm.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-kredivo-orders-v2-api]] - 2026-12-26 · Kredivo Orders v2 server integration for onboarded sellers accepting IDR from payers in Indonesia, with automatic capture after approval, verified capture completion before fulfillment and no refunds",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/kredivo/orders-v2-api-2026-12-26.md",
+  "raw_sha256": "fa02340016c451c29b27a201ee24a7f0b41ea9ade8bcf632bfcbc1056400a1e8",
+  "status": "candidate_ready"
+}
