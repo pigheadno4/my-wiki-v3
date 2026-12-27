@@ -2,9 +2,15 @@
 title: "GitHub changelog: Adyen/adyen-web"
 type: source
 date_ingested: 2026-07-26
-date_updated: 2026-12-05
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-web/snapshots/2026-12-27-1bff093/manifest.json"
+  - "github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/manifest.json"
+  - "github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/manifest.json"
+  - "github/adyen/adyen-web/snapshots/2026-12-27-b564e6a/manifest.json"
+  - "github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/manifest.json"
+  - "github/adyen/adyen-web/releases/adyen-web/6.50.0/2026-12-27/manifest.json"
   - "github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json"
   - "github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/manifest.json"
   - "github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json"
@@ -36,6 +42,29 @@ tags: [adyen, checkout, web-sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `Adyen/adyen-web`. Cumulative implementation knowledge belongs in [[source-github-adyen-web]] and the linked immutable snapshots.
+
+## `@adyen/adyen-web@6.51.0` (2026-12-16)
+
+`@adyen/adyen-web@6.50.0` -> `@adyen/adyen-web@6.51.0` at `1bff093b2b61639be8d3a276839d16cae0a79d01`. Delta ingest on 2026-12-27 after completing 6.50.0, with focused reading and 16 same-SHA supplements.
+
+**Changes:** [UIElement](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/UIElement/UIElement.tsx) falls back to the payment method's configured disclaimer when the merchant message is blank or absent. Embedded and standalone [Click to Pay](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.tsx) now display it. The [BECS form](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/BECS/components/BECSComponent.tsx) links the agreement before confirmation. Long Pay labels wrap.
+
+**Upgrade checks:** Review blank overrides, HTTPS links, custom buttons, Click to Pay visibility, mandate translations and fixed-height CSS. See the 6.51.0 section of [[source-github-adyen-web]], [[adyen-web-disclaimers]], [[adyen-becs-direct-debit]] and [[adyen-online-payments]].
+
+> [!warning] Contradiction
+> The [release notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/release-notes.md) describe Stylelint 18.0.0. The tagged [library manifest](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-1bff093/files/packages/lib/package.json) pins `stylelint` 18.1.0 and `stylelint-config-standard-scss` 18.0.0. Use the manifest for the development dependencies. Neither change is a checkout runtime upgrade.
+
+**Evidence:** [snapshot](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-1bff093/manifest.json), [release record](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/release-notes.md), [16 supplemental files](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/manifest.json), [attachment](../../../../tracking/github/repos/adyen/adyen-web/evidence-attachments/github-afb9d3a0e05c1d628625/attachment.json), [comparison](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.50.0--6.51.0/comparison.json), [patch](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.50.0--6.51.0/diff.patch).
+
+## `@adyen/adyen-web@6.50.0` (2026-12-08)
+
+`@adyen/adyen-web@6.49.0` -> `@adyen/adyen-web@6.50.0` at `b564e6a0ad2af9cef92bff70f069467db779e05b`. Full additive ingest on 2026-12-27 with focused reading and 32 exact-SHA supplements. The new direct debit flow warranted full mode despite the generated delta suggestion.
+
+**Changes:** [BECS](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/BECS/BECS.tsx) adds an Australian mandate form and a separate result view. [Secured Fields](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProviderHandlers.ts) adds load and configuration timeout analytics (`504` and `505`) alongside the existing iframe-reported `503`. Postcode and IBAN validation, Donation and Voucher links, and Bento v2 theme variables also change.
+
+**Upgrade checks:** Keep `shopperEmail` outside `paymentMethod`, preserve leading zeros and distinguish result presentation from payment outcome. Separate frame diagnostics from declines. Review client validation and custom button colors. See the 6.50.0 section of [[source-github-adyen-web]], [[adyen-becs-direct-debit]], [[adyen-online-payments]] and [[adyen-giving]].
+
+**Evidence:** [snapshot](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-b564e6a/manifest.json), [release record](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.50.0/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.50.0/2026-12-27/release-notes.md), [32 supplemental files](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/manifest.json), [attachment](../../../../tracking/github/repos/adyen/adyen-web/evidence-attachments/github-d0fb0fe98867ea06ed23/attachment.json), [comparison](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.49.0--6.50.0/comparison.json), [patch](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.49.0--6.50.0/diff.patch).
 
 ## `@adyen/adyen-web@6.49.0` (2026-12-02)
 

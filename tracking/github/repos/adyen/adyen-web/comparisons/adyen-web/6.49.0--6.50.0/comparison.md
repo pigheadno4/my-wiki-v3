@@ -1,0 +1,167 @@
+# GitHub package comparison
+
+- Repository: `adyen/adyen-web`
+- Package: `@adyen/adyen-web`
+- From: `6.49.0` (`75f5e714266df596f14eb7246954ccca88497d3a`)
+- To: `6.50.0` (`b564e6a0ad2af9cef92bff70f069467db779e05b`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `packages/lib/.size-limit.cjs`
+- `packages/lib/.storybook/main.ts`
+- `packages/lib/CHANGELOG.md`
+- `packages/lib/package.json`
+- `packages/lib/src/components/AGENTS.md`
+- `packages/lib/src/components/BECS/BECS.module.scss`
+- `packages/lib/src/components/BECS/BECS.test.tsx`
+- `packages/lib/src/components/BECS/BECS.tsx`
+- `packages/lib/src/components/BECS/components/BECSComponent.tsx`
+- `packages/lib/src/components/BECS/components/BECSResult.tsx`
+- `packages/lib/src/components/BECS/components/validate.ts`
+- `packages/lib/src/components/BECS/constants.ts`
+- `packages/lib/src/components/BECS/index.ts`
+- `packages/lib/src/components/BECS/stories/BECS.stories.tsx`
+- `packages/lib/src/components/BECS/types.ts`
+- `packages/lib/src/components/Card/components/CardInput/CardInput.test.tsx`
+- `packages/lib/src/components/Donation/components/CampaignContent.test.tsx`
+- `packages/lib/src/components/Donation/components/CampaignContent.tsx`
+- `packages/lib/src/components/components-map.ts`
+- `packages/lib/src/components/components-name-map.ts`
+- `packages/lib/src/components/index.ts`
+- `packages/lib/src/components/internal/Address/Address.stories.tsx`
+- `packages/lib/src/components/internal/Address/Address.test.tsx`
+- `packages/lib/src/components/internal/Address/validate.formats.ts`
+- `packages/lib/src/components/internal/Address/validate.test.ts`
+- `packages/lib/src/components/internal/Address/validate.ts`
+- `packages/lib/src/components/internal/Alert/Alert.scss`
+- `packages/lib/src/components/internal/Alert/Alert.stories.scss`
+- `packages/lib/src/components/internal/Alert/Alert.stories.tsx`
+- `packages/lib/src/components/internal/Await/Await.tsx`
+- `packages/lib/src/components/internal/Await/components/AwaitFinalState.tsx`
+- `packages/lib/src/components/internal/BrandIcons/BrandIcons.stories.tsx`
+- `packages/lib/src/components/internal/Button/Button.scss`
+- `packages/lib/src/components/internal/Button/Button.stories.scss`
+- `packages/lib/src/components/internal/Button/Button.stories.tsx`
+- `packages/lib/src/components/internal/FormFields/Select/Select.stories.tsx`
+- `packages/lib/src/components/internal/IbanInput/specifications.ts`
+- `packages/lib/src/components/internal/IbanInput/validate.test.ts`
+- `packages/lib/src/components/internal/IbanInput/validate.ts`
+- `packages/lib/src/components/internal/PhoneInput/PhoneInput.stories.tsx`
+- `packages/lib/src/components/internal/QRLoader/QRLoader.scss`
+- `packages/lib/src/components/internal/QRLoader/QRLoader.tsx`
+- `packages/lib/src/components/internal/QRLoader/components/QRFinalState.tsx`
+- `packages/lib/src/components/internal/ResultPanel/ResultPanel.module.scss`
+- `packages/lib/src/components/internal/ResultPanel/ResultPanel.test.tsx`
+- `packages/lib/src/components/internal/ResultPanel/ResultPanel.tsx`
+- `packages/lib/src/components/internal/ResultPanel/index.ts`
+- `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.test.tsx`
+- `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.ts`
+- `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProviderHandlers.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/configureCallbacks.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/createSecuredFields.test.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/createSecuredFields.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/CSF/types.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/securedField/AbstractSecuredField.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.test.ts`
+- `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.ts`
+- `packages/lib/src/components/internal/SegmentedControl/SegmentedControl.stories.tsx`
+- `packages/lib/src/components/internal/Spinner/Spinner.stories.tsx`
+- `packages/lib/src/components/internal/Tag/Tag.stories.tsx`
+- `packages/lib/src/components/internal/Tag/TagList.stories.tsx`
+- `packages/lib/src/components/internal/Timeline/Timeline.scss`
+- `packages/lib/src/components/internal/Timeline/Timeline.stories.tsx`
+- `packages/lib/src/components/internal/Toggle/Toggle.scss`
+- `packages/lib/src/components/internal/Toggle/Toggle.stories.scss`
+- `packages/lib/src/components/internal/Toggle/Toggle.stories.tsx`
+- `packages/lib/src/components/internal/Toggle/Toggle.test.tsx`
+- `packages/lib/src/components/internal/Toggle/Toggle.tsx`
+- `packages/lib/src/components/internal/Voucher/Voucher.test.tsx`
+- `packages/lib/src/components/internal/Voucher/Voucher.tsx`
+- `packages/lib/src/components/tx-variants.ts`
+- `packages/lib/src/core/Analytics/events/AnalyticsErrorEvent.ts`
+- `packages/lib/src/styles/README.md`
+- `packages/lib/src/styles/variable-generator.scss`
+- `packages/lib/storybook/stories/design-tokens/BentoV1ToV2.scss`
+- `packages/lib/storybook/stories/design-tokens/BentoV1ToV2.stories.tsx`
+- `packages/lib/storybook/stories/design-tokens/bento-v1-to-v2.ts`
+
+## Upstream changes
+
+- `modified`: `packages/lib/.size-limit.cjs`
+- `modified`: `packages/lib/.storybook/main.ts`
+- `modified`: `packages/lib/CHANGELOG.md`
+- `modified`: `packages/lib/package.json`
+- `modified`: `packages/lib/src/components/AGENTS.md`
+- `added`: `packages/lib/src/components/BECS/BECS.module.scss`
+- `added`: `packages/lib/src/components/BECS/BECS.test.tsx`
+- `added`: `packages/lib/src/components/BECS/BECS.tsx`
+- `added`: `packages/lib/src/components/BECS/components/BECSComponent.tsx`
+- `added`: `packages/lib/src/components/BECS/components/BECSResult.tsx`
+- `added`: `packages/lib/src/components/BECS/components/validate.ts`
+- `added`: `packages/lib/src/components/BECS/constants.ts`
+- `added`: `packages/lib/src/components/BECS/index.ts`
+- `added`: `packages/lib/src/components/BECS/stories/BECS.stories.tsx`
+- `added`: `packages/lib/src/components/BECS/types.ts`
+- `modified`: `packages/lib/src/components/Card/components/CardInput/CardInput.test.tsx`
+- `added`: `packages/lib/src/components/Donation/components/CampaignContent.test.tsx`
+- `modified`: `packages/lib/src/components/Donation/components/CampaignContent.tsx`
+- `modified`: `packages/lib/src/components/components-map.ts`
+- `modified`: `packages/lib/src/components/components-name-map.ts`
+- `modified`: `packages/lib/src/components/index.ts`
+- `modified`: `packages/lib/src/components/internal/Address/Address.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Address/Address.test.tsx`
+- `modified`: `packages/lib/src/components/internal/Address/validate.formats.ts`
+- `modified`: `packages/lib/src/components/internal/Address/validate.test.ts`
+- `modified`: `packages/lib/src/components/internal/Address/validate.ts`
+- `modified`: `packages/lib/src/components/internal/Alert/Alert.scss`
+- `added`: `packages/lib/src/components/internal/Alert/Alert.stories.scss`
+- `modified`: `packages/lib/src/components/internal/Alert/Alert.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Await/Await.tsx`
+- `deleted`: `packages/lib/src/components/internal/Await/components/AwaitFinalState.tsx`
+- `modified`: `packages/lib/src/components/internal/BrandIcons/BrandIcons.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Button/Button.scss`
+- `added`: `packages/lib/src/components/internal/Button/Button.stories.scss`
+- `modified`: `packages/lib/src/components/internal/Button/Button.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/FormFields/Select/Select.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/IbanInput/specifications.ts`
+- `modified`: `packages/lib/src/components/internal/IbanInput/validate.test.ts`
+- `modified`: `packages/lib/src/components/internal/IbanInput/validate.ts`
+- `modified`: `packages/lib/src/components/internal/PhoneInput/PhoneInput.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/QRLoader/QRLoader.scss`
+- `modified`: `packages/lib/src/components/internal/QRLoader/QRLoader.tsx`
+- `deleted`: `packages/lib/src/components/internal/QRLoader/components/QRFinalState.tsx`
+- `added`: `packages/lib/src/components/internal/ResultPanel/ResultPanel.module.scss`
+- `added`: `packages/lib/src/components/internal/ResultPanel/ResultPanel.test.tsx`
+- `added`: `packages/lib/src/components/internal/ResultPanel/ResultPanel.tsx`
+- `added`: `packages/lib/src/components/internal/ResultPanel/index.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.test.tsx`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProviderHandlers.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/configureCallbacks.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/createSecuredFields.test.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/extensions/createSecuredFields.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/CSF/types.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/securedField/AbstractSecuredField.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.test.ts`
+- `modified`: `packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.ts`
+- `modified`: `packages/lib/src/components/internal/SegmentedControl/SegmentedControl.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Spinner/Spinner.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Tag/Tag.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Tag/TagList.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Timeline/Timeline.scss`
+- `modified`: `packages/lib/src/components/internal/Timeline/Timeline.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Toggle/Toggle.scss`
+- `added`: `packages/lib/src/components/internal/Toggle/Toggle.stories.scss`
+- `modified`: `packages/lib/src/components/internal/Toggle/Toggle.stories.tsx`
+- `modified`: `packages/lib/src/components/internal/Toggle/Toggle.test.tsx`
+- `modified`: `packages/lib/src/components/internal/Toggle/Toggle.tsx`
+- `modified`: `packages/lib/src/components/internal/Voucher/Voucher.test.tsx`
+- `modified`: `packages/lib/src/components/internal/Voucher/Voucher.tsx`
+- `modified`: `packages/lib/src/components/tx-variants.ts`
+- `modified`: `packages/lib/src/core/Analytics/events/AnalyticsErrorEvent.ts`
+- `added`: `packages/lib/src/styles/README.md`
+- `modified`: `packages/lib/src/styles/variable-generator.scss`
+- `added`: `packages/lib/storybook/stories/design-tokens/BentoV1ToV2.scss`
+- `added`: `packages/lib/storybook/stories/design-tokens/BentoV1ToV2.stories.tsx`
+- `added`: `packages/lib/storybook/stories/design-tokens/bento-v1-to-v2.ts`

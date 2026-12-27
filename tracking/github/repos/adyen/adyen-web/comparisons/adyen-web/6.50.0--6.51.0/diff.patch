@@ -1,0 +1,632 @@
+diff --git a/packages/lib/CHANGELOG.md b/packages/lib/CHANGELOG.md
+index 3e02fab..c38dc26 100644
+--- a/packages/lib/CHANGELOG.md
++++ b/packages/lib/CHANGELOG.md
+@@ -1,5 +1,19 @@
+ # @adyen/adyen-web
+ 
++## 6.51.0
++
++### Minor Changes
++
++- Improved: Support for displaying the disclaimer returned in the payment method configuration ([#4358](https://github.com/Adyen/adyen-web/pull/4358))
++
++### Patch Changes
++
++- Fixed: Long Pay button labels now wrap onto multiple lines. ([#4376](https://github.com/Adyen/adyen-web/pull/4376))
++
++- Improved: Updating stylelint package (17.16.0 to 18.0.0). This also meant stylelint-config-standard-scss needed updating. Fieldset.scss update to fix new linting issues. ([#4366](https://github.com/Adyen/adyen-web/pull/4366))
++
++- Improved: The BECS Direct Debit (AU) mandate text links the Direct Debit Request Service Agreement to the agreement document. ([#4369](https://github.com/Adyen/adyen-web/pull/4369))
++
+ ## 6.50.0
+ 
+ ### Minor Changes
+diff --git a/packages/lib/package.json b/packages/lib/package.json
+index 6559b17..400d7cf 100644
+--- a/packages/lib/package.json
++++ b/packages/lib/package.json
+@@ -1,6 +1,6 @@
+ {
+     "name": "@adyen/adyen-web",
+-    "version": "6.50.0",
++    "version": "6.51.0",
+     "license": "MIT",
+     "homepage": "https://docs.adyen.com/checkout",
+     "type": "module",
+@@ -94,47 +94,47 @@
+         "@rollup/plugin-terser": "1.0.2",
+         "@size-limit/file": "14.3.0",
+         "@size-limit/webpack": "14.3.0",
+-        "@storybook/addon-a11y": "10.6.7",
+-        "@storybook/addon-docs": "10.6.7",
+-        "@storybook/preact-vite": "10.6.7",
+-        "@swc/core": "1.16.20",
+-        "@testing-library/jest-dom": "7.0.1",
++        "@storybook/addon-a11y": "10.6.8",
++        "@storybook/addon-docs": "10.6.8",
++        "@storybook/preact-vite": "10.6.8",
++        "@swc/core": "1.16.22",
++        "@testing-library/jest-dom": "8.0.0",
+         "@testing-library/preact": "3.2.6",
+         "@testing-library/preact-hooks": "1.1.0",
+-        "@testing-library/user-event": "14.6.10",
++        "@testing-library/user-event": "14.6.13",
+         "@types/jest": "30.0.0",
+-        "autoprefixer": "10.6.2",
++        "autoprefixer": "10.7.0",
+         "concurrently": "10.0.7",
+         "cssnano": "9.9.0",
+         "dotenv": "18.0.10",
+-        "eslint": "10.14.0",
++        "eslint": "10.15.0",
+         "eslint-plugin-import": "2.32.0",
+         "eslint-plugin-jsx-a11y": "6.10.2",
+         "eslint-plugin-react": "7.37.5",
+-        "eslint-plugin-storybook": "10.6.7",
+-        "eslint-plugin-testing-library": "7.16.2",
++        "eslint-plugin-storybook": "10.6.8",
++        "eslint-plugin-testing-library": "7.16.3",
+         "globals": "17.14.0",
+         "jest": "30.5.2",
+         "jest-environment-jsdom": "30.5.2",
+         "jest-fixed-jsdom": "^0.0.11",
+         "jest-mock-extended": "4.0.2",
+-        "msw": "3.0.5",
++        "msw": "3.0.7",
+         "msw-storybook-addon": "3.0.3",
+-        "postcss": "8.5.32",
+-        "rollup": "4.68.3",
++        "postcss": "8.5.33",
++        "rollup": "4.68.8",
+         "rollup-plugin-dts": "6.5.1",
+         "rollup-plugin-postcss": "4.0.2",
+         "rollup-plugin-stylelint": "1.0.0",
+-        "rollup-plugin-swc3": "0.12.1",
++        "rollup-plugin-swc3": "0.12.2",
+         "sass": "1.108.2",
+         "size-limit": "14.3.0",
+-        "storybook": "10.6.7",
+-        "stylelint": "17.16.0",
+-        "stylelint-config-standard-scss": "17.0.0",
++        "storybook": "10.6.8",
++        "stylelint": "18.1.0",
++        "stylelint-config-standard-scss": "18.0.0",
+         "ts-jest": "29.4.15",
+         "tslib": "2.9.1",
+         "typescript": "6.0.3",
+-        "typescript-eslint": "8.72.2",
++        "typescript-eslint": "8.73.0",
+         "vite": "8.3.8",
+         "vite-plugin-stylelint": "6.4.0",
+         "whatwg-fetch": "3.6.20"
+diff --git a/packages/lib/src/components/BECS/BECS.test.tsx b/packages/lib/src/components/BECS/BECS.test.tsx
+index f5e5c6b..259bc2c 100644
+--- a/packages/lib/src/components/BECS/BECS.test.tsx
++++ b/packages/lib/src/components/BECS/BECS.test.tsx
+@@ -67,6 +67,14 @@ describe('BECS Direct Debit', () => {
+         expect(screen.queryByRole('button', { name: 'Confirm' })).not.toBeInTheDocument();
+     });
+ 
++    test('should link the Direct Debit Request Service Agreement in the mandate text', async () => {
++        renderBECS();
++        expect(await screen.findByRole('link', { name: 'Direct Debit Request Service Agreement' })).toHaveAttribute(
++            'href',
++            'https://www.adyen.com/en_AU/legal/direct-debit-request-service-agreement'
++        );
++    });
++
+     test('should render the result with caller-composed download actions', () => {
+         renderBECS({ url: RESULT_URL });
+ 
+diff --git a/packages/lib/src/components/BECS/components/BECSComponent.tsx b/packages/lib/src/components/BECS/components/BECSComponent.tsx
+index f849210..d397de1 100644
+--- a/packages/lib/src/components/BECS/components/BECSComponent.tsx
++++ b/packages/lib/src/components/BECS/components/BECSComponent.tsx
+@@ -7,9 +7,10 @@ import Field from '../../internal/FormFields/Field';
+ import InputEmail from '../../internal/FormFields/InputEmail';
+ import InputText from '../../internal/FormFields/InputText';
+ import FormInstruction from '../../internal/FormInstruction';
++import { LabelOnlyDisclaimerMessage } from '../../internal/DisclaimerMessage';
+ import { getErrorMessage } from '../../../utils/getErrorMessage';
+ import { becsFormatters, becsValidationRules } from './validate';
+-import { BECS_MANDATE_ACN, BECS_MANDATE_USER_ID } from '../constants';
++import { BECS_MANDATE_ACN, BECS_MANDATE_USER_ID, BECS_SERVICE_AGREEMENT_URL } from '../constants';
+ 
+ import type { ComponentMethodsRef } from '../../internal/UIElement/types';
+ import type { PayButtonProps } from '../../internal/PayButton/PayButton';
+@@ -134,7 +135,12 @@ export function BECSComponent({ data: defaultData, onChange, payButton, placehol
+                 />
+             </Field>
+ 
+-            <p className={styles.mandate}>{i18n.get('becs.mandate', { values: { acn: BECS_MANDATE_ACN, userId: BECS_MANDATE_USER_ID } })}</p>
++            <p className={styles.mandate}>
++                <LabelOnlyDisclaimerMessage
++                    message={i18n.get('becs.mandate', { values: { acn: BECS_MANDATE_ACN, userId: BECS_MANDATE_USER_ID } })}
++                    urls={[BECS_SERVICE_AGREEMENT_URL]}
++                />
++            </p>
+ 
+             {payButton({ status, label: i18n.get('becs.confirm') })}
+         </div>
+diff --git a/packages/lib/src/components/Card/Card.tsx b/packages/lib/src/components/Card/Card.tsx
+index 1102a80..d7f5161 100644
+--- a/packages/lib/src/components/Card/Card.tsx
++++ b/packages/lib/src/components/Card/Card.tsx
+@@ -414,6 +414,7 @@ export class CardElement extends UIElement<CardConfiguration> {
+         return (
+             <ClickToPayWrapper
+                 configuration={this.props.clickToPayConfiguration}
++                disclaimerMessage={this.props.disclaimerMessage}
+                 clickToPayService={this.clickToPayService}
+                 isStandaloneComponent={false}
+                 setClickToPayRef={this.setClickToPayRef}
+diff --git a/packages/lib/src/components/ClickToPay/ClickToPay.tsx b/packages/lib/src/components/ClickToPay/ClickToPay.tsx
+index 2261139..01f0e86 100644
+--- a/packages/lib/src/components/ClickToPay/ClickToPay.tsx
++++ b/packages/lib/src/components/ClickToPay/ClickToPay.tsx
+@@ -114,6 +114,7 @@ export class ClickToPayElement extends UIElement<ClickToPayConfiguration> {
+             <ClickToPayProvider
+                 isStandaloneComponent={true}
+                 configuration={this.ctpConfiguration}
++                disclaimerMessage={this.props.disclaimerMessage}
+                 clickToPayService={this.clickToPayService}
+                 setClickToPayRef={this.setComponentRef}
+                 onSetStatus={this.setElementStatus}
+diff --git a/packages/lib/src/components/internal/Button/Button.scss b/packages/lib/src/components/internal/Button/Button.scss
+index f18d1d0..0bcd098 100644
+--- a/packages/lib/src/components/internal/Button/Button.scss
++++ b/packages/lib/src/components/internal/Button/Button.scss
+@@ -63,6 +63,13 @@ $button-primary-background-active: variable-generator.component-token(color-back
+         gap: variable-generator.token(spacer-020);
+         justify-content: center;
+         align-items: center;
++        height: auto;
++        min-height: variable-generator.token(spacer-120);
++
++        .adyen-checkout__button__text {
++            white-space: normal;
++            text-align: center;
++        }
+ 
+         &:disabled {
+             opacity: 0.4;
+@@ -194,6 +201,7 @@ $button-primary-background-active: variable-generator.component-token(color-back
+ 
+     &__content {
+         height: 100%;
++        min-width: 0;
+         align-items: center;
+         display: flex;
+         justify-content: center;
+diff --git a/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.test.tsx b/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.test.tsx
+index 6235aee..9c10a53 100644
+--- a/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.test.tsx
++++ b/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.test.tsx
+@@ -393,3 +393,42 @@ test('should display empty card list UI if there is no card available', () => {
+ 
+     customRender(<CtPCards onDisplayCardComponent={jest.fn()} />, contextProps);
+ });
++
++test('should render the disclaimer message above the pay button', () => {
++    const ctpService = mock<IClickToPayService>();
++    ctpService.shopperCards = [
++        new ShopperCard(
++            {
++                srcDigitalCardId: 'xxxx-yyyy',
++                panLastFour: '2024',
++                dateOfCardCreated: '2015-10-10T09:15:00.312Z',
++                dateOfCardLastUsed: '2022-09-16T08:10:02.312Z',
++                paymentCardDescriptor: 'visa',
++                panExpirationMonth: '12',
++                panExpirationYear: '9999',
++                digitalCardData: {
++                    descriptorName: 'Visa',
++                    artUri: 'http://image.com',
++                    status: 'ACTIVE'
++                },
++                tokenId: 'xxxx-wwww'
++            },
++            'visa',
++            '1234566'
++        )
++    ];
++
++    const contextProps = mock<ClickToPayProviderProps>();
++    contextProps.onSetStatus.mockReturnValue();
++    contextProps.setClickToPayRef.mockImplementation(() => {});
++    contextProps.clickToPayService = ctpService;
++    contextProps.disclaimerMessage = { message: 'Read the %{linkText}', linkText: 'terms', link: 'https://www.adyen.com' };
++
++    customRender(<CtPCards onDisplayCardComponent={jest.fn()} />, contextProps);
++
++    const termsLink = screen.getByRole('link', { name: 'terms' });
++    expect(termsLink).toHaveAttribute('href', 'https://www.adyen.com');
++
++    const button = screen.getByRole('button', { name: 'Pay €20.00 with •••• 2024' });
++    expect(termsLink.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++});
+diff --git a/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.tsx b/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.tsx
+index 0e19a6b..99ead36 100644
+--- a/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.tsx
++++ b/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.tsx
+@@ -44,7 +44,7 @@ function getPayButtonLabel(i18n: Language, amount: PaymentAmount | undefined, ch
+ const CtPCards = ({ onDisplayCardComponent }: Readonly<CtPCardsProps>) => {
+     const { i18n } = useCoreContext();
+     const getImage = useImage();
+-    const { cards, checkout, isCtpPrimaryPaymentMethod, status, onSubmit, onSetStatus, onError } = useClickToPayContext();
++    const { cards, checkout, isCtpPrimaryPaymentMethod, status, onSubmit, onSetStatus, onError, disclaimerMessage } = useClickToPayContext();
+     const [checkoutCard, setCheckoutCard] = useState<ShopperCard | undefined>(cards.find(card => !card.isExpired) || cards[0]);
+     const [errorCode, setErrorCode] = useState<string | null>(null);
+     const isEveryCardExpired = cards.every(card => card.isExpired);
+@@ -121,6 +121,7 @@ const CtPCards = ({ onDisplayCardComponent }: Readonly<CtPCardsProps>) => {
+ 
+                     <PayButton
+                         disabled={isEveryCardExpired}
++                        disclaimerMessage={disclaimerMessage}
+                         label={getPayButtonLabel(i18n, amount, checkoutCard)}
+                         status={status}
+                         variant={isCtpPrimaryPaymentMethod ? 'primary' : 'secondary'}
+diff --git a/packages/lib/src/components/internal/ClickToPay/context/ClickToPayContext.ts b/packages/lib/src/components/internal/ClickToPay/context/ClickToPayContext.ts
+index 63ed889..ffb7f56 100644
+--- a/packages/lib/src/components/internal/ClickToPay/context/ClickToPayContext.ts
++++ b/packages/lib/src/components/internal/ClickToPay/context/ClickToPayContext.ts
+@@ -5,6 +5,7 @@ import ShopperCard from '../models/ShopperCard';
+ import { ClickToPayProps } from '../types';
+ import AdyenCheckoutError from '../../../../core/Errors/AdyenCheckoutError';
+ import { UIElementStatus } from '../../UIElement/types';
++import type { DisclaimerMsgObject } from '../../DisclaimerMessage';
+ 
+ export interface IClickToPayContext extends Pick<
+     IClickToPayService,
+@@ -22,6 +23,7 @@ export interface IClickToPayContext extends Pick<
+     otpMaskedContact: string | undefined;
+     otpNetwork: string | undefined;
+     configuration: ClickToPayProps;
++    disclaimerMessage?: DisclaimerMsgObject;
+     status: UIElementStatus;
+     onSubmit(payload: ClickToPayCheckoutPayload): void;
+     onSetStatus(status: UIElementStatus): void;
+diff --git a/packages/lib/src/components/internal/ClickToPay/context/ClickToPayProvider.tsx b/packages/lib/src/components/internal/ClickToPay/context/ClickToPayProvider.tsx
+index 0a4173f..afaa3cf 100644
+--- a/packages/lib/src/components/internal/ClickToPay/context/ClickToPayProvider.tsx
++++ b/packages/lib/src/components/internal/ClickToPay/context/ClickToPayProvider.tsx
+@@ -7,6 +7,7 @@ import ShopperCard from '../models/ShopperCard';
+ import { ClickToPayProps } from '../types';
+ import AdyenCheckoutError from '../../../../core/Errors/AdyenCheckoutError';
+ import { ComponentMethodsRef, UIElementStatus } from '../../UIElement/types';
++import type { DisclaimerMsgObject } from '../../DisclaimerMessage';
+ 
+ type ClickToPayProviderRef = {
+     setStatus?(status: UIElementStatus): void;
+@@ -16,6 +17,7 @@ export type ClickToPayProviderProps = {
+     isStandaloneComponent: boolean;
+     clickToPayService: IClickToPayService | null;
+     configuration: ClickToPayProps;
++    disclaimerMessage?: DisclaimerMsgObject;
+     children: ComponentChildren;
+     setClickToPayRef(ref: ComponentMethodsRef): void;
+     onSubmit(payload: ClickToPayCheckoutPayload): void;
+@@ -27,6 +29,7 @@ const ClickToPayProvider = ({
+     isStandaloneComponent = false,
+     clickToPayService,
+     configuration,
++    disclaimerMessage,
+     children,
+     setClickToPayRef,
+     onSubmit,
+@@ -106,6 +109,7 @@ const ClickToPayProvider = ({
+                 onError,
+                 onSetStatus,
+                 configuration,
++                disclaimerMessage,
+                 isStoringCookies: ctpService?.storeCookies ?? false,
+                 isStandaloneComponent,
+                 isCtpPrimaryPaymentMethod,
+diff --git a/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.scss b/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.scss
+index 3bfed77..4b26d55 100644
+--- a/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.scss
++++ b/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.scss
+@@ -15,6 +15,10 @@
+     }
+ }
+ 
++.adyen-checkout-disclaimer__label--standalone {
++    margin-top: 0;
++}
++
+ /* Standalone pay buttons reset their top margin, so restore the gap when a disclaimer precedes them */
+ .adyen-checkout-disclaimer__label + .adyen-checkout__button.adyen-checkout__button--standalone {
+     margin-top: variable-generator.token(spacer-070);
+diff --git a/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.tsx b/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.tsx
+index 1b99e0b..08dbe5d 100644
+--- a/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.tsx
++++ b/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.tsx
+@@ -1,4 +1,5 @@
+ import { Fragment, h } from 'preact';
++import classNames from 'classnames';
+ import { isValidHttpUrl } from '../../../utils/isValidURL';
+ import './DisclaimerMessage.scss';
+ import { interpolateElement } from '../../../language/utils';
+@@ -12,6 +13,7 @@ export interface DisclaimerMsgObject {
+ 
+ export interface DisclaimerMessageProps {
+     id?: string;
++    className?: string;
+     message: string;
+     urls?: Array<string>;
+ }
+@@ -27,9 +29,9 @@ export interface DisclaimerMessageProps {
+  *  through `formatDisclaimerMessage` to obtain these props.
+  */
+ 
+-export default function DisclaimerMessage({ id, message, urls = [] }: Readonly<DisclaimerMessageProps>) {
++export default function DisclaimerMessage({ id, className, message, urls = [] }: Readonly<DisclaimerMessageProps>) {
+     return (
+-        <span id={id} className="adyen-checkout-disclaimer__label">
++        <span id={id} className={classNames('adyen-checkout-disclaimer__label', className)}>
+             <LabelOnlyDisclaimerMessage message={message} urls={urls} />
+         </span>
+     );
+diff --git a/packages/lib/src/components/internal/DisclaimerMessage/index.ts b/packages/lib/src/components/internal/DisclaimerMessage/index.ts
+index a8e0f18..bea41bb 100644
+--- a/packages/lib/src/components/internal/DisclaimerMessage/index.ts
++++ b/packages/lib/src/components/internal/DisclaimerMessage/index.ts
+@@ -1,3 +1,3 @@
+-export { default } from './DisclaimerMessage';
+-export { formatDisclaimerMessage } from './utils';
++export { default, LabelOnlyDisclaimerMessage } from './DisclaimerMessage';
++export { formatDisclaimerMessage, getDisclaimerMessageFromConfiguration, hasDisclaimerMessage } from './utils';
+ export type { DisclaimerMsgObject } from './DisclaimerMessage';
+diff --git a/packages/lib/src/components/internal/DisclaimerMessage/utils.test.ts b/packages/lib/src/components/internal/DisclaimerMessage/utils.test.ts
+index 21ff8a3..39082c1 100644
+--- a/packages/lib/src/components/internal/DisclaimerMessage/utils.test.ts
++++ b/packages/lib/src/components/internal/DisclaimerMessage/utils.test.ts
+@@ -1,4 +1,4 @@
+-import { formatDisclaimerMessage } from './utils';
++import { formatDisclaimerMessage, getDisclaimerMessageFromConfiguration, hasDisclaimerMessage } from './utils';
+ 
+ describe('formatDisclaimerMessage', () => {
+     test('should replace multiple placeholders, regardless of their name, in order of appearance', () => {
+@@ -80,3 +80,39 @@ describe('formatDisclaimerMessage', () => {
+         ).toEqual({ message: 'Payments are processed securely.', urls: [] });
+     });
+ });
++
++describe('getDisclaimerMessageFromConfiguration', () => {
++    test('should map all three flat keys to a DisclaimerMsgObject', () => {
++        expect(
++            getDisclaimerMessageFromConfiguration({
++                disclaimerMessage: 'Read the %{linkText} first',
++                disclaimerLinkText: 'terms',
++                disclaimerLink: 'https://www.adyen.com'
++            })
++        ).toEqual({ message: 'Read the %{linkText} first', linkText: 'terms', link: 'https://www.adyen.com' });
++    });
++
++    test('should return undefined when configuration is missing', () => {
++        expect(getDisclaimerMessageFromConfiguration()).toBeUndefined();
++        expect(getDisclaimerMessageFromConfiguration(undefined)).toBeUndefined();
++        expect(getDisclaimerMessageFromConfiguration(null)).toBeUndefined();
++    });
++
++    test('should return undefined when message is missing, blank or not a string', () => {
++        expect(getDisclaimerMessageFromConfiguration({})).toBeUndefined();
++        expect(getDisclaimerMessageFromConfiguration({ disclaimerMessage: '   ' })).toBeUndefined();
++        expect(getDisclaimerMessageFromConfiguration({ disclaimerMessage: 123 })).toBeUndefined();
++    });
++});
++
++describe('hasDisclaimerMessage', () => {
++    test('should return true for a non-blank message', () => {
++        expect(hasDisclaimerMessage({ message: 'A message' })).toBe(true);
++    });
++
++    test('should return false for undefined, empty or whitespace-only messages', () => {
++        expect(hasDisclaimerMessage()).toBe(false);
++        expect(hasDisclaimerMessage({ message: '' })).toBe(false);
++        expect(hasDisclaimerMessage({ message: '   ' })).toBe(false);
++    });
++});
+diff --git a/packages/lib/src/components/internal/DisclaimerMessage/utils.ts b/packages/lib/src/components/internal/DisclaimerMessage/utils.ts
+index c06e352..c16741f 100644
+--- a/packages/lib/src/components/internal/DisclaimerMessage/utils.ts
++++ b/packages/lib/src/components/internal/DisclaimerMessage/utils.ts
+@@ -1,5 +1,21 @@
+ import type { DisclaimerMessageProps, DisclaimerMsgObject } from './DisclaimerMessage';
+ 
++/**
++ * Whether the given disclaimer holds a message the merchant configured.
++ */
++export const hasDisclaimerMessage = (disclaimer?: DisclaimerMsgObject): disclaimer is DisclaimerMsgObject =>
++    typeof disclaimer?.message === 'string' && disclaimer.message.trim() !== '';
++
++/**
++ * Maps the flat disclaimer keys of the `configuration` object to a DisclaimerMsgObject.
++ */
++export function getDisclaimerMessageFromConfiguration(configuration?: object | null): DisclaimerMsgObject | undefined {
++    const { disclaimerMessage: message, disclaimerLinkText: linkText, disclaimerLink: link } = (configuration ?? {}) as Record<string, unknown>;
++    if (typeof message !== 'string' || !message.trim()) return undefined;
++
++    return { message, ...(typeof linkText === 'string' && { linkText }), ...(typeof link === 'string' && { link }) };
++}
++
+ /**
+  * Matches a `%{placeholder}` link slot. Placeholder names are irrelevant, only their order matters.
+  */
+diff --git a/packages/lib/src/components/internal/FormFields/Fieldset/Fieldset.scss b/packages/lib/src/components/internal/FormFields/Fieldset/Fieldset.scss
+index 6f25f60..1146c9f 100644
+--- a/packages/lib/src/components/internal/FormFields/Fieldset/Fieldset.scss
++++ b/packages/lib/src/components/internal/FormFields/Fieldset/Fieldset.scss
+@@ -5,8 +5,6 @@
+     display: block;
+     padding-bottom: variable-generator.token(spacer-040);
+     width: 100%;
+-    margin-inline-start: 0;
+-    margin-inline-end: 0;
+     margin: 0;
+     border: none;
+     padding-block-start: 0;
+diff --git a/packages/lib/src/components/internal/PayButton/PayButton.test.tsx b/packages/lib/src/components/internal/PayButton/PayButton.test.tsx
+index 1890864..217be98 100644
+--- a/packages/lib/src/components/internal/PayButton/PayButton.test.tsx
++++ b/packages/lib/src/components/internal/PayButton/PayButton.test.tsx
+@@ -68,6 +68,25 @@ describe('PayButton', () => {
+         expect(button).toHaveAttribute('aria-describedby', expect.stringMatching(disclaimerIdPattern));
+     });
+ 
++    test('should mark the disclaimer as standalone when the pay button is standalone', () => {
++        renderPayButton({
++            payButtonProps: {
++                classNameModifiers: ['standalone'],
++                disclaimerMessage: { message: 'Payments are processed securely.' }
++            }
++        });
++        expect(screen.getByText('Payments are processed securely.')).toHaveClass('adyen-checkout-disclaimer__label--standalone');
++    });
++
++    test('should not mark the disclaimer as standalone when the pay button is not standalone', () => {
++        renderPayButton({
++            payButtonProps: {
++                disclaimerMessage: { message: 'Payments are processed securely.' }
++            }
++        });
++        expect(screen.getByText('Payments are processed securely.')).not.toHaveClass('adyen-checkout-disclaimer__label--standalone');
++    });
++
+     test('should not render a disclaimer message when none is configured', () => {
+         renderPayButton();
+         expect(screen.queryByRole('link')).toBeNull();
+diff --git a/packages/lib/src/components/internal/PayButton/PayButton.tsx b/packages/lib/src/components/internal/PayButton/PayButton.tsx
+index 42e46ab..ce68da1 100644
+--- a/packages/lib/src/components/internal/PayButton/PayButton.tsx
++++ b/packages/lib/src/components/internal/PayButton/PayButton.tsx
+@@ -66,7 +66,13 @@ const PayButton = ({
+ 
+     return (
+         <Fragment>
+-            {formattedDisclaimerMessage?.message && <DisclaimerMessage {...formattedDisclaimerMessage} id={disclaimerId} />}
++            {formattedDisclaimerMessage?.message && (
++                <DisclaimerMessage
++                    {...formattedDisclaimerMessage}
++                    id={disclaimerId}
++                    className={classNameModifiers.includes('standalone') ? 'adyen-checkout-disclaimer__label--standalone' : undefined}
++                />
++            )}
+             {showPayButton && (
+                 <Button
+                     {...props}
+diff --git a/packages/lib/src/components/internal/UIElement/UIElement.test.tsx b/packages/lib/src/components/internal/UIElement/UIElement.test.tsx
+index 7234d60..f141ef1 100644
+--- a/packages/lib/src/components/internal/UIElement/UIElement.test.tsx
++++ b/packages/lib/src/components/internal/UIElement/UIElement.test.tsx
+@@ -12,6 +12,7 @@ import { ErrorEventType } from '../../../core/Analytics/events/AnalyticsErrorEve
+ import { InfoEventType } from '../../../core/Analytics/events/AnalyticsInfoEvent';
+ import { LogEventType } from '../../../core/Analytics/events/AnalyticsLogEvent';
+ import { render, screen } from '@testing-library/preact';
++import PaymentMethods from '../../../core/ProcessResponse/PaymentMethods';
+ import { CoreProvider } from '../../../core/Context/CoreProvider';
+ import { AmountProvider } from '../../../core/Context/AmountProvider';
+ import * as orderStatusModule from '../../../core/Services/order-status';
+@@ -1023,6 +1024,60 @@ describe('UIElement', () => {
+ 
+             expect(screen.getByRole('button', { name: 'Pay $10.00' })).toBeInTheDocument();
+         });
++
++        describe('disclaimer from the payment method configuration', () => {
++            const setupCoreWithDisclaimer = (configuration: object) =>
++                setupCoreMock({
++                    paymentMethods: new PaymentMethods({
++                        paymentMethods: [{ type: 'super_pay', name: 'SuperPay', configuration }]
++                    })
++                });
++
++            test('should render the backend disclaimer with its link above the pay button', () => {
++                const coreWithDisclaimer = setupCoreWithDisclaimer({
++                    disclaimerMessage: 'Read the %{linkText} first',
++                    disclaimerLinkText: 'terms',
++                    disclaimerLink: 'https://www.adyen.com'
++                });
++                const element = new MyElementWithPayButton(coreWithDisclaimer, { i18n: coreWithDisclaimer.modules.i18n });
++                render(element.render());
++                expect(screen.getByRole('link', { name: 'terms' })).toHaveAttribute('href', 'https://www.adyen.com');
++                expect(screen.getByText(/Read the/)).toBeInTheDocument();
++                expect(screen.getByRole('button')).toBeInTheDocument();
++            });
++
++            test('should give precedence to a merchant configured disclaimerMessage', () => {
++                const coreWithDisclaimer = setupCoreWithDisclaimer({ disclaimerMessage: 'Backend disclaimer' });
++                const element = new MyElementWithPayButton(coreWithDisclaimer, {
++                    i18n: coreWithDisclaimer.modules.i18n,
++                    disclaimerMessage: { message: 'Merchant disclaimer' }
++                });
++                render(element.render());
++                expect(screen.getByText('Merchant disclaimer')).toBeInTheDocument();
++                expect(screen.queryByText('Backend disclaimer')).toBeNull();
++            });
++
++            test('should show the backend disclaimer when the merchant message is blank', () => {
++                const coreWithDisclaimer = setupCoreWithDisclaimer({ disclaimerMessage: 'Backend disclaimer' });
++                const element = new MyElementWithPayButton(coreWithDisclaimer, {
++                    i18n: coreWithDisclaimer.modules.i18n,
++                    disclaimerMessage: { message: '' }
++                });
++                render(element.render());
++                expect(screen.getByText('Backend disclaimer')).toBeInTheDocument();
++            });
++
++            test('should still show the backend disclaimer when showPayButton is false', () => {
++                const coreWithDisclaimer = setupCoreWithDisclaimer({ disclaimerMessage: 'Backend disclaimer' });
++                const element = new MyElementWithPayButton(coreWithDisclaimer, {
++                    i18n: coreWithDisclaimer.modules.i18n,
++                    showPayButton: false
++                });
++                render(element.render());
++                expect(screen.getByText('Backend disclaimer')).toBeInTheDocument();
++                expect(screen.queryByRole('button')).toBeNull();
++            });
++        });
+     });
+ 
+     describe('resources', () => {
+diff --git a/packages/lib/src/components/internal/UIElement/UIElement.tsx b/packages/lib/src/components/internal/UIElement/UIElement.tsx
+index 6c4204c..587d0e0 100644
+--- a/packages/lib/src/components/internal/UIElement/UIElement.tsx
++++ b/packages/lib/src/components/internal/UIElement/UIElement.tsx
+@@ -5,6 +5,7 @@ import getOrderStatus from '../../../core/Services/order-status';
+ import { hasOwnProperty } from '../../../utils/hasOwnProperty';
+ import BaseElement from '../BaseElement/BaseElement';
+ import PayButton from '../PayButton';
++import { getDisclaimerMessageFromConfiguration, hasDisclaimerMessage } from '../DisclaimerMessage';
+ import { assertIsDropin, cleanupFinalResult, getRegulatoryDefaults, sanitizeResponse, verifyPaymentDidNotFail } from './utils';
+ 
+ import { AbstractAnalyticsEvent } from '../../../core/Analytics/events/AbstractAnalyticsEvent';
+@@ -159,11 +160,14 @@ export abstract class UIElement<P extends UIElementProps = UIElementProps> exten
+         };
+ 
+         const isDropinInstance = assertIsDropin(this);
++        const configurationDisclaimer = getDisclaimerMessageFromConfiguration(paymentMethodFromResponse?.configuration);
++        const disclaimerMessage = hasDisclaimerMessage(finalProps.disclaimerMessage) ? finalProps.disclaimerMessage : configurationDisclaimer;
+ 
+         this.props = this.formatProps({
+             ...this.constructor['defaultProps'], // component defaults
+             ...getRegulatoryDefaults(this.core.options.countryCode, isDropinInstance), // regulatory defaults
+-            ...finalProps // the rest (inc. merchant defined config)
++            ...finalProps, // the rest (inc. merchant defined config)
++            ...(disclaimerMessage !== undefined && { disclaimerMessage })
+         });
+     }
+ 
+diff --git a/packages/lib/src/components/internal/UIElement/types.ts b/packages/lib/src/components/internal/UIElement/types.ts
+index c76bd48..dbf83d1 100644
+--- a/packages/lib/src/components/internal/UIElement/types.ts
++++ b/packages/lib/src/components/internal/UIElement/types.ts
+@@ -81,6 +81,8 @@ export type UIElementProps = {
+         /**
+          * Disclaimer message displayed above the pay button
+          *
++         * Overrides the disclaimer returned in the payment method's `configuration` by /paymentMethods.
++         *
+          * Not supported by express/wallet components (PayPal, Apple Pay, Google Pay, Amazon Pay, Cash App Pay),
+          * which render their own branded button instead of the SDK pay button.
+          */

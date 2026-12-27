@@ -13,6 +13,16 @@ Adyen Online Payments is Adyen's documentation area for accepting card, wallet, 
 
 At overview level, the integration is divided among a payments server that calls Checkout API endpoints, a client website or app that collects shopper payment details and passes payment information to the server, and a webhook server that receives payment-status and other payments-related activity. The overview recommends API Libraries and Drop-in/Components; it does not state that those choices are mandatory. Library/API updates and the product lifecycle remain qualifications when applying the overview to a specific implementation.
 
+## Web SDK 6.51.0 payment method messaging
+
+A nonblank merchant disclaimer overrides the one returned in the payment method configuration. Blank text falls back to the backend message. See [[adyen-web-disclaimers]] for Click to Pay, custom buttons and URL restrictions, and [[adyen-becs-direct-debit]] for the separate agreement link added to the mandate. [[source-github-adyen-web]]
+
+## Web SDK 6.50.0 Australian Direct Debit and card diagnostics
+
+[[adyen-becs-direct-debit]] covers the new `BECS` Component. Forward the shopper email alongside the bank payment method; do not treat the result panel as settlement confirmation.
+
+For Secured Fields, separate an iframe-reported configuration stall (`503`) from a load timeout (`504`, 30 seconds) and a configuration timeout after load (`505`, 15 seconds). A more specific field error can suppress the last analytics event without silencing the timeout error callback. These are client diagnostics, not HTTP statuses or payment declines. [[source-github-adyen-web]]
+
 ## Web SDK 6.49.0 callback and Donation behavior
 
 In `@adyen/adyen-web@6.49.0`, Sessions `beforeSubmit` rejection takes a cancellation path for Apple Pay, Google Pay, Amazon Pay, and ANCV rather than notifying the merchant through `onPaymentFailed`. Apple Pay and Google Pay still complete their wallet-facing failure responses. This does not suppress genuine payment failures. In the redirect-return path, `checkout.submitDetails()` already passed no Component to `onAdditionalDetails`; the callback type now explicitly permits `undefined`.

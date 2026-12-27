@@ -6,6 +6,16 @@ tags: [adyen, github-repository, operations]
 
 > Adyen-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | Adyen Web `6.51.0`
+
+- Delta after completing `6.50.0`, work item `github-afb9d3a0e05c1d628625`, SHA `1bff093b2b61639be8d3a276839d16cae0a79d01`. Approved focused reading: three changed files, 16 supplements and prior context; verified 220 unchanged files and generated inventories mechanically.
+- Updated [[adyen-web-disclaimers]], [[adyen-becs-direct-debit]], [[adyen-online-payments]], [[source-github-adyen-web]] and [[changelog-github-adyen-web]]. Recorded fallback rules, Click to Pay, mandate links, wrapping and the release-note/manifest Stylelint discrepancy. Prior releases and source count preserved.
+
+## [2026-12-27] ingest | Adyen Web `6.50.0`
+
+- Full additive from `6.49.0`, work item `github-d0fb0fe98867ea06ed23`, SHA `b564e6a0ad2af9cef92bff70f069467db779e05b`. Approved focused reading: five changed files, 32 supplements and prior context; verified 218 unchanged files and generated inventories mechanically.
+- Added [[adyen-becs-direct-debit]], updated [[adyen-online-payments]] and [[adyen-giving]], and recorded payment data, Secured Fields timeout handling, validation and theme changes in [[source-github-adyen-web]] and [[changelog-github-adyen-web]]. Preserved earlier entries including the 6.45.1 warning. Source count unchanged.
+
 ## [2026-12-05] ingest | Adyen Web `6.49.0`
 
 - Full additive ingest with approved focused reading, `github-8de73c4b19aad005bc70`, from `6.48.1` to exact SHA `75f5e714266df596f14eb7246954ccca88497d3a`. Included all eight same-SHA supplemental files. Verified the prior/current capsules and retained the 6.45.1 warning.

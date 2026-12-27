@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-27] ingest | Adyen Web `6.51.0`
+
+Recorded payment method disclaimers, Click to Pay, the BECS mandate link and Pay button wrapping. See [[adyen-log]] and [[changelog-github-adyen-web]].
+
+## [2026-12-27] ingest | Adyen Web `6.50.0`
+
+Added [[adyen-becs-direct-debit]] and recorded Secured Fields diagnostics, validation and button theme changes. See [[adyen-log]] and [[changelog-github-adyen-web]].
+
 ## [2026-12-27] ingest | PayPal Messaging Components `95a481d` (unreleased)
 
 Recorded the German long-term offer label changes and Canadian calculator Backspace fix. See [[paypal-log]] and [[changelog-github-paypal-messaging-components]].
