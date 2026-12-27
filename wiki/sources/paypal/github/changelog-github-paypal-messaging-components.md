@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal/paypal-messaging-components"
 type: source
 date_ingested: 2026-08-29
-date_updated: 2026-12-13
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json"
   - "github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json"
@@ -25,6 +26,13 @@ tags: [paypal, pay-later, paypal-credit, messaging, changelog, github-repository
 ## Overview
 
 Package-qualified release history for `paypal/paypal-messaging-components`. Durable implementation behavior belongs in [[source-github-paypal-messaging-components]]; this page records version transitions and their evidence.
+
+## Unreleased `default-branch@95a481d` (ingested 2026-12-27)
+
+- **Transition:** `develop` from `0fc759aae00e69952f6815d53ce47cc3f17495b8` to `95a481d9f5e99eca726867c6b9d0adac18d4c74e`; focused delta `github-778e7166ff88660a4341`. Four retained files modified, 723 unchanged.
+- **Changes:** `af819f0` renames the German long-term offer amount to `Nettokreditbetrag` / `Net Credit Amount`. `95a481d` moves a collapsed caret from a currency suffix to the end of the number on Backspace, leaving selections and in-number edits alone.
+- **Impact:** Presentation and editing only. No merchant migration or change to APR, qualification or payment execution. `@paypal/messaging-components@1.101.0` remains the accepted release. See the German offer and calculator section in [[source-github-paypal-messaging-components]] and [[paypal-pay-later]].
+- **Evidence:** [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/manifest.json), [comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/0fc759a--95a481d/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/0fc759a--95a481d/diff.patch), [German offer](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/files/content/offers/DE/long_term.json), [English offer for Germany](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/files/content/offers/DE/long_term_en.json), [locale.js](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/files/src/components/modal/v2/lib/locale.js), [Calculator.jsx](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/files/src/components/modal/v2/parts/Calculator.jsx).
 
 ## Unreleased `default-branch@0fc759a` (ingested 2026-12-13)
 

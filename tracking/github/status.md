@@ -4017,6 +4017,33 @@
   Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/9.15.0/2026-09-01/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/9.14.0--9.15.0/comparison.json)
 
+## `github-778e7166ff88660a4341`
+
+- Repository: `paypal/paypal-messaging-components`
+- SHA: `95a481d9f5e99eca726867c6b9d0adac18d4c74e`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-messaging-components/ingest-packets/github-778e7166ff88660a4341/packet.md)
+- Review priority: `normal`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@95a481d` (recommended `delta`)
+  Ref: `develop`
+  From SHA: `0fc759aae00e69952f6815d53ce47cc3f17495b8`
+  To SHA: `95a481d9f5e99eca726867c6b9d0adac18d4c74e`
+  Comparison: [manifest](repos/paypal/paypal-messaging-components/comparisons/default-branch/0fc759a--95a481d/comparison.json)
+
 ## `github-787247be57e3d755f4ef`
 
 - Repository: `paypal/paypal-checkout-components`

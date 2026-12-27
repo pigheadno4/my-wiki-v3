@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-27] ingest | PayPal Messaging Components `95a481d` (unreleased)
+
+Recorded the German long-term offer label changes and Canadian calculator Backspace fix. See [[paypal-log]] and [[changelog-github-paypal-messaging-components]].
+
 ## [2026-12-27] ingest | PayPal SDK Client `4.0.206`
 
 Recorded v5/v6 load order and returning-buyer token handling in the independent [[source-github-paypal-sdk-client]] baseline. See [[paypal-log]].
