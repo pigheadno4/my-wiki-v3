@@ -31,6 +31,8 @@ Challenge appearance supports navigation, labels, text fields, selection control
 
 The SDK is distributed as a binary XCFramework through CocoaPods, Carthage, Swift Package Manager, or manual framework integration. The retained package metadata declares iOS 10 as the deployment target and requires Xcode 16 or newer for Swift Package Manager according to the README.
 
+The parent checkout SDK has a different distribution policy. `adyen-ios@5.28.0` drops CocoaPods for checkout, but `Package.swift`, `Cartfile` and `ThreeDS2SdkVersion.swift` still specify `2.4.4`. Its updated validation script checks those three declarations, not a podspec. This is not a switch to the separate Swift-native `3.0.1` runtime or evidence of a changed challenge flow. See [[source-github-adyen-ios]].
+
 Release `2.4.4` adds Device Information 1.7 support and fixes memory warnings plus the navigation bar for iOS 26. Those are release-note claims; the capsule retains public headers and a binary framework, not implementation source for independent code-level verification.
 
 ## Swift-native `3.0.1` baseline

@@ -9,13 +9,38 @@ tags: [adyen, ios, swift, mobile, sdk, drop-in, components, apple-pay, 3d-secure
 
 Adyen iOS is a modular native checkout SDK. Its two primary integration choices are Drop-in, which presents the available payment methods as an all-in-one checkout surface, and individual Components, which let the merchant own the surrounding payment flow and UI.
 
+## iOS 5.28.0 vs Android 5.23.0
+
+Both releases shipped on 2026-12-16. When the server returns a disclaimer in a payment method's `configuration`, Drop-in displays it below the method in the list. A custom chooser must render it itself. Following the link is separate from choosing the method; it does not record consent or submit payment.
+
+| Integration decision | iOS 5.28.0 | Android 5.23.0 |
+| --- | --- | --- |
+| Read the response | Decode `PaymentMethods`, then read `paymentMethod.disclaimer`: `message`, `linkText` and `link`. Decoding a single concrete model can miss the shared configuration. | Read `paymentMethod.configuration`: `disclaimerMessage`, `disclaimerLinkText` and `disclaimerLink`. |
+| Stored methods | Stored models can carry the data, but Drop-in explicitly suppresses the message on stored rows. | The regular row mapper builds the disclaimer. The stored row mapper does not. |
+| Appearance and navigation | Reuse `DropInComponent.Style.listComponent.listItem`: subtitle styling for text and title color for the link. A tap opens `SFSafariViewController`. | Use `AdyenCheckout.DropIn.PaymentMethodDisclaimer`. A tap launches a Custom Tab. |
+| Accessibility | VoiceOver gets the row label plus the message and a separate named link action. Dynamic Type fonts rescale. The labeled save switch, billing header and card logo changes came in `5.27.0`. | A named link action is rebound on row reuse. `5.23.0` also restores Tab access to switches, marks the billing title as a heading and excludes the logo list from TalkBack traversal. |
+| Native 3DS2 | Still `2.4.4`. The release script checks version consistency after removing CocoaPods. | Still `2.2.28`. For native 3DS2 release builds Adyen advises AGP `9.4.1+` or an explicit R8 `9.4.18+` pin in `android/settings.gradle`. This is Android-only build guidance. |
+| Upgrade risk | `5.27.0` was the last CocoaPods release. Switch package manager and check module imports. | The parameterized `Configuration` constructor and `copy` changed from six to nine strings. Rebuild affected precompiled callers; the no-argument constructor remains. |
+
+**Custom chooser example:** for `Read %{linkText}` and label `terms`, render `Read terms`. Both native implementations replace only the first placeholder. Link only the inserted label, and only for an HTTP(S) URL with a host. A missing or invalid URL leaves plain text. A blank label removes the placeholder; hide a blank result. A message without a placeholder stays plain. Do not copy the override rules from [[adyen-web-disclaimers]].
+
+**Check the actual iOS screen.** With `allowPreselectedPaymentView` (default on), the shopper can see a saved method first. With `allowsSkippingPaymentList` (default off), one presentable regular component and no stored or paid components can bypass the list. Neither path guarantees a list-row notice is visible. Test both paths as well as the regular chooser.
+
+See [[source-github-adyen-ios]], [[changelog-github-adyen-ios]], [[source-github-adyen-android]] and [[changelog-github-adyen-android]] for the separate release histories. These are source findings, not device or payment tests.
+
+## Upgrading to iOS 5.28.0
+
+- Remove the Adyen checkout pods. With Swift Package Manager, the previous default `Adyen` pod maps to `AdyenDropIn` and `AdyenSession`. Select and import individual products as needed, including `AdyenCardScanner` for scanning. Carthage remains an alternative.
+- Apple Pay now maps `PKPaymentNetwork.chinaUnionPay` to Adyen's `cup` when filtering device networks by the returned brands. This fixes a mismatch, not account enablement or card availability. The payment and finalization flow below still applies.
+- Verify the native versions resolved by wrappers. [[adyen-react-native-sdk]] documents `@adyen/react-native@2.14.0` with iOS `5.27.0` and Android `5.22.0`, both before these changes.
+
 ## Retained baseline and updates
 
 The first retained baseline is `adyen-ios@5.25.1` at exact SHA `5f6779b31299e3067de3a5279a816f3b8d2fbdf3`. The retained README marks 5.x active and lists iOS 12, Xcode 15, and Swift 5.7 as minimum requirements. It supports Swift Package Manager, CocoaPods, and Carthage.
 
 This is version-qualified repository evidence, not current merchant eligibility guidance. The payment methods returned by the merchant backend, account configuration, shopper context, region, and transaction determine what can actually be offered.
 
-The 2026-10-15 ingest added `adyen-ios@5.26.0` at `da347498d07b843e5af3f9eb871376514ffdf38c`. Latest implementation evidence is now `5.27.0` (2026-11-07 ingest), described below; both older versions and their integration knowledge remain preserved in [[source-github-adyen-ios]].
+The 2026-10-15 ingest added `adyen-ios@5.26.0` at `da347498d07b843e5af3f9eb871376514ffdf38c`. The next full ingests cover `5.27.0` (2026-11-07) and `5.28.0` (2026-12-27). See [[source-github-adyen-ios]] for each implementation and [[changelog-github-adyen-ios]] for the release history.
 
 > [!warning] Contradiction
 > The `5.26.0` release notes identify this as the last CocoaPods release and announce SPM/Carthage-only distribution afterward, while the same-tag README still advertises CocoaPods installation and the podspec remains present. This is a distribution-policy announcement, not evidence that `5.26.0` cannot be installed with CocoaPods. The discrepancy is also recorded in [[source-github-adyen-ios]].
@@ -26,7 +51,7 @@ The warning above records the original release notes captured on 2026-10-14, not
 
 ## `5.27.0` accessibility and distribution update
 
-Latest ingested implementation: `adyen-ios@5.27.0`, SHA `15167f660094853d204dc6cd25a068eddf1bc2b2` (released 2026-10-30, full additive ingest 2026-11-07 with focused reading). Earlier `5.25.1`, `5.26.0` and both dated distribution-note captures remain preserved.
+Earlier implementation: `adyen-ios@5.27.0`, SHA `15167f660094853d204dc6cd25a068eddf1bc2b2` (released 2026-10-30, full additive ingest 2026-11-07 with focused reading). Earlier `5.25.1`, `5.26.0` and both dated distribution-note captures remain preserved.
 
 - The storage toggle exposes one labeled native UISwitch rather than switching accessibility ownership between the wrapper and switch. This does not create server tokens or change merchant consent responsibilities.
 - Expiry and CVC fields retain expected input-format text through editing, validation and reset. Shared label construction combines title, format and the currently shown validation error; the new accessibilityInputFormat property belongs to an AdyenInternal SPI type, not an advertised merchant checkout API. Expiry initialization also retains supplied localization parameters.
@@ -155,6 +180,6 @@ Evidence and exact file links: [[source-github-adyen-ios]] and [[changelog-githu
 - [[adyen-3ds2-ios-sdk]] - independently versioned native 3DS2 runtime
 - [[adyen-wechatpay-ios-wrapper]] - independently versioned Tencent SDK wrapper used by WeChat Pay
 - [[source-github-adyen-web]] - independently versioned browser SDK
-- [[adyen-react-native-sdk]] - wrapper baseline that pins Adyen iOS `5.25.1`
+- [[adyen-react-native-sdk]] - independently versioned wrapper; check the native pins for the selected release
 - [[co-badged-cards]] - cross-provider card-network choice
 - [[adyen]] - company and knowledge-status page

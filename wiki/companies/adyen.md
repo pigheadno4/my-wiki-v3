@@ -47,7 +47,9 @@ Repository evidence is not current product eligibility guidance. In particular, 
 
 ## Native iOS checkout surface
 
-Latest native online-checkout evidence is `adyen-ios@5.27.0` (released 2026-10-30, full additive ingest 2026-11-07): VoiceOver toggle/format/logo/header/cancel fixes, guarded accessibility submission and scanner-constraint changes. The final-CocoaPods notice now belongs to this release rather than the superseded `5.26.0` note; same-tag installation text/podspec remain, without verified package availability or device/compliance results. All older native/wrapper/dependency history remains in [[source-github-adyen-ios]], [[changelog-github-adyen-ios]] and [[adyen-ios-sdk]].
+Latest native online-checkout evidence: `adyen-ios@5.28.0` (released 2026-12-16, ingested 2026-12-27). Drop-in displays backend disclaimers on non-stored payment method rows and exposes an accessible link action. Custom choosers use `PaymentMethod.disclaimer`. Apple Pay now matches China UnionPay to `cup`. Checkout distribution moves to SPM or Carthage after `5.27.0`; native 3DS2 remains at `2.4.4`. See [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]] for the platform-specific integration and build checks.
+
+The previous checkout release was `adyen-ios@5.27.0` (released 2026-10-30, full additive ingest 2026-11-07): VoiceOver toggle/format/logo/header/cancel fixes, guarded accessibility submission and scanner-constraint changes. The final-CocoaPods notice now belongs to this release rather than the superseded `5.26.0` note; same-tag installation text/podspec remain, without verified package availability or device/compliance results. All older native/wrapper/dependency history remains in [[source-github-adyen-ios]], [[changelog-github-adyen-ios]] and [[adyen-ios-sdk]].
 
 The `5.26.0` release-note revision ingested 2026-11-07 removes the CocoaPods cutoff notice from that release without changing its SHA or SDK implementation. The older statement below describes the original October capture; see the dated correction in [[source-github-adyen-ios]], [[changelog-github-adyen-ios]] and [[adyen-ios-sdk]]. No package-manager availability test is implied.
 
@@ -172,7 +174,7 @@ The independent `adyen/adyen-pos-mobile-ios-test` baseline also publishes `Adyen
 
 - Latest React Native full additive ingest: `@adyen/react-native@2.14.0` (2026-11-07), preserving `2.13.0`/`2.12.0`; native Android/iOS pins and Android support/toolchain migration are qualified in the wrapper source and concept.
 
-- Latest native online iOS ingest: `adyen-ios@5.27.0` (2026-11-07), after the same-day `5.26.0` notes correction. Source_count remains unchanged; older notes and implementation history are preserved.
+- Latest native online iOS ingest: `adyen-ios@5.28.0` (2026-12-27), following `5.27.0` and the `5.26.0` notes correction (2026-11-07). Same repository, unchanged source count.
 
 - Latest ingested Web update: `@adyen/adyen-web@6.48.1` (2026-11-08), additive delta with approved focused reading and one-file supplement, after the completed 6.48.0 five-file-supplement delta; bad-release warning and older history retained; source count unchanged.
 

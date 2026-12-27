@@ -13,6 +13,10 @@ Adyen Online Payments is Adyen's documentation area for accepting card, wallet, 
 
 At overview level, the integration is divided among a payments server that calls Checkout API endpoints, a client website or app that collects shopper payment details and passes payment information to the server, and a webhook server that receives payment-status and other payments-related activity. The overview recommends API Libraries and Drop-in/Components; it does not state that those choices are mandatory. Library/API updates and the product lifecycle remain qualifications when applying the overview to a specific implementation.
 
+## iOS SDK 5.28.0 payment method messaging
+
+On iOS, decode the full `PaymentMethods` response to obtain `PaymentMethod.disclaimer`. Drop-in hides it for stored methods. A custom list must render the text and handle its link. See [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]] for the two native implementations and [[source-github-adyen-ios]] for list-skipping behavior.
+
 ## Android SDK 5.23.0 payment method messaging
 
 On Android, Drop-in displays the disclaimer from `/paymentMethods` in the regular payment method list. For a custom chooser, read `disclaimerMessage`, `disclaimerLinkText` and `disclaimerLink` from `PaymentMethod.configuration`. A link tap opens a Custom Tab; it does not select or submit a payment. See [[adyen-android-sdk]] and [[source-github-adyen-android]] for fallback behavior and the `Configuration` signature change. The Web rules below are platform-specific.

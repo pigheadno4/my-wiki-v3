@@ -1,0 +1,163 @@
+# GitHub package comparison
+
+- Repository: `adyen/adyen-ios`
+- Package: `adyen-ios`
+- From: `5.27.0` (`15167f660094853d204dc6cd25a068eddf1bc2b2`)
+- To: `5.28.0` (`5517b249180d356b0974e09c7a173d7892982ac3`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `Adyen.docc/Installation.md`
+- `Adyen.podspec`
+- `Adyen/Core/Models/PaymentMethodConfiguration.swift`
+- `Adyen/Core/Models/PaymentMethodDisclaimer.swift`
+- `Adyen/Core/Payment Methods/ACHDirectDebitPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/Abstract/AnyPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/Abstract/AnyPaymentMethodDecoder.swift`
+- `Adyen/Core/Payment Methods/AffirmPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/ApplePayPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/AtomePaymentMethod.swift`
+- `Adyen/Core/Payment Methods/BACSDirectDebitPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/BCMCPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/BLIKPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/BoletoPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/CardPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/CashAppPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/DokuPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/EContextPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/GiftCardPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/InstantPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/IssuerListPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/MBWayPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/MealVoucherPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/OnlineBankingPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/PayByBankUSPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/PayToPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/QiwiWalletPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/SEPADirectDebitPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/StoredBCMCPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/StoredBLIKPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/StoredCashAppPayPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/StoredInstantPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/StoredPayByBankUSPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/StoredPayPalPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/StoredTwintPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/TwintPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/UPIPaymentMethod.swift`
+- `Adyen/Core/Payment Methods/WeChatPayPaymentMethod.swift`
+- `Adyen/Helpers/AdyenSdkVersion.swift`
+- `Adyen/UI/List/CoreListDataSource.swift`
+- `Adyen/UI/List/ListCell.swift`
+- `Adyen/UI/List/ListItem.swift`
+- `Adyen/UI/List/ListItemDisclaimerView.swift`
+- `Adyen/UI/List/ListItemView.swift`
+- `Adyen/UI/List/ListViewController.swift`
+- `AdyenCard/Components/Card/CardComponentExtensions.swift`
+- `AdyenCard/Components/Card/CardDetails.swift`
+- `AdyenCard/Components/Card/CardViewController.swift`
+- `AdyenCard/Components/GiftCardComponent/GiftCardComponent.swift`
+- `AdyenCard/Components/GiftCardComponent/GiftCardDetails.swift`
+- `AdyenCard/Components/GiftCardComponent/MealVoucherDetails.swift`
+- `AdyenCard/Components/Stored Card/StoredCardAlertManager.swift`
+- `AdyenCard/Utilities/BinLookup/BinLookupService.swift`
+- `AdyenComponents/ACH Direct Debit/ACHDirectDebitComponent.swift`
+- `AdyenComponents/Apple Pay/ApplePayConfiguration.swift`
+- `AdyenDropIn/Components/PaymentMethodListComponent.swift`
+- `AdyenDropIn/Components/PreApplePayComponent.swift`
+- `AdyenDropIn/DropInComponent.swift`
+- `AdyenDropIn/DropInComponentExtensions.swift`
+- `AdyenDropIn/Models/DropInComponentStyle.swift`
+- `AdyenDropIn/Models/DropInConfiguration.swift`
+- `AdyenDropIn/Presentation/ModalViewController.swift`
+- `AdyenDropIn/Utilities/ComponentManager+PaymentComponentBuilder.swift`
+- `AdyenDropIn/Utilities/ComponentManager.swift`
+- `AdyenSession/API/Payments/PaymentsRequest.swift`
+- `AdyenSession/AdyenSession+ActionComponentDelegate.swift`
+- `AdyenSession/AdyenSession+PaymentComponentDelegate.swift`
+- `AdyenSession/AdyenSession.swift`
+- `AdyenSession/AdyenSessionDelegate.swift`
+- `AdyenWeChatPay/WeChatPayActionComponent/WeChatPayActionComponent.swift`
+- `Demo/Common/Assets/payment_methods_response.json`
+- `Demo/Common/Networking/CreateOrderRequest.swift`
+- `MIGRATION.md`
+- `README.md`
+- `Scripts/validate-3ds2-SDK-version.sh`
+
+## Upstream changes
+
+- `modified`: `Adyen.docc/Installation.md`
+- `deleted`: `Adyen.podspec`
+- `added`: `Adyen/Core/Models/PaymentMethodConfiguration.swift`
+- `added`: `Adyen/Core/Models/PaymentMethodDisclaimer.swift`
+- `modified`: `Adyen/Core/Payment Methods/ACHDirectDebitPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/Abstract/AnyPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/Abstract/AnyPaymentMethodDecoder.swift`
+- `modified`: `Adyen/Core/Payment Methods/AffirmPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/ApplePayPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/AtomePaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/BACSDirectDebitPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/BCMCPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/BLIKPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/BoletoPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/CardPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/CashAppPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/DokuPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/EContextPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/GiftCardPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/InstantPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/IssuerListPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/MBWayPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/MealVoucherPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/OnlineBankingPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/PayByBankUSPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/PayToPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/QiwiWalletPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/SEPADirectDebitPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/StoredBCMCPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/StoredBLIKPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/StoredCashAppPayPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/StoredInstantPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/StoredPayByBankUSPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/StoredPayPalPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/StoredTwintPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/TwintPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/UPIPaymentMethod.swift`
+- `modified`: `Adyen/Core/Payment Methods/WeChatPayPaymentMethod.swift`
+- `modified`: `Adyen/Helpers/AdyenSdkVersion.swift`
+- `modified`: `Adyen/UI/List/CoreListDataSource.swift`
+- `modified`: `Adyen/UI/List/ListCell.swift`
+- `modified`: `Adyen/UI/List/ListItem.swift`
+- `added`: `Adyen/UI/List/ListItemDisclaimerView.swift`
+- `modified`: `Adyen/UI/List/ListItemView.swift`
+- `modified`: `Adyen/UI/List/ListViewController.swift`
+- `modified`: `AdyenCard/Components/Card/CardComponentExtensions.swift`
+- `modified`: `AdyenCard/Components/Card/CardDetails.swift`
+- `modified`: `AdyenCard/Components/Card/CardViewController.swift`
+- `modified`: `AdyenCard/Components/GiftCardComponent/GiftCardComponent.swift`
+- `modified`: `AdyenCard/Components/GiftCardComponent/GiftCardDetails.swift`
+- `modified`: `AdyenCard/Components/GiftCardComponent/MealVoucherDetails.swift`
+- `modified`: `AdyenCard/Components/Stored Card/StoredCardAlertManager.swift`
+- `modified`: `AdyenCard/Utilities/BinLookup/BinLookupService.swift`
+- `modified`: `AdyenComponents/ACH Direct Debit/ACHDirectDebitComponent.swift`
+- `modified`: `AdyenComponents/Apple Pay/ApplePayConfiguration.swift`
+- `modified`: `AdyenDropIn/Components/PaymentMethodListComponent.swift`
+- `modified`: `AdyenDropIn/Components/PreApplePayComponent.swift`
+- `modified`: `AdyenDropIn/DropInComponent.swift`
+- `modified`: `AdyenDropIn/DropInComponentExtensions.swift`
+- `modified`: `AdyenDropIn/Models/DropInComponentStyle.swift`
+- `modified`: `AdyenDropIn/Models/DropInConfiguration.swift`
+- `modified`: `AdyenDropIn/Presentation/ModalViewController.swift`
+- `modified`: `AdyenDropIn/Utilities/ComponentManager+PaymentComponentBuilder.swift`
+- `modified`: `AdyenDropIn/Utilities/ComponentManager.swift`
+- `modified`: `AdyenSession/API/Payments/PaymentsRequest.swift`
+- `modified`: `AdyenSession/AdyenSession+ActionComponentDelegate.swift`
+- `modified`: `AdyenSession/AdyenSession+PaymentComponentDelegate.swift`
+- `modified`: `AdyenSession/AdyenSession.swift`
+- `modified`: `AdyenSession/AdyenSessionDelegate.swift`
+- `modified`: `AdyenWeChatPay/WeChatPayActionComponent/WeChatPayActionComponent.swift`
+- `modified`: `Demo/Common/Assets/payment_methods_response.json`
+- `modified`: `Demo/Common/Networking/CreateOrderRequest.swift`
+- `modified`: `MIGRATION.md`
+- `modified`: `README.md`
+- `modified`: `Scripts/validate-3ds2-SDK-version.sh`

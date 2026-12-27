@@ -57,6 +57,8 @@ In `adyen-android@5.23.0` (released 2026-12-16), Drop-in can display a server-su
 
 The release repeats the native 3DS2 warning above. The adapter still depends on `2.2.28`; the warning concerns the consuming app's release build. See [[source-github-adyen-android]] and [[changelog-github-adyen-android]] for the exact before/after files.
 
+For [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]], compare the optional Swift disclaimer object with Android's three configuration fields, row accessibility and the different upgrade checks. Do not apply the Android R8 warning to iOS.
+
 ## Integration and server boundary
 
 The Sessions flow starts from a Session created by the merchant backend. `CheckoutSessionProvider` performs the SDK setup call, and Drop-in or an individual Component can then handle payments, additional details, balance checks, partial-payment orders, and stored-method removal through the Session endpoints. A merchant can take over a Session call, but after takeover the remaining required callbacks must be implemented consistently.

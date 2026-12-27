@@ -3435,8 +3435,8 @@ Operations history: [[adyen-log]]
 - [[changelog-github-adyen-postman]] — commit-qualified Adyen Postman history `ecb2907` to `78874d7`, retaining baseline and example-removal boundaries (github-repo, updated 2026-10-07)
 - [[source-github-adyen-web]] — through `@adyen/adyen-web@6.51.0`: payment method disclaimers, Click to Pay, Australian BECS and Secured Fields timeouts (github-repo, updated 2026-12-27)
 - [[changelog-github-adyen-web]] — release history `6.41.0` through `6.51.0`, including the 6.45.1 warning, 6.50.0 BECS introduction and 6.51.0 agreement link (github-repo, updated 2026-12-27)
-- [[source-github-adyen-ios]] — cumulative through `adyen-ios@5.27.0`: VoiceOver controls/format, guarded submission, scanner layout and corrected CocoaPods cutoff; all earlier implementation and dated notes preserved (github-repo, updated 2026-11-07)
-- [[changelog-github-adyen-ios]] — package-qualified Adyen iOS ledger through `5.27.0`, including the original/revised `5.26.0` distribution notes and full additive history (github-repo, updated 2026-11-07)
+- [[source-github-adyen-ios]] — through `adyen-ios@5.28.0`: payment method disclaimers, VoiceOver, Apple Pay UnionPay mapping, CocoaPods migration and native 3DS2 checks (github-repo, updated 2026-12-27)
+- [[changelog-github-adyen-ios]] — release history through `5.28.0`, including both `5.26.0` notes captures and the final `5.27.0` CocoaPods release (github-repo, updated 2026-12-27)
 - [[source-github-adyen-android]] — through `adyen-android@5.23.0`: Drop-in disclaimer rules, Configuration compatibility, accessibility, 3DS2 build guidance and earlier checkout history (github-repo, 2026-12-27)
 - [[changelog-github-adyen-android]] — `5.20.0` through `5.23.0`, separate `5.21.0` and `5.22.0` notes revisions and paired API/UI supplements (github-repo, 2026-12-27)
 - [[source-github-adyen-react-native]] — cumulative full additive history through `@adyen/react-native@2.14.0`: Android support/toolchain migration, bounded AGP9/Expo fixes, iOS embedded-card appearance and native pins; peer-range/buildscript qualifications and all earlier history retained (github-repo, updated 2026-11-07)
@@ -3573,7 +3573,7 @@ Operations history: [[adyen-log]]
 - [[adyen-becs-direct-debit]] — Adyen Web Australian Direct Debit form, payment data and agreement display
 - [[adyen-card-encryption]] — Adyen Card Encryption
 - [[adyen-network-tokenization]] — Adyen Network Tokenization
-- [[adyen-online-payments]] — Adyen Online Payments, including separate Android and Web payment method messaging rules
+- [[adyen-online-payments]] — Adyen Online Payments, including separate iOS, Android and Web payment method messaging rules
 - [[adyen-payment-capture]] — Adyen payment capture
 - [[adyen-payment-testing]] — Adyen Payment Testing
 - [[adyen-psd2-sca-and-3d-secure]] — Adyen PSD2 SCA and 3D Secure
@@ -3591,7 +3591,7 @@ Operations history: [[adyen-log]]
 - [[adyen-3ds2-ios-sdk]] — independently versioned Objective-C-oriented and Swift-native iOS 3DS2 transaction, challenge, lifecycle, security, privacy, and UI runtimes
 - [[adyen-3ds2-android-sdk]] — standalone Android 3DS2 runtime, challenge flow and parent SDK build guidance
 - [[adyen-terminal-api]] — Nexo Terminal API message architecture, in-person flows, and Checkout/Management API boundaries
-- [[adyen-ios-sdk]] — native iOS architecture, integration modes, payment and server boundaries, and delegated dependencies
+- [[adyen-ios-sdk]] — native integration, server responsibilities, Apple Pay and [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]] for disclaimers, accessibility and 3DS2
 - [[adyen-android-sdk]] — native checkout, payment method disclaimers, SDK compatibility, server responsibilities and native 3DS2 release-build checks
 - [[adyen-react-native-sdk]] — wrapper architecture, platform setup and the AndroidX versus native 3DS2 release-build checks
 - [[adyen-node-api-library]] — Node.js server SDK, Checkout API v72, Cloud Device, transport, and evidence boundaries

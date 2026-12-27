@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-27] ingest | Adyen iOS `5.28.0`
+
+Recorded the CocoaPods migration and UnionPay fix, and compared native payment method disclaimers, accessibility and 3DS2 with Android `5.23.0`. See [[adyen-log]] and [[adyen-ios-sdk]].
+
 ## [2026-12-27] ingest | Adyen Android `5.23.0`
 
 Added payment method disclaimer behavior, accessibility updates and the `Configuration` binary compatibility change. See [[adyen-log]] and [[changelog-github-adyen-android]].
