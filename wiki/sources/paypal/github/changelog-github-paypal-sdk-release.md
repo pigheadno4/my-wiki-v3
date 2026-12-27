@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal/paypal-sdk-release"
 type: source
 date_ingested: 2026-08-21
-date_updated: 2026-12-13
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-831ecb3/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-71b3985/manifest.json"
@@ -32,6 +33,14 @@ tags: [paypal, javascript-sdk, release-automation, changelog, github-repository]
 ## Overview
 
 Package-qualified release history for `paypal/paypal-sdk-release`. Durable assembly and release behavior belongs in [[source-github-paypal-sdk-release]]; this page records version transitions and their evidence.
+
+## Unreleased `default-branch@811d1b3` (2026-12-27 ingest)
+
+- **Transition:** `paypal/paypal-sdk-release` on `main`, `546918ea21081ca3d6db4e4f68afd37bc71ad5ac` -> `811d1b3038e98dd647200f3d61f4937db125c1fa` (2026-12-21T20:14:53Z); focused delta `github-97399660d47e3ebdc664`.
+- **Change:** `@paypal/sdk-client@4.0.205` -> `@paypal/sdk-client@4.0.206`. The eleven other direct pins, including Checkout Components `5.0.442` and Messaging Components `1.101.0`, stay the same. Only `package.json` changed among the eleven retained files; the lockfile is outside scope.
+- **Impact/migration:** Tagged `@paypal/sdk-release@5.0.588` still pins SDK Client `4.0.205` and Checkout Components `5.0.440`. No hosted rollout or merchant migration follows from this branch change.
+- **Updated:** Unreleased pin comparison and raw sources in [[source-github-paypal-sdk-release]], [[paypal-checkout]] and [[paypal]].
+- **Evidence:** [snapshot](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/manifest.json), [prior package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/files/package.json), [current package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/files/package.json), [comparison](../../../../tracking/github/repos/paypal/paypal-sdk-release/comparisons/default-branch/546918e--811d1b3/comparison.json) and [patch](../../../../tracking/github/repos/paypal/paypal-sdk-release/comparisons/default-branch/546918e--811d1b3/diff.patch).
 
 ## Unreleased `default-branch@546918e` (2026-12-13 ingest)
 

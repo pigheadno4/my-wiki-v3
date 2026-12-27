@@ -329,6 +329,8 @@ Assembly `@paypal/sdk-release@5.0.588`: Checkout Components advances from `5.0.4
 
 Unreleased assembly `main` at `546918e` pins Checkout Components `5.0.442` in its source manifest. This does not change the tagged `@paypal/sdk-release@5.0.588` pin of `5.0.440` or establish that `5.0.442` shipped. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
 
+Unreleased assembly `811d1b3` keeps Checkout Components at `5.0.442` and changes only the SDK Client pin from `4.0.205` to `4.0.206` relative to `546918e`. The wrapper still calls `setupSDK(components)`. The pin alone cannot establish a change to checkout or vaulting behavior in production. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
+
 ### Historical package evidence: `@paypal/paypal-js@8.4.2`
 
 

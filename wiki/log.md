@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-27] ingest | PayPal SDK Release `811d1b3` (unreleased)
+
+The branch now pins SDK Client `4.0.206`; the tagged assembly remains `5.0.588`. See [[paypal-log]] and [[changelog-github-paypal-sdk-release]].
+
 ## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.14.0`
 
 Documented the dedicated SwiftUI Pay Later checkout button, request isolation and migration off CocoaPods in [[source-github-braintree-ios]]. See [[braintree-log]].

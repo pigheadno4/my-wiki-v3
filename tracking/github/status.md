@@ -5297,6 +5297,33 @@
   To SHA: `9b14b71be496ca299401b3303b572856fd19baf4`
   Comparison: Not applicable
 
+## `github-97399660d47e3ebdc664`
+
+- Repository: `paypal/paypal-sdk-release`
+- SHA: `811d1b3038e98dd647200f3d61f4937db125c1fa`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-sdk-release/ingest-packets/github-97399660d47e3ebdc664/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@811d1b3` (recommended `delta`)
+  Ref: `main`
+  From SHA: `546918ea21081ca3d6db4e4f68afd37bc71ad5ac`
+  To SHA: `811d1b3038e98dd647200f3d61f4937db125c1fa`
+  Comparison: [manifest](repos/paypal/paypal-sdk-release/comparisons/default-branch/546918e--811d1b3/comparison.json)
+
 ## `github-9765a512b0b7925416d4`
 
 - Repository: `paypal-examples/v6-web-sdk-sample-integration`

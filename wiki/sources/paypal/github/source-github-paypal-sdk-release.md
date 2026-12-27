@@ -2,9 +2,10 @@
 title: "GitHub: paypal/paypal-sdk-release"
 type: source
 date_ingested: 2026-08-21
-date_updated: 2026-12-13
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-831ecb3/manifest.json"
   - "github/paypal/paypal-sdk-release/snapshots/2026-11-19-71b3985/manifest.json"
@@ -36,6 +37,20 @@ tags: [paypal, javascript-sdk, release-automation, dependency-manifest, github-r
 Repository: <https://github.com/paypal/paypal-sdk-release>
 
 Current locally ingested **tagged** assembly: `@paypal/sdk-release@5.0.588`, accepted November 19, 2026 after serial deltas for `5.0.586` and `5.0.587`. Its exact Checkout Components pin is `5.0.440`; this does not establish hosted rollout. The later `5.0.442` pin is separate unreleased branch evidence.
+
+## Unreleased `default-branch@811d1b3`
+
+The only direct dependency change since `546918e` is `@paypal/sdk-client` **4.0.205 -> 4.0.206**. All three manifests below declare `"version": "5.0.588"` (line 3), so use the tag or commit to identify the actual pins.
+
+| Assembly evidence | Checkout Components (line 70) | Messaging Components (line 76) | SDK Client (line 78) |
+| --- | --- | --- | --- |
+| [Tagged 5.0.588](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-11-19-831ecb3/files/package.json) | `5.0.440` | `1.101.0` | `4.0.205` |
+| [Unreleased 546918e](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/files/package.json) | `5.0.442` | `1.101.0` | `4.0.205` |
+| [Unreleased 811d1b3](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/files/package.json) | `5.0.442` | `1.101.0` | `4.0.206` |
+
+The [wrapper](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/files/index.js) still delegates to `setupSDK(components)`. All ten retained files other than `package.json` are byte-identical to `546918e`. The [upstream comparison](https://github.com/paypal/paypal-sdk-release/compare/546918ea21081ca3d6db4e4f68afd37bc71ad5ac...811d1b3038e98dd647200f3d61f4937db125c1fa) also lists `package-lock.json`, which is outside the retained scope. The pin identifies the SDK Client version to investigate separately; it does not prove a change to hosted checkout, vaulting or merchant integration requirements.
+
+Focused delta ingested 2026-12-27, item `github-97399660d47e3ebdc664`: `main` at `546918ea21081ca3d6db4e4f68afd37bc71ad5ac` to `811d1b3038e98dd647200f3d61f4937db125c1fa` (2026-12-21T20:14:53Z). See the [scoped comparison](../../../../tracking/github/repos/paypal/paypal-sdk-release/comparisons/default-branch/546918e--811d1b3/comparison.json) and [patch](../../../../tracking/github/repos/paypal/paypal-sdk-release/comparisons/default-branch/546918e--811d1b3/diff.patch). No new assembly release is recorded.
 
 ## Unreleased `default-branch@546918e`
 
@@ -317,6 +332,8 @@ For future `@paypal/sdk-release` updates, compare `package.json` first. A compon
 - SDK artwork: [[source-github-paypal-sdk-logos]]
 
 ## Raw Sources
+
+- Unreleased `default-branch@811d1b3`: [snapshot](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/manifest.json), [package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/files/package.json), [wrapper](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-27-811d1b3/files/index.js).
 
 - Unreleased `default-branch@546918e`: [snapshot](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/manifest.json), [package](../../../../raw/github/paypal/paypal-sdk-release/snapshots/2026-12-13-546918e/files/package.json).
 
