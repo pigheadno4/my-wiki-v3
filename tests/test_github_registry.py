@@ -772,7 +772,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual("configured-repository-paths", capsule.dependency_scope)
         self.assertEqual("policy-bounded", capsule.changed_path_policy)
         self.assertEqual(56, len(capsule.default_required_roots))
-        self.assertEqual(38, len(capsule.include_paths))
+        self.assertEqual(40, len(capsule.include_paths))
         self.assertEqual((), capsule.default_generated_target_paths)
         self.assertEqual(("fixtures", "tests"), capsule.excluded_categories)
         self.assertEqual(512000, capsule.max_file_bytes)
@@ -793,12 +793,18 @@ class RegistryTests(unittest.TestCase):
             "Demo/Common/IntegrationExamples",
         }.issubset(required))
         self.assertTrue({
+            "Adyen.docc/Installation.md",
             "Adyen/Assets/Generated/LocalizationKey.swift",
+            "Demo/Common/Assets/payment_methods_response.json",
             "Demo/Configuration+secrets.swift",
             "Demo/Configuration.swift",
             "Package.swift",
             "MIGRATION.md",
+            "Scripts/validate-3ds2-SDK-version.sh",
         }.issubset(includes))
+        self.assertNotIn("Adyen.podspec", includes)
+        self.assertIn("603746501f83a723f3332a2dce3e36fc68488765c9f3b3a2a1c272b958dd61bb",
+                      capsule.historical_policy_hashes)
 
     def test_adyen_android_uses_the_reviewed_complete_kotlin_source_capsule(self):
         repos = load_registry(ROOT / "tracking/github/repo-registry.toml")

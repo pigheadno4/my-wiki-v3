@@ -2,9 +2,11 @@
 title: "GitHub: Adyen/adyen-ios"
 type: source
 date_ingested: 2026-10-15
-date_updated: 2026-11-07
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/manifest.json"
+  - "github/adyen/adyen-ios/releases/adyen-ios/5.28.0/2026-12-27/manifest.json"
   - "github/adyen/adyen-ios/snapshots/2026-11-07-15167f6/manifest.json"
   - "github/adyen/adyen-ios/releases/adyen-ios/5.26.0/2026-11-07/manifest.json"
   - "github/adyen/adyen-ios/snapshots/2026-10-14-da34749/manifest.json"
@@ -18,7 +20,9 @@ tags: [adyen, ios, swift, mobile-sdk, drop-in, components, github-repository]
 
 Repository: <https://github.com/Adyen/adyen-ios>
 
-Newest ingested release: `adyen-ios@5.27.0`, published 2026-10-30, exact SHA `15167f660094853d204dc6cd25a068eddf1bc2b2`, ingested 2026-11-07. Its full additive section below preserves the `5.25.1` baseline, `5.26.0` implementation and dated notes correction; new behavior is not retroactively attributed to earlier releases.
+Newest ingested release: `adyen-ios@5.28.0`, published 2026-12-16, exact SHA `5517b249180d356b0974e09c7a173d7892982ac3`, ingested 2026-12-27. See [[changelog-github-adyen-ios]] and [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]].
+
+Previous release: `adyen-ios@5.27.0`, published 2026-10-30, exact SHA `15167f660094853d204dc6cd25a068eddf1bc2b2`, ingested 2026-11-07. Its full additive section below preserves the `5.25.1` baseline, `5.26.0` implementation and dated notes correction; new behavior is not retroactively attributed to earlier releases.
 
 ## Evidence boundary
 
@@ -51,7 +55,7 @@ Newest ingested release: `adyen-ios@5.27.0`, published 2026-10-30, exact SHA `15
 
 ## Platform and distribution
 
-The retained README marks the 5.x line active and lists iOS 12, Xcode 15, and Swift 5.7 as minimum requirements. Distribution is available through Swift Package Manager, CocoaPods, and Carthage.
+The `5.25.1` baseline README marks the 5.x line active and lists iOS 12, Xcode 15, and Swift 5.7 as minimum requirements. It offered Swift Package Manager, CocoaPods, and Carthage. For `5.28.0` use Swift Package Manager or Carthage; see the migration section below.
 
 The package is divided into Core, Drop-in, Session, Card, Components, Actions, Encryption, SwiftUI, CardScanner, Cash App Pay, Twint, WeChat Pay, and delegated-authentication products. Swift Package Manager pins Adyen 3DS2 `2.4.4`, Authentication `3.2.0`, Networking `3.0.1`, WeChat Pay `2.2.0`, and Cash App Pay `0.6.2`; Twint is a binary target. CocoaPods and Carthage metadata have their own dependency declarations, so integrations should use the dependency graph of their selected package manager.
 
@@ -226,6 +230,61 @@ Same-tag README still documents CocoaPods installation, and Adyen.podspec declar
 
 **Merchant regression checks:** exercise VoiceOver storage toggling, expiry/CVC format descriptions before/after editing and validation, logo/header/cancel navigation, enabled versus loading/disabled submit activation, and scanner layout/resizing. Plan future package-manager upgrades using the corrected version-qualified notice. No Swift/Xcode build, dependency installation, device/VoiceOver, accessibility-compliance or payment execution was performed in this ingest.
 
+## `adyen-ios@5.28.0` full additive update
+
+Released 2026-12-16. The change from `adyen-ios@5.27.0` (`15167f660094853d204dc6cd25a068eddf1bc2b2`) to `adyen-ios@5.28.0` (`5517b249180d356b0974e09c7a173d7892982ac3`) adds payment method notices, fixes Apple Pay's China UnionPay brand lookup and removes CocoaPods distribution. The notice is part of the chooser, not an authorization or consent step.
+
+### From the server response to the shopper
+
+1. **Decode the full response.** `PaymentMethods` decodes regular and stored arrays via `AnyPaymentMethod`. The typed decoder now attaches a shared configuration alongside method-specific values. Missing or malformed disclaimer fields are read tolerantly; this does not relax a method's own required fields. Decoding a single concrete type directly bypasses the shared step.
+2. **Choose who renders.** Drop-in builds rows from available components. It passes the disclaimer to non-stored rows, but explicitly sets it to `nil` for `StoredPaymentMethod` even when the model carries the data. For example, the PayPal decoder populates shared configuration on both the regular instant method and the stored PayPal model. That does not make both rows display a notice.
+3. **Check whether a list appears.** `allowPreselectedPaymentView` defaults to true and can show the first eligible stored component first. If `allowsSkippingPaymentList` is enabled (default false), one presentable regular component with no stored or already-paid components can open directly. Neither path guarantees exposure to text on a list row.
+4. **For a custom chooser**, use the public `paymentMethod.disclaimer`. The formatted text, validated link and link range are internal helpers, not public properties. Reproduce the behavior below instead of treating a non-nil `URL` as permission to open it.
+
+| Backend field in `configuration` | Public Swift value | Drop-in behavior |
+| --- | --- | --- |
+| `disclaimerMessage` | `message` | Hide if absent or blank after substitution. Without a placeholder, show plain text. |
+| `disclaimerLinkText` | `linkText` | Replace only the first literal `%{linkText}`. A missing or blank label removes that placeholder. |
+| `disclaimerLink` | `link` | Make only the inserted label clickable, and only with an HTTP(S) URL with a host. Otherwise keep the text, without a link. |
+
+The demo's Klarna row has a German credit warning with the link label `AGB`. This is a fixture for display, not evidence that every Klarna response contains the notice. Link activation presents `SFSafariViewController` in a form sheet, separately from the component selection callback. It neither submits a payment nor records that the buyer agreed.
+
+**Serialization detail:** `AnyPaymentMethod.encode` writes shared configuration before the model's own fields. The source warns that before iOS 13 the second nested container can replace the first one. This ordering protects the method-specific fields, not a guaranteed disclaimer round trip on older systems.
+
+### Layout and accessibility
+
+The existing `style.listComponent.listItem` supplies the subtitle text style and title color for the underlined link. The disclaimer view recomputes styled text when the content-size category changes for supported Dynamic Type fonts. The cell exposes the row label and displayed message together, with a named accessibility action for a valid link. The embedded text view is not a second accessibility element.
+
+The list remeasures rows when loading indicators change the available width and requests resizing if the content height changes. Test a long translated notice at large text sizes during loading, a link spanning lines, text without a usable URL, and activation via VoiceOver versus selecting the row. The earlier switch, billing header and card logo improvements belong to `5.27.0`.
+
+### Apple Pay: what changed for UnionPay
+
+Before this release, China UnionPay fell through to the lowercased PassKit raw network name. `5.28.0` explicitly maps `.chinaUnionPay` to `cup`. If Adyen supplies `brands`, the component matches those keys against networks available on the device. With no brand list it returns the available networks without filtering. The fix makes a matching network selectable by the lookup; it does not provision a card or enable a merchant. The device check, network/onboarding checks, server processing and `finalizeIfNeeded` responsibility remain.
+
+### Migration and native 3DS2
+
+`5.27.0` is the last CocoaPods checkout release. The `5.28.0` README, migration guide and removed podspec confirm the corrected notice above. Remove the checkout pods and use Swift Package Manager or Carthage. The default `Adyen` pod maps to `AdyenDropIn` and `AdyenSession` in SPM. Map individual subspecs as needed, including the separate `AdyenCardScanner` product. Import the modules you use instead of assuming all types are in `Adyen`. The SDK itself now imports several modules directly where it previously used `canImport` guards. The README minimums remain iOS 12, Xcode 15 and Swift 5.7.
+
+The version check now compares `ThreeDS2SdkVersion.swift`, `Cartfile` and `Package.swift` and fails if it cannot read a version or finds a mismatch. It no longer reads the podspec. All three still specify `2.4.4`. This is a build check, not a new 3DS2 challenge or a migration to the separate Swift-native runtime. For the Android-only R8 warning, accessibility differences and custom chooser fields, see [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]] and [[source-github-adyen-android]].
+
+### Grounding excerpts
+
+> "CocoaPods is no longer supported."
+>
+> `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/MIGRATION.md:4`
+
+> "Disclaimers are not shown for stored payment methods yet."
+>
+> `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenDropIn/Components/PaymentMethodListComponent.swift:109`
+
+> `if self == .chinaUnionPay { return "cup" }`
+>
+> `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenComponents/Apple Pay/ApplePayConfiguration.swift:203`
+
+### Evidence scope
+
+Full additive ingest on 2026-12-27, work item `github-ed61bb97a99ff1ccf52a`. Focused reading covered the 74 new or modified retained files, the removed podspec, affected prior code and dependencies, release notes, comparison and cumulative history. Verified both snapshots by hash (689 prior, 694 current, 620 unchanged). The selection added six files, three of them previously excluded upstream files: the installation guide, demo response and version script. The Git comparison itself shows three new files, 71 modifications and one deletion. Of 8,158 upstream changes, 8,083 were intentionally excluded. No unclassified changes or packet gaps were reported. No SDK build, package installation, device, accessibility or transaction test was performed.
+
 ## Related
 
 - [[changelog-github-adyen-ios]] - package-qualified release ledger
@@ -238,6 +297,22 @@ Same-tag README still documents CocoaPods installation, and Adyen.podspec declar
 - [[co-badged-cards]] - cross-provider network-choice concept
 
 ## Raw sources
+
+### 5.28.0
+
+- Snapshot: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/manifest.json`
+- Release: `raw/github/adyen/adyen-ios/releases/adyen-ios/5.28.0/2026-12-27/manifest.json` and `raw/github/adyen/adyen-ios/releases/adyen-ios/5.28.0/2026-12-27/release-notes.md`
+- Comparison: `tracking/github/repos/adyen/adyen-ios/comparisons/adyen-ios/5.27.0--5.28.0/comparison.json`, `tracking/github/repos/adyen/adyen-ios/comparisons/adyen-ios/5.27.0--5.28.0/comparison.md` and `tracking/github/repos/adyen/adyen-ios/comparisons/adyen-ios/5.27.0--5.28.0/diff.patch`
+- Review packet: `tracking/github/repos/adyen/adyen-ios/ingest-packets/github-ed61bb97a99ff1ccf52a/packet.json` and `tracking/github/repos/adyen/adyen-ios/ingest-packets/github-ed61bb97a99ff1ccf52a/packet.md`
+- Installation: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen.docc/Installation.md`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/MIGRATION.md`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/README.md` and the prior `raw/github/adyen/adyen-ios/snapshots/2026-11-07-15167f6/files/Adyen.podspec`
+- Models: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/Core/Models/PaymentMethodConfiguration.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/Core/Models/PaymentMethodDisclaimer.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/Core/Payment Methods/Abstract/AnyPaymentMethodDecoder.swift` and `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/Core/Payment Methods/Abstract/AnyPaymentMethod.swift`
+- Chooser: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenDropIn/Components/PaymentMethodListComponent.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenDropIn/DropInComponent.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenDropIn/Models/DropInConfiguration.swift` and `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenDropIn/Utilities/ComponentManager.swift`
+- UI: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/UI/List/ListItemDisclaimerView.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/UI/List/ListItemView.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/UI/List/ListCell.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/UI/List/CoreListDataSource.swift` and `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/UI/List/ListViewController.swift`
+- Demo: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Demo/Common/Assets/payment_methods_response.json:271-279`
+- Wallet: `raw/github/adyen/adyen-ios/snapshots/2026-11-07-15167f6/files/AdyenComponents/Apple Pay/ApplePayConfiguration.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenComponents/Apple Pay/ApplePayConfiguration.swift` and `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenComponents/Apple Pay/ApplePayComponent.swift`
+- 3DS2: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Scripts/validate-3ds2-SDK-version.sh`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Package.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Cartfile` and `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenCard/Components/Card/ThreeDS2SdkVersion.swift`
+
+### 5.27.0 and earlier
 
 - `5.27.0` snapshot: `raw/github/adyen/adyen-ios/snapshots/2026-11-07-15167f6/manifest.json`
 - `5.27.0` release: `raw/github/adyen/adyen-ios/releases/adyen-ios/5.27.0/2026-11-07/manifest.json` and `raw/github/adyen/adyen-ios/releases/adyen-ios/5.27.0/2026-11-07/release-notes.md`

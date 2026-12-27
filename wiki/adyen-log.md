@@ -6,6 +6,11 @@ tags: [adyen, github-repository, operations]
 
 > Adyen-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | Adyen iOS `5.28.0`
+
+- Full additive ingest `github-ed61bb97a99ff1ccf52a`, `adyen-ios@5.27.0` to `adyen-ios@5.28.0` (`5517b249180d356b0974e09c7a173d7892982ac3`). Focused reading covered 74 new or changed retained files, the removed podspec, affected prior code, release notes, comparison and cumulative history. Verified 620 unchanged files and inventories by hash.
+- Added Drop-in and custom-list disclaimers, the China UnionPay Apple Pay fix and SPM/Carthage migration to [[source-github-adyen-ios]] and [[changelog-github-adyen-ios]]. Documented [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]], including accessibility and the unchanged 3DS2 versions. Updated [[adyen-android-sdk]], [[adyen-3ds2-ios-sdk]], [[adyen-react-native-sdk]], [[adyen-online-payments]], [[adyen]] and [[adyen-index]]. All earlier history and the source count are unchanged.
+
 ## [2026-12-27] ingest | Adyen Android `5.23.0`
 
 - Full additive ingest `github-7913ec81d6b2fc506262`, SHA `1e0cd139a868962fa74c2ea6997b8b3461cb3395`. The public JVM signature change warranted full mode. Focused reading covered nine changed Kotlin files, affected prior code and paired API/XML supplements (five per SHA); verified 1,193 unchanged files and inventories mechanically.

@@ -2,9 +2,11 @@
 title: "GitHub changelog: Adyen/adyen-ios"
 type: source
 date_ingested: 2026-10-15
-date_updated: 2026-11-07
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/manifest.json"
+  - "github/adyen/adyen-ios/releases/adyen-ios/5.28.0/2026-12-27/manifest.json"
   - "github/adyen/adyen-ios/snapshots/2026-11-07-15167f6/manifest.json"
   - "github/adyen/adyen-ios/releases/adyen-ios/5.26.0/2026-11-07/manifest.json"
   - "github/adyen/adyen-ios/snapshots/2026-10-14-da34749/manifest.json"
@@ -15,6 +17,30 @@ tags: [adyen, ios, swift, mobile-sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `Adyen/adyen-ios`. Cumulative implementation knowledge belongs in [[source-github-adyen-ios]] and the linked immutable snapshots.
+
+## `adyen-ios@5.28.0` (2026-12-16)
+
+| Package | From | To | SHA | Ingest mode |
+| --- | --- | --- | --- | --- |
+| `adyen-ios` | `5.27.0` | `5.28.0` | `5517b249180d356b0974e09c7a173d7892982ac3` | Full additive; focused reading |
+
+Collected and ingested 2026-12-27 as `github-ed61bb97a99ff1ccf52a`. The new collection policy no longer requires the removed `Adyen.podspec`. It adds the installation guide, demo response and 3DS2 version check without changing older snapshots or the dated `5.26.0` notes.
+
+- **Drop-in and custom lists:** shared decoding exposes `PaymentMethod.disclaimer` on methods decoded through `PaymentMethods`. Drop-in hides it on stored rows. A custom list must substitute the first `%{linkText}`, leave invalid links as plain text and hide blank results. The Klarna demo shows an `AGB` link.
+- **Accessibility:** the message joins the row's accessibility label and a valid link gets a separate action. Check VoiceOver, large text, multiline links and spinner layout. Test stored preselection and single-method list skipping separately.
+- **Apple Pay:** `.chinaUnionPay` now maps to `cup` for brand filtering. Verify returned brands against device networks. This does not change payment finalization.
+- **Migration:** `5.27.0` was the last CocoaPods release. Move to Swift Package Manager or Carthage and update imports. The 3DS2 version check no longer reads the podspec; `2.4.4` is unchanged.
+
+Updated [[source-github-adyen-ios]] and [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]]. The latter distinguishes Android Custom Tabs, keyboard and TalkBack fixes, and the release-build R8 warning from iOS behavior. The retained evidence has 74 additions or modifications, one removal and 620 unchanged files. Source review only; no device or payment test.
+
+**Evidence:**
+
+- Snapshot: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/manifest.json`
+- Release: `raw/github/adyen/adyen-ios/releases/adyen-ios/5.28.0/2026-12-27/manifest.json` and `raw/github/adyen/adyen-ios/releases/adyen-ios/5.28.0/2026-12-27/release-notes.md`
+- Comparison: `tracking/github/repos/adyen/adyen-ios/comparisons/adyen-ios/5.27.0--5.28.0/comparison.json`, `tracking/github/repos/adyen/adyen-ios/comparisons/adyen-ios/5.27.0--5.28.0/comparison.md` and `tracking/github/repos/adyen/adyen-ios/comparisons/adyen-ios/5.27.0--5.28.0/diff.patch`
+- Review packet: `tracking/github/repos/adyen/adyen-ios/ingest-packets/github-ed61bb97a99ff1ccf52a/packet.json` and `tracking/github/repos/adyen/adyen-ios/ingest-packets/github-ed61bb97a99ff1ccf52a/packet.md`
+- Migration, demo and validation: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen.docc/Installation.md`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Demo/Common/Assets/payment_methods_response.json` and `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Scripts/validate-3ds2-SDK-version.sh`
+- Implementation: `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/Adyen/Core/Models/PaymentMethodDisclaimer.swift`, `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenDropIn/Components/PaymentMethodListComponent.swift` and `raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/files/AdyenComponents/Apple Pay/ApplePayConfiguration.swift`
 
 ## `adyen-ios@5.27.0` (2026-10-30)
 

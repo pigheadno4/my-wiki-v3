@@ -8554,6 +8554,31 @@
   Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.11/2026-11-30/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.55.10--1.55.11/comparison.json)
 
+## `github-ed61bb97a99ff1ccf52a`
+
+- Repository: `adyen/adyen-ios`
+- SHA: `5517b249180d356b0974e09c7a173d7892982ac3`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-ios/snapshots/2026-12-27-5517b24/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-ios/ingest-packets/github-ed61bb97a99ff1ccf52a/packet.md)
+- Review priority: `high`
+- Required reading: `84` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `adyen-ios@5.28.0` (recommended `full`)
+  Release: [manifest](../../raw/github/adyen/adyen-ios/releases/adyen-ios/5.28.0/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-ios/comparisons/adyen-ios/5.27.0--5.28.0/comparison.json)
+
 ## `github-edf0e43e5de93cafa1bb`
 
 - Repository: `paypal/paypal-sdk-release`
