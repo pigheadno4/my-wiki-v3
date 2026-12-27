@@ -11,6 +11,8 @@ PayPal is one of the world's largest online payment platforms, offering consumer
 
 ## Key Products
 
+Unreleased SDK assembly `811d1b3` changes only the SDK Client pin from `4.0.205` to `4.0.206` relative to `546918e`. Checkout Components stays at `5.0.442`. The tagged assembly remains `@paypal/sdk-release@5.0.588`; neither branch snapshot proves a hosted rollout. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
+
 Unreleased SDK assembly `main` at `546918e` pins Checkout Components `5.0.442` in its manifest. Tagged `@paypal/sdk-release@5.0.588` still pins `5.0.440`; the newer branch pin is not proof of shipment or rollout. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
 
 Assembly `@paypal/sdk-release@5.0.588` (November 19, 2026 delta ingest): Checkout Components advances from `5.0.439` to exactly `5.0.440`; the other 11 direct pins are unchanged. The independently ingested component tag reverts the temporary buyer-IP masking signal and retains the protected Hosted Buttons fix. Sources: [[source-github-paypal-sdk-release]], [[changelog-github-paypal-sdk-release]].
