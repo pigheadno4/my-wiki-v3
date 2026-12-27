@@ -2,9 +2,15 @@
 title: "GitHub changelog: Adyen/adyen-android"
 type: source
 date_ingested: 2026-08-01
-date_updated: 2026-11-07
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/manifest.json"
+  - "github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/manifest.json"
+  - "github/adyen/adyen-android/releases/adyen-android/5.23.0/2026-12-27/manifest.json"
+  - "github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/manifest.json"
+  - "github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-12-27/manifest.json"
+  - "github/adyen/adyen-android/releases/adyen-android/5.21.0/2026-12-27/manifest.json"
   - "github/adyen/adyen-android/snapshots/2026-11-07-73df655/manifest.json"
   - "github/adyen/adyen-android/snapshots/2026-11-07-405b582/manifest.json"
   - "github/adyen/adyen-android/supplements/2026-11-07-405b582-93095740/manifest.json"
@@ -92,3 +98,42 @@ Ingested 2026-11-07 as `github-a2920dfadabf8c5faa3b`, after completing `5.21.0`.
 - `tracking/github/repos/adyen/adyen-android/comparisons/adyen-android/5.21.0--5.22.0/comparison.md`
 - `tracking/github/repos/adyen/adyen-android/comparisons/adyen-android/5.21.0--5.22.0/diff.patch`
 - Exact catalog, image-saving, shared loader and HTTP factory file locators: [[source-github-adyen-android]].
+
+## `adyen-android@5.21.0` notes revision (collected 2026-12-27)
+
+Delta `github-94daded33f2c7ef78833` revisits the 2026-10-27 tag at `405b582a7b2060aceac756eae7b6bd3757e0c084`. It adds a native 3DS2 release-build warning, not a new SDK binary. The release notes below the warning match the 2026-11-07 capture. The later `5.22.0` implementation remains in place.
+
+**App action:** use AGP `9.4.1+` or pin R8 `9.4.18+` in `android/settings.gradle`, then test native 3DS2 with release settings. The repository already used that AGP version. The new evidence concerns the app's optimizer. See the 5.21.0 revision in [[source-github-adyen-android]] and [[adyen-android-sdk]].
+
+- Revised: `raw/github/adyen/adyen-android/releases/adyen-android/5.21.0/2026-12-27/manifest.json` and `raw/github/adyen/adyen-android/releases/adyen-android/5.21.0/2026-12-27/release-notes.md:1-2`.
+- Original: `raw/github/adyen/adyen-android/releases/adyen-android/5.21.0/2026-11-07/release-notes.md`. Unchanged snapshot: `raw/github/adyen/adyen-android/snapshots/2026-11-07-405b582/manifest.json`.
+
+## `adyen-android@5.22.0` notes revision (collected 2026-12-27)
+
+Delta `github-9019b5c45f3d0d1b0899` at unchanged SHA `73df6558fa5868a2c14449ac2e0c6379fc349798`. The October 30 release gains the same warning about native 3DS2 in release builds: use AGP `9.4.1+` or pin R8 `9.4.18+` in `android/settings.gradle`. The prior security guidance is unchanged. Check the consuming app, including apps using the `2.14.0` React Native wrapper; a successful debug build is not a release test.
+
+The five additional API and UI files establish the six-parameter configuration and original Drop-in, card and switch layouts for comparison. They do not represent a change to the SDK. See the 5.22.0 notes revision and file locators in [[source-github-adyen-android]].
+
+- Revised: `raw/github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-12-27/manifest.json` and `raw/github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-12-27/release-notes.md:1-2`. Original: `raw/github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-11-07/release-notes.md`.
+- Unchanged snapshot: `raw/github/adyen/adyen-android/snapshots/2026-11-07-73df655/manifest.json`. Supplement: `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/manifest.json`; attachment: `tracking/github/repos/adyen/adyen-android/evidence-attachments/github-9019b5c45f3d0d1b0899/attachment.json`.
+
+## `adyen-android@5.23.0` (2026-12-16)
+
+| Package | From | To | SHA | Ingest mode |
+| --- | --- | --- | --- | --- |
+| `adyen-android` | `5.22.0` | `5.23.0` | `1e0cd139a868962fa74c2ea6997b8b3461cb3395` | Full additive; focused reading |
+
+Ingested 2026-12-27 as `github-7913ec81d6b2fc506262`. The paired public API listings show a binary compatibility change outside the default snapshot, so full mode overrides the automated delta recommendation.
+
+- **Payment methods:** the standard Drop-in row now renders server-supplied disclaimers. For a custom list, use `PaymentMethod.configuration` and its new `disclaimerMessage`, `disclaimerLinkText` and `disclaimerLink` fields. Drop-in can open the link in a Custom Tab. Invalid links leave the label as text. This is not a new consent or payment step.
+- **Migration:** the parameterized `Configuration` constructor and `copy` change from six to nine strings. The zero-argument constructor remains. Recompile or upgrade affected callers; inspect Java calls and separately compiled integrations. No binary failure was reproduced.
+- **Accessibility:** verify keyboard navigation to the save-details switch and TalkBack behavior for the billing header and brand logos. This is separate from the `5.21.0` switch-state restoration.
+- **3DS2:** the notes repeat the app release-build advice (AGP `9.4.1+` or R8 `9.4.18+` pinned in `android/settings.gradle`). The `2.2.28` dependency and the adapter did not change.
+
+### Evidence
+
+- Snapshot: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/manifest.json`. Release: `raw/github/adyen/adyen-android/releases/adyen-android/5.23.0/2026-12-27/manifest.json`, `raw/github/adyen/adyen-android/releases/adyen-android/5.23.0/2026-12-27/release-notes.md`.
+- Comparison: `tracking/github/repos/adyen/adyen-android/comparisons/adyen-android/5.22.0--5.23.0/comparison.json`, `tracking/github/repos/adyen/adyen-android/comparisons/adyen-android/5.22.0--5.23.0/comparison.md`, `tracking/github/repos/adyen/adyen-android/comparisons/adyen-android/5.22.0--5.23.0/diff.patch`.
+- Baseline: `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/manifest.json` via `tracking/github/repos/adyen/adyen-android/evidence-attachments/github-9019b5c45f3d0d1b0899/attachment.json`.
+- Current: `raw/github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/manifest.json` via `tracking/github/repos/adyen/adyen-android/evidence-attachments/github-7913ec81d6b2fc506262/attachment.json`.
+- [[source-github-adyen-android]] lists the ten supplemental files and exact Kotlin paths. See [[adyen-android-sdk]] and [[adyen-online-payments]] for integration guidance.

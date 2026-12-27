@@ -6,6 +6,21 @@ tags: [adyen, github-repository, operations]
 
 > Adyen-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | Adyen Android `5.23.0`
+
+- Full additive ingest `github-7913ec81d6b2fc506262`, SHA `1e0cd139a868962fa74c2ea6997b8b3461cb3395`. The public JVM signature change warranted full mode. Focused reading covered nine changed Kotlin files, affected prior code and paired API/XML supplements (five per SHA); verified 1,193 unchanged files and inventories mechanically.
+- Documented regular Drop-in row and custom-list disclaimers, accessibility, compatibility and the unchanged 3DS2 pin. Updated [[source-github-adyen-android]], [[changelog-github-adyen-android]], [[adyen-android-sdk]], [[adyen-3ds2-android-sdk]], [[adyen-online-payments]], [[adyen]] and [[adyen-index]]. Earlier releases, both notes revisions and source count preserved.
+
+## [2026-12-27] ingest | Adyen Android `5.22.0` notes revision
+
+- Focused delta `github-9019b5c45f3d0d1b0899`, SHA `73df6558fa5868a2c14449ac2e0c6379fc349798`. Compared both notes captures and verified 1,199 unchanged files. Five supplemental files establish the prior public API, method row, styles and accessibility settings.
+- Recorded the native 3DS2 release-build warning separately from the original security release and the wrapper build minimum. Updated [[source-github-adyen-android]], [[changelog-github-adyen-android]], [[adyen-android-sdk]], [[adyen-3ds2-android-sdk]], [[adyen-react-native-sdk]], [[adyen]] and [[adyen-index]]. Source count unchanged.
+
+## [2026-12-27] ingest | Adyen Android `5.21.0` notes revision
+
+- Focused delta `github-94daded33f2c7ef78833`, unchanged SHA `405b582a7b2060aceac756eae7b6bd3757e0c084`. Compared both notes captures and verified all 1,199 retained files by hash. No new binary or standalone SDK ingest.
+- Added the release-build AGP/R8 warning to [[source-github-adyen-android]], [[changelog-github-adyen-android]], [[adyen-android-sdk]], [[adyen-3ds2-android-sdk]], [[adyen]] and [[adyen-index]]. Preserved the November evidence and source count.
+
 ## [2026-12-27] ingest | Adyen Web `6.51.0`
 
 - Delta after completing `6.50.0`, work item `github-afb9d3a0e05c1d628625`, SHA `1bff093b2b61639be8d3a276839d16cae0a79d01`. Approved focused reading: three changed files, 16 supplements and prior context; verified 220 unchanged files and generated inventories mechanically.

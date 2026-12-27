@@ -34,11 +34,28 @@ The retained catalog moves Adyen 3DS2 `2.2.27` -> `2.2.28`, Kotlin `1.9.25` -> `
 
 The supplemental library convention also configures an AGP 9 API-validation workaround and filters generated Compose singleton dump content. Configured validation tasks are not executed-test evidence or proof of authored API removal. The delegated 3DS2 runtime and independently pinned React Native wrapper retain their own evidence histories. See [[source-github-adyen-android]] and [[changelog-github-adyen-android]] for exact files, supplement and migration boundaries.
 
+### Native 3DS2 in release builds
+
+The `adyen-android@5.21.0` and `5.22.0` notes collected 2026-12-27 add a consuming-app check. Adyen warns that the R8 optimizer bundled with older Android Gradle Plugin (AGP) versions can break native 3DS2 in release builds. Use **AGP 9.4.1 or later**, or pin **R8 9.4.18 or later** in `android/settings.gradle`. Check the resolved app toolchain and exercise native authentication in a release build; a debug checkout alone does not check this risk. See [[source-github-adyen-android]] for the dated evidence.
+
 ## `5.22.0` security and image-loading boundary
 
-The latest ingested package evidence is `adyen-android@5.22.0` at SHA `73df6558fa5868a2c14449ac2e0c6379fc349798` (released 2026-10-30, ingested 2026-11-07). Full additive ingestion preserves both earlier version sections. Adyen's release notes say Drop-in/Components block eight compromised eMudhra intermediates on devices without Google Play services, while Play-services devices had already received Google's automatic update. This is an attributed upstream security claim; the dependency blocklist and actual certificate rejection were not independently inspected or executed here.
+The `adyen-android@5.22.0` snapshot is at SHA `73df6558fa5868a2c14449ac2e0c6379fc349798` (released 2026-10-30, ingested 2026-11-07). Full additive ingestion preserves both earlier version sections. Adyen's release notes say Drop-in/Components block eight compromised eMudhra intermediates on devices without Google Play services, while Play-services devices had already received Google's automatic update. This is an attributed upstream security claim; the dependency blocklist and actual certificate rejection were not independently inspected or executed here.
 
 Retained code updates OkHttp/logging `4.12.0` -> `4.12.1`. URL image saving moves from URL.openStream to the shared cached DefaultImageLoader, which uses OkHttp; load failures are wrapped separately from malformed URLs. Bitmap recycling moves to the view-created bitmap path, avoiding the old generic save helper's recycling of loader-provided cached bitmaps. No new public checkout API, universal TLS safety, or fully leak/cancellation-safe image pipeline is established. Regression-test image download/save and error paths in the consuming app. Exact evidence and migration limits: [[source-github-adyen-android]] and [[changelog-github-adyen-android]].
+
+The `5.22.0` notes revision on 2026-12-27 adds the same native 3DS2 warning as `5.21.0`; it does not change the certificate or image behavior above. For an app using [[adyen-react-native-sdk]] `2.14.0`, distinguish its AndroidX build minimum from the native 3DS2 release-build check. The exact `5.22.0` API still has six nullable `Configuration` properties, with no payment-method disclaimer fields. See [[source-github-adyen-android]] for the baseline layouts and API signatures.
+
+## `5.23.0` payment method disclaimers and compatibility
+
+In `adyen-android@5.23.0` (released 2026-12-16), Drop-in can display a server-supplied message under an available payment method in its regular list. A custom payment method chooser must render the three nullable fields on `PaymentMethod.configuration` itself. This is not a new payment method or an acceptance checkbox.
+
+- Read `disclaimerMessage`. Drop-in replaces the first `%{linkText}` with nonblank `disclaimerLinkText` or removes that placeholder. No message or a blank result hides the view.
+- A clickable label requires the placeholder, a nonblank label and a parseable `disclaimerLink` with an HTTP(S) scheme and host. An invalid or missing URL leaves plain text. The link opens a Custom Tab, separate from row selection. Style the view via `AdyenCheckout.DropIn.PaymentMethodDisclaimer`. Do not assume the [[adyen-web-disclaimers]] rules or the same UI on stored methods.
+- The JVM constructor with parameters and `copy()` changed from six strings to nine. `Configuration()` remains available, but default values do not preserve the old method signatures. Rebuild or upgrade binaries that call those signatures and test the app with aligned SDK modules.
+- The switch style no longer disables keyboard focus. The card logo list is excluded from accessibility traversal and the billing address header is marked as a heading. These changes concern navigation, not storage consent.
+
+The release repeats the native 3DS2 warning above. The adapter still depends on `2.2.28`; the warning concerns the consuming app's release build. See [[source-github-adyen-android]] and [[changelog-github-adyen-android]] for the exact before/after files.
 
 ## Integration and server boundary
 
@@ -70,7 +87,7 @@ Drop-in separates stored and regular methods, checks method availability, can re
 
 ## Actions and delegated runtimes
 
-The SDK handles redirect, 3DS2 fingerprint and challenge, SDK, await, QR-code, and voucher actions. The 3DS2 adapter validates required tokens, coordinates fingerprint and challenge results, and can configure an out-of-band app-return URL, but the underlying runtime comes from `com.adyen.threeds:adyen-3ds2@2.2.27`. That exact delegated runtime is independently documented in [[adyen-3ds2-android-sdk]].
+In the `5.20.0` baseline, the SDK handles redirect, 3DS2 fingerprint and challenge, SDK, await, QR-code, and voucher actions. The 3DS2 adapter validates required tokens, coordinates fingerprint and challenge results, and can configure an out-of-band app-return URL, but the underlying runtime comes from `com.adyen.threeds:adyen-3ds2@2.2.27`. That exact delegated runtime is independently documented in [[adyen-3ds2-android-sdk]].
 
 Google Pay delegates to Google Play Services Wallet, Cash App Pay to Pay Kit, Twint to its Android SDK, and WeChat Pay to Tencent's SDK. Their adapters and configuration are evidence for the Adyen integration boundary only; source presence does not prove merchant enablement, regional eligibility, device availability, or complete delegated behavior.
 
