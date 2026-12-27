@@ -375,6 +375,12 @@ A distinct vault path that uses the Orders v2 API rather than the setup token fl
 
 The `customer.id` is a PayPal-generated identifier — store it against the payer in your system. On return visits, pass it via `target_customer_id` in the token request; the SDK renders saved methods as one-click buttons automatically.
 
+### Returning-buyer identity versus payment credentials
+
+The `target_customer_id` above belongs in the server's ID-token request. In `@paypal/sdk-client@4.0.206`, `getUserIDToken()` reads the user ID token or falls back to an SDK token. Only the SDK token feeds `getCustomerId()`, which decodes `options.customer_id`. An ID token alone therefore yields an empty string from this particular helper, not proof that the buyer is unknown. Do not supply both: `getSDKToken()` throws when both are present.
+
+Neither the decoded ID nor the separate client-token access token is a saved `vault.id`. These helpers do not select a saved method, record consent or establish an equivalent v6 checkout option. Keep Braintree's `preferredPaymentMethodToken` flow separate (see [[paypal-braintree-integration]]). Source: [[source-github-paypal-sdk-client]]; history: [[changelog-github-paypal-sdk-client]].
+
 ## Sources
 
 - [[source-braintree-docs-guides-paypal-vault-ios-v7]] — Braintree iOS v7 website guide for PayPal vault-request tokenization and nonce handoff, preserving the dated certificate warning, required device data for non-recurring Vault transactions, and merchant-displayed amount/currency conditions; this Braintree nonce path is distinct from direct PayPal Payment Method Tokens or Orders API vaulting and is not current exact-package, enablement or payment-execution proof.
@@ -401,6 +407,7 @@ The `customer.id` is a PayPal-generated identifier — store it against the paye
 - [[source-paypal-save-applepay-js-sdk]] — Apple Pay vault: APPROVED vs VAULTED status, VAULT.PAYMENT-TOKEN.CREATED webhook, merchant-initiated recurring pattern
 - [[source-paypal-save-cards-js-sdk]] — Card vault JS SDK: checkbox UX, SCA_ALWAYS/SCA_WHEN_REQUIRED with vault, usage_type/customer_type/permit_multiple_payment_tokens fields, 14 test cards
 - [[source-github-paypal-js]] — versioned core v10.0.1 legacy Buttons setup-token approval types plus React Braintree billing-agreement, checkout-with-vault, and Pay Later evidence
+- [[source-github-paypal-sdk-client]] - script token precedence and limits of customer ID decoding
 - [[source-github-paypal-checkout-components]] — package-qualified runtime, Venmo setup-token, and eligibility evidence
 - [[source-github-paypal-ios]] — cumulative native iOS through `3.1.1`: BN session forwarding, iOS 16+, action/app-switch changes and retained earlier history
 - [[changelog-github-paypal-ios]] — package-qualified iOS major-version and patch history

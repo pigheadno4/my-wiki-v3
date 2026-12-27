@@ -331,6 +331,12 @@ Unreleased assembly `main` at `546918e` pins Checkout Components `5.0.442` in it
 
 Unreleased assembly `811d1b3` keeps Checkout Components at `5.0.442` and changes only the SDK Client pin from `4.0.205` to `4.0.206` relative to `546918e`. The wrapper still calls `setupSDK(components)`. The pin alone cannot establish a change to checkout or vaulting behavior in production. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
 
+### When v5 loads after v6: `@paypal/sdk-client@4.0.206`
+
+The v5 bootstrap replaces a selected namespace whose existing version starts with `6.` without calling its destroy hook. It sets the new namespace's version to the running SDK version. Only for `paypal`, and only when `window.__paypal_sdk__.v6` is available, does it also attach that reference as `window.paypal.v6`. It does not copy the previous namespace. A custom namespace gets no automatic v6 alias.
+
+This is one direction of compatibility, not a guarantee for either load order or shared payment sessions. It is separate from the v6 loader's namespace checks in [[source-github-paypal-js]]. For token handling see [[paypal-vault]]; for the exact bootstrap and version history see [[source-github-paypal-sdk-client]] and [[changelog-github-paypal-sdk-client]].
+
 ### Historical package evidence: `@paypal/paypal-js@8.4.2`
 
 
@@ -400,6 +406,7 @@ See [[source-paypal-payment-failures]] for the full 19 error codes and recovery 
 - [[source-paypal-js-sdk-v6-setup]] — JS SDK v6 canonical setup: script URLs, clientToken 15min expiry, 8 components, eligibility API, Pay Later/Credit sessions, web components
 - [[source-github-paypal-checkout-components]] — historical checkout presentation, callback, funding eligibility, and Venmo runtime evidence
 - [[source-github-paypal-sdk-release]] — package-qualified SDK assembly, direct component versions, and release/deployment workflow
+- [[source-github-paypal-sdk-client]] - v5 namespace setup, conditional v6 alias and child-window SDK metadata
 - [[source-github-paypal-js]] — cumulative package-qualified repository evidence and exact source snapshots
 - [[source-github-v6-web-sdk-sample-integration]] — current runnable v6 HTML, React, and Node integration baseline
 - [[source-github-paypal-sdk-server-side-integration]] — historical JS SDK 5.1.x client/server sample, partner headers, retries, shipping patches, and retained defects

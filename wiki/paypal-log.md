@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | PayPal SDK Client `@paypal/sdk-client@4.0.206`
+
+Full independent baseline `github-d527760f862a53243c37`, tag `v4.0.206` at `b9b0c65`. Read all 42 assigned paths, verified 39 retained files and recorded the absent release notes. Added [[source-github-paypal-sdk-client]] and [[changelog-github-paypal-sdk-client]] (two new source pages, company count 177 to 179). Updated [[paypal-checkout]] and [[paypal-vault]] with conditional v6 aliasing, token precedence and customer-ID limits. Flagged the README/export casing mismatch. No prior SDK Client comparison, assembly history rewrite or deployment claim.
+
 ## [2026-12-27] ingest | PayPal SDK Release `default-branch@811d1b3` (unreleased)
 
 Approved focused delta `github-97399660d47e3ebdc664` from `546918e`: SDK Client `4.0.205` -> `4.0.206`. Checkout Components stays at `5.0.442`, Messaging at `1.101.0`. Verified both eleven-file snapshots; the lockfile is outside scope. Preserved the tagged `5.0.588` assembly and earlier history. See [[source-github-paypal-sdk-release]], [[changelog-github-paypal-sdk-release]] and [[paypal-checkout]].

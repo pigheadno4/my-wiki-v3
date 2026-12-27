@@ -24,6 +24,7 @@ APPENDIX_A_INVENTORY = (
     ('paypal/paypal-checkout-components', 'https://github.com/paypal/paypal-checkout-components', 'web-component', 'tier1', 'semver-tags', True, 'releases-and-default-branch', 'weekly'),
     ('paypal/paypal-android', 'https://github.com/paypal/paypal-android', 'mobile-sdk', 'tier1', 'semver-tags', True, 'releases-and-default-branch', 'weekly'),
     ('paypal/paypal-sdk-release', 'https://github.com/paypal/paypal-sdk-release', 'release-index', 'tier2', 'semver-tags', True, 'releases-and-default-branch', 'monthly'),
+    ('paypal/paypal-sdk-client', 'https://github.com/paypal/paypal-sdk-client', 'web-utility', 'tier1', 'semver-tags', True, 'releases-and-default-branch', 'weekly'),
     ('paypal/paypal-js', 'https://github.com/paypal/paypal-js', 'web-sdk', 'tier1', 'monorepo-packages', True, 'releases-and-default-branch', 'weekly'),
     ('paypal/paypal-ios', 'https://github.com/paypal/paypal-ios', 'mobile-sdk', 'tier1', 'semver-tags', True, 'releases-and-default-branch', 'weekly'),
     ('paypal/postman-collections', 'https://github.com/paypal/postman-collections', 'api-collection', 'tier2', 'commit', True, 'default-branch', 'monthly'),
@@ -584,6 +585,26 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(3_000_000, capsule.max_capsule_utf8_bytes)
         self.assertEqual(450, capsule.max_packet_files)
         self.assertEqual(4_500_000, capsule.max_packet_utf8_bytes)
+
+    def test_paypal_sdk_client_tracks_browser_server_and_publishing_sources(self):
+        repos = load_registry(ROOT / "tracking/github/repo-registry.toml")
+        repo = next(item for item in repos if item.id == "paypal/paypal-sdk-client")
+        self.assertTrue(repo.enabled)
+        self.assertEqual(("tier1", "weekly"), (repo.priority, repo.collection_frequency))
+        self.assertEqual(
+            (VersionTrack("package:@paypal/sdk-client@4", "latest-stable", "all-stable"),),
+            repo.version_tracks,
+        )
+        capsule, = repo.capsules
+        self.assertEqual("npm-tracked-source-v1", capsule.adapter)
+        self.assertEqual(("@paypal/sdk-client",), capsule.focus_packages)
+        self.assertEqual("policy-bounded", capsule.changed_path_policy)
+        self.assertEqual({"src", "server"}, set(capsule.default_required_roots))
+        self.assertEqual(("fixtures", "tests"), capsule.excluded_categories)
+        self.assertTrue({
+            "README.md", "__sdk__.js", "publish.sh",
+            ".github/workflows/publish.yml", ".github/workflows/publish-alpha.yml",
+        }.issubset(capsule.include_paths))
 
     def test_paypal_messages_ios_uses_the_reviewed_release_capsule(self):
         repos = load_registry(ROOT / "tracking/github/repo-registry.toml")

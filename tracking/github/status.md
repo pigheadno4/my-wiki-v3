@@ -7563,6 +7563,31 @@
   Release: [manifest](../../raw/github/stripe/stripe-terminal-android/releases/stripeterminal/5.8.2/2026-10-26/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-terminal-android/comparisons/stripeterminal/5.8.1--5.8.2/comparison.json)
 
+## `github-d527760f862a53243c37`
+
+- Repository: `paypal/paypal-sdk-client`
+- SHA: `b9b0c657f61da1866f403828f3e59d5fec2c6efc`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-sdk-client/snapshots/2026-12-27-b9b0c65/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-sdk-client/ingest-packets/github-d527760f862a53243c37/packet.md)
+- Review priority: `high`
+- Required reading: `42` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@paypal/sdk-client@4.0.206` (recommended `full`)
+  Release: [manifest](../../raw/github/paypal/paypal-sdk-client/releases/sdk-client/4.0.206/2026-12-27/manifest.json)
+  Comparison: Not applicable
+
 ## `github-d595e0d1b2664c8307ad`
 
 - Repository: `stripe/react-stripe-js`

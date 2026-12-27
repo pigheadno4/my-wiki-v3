@@ -306,7 +306,10 @@ class CollectionIndexTests(unittest.TestCase):
     def test_real_registry_coverage_and_deterministic_views(self):
         repos = load_registry(ROOT / "tracking/github/repo-registry.toml")
         document = build_collection_index(repos, (), {}, date(2026, 8, 3))
-        self.assertEqual(71, len(document["repositories"]))
+        self.assertCountEqual(
+            [repo.id for repo in repos],
+            [row["repo_id"] for row in document["repositories"]],
+        )
         self.assertEqual(
             render_collection_index(document), render_collection_index(document)
         )
