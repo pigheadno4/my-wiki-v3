@@ -1447,6 +1447,31 @@
   Release: [manifest](../../raw/github/adyen/adyen-ios/releases/adyen-ios/5.27.0/2026-11-07/manifest.json)
   Comparison: [manifest](repos/adyen/adyen-ios/comparisons/adyen-ios/5.26.0--5.27.0/comparison.json)
 
+## `github-2e5e9c24262949aa5835`
+
+- Repository: `braintree/braintree_android`
+- SHA: `19dfe5726610a0366ae1a2ef1051f6700da61236`
+- Collection date: `2026-12-26`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree_android/snapshots/2026-12-26-19dfe57/manifest.json)
+- Packet: [review packet](repos/braintree/braintree_android/ingest-packets/github-2e5e9c24262949aa5835/packet.md)
+- Review priority: `normal`
+- Required reading: `18` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `braintree-android@5.34.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/braintree/braintree_android/releases/braintree-android/5.34.0/2026-12-26/manifest.json)
+  Comparison: [manifest](repos/braintree/braintree_android/comparisons/braintree-android/5.33.0--5.34.0/comparison.json)
+
 ## `github-30e591eb05618f8c9c5e`
 
 - Repository: `stripe/stripe-cli`
@@ -3685,6 +3710,31 @@
 - `stripe-cli@1.50.6` (recommended `delta`)
   Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.50.6/2026-10-06/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.50.5--1.50.6/comparison.json)
+
+## `github-7014b5776bf67b659fcf`
+
+- Repository: `braintree/braintree_android`
+- SHA: `66a1d74238a5ab4b565b441e513ef9ba16bf38c7`
+- Collection date: `2026-12-26`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/manifest.json)
+- Packet: [review packet](repos/braintree/braintree_android/ingest-packets/github-7014b5776bf67b659fcf/packet.md)
+- Review priority: `high`
+- Required reading: `33` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `braintree-android@5.35.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/braintree/braintree_android/releases/braintree-android/5.35.0/2026-12-26/manifest.json)
+  Comparison: [manifest](repos/braintree/braintree_android/comparisons/braintree-android/5.34.0--5.35.0/comparison.json)
 
 ## `github-71a9ec60cf76ab3d0f3c`
 

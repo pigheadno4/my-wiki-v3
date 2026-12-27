@@ -1,9 +1,11 @@
 ---
 title: "GitHub changelog: braintree/braintree_android"
 type: source
-date_ingested: 2026-10-04
+date_ingested: 2026-12-26
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/manifest.json"
+  - "github/braintree/braintree_android/snapshots/2026-12-26-19dfe57/manifest.json"
   - "github/braintree/braintree_android/snapshots/2026-10-04-04b82bb/manifest.json"
   - "github/braintree/braintree_android/snapshots/2026-10-04-2695a48/manifest.json"
   - "github/braintree/braintree_android/snapshots/2026-10-04-438d33a/manifest.json"
@@ -14,6 +16,36 @@ tags: [braintree, android, mobile-sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `braintree/braintree_android`. Cumulative implementation knowledge belongs in [[source-github-braintree-android]] and the linked immutable snapshots.
+
+## `braintree-android@5.35.0` (2026-11-10)
+
+Delta from `braintree-android@5.34.0` to `braintree-android@5.35.0`; SHA `66a1d74238a5ab4b565b441e513ef9ba16bf38c7`; ingested 2026-12-26.
+
+**Changes:** PayPal and Venmo add keyed launchers. XML and Compose buttons restore pending requests on browser return after Activity recreation. Browser Switch is listed as 3.7.0. XML and Compose add Pay Later checkout buttons. The wallet clients, vaulting options and nonce implementations are unchanged.
+
+**Impact and migration:** custom flows need both a stable result key and the saved pending request. Restore the latter before handling the return. Use a separate checkout request for Pay Later because the button sets `shouldOfferPayLater` on the supplied object. XML PayPal and Pay Later wait for the tokenization callback; Compose and Venmo can re-enable earlier. Gate submissions on the nonce callback, not on button state.
+
+> [!warning] Contradiction
+> The standard XML README examples use `setLaunchCallback` and `buttonColor`. The implementation exposes `payPalLaunchCallback` or `venmoLaunchCallback` and `paymentButtonColor`.
+
+**Updated source sections:** wallet return recovery, Pay Later checkout and tokenization timing in [[source-github-braintree-android]] and [[braintree-android-sdk]]. Earlier launchers and vaulting history remain available.
+
+**Evidence:** `raw/github/braintree/braintree_android/releases/braintree-android/5.35.0/2026-12-26/manifest.json`, `raw/github/braintree/braintree_android/releases/braintree-android/5.35.0/2026-12-26/release-notes.md`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/manifest.json`, `tracking/github/repos/braintree/braintree_android/comparisons/braintree-android/5.34.0--5.35.0/comparison.json`, `tracking/github/repos/braintree/braintree_android/comparisons/braintree-android/5.34.0--5.35.0/diff.patch`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/PayPal/src/main/java/com/braintreepayments/api/paypal/PayPalLauncher.kt`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/Venmo/src/main/java/com/braintreepayments/api/venmo/VenmoLauncher.kt`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayLaterButton.kt`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayLaterButton.kt`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayPalButton.kt`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/VenmoButton.kt`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayPalButtonFlow.kt`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/VenmoButton.kt`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/README.md`, `raw/github/braintree/braintree_android/snapshots/2026-12-26-66a1d74/files/UIComponents/src/main/res/values/attrs.xml`.
+
+## `braintree-android@5.34.0` (2026-10-29)
+
+Delta from `braintree-android@5.33.0` to `braintree-android@5.34.0`; SHA `19dfe5726610a0366ae1a2ef1051f6700da61236`; ingested 2026-12-26.
+
+**Changes:** Google Pay and 3DS add per-launcher result keys. Google Pay accepts an optional attempt ID. SEPA accepts an ActivityResultRegistry for Compose. No PayPal or Venmo source changes.
+
+**Impact and migration:** keep default constructors for a single launcher or use distinct, restorable keys for multiple instances. Do not use the Google Pay attempt ID for server deduplication. SEPA still needs pending-request and return handling.
+
+> [!warning] Contradiction
+> For Activity registration, the v5 guide shows `onCreate` while the Google Pay and 3DS constructor comments say before Activity creation. Fragment KDoc now specifies after view creation and before `STARTED`.
+
+**Updated source sections:** launcher registration, Google Pay transaction info, SEPA mandates and build boundaries in [[source-github-braintree-android]] and [[braintree-android-sdk]]. Earlier releases retained.
+
+**Evidence:** `raw/github/braintree/braintree_android/releases/braintree-android/5.34.0/2026-12-26/manifest.json`; `raw/github/braintree/braintree_android/releases/braintree-android/5.34.0/2026-12-26/release-notes.md`; `raw/github/braintree/braintree_android/snapshots/2026-12-26-19dfe57/manifest.json`; `tracking/github/repos/braintree/braintree_android/comparisons/braintree-android/5.33.0--5.34.0/comparison.json`; `tracking/github/repos/braintree/braintree_android/comparisons/braintree-android/5.33.0--5.34.0/diff.patch`; `raw/github/braintree/braintree_android/snapshots/2026-12-26-19dfe57/files/GooglePay/src/main/java/com/braintreepayments/api/googlepay/GooglePayLauncher.kt`; `raw/github/braintree/braintree_android/snapshots/2026-12-26-19dfe57/files/GooglePay/src/main/java/com/braintreepayments/api/googlepay/GooglePayRequest.kt`; `raw/github/braintree/braintree_android/snapshots/2026-12-26-19dfe57/files/ThreeDSecure/src/main/java/com/braintreepayments/api/threedsecure/ThreeDSecureLauncher.kt`; `raw/github/braintree/braintree_android/snapshots/2026-12-26-19dfe57/files/SEPADirectDebit/src/main/java/com/braintreepayments/api/sepadirectdebit/SEPADirectDebitLauncher.kt`; `raw/github/braintree/braintree_android/snapshots/2026-12-26-19dfe57/files/v5_MIGRATION_GUIDE.md`.
 
 ## `braintree-android@5.33.0` (2026-09-16)
 

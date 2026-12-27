@@ -57,6 +57,26 @@ The application owns its submit button and should gate it with isFormValid: cont
 
 The controller uses rememberSaveable/TextFieldValue.Saver for number, expiration and CVV and restores ViewModel validation state. These source-level mechanics are not proof of secure storage, compliance, successful process restoration or sensitive-data clearing; submit contains no field-clearing step. Multiple forms within the same default ViewModel owner are not shown to be isolated by this helper. Before deployment, inspect host saved-state/lifecycle handling rather than treat masking as protection of underlying data. See [[source-github-braintree-android]] and [[changelog-github-braintree-android]]. No Android build, UI or payment test was performed; older evidence and unresolved dependency gaps remain intact.
 
+## `5.34.0` Launcher Keys and Google Pay Attempt IDs
+
+`braintree-android@5.34.0` lets Google Pay and 3D Secure launchers register a custom `resultKey`. Give each live launcher in one Activity a different key and reuse that key after process recreation. The original constructors still use a fixed key per payment method. For a Fragment, register after its view exists and before `STARTED`.
+
+Google Pay's optional `transactionId` identifies an attempt in the payment sheet request, not a callback, nonce or server idempotency key. The new SEPA registry constructor supports Compose hosts; they still need to preserve the pending mandate request and process its return. No PayPal or Venmo implementation changed. [[source-github-braintree-android]] [[changelog-github-braintree-android]]
+
+> [!warning] Contradiction
+> For Activity-based Google Pay and 3DS launchers the v5 migration guide uses `onCreate`, but the constructor comments say to register before Activity creation. Check the host lifecycle rather than applying the Fragment rule. See [[source-github-braintree-android]].
+
+## `5.35.0` Wallet Returns and Pay Later
+
+In `braintree-android@5.35.0`, a PayPal or Venmo browser return can reach the replacement launcher after Android recreates the Activity. A custom integration needs **both** a stable, per-launcher `resultKey` for the registry and the saved pending request string for Browser Switch. Re-register under the same key, call `restorePendingRequest` before `handleReturnToApp`, then tokenize a successful authorization. The managed Compose buttons perform this restoration internally. XML hosts must still save and supply the started request.
+
+The new XML and Compose `PayLaterButton` use a `PayPalCheckoutRequest`, not a vault-only request. XML mutates `shouldOfferPayLater` on assignment; Compose does so on click. Give ordinary PayPal and Pay Later separate request objects. The flag requests an offer for qualifying buyers; it does not enable credit, vaulting or recurring billing. Venmo's existing multi-use, client-token and customer requirements remain unchanged.
+
+Use the tokenization callback, not the loading indicator, to decide when a nonce is available. XML PayPal and Pay Later wait for that callback after a successful return; Compose and XML Venmo can re-enable earlier. A nonce still requires server processing. [[source-github-braintree-android]] [[changelog-github-braintree-android]]
+
+> [!warning] Contradiction
+> The 5.35.0 README's standard XML snippets use `setLaunchCallback` and `buttonColor`. The actual properties are `payPalLaunchCallback` and `venmoLaunchCallback`; the resource attribute is `paymentButtonColor`. Treat the snippets as illustrative. See [[source-github-braintree-android]].
+
 ## Drop-in Boundary
 
 Website customization guidance warns against enabling Vault Manager for recurring-billing integrations because customers could delete payment methods associated with subscriptions. This is a Drop-in configuration warning, not evidence of subscription cancellation behavior or exact package compatibility. [[source-braintree-drop-in-customization-android-v5]]

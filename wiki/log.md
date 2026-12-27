@@ -8,6 +8,14 @@ Documented the dedicated SwiftUI Pay Later checkout button, request isolation an
 
 Recorded the released GraphQL correction and card BIN and Venmo response-format caveats in [[source-github-braintree-ios]]. See [[braintree-log]].
 
+## [2026-12-26] ingest | Braintree Android `braintree-android@5.35.0`
+
+Documented PayPal and Venmo return recovery, Pay Later buttons and tokenization timing in [[source-github-braintree-android]]. See [[braintree-log]].
+
+## [2026-12-26] ingest | Braintree Android `braintree-android@5.34.0`
+
+Documented Google Pay and 3DS result routing, the Google Pay attempt ID and Compose SEPA launcher in [[source-github-braintree-android]]. See [[braintree-log]].
+
 ## [2026-12-26] ingest | Braintree PHP `braintree_php@6.40.1`
 
 Documented the integer ID fix and dispute messages in [[source-github-braintree-php]]. Compared PHP, Node.js and Ruby lookup rules in [[braintree-server-sdk]]. See [[braintree-log]].
