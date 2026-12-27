@@ -1,0 +1,241 @@
+diff --git a/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInCallbackHandler.kt b/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInCallbackHandler.kt
+index f587e97b..118c5070 100644
+--- a/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInCallbackHandler.kt
++++ b/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInCallbackHandler.kt
+@@ -8,12 +8,14 @@ import com.adyenreactnativesdk.component.base.ModuleException
+ import com.adyenreactnativesdk.util.messaging.MessageBus
+ 
+ class DropInCallbackHandler(
++  private val onDropInClosed: () -> Unit = {},
+   private val messageBusProvider: () -> MessageBus?,
+ ) : DropInCallback,
+   SessionDropInCallback {
+   private fun getMessageBus(): MessageBus? = runCatching { messageBusProvider() }.getOrNull()
+ 
+   override fun onDropInResult(dropInResult: DropInResult?) {
++    onDropInClosed()
+     val messageBus = getMessageBus() ?: return
+     when (dropInResult) {
+       is DropInResult.CancelledByUser -> messageBus.onException(ModuleException.Canceled())
+@@ -24,6 +26,7 @@ class DropInCallbackHandler(
+   }
+ 
+   override fun onDropInResult(sessionDropInResult: SessionDropInResult?) {
++    onDropInClosed()
+     val messageBus = getMessageBus() ?: return
+     when (sessionDropInResult) {
+       is SessionDropInResult.CancelledByUser -> messageBus.onSessionException(ModuleException.Canceled())
+diff --git a/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInModule.kt b/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInModule.kt
+index ec0f11f8..14204b13 100644
+--- a/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInModule.kt
++++ b/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInModule.kt
+@@ -43,15 +43,15 @@ import com.facebook.react.bridge.ReactApplicationContext
+ import com.facebook.react.bridge.ReactMethod
+ import com.facebook.react.bridge.ReadableArray
+ import com.facebook.react.bridge.ReadableMap
++import com.facebook.react.bridge.UiThreadUtil
+ import com.facebook.react.jstasks.HeadlessJsTaskConfig
+ import com.facebook.react.jstasks.HeadlessJsTaskContext
++import java.lang.ref.WeakReference
+ 
+ class DropInModule(
+   reactContext: ReactApplicationContext?,
+   messageBus: MessageBus,
+ ) : BaseAddressModule(reactContext, messageBus) {
+-  private var taskId: Int? = null
+-
+   private val integration: String
+     get() = if (session != null) "session" else "advanced"
+ 
+@@ -259,13 +259,10 @@ class DropInModule(
+         0,
+         true,
+       )
+-    val context = HeadlessJsTaskContext.getInstance(reactApplicationContext)
+-    taskId?.let { context.finishTask(it) }
+-    taskId = context.startTask(config)
+-  }
+-
+-  private fun stopBackgroundService() {
+-    taskId?.let { HeadlessJsTaskContext.getInstance(reactApplicationContext).finishTask(it) }
++    // HeadlessJsTaskContext expects the UI thread; React methods run on the native modules thread.
++    UiThreadUtil.runOnUiThread {
++      startTask(HeadlessJsTaskContext.getInstance(reactApplicationContext), config)
++    }
+   }
+ 
+   companion object {
+@@ -279,8 +276,33 @@ class DropInModule(
+     var storedPaymentMethodID: String? = null
+     var isInitialized = false
+ 
++    // Kept here and not in the module, because the Drop-in result can arrive after `currentModule` was cleared.
++    // Used on the UI thread only. Weak, because React Native asks not to keep a HeadlessJsTaskContext alive.
++    private var runningTask: Pair<WeakReference<HeadlessJsTaskContext>, Int>? = null
++
++    internal fun startTask(
++      context: HeadlessJsTaskContext,
++      config: HeadlessJsTaskConfig,
++    ) {
++      finishRunningTask()
++      runningTask = WeakReference(context) to context.startTask(config)
++    }
++
++    internal fun finishRunningTask() {
++      runningTask?.let { (context, taskId) -> context.get()?.finishTask(taskId) }
++      runningTask = null
++    }
++
++    private fun stopBackgroundService() {
++      UiThreadUtil.runOnUiThread { finishRunningTask() }
++    }
++
+     fun register(activity: ActivityResultCaller) {
+-      val callbackHandler = DropInCallbackHandler { AdyenPaymentPackage.messageBusOrNull() }
++      val callbackHandler =
++        DropInCallbackHandler(
++          // The React Native screen is resumed again, so JS timers run without the task.
++          onDropInClosed = { stopBackgroundService() },
++        ) { AdyenPaymentPackage.messageBusOrNull() }
+       dropInSessionLauncher =
+         DropIn.registerForDropInResult(
+           activity,
+diff --git a/docs/Architecture.md b/docs/Architecture.md
+index 13be8479..c394c749 100644
+--- a/docs/Architecture.md
++++ b/docs/Architecture.md
+@@ -608,6 +608,14 @@ override func hide(_ success: NSNumber, event: NSDictionary) {
+ }
+ ```
+ 
++### Drop-in Keep-Alive Task (Android)
++
++Android stops JS timers while the React Native activity is paused, and Drop-in runs in its own activity. `fetch` resolves in a timer, so without help an app callback such as `onSubmit` cannot finish a request while Drop-in is open.
++
++`DropInModule.open()` therefore starts a headless JS task named `ADYEN_DROPIN_TASK`, which keeps timers running. `modules/dropin/AdyenDropIn.ts` registers a task with the same name that never resolves. React Native 0.86 and newer finish a headless task at once when no JS task is registered for its name, so the name must match on both sides.
++
++Native code ends the task in `hide()` and when the Drop-in result arrives (`DropInCallbackHandler`), which also covers a Drop-in that the shopper cancelled. The running task is tracked in the `DropInModule` companion and not through `currentModule`, because another module's `cleanup()` can clear `currentModule` while Drop-in is still open.
++
+ ### Event Emission Differences
+ 
+ | Aspect            | iOS                             | Android                           |
+diff --git a/src/modules/dropin/AdyenDropIn.ts b/src/modules/dropin/AdyenDropIn.ts
+index 1b239337..1c53f504 100644
+--- a/src/modules/dropin/AdyenDropIn.ts
++++ b/src/modules/dropin/AdyenDropIn.ts
+@@ -1,4 +1,4 @@
+-import { NativeModules } from 'react-native';
++import { AppRegistry, NativeModules, Platform } from 'react-native';
+ import type {
+   AdyenActionComponent,
+   Order,
+@@ -7,6 +7,19 @@ import type {
+ import { ModuleMock } from '../base/ModuleMock';
+ import { DropInWrapper } from './DropInWrapper';
+ 
++/** Must match `TASK_NAME` in `DropInModule.kt`. */
++const DROP_IN_TASK = 'ADYEN_DROPIN_TASK';
++
++// Android stops JS timers while Drop-in covers the React Native screen, and `fetch` resolves in a timer.
++// The native module starts this task to keep timers running and finishes it itself, so the task never resolves.
++// Without a registered task React Native finishes it at once (0.86 and newer).
++if (Platform.OS === 'android') {
++  AppRegistry.registerHeadlessTask(
++    DROP_IN_TASK,
++    () => () => new Promise<void>(() => {})
++  );
++}
++
+ /** Describes Drop-in module. */
+ export interface DropInModule extends AdyenActionComponent {
+   /**
+diff --git a/src/modules/dropin/__tests__/AdyenDropIn.test.ts b/src/modules/dropin/__tests__/AdyenDropIn.test.ts
+new file mode 100644
+index 00000000..b29cbf2b
+--- /dev/null
++++ b/src/modules/dropin/__tests__/AdyenDropIn.test.ts
+@@ -0,0 +1,84 @@
++import { beforeEach, describe, expect, jest, test } from '@jest/globals';
++import { readFileSync } from 'fs';
++import { join } from 'path';
++
++type TaskProvider = () => (data: unknown) => Promise<void>;
++
++const ANDROID_DROP_IN_MODULE = join(
++  __dirname,
++  '../../../../android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInModule.kt'
++);
++const ANDROID_TASK_NAME_PATTERN = /const val TASK_NAME = "([^"]+)"/;
++
++const mockRegisterHeadlessTask =
++  jest.fn<(taskKey: string, taskProvider: TaskProvider) => void>();
++const mockPlatform = {
++  OS: 'android',
++  select: (options: Record<string, unknown>) =>
++    options[mockPlatform.OS] ?? options.default,
++};
++
++jest.mock('react-native', () => ({
++  AppRegistry: { registerHeadlessTask: mockRegisterHeadlessTask },
++  NativeModules: {
++    AdyenDropIn: {
++      addListener: jest.fn(),
++      removeListeners: jest.fn(),
++      getConstants: () => ({ supportedEvents: [] }),
++    },
++  },
++  Platform: mockPlatform,
++}));
++
++async function loadAdyenDropIn(os: 'android' | 'ios') {
++  mockPlatform.OS = os;
++  jest.resetModules();
++  await import('../AdyenDropIn');
++}
++
++function readAndroidTaskName() {
++  const source = readFileSync(ANDROID_DROP_IN_MODULE, 'utf8');
++  return ANDROID_TASK_NAME_PATTERN.exec(source)?.[1];
++}
++
++describe('AdyenDropIn', () => {
++  beforeEach(() => {
++    mockRegisterHeadlessTask.mockClear();
++  });
++
++  test('registers the Drop-in headless task on Android', async () => {
++    await loadAdyenDropIn('android');
++
++    expect(mockRegisterHeadlessTask).toHaveBeenCalledTimes(1);
++    expect(mockRegisterHeadlessTask.mock.calls[0]?.[0]).toBe(
++      'ADYEN_DROPIN_TASK'
++    );
++  });
++
++  test('registers the task name that Android native code starts', async () => {
++    await loadAdyenDropIn('android');
++
++    const androidTaskName = readAndroidTaskName();
++
++    expect(androidTaskName).toBeDefined();
++    expect(mockRegisterHeadlessTask.mock.calls[0]?.[0]).toBe(androidTaskName);
++  });
++
++  test('keeps the Drop-in headless task pending', async () => {
++    await loadAdyenDropIn('android');
++    const taskProvider = mockRegisterHeadlessTask.mock.calls[0]?.[1];
++    const onSettled = jest.fn();
++
++    taskProvider?.()({}).then(onSettled, onSettled);
++    await new Promise((resolve) => setImmediate(resolve));
++
++    expect(taskProvider).toBeDefined();
++    expect(onSettled).not.toHaveBeenCalled();
++  });
++
++  test('does not register a headless task on iOS', async () => {
++    await loadAdyenDropIn('ios');
++
++    expect(mockRegisterHeadlessTask).not.toHaveBeenCalled();
++  });
++});

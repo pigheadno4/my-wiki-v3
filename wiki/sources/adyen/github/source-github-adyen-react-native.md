@@ -2,9 +2,22 @@
 title: "GitHub: Adyen/adyen-react-native"
 type: source
 date_ingested: 2026-10-04
-date_updated: 2026-11-07
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-react-native/releases/react-native/2.15.2/2026-12-27/manifest.json"
+  - "github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/manifest.json"
+  - "github/adyen/adyen-react-native/releases/react-native/2.15.1/2026-12-27/manifest.json"
+  - "github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/manifest.json"
+  - "github/adyen/adyen-react-native/supplements/2026-12-27-ec0e6d5-c05f5e11/manifest.json"
+  - "github/adyen/adyen-react-native/releases/react-native/2.15.0/2026-12-27/manifest.json"
+  - "github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/manifest.json"
+  - "github/adyen/adyen-react-native/supplements/2026-12-27-b925612-42eec38f/manifest.json"
+  - "github/adyen/adyen-react-native/releases/react-native/2.14.1/2026-12-27/manifest.json"
+  - "github/adyen/adyen-react-native/snapshots/2026-12-27-5a2f918/manifest.json"
+  - "github/adyen/adyen-react-native/supplements/2026-12-27-5a2f918-00aabfa3/manifest.json"
+  - "github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-12-27/manifest.json"
+  - "github/adyen/adyen-react-native/releases/react-native/2.13.0/2026-12-27/manifest.json"
   - "github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-11-07/manifest.json"
   - "github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/manifest.json"
   - "github/adyen/adyen-react-native/releases/react-native/2.13.0/2026-10-21/manifest.json"
@@ -22,9 +35,13 @@ Repository: <https://github.com/Adyen/adyen-react-native>
 
 ## Evidence boundary
 
-Latest ingested full additive update: `@adyen/react-native@2.14.0`, released 2026-11-02, exact SHA `08e15ac5e38d925780895093844edc7ca4cdb811`, ingested 2026-11-07 with approved focused reading. Its 306-file capsule has one added, 12 modified and 293 unchanged retained paths relative to `2.13.0`, with none removed. Supported Android baselines/toolchain requirements change even though the collector recommended delta. Read the version-qualified `2.14.0` section for current pins and support floors; baseline sections remain historical, not latest-only guidance.
+Latest ingested delta: `@adyen/react-native@2.15.2` fixes the Android Advanced Drop-in spinner on RN 0.86+. See `2.15.1` for the distinct Android release-build check.
 
-Previous delta: `@adyen/react-native@2.13.0`, released 2026-10-16, exact SHA `68acfa3ab6976482fd4f9e3a0c075eb649b75d70`. Its 305-file capsule has six added, 43 modified, two deleted and 256 unchanged paths relative to the 301-file `2.12.0` capsule. The following baseline bullets and original implementation sections describe `2.12.0`; newer behavior is qualified in the `2.13.0` and `2.14.0` sections below. Historical evidence is preserved, not replaced.
+Latest ingested full additive update: `@adyen/react-native@2.15.0`, ingested 2026-12-27. The 2.15 line starts from `2.14.0`, independently of the `2.14.1` backport. Only tagged evidence is included here, not changes on `develop`.
+
+Historical full additive update: `@adyen/react-native@2.14.0`, released 2026-11-02, exact SHA `08e15ac5e38d925780895093844edc7ca4cdb811`, ingested 2026-11-07 with approved focused reading. Its 306-file capsule has one added, 12 modified and 293 unchanged retained paths relative to `2.13.0`, with none removed. Supported Android baselines/toolchain requirements change even though the collector recommended delta. Read the version-qualified `2.14.0` section for its pins and support floors; baseline sections remain historical, not latest-only guidance.
+
+Previous delta: `@adyen/react-native@2.13.0`, released 2026-10-16, exact SHA `68acfa3ab6976482fd4f9e3a0c075eb649b75d70`. Its 305-file capsule has six added, 43 modified, two deleted and 256 unchanged paths relative to the 301-file `2.12.0` capsule. The following baseline bullets and original implementation sections describe `2.12.0`; newer behavior is qualified in the versioned sections below. Historical evidence is preserved, not replaced.
 
 - The complete retained capsule contains 301 public, production, configuration, documentation, example, and story files. Tests, generated output, binaries, and lockfiles are excluded by policy.
 - The immutable GitHub release, tag, and package record establish `@adyen/react-native@2.12.0`. The tagged tree's `package.json` still contains the release-build placeholder `2.0.0-local.1`, so that local field is not used as the release identity.
@@ -57,13 +74,17 @@ Previous delta: `@adyen/react-native@2.13.0`, released 2026-10-16, exact SHA `68
 
 | Package | Latest ingested release | Exact SHA | Native baselines |
 | --- | --- | --- | --- |
-| `@adyen/react-native` | `2.14.0` (latest ingested) | `08e15ac5e38d925780895093844edc7ca4cdb811` | iOS `5.27.0`; Android `5.22.0` |
+| `@adyen/react-native` | `2.15.2` (latest ingested) | `97a0ca4781ae8073bb62e8b4d694d4ee866dc590` | iOS `5.27.0`; Android `5.22.0` |
+| `@adyen/react-native` | `2.15.1` | `ec0e6d5ce2a11bd84de9f212a4ff451f1f4c3453` | iOS `5.27.0`; Android `5.22.0` |
+| `@adyen/react-native` | `2.15.0` | `b92561218715af098b845392f07c7147cca4bad0` | iOS `5.27.0`; Android `5.22.0` |
+| `@adyen/react-native` | `2.14.1` | `5a2f918c4994f3e9167561b44ee11daae91e7988` | iOS `5.27.0`; Android `5.22.0` |
+| `@adyen/react-native` | `2.14.0` | `08e15ac5e38d925780895093844edc7ca4cdb811` | iOS `5.27.0`; Android `5.22.0` |
 | `@adyen/react-native` | `2.13.0` | `68acfa3ab6976482fd4f9e3a0c075eb649b75d70` | iOS `5.26.0`; Android `5.20.0` |
 | `@adyen/react-native` | `2.12.0` | `2912c913266b2d1df73882980303b563ea04ab63` | iOS `5.25.1`; Android `5.19.0` |
 
 This table reports wiki ingest progress, not the latest version currently published upstream.
 
-The package exports React Native source from `src/index.ts`, built CommonJS and module artifacts from `lib/`, and generated TypeScript declarations. Its retained tag declares React Native `>=0.76.0`, optional Expo `>=52`, and New Architecture code generation for embedded card and platform-pay views. For `2.14.0`, those peer ranges do not describe supported Android floors; see the contradiction and migration section below.
+The package exports React Native source from `src/index.ts`, built CommonJS and module artifacts from `lib/`, and generated TypeScript declarations. Through 2.14.x its retained tags declare React Native `>=0.76.0`, optional Expo `>=52`, and New Architecture code generation for embedded card and platform-pay views. For `2.14.0`, those peer ranges do not describe supported Android floors; see the contradiction and migration section below. From `2.15.0`, peer floors are React Native `>=0.79.0` and optional Expo `>=54`.
 
 Historical `2.12.0`/`2.13.0` guidance: New Architecture support requires React Native `0.76.0` or later. Older supported applications use the old architecture or disable bridgeless mode, with extra compatibility requirements below `0.74`. This is not support for older Android applications on `2.14.0`. Expo Go is unsupported; Expo integrations use Continuous Native Generation. Manual iOS and Android setup must register redirect return handling, and Android requires a Material Components theme.
 
@@ -118,6 +139,82 @@ The revised upstream note adds a dependency table linking Adyen Android `5.19.0`
 Both dated release-note records remain available below; [[changelog-github-adyen-react-native]] records the revision separately from the original release.
 
 ## Integration guidance
+
+### 2.15.2 Android Advanced Drop-in spinner fix (2026-12-23)
+
+**Symptom and scope.** On Android with RN `0.86+`, the shopper could press Pay and see a spinner even if the backend had already processed the request. Drop-in's activity pauses the React Native activity. A paused JS timer can prevent the `fetch` result for `onSubmit`'s `/payments` request from returning to Drop-in. This patch targets that Advanced-flow interruption. It does not change payment APIs, iOS, or the Android native 3DS2 optimizer requirements.
+
+**What changed from 2.15.1.**
+
+1. Android already attempted to start a headless task, but RN 0.86+ finishes an unregistered task immediately. The Android-only registration in `AdyenDropIn.ts:17` now uses the same `ADYEN_DROPIN_TASK` name and returns an intentionally pending promise. This keeps JS timers active while Drop-in covers the app. The wrapper registers the task, not the merchant.
+2. `DropInModule.open()` starts the task before selecting Advanced or Sessions. The module now schedules task operations on the UI thread and tracks a weak context plus task ID in the companion, independent of `currentModule`. Starting another task first finishes the previous one.
+3. `hide()` and both result callbacks stop the task. `DropInCallbackHandler` does this before looking up the message bus, including cancellation, error and null results. Cleanup can still run after the active module was cleared. Sharing cleanup with Sessions does not broaden the release note's diagnosis to all integrations.
+
+**Known limitation.** The release notes (line 9) still warn about a late `onComplete` carrying `PresentToShopper` after `hide()`. In Advanced flow a native `Finished` result calls `onFinished()`, which emits a voucher completion translated to `onComplete`. Sessions uses a separate result channel. Scope the application workaround to the closed attempt: mark it closed before hiding, ignore subsequent completions for that attempt and do not discard valid voucher results in an active one. A spinner or late UI event is not proof of failure or authorization. Reconcile with the server before retrying or fulfilling.
+
+**Release boundary.** The podspec and SwiftPM manifest still resolve iOS `5.27.0`; Gradle still sets Android `5.22.0`. The six December ingests do not establish adoption of iOS `5.28.0` or Android `5.23.0` payment-method disclaimers or accessibility changes. See [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|the native comparison]]. No `develop` changes are attributed to this tag.
+
+### 2.15.1 Android R8 validation and Expo pinning (2026-11-25)
+
+The 2.15 line now checks for an Android optimizer associated with silent crashes during native 3DS2 authentication in minified release builds. This is a build check, not a native SDK upgrade. The iOS SwiftPM and Android pins remain `5.27.0` and `5.22.0` respectively. The four iOS edits consolidate guards in the embedded component and card code and move `@MainActor` onto the presenter helper extension. They do not introduce a new checkout callback.
+
+**Which builds are blocked?** `android/build.gradle:26` applies the supplemental `android/r8-guard.gradle` at `ec0e6d5`. Its executable logic matches the separate 2.14.1 backport. The script recognizes release-related task names as well as aggregate build, bundle and assemble tasks. It does not query whether minification is on. Debug-only tasks and IDE sync without tasks skip detection. A numeric R8 version below `9.4.18` fails the build by default. Only a missing R8 result invokes the AGP fallback, which flags `9.0.0` through versions below `9.4.1`. A nonnumeric result such as `main` does not trigger that fallback.
+
+**What to do.** Prefer AGP `9.4.1+` with Gradle `9.6.0+`, or pin R8 `9.4.18+` in the app's settings. Expo's plugin defaults to that pin in Groovy `settings.gradle`, updates a marked plugin entry and leaves an unmarked app pin alone. A custom version must be three numeric parts; syntactic validity does not check the minimum. Non-Groovy settings and unpatchable layouts may require manual configuration. Inspect the resolved version after prebuild.
+
+- `r8Version: false` omits the automatic pinning step; it does not remove an existing pin or turn off the guard.
+- `adyen.failOnAffectedR8=false` warns instead of failing. Expo `skipR8Check: true` writes `adyen.skipR8Check=true` to Gradle properties and bypasses the check. Neither is a fix.
+- The notes list `-dontoptimize` and forcing `adyen-3ds2` `2.2.27` as alternatives that the guard cannot detect. They explicitly lack runtime confirmation. A successful CI build is not an authentication test. Exercise a minified release through challenge and return.
+
+### 2.15.0 Swift Package Manager migration (2026-11-13)
+
+This full additive ingest compares `2.15.0` with `2.14.0`. The separately released `2.14.1` backport is not the parent of this comparison. The tagged package still carries the local version placeholder. Use the release record and SHA for identity.
+
+**iOS build and imports.** The wrapper no longer pulls the Adyen pod. Both `spm_dependency` in the podspec (line 28) and `ios/Package.swift` (line 53) resolve the same Adyen iOS `5.27.0` as a Swift package. The disappearance of Adyen, AdyenNetworking and Adyen3DS2 from `Podfile.lock` does not mean those capabilities disappeared. Check the resolved Swift dependencies. The native version has not advanced to `5.28.0`.
+
+| Integration | What to change or verify |
+| --- | --- |
+| All iOS apps | Add `import adyen_react_native` for the re-exported products. Use `RedirectComponent` and `DropInComponent.Style` without the old `Adyen.` qualifier. The appearance provider and embedded card styling still apply. |
+| CocoaPods, including Expo | Allow GitHub access for installation and the first build. Run `pod install` for bare apps. Change a test target's `inherit! :complete` to `inherit! :search_paths` to avoid linking Adyen twice. No need to enable `use_frameworks!` just for the static-linking warning. |
+| Bare RN 0.87.1+ opting into SwiftPM | Run `npx react-native spm` on a clean clone and in CI. The Swift package declares iOS 15, while the wrapper podspec declares 12; neither alone guarantees the app's effective deployment floor. |
+| Expo SDK 54+ | The prebuild plugin rejects a non-Swift AppDelegate. Remove the ignored `useFrameworks` option, then run `npx expo prebuild --clean`. It upgrades imports, avoids duplicating existing redirect hooks and still supports Apple Pay entitlements via `merchantIdentifier`. |
+
+**Why the supplement matters.** Without an explicit name, RN would derive its reserved `ReactNative` from the scoped npm name. The exact-tag `react-native.config.js:14` sets `spm.name` to `AdyenReactNative` for RN 0.87, matching `package.json`'s `swiftpmConfig.name` for 0.88. This is the SwiftPM product, not the Swift import. Separate Swift and Objective-C(++) targets use an Objective-C bridge for the Fabric card view. The CocoaPods helper adds the dynamic Adyen3DS2 framework to embedding, handles signing and module-map paths and warns on duplicate test-target linkage. Check archive and launch as well as compilation. The Swift-only restriction applies to Expo's plugin, not removal of the native Objective-C redirect bridge.
+
+**Checkout returns.** The README clarifies existing routing. For Sessions Drop-in on Android, including a method launched via Drop-in such as `start('card')`, supply `await AdyenDropIn.getReturnURL()`. Use the app URL for iOS Drop-in and for embedded or standalone Components on either OS. In Advanced flow send `data.returnUrl` from `onSubmit` through the backend to `/payments`; continue to handle actions and submit details there. On iOS try `RedirectComponent.applicationDidOpen(from:)` before other deep-link handlers. With UIScene route both open-URL and Universal Link events through the scene delegate, including cold-start connection options. The demo adds test IDs and renames local secrets without changing payment callbacks. Keep live API keys on the server.
+
+**Android and wrapper support.** RN `>=0.79.0` and optional Expo `>=54` now match the documented support floors. The library drops its AGP `8.7.3` literal and follows the app. Its fallback min/compile/target SDK values are now 24/37/36; these are not the same as the documented consuming-app compile minimum of 36. Android remains `5.22.0`. Apply the native 3DS2 release warning separately from the AGP `8.9.1` compatibility floor. This tag does not apply the R8 guard. Neither the sample test IDs nor the packaging migration establish adoption of the newer native disclaimer or accessibility changes.
+
+### 2.14.1 Android release guard backport (2026-11-30)
+
+This is a patch to `2.14.0`, not an upgrade from the 2.15 branch. Android still uses Drop-in `5.22.0`, and the iOS podspec still directly depends on Adyen `5.27.0`. The release adds a build-time check and Expo configuration. It does not repair the native 3DS2 runtime itself.
+
+**What can stop a build.** The exact-SHA supplement is applied from `android/build.gradle:27`. The guard looks for task names such as `assembleRelease`, `bundleRelease`, or the aggregate `build`, `assemble` and `bundle` tasks. It does not inspect whether the app actually enabled minification. IDE sync with no task and debug-only tasks do not trigger it.
+
+| Detection | Result by default |
+| --- | --- |
+| Numeric R8 from the loaded class or buildscript classpath | Fail below `9.4.18`. An explicit pin can change the result. |
+| No R8 version reported | Fail for AGP from `9.0.0` up to but excluding `9.4.1`. Other or unknown AGP versions are not proof of safety. |
+| Nonnumeric R8 string such as `main` | No numeric comparison and no AGP fallback. |
+
+Adyen recommends AGP `9.4.1+` with Gradle `9.6.0+` or an R8 `9.4.18+` pin in the app's `android/settings.gradle`. `adyen.failOnAffectedR8=false` changes a failure to a warning. `adyen.skipR8Check=true` disables detection. Neither flag fixes authentication. The release notes say the alternative `-dontoptimize` and forced 3DS2 `2.2.27` workarounds are not detected by the guard and were not confirmed in runtime testing. Exercise a minified release, including the challenge and app return.
+
+**Expo prebuild.** The plugin defaults to `9.4.18` in Groovy settings. It accepts a numeric three-part override or `false` to omit the pin. It updates a plugin-marked pin, preserves an existing app pin, and warns for non-Groovy settings or failure to find the dependency after patching. It can leave unsupported layouts untouched. `skipR8Check` independently sets a Gradle property. Verify the generated file after prebuild, particularly with a pre-existing older pin.
+
+### 2.14.0 release-note revision (2026-12-27)
+
+The new warning in the December 27 capture (line 4) concerns native Android 3DS2, not a change to the checkout callbacks. A debug run can pass while authentication crashes in a release build with an affected R8 optimizer. The consuming app should verify its resolved version and exercise 3DS2 in the release artifact. Adyen recommends Android Gradle Plugin (AGP) `9.4.1+` or, when staying on AGP 8, explicitly pinning R8 `9.4.18+` in `android/settings.gradle`.
+
+The original AndroidX compatibility floor of AGP `8.9.1` still appears on line 7. It does not guarantee an unaffected optimizer. The `2.14.0` library buildscript's Kotlin-extension check does not detect R8. Both note captures refer to the same 306 files and native versions. See [[source-github-adyen-android]] for the separate native warning.
+
+### 2.13.0 release-note revision (2026-12-27)
+
+The October 21 and December 27 captures refer to `@adyen/react-native@2.13.0` at `68acfa3ab6976482fd4f9e3a0c075eb649b75d70`. The sole addition (revised notes, line 35) describes the Apple Pay fix in the already pinned iOS `5.26.0`. Previously, after a partial payment such as a gift card, Drop-in could submit the remaining amount without the order and fail. The native pre-Apple Pay component now forwards that order to the inner component. Check that the balance payment carries the original order, not just the amount. See [[source-github-adyen-ios#Apple Pay remaining-amount order propagation]].
+
+This revision changes none of the 305 retained files. It is not a new JavaScript callback or a change to merchant-side order creation. The wrapper demo's Netlify client still does not implement partial-payment orders.
+
+> [!warning] Contradiction
+> Line 36 still marks native iOS `5.26.0` as the last CocoaPods release. The later native records correct that to `5.27.0`. Both dated wrapper notes are preserved; use [[changelog-github-adyen-ios]] for the native distribution boundary.
 
 ### `2.14.0` full additive update (2026-11-02)
 
@@ -286,6 +383,33 @@ The `2.13.0` note repeats the native iOS `5.26.0` CocoaPods sunset notice. This 
 - [[adyen]] - company and knowledge-status page
 
 ## Raw sources
+
+- 2.15.2: [release record](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.2/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.2/2026-12-27/release-notes.md) and [snapshot](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/manifest.json).
+- [2.15.1 to 2.15.2](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.15.1--2.15.2/comparison.json), [comparison summary](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.15.1--2.15.2/comparison.md) and [retained diff](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.15.1--2.15.2/diff.patch).
+- [JS task](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/src/modules/dropin/AdyenDropIn.ts), [native task](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInModule.kt), [result callbacks](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/android/src/main/java/com/adyenreactnativesdk/component/dropin/DropInCallbackHandler.kt), [lifecycle](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/docs/Architecture.md), [Advanced completion](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/android/src/main/java/com/adyenreactnativesdk/util/messaging/base/AdvancedMessengerImpl.kt), [Sessions completion](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/android/src/main/java/com/adyenreactnativesdk/util/messaging/base/SessionMessengerImpl.kt), [event listeners](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/src/components/utils/startEventListeners.ts), [SwiftPM](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/ios/Package.swift), [CocoaPods](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/adyen-react-native.podspec), [Android pin](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/files/android/dependencies.gradle).
+
+- 2.15.1: [release record](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.1/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.1/2026-12-27/release-notes.md) and [snapshot](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/manifest.json).
+- [2.15.0 to 2.15.1](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.15.0--2.15.1/comparison.json), [comparison summary](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.15.0--2.15.1/comparison.md) and [retained diff](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.15.0--2.15.1/diff.patch).
+- [Exact-SHA supplement](../../../../raw/github/adyen/adyen-react-native/supplements/2026-12-27-ec0e6d5-c05f5e11/manifest.json): [android/r8-guard.gradle](../../../../raw/github/adyen/adyen-react-native/supplements/2026-12-27-ec0e6d5-c05f5e11/files/android/r8-guard.gradle) ([work item attachment](../../../../tracking/github/repos/adyen/adyen-react-native/evidence-attachments/github-0f14ad3debcc01e79d66/attachment.json)).
+- [Gradle hook](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/files/android/build.gradle), [release guidance](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/files/docs/Compatibility.md), [pin editor](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/files/src/plugin/setR8Pin.ts), [Expo plugin](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/files/src/plugin/withAdyenAndroid.ts), [Gradle property writer](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/files/src/plugin/setGradleProperty.ts), [iOS presenter](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/files/ios/Helpers/UIViewControllerHelper.swift), [embedded actions](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/files/ios/Components/Embedded/EmbeddedComponentBusModule.swift).
+
+- 2.15.0: [release record](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.0/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.0/2026-12-27/release-notes.md) and [snapshot](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/manifest.json).
+- [2.14.0 to 2.15.0](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.15.0/comparison.json), [comparison summary](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.15.0/comparison.md) and [retained diff](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.15.0/diff.patch).
+- [Exact-SHA supplement](../../../../raw/github/adyen/adyen-react-native/supplements/2026-12-27-b925612-42eec38f/manifest.json): [react-native.config.js](../../../../raw/github/adyen/adyen-react-native/supplements/2026-12-27-b925612-42eec38f/files/react-native.config.js) ([work item attachment](../../../../tracking/github/repos/adyen/adyen-react-native/evidence-attachments/github-2ce5984a5158a7d33118/attachment.json)).
+- [iOS package](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Package.swift), [podspec](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/adyen-react-native.podspec), [embedding](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/adyen_spm_embed.rb), [module exports](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Helpers/AdyenModules.swift), [Expo iOS](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/src/plugin/withAdyenIos.ts), [package](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/package.json), [compatibility](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/docs/Compatibility.md), [returns](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/README.md), [app AGP](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/android/build.gradle), [SDK defaults](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/android/gradle.properties).
+
+- 2.14.1: [release record](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.1/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.1/2026-12-27/release-notes.md) and [snapshot](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-5a2f918/manifest.json).
+- [2.14.0 to 2.14.1](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.14.1/comparison.json), [comparison summary](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.14.1/comparison.md) and [retained diff](../../../../tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.14.1/diff.patch).
+- [Exact-SHA supplement](../../../../raw/github/adyen/adyen-react-native/supplements/2026-12-27-5a2f918-00aabfa3/manifest.json): [android/r8-guard.gradle](../../../../raw/github/adyen/adyen-react-native/supplements/2026-12-27-5a2f918-00aabfa3/files/android/r8-guard.gradle) ([work item attachment](../../../../tracking/github/repos/adyen/adyen-react-native/evidence-attachments/github-278e9bfab0c0a847a518/attachment.json)).
+- [Guard application](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-5a2f918/files/android/build.gradle), [Expo hook](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-5a2f918/files/src/plugin/withAdyenAndroid.ts), [R8 settings patch](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-5a2f918/files/src/plugin/setR8Pin.ts), [Gradle property helper](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-5a2f918/files/src/plugin/setGradleProperty.ts), [Compatibility](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-5a2f918/files/docs/Compatibility.md).
+
+- 2.14.0 notes revision: [release record](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-12-27/release-notes.md) and [unchanged snapshot](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/manifest.json).
+- [Previous 2.14.0 notes](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-11-07/release-notes.md). No code comparison: same tag and SHA.
+- [Library buildscript](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/files/android/build.gradle).
+
+- 2.13.0 notes revision: [release record](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.13.0/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.13.0/2026-12-27/release-notes.md) and [unchanged snapshot](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-10-21-68acfa3/manifest.json).
+- [Previous 2.13.0 notes](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.13.0/2026-10-21/release-notes.md). No code comparison: same tag and SHA.
+- [iOS dependency](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-10-21-68acfa3/files/adyen-react-native.podspec).
 
 - [2.14.0 release manifest](../../../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-11-07/manifest.json) and [[raw/github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-11-07/release-notes|release notes]]
 - [2.14.0 snapshot manifest](../../../../raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/manifest.json)

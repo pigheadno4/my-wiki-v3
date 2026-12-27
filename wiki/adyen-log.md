@@ -6,6 +6,36 @@ tags: [adyen, github-repository, operations]
 
 > Adyen-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | Adyen React Native `2.15.2`
+
+- Delta, focused reading: `github-b5607a25afd0e40e475b`, `@adyen/react-native@2.15.1` to `@adyen/react-native@2.15.2` at `97a0ca4781ae8073bb62e8b4d694d4ee866dc590`. Read all four changes and affected prior code, including Advanced and Sessions result routing. Verified 306 unchanged paths. Native versions remain iOS 5.27.0 and Android 5.22.0; develop stays separate.
+- Adyen React Native 2.15.2 fixes the Android Advanced Drop-in spinner on RN 0.86+; late completion after hide remains possible. See [[source-github-adyen-react-native]], [[changelog-github-adyen-react-native]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.15.1`
+
+- Delta, focused reading: `github-0f14ad3debcc01e79d66`, `@adyen/react-native@2.15.0` to `@adyen/react-native@2.15.1` at `ec0e6d5ce2a11bd84de9f212a4ff451f1f4c3453`. Read the 11 added or changed paths and affected prior code with the exact-tag `android/r8-guard.gradle` supplement. Verified 299 unchanged files and retained the native pins. Build validation does not replace a release-mode authentication test.
+- Adyen React Native 2.15.1 adds Android R8 validation and Expo pinning to the SwiftPM line, with the same guard logic as the 2.14.1 backport. See [[source-github-adyen-react-native]], [[changelog-github-adyen-react-native]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.15.0`
+
+- Full additive, focused reading: `github-2ce5984a5158a7d33118`, `@adyen/react-native@2.14.0` to `@adyen/react-native@2.15.0` at `b92561218715af098b845392f07c7147cca4bad0`. Read 62 added or modified files, five removals and affected prior code against 2.14.0, plus the exact-SHA `react-native.config.js` supplement. Verified 246 unchanged paths mechanically. Preserved earlier history and the independent 2.14.1 backport.
+- Adyen React Native 2.15.0 moves iOS dependencies to SwiftPM, updates peer floors and clarifies return URLs without advancing native versions. See [[source-github-adyen-react-native]], [[changelog-github-adyen-react-native]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.14.1`
+
+- Delta, focused reading: `github-278e9bfab0c0a847a518`, `@adyen/react-native@2.14.0` to `@adyen/react-native@2.14.1` at `5a2f918c4994f3e9167561b44ee11daae91e7988`. Seven retained changes, 301 unchanged. Included `android/r8-guard.gradle` from the exact backport SHA.
+- Recorded the 2.14 branch R8 guard and the difference between Expo pinning and disabling checks. See [[source-github-adyen-react-native]], [[changelog-github-adyen-react-native]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.14.0` notes revision
+
+- Delta, focused reading: `github-9b7e88868b789e15b531`, same tag `@adyen/react-native@2.14.0` at `08e15ac5e38d925780895093844edc7ca4cdb811`. Compared both notes and verified the 306 unchanged files. No new guard in this tag.
+- Separated the AndroidX minimum from the R8 requirement for native 3DS2 in release builds. See [[source-github-adyen-react-native]], [[changelog-github-adyen-react-native]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.13.0` notes revision
+
+- Delta, focused reading: `github-2243e8b13f096197dee1`, same tag `@adyen/react-native@2.13.0` at `68acfa3ab6976482fd4f9e3a0c075eb649b75d70`. Compared both notes and verified all 305 unchanged files; the existing iOS pin is `5.26.0`.
+- Documented Apple Pay order forwarding after a gift card and corrected the native CocoaPods cutoff. See [[source-github-adyen-react-native]], [[changelog-github-adyen-react-native]] and [[adyen-react-native-sdk]].
+
 ## [2026-12-27] ingest | Adyen iOS `5.28.0`
 
 - Full additive ingest `github-ed61bb97a99ff1ccf52a`, `adyen-ios@5.27.0` to `adyen-ios@5.28.0` (`5517b249180d356b0974e09c7a173d7892982ac3`). Focused reading covered 74 new or changed retained files, the removed podspec, affected prior code, release notes, comparison and cumulative history. Verified 620 unchanged files and inventories by hash.

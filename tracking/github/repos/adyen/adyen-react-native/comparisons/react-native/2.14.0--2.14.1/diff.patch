@@ -1,0 +1,748 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index 847bf774..2b63ed61 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -24,6 +24,7 @@ if (project.extensions.findByName('kotlin') == null) {
+   apply plugin: "kotlin-android"
+ }
+ 
++apply from: "r8-guard.gradle"
+ apply from: "jacoco.gradle"
+ apply from: 'dependencies.gradle'
+ 
+diff --git a/docs/Compatibility.md b/docs/Compatibility.md
+index 94eb08f9..385a9bfb 100644
+--- a/docs/Compatibility.md
++++ b/docs/Compatibility.md
+@@ -116,3 +116,59 @@ Google Play requires new Android phone and tablet app submissions and updates to
+ * update Android compileTarget to 34 in `android/build.gradle`;
+ * set `classpath("com.android.tools.build:gradle:8.1.4")` in `android/build.gradle`;
+ * enable `buildConfig` in `android/app/build.gradle` by adding `android.buildFeatures.buildConfig = true`.
++
++## Android: R8 and 3D Secure 2 in release builds
++
++Older R8 versions break native 3D Secure 2 payments in release builds that have minification enabled. The app can crash without an error while the shopper authenticates. Debug builds and most automated tests are not affected, so the problem shows up only after the app goes live. React Native 0.87.1 and Android Gradle plugin (AGP) 9 are affected when the AGP version bundles an older R8.
++
++To fix it, use the first option that works for your app:
++
++1. Use AGP 9.4.1 or later. AGP 9.4 needs Gradle 9.6.0 or later, so also set `distributionUrl` in `android/gradle/wrapper/gradle-wrapper.properties` to `https\://services.gradle.org/distributions/gradle-9.6.0-bin.zip`.
++2. Pin R8 9.4.18 or later in `android/settings.gradle`:
++
++   ```groovy
++   buildscript {
++       repositories {
++           google()
++           mavenCentral()
++       }
++       dependencies {
++           classpath("com.android.tools:r8:9.4.18")
++       }
++   }
++   ```
++
++3. Add `-dontoptimize` to `android/app/proguard-rules.pro`. This turns off R8 optimizations, so use it only if that is acceptable for your app.
++4. Use an older 3D Secure 2 SDK, in `android/app/build.gradle`:
++
++   ```groovy
++   dependencies {
++       implementation("com.adyen.threeds:adyen-3ds2") {
++           version { strictly "2.2.27" }
++       }
++   }
++   ```
++
++The build check below cannot see options 3 and 4. If you use one of them, set `adyen.skipR8Check=true`.
++
++On Expo, `npx expo prebuild` regenerates `android/`, so edits to `settings.gradle` do not last. The `@adyen/react-native` plugin pins R8 9.4.18 for you, unless your `settings.gradle` already pins R8. Use the plugin options instead of the steps above:
++
++```json
++{
++  "expo": {
++    "plugins": [["@adyen/react-native", { "r8Version": "9.4.18" }]]
++  }
++}
++```
++
++- `r8Version` pins another R8 version. `false` turns the pin off, for example when you use AGP 9.4.1 or later and want no pin.
++- `skipR8Check: true` sets `adyen.skipR8Check=true` in `gradle.properties`. Use it with option 3 or 4. For option 3, also add `-dontoptimize` through `expo-build-properties` (`android.extraProguardRules`).
++
++Test 3D Secure 2 payments on a release build (`npx react-native run-android --mode release`, or an installed release APK or AAB) before you publish your app, with minification enabled as in production.
++
++When you build a release with an affected R8 version, `@adyen/react-native` fails the build with this advice. These Gradle properties, set with `-P` or in `gradle.properties`, change the behavior:
++
++| Property                       | Effect                                                      |
++| ------------------------------ | ----------------------------------------------------------- |
++| `adyen.failOnAffectedR8=false` | Prints the error as a warning instead of failing the build. |
++| `adyen.skipR8Check=true`       | Turns the check off. Use it with option 3 or 4.             |
+diff --git a/src/plugin/__tests__/setGradleProperty.test.ts b/src/plugin/__tests__/setGradleProperty.test.ts
+new file mode 100644
+index 00000000..ee11e456
+--- /dev/null
++++ b/src/plugin/__tests__/setGradleProperty.test.ts
+@@ -0,0 +1,34 @@
++// Copyright (c) 2026 Adyen N.V.
++
++import { describe, expect, test } from '@jest/globals';
++import { setGradleProperty } from '../setGradleProperty';
++
++describe('setGradleProperty', () => {
++  test('adds a missing property at the end', () => {
++    const items = [
++      { type: 'comment' as const, value: 'Android settings' },
++      { type: 'property' as const, key: 'newArchEnabled', value: 'true' },
++    ];
++    expect(setGradleProperty(items, 'adyen.skipR8Check', 'true')).toEqual([
++      ...items,
++      { type: 'property', key: 'adyen.skipR8Check', value: 'true' },
++    ]);
++  });
++
++  test('replaces the value of an existing property', () => {
++    const items = [
++      { type: 'property' as const, key: 'adyen.skipR8Check', value: 'false' },
++      { type: 'property' as const, key: 'other', value: '1' },
++    ];
++    expect(setGradleProperty(items, 'adyen.skipR8Check', 'true')).toEqual([
++      { type: 'property', key: 'adyen.skipR8Check', value: 'true' },
++      { type: 'property', key: 'other', value: '1' },
++    ]);
++  });
++
++  test('does not change the given items', () => {
++    const items = [{ type: 'property' as const, key: 'a', value: '1' }];
++    setGradleProperty(items, 'b', '2');
++    expect(items).toEqual([{ type: 'property', key: 'a', value: '1' }]);
++  });
++});
+diff --git a/src/plugin/__tests__/setR8Pin.test.ts b/src/plugin/__tests__/setR8Pin.test.ts
+new file mode 100644
+index 00000000..6a9d8bb7
+--- /dev/null
++++ b/src/plugin/__tests__/setR8Pin.test.ts
+@@ -0,0 +1,211 @@
++// Copyright (c) 2026 Adyen N.V.
++
++import { describe, expect, test } from '@jest/globals';
++import { DEFAULT_R8_VERSION, setR8Pin } from '../setR8Pin';
++
++const MARKER = '// @adyen/react-native: R8 pin, see docs/Compatibility.md';
++
++const pinBlock = (version: string) => `${MARKER}
++buildscript {
++    repositories {
++        google()
++        mavenCentral()
++    }
++    dependencies {
++        classpath("com.android.tools:r8:${version}")
++    }
++}
++`;
++
++// settings.gradle of the Expo SDK 54-57 templates.
++const expoSettings = `pluginManagement {
++  def reactNativeGradlePlugin = new File(
++    providers.exec {
++      workingDir(rootDir)
++      commandLine("node", "--print", "require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })")
++    }.standardOutput.asText.get().trim()
++  ).parentFile.absolutePath
++  includeBuild(reactNativeGradlePlugin)
++}
++
++plugins {
++  id("com.facebook.react.settings")
++}
++
++rootProject.name = 'MyApp'
++include ':app'
++`;
++
++// settings.gradle of a React Native template.
++const reactNativeSettings = `pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
++plugins { id("com.facebook.react.settings") }
++rootProject.name = 'MyApp'
++include ':app'
++`;
++
++describe('setR8Pin', () => {
++  test('pins the default R8 version', () => {
++    expect(DEFAULT_R8_VERSION).toBe('9.4.18');
++    expect(setR8Pin(reactNativeSettings)).toContain(
++      'classpath("com.android.tools:r8:9.4.18")'
++    );
++  });
++
++  test('adds the block after a one-line pluginManagement', () => {
++    expect(setR8Pin(reactNativeSettings, '9.4.18')).toBe(
++      `pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
++
++${pinBlock('9.4.18')}
++plugins { id("com.facebook.react.settings") }
++rootProject.name = 'MyApp'
++include ':app'
++`
++    );
++  });
++
++  test('adds the block after a multi-line pluginManagement with nested braces and strings', () => {
++    const result = setR8Pin(expoSettings, '9.4.18');
++    const [before, after] = result.split(MARKER) as [string, string];
++    expect(
++      before.trimEnd().endsWith('includeBuild(reactNativeGradlePlugin)\n}')
++    ).toBe(true);
++    expect(after).toBe(
++      `\nbuildscript {
++    repositories {
++        google()
++        mavenCentral()
++    }
++    dependencies {
++        classpath("com.android.tools:r8:9.4.18")
++    }
++}
++
++plugins {
++  id("com.facebook.react.settings")
++}
++
++rootProject.name = 'MyApp'
++include ':app'
++`
++    );
++  });
++
++  test('ignores braces in comments and strings when it looks for the end of pluginManagement', () => {
++    const settings = `pluginManagement {
++  // a stray } in a comment
++  /* and another } here */
++  def text = "}"
++  def other = '}'
++  includeBuild("x")
++}
++plugins { id("a") }
++`;
++    const result = setR8Pin(settings, '9.4.18');
++    expect(result.indexOf('buildscript {')).toBeGreaterThan(
++      result.indexOf('includeBuild("x")\n}')
++    );
++    expect(result.indexOf('buildscript {')).toBeLessThan(
++      result.indexOf('plugins {')
++    );
++  });
++
++  test('ignores an escaped quote inside a string', () => {
++    const settings = `pluginManagement {
++  def text = "a \\" } b"
++  includeBuild("x")
++}
++plugins { id("a") }
++`;
++    const result = setR8Pin(settings, '9.4.18');
++    expect(result.indexOf('buildscript {')).toBeGreaterThan(
++      result.indexOf('includeBuild("x")\n}')
++    );
++  });
++
++  test.each([
++    ['string', 'pluginManagement {\n  def text = "never closed\n}\n'],
++    ['block comment', 'pluginManagement {\n  /* never closed\n}\n'],
++    ['line comment', 'pluginManagement {\n  includeBuild("x") // }'],
++  ])(
++    'leaves the contents unchanged for an unterminated %s',
++    (_name, broken) => {
++      expect(setR8Pin(broken, '9.4.18')).toBe(broken);
++    }
++  );
++
++  test('puts the block first when there is no pluginManagement', () => {
++    const settings = "rootProject.name = 'MyApp'\ninclude ':app'\n";
++    expect(setR8Pin(settings, '9.4.18')).toBe(
++      `${pinBlock('9.4.18')}\n${settings}`
++    );
++  });
++
++  test('adds the classpath to an existing buildscript block', () => {
++    const settings = `pluginManagement { includeBuild("x") }
++buildscript {
++    repositories { google() }
++    dependencies {
++        classpath("com.example:tool:1.0")
++    }
++}
++plugins { id("a") }
++`;
++    expect(setR8Pin(settings, '9.4.18'))
++      .toBe(`pluginManagement { includeBuild("x") }
++buildscript {
++    repositories { google() }
++    dependencies {
++        ${MARKER}
++        classpath("com.android.tools:r8:9.4.18")
++        classpath("com.example:tool:1.0")
++    }
++}
++plugins { id("a") }
++`);
++  });
++
++  test('leaves an existing buildscript block without dependencies untouched', () => {
++    const settings = `buildscript {\n    repositories { google() }\n}\nplugins { id("a") }\n`;
++    expect(setR8Pin(settings, '9.4.18')).toBe(settings);
++  });
++
++  test('never changes an R8 version the app pins itself', () => {
++    const own = `pluginManagement { includeBuild("x") }
++buildscript {
++    dependencies {
++        classpath('com.android.tools:r8:9.5.1')
++    }
++}
++`;
++    expect(setR8Pin(own, '9.4.18')).toBe(own);
++  });
++
++  test('is idempotent', () => {
++    const once = setR8Pin(expoSettings, '9.4.18');
++    expect(setR8Pin(once, '9.4.18')).toBe(once);
++    const buildscript = `buildscript {\n    dependencies {\n    }\n}\n`;
++    const pinned = setR8Pin(buildscript, '9.4.18');
++    expect(setR8Pin(pinned, '9.4.18')).toBe(pinned);
++  });
++
++  test('updates the version of its own earlier pin', () => {
++    const once = setR8Pin(reactNativeSettings, '9.4.18');
++    expect(setR8Pin(once, '9.5.0')).toBe(
++      setR8Pin(reactNativeSettings, '9.5.0')
++    );
++  });
++
++  test('leaves the contents unchanged when pluginManagement is not closed', () => {
++    const broken = 'pluginManagement {\n  includeBuild("x")\n';
++    expect(setR8Pin(broken, '9.4.18')).toBe(broken);
++  });
++
++  test.each(['9.4', 'latest', '9.4.18"); evil("', '', '9.4.18-alpha01'])(
++    'rejects the version "%s"',
++    (version) => {
++      expect(() => setR8Pin(reactNativeSettings, version)).toThrow(
++        'Invalid R8 version'
++      );
++    }
++  );
++});
+diff --git a/src/plugin/__tests__/withAdyenAndroid.test.ts b/src/plugin/__tests__/withAdyenAndroid.test.ts
+new file mode 100644
+index 00000000..b4e839e5
+--- /dev/null
++++ b/src/plugin/__tests__/withAdyenAndroid.test.ts
+@@ -0,0 +1,118 @@
++// Copyright (c) 2026 Adyen N.V.
++
++import { beforeEach, describe, expect, it } from '@jest/globals';
++import {
++  WarningAggregator,
++  withGradleProperties,
++  withSettingsGradle,
++} from '@expo/config-plugins';
++import { withAdyenAndroid } from '../withAdyenAndroid';
++
++// The mod helpers run their callback right away, so the test sees what they would write.
++jest.mock('@expo/config-plugins', () => ({
++  withMainActivity: jest.fn((config) => config),
++  withAndroidStyles: jest.fn((config) => config),
++  withProjectBuildGradle: jest.fn((config) => config),
++  withSettingsGradle: jest.fn((config, modifier) => {
++    modifier(config);
++    return config;
++  }),
++  withGradleProperties: jest.fn((config, modifier) => {
++    modifier(config);
++    return config;
++  }),
++  WarningAggregator: { addWarningAndroid: jest.fn() },
++}));
++
++const settings = (contents: string, language = 'groovy') => ({
++  name: 'test-app',
++  slug: 'test-app',
++  modResults: { language, contents },
++});
++
++const SETTINGS =
++  "pluginManagement { includeBuild('x') }\nplugins { id('a') }\n";
++
++const run = (
++  props: Parameters<typeof withAdyenAndroid>[1],
++  contents = SETTINGS,
++  language = 'groovy'
++) => {
++  const config = settings(contents, language);
++  withAdyenAndroid(config as never, props);
++  return config;
++};
++
++describe('withAdyenAndroid R8 pin', () => {
++  beforeEach(() => {
++    jest.clearAllMocks();
++  });
++
++  it('pins the default R8 version without options', () => {
++    const config = run({});
++    expect(withSettingsGradle).toHaveBeenCalledTimes(1);
++    expect(config.modResults.contents).toContain(
++      'classpath("com.android.tools:r8:9.4.18")'
++    );
++    expect(WarningAggregator.addWarningAndroid).not.toHaveBeenCalled();
++  });
++
++  it('pins the version from r8Version', () => {
++    const config = run({ r8Version: '9.5.0' });
++    expect(config.modResults.contents).toContain('com.android.tools:r8:9.5.0');
++  });
++
++  it('does not touch settings.gradle when r8Version is false', () => {
++    const config = run({ r8Version: false });
++    expect(withSettingsGradle).not.toHaveBeenCalled();
++    expect(config.modResults.contents).toBe(SETTINGS);
++  });
++
++  it('warns when settings.gradle is not Groovy', () => {
++    const config = run({}, 'rootProject.name = "x"', 'kt');
++    expect(config.modResults.contents).toBe('rootProject.name = "x"');
++    expect(WarningAggregator.addWarningAndroid).toHaveBeenCalledTimes(1);
++  });
++
++  it('warns when settings.gradle cannot be patched', () => {
++    run({}, 'pluginManagement {\n  includeBuild("x")\n');
++    expect(WarningAggregator.addWarningAndroid).toHaveBeenCalledTimes(1);
++  });
++
++  it('does not warn when the app pins R8 itself', () => {
++    run(
++      {},
++      "buildscript { dependencies { classpath('com.android.tools:r8:9.6.0') } }"
++    );
++    expect(WarningAggregator.addWarningAndroid).not.toHaveBeenCalled();
++  });
++
++  it('rejects an invalid r8Version', () => {
++    expect(() => run({ r8Version: 'latest' })).toThrow('Invalid R8 version');
++  });
++});
++
++describe('withAdyenAndroid skipR8Check', () => {
++  beforeEach(() => {
++    jest.clearAllMocks();
++  });
++
++  it('sets adyen.skipR8Check in gradle.properties', () => {
++    const config = {
++      name: 'test-app',
++      slug: 'test-app',
++      modResults: [{ type: 'property', key: 'newArchEnabled', value: 'true' }],
++    };
++    withAdyenAndroid(config as never, { skipR8Check: true });
++    expect(config.modResults).toContainEqual({
++      type: 'property',
++      key: 'adyen.skipR8Check',
++      value: 'true',
++    });
++  });
++
++  it('leaves gradle.properties alone by default', () => {
++    run({});
++    expect(withGradleProperties).not.toHaveBeenCalled();
++  });
++});
+diff --git a/src/plugin/setGradleProperty.ts b/src/plugin/setGradleProperty.ts
+new file mode 100644
+index 00000000..0930cdde
+--- /dev/null
++++ b/src/plugin/setGradleProperty.ts
+@@ -0,0 +1,22 @@
++// Copyright (c) 2026 Adyen N.V.
++
++import type { AndroidConfig } from '@expo/config-plugins';
++
++type PropertiesItem = AndroidConfig.Properties.PropertiesItem;
++
++/** Sets a property in the items of `android/gradle.properties`, replacing an existing value. */
++export function setGradleProperty(
++  items: PropertiesItem[],
++  key: string,
++  value: string
++): PropertiesItem[] {
++  const exists = items.some(
++    (item) => item.type === 'property' && item.key === key
++  );
++  if (exists) {
++    return items.map((item) =>
++      item.type === 'property' && item.key === key ? { ...item, value } : item
++    );
++  }
++  return [...items, { type: 'property', key, value }];
++}
+diff --git a/src/plugin/setR8Pin.ts b/src/plugin/setR8Pin.ts
+new file mode 100644
+index 00000000..8fc6aa84
+--- /dev/null
++++ b/src/plugin/setR8Pin.ts
+@@ -0,0 +1,158 @@
++// Copyright (c) 2026 Adyen N.V.
++
++/**
++ * R8 version pinned by default. Older R8 versions break native 3D Secure 2
++ * payments in minified Android release builds, see docs/Compatibility.md.
++ */
++export const DEFAULT_R8_VERSION = '9.4.18';
++
++const MARKER = '// @adyen/react-native: R8 pin, see docs/Compatibility.md';
++const R8_CLASSPATH = /com\.android\.tools:r8:/;
++const OWN_R8_CLASSPATH =
++  /(classpath\((['"])com\.android\.tools:r8:)[^'"]*(\2\))/;
++const VERSION = /^\d+\.\d+\.\d+$/;
++
++/** Throws when `version` is not a plain `major.minor.patch` R8 version. */
++export function assertValidR8Version(version: string): void {
++  if (!VERSION.test(version)) {
++    throw new Error(
++      `Invalid R8 version "${version}". Use a version such as ${DEFAULT_R8_VERSION}.`
++    );
++  }
++}
++
++/** Index after the first `marker` at or after `from`, or the end of the text. */
++function skipPast(text: string, marker: string, from: number): number {
++  const end = text.indexOf(marker, from);
++  return end === -1 ? text.length : end + marker.length;
++}
++
++/** Index after the quoted string that starts at `start`, or the end of the text. */
++function skipString(text: string, start: number): number {
++  const quote = text[start];
++  let i = start + 1;
++  while (i < text.length && text[i] !== quote) {
++    i += text[i] === '\\' ? 2 : 1;
++  }
++  return i + 1;
++}
++
++/** Index after the comment or quoted string that starts at `i`, or `i` when none does. */
++function skipCommentOrString(text: string, i: number): number {
++  const pair = text.slice(i, i + 2);
++  if (pair === '//') return skipPast(text, '\n', i + 2);
++  if (pair === '/*') return skipPast(text, '*/', i + 2);
++  if (text[i] === '"' || text[i] === "'") return skipString(text, i);
++  return i;
++}
++
++/**
++ * Index of the `}` that closes the block opened by the `{` at `open`.
++ * Quoted strings and comments are skipped. Returns -1 when the block is not closed.
++ */
++function findClosingBrace(text: string, open: number): number {
++  let depth = 0;
++  let i = open;
++  while (i < text.length) {
++    const next = skipCommentOrString(text, i);
++    if (next !== i) {
++      i = next;
++      continue;
++    }
++    if (text[i] === '{') {
++      depth++;
++    } else if (text[i] === '}' && --depth === 0) {
++      return i;
++    }
++    i++;
++  }
++  return -1;
++}
++
++/** Index of the `{` of a top-level block such as `pluginManagement {`, or -1. */
++function findTopLevelBlock(text: string, name: string): number {
++  const match = new RegExp(String.raw`^${name}\s*\{`, 'm').exec(text);
++  return match ? match.index + match[0].length - 1 : -1;
++}
++
++/** Index of the first character of the line after `index`, or the end of the text. */
++function startOfNextLine(text: string, index: number): number {
++  const newline = text.indexOf('\n', index);
++  return newline === -1 ? text.length : newline + 1;
++}
++
++/**
++ * Pins R8 in `android/settings.gradle`, so the app builds with an R8 version that
++ * works with native 3D Secure 2 whichever Android Gradle plugin it uses.
++ *
++ * - An R8 version the app pins itself is never changed.
++ * - A pin from an earlier run gets the new version.
++ * - Without a `buildscript` block, one is added after `pluginManagement`, where
++ *   Gradle requires it. An existing `buildscript` block gets the classpath entry.
++ * - Contents that cannot be patched safely are returned unchanged.
++ */
++export function setR8Pin(
++  contents: string,
++  version: string = DEFAULT_R8_VERSION
++): string {
++  assertValidR8Version(version);
++
++  if (contents.includes(MARKER)) {
++    return contents.replace(
++      OWN_R8_CLASSPATH,
++      (_match, start: string, _quote: string, end: string) =>
++        `${start}${version}${end}`
++    );
++  }
++  if (R8_CLASSPATH.test(contents)) {
++    return contents;
++  }
++
++  const classpath = `classpath("com.android.tools:r8:${version}")`;
++
++  const buildscript = findTopLevelBlock(contents, 'buildscript');
++  if (buildscript !== -1) {
++    const close = findClosingBrace(contents, buildscript);
++    const body = close === -1 ? '' : contents.slice(buildscript, close);
++    const dependencies = /dependencies\s*\{/.exec(body);
++    if (!dependencies) {
++      return contents;
++    }
++    const insertAt = startOfNextLine(
++      contents,
++      buildscript + dependencies.index + dependencies[0].length
++    );
++    return (
++      contents.slice(0, insertAt) +
++      `        ${MARKER}\n        ${classpath}\n` +
++      contents.slice(insertAt)
++    );
++  }
++
++  const block =
++    `${MARKER}\n` +
++    'buildscript {\n' +
++    '    repositories {\n' +
++    '        google()\n' +
++    '        mavenCentral()\n' +
++    '    }\n' +
++    '    dependencies {\n' +
++    `        ${classpath}\n` +
++    '    }\n' +
++    '}\n';
++
++  const pluginManagement = findTopLevelBlock(contents, 'pluginManagement');
++  if (pluginManagement === -1) {
++    return `${block}\n${contents}`;
++  }
++  const close = findClosingBrace(contents, pluginManagement);
++  if (close === -1) {
++    return contents;
++  }
++  const insertAt = startOfNextLine(contents, close);
++  const head = contents.slice(0, insertAt);
++  const tail = contents.slice(insertAt);
++  const before = head.endsWith('\n') ? '\n' : '\n\n';
++  const after = tail === '' || tail.startsWith('\n') ? '' : '\n';
++  return head + before + block + after + tail;
++}
+diff --git a/src/plugin/withAdyen.ts b/src/plugin/withAdyen.ts
+index 6a103c76..3892bd9d 100644
+--- a/src/plugin/withAdyen.ts
++++ b/src/plugin/withAdyen.ts
+@@ -7,6 +7,16 @@ const pkg = require('@adyen/react-native/package.json');
+ export type AdyenPluginProps = {
+   merchantIdentifier: string | string[] | undefined;
+   useFrameworks: boolean;
++  /**
++   * Android: R8 version to pin in `android/settings.gradle`. Defaults to the version that
++   * works with native 3D Secure 2 in release builds. `false` turns the pin off.
++   */
++  r8Version?: string | false;
++  /**
++   * Android: turns off the release build check for R8 versions that break native 3D Secure 2.
++   * Set it when you fixed the problem another way (`-dontoptimize` or `adyen-3ds2` 2.2.27).
++   */
++  skipR8Check?: boolean;
+ };
+ 
+ const withAdyen: ConfigPlugin<AdyenPluginProps> = (config, props) => {
+@@ -14,7 +24,7 @@ const withAdyen: ConfigPlugin<AdyenPluginProps> = (config, props) => {
+     config,
+     props ?? { merchantIdentifier: undefined, useFrameworks: false }
+   );
+-  config = withAdyenAndroid(config);
++  config = withAdyenAndroid(config, props ?? {});
+   return config;
+ };
+ 
+diff --git a/src/plugin/withAdyenAndroid.ts b/src/plugin/withAdyenAndroid.ts
+index 1e96a93f..de7c6002 100644
+--- a/src/plugin/withAdyenAndroid.ts
++++ b/src/plugin/withAdyenAndroid.ts
+@@ -1,15 +1,23 @@
+ import {
+   type ConfigPlugin,
++  WarningAggregator,
++  withGradleProperties,
+   withMainActivity,
+   withAndroidStyles,
+   withProjectBuildGradle,
++  withSettingsGradle,
+ } from '@expo/config-plugins';
+ import { setAppTheme } from './setAppTheme';
+ import { setKotlinGradlePlugin } from './setKotlinGradlePlugin';
+ import { setKotlinMainActivity } from './setKotlinMainActivity';
+ import { setJavaMainActivity } from './setJavaMainActivity';
++import { DEFAULT_R8_VERSION, assertValidR8Version, setR8Pin } from './setR8Pin';
++import { setGradleProperty } from './setGradleProperty';
++import type { AdyenPluginProps } from './withAdyen';
+ 
+-export const withAdyenAndroid: ConfigPlugin = (config) => {
++export const withAdyenAndroid: ConfigPlugin<
++  Pick<AdyenPluginProps, 'r8Version' | 'skipR8Check'>
++> = (config, props) => {
+   config = withMainActivity(config, async (newConfig) => {
+     const mainActivity = newConfig.modResults;
+     if (mainActivity.contents.includes('AdyenCheckout')) {
+@@ -43,5 +51,39 @@ export const withAdyenAndroid: ConfigPlugin = (config) => {
+     return newConfig;
+   });
+ 
++  const r8Version = props?.r8Version ?? DEFAULT_R8_VERSION;
++  if (r8Version !== false) {
++    assertValidR8Version(r8Version);
++    config = withSettingsGradle(config, (newConfig) => {
++      if (newConfig.modResults.language !== 'groovy') {
++        WarningAggregator.addWarningAndroid(
++          '@adyen/react-native',
++          `Could not pin R8 ${r8Version}: only a Groovy settings.gradle is supported. Pin R8 yourself, see docs/Compatibility.md.`
++        );
++        return newConfig;
++      }
++      const contents = setR8Pin(newConfig.modResults.contents, r8Version);
++      if (!contents.includes('com.android.tools:r8:')) {
++        WarningAggregator.addWarningAndroid(
++          '@adyen/react-native',
++          `Could not pin R8 ${r8Version} in settings.gradle. Pin R8 yourself, see docs/Compatibility.md.`
++        );
++      }
++      newConfig.modResults.contents = contents;
++      return newConfig;
++    });
++  }
++
++  if (props?.skipR8Check) {
++    config = withGradleProperties(config, (newConfig) => {
++      newConfig.modResults = setGradleProperty(
++        newConfig.modResults,
++        'adyen.skipR8Check',
++        'true'
++      );
++      return newConfig;
++    });
++  }
++
+   return config;
+ };

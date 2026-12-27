@@ -1,0 +1,148 @@
+# GitHub package comparison
+
+- Repository: `adyen/adyen-react-native`
+- Package: `@adyen/react-native`
+- From: `2.14.0` (`08e15ac5e38d925780895093844edc7ca4cdb811`)
+- To: `2.15.0` (`b92561218715af098b845392f07c7147cca4bad0`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `adyen-react-native.podspec`
+- `android/build.gradle`
+- `android/gradle.properties`
+- `docs/Compatibility.md`
+- `docs/Customization.md`
+- `example/README.md`
+- `example/package.json`
+- `example/src/Configuration.ts`
+- `example/src/components/Checkout/AdvancedCheckout.tsx`
+- `example/src/components/Checkout/PartialPaymentCheckout.tsx`
+- `example/src/components/Checkout/SessionsComponentsCheckout.tsx`
+- `example/src/components/Checkout/SessionsDropInCheckout.tsx`
+- `example/src/components/Checkout/StoredCardsCheckout.tsx`
+- `example/src/components/Checkout/components/DropInButton.tsx`
+- `example/src/components/Checkout/components/PaymentMethodListItem.tsx`
+- `example/src/components/Checkout/components/PaymentMethodsList.tsx`
+- `example/src/components/Checkout/components/StoredPaymentMethodsList.tsx`
+- `example/src/components/CustomCard/CseView.tsx`
+- `example/src/components/Home/HomeView.tsx`
+- `example/src/components/Home/MenuButton.tsx`
+- `example/src/components/Home/TabItem.tsx`
+- `example/src/components/Settings/ApplePaySettingsView.tsx`
+- `example/src/components/Settings/CardSettingsView.tsx`
+- `example/src/components/Settings/DropInSettingsView.tsx`
+- `example/src/components/Settings/GooglePaySettingsView.tsx`
+- `example/src/components/Settings/SettingsView.tsx`
+- `example/src/router/HomeStackNavigator.tsx`
+- `ios/ADYRedirectComponent.h`
+- `ios/ADYRedirectComponent.m`
+- `ios/AdyenExample.xctestplan`
+- `ios/CSE/ActionModule.swift`
+- `ios/CSE/AdyenCSEModule.swift`
+- `ios/Components/AdyenApperance.swift`
+- `ios/Components/ApplePay/ApplePayModule+Delegates.swift`
+- `ios/Components/ApplePay/ApplePayModule.swift`
+- `ios/Components/Base/BaseActionModule.swift`
+- `ios/Components/Base/BaseAddressModule.swift`
+- `ios/Components/Base/BaseModule.swift`
+- `ios/Components/Base/BaseModuleSender+Delegates.swift`
+- `ios/Components/Base/BaseModuleSender.swift`
+- `ios/Components/DropIn/DropInModule+Delegates.swift`
+- `ios/Components/DropIn/DropInModule.swift`
+- `ios/Components/Embedded/EmbeddedComponentBusModule.swift`
+- `ios/Components/GooglePayModuleMock.swift`
+- `ios/Components/InstantModule.swift`
+- `ios/Components/SessionHelperModule.swift`
+- `ios/Configuration/ApplePay/ApplepayConfigurationParser.swift`
+- `ios/Helpers/AdyenModules.swift`
+- `ios/Helpers/UIViewHelper.swift`
+- `ios/Package.swift`
+- `ios/Views/CardView/ADYCardComponentViewBridge.h`
+- `ios/Views/CardView/ADYCardComponentViewBridge.m`
+- `ios/Views/CardView/ADYCardView.mm`
+- `ios/Views/PlatformView/ADYPlatformPayView.mm`
+- `ios/adyen_spm_embed.rb`
+- `ios/include/ADYRedirectComponent.h`
+- `package.json`
+- `src/modules/base/constants.ts`
+- `src/modules/session/SessionWrapper.ts`
+- `src/plugin/__tests__/setImportSwift.test.ts`
+- `src/plugin/__tests__/withAdyenIos.test.ts`
+- `src/plugin/setApplicationContinueUserActivity.ts`
+- `src/plugin/setApplicationOpenUrl.ts`
+- `src/plugin/setImport.ts`
+- `src/plugin/setImportSwift.ts`
+- `src/plugin/withAdyen.ts`
+- `src/plugin/withAdyenIos.ts`
+- `src/specs/codegenDeepImports.d.ts`
+
+## Upstream changes
+
+- `modified`: `adyen-react-native.podspec`
+- `modified`: `android/build.gradle`
+- `modified`: `android/gradle.properties`
+- `modified`: `docs/Compatibility.md`
+- `modified`: `docs/Customization.md`
+- `modified`: `example/README.md`
+- `modified`: `example/package.json`
+- `modified`: `example/src/Configuration.ts`
+- `modified`: `example/src/components/Checkout/AdvancedCheckout.tsx`
+- `modified`: `example/src/components/Checkout/PartialPaymentCheckout.tsx`
+- `modified`: `example/src/components/Checkout/SessionsComponentsCheckout.tsx`
+- `modified`: `example/src/components/Checkout/SessionsDropInCheckout.tsx`
+- `modified`: `example/src/components/Checkout/StoredCardsCheckout.tsx`
+- `modified`: `example/src/components/Checkout/components/DropInButton.tsx`
+- `modified`: `example/src/components/Checkout/components/PaymentMethodListItem.tsx`
+- `modified`: `example/src/components/Checkout/components/PaymentMethodsList.tsx`
+- `modified`: `example/src/components/Checkout/components/StoredPaymentMethodsList.tsx`
+- `modified`: `example/src/components/CustomCard/CseView.tsx`
+- `modified`: `example/src/components/Home/HomeView.tsx`
+- `modified`: `example/src/components/Home/MenuButton.tsx`
+- `modified`: `example/src/components/Home/TabItem.tsx`
+- `modified`: `example/src/components/Settings/ApplePaySettingsView.tsx`
+- `modified`: `example/src/components/Settings/CardSettingsView.tsx`
+- `modified`: `example/src/components/Settings/DropInSettingsView.tsx`
+- `modified`: `example/src/components/Settings/GooglePaySettingsView.tsx`
+- `modified`: `example/src/components/Settings/SettingsView.tsx`
+- `modified`: `example/src/router/HomeStackNavigator.tsx`
+- `modified`: `ios/ADYRedirectComponent.m`
+- `deleted`: `ios/AdyenExample.xctestplan`
+- `modified`: `ios/CSE/ActionModule.swift`
+- `modified`: `ios/CSE/AdyenCSEModule.swift`
+- `modified`: `ios/Components/AdyenApperance.swift`
+- `modified`: `ios/Components/ApplePay/ApplePayModule+Delegates.swift`
+- `modified`: `ios/Components/ApplePay/ApplePayModule.swift`
+- `modified`: `ios/Components/Base/BaseActionModule.swift`
+- `modified`: `ios/Components/Base/BaseAddressModule.swift`
+- `modified`: `ios/Components/Base/BaseModule.swift`
+- `modified`: `ios/Components/Base/BaseModuleSender+Delegates.swift`
+- `modified`: `ios/Components/Base/BaseModuleSender.swift`
+- `modified`: `ios/Components/DropIn/DropInModule+Delegates.swift`
+- `modified`: `ios/Components/DropIn/DropInModule.swift`
+- `modified`: `ios/Components/Embedded/EmbeddedComponentBusModule.swift`
+- `modified`: `ios/Components/GooglePayModuleMock.swift`
+- `modified`: `ios/Components/InstantModule.swift`
+- `modified`: `ios/Components/SessionHelperModule.swift`
+- `modified`: `ios/Configuration/ApplePay/ApplepayConfigurationParser.swift`
+- `added`: `ios/Helpers/AdyenModules.swift`
+- `modified`: `ios/Helpers/UIViewHelper.swift`
+- `added`: `ios/Package.swift`
+- `added`: `ios/Views/CardView/ADYCardComponentViewBridge.h`
+- `added`: `ios/Views/CardView/ADYCardComponentViewBridge.m`
+- `modified`: `ios/Views/CardView/ADYCardView.mm`
+- `modified`: `ios/Views/PlatformView/ADYPlatformPayView.mm`
+- `added`: `ios/adyen_spm_embed.rb`
+- `renamed`: `ios/ADYRedirectComponent.h` -> `ios/include/ADYRedirectComponent.h`
+- `modified`: `package.json`
+- `modified`: `src/modules/base/constants.ts`
+- `modified`: `src/modules/session/SessionWrapper.ts`
+- `modified`: `src/plugin/__tests__/setImportSwift.test.ts`
+- `modified`: `src/plugin/__tests__/withAdyenIos.test.ts`
+- `deleted`: `src/plugin/setApplicationContinueUserActivity.ts`
+- `deleted`: `src/plugin/setApplicationOpenUrl.ts`
+- `deleted`: `src/plugin/setImport.ts`
+- `modified`: `src/plugin/setImportSwift.ts`
+- `modified`: `src/plugin/withAdyen.ts`
+- `modified`: `src/plugin/withAdyenIos.ts`
+- `added`: `src/specs/codegenDeepImports.d.ts`

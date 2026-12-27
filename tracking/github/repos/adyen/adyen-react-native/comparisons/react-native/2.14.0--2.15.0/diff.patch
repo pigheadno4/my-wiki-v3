@@ -1,0 +1,2642 @@
+diff --git a/adyen-react-native.podspec b/adyen-react-native.podspec
+index fd441f04..3560b412 100644
+--- a/adyen-react-native.podspec
++++ b/adyen-react-native.podspec
+@@ -13,10 +13,25 @@ Pod::Spec.new do |s|
+   s.platform     = :ios, "12.0"
+   s.source       = { :git => "https://github.com/Adyen/adyen-react-native.git", :tag => "#{s.version}" }
+   s.source_files = "ios/**/*.{h,m,mm,cpp,swift}"
+-  s.public_header_files = "ios/ADYRedirectComponent.h"
++  s.exclude_files = ["ios/Package.swift", "ios/.build/**/*"]
++  s.public_header_files = "ios/include/ADYRedirectComponent.h"
+ 
+-  s.dependency "Adyen", '5.27.0'
+   s.resource_bundles = { 'adyen-react-native' => [ 'ios/PrivacyInfo.xcprivacy' ] }
+ 
++  s.pod_target_xcconfig = {
++    # Swift `package` access needs a package name; SwiftPM passes it for ios/Package.swift.
++    "OTHER_SWIFT_FLAGS" => "$(inherited) -package-name AdyenReactNative"
++  }
++
++  # Adyen iOS is distributed as a Swift package; React Native's spm_dependency helper adds it to the
++  # Pods project. Keep the version in sync with ios/Package.swift.
++  spm_dependency(s,
++    url: "https://github.com/Adyen/adyen-ios",
++    requirement: { kind: "exactVersion", version: "5.27.0" },
++    products: ["Adyen", "AdyenActions", "AdyenCard", "AdyenComponents", "AdyenDropIn", "AdyenEncryption", "AdyenSession"]
++  )
++  require_relative "ios/adyen_spm_embed"
++  AdyenSPMEmbed.prepare_framework(s)
++
+   install_modules_dependencies(s)
+ end
+diff --git a/android/build.gradle b/android/build.gradle
+index 847bf774..073c1a51 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -9,7 +9,6 @@ buildscript {
+   }
+ 
+   dependencies {
+-    classpath "com.android.tools.build:gradle:8.7.3"
+     // noinspection DifferentKotlinGradleVersion
+     classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion')}"
+   }
+@@ -55,7 +54,7 @@ android {
+     }
+   }
+ 
+-  lintOptions {
++  lint {
+     disable "GradleCompatible"
+   }
+ 
+diff --git a/android/gradle.properties b/android/gradle.properties
+index a5cbcd5c..d184dd3d 100644
+--- a/android/gradle.properties
++++ b/android/gradle.properties
+@@ -1,5 +1,5 @@
+ ReactNative_kotlinVersion=2.3.0
+-ReactNative_minSdkVersion=21
++ReactNative_minSdkVersion=24
+ ReactNative_targetSdkVersion=36
+-ReactNative_compileSdkVersion=36
++ReactNative_compileSdkVersion=37
+ ReactNative_ndkVersion=27.1.12297006
+\ No newline at end of file
+diff --git a/docs/Compatibility.md b/docs/Compatibility.md
+index 94eb08f9..034e1497 100644
+--- a/docs/Compatibility.md
++++ b/docs/Compatibility.md
+@@ -1,118 +1,96 @@
+-## Adyen Android SDK 5.22.0: Kotlin and Android SDK requirements
+-
+-Adyen Android SDK 5.22.0 sets three build requirements for the Android app that consumes `@adyen/react-native`:
+-
+-- **Kotlin 2.3 metadata.** The SDK is compiled with Kotlin 2.3.0. The app must build with Kotlin Gradle plugin 2.3.0, or with 2.2.20 on Expo SDK 54, because a Kotlin 2.2 compiler can still read Kotlin 2.3 metadata.
+-- **Android API 36.** The AAR metadata of the SDK requires the app to compile against API 36 or later. Otherwise `:app:checkDebugAarMetadata` fails with "requires libraries and applications that depend on it to compile against version 36 or later of the Android APIs".
+-- **Android Gradle plugin 8.9.1.** AndroidX dependencies of the SDK (`androidx.activity:activity` 1.11.0, `androidx.browser:browser` 1.9.0) require Android Gradle plugin 8.9.1 or later.
+-
+-Supported versions are React Native 0.79 and newer, and Expo SDK 54 and newer. Set the values for your version in [Bare React Native](#bare-react-native) or [Expo](#expo).
+-
+-React Native 0.78 and older, and Expo SDK 52 and older, which use them, are not supported with Adyen Android SDK 5.22.0: their React Native Gradle plugin cannot use Kotlin 2.x. Expo SDK 53 is not supported either: Expo maps the Kotlin version to a fixed list of KSP versions, and the list in SDK 53 ends at Kotlin 2.1.20, which cannot read Kotlin 2.3 metadata.
+-
+-Tested with React Native 0.79.7, 0.80.3, 0.85.3, 0.87.1 and the latest release, and with Expo SDK 54, 55, 57 and 58.
+-
+-### Bare React Native
+-
+-Set these values in `android/build.gradle`:
++`@adyen/react-native` supports React Native 0.79 and newer and Expo SDK 54 and newer. Follow [Installation](../README.md#installation) first, then the steps for your app below.
+ 
+-| React Native   | `kotlinVersion`                                    | Kotlin Gradle plugin classpath | `compileSdkVersion`   | `targetSdkVersion` | `buildToolsVersion`         | Android Gradle plugin |
+-| -------------- | -------------------------------------------------- | ------------------------------ | --------------------- | ------------------ | --------------------------- | --------------------- |
+-| 0.78 and older | not supported: Gradle plugin cannot use Kotlin 2.x | –                              | –                     | –                  | –                           | –                     |
+-| 0.79           | `"2.3.0"`                                          | `${kotlinVersion}`             | `36`                  | `36`               | `"36.0.0"`                  | `8.9.1`               |
+-| 0.80           | `"2.3.0"`                                          | `${kotlinVersion}`             | `36`                  | `36`               | `"36.0.0"`                  | template default      |
+-| 0.81+          | `"2.3.0"`                                          | `${kotlinVersion}`             | already `36` or newer | already `36`       | already `"36.0.0"` or newer | template default      |
++_React Native_ means apps created with the React Native Community CLI (`npx @react-native-community/cli init`). Expo apps have their own steps.
+ 
+-```groovy
+-buildscript {
+-    ext {
+-        buildToolsVersion = "36.0.0"
+-        compileSdkVersion = 36
+-        targetSdkVersion = 36
+-        kotlinVersion = "2.3.0"
+-    }
+-    dependencies {
+-        // React Native 0.79 only
+-        classpath("com.android.tools.build:gradle:8.9.1")
+-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlinVersion}")
+-    }
+-}
+-```
++## iOS: CocoaPods
+ 
+-Keep any version that is already newer than the snippet.
++For React Native apps and Expo apps. Install the pods (`pod install` in `ios` for React Native, `npx expo prebuild` for Expo). This downloads the Adyen iOS packages from GitHub, and so does the first Xcode build.
+ 
+-- **Kotlin Gradle plugin classpath.** The React Native 0.79 to 0.87 templates declare `kotlinVersion` 2.0.21 to 2.2.0 but leave the Kotlin Gradle plugin classpath unversioned, so raising `kotlinVersion` alone has no effect. The classpath must reference `${kotlinVersion}`.
+-- **Android SDK on React Native 0.79 and 0.80.** Their templates use API 35 and build tools 35.0.0. The 0.81 and 0.85 templates use API 36, and the 0.87 template compiles against API 37 with build tools 37.0.0.
+-- **Android Gradle plugin on React Native 0.79.** The template declares the Android Gradle plugin classpath without a version, so the version comes from the React Native Gradle plugin, which resolves 8.8.2. Pinning 8.9.1 overrides the version chosen by React Native and works with the Gradle 8.13 wrapper of the 0.79 template, so the wrapper does not need to change. React Native 0.80 and newer resolve Android Gradle plugin 8.9.1 or later and need no pin.
++If your Podfile has a test target with `inherit! :complete` (for example `target 'MyAppTests'` from an older React Native template), change it to `inherit! :search_paths`. Otherwise the app fails to link with undefined Adyen symbols.
+ 
+-### Expo
+-
+-Install [`expo-build-properties`](https://docs.expo.dev/versions/latest/sdk/build-properties/) and set the values for your Expo SDK in `app.json`:
+-
+-```bash
+-npx expo install expo-build-properties
+-```
+-
+-| Expo SDK | `kotlinVersion` | `compileSdkVersion` | `targetSdkVersion` |
+-| -------- | --------------- | ------------------- | ------------------ |
+-| 54       | `"2.2.20"`      | `36`                | `36`               |
+-| 55–57    | `"2.3.0"`       | `36`                | `36`               |
+-| 58+      | `"2.3.0"`       | already `37`        | already `36`       |
++`pod install` prints `[SPM] WARNING!!! Pod adyen-react-native is using swift package(s) ... with static linking`. You can ignore it; you do not need `use_frameworks!`.
+ 
+-The Expo SDK 54 and 55 templates already default to API 36; setting the values keeps them explicit.
++## iOS: Swift Package Manager
+ 
+-For example, on Expo SDK 55–57:
++For React Native 0.87.1 and newer apps that use SPM ([switching to SPM](https://reactnative.dev/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios)). Expo apps use [CocoaPods](#ios-cocoapods). Run `npx react-native spm` after a fresh clone and in CI. Building the app downloads the Adyen iOS packages from GitHub.
+ 
+-```json
+-{
+-  "expo": {
+-    "plugins": [
+-      "@adyen/react-native",
+-      [
+-        "expo-build-properties",
+-        {
+-          "android": {
+-            "kotlinVersion": "2.3.0",
+-            "compileSdkVersion": 36,
+-            "targetSdkVersion": 36
+-          }
+-        }
+-      ]
+-    ]
+-  }
+-}
+-```
+-
+-Then run `npx expo prebuild --platform android --clean`.
+-
+-- **Kotlin Gradle plugin.** `expo-build-properties` writes `android.kotlinVersion` to `android/gradle.properties`, but Expo SDK 54–57 templates keep an unversioned Kotlin Gradle plugin classpath in `android/build.gradle`. During prebuild the `@adyen/react-native` config plugin rewrites that classpath to follow `android.kotlinVersion`, the same way Expo SDK 58+ templates already do, so no other change to `android/build.gradle` is needed:
++## Adyen Android SDK 5.22.0: Kotlin and Android SDK requirements
+ 
+-  ```groovy
+-  def kotlinVersion = findProperty('android.kotlinVersion')
+-  classpath(kotlinVersion ? "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion" : 'org.jetbrains.kotlin:kotlin-gradle-plugin')
+-  ```
++Your Android app must build with:
+ 
+-  A classpath that already has a version is left unchanged.
++- Kotlin Gradle plugin 2.3.0 (2.2.20 on Expo SDK 54).
++- `compileSdkVersion` 36 or newer. Otherwise `:app:checkDebugAarMetadata` fails with "requires libraries and applications that depend on it to compile against version 36 or later of the Android APIs".
++- Android Gradle plugin 8.9.1 or newer.
+ 
+-- **Kotlin 2.2.20 on Expo SDK 54.** Expo maps the Kotlin version to a fixed list of KSP versions. The list in SDK 54 ends at Kotlin 2.2.20, and SDK 55 does not include releases newer than 2.3.0, so use exactly the versions in the table.
++Set the values for your version in [React Native](#react-native) or [Expo](#expo).
+ 
+-- **Expo SDK 58+ already uses API 37.** The template compiles against API 37, which Expo SDK 58 modules require, and targets API 36, so only `kotlinVersion` is needed. Lowering `compileSdkVersion` to 36 there fails the AAR metadata check of Expo modules.
++### React Native
+ 
+-### Android API level
++1. Set these values in `android/build.gradle`. Keep any value that is already higher.
+ 
+-Google Play requires new Android phone and tablet app submissions and updates to target Android 16 (API level 36) or higher. See [Google Play's target API level requirement](https://developer.android.com/google/play/requirements/target-sdk). This is set by the consuming application, not this library. The snippets above set it for bare React Native and Expo SDK 54–57. The React Native 0.81, 0.85 and 0.87 templates and the Expo SDK 54, 55 and 58 templates already target API 36.
++   | React Native | `kotlinVersion` | Kotlin Gradle plugin classpath | `compileSdkVersion`   | `targetSdkVersion` | `buildToolsVersion`         | Android Gradle plugin |
++   | ------------ | --------------- | ------------------------------ | --------------------- | ------------------ | --------------------------- | --------------------- |
++   | 0.79         | `"2.3.0"`       | `${kotlinVersion}`             | `36`                  | `36`               | `"36.0.0"`                  | `8.9.1`               |
++   | 0.80         | `"2.3.0"`       | `${kotlinVersion}`             | `36`                  | `36`               | `"36.0.0"`                  | template default      |
++   | 0.81+        | `"2.3.0"`       | `${kotlinVersion}`             | already `36` or newer | already `36`       | already `"36.0.0"` or newer | template default      |
+ 
+-## React-Native v0.73
++   ```groovy
++   buildscript {
++       ext {
++           buildToolsVersion = "36.0.0"
++           compileSdkVersion = 36
++           targetSdkVersion = 36
++           kotlinVersion = "2.3.0"
++       }
++       dependencies {
++           // React Native 0.79 only
++           classpath("com.android.tools.build:gradle:8.9.1")
++           classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlinVersion}")
++       }
++   }
++   ```
+ 
+-* set `kotlin` in `node_modules/@react-native/gradle-plugin/gradle/libs.versions.toml` to at least **1.9.10**
+-* set `apiVersion` in `node_modules/@react-native/gradle-plugin/build.gradle.kts` to at least **1.7**
++   Add `:${kotlinVersion}` to the Kotlin Gradle plugin classpath. Without it, `kotlinVersion` has no effect.
++   On React Native 0.79, add `:8.9.1` to the existing `com.android.tools.build:gradle` classpath rather than adding a new line.
+ 
+-> [!NOTE]
+-> React-Native version **73** and below are considered deprecated.
++2. Follow the [Android setup](../README.md#manual-integration).
+ 
+-## React-Native v0.72 and below
++### Expo
+ 
+-* make sure your Java version is 17;
+-* update Android compileTarget to 34 in `android/build.gradle`;
+-* set `classpath("com.android.tools.build:gradle:8.1.4")` in `android/build.gradle`;
+-* enable `buildConfig` in `android/app/build.gradle` by adding `android.buildFeatures.buildConfig = true`.
++1. Install [`expo-build-properties`](https://docs.expo.dev/versions/latest/sdk/build-properties/):
++
++   ```bash
++   npx expo install expo-build-properties
++   ```
++
++2. In `app.json`, add the `@adyen/react-native` plugin and set the values for your Expo SDK. Use exactly these Kotlin versions.
++
++   | Expo SDK | `kotlinVersion` | `compileSdkVersion` | `targetSdkVersion` |
++   | -------- | --------------- | ------------------- | ------------------ |
++   | 54       | `"2.2.20"`      | `36`                | `36`               |
++   | 55–57    | `"2.3.0"`       | `36`                | `36`               |
++   | 58+      | `"2.3.0"`       | do not set          | do not set         |
++
++   For example, on Expo SDK 55–57:
++
++   ```json
++   {
++     "expo": {
++       "plugins": [
++         "@adyen/react-native",
++         [
++           "expo-build-properties",
++           {
++             "android": {
++               "kotlinVersion": "2.3.0",
++               "compileSdkVersion": 36,
++               "targetSdkVersion": 36
++             }
++           }
++         ]
++       ]
++     }
++   }
++   ```
++
++3. Run `npx expo prebuild --platform android --clean`.
+diff --git a/docs/Customization.md b/docs/Customization.md
+index 20f25ab2..8eede117 100644
+--- a/docs/Customization.md
++++ b/docs/Customization.md
+@@ -10,13 +10,13 @@ import Adyen
+ import adyen_react_native
+ 
+ class AdyenAppearance: AdyenAppearanceProvider {
+-  static func createStyle() -> Adyen.DropInComponent.Style {
++  static func createStyle() -> DropInComponent.Style {
+      # provide your custom style here
+   }
+ }
+ ```
+ 
+-The `formComponent` style of the returned `Adyen.DropInComponent.Style` also styles the embedded `CardView`.
++The `formComponent` style of the returned `DropInComponent.Style` also styles the embedded `CardView`.
+ Without an `AdyenAppearance` class, the `CardView` uses Adyen's default form style.
+ 
+ ## Android
+diff --git a/example/README.md b/example/README.md
+index 7cf446ae..e007531b 100644
+--- a/example/README.md
++++ b/example/README.md
+@@ -2,42 +2,40 @@ This is a new [**React Native**](https://reactnative.dev) project, bootstrapped
+ 
+ # Getting Started
+ 
+->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
++> **Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+ 
+-## Step 1: Build librarty
++## Step 1: Build
+ 
+-Before begining with the app, make sure you have build binaries in the root folder.
++Build the library from the repository root:
+ 
+ ```bash
+ npm start
+ ```
+ 
+-This will fetch dependencies and generate compressed binaries in *lib/* folder.
++This will fetch dependencies and generate compressed binaries in _lib/_ folder.
+ 
+ ## Step 2: Provide credentials
+ 
+-This project uses `example/src/secrets.json` to store local, non-committed keys and configuration for the example app.
+-
+-Create a `secrets.json` file in the `example/` directory with the following structure (DO NOT commit this file to the repository):
++The example app reads its keys from `example/secrets.json`. `npm start` creates it from corresponding environment variables. You can also create it manually. Make sure not to commit it.
+ 
+ ```json
+ {
+-  "clientKey": "your_client_key",
+-  "demoServerApiKey": "your_demo_server_api_key",
+-  "merchantAccount": "your_merchant_account",
+-  "publicKey": "your_public_key",
+-  "appleMerchantId": "merchant.com.your_apple_merchant_id"
++  "CLIENT_KEY": "your_client_key",
++  "DEMO_SERVER_API_KEY": "your_demo_server_api_key",
++  "MERCHANT_ACCOUNT": "your_merchant_account",
++  "PUBLIC_KEY": "your_public_key",
++  "APPLE_MERCHANT_ID": "merchant.com.your_apple_merchant_id"
+ }
+ ```
+ 
+-* CLIENT_KEY: Your Adyen [client Key](https://docs.adyen.com/development-resources/client-side-authentication#get-your-client-key) for the client-side drop-in/components.
+-* DEMO_SERVER_API_KEY: [API key](https://docs.adyen.com/development-resources/how-to-get-the-api-key) key for the Adyen API.
+-* MERCHANT_ACCOUNT: Your [Merchant Account](https://docs.adyen.com/account/account-structure/#merchant-accounts) name.
+-* PUBLIC_KEY: Your [public RSA key](https://docs.adyen.com/online-payments/classic-integrations/classic-api-integration/client-side-encryption/cse-library-public-key-location-and-token) (optional).
+-* APPLE_MERCHANT_ID: Your Apple Pay merchant identifier (optional).
++- CLIENT_KEY: Your Adyen [client key](https://docs.adyen.com/development-resources/client-side-authentication#get-your-client-key) for the client-side drop-in/components.
++- DEMO_SERVER_API_KEY: [API key](https://docs.adyen.com/development-resources/how-to-get-the-api-key) for the Adyen API.
++- MERCHANT_ACCOUNT: Your [Merchant Account](https://docs.adyen.com/account/account-structure/#merchant-accounts) name.
++- PUBLIC_KEY: Your [public RSA key](https://docs.adyen.com/online-payments/classic-integrations/classic-api-integration/client-side-encryption/cse-library-public-key-location-and-token) (optional).
++- APPLE_MERCHANT_ID: Your Apple Pay merchant identifier (optional).
+ 
+ > [!NOTE]
+-> For debugging purposes, this app is set up to directly contact the Adyen API. 
++> For debugging purposes, this app is set up to directly contact the Adyen API.
+ > Do not reach out to the Adyen API directly from your client and never store the `API key` in your source code.
+ 
+ ## Step 3: Start your Application
+diff --git a/example/package.json b/example/package.json
+index cd297fdb..e7e7c4b5 100644
+--- a/example/package.json
++++ b/example/package.json
+@@ -13,28 +13,28 @@
+     "pod": "cd ios && bundle exec pod update"
+   },
+   "dependencies": {
+-    "@react-native-async-storage/async-storage": "^2.1.2",
+-    "@react-navigation/native": "^7.0.9",
+-    "@react-navigation/native-stack": "^7.3.3",
++    "@react-native-async-storage/async-storage": "^2.2.0",
++    "@react-navigation/native": "^7.4.1",
++    "@react-navigation/native-stack": "^7.19.2",
+     "react": "19.2.3",
+-    "react-native": "0.85.0",
+-    "react-native-safe-area-context": "^5.4.1",
+-    "react-native-screens": "4.26.2"
++    "react-native": "0.87.1",
++    "react-native-safe-area-context": "^5.10.0",
++    "react-native-screens": "4.28.0"
+   },
+   "devDependencies": {
+     "@babel/core": "^7.25.2",
+     "@babel/preset-env": "^7.25.3",
+     "@babel/runtime": "^7.25.0",
+-    "@react-native-community/cli": "~20.1.0",
+-    "@react-native-community/cli-platform-android": "~20.1.0",
+-    "@react-native-community/cli-platform-ios": "~20.1.0",
+-    "@react-native/babel-preset": "0.85.0",
+-    "@react-native/metro-config": "0.85.0",
+-    "@react-native/typescript-config": "0.85.0",
+-    "@types/react": "^19.0.0",
++    "@react-native-community/cli": "20.2.0",
++    "@react-native-community/cli-platform-android": "20.2.0",
++    "@react-native-community/cli-platform-ios": "20.2.0",
++    "@react-native/babel-preset": "0.87.1",
++    "@react-native/metro-config": "0.87.1",
++    "@react-native/typescript-config": "0.87.1",
++    "@types/react": "^19.2.0",
+     "react-native-builder-bob": "^0.41.0"
+   },
+   "engines": {
+-    "node": ">=18"
++    "node": "^22.13.0 || ^24.3.0 || >=26"
+   }
+ }
+diff --git a/example/src/Configuration.ts b/example/src/Configuration.ts
+index 85abca0f..9483c4de 100644
+--- a/example/src/Configuration.ts
++++ b/example/src/Configuration.ts
+@@ -1,11 +1,11 @@
+ import type { Environment } from '@adyen/react-native';
+ import { Platform, I18nManager } from 'react-native';
+ import {
+-  merchantAccount,
+-  demoServerApiKey,
+-  publicKey,
+-  clientKey,
+-  appleMerchantId,
++  MERCHANT_ACCOUNT,
++  DEMO_SERVER_API_KEY,
++  PUBLIC_KEY,
++  CLIENT_KEY,
++  APPLE_MERCHANT_ID,
+ } from '../secrets.json';
+ 
+ let locale = I18nManager.getConstants().localeIdentifier ?? 'en-US';
+@@ -20,7 +20,7 @@ export const DEFAULT_CONFIGURATION = {
+   countryCode: 'NL',
+   currency: 'EUR',
+   amount: 1000, // The amount value in minor units.
+-  merchantAccount: merchantAccount,
++  merchantAccount: MERCHANT_ACCOUNT,
+   shopperLocale: DEVICE_LOCALE,
+   shopperReference: 'Checkout Shopper',
+ };
+@@ -28,10 +28,10 @@ export const DEFAULT_CONFIGURATION = {
+ // For test purposes only! Do not call Adyen API from your mobile app on LIVE.
+ export const ENVIRONMENT = {
+   environment: 'test' as Environment,
+-  apiKey: demoServerApiKey,
++  apiKey: DEMO_SERVER_API_KEY,
+   url: 'https://checkout-test.adyen.com/v70/',
+-  publicKey: publicKey,
+-  clientKey: clientKey,
++  publicKey: PUBLIC_KEY,
++  clientKey: CLIENT_KEY,
+   returnUrl: 'myapp://payment', // **WARNING** Not used for Android DropIn.
+-  applepayMerchantID: appleMerchantId,
++  applepayMerchantID: APPLE_MERCHANT_ID,
+ };
+diff --git a/example/src/components/Checkout/AdvancedCheckout.tsx b/example/src/components/Checkout/AdvancedCheckout.tsx
+index f5d462bf..c71a6a1a 100644
+--- a/example/src/components/Checkout/AdvancedCheckout.tsx
++++ b/example/src/components/Checkout/AdvancedCheckout.tsx
+@@ -122,7 +122,9 @@ const AdvancedCheckout = () => {
+   if (initError) {
+     return (
+       <View style={Styles.centeredContent}>
+-        <Text style={Styles.errorText}>{initError}</Text>
++        <Text testID="checkout-error" style={Styles.errorText}>
++          {initError}
++        </Text>
+       </View>
+     );
+   }
+diff --git a/example/src/components/Checkout/PartialPaymentCheckout.tsx b/example/src/components/Checkout/PartialPaymentCheckout.tsx
+index c0c1b7be..7f443d8e 100644
+--- a/example/src/components/Checkout/PartialPaymentCheckout.tsx
++++ b/example/src/components/Checkout/PartialPaymentCheckout.tsx
+@@ -169,7 +169,9 @@ const PartialPaymentCheckout = () => {
+   if (initError) {
+     return (
+       <View style={Styles.centeredContent}>
+-        <Text style={Styles.errorText}>{initError}</Text>
++        <Text testID="checkout-error" style={Styles.errorText}>
++          {initError}
++        </Text>
+       </View>
+     );
+   }
+diff --git a/example/src/components/Checkout/SessionsComponentsCheckout.tsx b/example/src/components/Checkout/SessionsComponentsCheckout.tsx
+index 2f94df89..2eb92589 100644
+--- a/example/src/components/Checkout/SessionsComponentsCheckout.tsx
++++ b/example/src/components/Checkout/SessionsComponentsCheckout.tsx
+@@ -79,7 +79,9 @@ const SessionsComponentsCheckout = () => {
+   if (initError) {
+     return (
+       <View style={Styles.centeredContent}>
+-        <Text style={Styles.errorText}>{initError}</Text>
++        <Text testID="checkout-error" style={Styles.errorText}>
++          {initError}
++        </Text>
+       </View>
+     );
+   }
+diff --git a/example/src/components/Checkout/SessionsDropInCheckout.tsx b/example/src/components/Checkout/SessionsDropInCheckout.tsx
+index 24772529..ab909f39 100644
+--- a/example/src/components/Checkout/SessionsDropInCheckout.tsx
++++ b/example/src/components/Checkout/SessionsDropInCheckout.tsx
+@@ -82,7 +82,9 @@ const SessionsDropInCheckout = () => {
+   if (initError) {
+     return (
+       <View style={Styles.centeredContent}>
+-        <Text style={Styles.errorText}>{initError}</Text>
++        <Text testID="checkout-error" style={Styles.errorText}>
++          {initError}
++        </Text>
+       </View>
+     );
+   }
+diff --git a/example/src/components/Checkout/StoredCardsCheckout.tsx b/example/src/components/Checkout/StoredCardsCheckout.tsx
+index 869c908a..73542184 100644
+--- a/example/src/components/Checkout/StoredCardsCheckout.tsx
++++ b/example/src/components/Checkout/StoredCardsCheckout.tsx
+@@ -62,7 +62,9 @@ const StoredCardsCheckout = () => {
+   if (initError) {
+     return (
+       <View style={Styles.centeredContent}>
+-        <Text style={Styles.errorText}>{initError}</Text>
++        <Text testID="checkout-error" style={Styles.errorText}>
++          {initError}
++        </Text>
+       </View>
+     );
+   }
+diff --git a/example/src/components/Checkout/components/DropInButton.tsx b/example/src/components/Checkout/components/DropInButton.tsx
+index 86e6c983..6cd8da29 100644
+--- a/example/src/components/Checkout/components/DropInButton.tsx
++++ b/example/src/components/Checkout/components/DropInButton.tsx
+@@ -6,7 +6,11 @@ const DropInButton = () => {
+   const { start } = useAdyenCheckout();
+   return (
+     <View style={Styles.padded}>
+-      <Button title="Drop-in" onPress={() => start('dropin')} />
++      <Button
++        title="Drop-in"
++        testID="dropin-button"
++        onPress={() => start('dropin')}
++      />
+     </View>
+   );
+ };
+diff --git a/example/src/components/Checkout/components/PaymentMethodListItem.tsx b/example/src/components/Checkout/components/PaymentMethodListItem.tsx
+index d4c9354a..043670ee 100644
+--- a/example/src/components/Checkout/components/PaymentMethodListItem.tsx
++++ b/example/src/components/Checkout/components/PaymentMethodListItem.tsx
+@@ -10,6 +10,7 @@ interface PaymentMethodListItemProps {
+   title: string;
+   subtitle?: string;
+   icon: string;
++  testID?: string;
+ }
+ 
+ const PaymentMethodListItem = (props: PaymentMethodListItemProps) => {
+@@ -18,6 +19,7 @@ const PaymentMethodListItem = (props: PaymentMethodListItemProps) => {
+   return (
+     <TouchableHighlight
+       onPress={props.onPress}
++      testID={props.testID}
+       style={Styles.btnClickContain}
+       underlayColor={Colors.buttonOverlay}
+     >
+diff --git a/example/src/components/Checkout/components/PaymentMethodsList.tsx b/example/src/components/Checkout/components/PaymentMethodsList.tsx
+index 3bfecb20..345d2735 100644
+--- a/example/src/components/Checkout/components/PaymentMethodsList.tsx
++++ b/example/src/components/Checkout/components/PaymentMethodsList.tsx
+@@ -28,6 +28,7 @@ const PaymentMethodsList = ({
+             key={paymentMethod.type + paymentMethod.name}
+             title={paymentMethod.name}
+             icon={icon(paymentMethod)}
++            testID={`payment-method-${paymentMethod.type}`}
+             onPress={() => start(paymentMethod.type)}
+           />
+         );
+diff --git a/example/src/components/Checkout/components/StoredPaymentMethodsList.tsx b/example/src/components/Checkout/components/StoredPaymentMethodsList.tsx
+index 1372daac..7f6619d0 100644
+--- a/example/src/components/Checkout/components/StoredPaymentMethodsList.tsx
++++ b/example/src/components/Checkout/components/StoredPaymentMethodsList.tsx
+@@ -37,6 +37,7 @@ const StoredPaymentMethodsList = ({
+             title={storedTitle(paymentMethod)}
+             subtitle={storedSubtitle(paymentMethod)}
+             icon={storedIcon(paymentMethod)}
++            testID={`stored-payment-method-${paymentMethod.id}`}
+             onPress={() => makePayment(paymentMethod)}
+           />
+         );
+diff --git a/example/src/components/CustomCard/CseView.tsx b/example/src/components/CustomCard/CseView.tsx
+index 5fa7916c..1f345800 100644
+--- a/example/src/components/CustomCard/CseView.tsx
++++ b/example/src/components/CustomCard/CseView.tsx
+@@ -89,15 +89,30 @@ const CseView = () => {
+ 
+   return (
+     <ScrollView style={[Styles.page, Styles.padded]}>
+-      <CardNumberInput onChangeText={setNumber} style={Styles.padded} />
++      <CardNumberInput
++        testID="cse-card-number"
++        onChangeText={setNumber}
++        style={Styles.padded}
++      />
+       <View style={[Styles.horizontalContent]}>
+-        <ExpiryDateInput onChangeText={setExpiryDate} />
++        <ExpiryDateInput
++          testID="cse-expiry-date"
++          onChangeText={setExpiryDate}
++        />
+         <View style={Styles.horizontalSpace} />
+-        <SecureCodeInput bin={number.slice(0, 8)} onChangeText={setCvv} />
++        <SecureCodeInput
++          testID="cse-security-code"
++          bin={number.slice(0, 8)}
++          onChangeText={setCvv}
++        />
+       </View>
+ 
+       <View style={[Styles.topPadded]}>
+-        <Button onPress={() => tryEncryptCard()} title={'Pay ' + amountLabel} />
++        <Button
++          testID="cse-pay-button"
++          onPress={() => tryEncryptCard()}
++          title={'Pay ' + amountLabel}
++        />
+       </View>
+     </ScrollView>
+   );
+diff --git a/example/src/components/Home/HomeView.tsx b/example/src/components/Home/HomeView.tsx
+index 6cc711d2..55ddcf54 100644
+--- a/example/src/components/Home/HomeView.tsx
++++ b/example/src/components/Home/HomeView.tsx
+@@ -13,22 +13,53 @@ type TabName = 'Sessions' | 'Advanced' | 'API-Only';
+ type PageType = {
+   title: string;
+   route: keyof HomeStackParamList;
++  testID: string;
+ };
+ 
+ const TABS: TabName[] = ['Sessions', 'Advanced', 'API-Only'];
+ 
++const TAB_TEST_IDS: Record<TabName, string> = {
++  'Sessions': 'tab-sessions',
++  'Advanced': 'tab-advanced',
++  'API-Only': 'tab-api-only',
++};
++
+ const TAB_CONTENT: Record<TabName, PageType[]> = {
+   'Sessions': [
+-    { title: 'Sessions DropIn', route: 'SessionsDropInCheckout' },
+-    { title: 'Sessions Components', route: 'SessionsComponentsCheckout' },
++    {
++      title: 'Sessions DropIn',
++      route: 'SessionsDropInCheckout',
++      testID: 'menu-sessions-dropin',
++    },
++    {
++      title: 'Sessions Components',
++      route: 'SessionsComponentsCheckout',
++      testID: 'menu-sessions-components',
++    },
+   ],
+   'Advanced': [
+-    { title: 'Advanced Checkout', route: 'AdvancedCheckout' },
+-    { title: 'Partial Payment', route: 'PartialPaymentCheckout' },
++    {
++      title: 'Advanced Checkout',
++      route: 'AdvancedCheckout',
++      testID: 'menu-advanced-checkout',
++    },
++    {
++      title: 'Partial Payment',
++      route: 'PartialPaymentCheckout',
++      testID: 'menu-partial-payment',
++    },
+   ],
+   'API-Only': [
+-    { title: 'Custom Card (CSE)', route: 'CustomCard' },
+-    { title: 'Stored Cards', route: 'StoredCards' },
++    {
++      title: 'Custom Card (CSE)',
++      route: 'CustomCard',
++      testID: 'menu-custom-card',
++    },
++    {
++      title: 'Stored Cards',
++      route: 'StoredCards',
++      testID: 'menu-stored-cards',
++    },
+   ],
+ };
+ 
+@@ -49,6 +80,7 @@ const Home = ({ navigation }: HomeScreenProps) => {
+           <TabItem
+             key={tab}
+             label={tab}
++            testID={TAB_TEST_IDS[tab]}
+             isActive={activeTab === tab}
+             onPress={() => setActiveTab(tab)}
+           />
+@@ -56,10 +88,11 @@ const Home = ({ navigation }: HomeScreenProps) => {
+       </View>
+ 
+       <View style={Styles.content}>
+-        {TAB_CONTENT[activeTab].map(({ title, route }) => (
++        {TAB_CONTENT[activeTab].map(({ title, route, testID }) => (
+           <MenuButton
+             key={title}
+             title={title}
++            testID={testID}
+             onPress={() => navigationHandler(route)}
+           />
+         ))}
+diff --git a/example/src/components/Home/MenuButton.tsx b/example/src/components/Home/MenuButton.tsx
+index 8e55aba0..d56917f3 100644
+--- a/example/src/components/Home/MenuButton.tsx
++++ b/example/src/components/Home/MenuButton.tsx
+@@ -3,11 +3,16 @@ import Styles from '../common/Styles';
+ 
+ type MenuButtonProps = {
+   title: string;
++  testID?: string;
+   onPress: () => void;
+ };
+ 
+-const MenuButton = ({ title, onPress }: MenuButtonProps) => (
+-  <TouchableOpacity style={Styles.transparentButton} onPress={onPress}>
++const MenuButton = ({ title, testID, onPress }: MenuButtonProps) => (
++  <TouchableOpacity
++    testID={testID}
++    style={Styles.transparentButton}
++    onPress={onPress}
++  >
+     <Text style={Styles.transparentButtonText}>{title}</Text>
+   </TouchableOpacity>
+ );
+diff --git a/example/src/components/Home/TabItem.tsx b/example/src/components/Home/TabItem.tsx
+index 86a849c7..fd2ee0d7 100644
+--- a/example/src/components/Home/TabItem.tsx
++++ b/example/src/components/Home/TabItem.tsx
+@@ -3,12 +3,14 @@ import Styles from '../common/Styles';
+ 
+ type TabItemProps = {
+   label: string;
++  testID?: string;
+   isActive: boolean;
+   onPress: () => void;
+ };
+ 
+-const TabItem = ({ label, isActive, onPress }: TabItemProps) => (
++const TabItem = ({ label, testID, isActive, onPress }: TabItemProps) => (
+   <TouchableOpacity
++    testID={testID}
+     style={[Styles.tab, isActive && Styles.activeTab]}
+     onPress={onPress}
+   >
+diff --git a/example/src/components/Settings/ApplePaySettingsView.tsx b/example/src/components/Settings/ApplePaySettingsView.tsx
+index 36e51021..4e299615 100644
+--- a/example/src/components/Settings/ApplePaySettingsView.tsx
++++ b/example/src/components/Settings/ApplePaySettingsView.tsx
+@@ -89,7 +89,11 @@ const ApplePaySettingsView = ({ navigation }: Props) => {
+         onValueChange={setDebitOnly}
+       />
+       <View style={Styles.formAction}>
+-        <Button title="Save" onPress={saveAndGoBack} />
++        <Button
++          title="Save"
++          testID="apple-pay-settings-save-button"
++          onPress={saveAndGoBack}
++        />
+       </View>
+     </PageScrollView>
+   );
+diff --git a/example/src/components/Settings/CardSettingsView.tsx b/example/src/components/Settings/CardSettingsView.tsx
+index 05999820..bac1edfe 100644
+--- a/example/src/components/Settings/CardSettingsView.tsx
++++ b/example/src/components/Settings/CardSettingsView.tsx
+@@ -120,7 +120,11 @@ const CardSettingsView = ({ navigation }: Props) => {
+         onValueChange={setShowInstallmentAmount}
+       />
+       <View style={Styles.formAction}>
+-        <Button title="Save" onPress={saveAndGoBack} />
++        <Button
++          title="Save"
++          testID="card-settings-save-button"
++          onPress={saveAndGoBack}
++        />
+       </View>
+     </PageScrollView>
+   );
+diff --git a/example/src/components/Settings/DropInSettingsView.tsx b/example/src/components/Settings/DropInSettingsView.tsx
+index 5298f1ae..3f80281a 100644
+--- a/example/src/components/Settings/DropInSettingsView.tsx
++++ b/example/src/components/Settings/DropInSettingsView.tsx
+@@ -68,7 +68,11 @@ const DropInSettingsView = ({ navigation }: Props) => {
+         placeholder="App name used by default"
+       />
+       <View style={Styles.formAction}>
+-        <Button title="Save" onPress={saveAndGoBack} />
++        <Button
++          title="Save"
++          testID="dropin-settings-save-button"
++          onPress={saveAndGoBack}
++        />
+       </View>
+     </PageScrollView>
+   );
+diff --git a/example/src/components/Settings/GooglePaySettingsView.tsx b/example/src/components/Settings/GooglePaySettingsView.tsx
+index b21b6967..5e3ce30d 100644
+--- a/example/src/components/Settings/GooglePaySettingsView.tsx
++++ b/example/src/components/Settings/GooglePaySettingsView.tsx
+@@ -109,7 +109,11 @@ const GooglePaySettingsView = ({ navigation }: Props) => {
+         onChange={setTotalPriceStatus}
+       />
+       <View style={Styles.formAction}>
+-        <Button title="Save" onPress={saveAndGoBack} />
++        <Button
++          title="Save"
++          testID="google-pay-settings-save-button"
++          onPress={saveAndGoBack}
++        />
+       </View>
+     </PageScrollView>
+   );
+diff --git a/example/src/components/Settings/SettingsView.tsx b/example/src/components/Settings/SettingsView.tsx
+index 6091437d..4eb33c3a 100644
+--- a/example/src/components/Settings/SettingsView.tsx
++++ b/example/src/components/Settings/SettingsView.tsx
+@@ -76,6 +76,7 @@ const SettingView = ({ navigation }: Props) => {
+       />
+       <FormTextInput
+         title="Merchant Account"
++        testID="settings-merchant-account"
+         value={merchantAccount}
+         onChangeText={setMerchantAccount}
+       />
+@@ -128,7 +129,11 @@ const SettingView = ({ navigation }: Props) => {
+       </TouchableOpacity>
+ 
+       <View style={Styles.formAction}>
+-        <Button title="Save" onPress={saveAndClose} />
++        <Button
++          title="Save"
++          testID="settings-save-button"
++          onPress={saveAndClose}
++        />
+       </View>
+     </PageScrollView>
+   );
+diff --git a/example/src/router/HomeStackNavigator.tsx b/example/src/router/HomeStackNavigator.tsx
+index def5e26f..8738a05e 100644
+--- a/example/src/router/HomeStackNavigator.tsx
++++ b/example/src/router/HomeStackNavigator.tsx
+@@ -18,7 +18,7 @@ export type HomeStackParamList = {
+ };
+ 
+ const SettingsButton = ({ onPress }: { onPress: () => void }) => (
+-  <Button title="Settings" onPress={onPress} />
++  <Button title="Settings" testID="settings-button" onPress={onPress} />
+ );
+ 
+ // Home stack with main navigation (back button navigation)
+diff --git a/ios/ADYRedirectComponent.m b/ios/ADYRedirectComponent.m
+index 213538da..91d99fe6 100644
+--- a/ios/ADYRedirectComponent.m
++++ b/ios/ADYRedirectComponent.m
+@@ -7,8 +7,11 @@
+ #import "ADYRedirectComponent.h"
+ #if __has_include("adyen_react_native-Swift.h")
+ #import "adyen_react_native-Swift.h"
+-#else
++#elif __has_include("adyen_react_native/adyen_react_native-Swift.h")
+ #import "adyen_react_native/adyen_react_native-Swift.h"
++#else
++// Swift Package Manager exposes the Swift target's generated header only through its module map.
++@import adyen_react_native;
+ #endif
+ 
+ @implementation ADYRedirectComponent
+diff --git a/ios/AdyenExample.xctestplan b/ios/AdyenExample.xctestplan
+deleted file mode 100644
+index a03404e9..00000000
+--- a/ios/AdyenExample.xctestplan
++++ /dev/null
+@@ -1,37 +0,0 @@
+-{
+-  "configurations" : [
+-    {
+-      "id" : "F964E966-C83B-45AD-9979-827BCA3DBB35",
+-      "name" : "Configuration 1",
+-      "options" : {
+-
+-      }
+-    }
+-  ],
+-  "defaultOptions" : {
+-    "codeCoverage" : {
+-      "targets" : [
+-        {
+-          "containerPath" : "container:Pods\/Pods.xcodeproj",
+-          "identifier" : "AAD28DD7969F9D87A63AC862A9B80294",
+-          "name" : "adyen-react-native"
+-        }
+-      ]
+-    },
+-    "targetForVariableExpansion" : {
+-      "containerPath" : "container:AdyenExample.xcodeproj",
+-      "identifier" : "13B07F861A680F5B00A75B9A",
+-      "name" : "AdyenExample"
+-    }
+-  },
+-  "testTargets" : [
+-    {
+-      "target" : {
+-        "containerPath" : "container:AdyenExample.xcodeproj",
+-        "identifier" : "00E356ED1AD99517003FC87E",
+-        "name" : "AdyenExampleTests"
+-      }
+-    }
+-  ],
+-  "version" : 1
+-}
+diff --git a/ios/CSE/ActionModule.swift b/ios/CSE/ActionModule.swift
+index 0ecfa030..f3617db3 100644
+--- a/ios/CSE/ActionModule.swift
++++ b/ios/CSE/ActionModule.swift
+@@ -10,11 +10,11 @@ import Foundation
+ import React
+ 
+ @objc(AdyenAction)
+-internal final class ActionModule: BaseModule {
++package final class ActionModule: BaseModule {
+ 
+     private var actionHandler: AdyenActionComponent?
+ 
+-    @objc override func constantsToExport() -> [AnyHashable: Any]! {
++    @objc override package func constantsToExport() -> [AnyHashable: Any]! {
+         [Constant.threeDS2SdkVersionName: threeDS2SdkVersion]
+     }
+ 
+@@ -82,15 +82,15 @@ internal final class ActionModule: BaseModule {
+ }
+ 
+ extension ActionModule: ActionComponentDelegate {
+-    func didProvide(_ data: Adyen.ActionComponentData, from _: Adyen.ActionComponent) {
++    package func didProvide(_ data: Adyen.ActionComponentData, from _: Adyen.ActionComponent) {
+         resolver?(data.jsonObject)
+     }
+ 
+-    func didComplete(from _: Adyen.ActionComponent) {
++    package func didComplete(from _: Adyen.ActionComponent) {
+         resolver?(ResultDTO(result: .presentToShopper).jsonObject)
+     }
+ 
+-    func didFail(with error: Error, from _: Adyen.ActionComponent) {
++    package func didFail(with error: Error, from _: Adyen.ActionComponent) {
+         reject(with: error)
+     }
+ }
+diff --git a/ios/CSE/AdyenCSEModule.swift b/ios/CSE/AdyenCSEModule.swift
+index 612cd0a9..72700012 100644
+--- a/ios/CSE/AdyenCSEModule.swift
++++ b/ios/CSE/AdyenCSEModule.swift
+@@ -9,7 +9,7 @@ import Foundation
+ import React
+ 
+ @objc(AdyenCSE)
+-internal final class AdyenCSEModule: NSObject {
++package final class AdyenCSEModule: NSObject {
+ 
+     @objc
+     static func requiresMainQueueSetup() -> Bool {
+diff --git a/ios/Components/AdyenApperance.swift b/ios/Components/AdyenApperance.swift
+index 071ad200..bf8bca46 100644
+--- a/ios/Components/AdyenApperance.swift
++++ b/ios/Components/AdyenApperance.swift
+@@ -21,7 +21,7 @@ internal class AdyenAppearanceLoader: NSObject {
+     private static let expectedClassName = "AdyenAppearance"
+     private static let bundleExecutableKey = "CFBundleExecutable"
+ 
+-    static func findStyle() -> Adyen.DropInComponent.Style? {
++    static func findStyle() -> DropInComponent.Style? {
+         let appearanceProviders = Bundle.allBundles
+             .compactMap { $0.infoDictionary?[bundleExecutableKey] as? String }
+             .map { $0.replacingOccurrences(of: " ", with: "_") }
+diff --git a/ios/Components/ApplePay/ApplePayModule+Delegates.swift b/ios/Components/ApplePay/ApplePayModule+Delegates.swift
+index 9d06ae18..412b1b32 100644
+--- a/ios/Components/ApplePay/ApplePayModule+Delegates.swift
++++ b/ios/Components/ApplePay/ApplePayModule+Delegates.swift
+@@ -11,7 +11,7 @@ import PassKit
+ 
+ extension ApplePayModule: ApplePayComponentDelegate {
+ 
+-    func didUpdate(
++    package func didUpdate(
+         contact: PKContact,
+         for payment: ApplePayPayment,
+         completion: @escaping (PKPaymentRequestShippingContactUpdate) -> Void
+@@ -21,7 +21,7 @@ extension ApplePayModule: ApplePayComponentDelegate {
+         sendEvent(event: .updateShippingContact, body: contact.jsonObject)
+     }
+ 
+-    func didUpdate(
++    package func didUpdate(
+         shippingMethod: PKShippingMethod,
+         for payment: ApplePayPayment,
+         completion: @escaping (PKPaymentRequestShippingMethodUpdate) -> Void
+@@ -32,7 +32,7 @@ extension ApplePayModule: ApplePayComponentDelegate {
+     }
+ 
+     @available(iOS 15.0, *)
+-    func didUpdate(
++    package func didUpdate(
+         couponCode: String,
+         for payment: ApplePayPayment,
+         completion: @escaping (PKPaymentRequestCouponCodeUpdate) -> Void
+@@ -47,7 +47,7 @@ extension ApplePayModule: ApplePayComponentDelegate {
+ 
+ extension ApplePayModule: ApplePayAuthorizationDelegate {
+ 
+-    func didAuthorize(
++    package func didAuthorize(
+         payment: PKPayment,
+         completion: @escaping (PKPaymentAuthorizationResult) -> Void
+     ) {
+diff --git a/ios/Components/ApplePay/ApplePayModule.swift b/ios/Components/ApplePay/ApplePayModule.swift
+index eec4b686..c922fc1c 100644
+--- a/ios/Components/ApplePay/ApplePayModule.swift
++++ b/ios/Components/ApplePay/ApplePayModule.swift
+@@ -10,7 +10,7 @@ import PassKit
+ import React
+ 
+ @objc(AdyenApplePay)
+-internal class ApplePayModule: BaseModuleSender {
++package class ApplePayModule: BaseModuleSender {
+ 
+     private let paymentAuthorizationService: PKPaymentAuthorizationService
+ 
+@@ -37,7 +37,7 @@ internal class ApplePayModule: BaseModuleSender {
+         super.init()
+     }
+ 
+-    override func supportedEvents() -> [String]! {
++    override package func supportedEvents() -> [String]! {
+         super.supportedEvents() + EventName.applePayEvents.map(\.rawValue)
+     }
+ 
+@@ -51,9 +51,9 @@ internal class ApplePayModule: BaseModuleSender {
+             let context = try parser.fetchContext(session: BaseModule.session)
+             guard let payment = context.payment else { throw ModuleException.noPayment }
+             let applepayConfig = try applePayParser.buildConfiguration(payment: payment)
+-            applePayComponent = try Adyen.ApplePayComponent(paymentMethod: paymentMethod,
+-                                                            context: context,
+-                                                            configuration: applepayConfig)
++            applePayComponent = try ApplePayComponent(paymentMethod: paymentMethod,
++                                                      context: context,
++                                                      configuration: applepayConfig)
+         } catch {
+             return sendError(error: error)
+         }
+diff --git a/ios/Components/Base/BaseActionModule.swift b/ios/Components/Base/BaseActionModule.swift
+index f58e7b64..acecbf32 100644
+--- a/ios/Components/Base/BaseActionModule.swift
++++ b/ios/Components/Base/BaseActionModule.swift
+@@ -6,11 +6,11 @@
+ 
+ import Adyen
+ 
+-internal class BaseActionModule: BaseModuleSender {
++package class BaseActionModule: BaseModuleSender {
+ 
+     private var actionHandler: AdyenActionComponent?
+ 
+-    override func supportedEvents() -> [String]! {
++    override package func supportedEvents() -> [String]! {
+         super.supportedEvents() + [EventName.additionalDetails, EventName.complete].map(\.rawValue)
+     }
+ 
+diff --git a/ios/Components/Base/BaseAddressModule.swift b/ios/Components/Base/BaseAddressModule.swift
+index df04f997..eb6fd523 100644
+--- a/ios/Components/Base/BaseAddressModule.swift
++++ b/ios/Components/Base/BaseAddressModule.swift
+@@ -6,11 +6,11 @@
+ 
+ import Adyen
+ 
+-internal class BaseAddressModule: BaseActionModule {
++package class BaseAddressModule: BaseActionModule {
+     internal var lookupHandler: (([LookupAddressModel]) -> Void)?
+     internal var lookupCompletionHandler: ((Result<PostalAddress, any Error>) -> Void)?
+ 
+-    override func supportedEvents() -> [String]! {
++    override package func supportedEvents() -> [String]! {
+         super.supportedEvents() + EventName.addressLookupEvents.map(\.rawValue)
+     }
+ 
+@@ -64,12 +64,12 @@ internal class BaseAddressModule: BaseActionModule {
+ }
+ 
+ extension BaseAddressModule: AddressLookupProvider {
+-    func lookUp(searchTerm: String, resultHandler: @escaping ([LookupAddressModel]) -> Void) {
++    package func lookUp(searchTerm: String, resultHandler: @escaping ([LookupAddressModel]) -> Void) {
+         lookupHandler = resultHandler
+         sendAddressUpdate(searchTerm: searchTerm)
+     }
+ 
+-    func complete(
++    package func complete(
+         incompleteAddress: LookupAddressModel,
+         resultHandler: @escaping (Result<PostalAddress, any Error>) -> Void
+     ) {
+diff --git a/ios/Components/Base/BaseModule.swift b/ios/Components/Base/BaseModule.swift
+index 3b7fd6cd..76445424 100644
+--- a/ios/Components/Base/BaseModule.swift
++++ b/ios/Components/Base/BaseModule.swift
+@@ -13,7 +13,7 @@ import UIKit
+ /// Base class for all Adyen React Native modules.
+ /// - Important: Only one payment flow is supported at a time. Starting a new payment flow
+ ///   while another is in progress will replace the current session and presenter.
+-internal class BaseModule: RCTEventEmitter {
++package class BaseModule: RCTEventEmitter {
+ 
+     internal static var session: AdyenSession?
+     internal weak static var sessionDelegate: SessionErrorDelegate?
+@@ -50,7 +50,7 @@ internal class BaseModule: RCTEventEmitter {
+     internal var currentComponent: Component?
+ 
+     #if DEBUG
+-        override func invalidate() {
++        override package func invalidate() {
+             super.invalidate()
+             dismiss(false)
+         }
+@@ -59,7 +59,7 @@ internal class BaseModule: RCTEventEmitter {
+     // MARK: - Public methods
+ 
+     @objc
+-    override static func requiresMainQueueSetup() -> Bool {
++    override package static func requiresMainQueueSetup() -> Bool {
+         true
+     }
+ 
+@@ -70,7 +70,7 @@ internal class BaseModule: RCTEventEmitter {
+ 
+     // MARK: - Internal methods
+ 
+-    open func sendError(error _: Error) {
++    internal func sendError(error _: Error) {
+         assertionFailure("Not implemented")
+     }
+ 
+@@ -169,7 +169,7 @@ internal class BaseModule: RCTEventEmitter {
+ 
+ extension BaseModule: PresentationDelegate {
+ 
+-    internal func present(component: PresentableComponent) {
++    package func present(component: PresentableComponent) {
+         ensureMainThread { [weak self] in
+             guard let self else { return }
+ 
+@@ -211,7 +211,7 @@ extension BaseModule: PresentationDelegate {
+ }
+ 
+ extension BaseModule: UIAdaptivePresentationControllerDelegate {
+-    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
++    package func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+         // Remove the swiped-away VC from the stack
+         BaseModule.presenterStack.removeAll { $0 === presentationController.presentedViewController }
+         cancelDidPress()
+diff --git a/ios/Components/Base/BaseModuleSender+Delegates.swift b/ios/Components/Base/BaseModuleSender+Delegates.swift
+index 4e42df07..fdb803e3 100644
+--- a/ios/Components/Base/BaseModuleSender+Delegates.swift
++++ b/ios/Components/Base/BaseModuleSender+Delegates.swift
+@@ -7,40 +7,40 @@
+ import Adyen
+ 
+ extension BaseModuleSender: PaymentComponentDelegate {
+-    func didSubmit(_ data: Adyen.PaymentComponentData, from _: any Adyen.PaymentComponent) {
++    package func didSubmit(_ data: Adyen.PaymentComponentData, from _: any Adyen.PaymentComponent) {
+         sendSubmitEvent(data: data)
+     }
+ 
+-    func didFail(with error: any Error, from _: any Adyen.PaymentComponent) {
++    package func didFail(with error: any Error, from _: any Adyen.PaymentComponent) {
+         sendError(error: error)
+     }
+ }
+ 
+ extension BaseModuleSender: ActionComponentDelegate {
+ 
+-    internal func didFail(with error: Error, from _: ActionComponent) {
++    package func didFail(with error: Error, from _: ActionComponent) {
+         sendError(error: error)
+     }
+ 
+-    internal func didComplete(from _: ActionComponent) {
++    package func didComplete(from _: ActionComponent) {
+         sendCompleteEvent()
+     }
+ 
+-    internal func didProvide(_ data: ActionComponentData, from _: ActionComponent) {
++    package func didProvide(_ data: ActionComponentData, from _: ActionComponent) {
+         sendProvideEvent(actionData: data)
+     }
+ }
+ 
+ extension BaseModuleSender: CardComponentDelegate {
+-    func didSubmit(lastFour _: String, finalBIN _: String, component _: Adyen.CardComponent) {
++    package func didSubmit(lastFour _: String, finalBIN _: String, component _: CardComponent) {
+         /* No Callback implemented */
+     }
+ 
+-    func didChangeBIN(_ value: String, component _: Adyen.CardComponent) {
++    package func didChangeBIN(_ value: String, component _: CardComponent) {
+         sendEvent(event: .changeBinValue, body: value)
+     }
+ 
+-    func didChangeCardBrand(_ value: [Adyen.CardBrand]?, component _: Adyen.CardComponent) {
++    package func didChangeCardBrand(_ value: [CardBrand]?, component _: CardComponent) {
+         guard let value, !value.isEmpty else { return }
+         let jsonData = value.map { BinLookupDataDTO(brand: $0.type.rawValue).jsonObject }
+         sendEvent(event: .binLookup, body: jsonData)
+diff --git a/ios/Components/Base/BaseModuleSender.swift b/ios/Components/Base/BaseModuleSender.swift
+index 832732f3..afed6538 100644
+--- a/ios/Components/Base/BaseModuleSender.swift
++++ b/ios/Components/Base/BaseModuleSender.swift
+@@ -12,7 +12,7 @@ extension BaseModuleSender: EventEmitter {
+     }
+ }
+ 
+-internal class BaseModuleSender: BaseModule {
++package class BaseModuleSender: BaseModule {
+ 
+     /// Override for testing. When nil, uses self (RCTEventEmitter).
+     internal var emitterOverride: EventEmitter?
+@@ -20,15 +20,15 @@ internal class BaseModuleSender: BaseModule {
+         emitterOverride ?? self
+     }
+ 
+-    override func stopObserving() { /* No JS events expected */ }
+-    override func startObserving() { /* No JS events expected */ }
++    override package func stopObserving() { /* No JS events expected */ }
++    override package func startObserving() { /* No JS events expected */ }
+     
+-    override open func supportedEvents() -> [String]! {
++    override package func supportedEvents() -> [String]! {
+         [EventName.fail, EventName.submit].map(\.rawValue)
+     }
+ 
+     @objc
+-    override func constantsToExport() -> [AnyHashable: Any]! {
++    override package func constantsToExport() -> [AnyHashable: Any]! {
+         ["supportedEvents": supportedEvents() ?? []]
+     }
+ 
+diff --git a/ios/Components/DropIn/DropInModule+Delegates.swift b/ios/Components/DropIn/DropInModule+Delegates.swift
+index 4561c9be..0beb4a1c 100644
+--- a/ios/Components/DropIn/DropInModule+Delegates.swift
++++ b/ios/Components/DropIn/DropInModule+Delegates.swift
+@@ -7,44 +7,44 @@
+ import Adyen
+ 
+ extension DropInModule: DropInComponentDelegate {
+-    func didSubmit(_ data: Adyen.PaymentComponentData,
+-                   from _: Adyen.PaymentComponent,
+-                   in _: Adyen.AnyDropInComponent) {
++    package func didSubmit(_ data: Adyen.PaymentComponentData,
++                           from _: Adyen.PaymentComponent,
++                           in _: Adyen.AnyDropInComponent) {
+         sendSubmitEvent(data: data)
+     }
+ 
+-    func didFail(with error: Error,
+-                 from _: Adyen.PaymentComponent,
+-                 in _: Adyen.AnyDropInComponent) {
++    package func didFail(with error: Error,
++                         from _: Adyen.PaymentComponent,
++                         in _: Adyen.AnyDropInComponent) {
+         sendError(error: error)
+     }
+ 
+-    func didProvide(_ data: Adyen.ActionComponentData,
+-                    from _: Adyen.ActionComponent,
+-                    in _: Adyen.AnyDropInComponent) {
++    package func didProvide(_ data: Adyen.ActionComponentData,
++                            from _: Adyen.ActionComponent,
++                            in _: Adyen.AnyDropInComponent) {
+         sendProvideEvent(actionData: data)
+     }
+ 
+-    func didComplete(from _: Adyen.ActionComponent,
+-                     in _: Adyen.AnyDropInComponent) {
++    package func didComplete(from _: Adyen.ActionComponent,
++                             in _: Adyen.AnyDropInComponent) {
+         sendCompleteEvent()
+     }
+ 
+-    func didFail(with error: Error,
+-                 from _: Adyen.ActionComponent,
+-                 in _: Adyen.AnyDropInComponent) {
++    package func didFail(with error: Error,
++                         from _: Adyen.ActionComponent,
++                         in _: Adyen.AnyDropInComponent) {
+         sendError(error: error)
+     }
+ 
+-    func didFail(with error: Error,
+-                 from _: Adyen.AnyDropInComponent) {
++    package func didFail(with error: Error,
++                         from _: Adyen.AnyDropInComponent) {
+         sendError(error: error)
+     }
+ }
+ 
+ extension DropInModule: StoredPaymentMethodsDelegate {
+-    func disable(storedPaymentMethod: any Adyen.StoredPaymentMethod,
+-                 completion: @escaping Adyen.Completion<Bool>) {
++    package func disable(storedPaymentMethod: any Adyen.StoredPaymentMethod,
++                         completion: @escaping Adyen.Completion<Bool>) {
+         disableStoredPaymentMethodHandler = completion
+         sendEvent(event: .disableStoredPaymentMethod, body: storedPaymentMethod.jsonObject)
+     }
+@@ -52,9 +52,9 @@ extension DropInModule: StoredPaymentMethodsDelegate {
+ 
+ extension DropInModule: PartialPaymentDelegate {
+ 
+-    func checkBalance(with data: PaymentComponentData,
+-                      component _: any Adyen.Component,
+-                      completion: @escaping (Result<Balance, any Error>) -> Void) {
++    package func checkBalance(with data: PaymentComponentData,
++                              component _: any Adyen.Component,
++                              completion: @escaping (Result<Balance, any Error>) -> Void) {
+         sendEvent(event: .checkBalance, body: data.jsonObject)
+         checkBalanceHandler = completion
+     }
+@@ -71,8 +71,8 @@ extension DropInModule: PartialPaymentDelegate {
+         }
+     }
+ 
+-    func requestOrder(for _: any Adyen.Component,
+-                      completion: @escaping (Result<PartialPaymentOrder, any Error>) -> Void) {
++    package func requestOrder(for _: any Adyen.Component,
++                              completion: @escaping (Result<PartialPaymentOrder, any Error>) -> Void) {
+         sendEvent(event: .requestOrder)
+         requestOrderHandler = completion
+     }
+@@ -89,7 +89,7 @@ extension DropInModule: PartialPaymentDelegate {
+         }
+     }
+ 
+-    func cancelOrder(_ order: Adyen.PartialPaymentOrder, component _: any Adyen.Component) {
++    package func cancelOrder(_ order: Adyen.PartialPaymentOrder, component _: any Adyen.Component) {
+         let orderData = CancelOrderData(shouldUpdatePaymentMethods: false, order: order)
+         sendEvent(event: .cancelOrder, body: orderData.jsonObject)
+     }
+diff --git a/ios/Components/DropIn/DropInModule.swift b/ios/Components/DropIn/DropInModule.swift
+index e943b1f4..abbfd7a7 100644
+--- a/ios/Components/DropIn/DropInModule.swift
++++ b/ios/Components/DropIn/DropInModule.swift
+@@ -10,13 +10,13 @@ import PassKit
+ import React
+ 
+ @objc(AdyenDropIn)
+-internal final class DropInModule: BaseAddressModule {
++package final class DropInModule: BaseAddressModule {
+ 
+     internal var disableStoredPaymentMethodHandler: Adyen.Completion<Bool>?
+     internal var requestOrderHandler: ((Result<PartialPaymentOrder, any Error>) -> Void)?
+     internal var checkBalanceHandler: ((Result<Balance, any Error>) -> Void)?
+ 
+-    override func supportedEvents() -> [String]! {
++    override package func supportedEvents() -> [String]! {
+         super.supportedEvents() + (EventName.cardEvents + EventName.dropInEvents).map(\.rawValue)
+     }
+ 
+diff --git a/ios/Components/Embedded/EmbeddedComponentBusModule.swift b/ios/Components/Embedded/EmbeddedComponentBusModule.swift
+index 38f8353e..fcff6942 100644
+--- a/ios/Components/Embedded/EmbeddedComponentBusModule.swift
++++ b/ios/Components/Embedded/EmbeddedComponentBusModule.swift
+@@ -11,7 +11,7 @@ import React
+ ///
+ /// All mutable state is main-thread-only; access is routed through `ensureMainThread(_:)`.
+ @objc(AdyenComponentBus)
+-internal final class EmbeddedComponentBusModule: BaseAddressModule {
++package final class EmbeddedComponentBusModule: BaseAddressModule {
+ 
+     static var shared: EmbeddedComponentBusModule?
+ 
+@@ -28,7 +28,7 @@ internal final class EmbeddedComponentBusModule: BaseAddressModule {
+     private var lookupHandlers: [String: ([LookupAddressModel]) -> Void] = [:]
+     private var lookupCompletionHandlers: [String: (Result<PostalAddress, Error>) -> Void] = [:]
+ 
+-    override func supportedEvents() -> [String]! {
++    override package func supportedEvents() -> [String]! {
+         super.supportedEvents() + EventName.cardEvents.map(\.rawValue)
+     }
+ 
+diff --git a/ios/Components/GooglePayModuleMock.swift b/ios/Components/GooglePayModuleMock.swift
+index 9c8b4f6c..139380af 100644
+--- a/ios/Components/GooglePayModuleMock.swift
++++ b/ios/Components/GooglePayModuleMock.swift
+@@ -9,7 +9,7 @@ import React
+ import UIKit
+ 
+ @objc(AdyenGooglePay)
+-internal class GooglePayModuleMock: BaseModuleSender {
++package class GooglePayModuleMock: BaseModuleSender {
+ 
+     @objc
+     func open(_: NSDictionary, configuration _: NSDictionary) {
+diff --git a/ios/Components/InstantModule.swift b/ios/Components/InstantModule.swift
+index 0795c705..48093738 100644
+--- a/ios/Components/InstantModule.swift
++++ b/ios/Components/InstantModule.swift
+@@ -10,7 +10,7 @@ import PassKit
+ import React
+ 
+ @objc(AdyenInstant)
+-internal final class InstantModule: BaseActionModule {
++package final class InstantModule: BaseActionModule {
+ 
+     // MARK: - Internal
+ 
+diff --git a/ios/Components/SessionHelperModule.swift b/ios/Components/SessionHelperModule.swift
+index 4f920036..e89f9e23 100644
+--- a/ios/Components/SessionHelperModule.swift
++++ b/ios/Components/SessionHelperModule.swift
+@@ -14,9 +14,9 @@ protocol SessionErrorDelegate: AnyObject {
+ }
+ 
+ @objc(SessionHelper)
+-internal final class SessionHelperModule: BaseModule, SessionErrorDelegate {
++package final class SessionHelperModule: BaseModule, SessionErrorDelegate {
+ 
+-    override func supportedEvents() -> [String]! {
++    override package func supportedEvents() -> [String]! {
+         EventName.sessionEvents.map(\.rawValue)
+     }
+ 
+@@ -81,18 +81,18 @@ internal final class SessionHelperModule: BaseModule, SessionErrorDelegate {
+ 
+ extension SessionHelperModule: AdyenSessionDelegate {
+ 
+-    func didComplete(with result: Adyen.AdyenSessionResult, component _: Adyen.Component, session: Adyen.AdyenSession) {
++    package func didComplete(with result: AdyenSessionResult, component _: Adyen.Component, session: AdyenSession) {
+         var dict = result.jsonObject
+         dict[Key.sessionId] = session.sessionContext.identifier
+         dict[Key.sessionData] = session.sessionContext.data
+         sendEvent(withName: EventName.completeSession.rawValue, body: dict)
+     }
+ 
+-    func didFail(with error: Error, from _: Adyen.Component, session _: Adyen.AdyenSession) {
++    package func didFail(with error: Error, from _: Adyen.Component, session _: AdyenSession) {
+         sendError(error: error)
+     }
+ 
+-    func didOpenExternalApplication(component _: Adyen.ActionComponent, session _: Adyen.AdyenSession) {
++    package func didOpenExternalApplication(component _: Adyen.ActionComponent, session _: AdyenSession) {
+         // No-op: external application redirects are handled by the OS
+     }
+ }
+diff --git a/ios/Configuration/ApplePay/ApplepayConfigurationParser.swift b/ios/Configuration/ApplePay/ApplepayConfigurationParser.swift
+index 3e03a3db..2aba89d6 100644
+--- a/ios/Configuration/ApplePay/ApplepayConfigurationParser.swift
++++ b/ios/Configuration/ApplePay/ApplepayConfigurationParser.swift
+@@ -134,7 +134,7 @@ public struct ApplepayConfigurationParser {
+         return parser.paymentRequest
+     }
+ 
+-    public func buildConfiguration(payment: Payment) throws -> Adyen.ApplePayComponent.Configuration {
++    public func buildConfiguration(payment: Payment) throws -> ApplePayComponent.Configuration {
+         let paymentRequest = try buildPaymentRequest(payment: payment)
+         return try .init(paymentRequest: paymentRequest, allowOnboarding: allowOnboarding)
+     }
+diff --git a/ios/Helpers/AdyenModules.swift b/ios/Helpers/AdyenModules.swift
+new file mode 100644
+index 00000000..a8d4b2a4
+--- /dev/null
++++ b/ios/Helpers/AdyenModules.swift
+@@ -0,0 +1,18 @@
++//
++// Copyright (c) 2026 Adyen N.V.
++//
++// This file is open source and available under the MIT license. See the LICENSE file for more info.
++//
++
++// Adyen iOS is a Swift package with one module per product under both CocoaPods (through
++// `spm_dependency`) and Swift Package Manager. Re-exporting the product modules lets the sources
++// keep a plain `import Adyen`. `@_exported` makes these imports visible to every file of this
++// module and to every module that imports it, so apps can reach e.g. `RedirectComponent` or
++// `DropInComponent` through `import adyen_react_native`.
++@_exported import AdyenActions
++@_exported import AdyenCard
++@_exported import AdyenComponents
++@_exported import AdyenDropIn
++@_exported import AdyenEncryption
++@_exported import AdyenSession
++@_exported import Foundation
+diff --git a/ios/Helpers/UIViewHelper.swift b/ios/Helpers/UIViewHelper.swift
+index 9e961143..051c47db 100644
+--- a/ios/Helpers/UIViewHelper.swift
++++ b/ios/Helpers/UIViewHelper.swift
+@@ -4,6 +4,8 @@
+ // This file is open source and available under the MIT license. See the LICENSE file for more info.
+ //
+ 
++import UIKit
++
+ extension UIView {
+     func findSubview<T: UIView>() -> T? {
+         for subview in subviews {
+diff --git a/ios/Package.swift b/ios/Package.swift
+new file mode 100644
+index 00000000..4979135f
+--- /dev/null
++++ b/ios/Package.swift
+@@ -0,0 +1,101 @@
++// swift-tools-version: 6.0
++//
++// Copyright (c) 2026 Adyen N.V.
++//
++// This file is open source and available under the MIT license. See the LICENSE file for more info.
++//
++
++import PackageDescription
++
++// Swift Package Manager manifest for React Native's SwiftPM autolinking
++// (react-native >= 0.87). CocoaPods consumers keep using adyen-react-native.podspec.
++//
++// The app's autolinker references this package through the symlink
++// <app>/build/generated/autolinking/libs/AdyenReactNative, and SwiftPM resolves
++// the relative React Native package paths below against that symlink location.
++//
++// SwiftPM cannot compile Swift and Objective-C in one target, so the sources are split:
++// - `adyen_react_native`: the Swift sources. The module name matches the CocoaPods
++//   module, so `import adyen_react_native` keeps working for consumers and tests.
++// - `AdyenReactNative`: the Objective-C(++) bridge (RCT_EXTERN_MODULE declarations,
++//   Fabric component views, ADYRedirectComponent). It depends on the Swift target
++//   and imports its generated `adyen_react_native-Swift.h` header.
++
++let reactHeaders: [Target.Dependency] = [
++    .product(name: "ReactHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++    .product(name: "ReactAppHeaders", package: "React-GeneratedCode")
++]
++
++let objcSources = [
++    "AdyenModule.m",
++    "ADYRedirectComponent.m",
++    "Views/CardView/ADYCardComponentViewBridge.m",
++    "Views/CardView/ADYCardView.mm",
++    "Views/PlatformView/ADYPlatformPayView.mm"
++]
++
++let objcHeaders = [
++    "include",
++    "Views/CardView/ADYCardComponentViewBridge.h",
++    "Views/CardView/ADYCardView.h",
++    "Views/PlatformView/ADYPlatformPayView.h"
++]
++
++let package = Package(
++    name: "AdyenReactNative",
++    platforms: [.iOS(.v15)],
++    products: [
++        .library(name: "AdyenReactNative", targets: ["AdyenReactNative", "adyen_react_native"])
++    ],
++    dependencies: [
++        .package(url: "https://github.com/Adyen/adyen-ios", exact: "5.27.0"),
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios")
++    ],
++    targets: [
++        .target(
++            name: "adyen_react_native",
++            dependencies: [
++                .product(name: "Adyen", package: "adyen-ios"),
++                .product(name: "AdyenActions", package: "adyen-ios"),
++                .product(name: "AdyenCard", package: "adyen-ios"),
++                .product(name: "AdyenComponents", package: "adyen-ios"),
++                .product(name: "AdyenDropIn", package: "adyen-ios"),
++                .product(name: "AdyenEncryption", package: "adyen-ios"),
++                .product(name: "AdyenSession", package: "adyen-ios")
++            ] + reactHeaders,
++            path: ".",
++            exclude: objcSources + objcHeaders,
++            resources: [.copy("PrivacyInfo.xcprivacy")],
++            swiftSettings: [.swiftLanguageMode(.v5)]
++        ),
++        .target(
++            name: "AdyenReactNative",
++            dependencies: ["adyen_react_native"] + reactHeaders,
++            path: ".",
++            // Xcode bundles any .xcprivacy under a target's path; the Swift target owns the manifest.
++            exclude: ["PrivacyInfo.xcprivacy"],
++            sources: objcSources,
++            publicHeadersPath: "include",
++            cSettings: [
++                .headerSearchPath("Views/CardView"),
++                .headerSearchPath("Views/PlatformView")
++            ],
++            cxxSettings: [
++                .headerSearchPath("Views/CardView"),
++                .headerSearchPath("Views/PlatformView"),
++                // Matches the config-gated C++ ABI of the prebuilt React.framework.
++                .define("DEBUG", .when(configuration: .debug)),
++                .define("NDEBUG", .when(configuration: .release))
++            ],
++            linkerSettings: [
++                .linkedFramework("UIKit"),
++                .linkedFramework("Foundation"),
++                .linkedFramework("PassKit")
++            ]
++        )
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/ios/Views/CardView/ADYCardComponentViewBridge.h b/ios/Views/CardView/ADYCardComponentViewBridge.h
+new file mode 100644
+index 00000000..b5fce344
+--- /dev/null
++++ b/ios/Views/CardView/ADYCardComponentViewBridge.h
+@@ -0,0 +1,38 @@
++//
++// Copyright (c) 2026 Adyen N.V.
++//
++// This file is open source and available under the MIT license. See the LICENSE file for more info.
++//
++
++#import <UIKit/UIKit.h>
++
++#ifndef ADYCardComponentViewBridge_h
++#define ADYCardComponentViewBridge_h
++
++NS_ASSUME_NONNULL_BEGIN
++
++typedef void (^ADYCardComponentLayoutHandler)(CGFloat width, CGFloat height);
++
++/// Objective-C facade over the Swift `CardComponentViewProxy`.
++///
++/// Under Swift Package Manager the Swift module is only reachable through `@import`, which
++/// Objective-C++ sources cannot use without `-fcxx-modules`. `ADYCardView.mm` therefore talks
++/// to the Swift proxy through this plain Objective-C type.
++@interface ADYCardComponentViewBridge : NSObject
++
++@property (nonatomic, readonly) UIView *view;
++@property (nonatomic, copy, nullable) ADYCardComponentLayoutHandler onLayoutChange;
++
++- (instancetype)initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
++- (instancetype)init NS_UNAVAILABLE;
++
++- (void)setViewId:(nullable NSString *)viewId;
++- (void)setPaymentMethod:(nullable NSString *)paymentMethodJSON;
++- (void)setConfiguration:(nullable NSString *)configurationJSON;
++- (void)dispose;
++
++@end
++
++NS_ASSUME_NONNULL_END
++
++#endif /* ADYCardComponentViewBridge_h */
+diff --git a/ios/Views/CardView/ADYCardComponentViewBridge.m b/ios/Views/CardView/ADYCardComponentViewBridge.m
+new file mode 100644
+index 00000000..ed783327
+--- /dev/null
++++ b/ios/Views/CardView/ADYCardComponentViewBridge.m
+@@ -0,0 +1,61 @@
++//
++// Copyright (c) 2026 Adyen N.V.
++//
++// This file is open source and available under the MIT license. See the LICENSE file for more info.
++//
++
++#import "ADYCardComponentViewBridge.h"
++
++#if __has_include(<adyen_react_native/adyen_react_native-Swift.h>)
++#import <adyen_react_native/adyen_react_native-Swift.h>
++#elif __has_include("adyen_react_native-Swift.h")
++#import "adyen_react_native-Swift.h"
++#else
++// Swift Package Manager exposes the Swift target's generated header only through its module map.
++@import adyen_react_native;
++#endif
++
++@interface ADYCardComponentViewBridge () <CardComponentViewProxyDelegate>
++@end
++
++@implementation ADYCardComponentViewBridge {
++  CardComponentViewProxy *_proxy;
++}
++
++- (instancetype)initWithFrame:(CGRect)frame {
++  if (self = [super init]) {
++    _proxy = [[CardComponentViewProxy alloc] initWithFrame:frame];
++    _proxy.delegate = self;
++  }
++  return self;
++}
++
++- (UIView *)view {
++  return _proxy;
++}
++
++- (void)setViewId:(NSString *)viewId {
++  _proxy.viewId = viewId;
++}
++
++- (void)setPaymentMethod:(NSString *)paymentMethodJSON {
++  [_proxy setPaymentMethod:paymentMethodJSON];
++}
++
++- (void)setConfiguration:(NSString *)configurationJSON {
++  [_proxy setConfiguration:configurationJSON];
++}
++
++- (void)dispose {
++  [_proxy dispose];
++}
++
++#pragma mark - CardComponentViewProxyDelegate
++
++- (void)onLayoutChangeWithWidth:(CGFloat)width height:(CGFloat)height {
++  if (self.onLayoutChange) {
++    self.onLayoutChange(width, height);
++  }
++}
++
++@end
+diff --git a/ios/Views/CardView/ADYCardView.mm b/ios/Views/CardView/ADYCardView.mm
+index dac5ce4f..267487cb 100644
+--- a/ios/Views/CardView/ADYCardView.mm
++++ b/ios/Views/CardView/ADYCardView.mm
+@@ -5,21 +5,17 @@
+ #import <react/renderer/components/AdyenPaymentSpec/Props.h>
+ #import <react/renderer/components/AdyenPaymentSpec/RCTComponentViewHelpers.h>
+ 
+-#import "RCTFabricComponentsPlugins.h"
++#import <React/RCTFabricComponentsPlugins.h>
+ 
+-#if __has_include(<adyen_react_native/adyen_react_native-Swift.h>)
+-#import <adyen_react_native/adyen_react_native-Swift.h>
+-#else
+-#import "adyen_react_native-Swift.h"
+-#endif
++#import "ADYCardComponentViewBridge.h"
+ 
+ using namespace facebook::react;
+ 
+-@interface ADYCardView () <RCTCardViewViewProtocol, CardComponentViewProxyDelegate>
++@interface ADYCardView () <RCTCardViewViewProtocol>
+ @end
+ 
+ @implementation ADYCardView {
+-  CardComponentViewProxy *_cardProxy;
++  ADYCardComponentViewBridge *_cardProxy;
+   NSString *_paymentMethod;
+   NSString *_configuration;
+ }
+@@ -32,10 +28,13 @@ using namespace facebook::react;
+   if (self = [super initWithFrame:frame]) {
+     static const auto defaultProps = std::make_shared<const CardViewProps>();
+     _props = defaultProps;
+-    _cardProxy = [[CardComponentViewProxy alloc] initWithFrame:self.bounds];
+-    _cardProxy.delegate = self;
+-    _cardProxy.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+-    [self addSubview:_cardProxy];
++    _cardProxy = [[ADYCardComponentViewBridge alloc] initWithFrame:self.bounds];
++    __weak ADYCardView *weakSelf = self;
++    _cardProxy.onLayoutChange = ^(CGFloat width, CGFloat height) {
++      [weakSelf onLayoutChangeWithWidth:width height:height];
++    };
++    _cardProxy.view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
++    [self addSubview:_cardProxy.view];
+   }
+   return self;
+ }
+@@ -70,7 +69,7 @@ using namespace facebook::react;
+   _configuration = nil;
+ }
+ 
+-#pragma mark - CardComponentViewProxyDelegate
++#pragma mark - Layout
+ 
+ - (void)onLayoutChangeWithWidth:(CGFloat)width height:(CGFloat)height {
+   if (_eventEmitter) {
+diff --git a/ios/Views/PlatformView/ADYPlatformPayView.mm b/ios/Views/PlatformView/ADYPlatformPayView.mm
+index 4ca3d14c..3aa220dd 100644
+--- a/ios/Views/PlatformView/ADYPlatformPayView.mm
++++ b/ios/Views/PlatformView/ADYPlatformPayView.mm
+@@ -5,7 +5,7 @@
+ #import <react/renderer/components/AdyenPaymentSpec/Props.h>
+ #import <react/renderer/components/AdyenPaymentSpec/RCTComponentViewHelpers.h>
+ 
+-#import "RCTFabricComponentsPlugins.h"
++#import <React/RCTFabricComponentsPlugins.h>
+ 
+ #import <PassKit/PassKit.h>
+ 
+diff --git a/ios/adyen_spm_embed.rb b/ios/adyen_spm_embed.rb
+new file mode 100644
+index 00000000..22737711
+--- /dev/null
++++ b/ios/adyen_spm_embed.rb
+@@ -0,0 +1,109 @@
++#
++# Copyright (c) 2026 Adyen N.V.
++#
++# This file is open source and available under the MIT license. See the LICENSE file for more info.
++#
++
++# React Native's `spm_dependency` links the Swift package products into the pod, but CocoaPods only
++# embeds the frameworks of pods. Adyen iOS depends on the dynamic Adyen3DS2.framework (a binary
++# target of adyen-3ds2-ios), so without this the app crashes at launch with dyld
++# "Library not loaded: @rpath/Adyen3DS2.framework". Adding the framework to the frameworks CocoaPods
++# embeds also makes CocoaPods create the "[CP] Embed Pods Frameworks" phase and its file lists.
++module AdyenSPMEmbed
++  POD_NAME = "adyen-react-native"
++  MODULE_NAME = "adyen_react_native"
++  FRAMEWORK_NAME = "Adyen3DS2.framework"
++  # Xcode copies a binary target's framework into the shared products directory.
++  FRAMEWORK_PATH = "${PODS_CONFIGURATION_BUILD_DIR}/#{FRAMEWORK_NAME}"
++
++  # Xcode copies Adyen3DS2.framework out of the package checkout with read-only files, so the app's
++  # embed phase cannot re-sign its copy ("Permission denied"). Xcode also writes the xcframework
++  # signature both to the shared products directory and to the pod's build directory, and archiving
++  # fails because both copies land in the archive's Signatures folder; the pod's copy is removed.
++  def self.prepare_framework(spec)
++    spec.script_phase = {
++      :name => "[#{POD_NAME}] Prepare #{FRAMEWORK_NAME} for embedding",
++      :script => <<~'SH',
++        chmod -R u+w "${PODS_CONFIGURATION_BUILD_DIR}/Adyen3DS2.framework" 2>/dev/null || true
++        if [ "${CONFIGURATION_BUILD_DIR}" != "${PODS_CONFIGURATION_BUILD_DIR}" ]; then
++          rm -f "${CONFIGURATION_BUILD_DIR}/Adyen3DS2.xcframework-ios.signature"
++        fi
++      SH
++      :execution_position => :after_compile,
++      :always_out_of_date => "1"
++    }
++  end
++
++  module AggregateTarget
++    def framework_paths_by_config
++      @adyen_framework_paths_by_config ||= super.to_h do |config, list|
++        uses_adyen = pod_targets_for_build_configuration(config).any? { |pod| pod.pod_name == POD_NAME }
++        embedded = list.any? { |path| path.source_path.end_with?("/#{FRAMEWORK_NAME}") }
++        [config, uses_adyen && !embedded ? list + [Pod::Xcode::FrameworkPaths.new(FRAMEWORK_PATH)] : list]
++      end
++    end
++  end
++
++  # React Native 0.87 and 0.88 build a static spm_dependency pod into the shared products directory
++  # and rewrite the app's -fmodule-map-file flags to match, but assume the module is named like the
++  # pod. The adyen_react_native module map then points to a path that does not exist
++  # (facebook/react-native#59182 fixes this in later versions; the rewrite below is then a no-op).
++  module ModuleMapReferences
++    private
++
++    def rewrite_aggregate_modulemap_references(installer, pod_names)
++      super
++      return unless pod_names.include?(POD_NAME)
++
++      installer.aggregate_targets.each do |aggregate_target|
++        aggregate_target.xcconfigs.each do |config_name, config_file|
++          %w[OTHER_CFLAGS OTHER_SWIFT_FLAGS].each do |key|
++            value = config_file.attributes[key]
++            next unless value
++
++            config_file.attributes[key] = value.gsub(
++              "${PODS_CONFIGURATION_BUILD_DIR}/#{POD_NAME}/#{MODULE_NAME}.modulemap",
++              "${PODS_CONFIGURATION_BUILD_DIR}/#{MODULE_NAME}.modulemap"
++            )
++          end
++          config_file.save_as(aggregate_target.xcconfig_path(config_name))
++        end
++      end
++    end
++  end
++
++  # CocoaPods numbers new Pods project objects from a counter and does not check for collisions.
++  # After CocoaPods stabilizes the target UUIDs, that counter restarts at 0 once the current batch of
++  # UUIDs runs out, so objects that React Native's spm_dependency adds in post_install can reuse the
++  # UUID of an existing object (even the root project object), and Xcode cannot open Pods.xcodeproj.
++  module ProjectUUIDs
++    def generate_available_uuid_list(count = 100)
++      super
++      @available_uuids.reject! { |uuid| objects_by_uuid.key?(uuid) }
++    end
++  end
++
++  # A test bundle that links the pod as well as its host app (`inherit! :complete`) gives Xcode two
++  # clients of the Adyen package products. Xcode then builds them as dynamic frameworks that nothing
++  # links, and the app fails to link with undefined Adyen symbols.
++  module Installer
++    def perform_post_install_actions
++      super
++      aggregate_targets.each do |target|
++        next unless target.pod_targets.any? { |pod| pod.pod_name == POD_NAME }
++        next unless target.user_targets.any?(&:test_target_type?)
++
++        Pod::UI.warn "[#{POD_NAME}] #{target.name} links #{POD_NAME} as well as its host app, so the app " \
++                     "will fail to link with undefined Adyen symbols. Use `inherit! :search_paths` for test targets."
++      end
++    end
++  end
++end
++
++Pod::AggregateTarget.prepend(AdyenSPMEmbed::AggregateTarget) unless Pod::AggregateTarget < AdyenSPMEmbed::AggregateTarget
++Pod::Installer.prepend(AdyenSPMEmbed::Installer) unless Pod::Installer < AdyenSPMEmbed::Installer
++Pod::Project.prepend(AdyenSPMEmbed::ProjectUUIDs) unless Pod::Project < AdyenSPMEmbed::ProjectUUIDs
++if defined?(SPMManager) && SPMManager.private_method_defined?(:rewrite_aggregate_modulemap_references) &&
++   !(SPMManager < AdyenSPMEmbed::ModuleMapReferences)
++  SPMManager.prepend(AdyenSPMEmbed::ModuleMapReferences)
++end
+diff --git a/ios/ADYRedirectComponent.h b/ios/include/ADYRedirectComponent.h
+similarity index 100%
+rename from ios/ADYRedirectComponent.h
+rename to ios/include/ADYRedirectComponent.h
+diff --git a/package.json b/package.json
+index 31e09930..87cf24a1 100644
+--- a/package.json
++++ b/package.json
+@@ -30,9 +30,11 @@
+     "src",
+     "cpp",
+     "app.plugin.js",
++    "react-native.config.js",
+     "*.podspec",
+     "LICENSE",
+     "!ios/build",
++    "!ios/.build",
+     "!android/build",
+     "!android/gradle",
+     "!android/gradlew",
+@@ -62,12 +64,12 @@
+     "@eslint/js": "^9.39.2",
+     "@expo/config-plugins": "^57.0.0",
+     "@microsoft/api-extractor": "^7.58.9",
+-    "@react-native-community/cli": "15.0.1",
+-    "@react-native/babel-preset": "0.85.0",
+-    "@react-native/eslint-config": "0.85.0",
+-    "@react-native/jest-preset": "0.85.0",
++    "@react-native-community/cli": "20.2.0",
++    "@react-native/babel-preset": "0.87.1",
++    "@react-native/eslint-config": "0.87.1",
++    "@react-native/jest-preset": "0.87.1",
+     "@types/jest": "^29.5.5",
+-    "@types/react": "^19.0.0",
++    "@types/react": "^19.2.0",
+     "eslint": "^9.39.2",
+     "eslint-config-prettier": "^10.1.1",
+     "eslint-plugin-jest": "^27.0.1",
+@@ -77,15 +79,15 @@
+     "jest": "^29.7.0",
+     "prettier": "^3.9.5",
+     "react": "19.2.3",
+-    "react-native": "0.85.0",
++    "react-native": "0.87.1",
+     "react-native-builder-bob": "^0.41.0",
+     "react-test-renderer": "19.2.3",
+     "typescript": "^6.0.3"
+   },
+   "peerDependencies": {
+-    "expo": ">=52",
++    "expo": ">=54",
+     "react": "*",
+-    "react-native": ">=0.76.0"
++    "react-native": ">=0.79.0"
+   },
+   "peerDependenciesMeta": {
+     "expo": {
+@@ -103,6 +105,7 @@
+   "react-native-builder-bob": {
+     "source": "src",
+     "output": "lib",
++    "exclude": "{**/{__tests__,__fixtures__,__mocks__}/**,**/*.d.ts}",
+     "targets": [
+       "commonjs",
+       "module",
+@@ -110,7 +113,7 @@
+     ]
+   },
+   "jest": {
+-    "preset": "react-native",
++    "preset": "@react-native/jest-preset",
+     "testPathIgnorePatterns": [
+       "e2e-tests"
+     ],
+@@ -121,6 +124,9 @@
+     ]
+   },
+   "packageManager": "yarn@4.17.1",
++  "swiftpmConfig": {
++    "name": "AdyenReactNative"
++  },
+   "codegenConfig": {
+     "name": "AdyenPaymentSpec",
+     "type": "all",
+diff --git a/src/modules/base/constants.ts b/src/modules/base/constants.ts
+index 5ce31b3e..f57acab2 100644
+--- a/src/modules/base/constants.ts
++++ b/src/modules/base/constants.ts
+@@ -8,6 +8,9 @@ export const UNSUPPORTED_PAYMENT_METHOD_ERROR = 'Unsupported payment method: ';
+ 
+ export const LINKING_ERROR =
+   `The package '@adyen/react-native' doesn't seem to be linked. Make sure: \n\n` +
+-  Platform.select({ ios: "- You have run 'pod install'\n", default: '' }) +
++  Platform.select({
++    ios: "- You have run 'npx react-native spm update' (Swift Package Manager) or 'pod install' (CocoaPods)\n",
++    default: '',
++  }) +
+   '- You rebuilt the app after installing the package\n' +
+   '- You are not using Expo managed workflow\n';
+diff --git a/src/modules/session/SessionWrapper.ts b/src/modules/session/SessionWrapper.ts
+index e927e641..8d13a394 100644
+--- a/src/modules/session/SessionWrapper.ts
++++ b/src/modules/session/SessionWrapper.ts
+@@ -21,9 +21,14 @@ interface SessionNativeModule extends NativeModule, AdyenComponent {
+   ): Promise<SessionContext>;
+ }
+ 
++type SessionEvents = {
++  [Event.onSessionComplete]: [SessionsResult];
++  [Event.onSessionError]: [AdyenError];
++};
++
+ export class SessionWrapper implements SessionHelperModule {
+   private readonly nativeModule: SessionNativeModule;
+-  private readonly eventEmitter: NativeEventEmitter;
++  private readonly eventEmitter: NativeEventEmitter<SessionEvents>;
+   private readonly subscriptions: Map<string, EventSubscription> = new Map();
+ 
+   constructor(nativeModule: SessionNativeModule) {
+diff --git a/src/plugin/__tests__/setImportSwift.test.ts b/src/plugin/__tests__/setImportSwift.test.ts
+index 4cb7d6e0..17345c50 100644
+--- a/src/plugin/__tests__/setImportSwift.test.ts
++++ b/src/plugin/__tests__/setImportSwift.test.ts
+@@ -2,11 +2,12 @@ import { setImportSwift } from '../setImportSwift';
+ import { describe, expect } from '@jest/globals';
+ 
+ describe('setImportSwift', () => {
+-  // Test case 1: The import line already exists in the content.
+-  test('should return the original content if the import already exists', () => {
++  // Test case 1: The import lines already exist in the content.
++  test('should return the original content if the imports already exist', () => {
+     const originalContents = `
+ import Expo
+ import Adyen
++import adyen_react_native
+ import React
+     `;
+     const result = setImportSwift(originalContents);
+@@ -14,8 +15,44 @@ import React
+     expect(result).toBe(originalContents);
+   });
+ 
+-  // Test case 2: The import line does not exist and should be added.
+-  test('should add the import line after "import Expo" if it does not exist', () => {
++  // Test case 1b: An AppDelegate configured by an earlier plugin version only imports Adyen.
++  test('should add "import adyen_react_native" after an existing "import Adyen"', () => {
++    const originalContents = `
++import Expo
++import Adyen
++import React
++    `;
++    const expectedContents = `
++import Expo
++import Adyen
++import adyen_react_native
++import React
++    `;
++    const result = setImportSwift(originalContents);
++    expect(result).toBe(expectedContents);
++    expect(setImportSwift(result)).toBe(expectedContents);
++  });
++
++  // Test case 1c: "import Adyen" must not match other Adyen modules.
++  test('should not treat "import AdyenActions" as "import Adyen"', () => {
++    const originalContents = `
++import Expo
++import AdyenActions
++import React
++    `;
++    const expectedContents = `
++import Expo
++import Adyen
++import adyen_react_native
++import AdyenActions
++import React
++    `;
++    const result = setImportSwift(originalContents);
++    expect(result).toBe(expectedContents);
++  });
++
++  // Test case 2: The import lines do not exist and should be added.
++  test('should add the import lines after "import Expo" if they do not exist', () => {
+     const originalContents = `
+ import Expo
+ import React
+@@ -23,6 +60,7 @@ import React
+     const expectedContents = `
+ import Expo
+ import Adyen
++import adyen_react_native
+ import React
+     `;
+     const result = setImportSwift(originalContents);
+@@ -59,6 +97,7 @@ import React_RCTAppDelegate
+     const expectedContents = `
+ import UIKit
+ import Adyen
++import adyen_react_native
+ import React
+ import React_RCTAppDelegate
+ `;
+diff --git a/src/plugin/__tests__/withAdyenIos.test.ts b/src/plugin/__tests__/withAdyenIos.test.ts
+index b33b9164..0df54a0c 100644
+--- a/src/plugin/__tests__/withAdyenIos.test.ts
++++ b/src/plugin/__tests__/withAdyenIos.test.ts
+@@ -2,11 +2,12 @@ import { withAdyenIos } from '../withAdyenIos';
+ import { describe, it, expect } from '@jest/globals';
+ 
+ // Import the mocked functions to spy on them
+-import { withAppDelegate, withEntitlementsPlist } from '@expo/config-plugins';
++import {
++  WarningAggregator,
++  withAppDelegate,
++  withEntitlementsPlist,
++} from '@expo/config-plugins';
+ import { setEntitlements } from '../setEntitlements';
+-import { setImport } from '../setImport';
+-import { setApplicationOpenUrl } from '../setApplicationOpenUrl';
+-import { setApplicationContinueUserActivity } from '../setApplicationContinueUserActivity';
+ import { setImportSwift } from '../setImportSwift';
+ import { setApplicationOpenUrlSwift } from '../setApplicationOpenUrlSwift';
+ import { setApplicationContinueUserActivitySwift } from '../setApplicationContinueUserActivitySwift';
+@@ -17,6 +18,7 @@ jest.mock('@expo/config-plugins', () => ({
+   // allowing us to test the logic within the callback.
+   withAppDelegate: jest.fn((config, modifier) => modifier(config)),
+   withEntitlementsPlist: jest.fn((config, modifier) => modifier(config)),
++  WarningAggregator: { addWarningIOS: jest.fn() },
+ }));
+ 
+ jest.mock('../setEntitlements', () => ({
+@@ -26,22 +28,6 @@ jest.mock('../setEntitlements', () => ({
+   })),
+ }));
+ 
+-jest.mock('../setImport', () => ({
+-  setImport: jest.fn((content) => `${content}\n// MOCK: obj-c import`),
+-}));
+-
+-jest.mock('../setApplicationOpenUrl', () => ({
+-  setApplicationOpenUrl: jest.fn(
+-    (content) => `${content}\n// MOCK: obj-c openurl`
+-  ),
+-}));
+-
+-jest.mock('../setApplicationContinueUserActivity', () => ({
+-  setApplicationContinueUserActivity: jest.fn(
+-    (content) => `${content}\n// MOCK: obj-c useractivity`
+-  ),
+-}));
+-
+ jest.mock('../setImportSwift', () => ({
+   setImportSwift: jest.fn((content) => `${content}\n// MOCK: swift import`),
+ }));
+@@ -61,55 +47,24 @@ jest.mock('../setApplicationContinueUserActivitySwift', () => ({
+ const merchantIdentifier = 'merchant.com.example.test';
+ const mockPluginSettings = {
+   merchantIdentifier: merchantIdentifier,
+-  useFrameworks: false,
+ };
+ 
++const swiftConfig = (
++  contents = 'import Expo\n// This is a Swift AppDelegate'
++) => ({
++  name: 'test-app',
++  slug: 'test-app',
++  modResults: { language: 'swift', contents },
++});
++
+ describe('withAdyenIos', () => {
+   // Reset all mocks before each test to ensure isolation
+   beforeEach(() => {
+     jest.clearAllMocks();
+   });
+ 
+-  it('should apply Objective-C changes for a non-Swift AppDelegate', async () => {
+-    const config = {
+-      name: 'test-app',
+-      slug: 'test-app',
+-      modResults: { contents: '// This is an Objective-C AppDelegate' },
+-    };
+-
+-    const result = withAdyenIos(config, {
+-      merchantIdentifier: undefined,
+-      useFrameworks: false,
+-    });
+-
+-    // Check that the correct HOF was called
+-    expect(withAppDelegate).toHaveBeenCalled();
+-
+-    // Check that the Objective-C modifiers were called
+-    expect(setImport).toHaveBeenCalled();
+-    expect(setApplicationOpenUrl).toHaveBeenCalled();
+-    expect(setApplicationContinueUserActivity).toHaveBeenCalled();
+-
+-    // Check that Swift modifiers were NOT called
+-    expect(setImportSwift).not.toHaveBeenCalled();
+-    expect(setApplicationOpenUrlSwift).not.toHaveBeenCalled();
+-    expect(setApplicationContinueUserActivitySwift).not.toHaveBeenCalled();
+-
+-    // Check the final content of the AppDelegate
+-    const finalContent = result.modResults.contents;
+-    expect(finalContent).toContain('// MOCK: obj-c import');
+-    expect(finalContent).toContain('// MOCK: obj-c openurl');
+-    expect(finalContent).toContain('// MOCK: obj-c useractivity');
+-  });
+-
+   it('should apply Swift changes for a Swift AppDelegate', async () => {
+-    const config = {
+-      name: 'test-app',
+-      slug: 'test-app',
+-      modResults: { contents: 'import Expo \n// This is a Swift AppDelegate' },
+-    };
+-
+-    const result = withAdyenIos(config, mockPluginSettings);
++    const result = withAdyenIos(swiftConfig(), mockPluginSettings);
+ 
+     // Check that the correct HOF was called
+     expect(withAppDelegate).toHaveBeenCalled();
+@@ -119,11 +74,6 @@ describe('withAdyenIos', () => {
+     expect(setApplicationOpenUrlSwift).toHaveBeenCalled();
+     expect(setApplicationContinueUserActivitySwift).toHaveBeenCalled();
+ 
+-    // Check that Objective-C modifiers were NOT called
+-    expect(setImport).not.toHaveBeenCalled();
+-    expect(setApplicationOpenUrl).not.toHaveBeenCalled();
+-    expect(setApplicationContinueUserActivity).not.toHaveBeenCalled();
+-
+     // Check the final content of the AppDelegate
+     const finalContent = result.modResults.contents;
+     expect(finalContent).toContain('// MOCK: swift import');
+@@ -131,14 +81,51 @@ describe('withAdyenIos', () => {
+     expect(finalContent).toContain('// MOCK: swift useractivity');
+   });
+ 
+-  it('should set entitlements when merchantIdentifier is provided', async () => {
++  it.each(['objc', 'objcpp'])(
++    'should fail for an Objective-C AppDelegate (%s)',
++    async (language) => {
++      const originalContent = '#import "AppDelegate.h"\n@end';
++      const config = {
++        name: 'test-app',
++        slug: 'test-app',
++        modResults: { language, contents: originalContent },
++      };
++
++      expect(() => withAdyenIos(config, mockPluginSettings)).toThrow(
++        '@adyen/react-native: the config plugin supports only the Swift AppDelegate generated by Expo SDK 54 and newer. Found an Objective-C AppDelegate; run `npx expo prebuild --clean` with a supported Expo SDK.'
++      );
++      expect(setImportSwift).not.toHaveBeenCalled();
++      expect(config.modResults.contents).toBe(originalContent);
++    }
++  );
++
++  it('should fail for an Objective-C AppDelegate configured by an earlier plugin version', async () => {
+     const config = {
+       name: 'test-app',
+       slug: 'test-app',
+-      modResults: { contents: '// AppDelegate content' },
++      modResults: {
++        language: 'objc',
++        contents:
++          '#import <adyen-react-native/ADYRedirectComponent.h>\n// Already contains ADYRedirectComponent',
++      },
+     };
+ 
+-    withAdyenIos(config, mockPluginSettings);
++    expect(() => withAdyenIos(config, mockPluginSettings)).toThrow(
++      'supports only the Swift AppDelegate'
++    );
++  });
++
++  it('should work without plugin options', async () => {
++    const result = withAdyenIos(swiftConfig(), {});
++
++    expect(setImportSwift).toHaveBeenCalled();
++    expect(result.modResults.contents).toContain('// MOCK: swift openurl');
++    expect(withEntitlementsPlist).not.toHaveBeenCalled();
++    expect(WarningAggregator.addWarningIOS).not.toHaveBeenCalled();
++  });
++
++  it('should set entitlements when merchantIdentifier is provided', async () => {
++    withAdyenIos(swiftConfig(), mockPluginSettings);
+ 
+     // Check that both HOFs were called
+     expect(withAppDelegate).toHaveBeenCalled();
+@@ -152,58 +139,48 @@ describe('withAdyenIos', () => {
+   });
+ 
+   it('should NOT set entitlements when merchantIdentifier is missing', async () => {
+-    const config = {
+-      name: 'test-app',
+-      slug: 'test-app',
+-      modResults: { contents: '// AppDelegate content' },
+-    };
+-
+-    withAdyenIos(config, {
+-      merchantIdentifier: '',
+-      useFrameworks: false,
+-    });
++    withAdyenIos(swiftConfig(), { merchantIdentifier: '' });
+ 
+     // Check that the entitlements HOF was NOT called
+     expect(withEntitlementsPlist).not.toHaveBeenCalled();
+     expect(setEntitlements).not.toHaveBeenCalled();
+   });
+ 
+-  it('should skip modification if AppDelegate is already configured for Obj-c', async () => {
++  it('should only update imports if the Swift AppDelegate already handles redirects', async () => {
+     const originalContent =
+-      '#import <adyen-react-native/ADYRedirectComponent.h>\n// Already contains ADYRedirectComponent';
+-    const config = {
+-      name: 'test-app',
+-      slug: 'test-app',
+-      modResults: { contents: originalContent },
+-    };
++      'import Expo\nimport Adyen\n// return RedirectComponent.applicationDidOpen(from: url)';
+ 
+-    const result = withAdyenIos(config, mockPluginSettings);
++    const result = withAdyenIos(
++      swiftConfig(originalContent),
++      mockPluginSettings
++    );
+ 
+-    // Check that no modifiers were called
+-    expect(setImport).not.toHaveBeenCalled();
+-    expect(setImportSwift).not.toHaveBeenCalled();
+-    // ...and so on for all other modifiers
++    // The imports are upgraded, but the redirect hooks are not added again
++    expect(setImportSwift).toHaveBeenCalledWith(originalContent);
++    expect(setApplicationOpenUrlSwift).not.toHaveBeenCalled();
++    expect(setApplicationContinueUserActivitySwift).not.toHaveBeenCalled();
+ 
+-    // Check that the content is unchanged
+-    expect(result.modResults.contents).toBe(originalContent);
++    expect(result.modResults.contents).toBe(
++      `${originalContent}\n// MOCK: swift import`
++    );
+   });
+ 
+-  it('should skip modification if AppDelegate is already configured for Swift', async () => {
+-    const originalContent = 'import Adyen\n// Already contains Adyen';
+-    const config = {
+-      name: 'test-app',
+-      slug: 'test-app',
+-      modResults: { contents: originalContent },
+-    };
++  it('should warn that useFrameworks is no longer used when it is set', async () => {
++    const result = withAdyenIos(swiftConfig(), {
++      ...mockPluginSettings,
++      useFrameworks: true,
++    } as Parameters<typeof withAdyenIos>[1]);
+ 
+-    const result = withAdyenIos(config, mockPluginSettings);
++    expect(WarningAggregator.addWarningIOS).toHaveBeenCalledWith(
++      '@adyen/react-native.useFrameworks',
++      'The `useFrameworks` option is no longer used and can be removed from your app config.'
++    );
++    expect(result.modResults.contents).toContain('// MOCK: swift import');
++  });
+ 
+-    // Check that no modifiers were called
+-    expect(setImport).not.toHaveBeenCalled();
+-    expect(setImportSwift).not.toHaveBeenCalled();
+-    // ...and so on for all other modifiers
++  it('should not warn when useFrameworks is omitted', async () => {
++    withAdyenIos(swiftConfig(), mockPluginSettings);
+ 
+-    // Check that the content is unchanged
+-    expect(result.modResults.contents).toBe(originalContent);
++    expect(WarningAggregator.addWarningIOS).not.toHaveBeenCalled();
+   });
+ });
+diff --git a/src/plugin/setApplicationContinueUserActivity.ts b/src/plugin/setApplicationContinueUserActivity.ts
+deleted file mode 100644
+index d5695d66..00000000
+--- a/src/plugin/setApplicationContinueUserActivity.ts
++++ /dev/null
+@@ -1,35 +0,0 @@
+-export function setApplicationContinueUserActivity(contents: string): string {
+-  if (
+-    contents.includes(
+-      '- (BOOL)application:(UIApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler {'
+-    )
+-  ) {
+-    contents = contents.replace(
+-      '- (BOOL)application:(UIApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler {\n',
+-      '- (BOOL)application:(UIApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler {\n' +
+-        '  if ([[userActivity activityType] isEqualToString:NSUserActivityTypeBrowsingWeb]) {\n' +
+-        '   NSURL *url = [userActivity webpageURL];\n' +
+-        '    if (![url isEqual:[NSNull null]] && [ADYRedirectComponent applicationDidOpenURL:url]) {\n' +
+-        '      return YES;\n' +
+-        '    }\n' +
+-        '  }\n'
+-    );
+-  } else {
+-    contents = contents.replace(
+-      '@end',
+-      '\n' +
+-        '- (BOOL)application:(UIApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler {\n' +
+-        '  if ([[userActivity activityType] isEqualToString:NSUserActivityTypeBrowsingWeb]) {\n' +
+-        '    NSURL *url = [userActivity webpageURL];\n' +
+-        '    if (![url isEqual:[NSNull null]] && [ADYRedirectComponent applicationDidOpenURL:url]) {\n' +
+-        '      return YES;\n' +
+-        '    }\n' +
+-        '  }\n' +
+-        '  BOOL result = [RCTLinkingManager application:application continueUserActivity:userActivity restorationHandler:restorationHandler];\n' +
+-        '  return [super application:application continueUserActivity:userActivity restorationHandler:restorationHandler] || result;\n' +
+-        '}\n' +
+-        '@end'
+-    );
+-  }
+-  return contents;
+-}
+diff --git a/src/plugin/setApplicationOpenUrl.ts b/src/plugin/setApplicationOpenUrl.ts
+deleted file mode 100644
+index c5eba984..00000000
+--- a/src/plugin/setApplicationOpenUrl.ts
++++ /dev/null
+@@ -1,34 +0,0 @@
+-export function setApplicationOpenUrl(contents: string): string {
+-  if (
+-    contents.includes(
+-      '[super application:application openURL:url options:options]'
+-    )
+-  ) {
+-    contents = contents.replace(
+-      '[super application:application openURL:url options:options]',
+-      '[ADYRedirectComponent applicationDidOpenURL:url] ||\n' +
+-        '  [super application:application openURL:url options:options]'
+-    );
+-  } else if (
+-    contents.includes(
+-      '- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {'
+-    )
+-  ) {
+-    contents = contents.replace(
+-      '- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {\n' +
+-        '  return ',
+-      `'- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {\n' +
+-      '  return [ADYRedirectComponent applicationDidOpenURL:url] || `
+-    );
+-  } else {
+-    contents = contents.replace(
+-      '@end',
+-      `\n` +
+-        `- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {\n` +
+-        `  return [ADYRedirectComponent applicationDidOpenURL:url] || [super application:application openURL:url options:options] || [RCTLinkingManager application:application openURL:url options:options];\n` +
+-        `}\n` +
+-        '@end'
+-    );
+-  }
+-  return contents;
+-}
+diff --git a/src/plugin/setImport.ts b/src/plugin/setImport.ts
+deleted file mode 100644
+index f87c6939..00000000
+--- a/src/plugin/setImport.ts
++++ /dev/null
+@@ -1,11 +0,0 @@
+-export function setImport(contents: string, useFrameworks: boolean): string {
+-  const importLine = useFrameworks
+-    ? '#import <adyen_react_native/ADYRedirectComponent.h>'
+-    : '#import <adyen-react-native/ADYRedirectComponent.h>';
+-
+-  contents = contents.replace(
+-    '#import "AppDelegate.h"\n',
+-    `#import "AppDelegate.h"\n\n${importLine}\n`
+-  );
+-  return contents;
+-}
+diff --git a/src/plugin/setImportSwift.ts b/src/plugin/setImportSwift.ts
+index 4b4f82dc..10063dad 100644
+--- a/src/plugin/setImportSwift.ts
++++ b/src/plugin/setImportSwift.ts
+@@ -1,18 +1,34 @@
++// Adyen iOS is a Swift package with several modules under both CocoaPods and Swift Package Manager.
++// `RedirectComponent` lives in `AdyenActions`, which `adyen_react_native` re-exports.
++const IMPORT_ADYEN = 'import Adyen';
++const IMPORT_ADYEN_REACT_NATIVE = 'import adyen_react_native';
++const IMPORT_ADYEN_PATTERN = /^import Adyen$/m;
++const IMPORT_ADYEN_REACT_NATIVE_PATTERN = /^import adyen_react_native$/m;
++const IMPORT_LINES = `${IMPORT_ADYEN}\n${IMPORT_ADYEN_REACT_NATIVE}`;
++
+ export function setImportSwift(contents: string): string {
+-  const importLine = 'import Adyen';
++  const hasImportAdyen = IMPORT_ADYEN_PATTERN.test(contents);
++  const hasImportAdyenReactNative =
++    IMPORT_ADYEN_REACT_NATIVE_PATTERN.test(contents);
+ 
+-  if (contents.includes(importLine)) {
++  if (hasImportAdyen && hasImportAdyenReactNative) {
+     return contents;
+   }
++  if (hasImportAdyen) {
++    return contents.replace(IMPORT_ADYEN_PATTERN, IMPORT_LINES);
++  }
++  if (hasImportAdyenReactNative) {
++    return contents.replace(IMPORT_ADYEN_REACT_NATIVE_PATTERN, IMPORT_LINES);
++  }
+ 
+   const importExpo = 'import Expo';
+   if (contents.includes(importExpo)) {
+-    return contents.replace(importExpo, `${importExpo}\n${importLine}`);
++    return contents.replace(importExpo, `${importExpo}\n${IMPORT_LINES}`);
+   }
+ 
+   const importUIKit = 'import UIKit';
+   if (contents.includes(importUIKit)) {
+-    return contents.replace(importUIKit, `${importUIKit}\n${importLine}`);
++    return contents.replace(importUIKit, `${importUIKit}\n${IMPORT_LINES}`);
+   }
+ 
+   return contents;
+diff --git a/src/plugin/withAdyen.ts b/src/plugin/withAdyen.ts
+index 6a103c76..daa4b00b 100644
+--- a/src/plugin/withAdyen.ts
++++ b/src/plugin/withAdyen.ts
+@@ -5,15 +5,11 @@ import { withAdyenIos } from './withAdyenIos';
+ const pkg = require('@adyen/react-native/package.json');
+ 
+ export type AdyenPluginProps = {
+-  merchantIdentifier: string | string[] | undefined;
+-  useFrameworks: boolean;
++  merchantIdentifier?: string | string[];
+ };
+ 
+ const withAdyen: ConfigPlugin<AdyenPluginProps> = (config, props) => {
+-  config = withAdyenIos(
+-    config,
+-    props ?? { merchantIdentifier: undefined, useFrameworks: false }
+-  );
++  config = withAdyenIos(config, props ?? {});
+   config = withAdyenAndroid(config);
+   return config;
+ };
+diff --git a/src/plugin/withAdyenIos.ts b/src/plugin/withAdyenIos.ts
+index 1a2cecdb..e5740047 100644
+--- a/src/plugin/withAdyenIos.ts
++++ b/src/plugin/withAdyenIos.ts
+@@ -1,42 +1,43 @@
+ import {
+   type ConfigPlugin,
++  WarningAggregator,
+   withAppDelegate,
+   withEntitlementsPlist,
+ } from '@expo/config-plugins';
+ import { setEntitlements } from './setEntitlements';
+ import type { AdyenPluginProps } from './withAdyen';
+-import { setImport } from './setImport';
+-import { setApplicationOpenUrl } from './setApplicationOpenUrl';
+-import { setApplicationContinueUserActivity } from './setApplicationContinueUserActivity';
+ import { setImportSwift } from './setImportSwift';
+ import { setApplicationOpenUrlSwift } from './setApplicationOpenUrlSwift';
+ import { setApplicationContinueUserActivitySwift } from './setApplicationContinueUserActivitySwift';
+ 
+-export const withAdyenIos: ConfigPlugin<AdyenPluginProps> = (
+-  config,
+-  { merchantIdentifier, useFrameworks }
+-) => {
++const USE_FRAMEWORKS_WARNING =
++  'The `useFrameworks` option is no longer used and can be removed from your app config.';
++const OBJC_APP_DELEGATE_ERROR =
++  '@adyen/react-native: the config plugin supports only the Swift AppDelegate generated by Expo SDK 54 and newer. Found an Objective-C AppDelegate; run `npx expo prebuild --clean` with a supported Expo SDK.';
++
++export const withAdyenIos: ConfigPlugin<AdyenPluginProps> = (config, props) => {
++  const { merchantIdentifier } = props;
++  // Older app configs may still pass the retired option; it is not part of AdyenPluginProps anymore.
++  if ('useFrameworks' in props) {
++    WarningAggregator.addWarningIOS(
++      '@adyen/react-native.useFrameworks',
++      USE_FRAMEWORKS_WARNING
++    );
++  }
++
+   config = withAppDelegate(config, (newConfig) => {
+-    let appDelegate = newConfig.modResults.contents;
+-    if (
+-      appDelegate.includes('ADYRedirectComponent') ||
+-      appDelegate.includes('import Adyen')
+-    ) {
+-      return newConfig;
++    if (newConfig.modResults.language !== 'swift') {
++      throw new Error(OBJC_APP_DELEGATE_ERROR);
+     }
+-    // Detect if it's Swift or Objective-C
+-    const isSwift =
+-      appDelegate.includes('import Expo') ||
+-      appDelegate.includes('import UIKit');
+ 
+-    if (isSwift) {
+-      appDelegate = setImportSwift(appDelegate);
++    let appDelegate = newConfig.modResults.contents;
++    // AppDelegates configured by an earlier plugin version already call RedirectComponent
++    // but only `import Adyen`, so their imports are upgraded without adding the hooks again.
++    const hasRedirectHooks = appDelegate.includes('RedirectComponent');
++    appDelegate = setImportSwift(appDelegate);
++    if (!hasRedirectHooks) {
+       appDelegate = setApplicationOpenUrlSwift(appDelegate);
+       appDelegate = setApplicationContinueUserActivitySwift(appDelegate);
+-    } else {
+-      appDelegate = setImport(appDelegate, useFrameworks);
+-      appDelegate = setApplicationOpenUrl(appDelegate);
+-      appDelegate = setApplicationContinueUserActivity(appDelegate);
+     }
+ 
+     newConfig.modResults.contents = appDelegate;
+diff --git a/src/specs/codegenDeepImports.d.ts b/src/specs/codegenDeepImports.d.ts
+new file mode 100644
+index 00000000..ec44c29b
+--- /dev/null
++++ b/src/specs/codegenDeepImports.d.ts
+@@ -0,0 +1,28 @@
++//
++// Copyright (c) 2026 Adyen N.V.
++//
++// This file is open source and available under the MIT license. See the LICENSE file for more info.
++//
++
++// The specs keep the deep `react-native/Libraries/*` imports because codegen in
++// RN 0.76-0.79 only understands unqualified codegen type names. Since RN 0.87
++// (Strict TypeScript API) those paths ship no types, so they are typed here
++// from the public `react-native` API.
++
++declare module 'react-native/Libraries/Utilities/codegenNativeComponent' {
++  import type { codegenNativeComponent, HostComponent } from 'react-native';
++
++  type NativeComponentOptions = Parameters<typeof codegenNativeComponent>[1];
++
++  export default function codegenNativeComponentDefault<Props extends {}>(
++    componentName: string,
++    options?: NativeComponentOptions
++  ): HostComponent<Props>;
++}
++
++declare module 'react-native/Libraries/Types/CodegenTypes' {
++  import type { CodegenTypes } from 'react-native';
++
++  export type Int32 = CodegenTypes.Int32;
++  export type DirectEventHandler<T> = CodegenTypes.DirectEventHandler<T>;
++}

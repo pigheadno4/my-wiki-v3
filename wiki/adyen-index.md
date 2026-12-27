@@ -3439,8 +3439,8 @@ Operations history: [[adyen-log]]
 - [[changelog-github-adyen-ios]] — release history through `5.28.0`, including both `5.26.0` notes captures and the final `5.27.0` CocoaPods release (github-repo, updated 2026-12-27)
 - [[source-github-adyen-android]] — through `adyen-android@5.23.0`: Drop-in disclaimer rules, Configuration compatibility, accessibility, 3DS2 build guidance and earlier checkout history (github-repo, 2026-12-27)
 - [[changelog-github-adyen-android]] — `5.20.0` through `5.23.0`, separate `5.21.0` and `5.22.0` notes revisions and paired API/UI supplements (github-repo, 2026-12-27)
-- [[source-github-adyen-react-native]] — cumulative full additive history through `@adyen/react-native@2.14.0`: Android support/toolchain migration, bounded AGP9/Expo fixes, iOS embedded-card appearance and native pins; peer-range/buildscript qualifications and all earlier history retained (github-repo, updated 2026-11-07)
-- [[changelog-github-adyen-react-native]] — package-qualified `2.12.0` -> `2.13.0` -> `2.14.0` ledger, full/delta modes, compatibility migration, demo-client boundaries and preserved note revisions (github-repo, updated 2026-11-07)
+- [[source-github-adyen-react-native]] — through `@adyen/react-native@2.15.2`: SwiftPM, Android R8 checks, Drop-in timers and late callbacks (github-repo, updated 2026-12-27)
+- [[changelog-github-adyen-react-native]] — `2.12.0` to `2.15.2`, including revised notes, the 2.14.1 backport and the 2.15 release line (github-repo, updated 2026-12-27)
 - [[source-github-adyen-node-api-library]] — cumulative server history through `@adyen/api-library@32.2.0`: Session updates, model/multipart compatibility and HTTPS agent reuse; `32.0.0` preserved (github-repo, 2026-10-04)
 - [[changelog-github-adyen-node-api-library]] — package-qualified Adyen Node.js API Library release ledger, `32.0.0` -> `32.1.0` -> `32.2.0` (github-repo, 2026-10-04)
 
@@ -3593,7 +3593,7 @@ Operations history: [[adyen-log]]
 - [[adyen-terminal-api]] — Nexo Terminal API message architecture, in-person flows, and Checkout/Management API boundaries
 - [[adyen-ios-sdk]] — native integration, server responsibilities, Apple Pay and [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]] for disclaimers, accessibility and 3DS2
 - [[adyen-android-sdk]] — native checkout, payment method disclaimers, SDK compatibility, server responsibilities and native 3DS2 release-build checks
-- [[adyen-react-native-sdk]] — wrapper architecture, platform setup and the AndroidX versus native 3DS2 release-build checks
+- [[adyen-react-native-sdk]] — Drop-in and Components, SwiftPM and Expo setup, Android 3DS2 build checks and callback handling
 - [[adyen-node-api-library]] — Node.js server SDK, Checkout API v72, Cloud Device, transport, and evidence boundaries
 
 ## Cross-cutting concepts

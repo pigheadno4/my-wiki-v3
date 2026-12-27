@@ -101,9 +101,19 @@ The Swift package metadata has two upstream contradictions: its podspec says Apa
 
 ## React Native checkout surface
 
-Latest ingested full additive wrapper update: `@adyen/react-native@2.14.0` (2026-11-07 ingest), native iOS `5.27.0` and Android `5.22.0`. Upstream Android support moves to RN >=0.79 / Expo >=54, compile API >=36, target 36 and app AGP >=8.9.1. Kotlin is 2.3.0 except Expo 54's 2.2.20 constraint; retain Expo 58+'s compile 37. Adds the AGP 9 Kotlin-extension guard and bounded Groovy Expo classpath rewrite; iOS embedded CardView now applies native `AdyenAppearance.formComponent`. Tag peer ranges and the library AGP literal lag documented Android requirements; neither proves app compatibility. Wrapper CocoaPods integration remains, native histories remain independent, and no build/device/payment test was performed. See [[source-github-adyen-react-native]], [[changelog-github-adyen-react-native]] and [[adyen-react-native-sdk]] for evidence, contradictions and preserved history.
+At `@adyen/react-native@2.15.2` the Android Advanced Drop-in fix keeps JS timers running while the native activity covers RN 0.86+. Ignore a late `onComplete` after `hide()` for that attempt; verify payment status server-side. The pins remain iOS `5.27.0` and Android `5.22.0`. See [[source-github-adyen-react-native]] and [[changelog-github-adyen-react-native]].
+
+With `@adyen/react-native@2.15.0`, even CocoaPods apps resolve Adyen iOS `5.27.0` as a Swift package. Use `import adyen_react_native`, check test-target linkage and use a Swift AppDelegate with Expo. The wrapper now declares RN 0.79+ and optional Expo 54+. Android stays at `5.22.0` and follows app AGP. See [[adyen-react-native-sdk]] for checkout return URLs and the distinction from native iOS 5.28.0 and Android 5.23.0.
+
+The `@adyen/react-native@2.15.1` patch adds the Android native 3DS2 release check to the SwiftPM line. Its exact-tag R8 guard matches the 2.14.1 backport's logic. Verify the resolved optimizer and exercise authentication in a minified release. Both branches include Expo pinning without changing native versions. See [[adyen-react-native-sdk]] for the limits of each control.
+
+Historical full additive wrapper update: `@adyen/react-native@2.14.0` (2026-11-07 ingest), native iOS `5.27.0` and Android `5.22.0`. Upstream Android support moves to RN >=0.79 / Expo >=54, compile API >=36, target 36 and app AGP >=8.9.1. Kotlin is 2.3.0 except Expo 54's 2.2.20 constraint; retain Expo 58+'s compile 37. Adds the AGP 9 Kotlin-extension guard and bounded Groovy Expo classpath rewrite; iOS embedded CardView now applies native `AdyenAppearance.formComponent`. Tag peer ranges and the library AGP literal lag documented Android requirements; neither proves app compatibility. Wrapper CocoaPods integration remains, native histories remain independent, and no build/device/payment test was performed. See [[source-github-adyen-react-native]], [[changelog-github-adyen-react-native]] and [[adyen-react-native-sdk]] for evidence, contradictions and preserved history.
+
+The 2026-12-27 revision to the `2.14.0` wrapper notes adds the Android native 3DS2 release-build warning. Meeting the AndroidX floor alone is insufficient. See [[adyen-react-native-sdk]] for AGP and R8 choices.
 
 Historical wrapper delta: `@adyen/react-native@2.13.0` (2026-10-21 ingest), native iOS `5.26.0` and Android `5.20.0`. Adds Android Google Pay merchant information, publicly exports the existing Apple Pay authorization-result type, fixes iOS embedded CardView safe-area/view lookup, and moves wrapper version reporting to JavaScript-driven analytics. Android library compile/target defaults become API 36; consuming application settings remain authoritative. Example Netlify limitations/direct-result shortcuts are not production payment or credential guidance. The CocoaPods sunset note concerns the native SDK, not a demonstrated wrapper SPM migration. Full `2.12.0` history remains below and in [[source-github-adyen-react-native]] / [[changelog-github-adyen-react-native]].
+
+The 2026-12-27 note revision for `2.13.0` documents native iOS `5.26.0` preserving the partial-payment order when Apple Pay covers the remaining balance. No wrapper code changed. See [[source-github-adyen-react-native]].
 
 The retained `@adyen/react-native@2.12.0` baseline wraps Adyen iOS `5.25.1` and Adyen Android `5.19.0`. It exposes Drop-in, individual Components, Sessions and advanced callbacks, follow-up actions, embedded Fabric card UI, Apple Pay, Google Pay, instant payments, and client-side encryption.
 
@@ -172,7 +182,9 @@ The independent `adyen/adyen-pos-mobile-ios-test` baseline also publishes `Adyen
 
 ## Knowledge status
 
-- Latest React Native full additive ingest: `@adyen/react-native@2.14.0` (2026-11-07), preserving `2.13.0`/`2.12.0`; native Android/iOS pins and Android support/toolchain migration are qualified in the wrapper source and concept.
+- Latest React Native ingest: `@adyen/react-native@2.15.2` (2026-12-27). The 2.15.1 R8 check and 2.15.2 Android Drop-in lifecycle fix are distinct deltas.
+- React Native full additive ingest: `@adyen/react-native@2.15.0` (2026-12-27), with the SwiftPM autolinking supplement. The `2.14.1` Android backport is a separate branch from the same `2.14.0` baseline.
+- Earlier React Native full additive ingest: `@adyen/react-native@2.14.0` (2026-11-07), preserving `2.13.0`/`2.12.0`; native Android/iOS pins and Android support/toolchain migration are qualified in the wrapper source and concept.
 
 - Latest native online iOS ingest: `adyen-ios@5.28.0` (2026-12-27), following `5.27.0` and the `5.26.0` notes correction (2026-11-07). Same repository, unchanged source count.
 

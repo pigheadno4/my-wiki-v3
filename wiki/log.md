@@ -1,5 +1,29 @@
 # Wiki Log
 
+## [2026-12-27] ingest | Adyen React Native `2.15.2`
+
+Adyen React Native 2.15.2 fixes the Android Advanced Drop-in spinner on RN 0.86+; late completion after hide remains possible. See [[adyen-log]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.15.1`
+
+Adyen React Native 2.15.1 adds Android R8 validation and Expo pinning to the SwiftPM line, with the same guard logic as the 2.14.1 backport. See [[adyen-log]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.15.0`
+
+Adyen React Native 2.15.0 moves iOS dependencies to SwiftPM, updates peer floors and clarifies return URLs without advancing native versions. See [[adyen-log]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.14.1`
+
+Recorded the 2.14 branch R8 guard and the difference between Expo pinning and disabling checks. See [[adyen-log]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.14.0` notes revision
+
+Separated the AndroidX minimum from the R8 requirement for native 3DS2 in release builds. See [[adyen-log]] and [[adyen-react-native-sdk]].
+
+## [2026-12-27] ingest | Adyen React Native `2.13.0` notes revision
+
+Documented Apple Pay order forwarding after a gift card and corrected the native CocoaPods cutoff. See [[adyen-log]] and [[adyen-react-native-sdk]].
+
 ## [2026-12-27] ingest | Adyen iOS `5.28.0`
 
 Recorded the CocoaPods migration and UnionPay fix, and compared native payment method disclaimers, accessibility and 3DS2 with Android `5.23.0`. See [[adyen-log]] and [[adyen-ios-sdk]].

@@ -428,6 +428,32 @@
   Release: [manifest](../../raw/github/paypal/paypal-js/releases/paypal-js/11.3.0/2026-10-24/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-js/comparisons/paypal-js/11.2.2--11.3.0/comparison.json)
 
+## `github-0f14ad3debcc01e79d66`
+
+- Repository: `adyen/adyen-react-native`
+- SHA: `ec0e6d5ce2a11bd84de9f212a4ff451f1f4c3453`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-ec0e6d5/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-react-native/ingest-packets/github-0f14ad3debcc01e79d66/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-react-native/evidence-attachments/github-0f14ad3debcc01e79d66/attachment.json)
+- Review priority: `high`
+- Required reading: `23` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/react-native@2.15.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.1/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-react-native/comparisons/react-native/2.15.0--2.15.1/comparison.json)
+
 ## `github-0f505b736a8fbe7628ca`
 
 - Repository: `adyen/adyen-ios`
@@ -890,6 +916,31 @@
   Release: [manifest](../../raw/github/paypal/paypal-sdk-release/releases/sdk-release/5.0.586/2026-11-19/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-sdk-release/comparisons/sdk-release/5.0.585--5.0.586/comparison.json)
 
+## `github-2243e8b13f096197dee1`
+
+- Repository: `adyen/adyen-react-native`
+- SHA: `68acfa3ab6976482fd4f9e3a0c075eb649b75d70`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `24ef55da8ee9fe1e52b81a5d4dcac9eafab22bb567b163282f81faa040c8960c`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-react-native/snapshots/2026-10-21-68acfa3/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-react-native/ingest-packets/github-2243e8b13f096197dee1/packet.md)
+- Review priority: `high`
+- Required reading: `5` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/react-native@2.13.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-react-native/releases/react-native/2.13.0/2026-12-27/manifest.json)
+  Comparison: Not applicable
+
 ## `github-23561d27ca73a6844368`
 
 - Repository: `paypal/paypal-sdk-release`
@@ -1090,6 +1141,32 @@
 - `stripe-ios@26.11.0` (recommended `delta`)
   Release: [manifest](../../raw/github/stripe/stripe-ios/releases/stripe-ios/26.11.0/2026-09-30/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-ios/comparisons/stripe-ios/26.10.0--26.11.0/comparison.json)
+
+## `github-278e9bfab0c0a847a518`
+
+- Repository: `adyen/adyen-react-native`
+- SHA: `5a2f918c4994f3e9167561b44ee11daae91e7988`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-5a2f918/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-react-native/ingest-packets/github-278e9bfab0c0a847a518/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-react-native/evidence-attachments/github-278e9bfab0c0a847a518/attachment.json)
+- Review priority: `high`
+- Required reading: `19` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/react-native@2.14.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.1/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.14.1/comparison.json)
 
 ## `github-27c39776069e90865f25`
 
@@ -1346,6 +1423,32 @@
   From SHA: `f1c712374f674ce6f0b2683f105871dcb969d2d7`
   To SHA: `06bc2de96264a29f33ff7b6eb0d566c1cd162b0a`
   Comparison: [manifest](repos/paypal/v6-web-sdk-with-braintree-sdk-sample-integration/comparisons/default-branch/f1c7123--06bc2de/comparison.json)
+
+## `github-2ce5984a5158a7d33118`
+
+- Repository: `adyen/adyen-react-native`
+- SHA: `b92561218715af098b845392f07c7147cca4bad0`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-react-native/ingest-packets/github-2ce5984a5158a7d33118/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-react-native/evidence-attachments/github-2ce5984a5158a7d33118/attachment.json)
+- Review priority: `high`
+- Required reading: `79` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/react-native@2.15.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.0/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.15.0/comparison.json)
 
 ## `github-2d232d73cb3e8d105629`
 
@@ -5563,6 +5666,31 @@
   Release: [manifest](../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.6.0/2026-10-11/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-js/comparisons/react-paypal-js/10.5.2--10.6.0/comparison.json)
 
+## `github-9b7e88868b789e15b531`
+
+- Repository: `adyen/adyen-react-native`
+- SHA: `08e15ac5e38d925780895093844edc7ca4cdb811`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `968f94225c24e93783d9201956a4181e151ad131c26ff482dc0e445bc8e0e057`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-react-native/ingest-packets/github-9b7e88868b789e15b531/packet.md)
+- Review priority: `high`
+- Required reading: `5` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/react-native@2.14.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-react-native/releases/react-native/2.14.0/2026-12-27/manifest.json)
+  Comparison: Not applicable
+
 ## `github-9b81f89deff88d93db88`
 
 - Repository: `paypal-examples/v6-web-sdk-sample-integration`
@@ -6669,6 +6797,31 @@
   From SHA: `79053ef3a0843d2c68a167a4830159bb787f6fb1`
   To SHA: `8dcc6ea9e6cea44eef2b02fbc3f7569a602fa089`
   Comparison: [manifest](repos/braintree/restricted-input/comparisons/default-branch/79053ef--8dcc6ea/comparison.json)
+
+## `github-b5607a25afd0e40e475b`
+
+- Repository: `adyen/adyen-react-native`
+- SHA: `97a0ca4781ae8073bb62e8b4d694d4ee866dc590`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-react-native/snapshots/2026-12-27-97a0ca4/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-react-native/ingest-packets/github-b5607a25afd0e40e475b/packet.md)
+- Review priority: `high`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/react-native@2.15.2` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-react-native/releases/react-native/2.15.2/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-react-native/comparisons/react-native/2.15.1--2.15.2/comparison.json)
 
 ## `github-b699a689cc2d6c140468`
 

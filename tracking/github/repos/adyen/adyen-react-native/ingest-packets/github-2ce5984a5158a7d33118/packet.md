@@ -1,0 +1,210 @@
+# GitHub ingest packet
+
+- Repository: `adyen/adyen-react-native`
+- Work item: `github-2ce5984a5158a7d33118`
+- Snapshot: `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `high`
+
+## `@adyen/react-native`
+
+- Version: `2.14.0` -> `2.15.0`
+- Recommendation: `delta` / `high`
+- Unchanged retained files: `246`
+
+### Required reading
+
+- `raw/github/adyen/adyen-react-native/releases/react-native/2.15.0/2026-12-27/manifest.json`
+- `raw/github/adyen/adyen-react-native/releases/react-native/2.15.0/2026-12-27/release-notes.md`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/files/ios/ADYRedirectComponent.h`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/files/ios/AdyenExample.xctestplan`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/files/src/plugin/setApplicationContinueUserActivity.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/files/src/plugin/setApplicationOpenUrl.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/files/src/plugin/setImport.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-11-07-08e15ac/manifest.json`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/README.md`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/adyen-react-native.podspec`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/android/build.gradle`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/android/gradle.properties`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/docs/Compatibility.md`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/docs/Customization.md`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/README.md`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/package.json`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/Configuration.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/AdvancedCheckout.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/PartialPaymentCheckout.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/SessionsComponentsCheckout.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/SessionsDropInCheckout.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/StoredCardsCheckout.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/components/DropInButton.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/components/PaymentMethodListItem.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/components/PaymentMethodsList.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Checkout/components/StoredPaymentMethodsList.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/CustomCard/CseView.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Home/HomeView.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Home/MenuButton.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Home/TabItem.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Settings/ApplePaySettingsView.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Settings/CardSettingsView.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Settings/DropInSettingsView.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Settings/GooglePaySettingsView.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/components/Settings/SettingsView.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/example/src/router/HomeStackNavigator.tsx`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/ADYRedirectComponent.m`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/CSE/ActionModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/CSE/AdyenCSEModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/AdyenApperance.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/ApplePay/ApplePayModule+Delegates.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/ApplePay/ApplePayModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/Base/BaseActionModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/Base/BaseAddressModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/Base/BaseModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/Base/BaseModuleSender+Delegates.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/Base/BaseModuleSender.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/DropIn/DropInModule+Delegates.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/DropIn/DropInModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/Embedded/EmbeddedComponentBusModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/GooglePayModuleMock.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/InstantModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Components/SessionHelperModule.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Configuration/ApplePay/ApplepayConfigurationParser.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Helpers/AdyenModules.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Helpers/UIViewHelper.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Package.swift`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Views/CardView/ADYCardComponentViewBridge.h`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Views/CardView/ADYCardComponentViewBridge.m`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Views/CardView/ADYCardView.mm`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/Views/PlatformView/ADYPlatformPayView.mm`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/adyen_spm_embed.rb`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/ios/include/ADYRedirectComponent.h`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/package.json`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/src/modules/base/constants.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/src/modules/session/SessionWrapper.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/src/plugin/setImportSwift.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/src/plugin/withAdyen.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/src/plugin/withAdyenIos.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/files/src/specs/codegenDeepImports.d.ts`
+- `raw/github/adyen/adyen-react-native/snapshots/2026-12-27-b925612/manifest.json`
+- `tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.15.0/comparison.json`
+- `tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.15.0/comparison.md`
+- `tracking/github/repos/adyen/adyen-react-native/comparisons/react-native/2.14.0--2.15.0/diff.patch`
+
+### Files absent from current snapshot
+
+Snapshot absence is not proof of upstream deletion. `not-listed` refers only to the supplied upstream change inventory.
+
+- `ios/ADYRedirectComponent.h`: `upstream-deletion`; upstream: `deleted`
+- `ios/AdyenExample.xctestplan`: `upstream-deletion`; upstream: `deleted`
+- `src/plugin/setApplicationContinueUserActivity.ts`: `upstream-deletion`; upstream: `deleted`
+- `src/plugin/setApplicationOpenUrl.ts`: `upstream-deletion`; upstream: `deleted`
+- `src/plugin/setImport.ts`: `upstream-deletion`; upstream: `deleted`
+
+### Upstream changes
+
+- `modified` `.github/workflows/build_lib.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/e2e_test.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/pr_check.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/run_sonar.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/update_sdk_versions.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.gitignore`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `README.md`: `retained-evidence` (snapshot-file)
+- `modified` `adyen-react-native.podspec`: `retained-evidence` (snapshot-file)
+- `modified` `android/build.gradle`: `retained-evidence` (snapshot-file)
+- `modified` `android/gradle.properties`: `retained-evidence` (snapshot-file)
+- `modified` `docs/Compatibility.md`: `retained-evidence` (snapshot-file)
+- `modified` `docs/Customization.md`: `retained-evidence` (snapshot-file)
+- `added` `e2e-tests/README.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/helpers/driver.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `e2e-tests/helpers/elements.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/scripts/build-ios.sh`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/scripts/configure-android-toolchain.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/scripts/configure-expo-app.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/scripts/setup.sh`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `e2e-tests/scripts/spm-cli-config.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/scripts/start_metro.sh`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/tests/dropin-visible.test.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `eslint.config.mjs`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/README.md`: `retained-evidence` (snapshot-file)
+- `modified` `example/android/app/build.gradle`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/android/app/src/main/java/com/adyenexample/MainApplication.kt`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/android/build.gradle`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/android/gradle.properties`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/android/gradle/wrapper/gradle-wrapper.jar`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/android/gradle/wrapper/gradle-wrapper.properties`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/AdyenAppearance.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/AdyenExample.xcodeproj/project.pbxproj`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/AdyenExampleTests/Encoders/EncodablePaymentComponentDataTests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/AdyenExampleTests/Modules/BaseModuleSenderDelegatesTests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/AppDelegate.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/Podfile`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/Podfile.lock`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/SceneDelegate.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/jest.config.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/package.json`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/Configuration.ts`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/AdvancedCheckout.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/PartialPaymentCheckout.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/SessionsComponentsCheckout.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/SessionsDropInCheckout.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/StoredCardsCheckout.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/components/DropInButton.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/components/PaymentMethodListItem.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/components/PaymentMethodsList.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Checkout/components/StoredPaymentMethodsList.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/CustomCard/CseView.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Home/HomeView.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Home/MenuButton.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Home/TabItem.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Settings/ApplePaySettingsView.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Settings/CardSettingsView.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Settings/DropInSettingsView.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Settings/GooglePaySettingsView.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/components/Settings/SettingsView.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/router/HomeStackNavigator.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/tsconfig.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `deleted` `ios/ADYRedirectComponent.h`: `retained-evidence` (snapshot-file)
+- `modified` `ios/ADYRedirectComponent.m`: `retained-evidence` (snapshot-file)
+- `deleted` `ios/AdyenExample.xctestplan`: `retained-evidence` (snapshot-file)
+- `modified` `ios/CSE/ActionModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/CSE/AdyenCSEModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/AdyenApperance.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/ApplePay/ApplePayModule+Delegates.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/ApplePay/ApplePayModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/Base/BaseActionModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/Base/BaseAddressModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/Base/BaseModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/Base/BaseModuleSender+Delegates.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/Base/BaseModuleSender.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/DropIn/DropInModule+Delegates.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/DropIn/DropInModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/Embedded/EmbeddedComponentBusModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/GooglePayModuleMock.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/InstantModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Components/SessionHelperModule.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Configuration/ApplePay/ApplepayConfigurationParser.swift`: `retained-evidence` (snapshot-file)
+- `added` `ios/Helpers/AdyenModules.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Helpers/UIViewHelper.swift`: `retained-evidence` (snapshot-file)
+- `added` `ios/Package.swift`: `retained-evidence` (snapshot-file)
+- `added` `ios/Views/CardView/ADYCardComponentViewBridge.h`: `retained-evidence` (snapshot-file)
+- `added` `ios/Views/CardView/ADYCardComponentViewBridge.m`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Views/CardView/ADYCardView.mm`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Views/PlatformView/ADYPlatformPayView.mm`: `retained-evidence` (snapshot-file)
+- `added` `ios/adyen_spm_embed.rb`: `retained-evidence` (snapshot-file)
+- `added` `ios/include/ADYRedirectComponent.h`: `retained-evidence` (snapshot-file)
+- `modified` `package.json`: `retained-evidence` (snapshot-file)
+- `added` `react-native.config.js`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `renovate.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `scripts/__tests__/configure-android-toolchain.test.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `scripts/credentials.sh`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/modules/base/constants.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/modules/session/SessionWrapper.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/plugin/__tests__/setImportSwift.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `src/plugin/__tests__/withAdyenIos.test.ts`: `intentional-policy-exclusion` (excluded-category:tests)
+- `deleted` `src/plugin/setApplicationContinueUserActivity.ts`: `retained-evidence` (snapshot-file)
+- `deleted` `src/plugin/setApplicationOpenUrl.ts`: `retained-evidence` (snapshot-file)
+- `deleted` `src/plugin/setImport.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/plugin/setImportSwift.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/plugin/withAdyen.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/plugin/withAdyenIos.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/specs/codegenDeepImports.d.ts`: `retained-evidence` (snapshot-file)
+- `modified` `yarn.lock`: `intentional-policy-exclusion` (outside-capsule-policy)

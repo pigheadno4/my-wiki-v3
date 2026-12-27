@@ -9,6 +9,37 @@ tags: [adyen, react-native, mobile, sdk, drop-in, components, sessions, apple-pa
 
 `@adyen/react-native` is Adyen's cross-platform wrapper for the native Adyen iOS and Android checkout SDKs. It offers two primary integration choices: Drop-in for a prebuilt payment-method flow and Components for payment-method-specific experiences inside a merchant-owned flow.
 
+## 2.15.2 Android Drop-in after Pay
+
+When Android Drop-in covers the React Native activity, a payment request can reach the backend but its JavaScript response may stall. On RN `0.86+` the `2.15.2` wrapper fixes this Advanced-flow spinner by registering `ADYEN_DROPIN_TASK` in JS and keeping it alive until native cleanup. No merchant task registration or new server endpoint is required. This is distinct from a native 3DS2 crash in a minified build.
+
+Keep the normal `onSubmit` and action/details flow. Mark the current attempt closed before calling `hide()` and ignore late `onComplete` for that closed attempt. A late `PresentToShopper` should not overwrite the recorded result. Do not filter that code globally: a still-active voucher flow may legitimately need it. Check the backend outcome before retrying or fulfilling. See [[source-github-adyen-react-native]] and [[changelog-github-adyen-react-native]].
+
+The latest ingested release retains iOS `5.27.0` and Android `5.22.0`. For disclaimer and accessibility questions, keep native-only versions and unreleased branch work separate from these tagged wrapper results.
+
+## 2.15.1 Android 3DS2 release checks
+
+This patch brings the Android R8 check to the 2.15 line. It shares the guard logic detailed under [[source-github-adyen-react-native#2.14.1 Android release guard backport (2026-11-30)|the 2.14.1 backport]], while retaining the 2.15.0 iOS migration. Verify AGP `9.4.1+` with Gradle `9.6.0+` or an explicit R8 `9.4.18+` pin. Test native 3DS2 in a minified release; the check uses Gradle task names and cannot prove the runtime outcome.
+
+On Expo, inspect the generated Groovy `settings.gradle` and resolved R8 after prebuild. An existing app pin can override the intended default. Turning off pinning (`r8Version: false`) and skipping validation (`skipR8Check: true`) are separate choices. Neither changes the underlying checkout SDK.
+
+## 2.15.0 iOS migration and checkout returns
+
+The wrapper now declares React Native `>=0.79.0` and optional Expo `>=54`, aligning the package with the earlier Android support guidance. **Changing the dependency manager does not upgrade the native SDKs.** The release still uses iOS `5.27.0` and Android `5.22.0`. Do not assume the newer native disclaimer or accessibility behavior in [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]] is present.
+
+- Both CocoaPods and direct SwiftPM resolve Adyen iOS as a Swift package. Add `import adyen_react_native`, use `RedirectComponent` and `DropInComponent.Style` without the `Adyen.` prefix and check URL handling on cold as well as warm returns.
+- CocoaPods remains supported. Use `inherit! :search_paths` instead of `:complete` for test targets linked to the host. Direct SwiftPM linking is optional for bare RN `0.87.1+`; allow GitHub access for package resolution in CI.
+- Expo stays on CocoaPods. Its plugin now requires a Swift AppDelegate; remove the ignored `useFrameworks` option, keep the Apple Pay merchant identifier where needed and regenerate with `npx expo prebuild --clean`.
+- Sessions: use `AdyenDropIn.getReturnURL()` on Android for Drop-in, including methods launched through Drop-in. Use the app URL for iOS and for standalone or embedded Components. Advanced: forward `data.returnUrl` from `onSubmit` to the server for `/payments`. This is a routing clarification, not a new endpoint.
+
+The app supplies Android Gradle Plugin (AGP). The 3DS2 release warning applies, but `2.15.0` does not include the separate `2.14.1` backport's R8 check. See [[source-github-adyen-react-native]] for the autolinking configuration and [[changelog-github-adyen-react-native]] for the separate release lines.
+
+## 2.14.1 Android backport
+
+For a project staying on the 2.14 branch, `2.14.1` adds an Android release-task check for the native 3DS2 crash risk. It checks R8 first (minimum `9.4.18`) and uses a limited AGP 9 fallback. A successful debug build is not evidence about a minified release. Test the actual release variant through authentication. Native pins stay iOS `5.27.0` and Android `5.22.0`.
+
+Expo's `r8Version: false` disables automatic pinning, not the check. `skipR8Check: true` suppresses the check, not the underlying issue. An existing manual pin may still be too old. Check the generated Groovy settings and resolved R8. See [[source-github-adyen-react-native]] for the guard's detection limits and [[changelog-github-adyen-react-native]] for branch history.
+
 ## `2.14.0` full additive update
 
 `@adyen/react-native@2.14.0`, exact SHA `08e15ac5e38d925780895093844edc7ca4cdb811`, advances the wrapper's native pins to Android `5.22.0` and iOS `5.27.0`. Both native repositories retain independent evidence histories. This 2026-11-07 full additive ingest uses approved focused reading and preserves the `2.13.0` and `2.12.0` sections below. See [[source-github-adyen-react-native]] and [[changelog-github-adyen-react-native]] for exact files and release evidence.
@@ -17,7 +48,7 @@ tags: [adyen, react-native, mobile, sdk, drop-in, components, sessions, apple-pa
 
 For Android, upstream now supports React Native `>=0.79` and Expo SDK `>=54`. Its compatibility guide calls for compile API 36 or newer, target API 36 and consuming-app AGP `>=8.9.1`; use Kotlin `2.3.0` for bare React Native and Expo 55-57, but `2.2.20` for Expo 54's KSP constraint. Preserve newer SDK/build-tool versions: Expo 58+ already compiles against API 37 and must not be lowered to 36. Bare RN 0.79 needs the documented app-level AGP pin. Kotlin plugin classpath configuration must actually reference the configured Kotlin version.
 
-**Native 3DS2 release builds:** the `8.9.1` floor above addresses AndroidX compatibility. For apps using the pinned `adyen-android@5.22.0`, the native notes collected 2026-12-27 separately advise AGP `9.4.1+` or an explicit R8 `9.4.18+` pin in `android/settings.gradle`. Check the app's resolved R8 version and test release builds. This does not change the wrapper's declared pins or establish compatibility for every React Native/Expo combination. See [[source-github-adyen-android]] and [[adyen-android-sdk]].
+**Native 3DS2 release builds:** the `8.9.1` floor above addresses AndroidX compatibility. For apps using the pinned `adyen-android@5.22.0`, the native notes collected 2026-12-27 separately advise AGP `9.4.1+` or an explicit R8 `9.4.18+` pin in `android/settings.gradle`. Check the app's resolved R8 version and test release builds. This does not change the wrapper's declared pins or establish compatibility for every React Native/Expo combination. See [[source-github-adyen-android]] and [[adyen-android-sdk]]. The revised `2.14.0` wrapper notes now give the same warning. The tag still has no R8 build guard; its Kotlin-extension check solves a different problem. See [[source-github-adyen-react-native]].
 
 > [!warning] Contradiction
 > The retained tag's peer ranges remain React Native `>=0.76.0` and optional Expo `>=52`, below the newly documented Android support floors. Its library buildscript also still declares AGP `8.7.3`, below the consuming-app minimum. Do not infer supported Android operation or automatic app migration from those metadata/defaults. Published npm manifest generation, Gradle resolution, AAR metadata and the upstream tested matrix were not independently executed or inspected here. The legacy RN 0.73/0.72 notes remain historical unsupported guidance, not exceptions to the new floors. The cumulative source records the same conflict.
@@ -27,6 +58,11 @@ The AGP 9 fix applies `kotlin-android` only when no Kotlin extension exists. The
 On iOS, embedded CardView now consumes the existing native `AdyenAppearance` provider's `formComponent` style, falling back to `FormComponentStyle()`. This is not a new React `style` prop for card-field appearance. CardView's TypeScript layout refactor preserves width and native-reported height, and the Apple Pay edits are formatting-only, not new wallet callbacks or payment capabilities. The wrapper still uses a CocoaPods podspec; the native CocoaPods announcement does not establish wrapper SPM support. No native build, device or payment test was performed.
 
 ## Historical delta: `2.13.0`
+
+**Apple Pay after a gift card.** The 2026-12-27 revision of the wrapper notes identifies a fix in the pinned iOS `5.26.0`: Drop-in forwards the partial-payment order when the shopper pays the rest with Apple Pay. Test that the remaining payment references the existing order. This is separate from exporting `ApplePayAuthorizationResult` and does not add order operations to the Netlify example. See [[source-github-adyen-react-native]] and [[source-github-adyen-ios]].
+
+> [!warning] Contradiction
+> The wrapper notes still call iOS `5.26.0` the final CocoaPods release. The revised native history places that boundary at `5.27.0` instead. See [[changelog-github-adyen-ios]].
 
 `@adyen/react-native@2.13.0` at `68acfa3ab6976482fd4f9e3a0c075eb649b75d70` advances the native dependencies to Android `5.20.0` and iOS `5.26.0`. It adds Android-only `googlepay.merchantInfo` with optional `merchantName` and Google-issued `merchantId`; neither replaces Adyen's `merchantAccount` or Google Pay registration. Android library defaults move compile/target SDK levels to 36, but the consuming application controls its own build settings.
 
@@ -67,7 +103,7 @@ Configuration covers environment, client key, locale, return URL, amount, countr
 
 ## Platform requirements
 
-Historical `2.12.0`/`2.13.0` guidance: React Native New Architecture support requires React Native `0.76.0` or later. Older supported setups use the old architecture or disable bridgeless mode; versions below `0.74` have additional compatibility requirements. This does not override the `2.14.0` Android support floors above. Expo Go is not supported. Expo integrations use Continuous Native Generation and can configure the Apple Pay merchant identifier and iOS framework imports through the package plugin.
+Historical `2.12.0`/`2.13.0` guidance: React Native New Architecture support requires React Native `0.76.0` or later. Older supported setups use the old architecture or disable bridgeless mode; versions below `0.74` have additional compatibility requirements. This does not override the `2.14.0` Android support floors above. Expo Go is not supported. Expo integrations use Continuous Native Generation. Through 2.14.x the plugin can configure both the Apple Pay merchant identifier and iOS framework imports; from 2.15.0 only the former option remains effective on iOS.
 
 iOS integrations register custom URL or universal-link return handling and separately enable Apple Pay. Android integrations register the launcher Activity, a redirect intent filter and return handler, and use a Material Components theme.
 
