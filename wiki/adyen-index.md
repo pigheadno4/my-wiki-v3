@@ -3433,8 +3433,8 @@ Operations history: [[adyen-log]]
 - [[changelog-github-adyen-3ds2-android]] — package-qualified Android 3DS2 release ledger beginning at `2.2.27`, including retained evidence gaps (github-repo, 2026-08-19)
 - [[source-github-adyen-postman]] — cumulative Postman history through `default-branch@78874d7`: stored-method role clarification, 58 Checkout v72 requests and preserved donation examples; 82 Terminal API examples unchanged (github-repo, updated 2026-10-07)
 - [[changelog-github-adyen-postman]] — commit-qualified Adyen Postman history `ecb2907` to `78874d7`, retaining baseline and example-removal boundaries (github-repo, updated 2026-10-07)
-- [[source-github-adyen-web]] — cumulative through `@adyen/adyen-web@6.49.0`: wallet cancellation, Sessions Donation decline, details callback types and Drop-in fixes; 6.48.x and all earlier history retained (github-repo, updated 2026-12-05)
-- [[changelog-github-adyen-web]] — Adyen Web release ledger from `6.41.0` through `6.49.0`, including the eight-file 6.49.0 supplement and preserved 6.45.1 warning (github-repo, updated 2026-12-05)
+- [[source-github-adyen-web]] — through `@adyen/adyen-web@6.51.0`: payment method disclaimers, Click to Pay, Australian BECS and Secured Fields timeouts (github-repo, updated 2026-12-27)
+- [[changelog-github-adyen-web]] — release history `6.41.0` through `6.51.0`, including the 6.45.1 warning, 6.50.0 BECS introduction and 6.51.0 agreement link (github-repo, updated 2026-12-27)
 - [[source-github-adyen-ios]] — cumulative through `adyen-ios@5.27.0`: VoiceOver controls/format, guarded submission, scanner layout and corrected CocoaPods cutoff; all earlier implementation and dated notes preserved (github-repo, updated 2026-11-07)
 - [[changelog-github-adyen-ios]] — package-qualified Adyen iOS ledger through `5.27.0`, including the original/revised `5.26.0` distribution notes and full additive history (github-repo, updated 2026-11-07)
 - [[source-github-adyen-android]] — cumulative through `adyen-android@5.22.0`: security-note/OkHttp and image-loading changes; `5.21.0` checkout/build migration and all `5.20.0` native checkout history preserved (github-repo, 2026-11-07)
@@ -3570,6 +3570,7 @@ Operations history: [[adyen-log]]
 - [[adyen-api-access]] — Adyen API Access
 - [[adyen-api-idempotency]] — Adyen API Idempotency
 - [[adyen-authorization-adjustment]] — Adyen Authorization Adjustment
+- [[adyen-becs-direct-debit]] — Adyen Web Australian Direct Debit form, payment data and agreement display
 - [[adyen-card-encryption]] — Adyen Card Encryption
 - [[adyen-network-tokenization]] — Adyen Network Tokenization
 - [[adyen-online-payments]] — Adyen Online Payments
@@ -3581,7 +3582,7 @@ Operations history: [[adyen-log]]
 - [[adyen-tokenization]] — Adyen Tokenization
 - [[adyen-webhooks]] — Adyen Webhooks
 
-- [[adyen-web-disclaimers]] - shared Pay-button configuration, links and accessibility boundaries
+- [[adyen-web-disclaimers]] - merchant and backend precedence, Click to Pay, HTTPS links and accessibility boundaries
 - [[adyen-review-page-checkout]] - review callback, Sessions confirmation, action ownership, payment-method exceptions and ADR discrepancies from 6.45.0
 - [[adyen-wechatpay-ios-wrapper]] — Tencent SDK packaging, public native handoff, simulator restriction, and checkout query boundary
 - [[adyen-magento2]] — Adobe Commerce plugin architecture, checkout lifecycle, vault, webhooks, POS, and version boundary

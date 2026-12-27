@@ -6335,6 +6335,32 @@
   Release: [manifest](../../raw/github/stripe/stripe-node/releases/stripe/23.0.1/2026-12-05/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-node/comparisons/stripe/23.0.0--23.0.1/comparison.json)
 
+## `github-afb9d3a0e05c1d628625`
+
+- Repository: `adyen/adyen-web`
+- SHA: `1bff093b2b61639be8d3a276839d16cae0a79d01`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-web/snapshots/2026-12-27-1bff093/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-web/ingest-packets/github-afb9d3a0e05c1d628625/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-web/evidence-attachments/github-afb9d3a0e05c1d628625/attachment.json)
+- Review priority: `high`
+- Required reading: `30` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/adyen-web@6.51.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-web/comparisons/adyen-web/6.50.0--6.51.0/comparison.json)
+
 ## `github-b0a5af655a25673da0cb`
 
 - Repository: `braintree/braintree-web`
@@ -7458,6 +7484,32 @@
 - `braintree-android@5.31.0` (recommended `delta`)
   Release: [manifest](../../raw/github/braintree/braintree_android/releases/braintree-android/5.31.0/2026-10-04/manifest.json)
   Comparison: [manifest](repos/braintree/braintree_android/comparisons/braintree-android/5.30.0--5.31.0/comparison.json)
+
+## `github-d0fb0fe98867ea06ed23`
+
+- Repository: `adyen/adyen-web`
+- SHA: `b564e6a0ad2af9cef92bff70f069467db779e05b`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-web/snapshots/2026-12-27-b564e6a/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-web/ingest-packets/github-d0fb0fe98867ea06ed23/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-web/evidence-attachments/github-d0fb0fe98867ea06ed23/attachment.json)
+- Review priority: `normal`
+- Required reading: `48` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/adyen-web@6.50.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-web/releases/adyen-web/6.50.0/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-web/comparisons/adyen-web/6.49.0--6.50.0/comparison.json)
 
 ## `github-d17bdc90cb232420fcbc`
 

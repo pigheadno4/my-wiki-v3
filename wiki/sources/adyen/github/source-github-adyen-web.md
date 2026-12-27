@@ -2,9 +2,15 @@
 title: "GitHub: Adyen/adyen-web"
 type: source
 date_ingested: 2026-07-26
-date_updated: 2026-12-05
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-web/snapshots/2026-12-27-1bff093/manifest.json"
+  - "github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/manifest.json"
+  - "github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/manifest.json"
+  - "github/adyen/adyen-web/snapshots/2026-12-27-b564e6a/manifest.json"
+  - "github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/manifest.json"
+  - "github/adyen/adyen-web/releases/adyen-web/6.50.0/2026-12-27/manifest.json"
   - "github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json"
   - "github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/manifest.json"
   - "github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json"
@@ -35,11 +41,11 @@ tags: [adyen, checkout, web-sdk, cards, 3d-secure, github-repository]
 
 ## Overview
 
-`Adyen/adyen-web` contains Adyen's browser checkout SDK. It provides an all-in-one Drop-in and individually mounted payment-method Components, plus shared handling for sessions, payment actions, analytics, risk data, localization, and accessibility. This cumulative page begins with package-qualified release `@adyen/adyen-web@6.41.0` and records history through `@adyen/adyen-web@6.48.1` at exact SHA `6ccc03f83b064c2171bc836edd9b35444e582823`, preserving the 6.45.1 do-not-use warning and subsequent fix.
+`Adyen/adyen-web` contains Adyen's browser checkout SDK. It provides an all-in-one Drop-in and individually mounted payment-method Components, plus shared handling for sessions, payment actions, analytics, risk data, localization, and accessibility. This cumulative page begins with package-qualified release `@adyen/adyen-web@6.41.0` and preserves the original record through `@adyen/adyen-web@6.48.1` at exact SHA `6ccc03f83b064c2171bc836edd9b35444e582823`, preserving the 6.45.1 do-not-use warning and subsequent fix.
 
 Repository: <https://github.com/Adyen/adyen-web>
 
-The latest ingested release is `@adyen/adyen-web@6.49.0` at `75f5e714266df596f14eb7246954ccca88497d3a`. The 6.49.0 section adds to the historical architecture and release findings below.
+The latest ingested release is `@adyen/adyen-web@6.51.0` at `1bff093b2b61639be8d3a276839d16cae0a79d01`. The version sections and [[changelog-github-adyen-web]] retain the earlier releases.
 
 ## Evidence boundary
 
@@ -54,7 +60,7 @@ The preceding `6.46.0` additive full ingest at SHA `d77a5f76b7e37edcd785aa8f98a8
 > [!warning] Do not use 6.45.1
 > The collected upstream release notes warn of a payment-action handling bug and direct users to 6.45.2. Recording this release preserves evidence; it is not an upgrade recommendation.
 
-- The ingested snapshots and supplements cover version-qualified implementation from `@adyen/adyen-web@6.41.0` through `@adyen/adyen-web@6.48.1`. They do not replace current Adyen integration guidance or prove that a payment method is enabled for a merchant.
+- The ingested snapshots and supplements cover version-qualified implementation from `@adyen/adyen-web@6.41.0` through `@adyen/adyen-web@6.51.0`. They do not replace current Adyen integration guidance or prove that a payment method is enabled for a merchant.
 - Drop-in and Components are presentation and client-orchestration surfaces. Payment-method availability still comes from backend responses, merchant configuration, shopper context, and regional or product eligibility.
 - Stories are retained as intended integration scenarios. Tests were excluded by collection policy, so test-only behavior is outside this capsule.
 - PayPal Fastlane support in this repository depends on `@paypal/paypal-js`; these snapshots describe Adyen's adapter and configuration surface, not the delegated PayPal runtime.
@@ -355,6 +361,10 @@ These are patch findings. The broader architecture above is the accumulated sour
 
 ## Related
 
+- [[adyen-becs-direct-debit]] - Australian bank details, mandate and result display
+- [[adyen-online-payments]] - checkout architecture and client diagnostics
+- [[adyen-giving]] - campaign display and donation outcomes
+
 - [[adyen-review-page-checkout]] - opt-in review lifecycle and merchant responsibilities from 6.45.0
 - [[changelog-github-adyen-web]] — package-qualified release ledger
 - [[adyen]] — company and knowledge-status page
@@ -617,7 +627,104 @@ Released 2026-12-02; full additive ingest 2026-12-05 against `6.48.1`, exact SHA
 - `if (paymentResponse instanceof CancelError) return;` ([Google Pay](../../../../raw/github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/files/packages/lib/src/components/GooglePay/GooglePay.tsx#L241)).
 - `const amountToUpdate = amount ?? this.options.amount;` ([Core](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/files/packages/lib/src/core/core.ts#L306)).
 
+## `6.50.0` Australian Direct Debit, Secured Fields and checkout validation
+
+Released 2026-12-08 at `b564e6a0ad2af9cef92bff70f069467db779e05b`. This full additive ingest from 6.49.0 overrides the packet's delta suggestion because the new payment method adds both a data-entry and a result flow. On 2026-12-27, focused reading covered the five changed snapshot files, all 32 same-commit supplements, release notes, affected prior code and cumulative history. Of the 223 snapshot files, 218 were unchanged and verified mechanically, along with the generated inventories and patch. The 289 upstream paths include material outside the snapshot. No hosted fields, browser, SDK build or payment was run.
+
+### BECS Direct Debit (AU)
+
+The [component export](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-b564e6a/files/packages/lib/src/components/index.ts) and [method map](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/components-map.ts) add `BECS` for `directdebit_AU`, distinct from Bacs and SEPA. The [AU example](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/BECS/stories/BECS.stories.tsx) instantiates `new BECS(checkout, componentConfiguration)`. This demonstrates a UI, not merchant activation. See [[adyen-becs-direct-debit]].
+
+The [form](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/BECS/components/BECSComponent.tsx) requires a name, BSB, account number and email. The [validators](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/BECS/components/validate.ts) display six BSB digits as `123-456` and accept 4 to 9 account digits. [BECS.formatData](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/BECS/BECS.tsx) removes the BSB hyphen and places the email outside `paymentMethod`. Preserve leading zeros and forward both parts. Illustrative Component output, not a complete payment request:
+
+```json
+{
+  "paymentMethod": {
+    "type": "directdebit_AU",
+    "holderName": "Example Shopper",
+    "bankBranchCode": "012345",
+    "bankAccountNumber": "00123456"
+  },
+  "shopperEmail": "shopper@example.com"
+}
+```
+
+The form displays a translated mandate above Confirm. A truthy `url` selects the [result panel](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/BECS/components/BECSResult.tsx) instead. It announces the message and links separately to the authorised request and Adyen's service agreement. The `voucher-presented` callback describes presentation, not a bank debit, capture or settlement. The Success story supplies a sample URL without submitting a payment.
+
+### Which Secured Fields event fired?
+
+The [event definitions](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-b564e6a/files/packages/lib/src/core/Analytics/events/AnalyticsErrorEvent.ts) distinguish an iframe's own report from the parent SDK's timers. The timeout error paths already existed; this release adds analytics to them.
+
+| Code | Trigger | What to check |
+| --- | --- | --- |
+| `503` | The iframe reports `configFailure`; the existing fallback code is now named `SECURED_FIELDS_CONFIG_STALLED`. | Look for the reported error and configuration log. |
+| `504` | The [provider](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.ts) is still not ready at the 30-second load deadline. | Check loading delays and blocked frames. A slow frame may recover. |
+| `505` | Once the initial iframes load, the [handler](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProviderHandlers.ts) starts a separate 15-second configuration timer. It expires before readiness. | Distinguish loaded content from successful configuration. |
+
+The [iframe handler](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/SecuredFields/lib/securedField/SecuredField.ts) suppresses a later generic `505` analytics event after a specific hosting, insecure-domain, configuration-failure or key error (`608` or `609` for the key cases). The guard does not cancel the timer or silence its `onError` call. Generic encryption error `610` alone does not set this flag. These codes identify client diagnostics, not HTTP responses or payment declines. See [[adyen-online-payments]].
+
+### Form, link and theme upgrade checks
+
+- [Postcodes](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/Address/validate.ts): Latvia permits a bare four-digit code, Malta allows more letter/digit combinations and spacing, New Zealand gains a four-digit check, and Slovakia permits an optional `SK-` prefix and space. [Formatting guidance](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/Address/validate.formats.ts) also changes independently of the validation patterns.
+- [IBAN status](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/IbanInput/validate.ts): after the short-input guard, a country absent from the [local table](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/IbanInput/specifications.ts) now returns `VALID` instead of `INVALID_COUNTRY`. It skips the length, structure and checksum path for that case. This is not proof the bank account is valid or that the processor supports the transfer.
+- [Donation](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/Donation/components/CampaignContent.tsx) and [Voucher](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/Voucher/Voucher.tsx) opt into both HTTP and HTTPS in the [URL helper](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/utils/isValidURL.ts). Invalid nonprofit URLs leave the campaign visible without a link; invalid instruction or download URLs omit the corresponding action. This is not a blanket change to all SDK links. See [[adyen-giving]].
+- [Bento tokens](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-b564e6a/files/packages/lib/package.json) move from 1.10.0 to 2.8.0. For custom [button themes](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/Button/Button.scss), use `--adyen-sdk-color-background-inverse-primary` and its `-hover` and `-active` variants. The [fallback map](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/styles/variable-generator.scss) retains the old `always-dark` and `always-dark-active` values only as fallbacks for base and active. Check all three states. Runtime dependencies, including `@paypal/paypal-js@11.3.0`, are unchanged.
+
+### 6.50.0 grounding
+
+- `public static readonly type = TxVariants.directdebit_AU;` ([BECS.tsx:11](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/BECS/BECS.tsx#L11)).
+- `onActionHandled?.({ componentType: paymentMethodType, actionDescription: 'voucher-presented' });` ([BECSResult.tsx:27](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/BECS/components/BECSResult.tsx#L27)).
+- `this.csfLoadFailTimeoutMS = 30000;` ([SecuredFieldsProvider.ts:77](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.ts#L77)).
+- `this.csfConfigFailTimeoutMS = 15000;` ([SecuredFieldsProvider.ts:80](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProvider.ts#L80)).
+- `if (!this.suppressConfigTimeoutAnalytics) {` ([SecuredFieldsProviderHandlers.ts:54](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/files/packages/lib/src/components/internal/SecuredFields/SFP/SecuredFieldsProviderHandlers.ts#L54)).
+
+## `6.51.0` payment method disclaimers and BECS mandate links
+
+Released 2026-12-16 at `1bff093b2b61639be8d3a276839d16cae0a79d01`. Delta from 6.50.0, ingested 2026-12-27. Focused reading covered all three changed snapshot files, 16 exact-SHA supplements, affected prior code, release notes and the cumulative history. Verified the generated inventories, comparison and 220 unchanged snapshot files mechanically. The packet classifies 75 repository-wide changes. No browser, accessibility, network wallet or payment tests were run.
+
+### Choose the disclaimer before rendering
+
+The shared Pay button already supported merchant messages in 6.46.0. In 6.51.0, [UIElement](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/UIElement/UIElement.tsx) also looks up the selected payment method in the response. A nonblank merchant `disclaimerMessage.message` takes precedence. If it is absent or whitespace only, the [mapper](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/DisclaimerMessage/utils.ts) reads flat strings from the payment method's `configuration`. It selects one object, not a field-by-field merge.
+
+For example, given this illustrative fragment of a `/paymentMethods` response:
+
+```json
+{
+  "configuration": {
+    "disclaimerMessage": "By continuing you agree to %{terms}.",
+    "disclaimerLinkText": "the terms",
+    "disclaimerLink": "https://merchant.example/terms"
+  }
+}
+```
+
+- No local message, or `disclaimerMessage: { message: " " }`: the backend message can appear above the SDK button with a link.
+- `disclaimerMessage: { message: "Payment is due today." }`: only the local message is used. Backend link fields are not inherited.
+- A valid link label without a URL becomes text; a slot without a label is removed. For links actually interpolated, the [renderer](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.tsx) uses the [URL helper](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/utils/isValidURL.ts) with its HTTPS-only default. A single invalid URL suppresses the whole label content. This differs from the explicit HTTP opt-in for 6.50.0 Donation and Voucher links. URL failure does not trigger another message selection.
+
+### Where the notice appears
+
+- The shared [PayButton](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/PayButton/PayButton.tsx) renders the disclaimer outside the button visibility check and adds its ID to the SDK button's accessible description. `showPayButton: false` therefore hides the button, not the notice, when that renderer is mounted. Custom buttons need their own association. The [configuration contract](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/UIElement/types.ts) excludes branded PayPal, Apple Pay, Google Pay, Amazon Pay and Cash App Pay buttons.
+- [Card](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-1bff093/files/packages/lib/src/components/Card/Card.tsx) passes the message through the [Card wrapper](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-1bff093/files/packages/lib/src/components/Card/components/ClickToPayWrapper.tsx); [standalone Click to Pay](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/ClickToPay/ClickToPay.tsx) passes it directly to the [provider](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/ClickToPay/context/ClickToPayProvider.tsx). [CtPCards](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.tsx) reads the context and shows the message with its own Pay button in the card selection view. It does not pass the parent's `showPayButton` flag. Do not assume a custom Card button hides the Click to Pay control. This changes display, not shopper eligibility, consent collection or the submitted payment data. See [[adyen-web-disclaimers]].
+- The [BECS entry form](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/BECS/components/BECSComponent.tsx) now embeds the [fixed agreement URL](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/BECS/constants.ts) in the translated mandate above Confirm. The result screen already linked the agreement in 6.50.0. This form link does not depend on the response disclaimer. Check custom translations; the complete locale set was not audited. See [[adyen-becs-direct-debit]].
+- [Pay button styles](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/Button/Button.scss) allow a centered label to wrap and the button to grow above its former fixed height. Test long translations in narrow layouts and remove fixed-height overrides that clip a second line. Runtime dependency pins are unchanged.
+
+> [!warning] Contradiction
+> The [release notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/release-notes.md) describe Stylelint 18.0.0. The tagged [library manifest](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-1bff093/files/packages/lib/package.json) pins `stylelint` 18.1.0 and `stylelint-config-standard-scss` 18.0.0. Use the manifest for the development dependencies. Neither change is a checkout runtime upgrade.
+
+### 6.51.0 grounding
+
+- `const disclaimerMessage = hasDisclaimerMessage(finalProps.disclaimerMessage) ? finalProps.disclaimerMessage : configurationDisclaimer;` ([UIElement.tsx:164](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/UIElement/UIElement.tsx#L164)).
+- `disclaimerMessage={disclaimerMessage}` ([CtPCards.tsx:124](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/ClickToPay/components/CtPCards/CtPCards.tsx#L124)).
+- `const validUrls = urls.every(url => typeof url === 'string' && isValidHttpUrl(url));` ([DisclaimerMessage.tsx:42](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/internal/DisclaimerMessage/DisclaimerMessage.tsx#L42)).
+- `urls={[BECS_SERVICE_AGREEMENT_URL]}` ([BECSComponent.tsx:141](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/files/packages/lib/src/components/BECS/components/BECSComponent.tsx#L141)).
+- `"stylelint": "18.1.0",` ([package.json:132](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-1bff093/files/packages/lib/package.json#L132)).
+
 ## Raw sources
+
+- 6.51.0 evidence: [snapshot](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-1bff093/manifest.json), [release record](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.51.0/2026-12-27/release-notes.md), [16 supplemental files](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-1bff093-1163b1d7/manifest.json), [attachment](../../../../tracking/github/repos/adyen/adyen-web/evidence-attachments/github-afb9d3a0e05c1d628625/attachment.json), [comparison](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.50.0--6.51.0/comparison.json), [patch](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.50.0--6.51.0/diff.patch).
+
+- 6.50.0 evidence: [snapshot](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-27-b564e6a/manifest.json), [release record](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.50.0/2026-12-27/manifest.json), [notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.50.0/2026-12-27/release-notes.md), [32 supplemental files](../../../../raw/github/adyen/adyen-web/supplements/2026-12-27-b564e6a-fd1a8f70/manifest.json), [attachment](../../../../tracking/github/repos/adyen/adyen-web/evidence-attachments/github-d0fb0fe98867ea06ed23/attachment.json), [comparison](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.49.0--6.50.0/comparison.json), [patch](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.49.0--6.50.0/diff.patch).
 
 - 6.49.0 evidence: [snapshot](../../../../raw/github/adyen/adyen-web/snapshots/2026-12-05-75f5e71/manifest.json), [release manifest](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json), [release notes](../../../../raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/release-notes.md), [eight-file supplement](../../../../raw/github/adyen/adyen-web/supplements/2026-12-05-75f5e71-eca246cf/manifest.json), [attachment](../../../../tracking/github/repos/adyen/adyen-web/evidence-attachments/github-8de73c4b19aad005bc70/attachment.json), [comparison](../../../../tracking/github/repos/adyen/adyen-web/comparisons/adyen-web/6.48.1--6.49.0/comparison.json).
 

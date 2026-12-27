@@ -23,7 +23,11 @@ Two thousand five hundred forty-seven dated Adyen General Docs sources collected
 
 ## Versioned implementation knowledge
 
-Newest ingested Web release: `@adyen/adyen-web@6.49.0` (2026-12-05 full additive). Separates Sessions wallet cancellation from payment failure, adds Donation token cancellation on decline, types `onAdditionalDetails` with an optional Component value, and fixes Drop-in selection and secondary-amount updates. This is source evidence, not executed checkout or merchant eligibility. See [[source-github-adyen-web]] and [[changelog-github-adyen-web]].
+Newest ingested Web release: `@adyen/adyen-web@6.51.0` (2026-12-27 delta). The shared Pay button can display a disclaimer from the payment method response, including for Click to Pay. A nonblank merchant message takes precedence. The BECS mandate now links to the service agreement before confirmation, and long Pay button labels wrap. See [[adyen-web-disclaimers]], [[source-github-adyen-web]] and [[changelog-github-adyen-web]].
+
+Historical Web release: `@adyen/adyen-web@6.50.0` (2026-12-27 full additive). Adds [[adyen-becs-direct-debit]] for Australian bank accounts and distinguishes Secured Fields load and configuration timeouts. The SDK also updates postcode and IBAN validation, campaign and voucher links, and Pay button colors. See [[source-github-adyen-web]] and [[changelog-github-adyen-web]].
+
+Historical Web release: `@adyen/adyen-web@6.49.0` (2026-12-05 full additive). Separates Sessions wallet cancellation from payment failure, adds Donation token cancellation on decline, types `onAdditionalDetails` with an optional Component value, and fixes Drop-in selection and secondary-amount updates. This is source evidence, not executed checkout or merchant eligibility. See [[source-github-adyen-web]] and [[changelog-github-adyen-web]].
 
 Historical Web release: `@adyen/adyen-web@6.48.1` (2026-11-08 additive delta, serially after 6.48.0). Exact constants/package evidence selects hosted secured fields 6.4.1 and PayPal JS 11.2.1. Mobile IRIS bank-list presentation, UPI changes and checkoutshopper-beta validation compatibility remain upstream-announcement-qualified; complete payment-method/hosted internals, regulatory compliance and payment outcomes are not verified. All earlier evidence remains in [[source-github-adyen-web]] and [[changelog-github-adyen-web]].
 

@@ -26,6 +26,10 @@ The 2026-09-15 Sessions guide covers Web Drop-in and Components on Web v6.36.0 o
 
 The captured Advanced-flow guide lists Web Components v5.0.0 or later and describes a Giving Component. The separate Web v6 upgrade guide says that from v6 onward an Adyen Giving integration must use the Giving Campaign Manager Component. These statements overlap for v6, and the snapshots do not explain how the two Components relate. Treat the Advanced-flow Component steps as guide-scoped and verify the version-specific route before implementation. [[source-adyen-docs-online-payments-donations-integration-options-advanced-flow]] [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-web-v6]]
 
+## Campaign link rendering
+
+In Web 6.50.0, Donation renders the nonprofit link only for a URL that parses with an HTTP or HTTPS scheme. The campaign information remains visible without a link if the URL is missing or invalid. This controls presentation, not campaign eligibility or donation outcome. [[source-github-adyen-web]]
+
 ## Sources
 
 - [[source-adyen-api-explorer-management-latest-post-companies-companyid-nonprofits]] — 2026-11-07-captured Management API v3 TEST POST that lists nonprofits compatible with all supplied account holders for campaign selection; it does not create a nonprofit or campaign.

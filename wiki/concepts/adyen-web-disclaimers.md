@@ -19,6 +19,22 @@ In `@adyen/adyen-web@6.46.0`, `disclaimerMessage` is a payment Component configu
 
 Configure the payment Component, or its `paymentMethodsConfiguration` entry in Drop-in, rather than assuming this is a global AdyenCheckout option. See [[source-github-adyen-web]] for an illustrative Card snippet and exact implementation links.
 
+## Web 6.51.0: which message wins?
+
+The shared renderer predates this release. What changes is the ability to use the selected payment method's `configuration` from `/paymentMethods` and to pass the result to Click to Pay. [[source-github-adyen-web]]
+
+| Input | Result |
+| --- | --- |
+| Merchant supplies a nonblank `disclaimerMessage.message` | The merchant object wins as a whole. Its missing links are not filled from the response. |
+| Merchant message is missing, empty or only whitespace | The SDK can use a nonblank backend `configuration.disclaimerMessage`. An empty override is not a way to hide it. |
+| Backend includes link metadata | The mapper accepts strings for `disclaimerLinkText` and `disclaimerLink`. This differs from the arrays permitted on the merchant object. |
+
+The 6.51.0 renderer checks interpolated URLs using the HTTPS-only default. A supplied HTTP or malformed URL can leave the whole label empty. A missing URL with a valid label instead produces plain text. No fallback to the backend occurs after an invalid merchant link is selected.
+
+The ordinary SDK Pay button can be hidden while its disclaimer remains. Standalone Click to Pay and Click to Pay inside Card both pass the message to the card-selection button, but that button does not forward the parent's `showPayButton` flag. Test the two paths separately. The branded wallet exclusions above still apply.
+
+The [[adyen-becs-direct-debit]] mandate uses its own translated text and fixed agreement URL. It is not the configurable Pay button message.
+
 ## Review and evidence limits
 
 `onReview` remains a separate payment lifecycle in [[adyen-review-page-checkout]]. A displayed disclaimer does not submit or authorize a payment. The retained story documents configuration intent; no upstream build, browser, wallet, payment, or accessibility test was executed.
@@ -26,5 +42,6 @@ Configure the payment Component, or its `paymentMethodsConfiguration` entry in D
 ## Sources and related
 
 - [[source-github-adyen-web]] - 6.46.0 shared disclaimer implementation, configuration, and boundaries
+- [[source-github-adyen-web]] - 6.51.0 backend fallback, HTTPS link checks and Click to Pay propagation
 - [[changelog-github-adyen-web]] - version-qualified migration and preserved older Card history
 - [[adyen]] - independent SDK and merchant eligibility boundaries
