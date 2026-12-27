@@ -2,14 +2,27 @@
 title: "Stripe Billing — Collect Taxes for Recurring Payments"
 type: source
 date_ingested: 2026-11-09
-date_updated: 2026-12-02
+date_updated: 2026-12-22
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/taxes/collect-taxes"
 raw_files:
+  - "stripe-tax-subscriptions-2026-11-07.md"
   - "stripe-changelog-basil-2025-04-30-taxprovider-2026-11-07.md"
   - "stripe-billing-taxes-collect-2026.md"
 tags: [stripe, billing, subscriptions, tax, stripe-tax, tax-rates, invoices, automatic-tax]
 ---
+
+## November 2026 · tax/subscriptions
+
+The November 7, 2026 Tax subscriptions guide documented first-time Stripe Tax and Billing setup using Customer v1 and Elements. It covered registration, invoice previews, subscription creation, first-invoice payment and refunds. Checkout, Payment Links and existing subscription updates had separate guides. The November Billing variant index remains navigation only, and the manual Tax Rates instructions remain dated May 2026 guidance.
+
+- **Registration.** The guide required merchants to register with each country or state where they were required to collect tax, then add the registration to Stripe through the Dashboard or API. Collection required an active registration. Without registration in the customer’s jurisdiction, Stripe calculated and collected no tax and returned no error. Zero tax could also have other causes. (L44–58, L99–101)
+- **Estimate and collect details.** The server previewed an invoice with `automatic_tax.enabled=true`. IP location was suitable only for an initial estimate. After address collection, the server supplied the address or shipping details and checked `automatic_tax.status`. The client collected address and payment details through Elements without an Intent, throttled requests for revised estimates and awaited `elements.submit()` before continuing. (L61–95, L103–168)
+- **Validate location.** A valid tax location was required to enable automatic tax. The server examples used `tax.validate_location=immediately` when creating or updating the Customer. Failed validation returned `customer_tax_location_invalid`. Address changes could affect future invoice taxes and totals on the customer’s other automatic-tax subscriptions. (L187–227)
+- **Create the subscription and check payment.** The server example enabled automatic tax on the subscription and expanded `latest_invoice.confirmation_secret`. It omitted `payment_behavior`. The guide described automatic first-invoice payment with an existing default payment method and directed readers to check `latest_invoice.status`. To use newly collected details, it instructed the server to set `payment_behavior=default_incomplete` at creation and the client to confirm the first invoice’s PaymentIntent with `stripe.confirmPayment()`. The example established no payment outcome. (L170–185, L229–249)
+- **Protect the client secret.** The guide prohibited storing or logging `latest_invoice.confirmation_secret.client_secret` or exposing it to anyone other than the customer. Every page containing the secret required TLS. (L245–247)
+- **Handle refunds.** Refunding an invoice payment automatically reduced tax liability. Stripe Tax allocated the total refund between tax and the net amount. Credit Notes could document the decrease for customers. Setting `refund_amount` generated a refund automatically. For an existing refund, the Credit Note referenced its ID and omitted `refund_amount`. Line-item refunds required a Credit Note preview first, with the preview’s `total` used for a manual refund. (L257–295, L306–335)
+- **Recover from location failures.** A preview with `requires_location_inputs` called for address correction. On `invoice.finalization_failed` with that same `automatic_tax.status`, Stripe could not calculate tax, finalize the invoice or collect payment. The guide instructed merchants to request an accurate address from the customer. (L95, L337–343)
 
 ## Overview
 
@@ -51,6 +64,8 @@ The REST table added `provider` under `automatic_tax` on the Checkout Session, I
 - [[source-metronome-integrations-tax-integrations-stripe-tax]] — separately sourced Metronome-created Stripe invoice tax mapping.
 
 ## Raw Sources
+
+- [[raw/stripe-tax-subscriptions-2026-11-07|tax/subscriptions · 2026-11-07]]
 
 - [[raw/stripe-changelog-basil-2025-04-30-taxprovider-2026-11-07|April 30, 2025 automatic tax provider preview changelog]]
 - [[raw/stripe-billing-taxes-collect-2026|Stripe recurring-payment tax guide, 2026-05-13]] — fully captured Stripe Tax and Tax Rates variants; factual evidence for this entry.

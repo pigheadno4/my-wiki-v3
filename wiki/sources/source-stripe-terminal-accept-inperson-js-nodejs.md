@@ -14,6 +14,9 @@ Complete working code sample for Terminal integration: US / Stripe Reader S700 /
 
 ## Key Takeaways
 
+> [!warning] Contradiction
+> The November Terminal quickstart uses different request fields from the historical sample. Its backend examples use `allowed_payment_method_types` where the historical S700 sample and concept use `payment_method_types`. Live API compatibility remains unresolved. See [[source-stripe-terminal-quickstart]] for the November 7, 2026 evidence.
+
 ### PaymentIntent requirements for Terminal
 
 ```javascript

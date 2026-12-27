@@ -389,6 +389,8 @@ The May 2026 method guide lists 20 merchant locations. The November guide lists 
 
 ## Sources
 
+- [[source-stripe-visa-checkout]] — The November 7, 2026 deprecated Visa Checkout web guide covers mandatory migration to Secure Remote Commerce, sandbox and production setup, and historical PaymentIntent confirmation.
+
 - [[source-stripe-payments-rakuten-pay]] — November 2026 Rakuten Pay guide covering the Japanese wallet, conditional early-access waitlist and preview registration example.
 
 - [[source-stripe-payments-d-barai]] — November 2026 d-Barai guide covering the Japanese wallet’s conditional early-access waitlist and registration example.

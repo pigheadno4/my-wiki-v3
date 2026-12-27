@@ -99,3 +99,14 @@ Can collect tips on receipt when capturing payments.
 ## Raw Sources
 
 - [[stripe-terminal-collect-card-payment-2025]] — verbatim payment collection guide (2304 lines; all 5 platforms)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-payments-collect-card-payment-2026-11-07|terminal/payments/collect-card-payment · 2026-11-07]] — Stripe Terminal card payment collection for Server-driven, JavaScript, iOS, Android and React Native
+  - Server-driven `?terminal-sdk-platform=server-driven` (uncollected)
+  - JavaScript `?terminal-sdk-platform=js` (uncollected)
+  - iOS `?terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-sdk-platform=android` (uncollected)
+  - React Native `?terminal-sdk-platform=react-native` (uncollected)

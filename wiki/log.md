@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-26] ingest | Stripe S49 documentation
+
+Reviewed 65 November 7 Stripe captures. Added 61 sources, updated 0 existing sources with new evidence and kept 4 captures for navigation. See [[stripe-log]].
+
+## [2026-12-26] ingest | Stripe S48 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 90 sources, updated 2 existing sources with new evidence and kept 8 captures for navigation. See [[stripe-log]].
+
 ## [2026-12-26] ingest | Braintree PHP `braintree_php@6.40.1`
 
 Documented the integer ID fix and dispute messages in [[source-github-braintree-php]]. Compared PHP, Node.js and Ruby lookup rules in [[braintree-server-sdk]]. See [[braintree-log]].
@@ -7,6 +15,22 @@ Documented the integer ID fix and dispute messages in [[source-github-braintree-
 ## [2026-12-26] ingest | Braintree Node `braintree@3.41.1`
 
 Restored safe integer ID support in existing vault and transaction paths. No change to sale or vault creation. See [[braintree-log]] and [[source-github-braintree-node]].
+
+## [2026-12-26] ingest | Stripe S47 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 2 existing sources with new evidence and kept 7 captures for navigation. Added matching warnings to 3 earlier guides. See [[stripe-log]].
+
+## [2026-12-22] ingest | Stripe S46 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 51 sources, updated 22 existing sources with new evidence and kept 27 captures for navigation. Added matching warnings to 2 earlier guides. See [[stripe-log]].
+
+## [2026-12-22] ingest | Stripe S45 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 92 sources, updated 1 existing sources with new evidence and kept 7 captures for navigation. Added matching warnings to 1 earlier guides. See [[stripe-log]].
+
+## [2026-12-22] ingest | Stripe S44 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 47 sources, updated 0 existing sources with new evidence and kept 53 captures for navigation. Added matching warnings to 6 earlier guides. See [[stripe-log]].
 
 ## [2026-12-21] ingest | Braintree v6 sample `cd61bc4`
 

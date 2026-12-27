@@ -1,0 +1,224 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-stripe-customers-netsuite",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-customers-netsuite",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-customers-netsuite-2026-11-07.md",
+    "raw_sha256": "05d6bca34b8cbc017efea9d816de36fc28e3d838c4aac060fecbbd4645bcbd92",
+    "raw_lines": 197,
+    "complete_lines": [
+      1,
+      197
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite-reconciliation",
+      "stripe-netsuite",
+      "stripe-netsuite-payments",
+      "stripe-app-integrations",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-terminal-apps-on-devices",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-accounts-v2-use-accounts-as-customers",
+      "source-stripe-api-customers-create",
+      "source-stripe-api-customers-list",
+      "source-stripe-api-customers-retrieve",
+      "source-stripe-apps"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-stripe-customers-netsuite",
+          "start": 1798274489.946618,
+          "end": 1798274525.534785,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 35.58816695213318,
+          "bytes": 30428,
+          "usage": {
+            "input_tokens": 20135,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1124,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "eef1cbedcb6cad691394f525ac62c5a088da7517125868d10c2c9bc3b68902e4",
+          "session_sha256": "9557c478b6111431a5545192ec491465b7370f748258d64a1a19464e5c9fb4d0",
+          "answer_sha256": "b24f19289c38f5c149e9d8fedc511f2f53569c92b753f3f8718a28d1fe360293"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "By default, the connector creates a NetSuite customer record when it syncs a Stripe customer’s first transaction.",
+              "location": "L41"
+            },
+            {
+              "text": "The connector uses the first match found, if it finds multiple matches.",
+              "location": "L121"
+            },
+            {
+              "text": "The customer sync fails if the connector can’t find a NetSuite customer with the specified internal ID.",
+              "location": "L127"
+            },
+            {
+              "text": "If the invoice is only partially paid by the customer’s balance, a corresponding Stripe charge for the remaining balance must exist before the connector can create a credit memo.",
+              "location": "L168"
+            },
+            {
+              "text": "The connector handles this scenario by creating an invoice with all line items with a zero amount.",
+              "location": "L188"
+            }
+          ],
+          "title": "Customers and customer balances in NetSuite",
+          "summary": "The November 7, 2026 guide described how the Stripe Connector for NetSuite synced sent Stripe invoices and associated customers, handled payments from customers with saved Stripe details, and represented customer balances in NetSuite after use. It covered individual customer records, existing customer links and a single global customer.",
+          "details": "- The default was to create or link a customer when syncing the first transaction. The guide also described record creation for signups without payment or accounting impact, without specifying how that case related to the default timing. High signup volumes could overload NetSuite or slow synchronization. An implementation partner could disable `Disable customer events` for immediate creation after Stripe customer creation, or advise on metadata for delayed creation. L17, L35–L46\n- The connector created company records by default. Individuals required first and last names. Metadata could map additional fields, override most mappings or supply defaults. The connector did not automatically update records after creation. For businesses accepting multiple currencies, it added all active NetSuite currencies to Stripe-created NetSuite customers. L48–L77, L90–L98\n- An implementation partner had to enable customer matching in the Stripe app settings. Matching compared full values in configured standard or custom fields, ignored whitespace and capitalization, and excluded leads and contacts. The first match won. With no match, the connector created a unique NetSuite customer by default or used a generic customer if `Global Stripe customer workflow` was enabled. L104–L121\n- Separately, a Stripe customer’s `netsuite_customer_id` metadata could identify an existing NetSuite customer by internal ID. An unresolved ID caused sync failure. Users could link the records manually in the Stripe app’s records synced drawer. L123–L127\n- Matching preserved an existing NetSuite `externalId` and attempted to add the Stripe customer ID to `comments`. If `externalId` was populated and `comments` excluded, the link could be visible only in Stripe. L129–L133\n- A NetSuite merge deleted the source customer and retained the target. Keeping the connector-linked customer as the target preserved the link. If that customer was deleted, enabled matching searched again using the configured fields. Without matching, users had to find the failed record by Stripe ID in the records synced drawer and manually relink it using the surviving customer’s NetSuite internal ID. L135–L145\n- An implementation partner could enable `Enable global customer workflow` to associate all Stripe customers with `Stripe Unallocated Charges` when individual customer data was unnecessary. Charges created without a customer also appeared there. Multi-subsidiary support was limited. The connector generally required a one-to-one relationship between customers in a subsidiary and customers in a Stripe account. The guide recommended unique NetSuite customers per subsidiary. L147–L157\n- The connector represented a customer balance only after use. It created a credit memo for the amount covered by the balance once the invoice was marked paid. Partial balance coverage required a corresponding Stripe charge for the remainder. An open invoice with an outstanding amount received no credit memo. L159–L173\n- After a price downgrade, unused credit carried forward to future invoices as a Stripe Customer Balance item. An implementation partner could enable `Global item for customer balance` to use a dedicated item for all balance credits and post discounts to a specific general ledger account. L175–L184\n- For a Stripe invoice with a negative total, the connector created a NetSuite invoice with **every line item set to zero**. It represented the negative amount as customer balance when that balance was used on subsequent invoices. L186–L190\n- Separately, Stripe recommended customer-configured Accounts v2 objects for most use cases. The guide described Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview participants had to specify a preview version in code. Joining required enabling `Reusable payment methods for Global Payouts` in Dashboard account previews. The guide did not present Accounts v2 as a connector prerequisite. L9–L17",
+          "concept_note": "Connector guide to NetSuite customer creation, matching, broken-link recovery and accounting for Stripe customer balances and negative invoices.",
+          "warnings": [
+            "The guide described both first-transaction creation by default and customer creation for unpaid signups without explaining which timing configuration applied to those signups. L35–L46"
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-stripe-customers-netsuite",
+          "start": 1798274525.545795,
+          "end": 1798274542.948989,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 17.403193950653076,
+          "bytes": 35280,
+          "usage": {
+            "input_tokens": 26168,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 235,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "2020068ad8d5213f9461c066401cf3a347f1c4a6cc1b512fb2384e151d632488",
+          "session_sha256": "4bad6834439e18ab406fdbe37d54dc5990e35e68a15d356c66aa7ec04a5520c2",
+          "answer_sha256": "638291de4bf926cd4cfcc010360de4cbe2fd3af5fd556516adffa801b1163f9c"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-stripe-customers-netsuite",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately reflects the complete capture, including the unresolved signup timing ambiguity, partner-controlled settings, matching requirements, metadata failure and recovery paths, merge behavior and subsidiary limitations. It preserves the paid-invoice and remaining-charge requirements for credit memos. The classification correction is satisfied. A negative-total invoice produces a NetSuite invoice with every line item set to zero, and the negative amount is represented when the balance is used on subsequent invoices. The Accounts v2 recommendation, availability, preview access and version requirements are correctly separated from connector prerequisites. All five quotes match the supplied raw and their locators. The source and reciprocal concept link use the approved destinations and accurately describe the covered topics.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-stripe-customers-netsuite"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-stripe-customers-netsuite",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Customers and customer balances in NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/stripe-customers-netsuite\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-stripe-customers-netsuite-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite synced sent Stripe invoices and associated customers, handled payments from customers with saved Stripe details, and represented customer balances in NetSuite after use. It covered individual customer records, existing customer links and a single global customer.\n\n## Key takeaways and detail locators\n\n- The default was to create or link a customer when syncing the first transaction. The guide also described record creation for signups without payment or accounting impact, without specifying how that case related to the default timing. High signup volumes could overload NetSuite or slow synchronization. An implementation partner could disable `Disable customer events` for immediate creation after Stripe customer creation, or advise on metadata for delayed creation. L17, L35–L46\n- The connector created company records by default. Individuals required first and last names. Metadata could map additional fields, override most mappings or supply defaults. The connector did not automatically update records after creation. For businesses accepting multiple currencies, it added all active NetSuite currencies to Stripe-created NetSuite customers. L48–L77, L90–L98\n- An implementation partner had to enable customer matching in the Stripe app settings. Matching compared full values in configured standard or custom fields, ignored whitespace and capitalization, and excluded leads and contacts. The first match won. With no match, the connector created a unique NetSuite customer by default or used a generic customer if `Global Stripe customer workflow` was enabled. L104–L121\n- Separately, a Stripe customer’s `netsuite_customer_id` metadata could identify an existing NetSuite customer by internal ID. An unresolved ID caused sync failure. Users could link the records manually in the Stripe app’s records synced drawer. L123–L127\n- Matching preserved an existing NetSuite `externalId` and attempted to add the Stripe customer ID to `comments`. If `externalId` was populated and `comments` excluded, the link could be visible only in Stripe. L129–L133\n- A NetSuite merge deleted the source customer and retained the target. Keeping the connector-linked customer as the target preserved the link. If that customer was deleted, enabled matching searched again using the configured fields. Without matching, users had to find the failed record by Stripe ID in the records synced drawer and manually relink it using the surviving customer’s NetSuite internal ID. L135–L145\n- An implementation partner could enable `Enable global customer workflow` to associate all Stripe customers with `Stripe Unallocated Charges` when individual customer data was unnecessary. Charges created without a customer also appeared there. Multi-subsidiary support was limited. The connector generally required a one-to-one relationship between customers in a subsidiary and customers in a Stripe account. The guide recommended unique NetSuite customers per subsidiary. L147–L157\n- The connector represented a customer balance only after use. It created a credit memo for the amount covered by the balance once the invoice was marked paid. Partial balance coverage required a corresponding Stripe charge for the remainder. An open invoice with an outstanding amount received no credit memo. L159–L173\n- After a price downgrade, unused credit carried forward to future invoices as a Stripe Customer Balance item. An implementation partner could enable `Global item for customer balance` to use a dedicated item for all balance credits and post discounts to a specific general ledger account. L175–L184\n- For a Stripe invoice with a negative total, the connector created a NetSuite invoice with **every line item set to zero**. It represented the negative amount as customer balance when that balance was used on subsequent invoices. L186–L190\n- Separately, Stripe recommended customer-configured Accounts v2 objects for most use cases. The guide described Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview participants had to specify a preview version in code. Joining required enabling `Reusable payment methods for Global Payouts` in Dashboard account previews. The guide did not present Accounts v2 as a connector prerequisite. L9–L17\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-customers-netsuite-2026-11-07|use-stripe-apps/netsuite/stripe-customers-netsuite · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "By default, the connector creates a NetSuite customer record when it syncs a Stripe customer’s first transaction.",
+            "location": "L41"
+          },
+          {
+            "text": "The connector uses the first match found, if it finds multiple matches.",
+            "location": "L121"
+          },
+          {
+            "text": "The customer sync fails if the connector can’t find a NetSuite customer with the specified internal ID.",
+            "location": "L127"
+          },
+          {
+            "text": "If the invoice is only partially paid by the customer’s balance, a corresponding Stripe charge for the remaining balance must exist before the connector can create a credit memo.",
+            "location": "L168"
+          },
+          {
+            "text": "The connector handles this scenario by creating an invoice with all line items with a zero amount.",
+            "location": "L188"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-stripe-customers-netsuite",
+              "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-stripe-customers-netsuite]] — Connector guide to NetSuite customer creation, matching, broken-link recovery and accounting for Stripe customer balances and negative invoices.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide described both first-transaction creation by default and customer creation for unpaid signups without explaining which timing configuration applied to those signups. L35–L46"
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-customers-netsuite-2026-11-07.md",
+        "raw_sha256": "05d6bca34b8cbc017efea9d816de36fc28e3d838c4aac060fecbbd4645bcbd92",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "By default, the connector creates a NetSuite customer record when it syncs a Stripe customer’s first transaction.",
+          "line": 41
+        },
+        {
+          "text": "The connector uses the first match found, if it finds multiple matches.",
+          "line": 121
+        },
+        {
+          "text": "The customer sync fails if the connector can’t find a NetSuite customer with the specified internal ID.",
+          "line": 127
+        },
+        {
+          "text": "If the invoice is only partially paid by the customer’s balance, a corresponding Stripe charge for the remaining balance must exist before the connector can create a credit memo.",
+          "line": 168
+        },
+        {
+          "text": "The connector handles this scenario by creating an invoice with all line items with a zero amount.",
+          "line": 188
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-stripe-customers-netsuite",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-customers-netsuite",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-customers-netsuite-2026-11-07.md",
+        "raw_sha256": "05d6bca34b8cbc017efea9d816de36fc28e3d838c4aac060fecbbd4645bcbd92",
+        "complete_lines": [
+          1,
+          197
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-stripe-customers-netsuite.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-reconciliation.md",
+        "concept_sha256": "71ebe2d32800ee088f0ab8dbe923eee8f2ee674bb0e87090b2950e71ba216e50",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

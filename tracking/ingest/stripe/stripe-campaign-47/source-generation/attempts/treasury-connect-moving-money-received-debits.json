@@ -1,0 +1,228 @@
+{
+  "order": {
+    "job_id": "treasury-connect-moving-money-received-debits",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/received-debits",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-11-07.md",
+    "raw_sha256": "05f6f5b25e228e4d0c82f4cb157ac92772a048c108e46c85901423b77cf0e834",
+    "raw_lines": 285,
+    "complete_lines": [
+      1,
+      285
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-money-movement",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-treasury-connect",
+      "source-stripe-api-treasury-received-debits",
+      "source-stripe-api-treasury-received-debits-object",
+      "source-stripe-api-treasury-received-debits-test-mode-create",
+      "source-stripe-api-treasury-received-credits",
+      "source-stripe-connect-account-debits"
+    ],
+    "historical_candidates": [
+      {
+        "prior_url": "https://docs.stripe.com/api/treasury/received_debits",
+        "prior_raw": "raw/stripe-api-treasury-received-debits-2026-11-07.md",
+        "possible_sources": [
+          "wiki/sources/source-stripe-api-treasury-received-debits.md"
+        ]
+      }
+    ],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-moving-money-received-debits",
+          "start": 1798262155.866433,
+          "end": 1798262208.7223701,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 52.855937242507935,
+          "bytes": 49214,
+          "usage": {
+            "input_tokens": 24832,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 937,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "e7049545b8d138af459cfee1cd766890d88aa2701280f83b2ea2237cd46db4d8",
+          "session_sha256": "9ff3df6fed88b9e0d737605abfca6923c096cf8f9886b721cd91a1dbba354c0e",
+          "answer_sha256": "10a716043cfae6ac275b73768b495414b409581a0f83646f4c433d91f517507b"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Receiving ACH or Bacs direct debits requires the `money_manager.capabilities.received_debits.bank_accounts` capability.",
+              "location": "L24"
+            },
+            {
+              "text": "If the third party initiates a debit associated with the mandate, you have one day to cancel the mandate before Stripe schedules the debit and sends the `v2.money_management.received_debit.scheduled` webhook event.",
+              "location": "L43"
+            },
+            {
+              "text": "You can’t cancel or decline a scheduled received debit without canceling the mandate.",
+              "location": "L75"
+            },
+            {
+              "text": "The Debit Disputes API doesn’t support disputing a Bacs GBP direct debit.",
+              "location": "L196"
+            },
+            {
+              "text": "The simulated debit remains `scheduled` for approximately five minutes before transitioning to `succeeded`.",
+              "location": "L241"
+            }
+          ],
+          "title": "Received debits for Treasury for platforms v2",
+          "summary": "The November 7, 2026 Treasury for platforms v2 guide described how platforms could manage third-party debit authorizations for connected accounts, monitor funds pulled from financial accounts, dispute received debits and simulate them in a sandbox. Its API examples used `2026-10-28.preview` (L7–L24, L26–L43, L130–L142, L194–L210, L235–L256).",
+          "details": "- The guide covered Issuing card spending, ACH and direct debit pulls into external accounts, and top-ups from a platform’s financial account into its own Stripe payments balance. ACH was US-only with access by request. UK direct debit access required contacting support (L9–L20).\n- For ACH or Bacs direct debits, platforms had to request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete any requirements Stripe returned (L22–L24).\n- Mandate management was scoped to GB. After a third party established authorization, Stripe created a `ReceivedDebitMandate` and sent a creation event. Platforms could use the event’s mandate ID to review the originator. Mandate calls on behalf of a connected account required its ID in `Stripe-Account` (L26–L43, L77–L97).\n- The guide allowed one day after the third party initiated a debit to cancel the mandate before scheduling. It also said the owner could end authorization at any time and that cancellation while a debit was still `scheduled` prevented completion. A scheduled debit could not be canceled or declined individually. Further debits required new authorization. Cancellation moved through `pending_cancellation` to `canceled`, confirmed by webhook (L43, L67–L84).\n- Subsequent authorized debits automatically entered `scheduled`. `settles_at` indicated expected arrival, after which the debit could succeed or fail. The webhook table also described returns after success and scoped `received_debit.pending` and `received_debit.canceled` to Issuing card spending (L67, L268–L285).\n- Monitoring covered GB and the US. Platforms could retrieve debits by ID and filter lists by creation date. UK users could also filter by `received_debit_mandate`. Debit, dispute and sandbox helper examples used `Stripe-Context` (L130–L142, L183–L191, L200–L232, L243–L247).\n- To initiate an eligible dispute, the guide directed platforms to create a `DebitDispute` within the window given by `dispute_details.dispute_window_closes_at`. Bacs GBP direct debit disputes required contacting support because the Debit Disputes API did not support them (L194–L210).\n- Third parties initiated real direct debits against financial addresses, so platforms could not create them through the API in live mode. The sandbox helper’s `accepted` response confirmed simulation acceptance. Insufficient funds could trigger a test failure. For simulated Bacs GBP debits, the helper also created a mandate and the guide described approximately five minutes in `scheduled` before success (L235–L265).",
+          "concept_note": "November 2026 Treasury for platforms v2 preview guide to connected-account received debits, GB mandates, disputes and sandbox simulations.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-moving-money-received-debits",
+          "start": 1798262208.727082,
+          "end": 1798262243.59654,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 34.869457960128784,
+          "bytes": 51383,
+          "usage": {
+            "input_tokens": 24984,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 163,
+            "reasoning_output_tokens": 31
+          },
+          "prompt_sha256": "a652d47aee388f61bba1adce20a82d051b6e6c203507ca43db642a645db8e5a9",
+          "session_sha256": "b15b06ff2a28556e111a89cbebff357f0cd764f3ebfdebca2bc6a1748d093733",
+          "answer_sha256": "21392f4ffbee7b5fe71063c3961047eaa4b6e0c58c5873c9246b0ff7a05f1f92"
+        },
+        "result": {
+          "job_id": "treasury-connect-moving-money-received-debits",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the dated v2 preview guide, including regional access, capability requirements, distinct account headers, both mandate cancellation timing statements, the Bacs GBP dispute exception, Issuing-specific events and sandbox simulation limits. All five quotes match the supplied raw. The separate source and reciprocal Overview link correctly distinguish this workflow from legacy Treasury v1.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-moving-money-received-debits"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-moving-money-received-debits",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Received debits for Treasury for platforms v2\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms v2 guide described how platforms could manage third-party debit authorizations for connected accounts, monitor funds pulled from financial accounts, dispute received debits and simulate them in a sandbox. Its API examples used `2026-10-28.preview` (L7–L24, L26–L43, L130–L142, L194–L210, L235–L256).\n\n## Key takeaways and detail locators\n\n- The guide covered Issuing card spending, ACH and direct debit pulls into external accounts, and top-ups from a platform’s financial account into its own Stripe payments balance. ACH was US-only with access by request. UK direct debit access required contacting support (L9–L20).\n- For ACH or Bacs direct debits, platforms had to request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete any requirements Stripe returned (L22–L24).\n- Mandate management was scoped to GB. After a third party established authorization, Stripe created a `ReceivedDebitMandate` and sent a creation event. Platforms could use the event’s mandate ID to review the originator. Mandate calls on behalf of a connected account required its ID in `Stripe-Account` (L26–L43, L77–L97).\n- The guide allowed one day after the third party initiated a debit to cancel the mandate before scheduling. It also said the owner could end authorization at any time and that cancellation while a debit was still `scheduled` prevented completion. A scheduled debit could not be canceled or declined individually. Further debits required new authorization. Cancellation moved through `pending_cancellation` to `canceled`, confirmed by webhook (L43, L67–L84).\n- Subsequent authorized debits automatically entered `scheduled`. `settles_at` indicated expected arrival, after which the debit could succeed or fail. The webhook table also described returns after success and scoped `received_debit.pending` and `received_debit.canceled` to Issuing card spending (L67, L268–L285).\n- Monitoring covered GB and the US. Platforms could retrieve debits by ID and filter lists by creation date. UK users could also filter by `received_debit_mandate`. Debit, dispute and sandbox helper examples used `Stripe-Context` (L130–L142, L183–L191, L200–L232, L243–L247).\n- To initiate an eligible dispute, the guide directed platforms to create a `DebitDispute` within the window given by `dispute_details.dispute_window_closes_at`. Bacs GBP direct debit disputes required contacting support because the Debit Disputes API did not support them (L194–L210).\n- Third parties initiated real direct debits against financial addresses, so platforms could not create them through the API in live mode. The sandbox helper’s `accepted` response confirmed simulation acceptance. Insufficient funds could trigger a test failure. For simulated Bacs GBP debits, the helper also created a mandate and the guide described approximately five minutes in `scheduled` before success (L235–L265).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-11-07|treasury/connect/moving-money/received-debits · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Receiving ACH or Bacs direct debits requires the `money_manager.capabilities.received_debits.bank_accounts` capability.",
+            "location": "L24"
+          },
+          {
+            "text": "If the third party initiates a debit associated with the mandate, you have one day to cancel the mandate before Stripe schedules the debit and sends the `v2.money_management.received_debit.scheduled` webhook event.",
+            "location": "L43"
+          },
+          {
+            "text": "You can’t cancel or decline a scheduled received debit without canceling the mandate.",
+            "location": "L75"
+          },
+          {
+            "text": "The Debit Disputes API doesn’t support disputing a Bacs GBP direct debit.",
+            "location": "L196"
+          },
+          {
+            "text": "The simulated debit remains `scheduled` for approximately five minutes before transitioning to `succeeded`.",
+            "location": "L241"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-moving-money-received-debits",
+              "target_path": "wiki/concepts/stripe-money-management-v2.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Overview",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-received-debits]] — November 2026 Treasury for platforms v2 preview guide to connected-account received debits, GB mandates, disputes and sandbox simulations.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-11-07.md",
+        "raw_sha256": "05f6f5b25e228e4d0c82f4cb157ac92772a048c108e46c85901423b77cf0e834",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Receiving ACH or Bacs direct debits requires the `money_manager.capabilities.received_debits.bank_accounts` capability.",
+          "line": 24
+        },
+        {
+          "text": "If the third party initiates a debit associated with the mandate, you have one day to cancel the mandate before Stripe schedules the debit and sends the `v2.money_management.received_debit.scheduled` webhook event.",
+          "line": 43
+        },
+        {
+          "text": "You can’t cancel or decline a scheduled received debit without canceling the mandate.",
+          "line": 75
+        },
+        {
+          "text": "The Debit Disputes API doesn’t support disputing a Bacs GBP direct debit.",
+          "line": 196
+        },
+        {
+          "text": "The simulated debit remains `scheduled` for approximately five minutes before transitioning to `succeeded`.",
+          "line": 241
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-moving-money-received-debits",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/received-debits",
+        "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-11-07.md",
+        "raw_sha256": "05f6f5b25e228e4d0c82f4cb157ac92772a048c108e46c85901423b77cf0e834",
+        "complete_lines": [
+          1,
+          285
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-moving-money-received-debits.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-money-management-v2.md",
+        "concept_sha256": "fa92d11e2dfc10a2960694e2c3717c0e6d4522f586906ea0bb59afecff69ccb1",
+        "anchor": "Overview",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

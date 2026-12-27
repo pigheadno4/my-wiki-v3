@@ -125,6 +125,11 @@ The May 2026 fleet guide describes Dashboard location controls and the currency-
 
 ## Sources
 
+- [[source-stripe-terminal-collect-tips#November 2026 · terminal/features/collecting-tips/overview]] — November 2026 Terminal overview comparing tipping methods, capture requirements, reader-specific markets and integrations, and payment records.
+
+> [!warning] Contradiction
+> The April 27, 2026 overview required manual capture for both methods. The November 7, 2026 comparison allowed automatic or manual capture for on-reader tipping and required manual capture for on-receipt tipping. See [[source-stripe-terminal-collect-tips#November 2026 · terminal/features/collecting-tips/overview]].
+
 - [[source-stripe-terminal-collect-tips]] — overview: method comparison, country availability, API behavior tables
 - [[source-stripe-terminal-on-reader-tipping]] — April and November on-reader guides with the payment flow, configuration, overrides, and dated availability.
 - [[source-stripe-terminal-on-receipt-tipping]] — detailed on-receipt guide: overcapture flow, limits, eligible MCCs, fallback options

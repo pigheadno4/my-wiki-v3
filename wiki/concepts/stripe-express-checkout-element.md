@@ -296,6 +296,8 @@ The separately collected `@stripe/stripe-js@10.0.0` Endive baseline removes `Str
 
 ## Sources
 
+- [[source-stripe-express-checkout-element-migration#November 2026 · stripe-js/elements/payment-request-button]] — November 2026 Payment Request Button deprecation notice and Express Checkout replacement guides for Apple Pay, Google Pay, and Link.
+
 - [[source-github-react-stripe-js]] - version-qualified React 7.0.0 Payment Request Button removal and retained Express Checkout wrapper
 - [[source-stripe-express-checkout-element]] — April and November overview captures for built-in methods, qualified Firefox/webview matrix, custom buttons, styling, and dated availability events
 - [[source-stripe-express-checkout-element-accept-payment]] — full integration guide: both API paths, customer detail collection, wallet events, testing, Connect

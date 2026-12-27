@@ -32,3 +32,7 @@ Before launch, submit marketing and interface materials for Stripe and partner-b
 ## Raw Sources
 
 - [[raw/stripe-issuing-commercial-compliance-2026-11-07|November 7, 2026 capture]]
+
+## Related raw API references
+
+- [[raw/stripe-treasury-connect-legacy-v1-compliance-2026-11-07|treasury/connect/legacy/v1/compliance · 2026-11-07]] — US commercial Treasury for platforms (legacy v1) and Issuing marketing, onboarding and compliance guidelines for Connect platforms.

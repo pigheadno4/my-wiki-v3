@@ -17,6 +17,9 @@ The November 7, 2026 Stripe reference defines the `apps.secret` object. Its `nam
 
 ## Scope, payload, and deletion
 
+> [!warning] Contradiction
+> The guide’s uploaded-app access statement at L23 conflicts with its own access restriction at L9 and the Secret Store family reference’s statement that other apps cannot view an app’s secrets. See [[source-stripe-apps-store-secrets]] for the November 7, 2026 evidence. The isolation statement appears in the Secret Store family reference at line 27, cited below under Secret Store scope and app isolation.
+
 The reference describes `payload` as the nullable plaintext secret value. It is omitted by default and available through the documented `expand` request parameter. Requests from UI extensions can access only account-scoped secrets or secrets scoped to the extension user's own identity (raw lines 46–50).
 
 `expires_at` is the nullable Unix timestamp after which the secret is deleted. `deleted: true` indicates deletion. `livemode` distinguishes live and test objects (raw lines 34–41). The object reference is the source for these field semantics. Consult the endpoint references for operation-specific requests.

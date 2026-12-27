@@ -60,6 +60,12 @@ Use **Manage locations** to edit the account’s default configuration or create
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-fleet-display-settings-2026-11-07|terminal/fleet/display-settings · 2026-11-07]] — Stripe Terminal smart reader fleet brightness and display timeouts in the Dashboard and API
+  - Dashboard `?dashboard-or-api=dashboard` (uncollected)
+  - API `?dashboard-or-api=api` (uncollected)
+
 - [[raw/stripe-terminal-fleet-configurations-overview-2026-11-07|November 7, 2026 Dashboard and API variant index]] — navigation to separately linked variants
 - [[raw/stripe-api-terminal-configuration-list-2026-11-07|November 7, 2026 List Configurations]] — account-default filter, lines 41–42
 - [[raw/stripe-api-terminal-configuration-retrieve-2026-11-07|November 7, 2026 Retrieve Configuration]] — single-object lookup, lines 5–7

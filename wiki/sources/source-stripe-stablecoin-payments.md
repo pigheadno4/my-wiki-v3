@@ -24,6 +24,9 @@ The November overview lists USD presentment and other presentment currencies in 
 
 ## Direct checkout tokens and networks
 
+> [!warning] Contradiction
+> The November direct checkout guide listed USDP as an asset and included Polygon among the networks for USDC. The availability matrix listed OUSD, omitted USDP and did not list Polygon for USDC. The direct guide’s private-preview qualifications still apply to checkout. The difference does not establish removal or general access. See [[source-stripe-stablecoins-availability]] for the November 7, 2026 evidence.
+
 | Token | May 1, 2026 overview | November 7, 2026 overview |
 | --- | --- | --- |
 | USDC | Ethereum, Solana, Polygon, Base | Tempo, Ethereum, Solana, Polygon, Base |

@@ -1,0 +1,224 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-payment-linker-setup",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/payment-linker-setup",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-payment-linker-setup-2026-11-07.md",
+    "raw_sha256": "4d9fd50004e9c95b0f21f76ed4cd19a227f343b5560d2adc005a37016df9bd2e",
+    "raw_lines": 275,
+    "complete_lines": [
+      1,
+      275
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite-payments",
+      "stripe-netsuite",
+      "stripe-netsuite-reconciliation",
+      "stripe-app-integrations",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-setup-intents",
+      "stripe-terminal-apps-on-devices"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-apps",
+      "source-stripe-api-apps-installs",
+      "source-stripe-api-apps-installs-create",
+      "source-stripe-api-apps-installs-list",
+      "source-stripe-api-apps-installs-retrieve"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-payment-linker-setup",
+          "start": 1798274434.639363,
+          "end": 1798274468.3084302,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 33.66906714439392,
+          "bytes": 31091,
+          "usage": {
+            "input_tokens": 20527,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1157,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "7042b4fd945d74200d4c33311692d2c4d2225a2c0d6a98a1c77d31a1d4947861",
+          "session_sha256": "be6cd899b35d9237d16dce02514a242fc43251d81a5e6504e997b01e0b096482",
+          "answer_sha256": "bd4cdc3f05f3b1b0366686c1368716ff85bb2bf4931944d52a98454d1c3b892a"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The Up-front Invoice Capture and Up-front Sales Order Capture workflows support mapping either the PaymentIntent or charge ID to the `Stripe Associated Charge ID` field.",
+              "location": "L202"
+            },
+            {
+              "text": "Leave **Test Mode** selected for a Stripe sandbox or a legacy test mode sandbox.",
+              "location": "L114"
+            },
+            {
+              "text": "The script that captures the funds on the PaymentIntent triggers when the invoice matches the saved search criteria and you select **Capture Funds**.",
+              "location": "L146"
+            },
+            {
+              "text": "SCN creates the customer payment that’s applied to the invoice.",
+              "location": "L146"
+            },
+            {
+              "text": "Invoice option: customer payment created and applied to sales order",
+              "location": "L182"
+            }
+          ],
+          "title": "Payment Linker workflow setup for NetSuite",
+          "summary": "The November 7, 2026 setup guide described how the Stripe Connector for NetSuite (SCN) used the Stripe Connector Add-ons bundle `502910`, a saved search and SuiteScript to match up-front payments or capture authorizations against NetSuite invoices and sales orders. It covered external e-commerce and billing integrations and SCN’s Sales Order Payment Page. SuiteSync migration had separate instructions. (L7–L15, L31–L35)",
+          "details": "- **Record creation and IDs.** For website orders, a third-party or custom integration had to create the NetSuite transaction. Except for Sales Order Payment Page authorization, the implementer had to maintain a process to populate `Stripe Associated Charge ID` (`custbody_suitesync_authorization_code`) during record creation or through a later upsert. Both up-front workflows accepted a PaymentIntent or charge ID. SCN applied a customer payment to an invoice or related a customer deposit to a sales order. (L31–L33, L186–L202)\n- **Saved search.** The template defaulted to open invoices. Type and status could change, but the search had to retain main-line records only, a populated Stripe Associated Charge ID, an empty Stripe Last Modified field and a memo excluding `Stripe Add-on Error`. Both up-front workflows could share a search and deployment on one schedule. Stripe recommended a separate deployment for authorization capture. (L43–L45, L63–L88)\n- **Authorization capture.** For external e-commerce authorizations, the integration had to pass the PaymentIntent ID to the sales order. With **Capture Funds** selected, the script captured against that PaymentIntent when the order or resulting invoice matched the search. For invoice capture, the invoice form had to include the ID field so it could inherit the order’s value. SCN used the resulting charge ID for the deposit or payment. (L34, L122–L130, L146–L148, L204)\n- **Sales Order Payment Page.** The team had to enable the page in SCN, configure authorization capture and select **Stripe Authorize Only** on each applicable order. The customer authorized the payment, and scripts populated the PaymentIntent ID automatically. A search restricted to those orders needed the authorization flag set to true. Without the flag, the page captured up front and created an order deposit without requiring Payment Linker. (L154–L181)\n\n> [!warning] Contradiction\n> The Sales Order Payment Page process table said the invoice option applied the customer payment to the sales order (L182). The workflow description and capture instructions said it applied to the invoice (L35, L130, L146). The guide did not resolve the discrepancy.\n\n- **Sync timing.** SCN initiated sync immediately by default. If the transaction ID was missing at that point, SCN treated the payment as an unapplied customer payment. The guide advised reviewing allowlisting or denylisting under **App Settings → General** to accommodate the time needed to populate the ID. (L210–L212)\n- **Deployment and environment.** The deployment had to reference the saved search. A default Stripe account was optional. For daily runs every 15 minutes across the full day, the start time had to be midnight. A later start limited runs to the remaining interval through 11:45 pm. **Test Mode** selected the Stripe API key and had to remain checked for Stripe sandboxes and legacy test mode sandboxes. In NetSuite production, it was to be cleared only for a live mode Stripe account. Deployment was the final workflow trigger, so production timing mattered. (L96–L116, L218–L233)\n- **Up-front validation.** The guide described testing with a matching transaction and a Stripe test payment for the same amount, saving the charge ID on the NetSuite record, then waiting for the scheduled run or using **Save and Execute** for a single event. It advised checking for the applied payment record within about three minutes after the script ran. (L235–L265)",
+          "concept_note": "NetSuite Payment Linker setup guide covering up-front payment matching, authorization capture, deployment and testing.",
+          "warnings": [
+            "The Sales Order Payment Page invoice option names conflicting payment destinations at L182 and L35, L130 and L146."
+          ],
+          "concept_warning": "The Payment Linker guide’s invoice option lists the sales order as the payment destination at L182, while L35, L130 and L146 specify the invoice."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-payment-linker-setup",
+          "start": 1798274468.3145669,
+          "end": 1798274483.2137558,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 14.899188995361328,
+          "bytes": 35559,
+          "usage": {
+            "input_tokens": 21655,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 178,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "1cdac4f569db95dcb2ca5cc1712b28650704b147a4bff53c1d134589c437af29",
+          "session_sha256": "cf7f2573cdacfe35ee624d3347f559c419a49fa3600d45bd132f53d14e2c9295",
+          "answer_sha256": "e9f9a7f31bc1d00a56ae90a4c3be4dfa9d4358e9714fe3642b5c46e1b3a82b3e"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-payment-linker-setup",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately distinguishes the integration’s responsibilities, the customer’s authorization, the Payment Linker script’s capture triggers and SCN’s record creation. It preserves the required search criteria, workflow-specific IDs, automatic population exception, sync timing risk, deployment safeguards and up-front testing scope. The dated guide and bundle ID are correctly identified without implying current availability or account eligibility. All five quotes match the supplied capture. Both the source and the proposed concept update preserve the unresolved invoice payment destination conflict. The reciprocal links and proposed Sources placement match the approved routes.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-payment-linker-setup"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-payment-linker-setup",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Payment Linker workflow setup for NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/payment-linker-setup\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-payment-linker-setup-2026-11-07.md\"\ntags: [stripe, netsuite-payments]\n---\n\n## Overview\n\nThe November 7, 2026 setup guide described how the Stripe Connector for NetSuite (SCN) used the Stripe Connector Add-ons bundle `502910`, a saved search and SuiteScript to match up-front payments or capture authorizations against NetSuite invoices and sales orders. It covered external e-commerce and billing integrations and SCN’s Sales Order Payment Page. SuiteSync migration had separate instructions. (L7–L15, L31–L35)\n\n## Key takeaways and detail locators\n\n- **Record creation and IDs.** For website orders, a third-party or custom integration had to create the NetSuite transaction. Except for Sales Order Payment Page authorization, the implementer had to maintain a process to populate `Stripe Associated Charge ID` (`custbody_suitesync_authorization_code`) during record creation or through a later upsert. Both up-front workflows accepted a PaymentIntent or charge ID. SCN applied a customer payment to an invoice or related a customer deposit to a sales order. (L31–L33, L186–L202)\n- **Saved search.** The template defaulted to open invoices. Type and status could change, but the search had to retain main-line records only, a populated Stripe Associated Charge ID, an empty Stripe Last Modified field and a memo excluding `Stripe Add-on Error`. Both up-front workflows could share a search and deployment on one schedule. Stripe recommended a separate deployment for authorization capture. (L43–L45, L63–L88)\n- **Authorization capture.** For external e-commerce authorizations, the integration had to pass the PaymentIntent ID to the sales order. With **Capture Funds** selected, the script captured against that PaymentIntent when the order or resulting invoice matched the search. For invoice capture, the invoice form had to include the ID field so it could inherit the order’s value. SCN used the resulting charge ID for the deposit or payment. (L34, L122–L130, L146–L148, L204)\n- **Sales Order Payment Page.** The team had to enable the page in SCN, configure authorization capture and select **Stripe Authorize Only** on each applicable order. The customer authorized the payment, and scripts populated the PaymentIntent ID automatically. A search restricted to those orders needed the authorization flag set to true. Without the flag, the page captured up front and created an order deposit without requiring Payment Linker. (L154–L181)\n\n> [!warning] Contradiction\n> The Sales Order Payment Page process table said the invoice option applied the customer payment to the sales order (L182). The workflow description and capture instructions said it applied to the invoice (L35, L130, L146). The guide did not resolve the discrepancy.\n\n- **Sync timing.** SCN initiated sync immediately by default. If the transaction ID was missing at that point, SCN treated the payment as an unapplied customer payment. The guide advised reviewing allowlisting or denylisting under **App Settings → General** to accommodate the time needed to populate the ID. (L210–L212)\n- **Deployment and environment.** The deployment had to reference the saved search. A default Stripe account was optional. For daily runs every 15 minutes across the full day, the start time had to be midnight. A later start limited runs to the remaining interval through 11:45 pm. **Test Mode** selected the Stripe API key and had to remain checked for Stripe sandboxes and legacy test mode sandboxes. In NetSuite production, it was to be cleared only for a live mode Stripe account. Deployment was the final workflow trigger, so production timing mattered. (L96–L116, L218–L233)\n- **Up-front validation.** The guide described testing with a matching transaction and a Stripe test payment for the same amount, saving the charge ID on the NetSuite record, then waiting for the scheduled run or using **Save and Execute** for a single event. It advised checking for the applied payment record within about three minutes after the script ran. (L235–L265)\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-payment-linker-setup-2026-11-07|use-stripe-apps/netsuite/payment-linker-setup · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "The Up-front Invoice Capture and Up-front Sales Order Capture workflows support mapping either the PaymentIntent or charge ID to the `Stripe Associated Charge ID` field.",
+            "location": "L202"
+          },
+          {
+            "text": "Leave **Test Mode** selected for a Stripe sandbox or a legacy test mode sandbox.",
+            "location": "L114"
+          },
+          {
+            "text": "The script that captures the funds on the PaymentIntent triggers when the invoice matches the saved search criteria and you select **Capture Funds**.",
+            "location": "L146"
+          },
+          {
+            "text": "SCN creates the customer payment that’s applied to the invoice.",
+            "location": "L146"
+          },
+          {
+            "text": "Invoice option: customer payment created and applied to sales order",
+            "location": "L182"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-payment-linker-setup",
+              "target_path": "wiki/concepts/stripe-netsuite-payments.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-payment-linker-setup]] — NetSuite Payment Linker setup guide covering up-front payment matching, authorization capture, deployment and testing.\n\n> [!warning] Contradiction\n> The Payment Linker guide’s invoice option lists the sales order as the payment destination at L182, while L35, L130 and L146 specify the invoice. See [[source-stripe-use-stripe-apps-netsuite-payment-linker-setup]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The Sales Order Payment Page invoice option names conflicting payment destinations at L182 and L35, L130 and L146."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-payment-linker-setup-2026-11-07.md",
+        "raw_sha256": "4d9fd50004e9c95b0f21f76ed4cd19a227f343b5560d2adc005a37016df9bd2e",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "The Up-front Invoice Capture and Up-front Sales Order Capture workflows support mapping either the PaymentIntent or charge ID to the `Stripe Associated Charge ID` field.",
+          "line": 202
+        },
+        {
+          "text": "Leave **Test Mode** selected for a Stripe sandbox or a legacy test mode sandbox.",
+          "line": 114
+        },
+        {
+          "text": "The script that captures the funds on the PaymentIntent triggers when the invoice matches the saved search criteria and you select **Capture Funds**.",
+          "line": 146
+        },
+        {
+          "text": "SCN creates the customer payment that’s applied to the invoice.",
+          "line": 146
+        },
+        {
+          "text": "Invoice option: customer payment created and applied to sales order",
+          "line": 182
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-payment-linker-setup",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/payment-linker-setup",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-payment-linker-setup-2026-11-07.md",
+        "raw_sha256": "4d9fd50004e9c95b0f21f76ed4cd19a227f343b5560d2adc005a37016df9bd2e",
+        "complete_lines": [
+          1,
+          275
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-payment-linker-setup.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-payments.md",
+        "concept_sha256": "c6743349cba3ecc875f430cd4c4d96444a3b01dee07e0d1912469e4044ca0a66",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

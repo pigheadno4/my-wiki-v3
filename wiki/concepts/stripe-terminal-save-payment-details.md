@@ -134,6 +134,13 @@ When saving card details in-person, merchants must:
 
 ## Sources
 
+- [[source-stripe-terminal-save-payment-details#November 2026 · terminal/features/saving-payment-details/overview]] — November 2026 Terminal overview of in-person card and NFC wallet saving, conditional generated-card creation, online reuse, fingerprints and consent.
+
+> [!warning] Contradiction
+> The earlier source summary presents generated-card creation as unconditional. The November overview qualifies it as possible in most cases (L20). See [[source-stripe-terminal-save-payment-details#November 2026 · terminal/features/saving-payment-details/overview]].
+
+- [[source-stripe-terminal-features-saving-payment-details-tap-on-consumer-device]] — November 2026 early-access guide to saving and verifying card details on a customer’s phone without a payment.
+
 - [[source-stripe-terminal-save-payment-details]] — overview: generated_card mechanism, off-session, fingerprints, compliance
 - [[source-stripe-terminal-save-directly]] — SetupIntent guide captured 2026-05-01, with the 2026-11-07 platform variant index linked for navigation.
 - [[source-stripe-terminal-js-sdk-reference]] — JavaScript SDK SetupIntent methods and the separate `readReusableCard()` warning

@@ -68,6 +68,11 @@ Merchant is responsible for network compliance. Most networks restrict to card-n
 
 ## Sources
 
+- [[source-stripe-terminal-features-multicapture]] — November 2026 Terminal early-access guide to card-present multicapture eligibility, authorization windows and server-side capture limits.
+
+> [!warning] Contradiction
+> The May online guide's online-only scope and 50-capture total do not cover the November Terminal early-access guide, which documented card-present payments and up to 50 non-final captures plus one final capture. See [[source-stripe-terminal-features-multicapture]].
+
 - [[source-stripe-multicapture]] — May 2026 full web guide for hosted Checkout, embedded Checkout and direct PaymentIntents. November 2026 adds a variant index.
 - [[source-stripe-payment-line-items-flexible]] — multicapture with payment line items (aggregation rules)
 - [[source-stripe-flexible-features-migration]] — 2026-05-11 full beta-to-GA migration guide for the dated version header, full-remaining-amount error, event switch and uncaptured-funds representation; November capture is variant navigation only

@@ -181,6 +181,8 @@ Displayed example (see the calculation warning above) — raw 59%, deduplicated 
 
 ## Sources
 
+- [[source-stripe-strong-customer-authentication-connect-platforms]] — November 2026 Connect SCA migration guide covering charge-specific EEA criteria, settlement and transfer parameters, Radar rules, shared payment permissions and connected-account responsibilities.
+
 - [[source-stripe-payments-electronic-commerce-indicator]] — November 2026 guide to Visa and Mastercard authorization-response ECI, including wallet payments, 3DS downgrades and fraud-dispute evidence.
 
 - [[source-stripe-3ds-sigma-query#November 2026 · payment-authentication/writing-queries]] — November 7, 2026 Sigma guide to 3DS attempts, SCA exemptions and retry grouping. The four success outcomes apply to the setup example. Its printed SQL doubles the final-attempt success fraction, so the displayed 59% to 80% comparison does not isolate the effect of deduplication.

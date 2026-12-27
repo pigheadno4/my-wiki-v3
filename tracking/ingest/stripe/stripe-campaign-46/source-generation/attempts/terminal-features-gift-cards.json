@@ -1,0 +1,223 @@
+{
+  "order": {
+    "job_id": "terminal-features-gift-cards",
+    "canonical_url": "https://docs.stripe.com/terminal/features/gift-cards",
+    "raw_path": "raw/stripe-terminal-features-gift-cards-2026-11-07.md",
+    "raw_sha256": "c70ae92ca84affeb6877455f47b764d466f2b8f64af9fde9bb916207f931d48e",
+    "raw_lines": 575,
+    "complete_lines": [
+      1,
+      575
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-terminal-gift-cards",
+      "stripe-terminal",
+      "stripe-payment-intents",
+      "stripe-connect-transfers",
+      "stripe-gift-cards",
+      "stripe-terminal-refunds"
+    ],
+    "sources": [
+      "source-stripe-terminal-overview",
+      "source-stripe-payments-gift-cards",
+      "source-stripe-payments-gift-cards-operations",
+      "source-stripe-payments-gift-cards-decline-codes",
+      "source-stripe-api-terminal-readers-activate-gift-card",
+      "source-stripe-api-terminal-readers-cashout-gift-card"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "terminal-features-gift-cards",
+          "start": 1797948459.904406,
+          "end": 1797948509.48604,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 49.58163404464722,
+          "bytes": 40648,
+          "usage": {
+            "input_tokens": 26731,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1508,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "17ca6a1a4b7e3e44e3238433e0e12f7ef1d376d03b1e2cb0d77220094f2813d7",
+          "session_sha256": "9a7f46a649390b1c6991a21393452a92ae67489881adda0adf763a9febdce8b1",
+          "answer_sha256": "70b48e376aaaf442dd01d9d0a6367a4f3612cdeb1906d9431937e975e6630f29"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "All API requests require a preview API version header. You must include `Stripe-Version: 2026-02-25.preview` in every request",
+              "location": "L38"
+            },
+            {
+              "text": "Balance checks on inactive cards return a successful operation with a zero balance. All other operations on inactive cards fail with the `card_not_activated` decline code.",
+              "location": "L61"
+            },
+            {
+              "text": "SVS returns `previous_balance` only for `cashout` operations.",
+              "location": "L63"
+            },
+            {
+              "text": "Omitting `balance` doesn’t cause an immediate validation error. Balance requirements vary by gift card brand, so validation happens after the cardholder swipes.",
+              "location": "L87"
+            },
+            {
+              "text": "If the gift card has insufficient funds and partial authorization isn’t enabled (or set to `never`), the payment fails.",
+              "location": "L419"
+            }
+          ],
+          "title": "Accept gift card payments with Terminal",
+          "summary": "The November 7, 2026 Terminal guide documented a US-only private preview for accepting and managing third-party closed-loop magnetic stripe gift cards from Stored Value Solutions (SVS). It covered reader operations, PaymentIntent redemption, Connect settlement, sandbox testing and error handling. Redemption settled outside Stripe and moved no funds on Stripe.",
+          "details": "- The guide listed swipe-capable Stripe Reader S700/S710, Stripe Reader T600, BBPOS WisePOS E and Verifone devices. Access requests went to an Account Executive or terminal-gift-cards@stripe.com with the use case, device and integration type, provider, countries and estimated annual volume. Provider onboarding through Sales and `Stripe-Version: 2026-02-25.preview` on every API request were required (L9–19, L28–38).\n- Gift card payment methods could neither be attached to a `Customer` nor saved. The Refunds endpoint returned an error for gift card PaymentIntents. Manual refunds required reloading the original card or activating a new one. Operations could be retrieved individually by ID but could not be listed (L40–44).\n- The provider and program governed load amounts, balance limits, denominations and expiration. A card past its expiration date could remain usable if the provider honored it. Stripe imposed no separate balance cap. Activation or reload above the provider maximum failed with `invalid_amount` (L46–55, L562–564).\n- For activation, balance checks, reloads and cashout, the integration requested a reader action and the cardholder swiped. An initial `in_progress` response indicated pending work. The integration polled the reader or listened for `terminal.reader.action_succeeded`, then retrieved the completed action and expanded its `gift_card_operation`. Omitting the activation `balance` deferred brand-specific validation until after the swipe. Cashout reduced the full remaining balance to zero (L66–138, L140–199, L201–267, L269–333).\n\n> [!warning] Contradiction\n> The activation instructions required activation before balance checks (L77), while the SVS rules described successful zero-balance checks on inactive cards and `card_not_activated` for all other operations on inactive cards (L61). The SVS rules also limited `previous_balance` to cashout (L63), while the reload instructions and example included it for an SVS reload (L205–210, L236–259).\n\n- The back end could request a void of an activation, reload or cashout within 24 hours. The provider could reject a void when later activity depended on the operation. Rejection left the original operation in effect (L335–345).\n- Redemption used `gift_card` in the PaymentIntent’s `allowed_payment_method_types`, optionally alongside `card_present`. The reader’s `process_payment_intent` collected and confirmed the payment with the brand in `process_config[gift_card_brand]`. The guide described a confirmed gift card payment returning a `PaymentRecord` instead of a `Charge` (L347–413).\n- SVS authorized the available balance when the requested amount exceeded it. The guide instructed integrations to set `payment_method_options[gift_card][request_partial_authorization]` to `if_available` for SVS. With the default `never`, insufficient funds caused the payment to fail despite the provider’s authorization behavior. For partial success, the PaymentRecord’s `amount_authorized` was below `amount_requested`, and the remaining amount required a second payment method (L62, L371, L415–455).\n- When the connected account held the provider relationship, Connect platforms passed its ID in `on_behalf_of` for all non-payment operations and on the PaymentIntent for redemption. Platforms needing to settle separately used a transfer for funds held on Stripe or managed settlement outside Stripe for externally held funds. The guide directed platforms to Account Debits for gift card usage fees (L457–470).\n- Simulated reader testing required provider sandbox credentials and the provider’s own test track2 data. The `present_payment_method` helper made an actual request to the provider sandbox. The guide showed simulated swipes after starting a non-payment operation or processing a redemption PaymentIntent. SVS sandbox `payment_reference` values were not unique per transaction (L64, L472–545).\n- The guide called for `terminal.reader.action_succeeded` and `terminal.reader.action_failed` subscriptions. The reader payload included `gift_card` and `gift_card_operation` only when the webhook endpoint was registered with `Stripe-Version: 2026-02-25.preview`. Failed actions exposed `action.failure_code` and `action.failure_message`. Reader connectivity failure produced `connection_error` (L549–560).\n- Failed redemption PaymentIntents could include an unnormalized provider `network_decline_code`. Non-payment reader actions used a Stripe-normalized `failure_code` (L566–570). The guide linked to server-driven [simulated reader setup](https://docs.stripe.com/terminal/payments/connect-reader.md?terminal-sdk-platform=server-driven&reader-type=simulated#create-a-simulated-reader), [payment timeouts](https://docs.stripe.com/terminal/payments/collect-card-payment.md?terminal-sdk-platform=server-driven#payment-timeout) and [Terminal webhooks](https://docs.stripe.com/terminal/payments/collect-card-payment.md?terminal-sdk-platform=server-driven#webhooks) (L474, L560, L575).",
+          "concept_note": "Terminal private preview guide for US SVS gift card reader operations, redemption, Connect settlement and sandbox testing.",
+          "warnings": [
+            "The captured guide conflicts internally on inactive-card balance checks and whether SVS reloads return `previous_balance`.",
+            "The private preview capture does not establish current access, account eligibility or successful payment execution."
+          ],
+          "concept_warning": "The guide’s SVS rules conflict with its activation instructions on inactive-card balance checks and with its reload example on `previous_balance` (L61–63, L77, L236–259)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "terminal-features-gift-cards",
+          "start": 1797948509.490432,
+          "end": 1797948542.389428,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 32.898995876312256,
+          "bytes": 45696,
+          "usage": {
+            "input_tokens": 27958,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 120,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "9324675a595b141d0d6a498ab9d40656a942932e133bbdb5571f8c1ede4831eb",
+          "session_sha256": "3f57c77298658bd22f7ebba6ba29d0f4ab10ba22d5745193693e2c28af98cbfb",
+          "answer_sha256": "ecba31ddbb0ee0c01bf9e3cd1ec3b5a0daec523259e959b8fd70bc61d3095dab"
+        },
+        "result": {
+          "job_id": "terminal-features-gift-cards",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately represents the November 7 capture, preserves the private preview and provider qualifications, and identifies both internal SVS contradictions. It distinguishes provider authorization from PaymentIntent failure when partial authorization is disabled. The five quotes match the supplied raw. The source and reciprocal concept update use the approved destinations and preserve the material warnings.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "terminal-features-gift-cards"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "terminal-features-gift-cards",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Accept gift card payments with Terminal\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/terminal/features/gift-cards\"\nraw_files:\n  - \"stripe-terminal-features-gift-cards-2026-11-07.md\"\ntags: [stripe, terminal-gift-cards]\n---\n\n## Overview\n\nThe November 7, 2026 Terminal guide documented a US-only private preview for accepting and managing third-party closed-loop magnetic stripe gift cards from Stored Value Solutions (SVS). It covered reader operations, PaymentIntent redemption, Connect settlement, sandbox testing and error handling. Redemption settled outside Stripe and moved no funds on Stripe.\n\n## Key takeaways and detail locators\n\n- The guide listed swipe-capable Stripe Reader S700/S710, Stripe Reader T600, BBPOS WisePOS E and Verifone devices. Access requests went to an Account Executive or terminal-gift-cards@stripe.com with the use case, device and integration type, provider, countries and estimated annual volume. Provider onboarding through Sales and `Stripe-Version: 2026-02-25.preview` on every API request were required (L9–19, L28–38).\n- Gift card payment methods could neither be attached to a `Customer` nor saved. The Refunds endpoint returned an error for gift card PaymentIntents. Manual refunds required reloading the original card or activating a new one. Operations could be retrieved individually by ID but could not be listed (L40–44).\n- The provider and program governed load amounts, balance limits, denominations and expiration. A card past its expiration date could remain usable if the provider honored it. Stripe imposed no separate balance cap. Activation or reload above the provider maximum failed with `invalid_amount` (L46–55, L562–564).\n- For activation, balance checks, reloads and cashout, the integration requested a reader action and the cardholder swiped. An initial `in_progress` response indicated pending work. The integration polled the reader or listened for `terminal.reader.action_succeeded`, then retrieved the completed action and expanded its `gift_card_operation`. Omitting the activation `balance` deferred brand-specific validation until after the swipe. Cashout reduced the full remaining balance to zero (L66–138, L140–199, L201–267, L269–333).\n\n> [!warning] Contradiction\n> The activation instructions required activation before balance checks (L77), while the SVS rules described successful zero-balance checks on inactive cards and `card_not_activated` for all other operations on inactive cards (L61). The SVS rules also limited `previous_balance` to cashout (L63), while the reload instructions and example included it for an SVS reload (L205–210, L236–259).\n\n- The back end could request a void of an activation, reload or cashout within 24 hours. The provider could reject a void when later activity depended on the operation. Rejection left the original operation in effect (L335–345).\n- Redemption used `gift_card` in the PaymentIntent’s `allowed_payment_method_types`, optionally alongside `card_present`. The reader’s `process_payment_intent` collected and confirmed the payment with the brand in `process_config[gift_card_brand]`. The guide described a confirmed gift card payment returning a `PaymentRecord` instead of a `Charge` (L347–413).\n- SVS authorized the available balance when the requested amount exceeded it. The guide instructed integrations to set `payment_method_options[gift_card][request_partial_authorization]` to `if_available` for SVS. With the default `never`, insufficient funds caused the payment to fail despite the provider’s authorization behavior. For partial success, the PaymentRecord’s `amount_authorized` was below `amount_requested`, and the remaining amount required a second payment method (L62, L371, L415–455).\n- When the connected account held the provider relationship, Connect platforms passed its ID in `on_behalf_of` for all non-payment operations and on the PaymentIntent for redemption. Platforms needing to settle separately used a transfer for funds held on Stripe or managed settlement outside Stripe for externally held funds. The guide directed platforms to Account Debits for gift card usage fees (L457–470).\n- Simulated reader testing required provider sandbox credentials and the provider’s own test track2 data. The `present_payment_method` helper made an actual request to the provider sandbox. The guide showed simulated swipes after starting a non-payment operation or processing a redemption PaymentIntent. SVS sandbox `payment_reference` values were not unique per transaction (L64, L472–545).\n- The guide called for `terminal.reader.action_succeeded` and `terminal.reader.action_failed` subscriptions. The reader payload included `gift_card` and `gift_card_operation` only when the webhook endpoint was registered with `Stripe-Version: 2026-02-25.preview`. Failed actions exposed `action.failure_code` and `action.failure_message`. Reader connectivity failure produced `connection_error` (L549–560).\n- Failed redemption PaymentIntents could include an unnormalized provider `network_decline_code`. Non-payment reader actions used a Stripe-normalized `failure_code` (L566–570). The guide linked to server-driven [simulated reader setup](https://docs.stripe.com/terminal/payments/connect-reader.md?terminal-sdk-platform=server-driven&reader-type=simulated#create-a-simulated-reader), [payment timeouts](https://docs.stripe.com/terminal/payments/collect-card-payment.md?terminal-sdk-platform=server-driven#payment-timeout) and [Terminal webhooks](https://docs.stripe.com/terminal/payments/collect-card-payment.md?terminal-sdk-platform=server-driven#webhooks) (L474, L560, L575).\n\n## Related\n\n- [[stripe]]\n- [[stripe-terminal-gift-cards]]\n\n## Raw Sources\n\n- [[raw/stripe-terminal-features-gift-cards-2026-11-07|terminal/features/gift-cards · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "All API requests require a preview API version header. You must include `Stripe-Version: 2026-02-25.preview` in every request",
+            "location": "L38"
+          },
+          {
+            "text": "Balance checks on inactive cards return a successful operation with a zero balance. All other operations on inactive cards fail with the `card_not_activated` decline code.",
+            "location": "L61"
+          },
+          {
+            "text": "SVS returns `previous_balance` only for `cashout` operations.",
+            "location": "L63"
+          },
+          {
+            "text": "Omitting `balance` doesn’t cause an immediate validation error. Balance requirements vary by gift card brand, so validation happens after the cardholder swipes.",
+            "location": "L87"
+          },
+          {
+            "text": "If the gift card has insufficient funds and partial authorization isn’t enabled (or set to `never`), the payment fails.",
+            "location": "L419"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "terminal-features-gift-cards",
+              "target_path": "wiki/concepts/stripe-terminal-gift-cards.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-terminal-features-gift-cards]] — Terminal private preview guide for US SVS gift card reader operations, redemption, Connect settlement and sandbox testing.\n\n> [!warning] Contradiction\n> The guide’s SVS rules conflict with its activation instructions on inactive-card balance checks and with its reload example on `previous_balance` (L61–63, L77, L236–259). See [[source-stripe-terminal-features-gift-cards]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The captured guide conflicts internally on inactive-card balance checks and whether SVS reloads return `previous_balance`.",
+                "The private preview capture does not establish current access, account eligibility or successful payment execution."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-terminal-features-gift-cards-2026-11-07.md",
+        "raw_sha256": "c70ae92ca84affeb6877455f47b764d466f2b8f64af9fde9bb916207f931d48e",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "All API requests require a preview API version header. You must include `Stripe-Version: 2026-02-25.preview` in every request",
+          "line": 38
+        },
+        {
+          "text": "Balance checks on inactive cards return a successful operation with a zero balance. All other operations on inactive cards fail with the `card_not_activated` decline code.",
+          "line": 61
+        },
+        {
+          "text": "SVS returns `previous_balance` only for `cashout` operations.",
+          "line": 63
+        },
+        {
+          "text": "Omitting `balance` doesn’t cause an immediate validation error. Balance requirements vary by gift card brand, so validation happens after the cardholder swipes.",
+          "line": 87
+        },
+        {
+          "text": "If the gift card has insufficient funds and partial authorization isn’t enabled (or set to `never`), the payment fails.",
+          "line": 419
+        }
+      ],
+      "input": {
+        "job_id": "terminal-features-gift-cards",
+        "canonical_url": "https://docs.stripe.com/terminal/features/gift-cards",
+        "raw_path": "raw/stripe-terminal-features-gift-cards-2026-11-07.md",
+        "raw_sha256": "c70ae92ca84affeb6877455f47b764d466f2b8f64af9fde9bb916207f931d48e",
+        "complete_lines": [
+          1,
+          575
+        ],
+        "target": "wiki/sources/source-stripe-terminal-features-gift-cards.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-terminal-gift-cards.md",
+        "concept_sha256": "ff09fe9fb35da16df25c798ca387a3ffc57ed4c411e1d72e416c9865e6321fd3",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

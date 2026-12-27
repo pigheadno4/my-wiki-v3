@@ -131,6 +131,14 @@ See [[source-stripe-terminal-apps-on-devices-app-review]] for full guidelines.
 
 ## Sources
 
+- [[source-stripe-terminal-apps-on-devices-deploy-dashboard#November 2026 · terminal/features/apps-on-devices/deploy-in-dashboard]] — November 2026 Dashboard guide to deploy groups, mandatory update enforcement, kiosk selection, app removal and archiving, and progressive rollouts.
+
+> [!warning] Contradiction
+> The concept's unconditional immediate installation reboot conflicts with the November guide's configurable update enforcement and specified immediate enforcement exceptions (lines 11, 64–95). See [[source-stripe-terminal-apps-on-devices-deploy-dashboard#November 2026 · terminal/features/apps-on-devices/deploy-in-dashboard]].
+
+- [[source-stripe-terminal-apps-on-devices-deploy-api#November 2026 · terminal/features/apps-on-devices/deploy-with-api]] — November 2026 private-preview API deployment guide covering optional approval webhooks, deploy groups, locations and device updates.
+- [[source-stripe-terminal-fleet-organization-deployments]] — November 2026 private-preview Dashboard guide to organization-wide Terminal app deployments, Account Group boundaries, rollout monitoring and account-level failure controls.
+
 - [[source-stripe-terminal-apps-on-devices]] — May and November 2026 overview of Android POS integrations, APK upload scopes, DevKit and T600 requirements, permissions, deployment and Connect.
 - [[source-stripe-terminal-apps-on-devices-build]] — build/test: DevKit setup, SDK deps, serverless init, discovery, transition animations, adb testing
 - [[source-stripe-terminal-apps-on-devices-app-review]] — app review: automated vs manual, timeline, guidelines

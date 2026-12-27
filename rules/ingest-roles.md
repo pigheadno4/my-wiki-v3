@@ -31,6 +31,27 @@ auditors, or the coordinator. It grants no campaign execution authority itself.
   Keep these fields outside the source and review receipt schemas below.
   A link to a missing variant supplies no evidence about its implementation.
 
+## First-pass checks for participating rounds
+
+Use the existing subject and condition check on both classification answers,
+the source and any shared claim. Name the actor separately from the person
+or account affected. Check prerequisites, requested capabilities, the event
+and states that establish completion, and the applicable version, market and
+preview status. Keep only qualifications relevant to the claim. Check these
+in the original pass without changing the receipt schema.
+
+For webhook classification, check each answer against the relevant format
+heading. State which account, event format and SDK version an instruction
+covers and which calls handle it automatically. Keep examples distinct from
+requirements. When two formats share a guide, check that each instruction
+still holds if the reader sees that answer alone.
+
+Independently verify each local finding and any unflagged material claims.
+Record the disposition in the existing reason or requested changes. A merge
+proposal is a question. Compare both passages, including the operation,
+field path, speed and timing qualifications, before deciding. Retain the
+full review and return all material findings together.
+
 ## Worker
 
 Read the entire raw and extract 3–5 verbatim quotes before drafting. Quote
@@ -92,6 +113,11 @@ valid. Return artifact path and concise uncertainty; timing notes go in the
 message, not new JSON keys.
 
 ## Independent reviewer
+
+For a webhook context finding, compare the two handler passages in the
+full capture. Address the format, account scope, version and exceptions
+in the existing reason or required changes. Return an overbroad action for
+correction even if another sentence describes the narrower case correctly.
 
 Read trusted order, accepted `receipt.json`, candidate and suggestions. The
 runtime persists `receipt.json`, not worker-result.json. Read any

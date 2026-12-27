@@ -1,0 +1,298 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-auto-pay-setup",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/auto-pay-setup",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-auto-pay-setup-2026-11-07.md",
+    "raw_sha256": "a2edc66c94bda30ecfb560dc0c5544e5aeca6fb72cdfba3302bfebc7031b5f09",
+    "raw_lines": 249,
+    "complete_lines": [
+      1,
+      249
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite-payments",
+      "stripe-netsuite",
+      "stripe-netsuite-reconciliation",
+      "stripe-app-integrations",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-amazon-pay",
+      "stripe-balance-pay"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-apps",
+      "source-stripe-payments-au-pay",
+      "source-stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online",
+      "source-stripe-amazon-pay",
+      "source-stripe-api-apps-installs"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-auto-pay-setup",
+          "start": 1798274282.699882,
+          "end": 1798274320.348931,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 37.649049043655396,
+          "bytes": 31182,
+          "usage": {
+            "input_tokens": 20570,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1309,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "18dfd6226c2d5e75e384580366d72fca5453897ab48a3ac403194a396e5b01c9",
+          "session_sha256": "ce761283d25cc2ff05d01aabbec721310743b6d91df53112b159a7e57fe04b7d",
+          "answer_sha256": "09391b75e3a0bdd78925d4b0237911a89514efd764ac660129b4b2a6cb7b106f"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "SCN then creates a customer payment applied to an invoice or a customer deposit related to a sales order.",
+              "location": "L15"
+            },
+            {
+              "text": "A customer payment is created and applied to a NetSuite invoice when you add a Stripe customer ID to the **Stripe Payment Method ID** field of the invoice record on the Stripe subtab.",
+              "location": "L42"
+            },
+            {
+              "text": "You must have the NetSuite feature [Allow Non-G/L Changes](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N2890512.html#procedure_N2890591) enabled globally in your NetSuite account to prevent unwanted duplicate charges.",
+              "location": "L87"
+            },
+            {
+              "text": "The script can run as frequently as every 15 minutes, daily.",
+              "location": "L123"
+            },
+            {
+              "text": "In NetSuite production, clear **Test Mode** only when this deployment connects to a live mode Stripe account.",
+              "location": "L209"
+            }
+          ],
+          "title": "Set up NetSuite Auto Pay and Triggered Payments",
+          "summary": "The November 7, 2026 setup guide described how the Stripe Connector for NetSuite used Add-ons bundle ID 502910 for Auto Pay and Triggered Payments. A scheduled SuiteScript used the Stripe API to charge customers for invoices and sales orders selected by a NetSuite saved search. The connector applied customer payments to invoices and related customer deposits to sales orders (L15–L30).",
+          "details": "- Invoice Auto Pay covered recurring billing and one-time invoices where customers agreed to a charge using a saved payment method when due. For qualifying sales orders, the script charged the amount due. When the order was billed, NetSuite applied the deposit to the resulting invoice through a Deposit Application. Partial deposits required Payment Linker if a balance remained on the order (L53–L63).\n- Triggered Payments used the Auto Pay setup and scheduled searches for record events. The guide described customer references on invoices and sales orders and payment method references on sales orders. It allowed payment method types eligible for automatic charges (L23–L47).\n\n> [!warning] Contradiction\n> The invoice card-reference row specified a Stripe customer ID in the `Stripe Payment Method ID` field. The general instructions described that field as identifying a payment method, and the sales order card-reference row specified a payment method ID. The intended invoice input remained unresolved (L23, L42–L43, L160).\n\n- Bundle installation was specific to the NetSuite sandbox or production account. The saved search required appropriate transaction types and statuses, `Due Date` for invoices and `End Date` for sales orders. Both date criteria defaulted to on or before today and could be adjusted. Triggered Payments searches could filter for populated Stripe ID fields (L67–L95).\n- To prevent unwanted duplicate charges, the guide required enabling `Allow Non-G/L Changes` globally and on every accounting period created before enablement. The template had to retain main-line records only, an empty custom Stripe Payment ID and a memo excluding `Stripe Add-on Error`. The guide instructed users to save a renamed copy and assign it to `Auto-Pay Invoice Search` (L87–L103, L127).\n- All records in one search shared a schedule. Separate deployments could use distinct searches, schedules and Stripe accounts. The guide recommended daily execution for most uses. Full-day 15-minute execution required a midnight start. A later start limited runs to the interval from that time through 11:45 PM. Single events supported testing and manual batches (L105, L121–L125).\n- In live mode, each participating NetSuite customer needed a corresponding Stripe customer with a saved payment method. Auto Pay looked for the default method and otherwise used the most recently added method. The payment method ID field allowed explicit selection on the NetSuite customer for Auto Pay or on the transaction for Triggered Payments. Saving methods from payment pages was an optional SCN setting (L145–L160).\n- Customer matching relied on `netsuite_customer_id` metadata containing the NetSuite internal ID. A local script or workflow could supply it. Opening a payment page checked existing SCN links, then Stripe metadata, and created and linked a Stripe customer if neither matched. If Auto Pay found no prior link, a valid Stripe customer ID on the NetSuite customer record let the script add the metadata and establish the link (L164–L190).\n- The deployment could specify one Stripe account or leave that selection blank and use the account hierarchy. `Test Mode` selected the API key and had to remain selected for Stripe sandboxes and legacy test mode sandboxes. In NetSuite production, the guide instructed users to clear it only for a live mode Stripe account. Deployment was the final activation step. Users set `Testing` or `Scheduled`, selected `Deployed` when ready and saved (L129–L139, L192–L211).\n- For sandbox validation, the guide described creating a qualifying invoice or sales order, entering an initially unlinked test Stripe customer's ID on the NetSuite customer and saving a test payment method. It recommended different available-balance test cards for US and non-US payments. Users could wait for the deployed schedule or select `Save and Execute` for a single event, then check the transaction for the expected payment record within a few minutes (L213–L239).\n- The guide directed existing SuiteSync users to separate migration instructions and linked to troubleshooting without providing detailed migration or failure recovery procedures (L13, L245–L247).",
+          "concept_note": "November 2026 setup guide for invoice and sales order Auto Pay and Triggered Payments using Stripe Connector for NetSuite Add-ons bundle ID 502910.",
+          "warnings": [
+            "The invoice card-reference input at L42 remained unresolved because the documented customer ID conflicted with the payment method field description."
+          ],
+          "concept_warning": "The invoice card-reference row specified a customer ID in the payment method ID field, leaving the intended input unresolved (L23, L42–L43, L160)."
+        }
+      },
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-auto-pay-setup",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/auto-pay-setup",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-auto-pay-setup-2026-11-07.md",
+        "raw_sha256": "a2edc66c94bda30ecfb560dc0c5544e5aeca6fb72cdfba3302bfebc7031b5f09",
+        "complete_lines": [
+          1,
+          249
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-auto-pay-setup.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-payments.md",
+        "concept_sha256": "c6743349cba3ecc875f430cd4c4d96444a3b01dee07e0d1912469e4044ca0a66",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    },
+    "2": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-auto-pay-setup",
+          "start": 1798274320.3544471,
+          "end": 1798274354.443816,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 34.08936882019043,
+          "bytes": 31308,
+          "usage": {
+            "input_tokens": 20599,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1153,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "629a33db1502b404ca58f80c1af0714f3db014d96fc4b94c81c93a4f8f5a12e3",
+          "session_sha256": "708e47c83af8fac9647b914744b407af128477eba2c8be42735c8266a7c993cb",
+          "answer_sha256": "5bca058bb49d61179fcff3604ef90ff2df7902ea6ef80eddbb5e76ebfa046e24"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The Triggered Payments workflow captures charges on a schedule based on your criteria that identifies triggers for specific record types.",
+              "location": "L25"
+            },
+            {
+              "text": "If you’ve already created accounting periods before enabling the setting, you must also set it on each existing accounting period.",
+              "location": "L87"
+            },
+            {
+              "text": "The script can run as frequently as every 15 minutes, daily.",
+              "location": "L123"
+            },
+            {
+              "text": "Without metadata, the script can’t find the Stripe customer and corresponding Stripe payment method.",
+              "location": "L164"
+            },
+            {
+              "text": "In NetSuite production, clear **Test Mode** only when this deployment connects to a live mode Stripe account.",
+              "location": "L209"
+            }
+          ],
+          "title": "Set up the NetSuite Auto Pay workflow",
+          "summary": "The November 7, 2026 guide described how Auto Pay and Triggered Payments shared Stripe Connector Add-ons bundle `502910` in the Stripe Connector for NetSuite (SCN). A scheduled SuiteScript used the Stripe API to capture charges for invoices and sales orders selected by a NetSuite saved search. SCN applied a customer payment to an invoice or related a customer deposit to a sales order (L7–L15).",
+          "details": "- Invoice Auto Pay covered recurring billing and one-time invoices where the customer agreed to a charge against a saved payment method when due. For qualifying sales orders, the script charged the amount due. When the order was billed, NetSuite applied the deposit to the invoice through a Deposit Application. Partial deposits required Payment Linker if a balance remained on the order (L53–L63).\n- Triggered Payments required Auto Pay setup and a saved search configured for the relevant record types and Stripe ID fields. Customer-reference workflows used the `Stripe Customer ID` field on invoices or sales orders. The sales-order card-reference workflow used a payment method ID in `Stripe Payment Method ID` (L23–L47, L95).\n\n> [!warning] Contradiction\n> The invoice card-reference row specified a Stripe customer ID in `Stripe Payment Method ID`, while the payment-method instructions described that field as specifying a payment method. The intended invoice input remained unresolved (L42–L43, L159–L160).\n\n- Install the bundle separately for the relevant NetSuite sandbox or production account. Set the saved search type and status, including `Due Date` for invoices and `End Date` for sales orders. Both date filters defaulted to `is on or before today` and could be adjusted (L67–L85).\n- To prevent duplicate charges, enable `Allow Non-G/L Changes` globally and on each accounting period created before enabling it. Retain the template criteria requiring a main line, an empty `Stripe Payment ID (Custom Body)` and a memo that excludes `Stripe Add-on Error` (L87–L101).\n- Save the customized search under a new name and select it in `Auto-Pay Invoice Search`. All matches shared one schedule. Separate deployments could use different searches, schedules and Stripe accounts. Selecting a single Stripe account for a deployment was optional (L103–L105, L127–L135).\n- The guide recommended daily runs for most uses. A full day of 15-minute runs required a midnight start. A later start limited runs to the interval from that time through 11:45 PM. Single Event supported tests and manual batches (L117–L125).\n- In live mode, each participating NetSuite customer needed a corresponding Stripe customer with a saved payment method eligible for automatic charges. The script looked for the default method and otherwise used the most recently added one. An explicit method could be specified on the transaction for Triggered Payments or on the NetSuite customer for Auto Pay. Saving methods from payment pages was an optional SCN setting (L23, L145–L160).\n- Customer matching required `netsuite_customer_id` metadata containing the NetSuite internal customer ID. A script or workflow could supply it. Opening a payment page checked existing SCN links, then metadata, and created and linked a Stripe customer if neither matched. If Auto Pay found no prior link, a valid Stripe customer ID on the NetSuite customer record let the script add the metadata and establish the link (L164–L190).\n- Set the deployment status to Testing or Scheduled, select Deployed when ready and save. Deployment was the final production trigger. Test Mode selected the Stripe API key. Keep it selected for Stripe sandboxes and legacy test mode sandboxes. In NetSuite production, clear it only for a live mode Stripe account (L137–L139, L192–L211).\n- For sandbox validation, use a matching invoice or sales order and a test Stripe customer without linking metadata. Save its ID on the NetSuite customer and a test payment method on the Stripe customer. The guide supplied separate US and non-US test cards. Wait for the scheduled run or choose Save and Execute for a single event, then check the transaction within a few minutes for the corresponding payment or deposit (L215–L239).\n- The guide directed SuiteSync users to separate migration instructions and linked troubleshooting separately (L13, L245–L247).",
+          "concept_note": "Setup guide for NetSuite Auto Pay and Triggered Payments using Stripe Connector Add-ons bundle `502910` for invoices and sales orders.",
+          "warnings": [
+            "The invoice card-reference row names a customer ID for the Stripe Payment Method ID field. The intended input is unresolved (L42, L160)."
+          ],
+          "concept_warning": "The guide gives conflicting instructions for the invoice card-reference input in Stripe Payment Method ID (L42, L160)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-auto-pay-setup",
+          "start": 1798274354.4536362,
+          "end": 1798274370.2597818,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 15.806145668029785,
+          "bytes": 36005,
+          "usage": {
+            "input_tokens": 21755,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 188,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "a831e237497f84f36a817b210cdad8fb155ae97ffd14befb0f11e80e6a55b3ce",
+          "session_sha256": "d76e7ebff10ec31d88fd1cb903596efbe946baac14833e2cb97a65f98282ed59",
+          "answer_sha256": "322b09b1a189d09e8da98978f257e76e9d6fc532dee54cbd2746268df8e1cf01"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-auto-pay-setup",
+          "attempt": 2,
+          "verdict": "approved",
+          "reason": "The full November capture supports the source’s description of bundle 502910, the roles of SuiteScript, SCN and NetSuite, and the distinct accounting outcomes for invoices and sales orders. The candidate preserves the saved-search safeguards, scheduling limits, customer and payment-method prerequisites, account-specific installation, production deployment controls and sandbox validation steps. It correctly flags the unresolved invoice card-reference conflict in both the source and the shared update. All five quotes match the capture. The reciprocal links and proposed Sources placement match the approved routes. The candidate makes no unsupported claims about access, current availability, migration procedures or successful execution.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-auto-pay-setup"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-auto-pay-setup",
+        "attempt": 2,
+        "source_page": "---\ntitle: \"Stripe — Set up the NetSuite Auto Pay workflow\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/auto-pay-setup\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-auto-pay-setup-2026-11-07.md\"\ntags: [stripe, netsuite-payments]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how Auto Pay and Triggered Payments shared Stripe Connector Add-ons bundle `502910` in the Stripe Connector for NetSuite (SCN). A scheduled SuiteScript used the Stripe API to capture charges for invoices and sales orders selected by a NetSuite saved search. SCN applied a customer payment to an invoice or related a customer deposit to a sales order (L7–L15).\n\n## Key takeaways and detail locators\n\n- Invoice Auto Pay covered recurring billing and one-time invoices where the customer agreed to a charge against a saved payment method when due. For qualifying sales orders, the script charged the amount due. When the order was billed, NetSuite applied the deposit to the invoice through a Deposit Application. Partial deposits required Payment Linker if a balance remained on the order (L53–L63).\n- Triggered Payments required Auto Pay setup and a saved search configured for the relevant record types and Stripe ID fields. Customer-reference workflows used the `Stripe Customer ID` field on invoices or sales orders. The sales-order card-reference workflow used a payment method ID in `Stripe Payment Method ID` (L23–L47, L95).\n\n> [!warning] Contradiction\n> The invoice card-reference row specified a Stripe customer ID in `Stripe Payment Method ID`, while the payment-method instructions described that field as specifying a payment method. The intended invoice input remained unresolved (L42–L43, L159–L160).\n\n- Install the bundle separately for the relevant NetSuite sandbox or production account. Set the saved search type and status, including `Due Date` for invoices and `End Date` for sales orders. Both date filters defaulted to `is on or before today` and could be adjusted (L67–L85).\n- To prevent duplicate charges, enable `Allow Non-G/L Changes` globally and on each accounting period created before enabling it. Retain the template criteria requiring a main line, an empty `Stripe Payment ID (Custom Body)` and a memo that excludes `Stripe Add-on Error` (L87–L101).\n- Save the customized search under a new name and select it in `Auto-Pay Invoice Search`. All matches shared one schedule. Separate deployments could use different searches, schedules and Stripe accounts. Selecting a single Stripe account for a deployment was optional (L103–L105, L127–L135).\n- The guide recommended daily runs for most uses. A full day of 15-minute runs required a midnight start. A later start limited runs to the interval from that time through 11:45 PM. Single Event supported tests and manual batches (L117–L125).\n- In live mode, each participating NetSuite customer needed a corresponding Stripe customer with a saved payment method eligible for automatic charges. The script looked for the default method and otherwise used the most recently added one. An explicit method could be specified on the transaction for Triggered Payments or on the NetSuite customer for Auto Pay. Saving methods from payment pages was an optional SCN setting (L23, L145–L160).\n- Customer matching required `netsuite_customer_id` metadata containing the NetSuite internal customer ID. A script or workflow could supply it. Opening a payment page checked existing SCN links, then metadata, and created and linked a Stripe customer if neither matched. If Auto Pay found no prior link, a valid Stripe customer ID on the NetSuite customer record let the script add the metadata and establish the link (L164–L190).\n- Set the deployment status to Testing or Scheduled, select Deployed when ready and save. Deployment was the final production trigger. Test Mode selected the Stripe API key. Keep it selected for Stripe sandboxes and legacy test mode sandboxes. In NetSuite production, clear it only for a live mode Stripe account (L137–L139, L192–L211).\n- For sandbox validation, use a matching invoice or sales order and a test Stripe customer without linking metadata. Save its ID on the NetSuite customer and a test payment method on the Stripe customer. The guide supplied separate US and non-US test cards. Wait for the scheduled run or choose Save and Execute for a single event, then check the transaction within a few minutes for the corresponding payment or deposit (L215–L239).\n- The guide directed SuiteSync users to separate migration instructions and linked troubleshooting separately (L13, L245–L247).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-auto-pay-setup-2026-11-07|use-stripe-apps/netsuite/auto-pay-setup · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "The Triggered Payments workflow captures charges on a schedule based on your criteria that identifies triggers for specific record types.",
+            "location": "L25"
+          },
+          {
+            "text": "If you’ve already created accounting periods before enabling the setting, you must also set it on each existing accounting period.",
+            "location": "L87"
+          },
+          {
+            "text": "The script can run as frequently as every 15 minutes, daily.",
+            "location": "L123"
+          },
+          {
+            "text": "Without metadata, the script can’t find the Stripe customer and corresponding Stripe payment method.",
+            "location": "L164"
+          },
+          {
+            "text": "In NetSuite production, clear **Test Mode** only when this deployment connects to a live mode Stripe account.",
+            "location": "L209"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-auto-pay-setup",
+              "target_path": "wiki/concepts/stripe-netsuite-payments.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-auto-pay-setup]] — Setup guide for NetSuite Auto Pay and Triggered Payments using Stripe Connector Add-ons bundle `502910` for invoices and sales orders.\n\n> [!warning] Contradiction\n> The guide gives conflicting instructions for the invoice card-reference input in Stripe Payment Method ID (L42, L160). See [[source-stripe-use-stripe-apps-netsuite-auto-pay-setup]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The invoice card-reference row names a customer ID for the Stripe Payment Method ID field. The intended input is unresolved (L42, L160)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-auto-pay-setup-2026-11-07.md",
+        "raw_sha256": "a2edc66c94bda30ecfb560dc0c5544e5aeca6fb72cdfba3302bfebc7031b5f09",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "The Triggered Payments workflow captures charges on a schedule based on your criteria that identifies triggers for specific record types.",
+          "line": 25
+        },
+        {
+          "text": "If you’ve already created accounting periods before enabling the setting, you must also set it on each existing accounting period.",
+          "line": 87
+        },
+        {
+          "text": "The script can run as frequently as every 15 minutes, daily.",
+          "line": 123
+        },
+        {
+          "text": "Without metadata, the script can’t find the Stripe customer and corresponding Stripe payment method.",
+          "line": 164
+        },
+        {
+          "text": "In NetSuite production, clear **Test Mode** only when this deployment connects to a live mode Stripe account.",
+          "line": 209
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-auto-pay-setup",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/auto-pay-setup",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-auto-pay-setup-2026-11-07.md",
+        "raw_sha256": "a2edc66c94bda30ecfb560dc0c5544e5aeca6fb72cdfba3302bfebc7031b5f09",
+        "complete_lines": [
+          1,
+          249
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-auto-pay-setup.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-payments.md",
+        "concept_sha256": "c6743349cba3ecc875f430cd4c4d96444a3b01dee07e0d1912469e4044ca0a66",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 2
+      }
+    }
+  },
+  "accepted": 2
+}

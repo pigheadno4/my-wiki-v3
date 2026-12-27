@@ -1,5 +1,14 @@
 # Stripe pilot for faster wiki ingestion
 
+The [S47 offline replay](../../../tracking/ingest/stripe/classification-pilot/runs/2026-12-26-s47-completeness/report.md)
+checks the [first-pass and warning rules](../../../rules/psp/stripe.md#stripe-completeness-and-provisional-warnings)
+against saved S47 drafts and the S46 merge regression. Keep original
+reviews and audit expansion in the timing comparison. Stop before S48.
+
+The [deterministic extraction pilot](../../../rules/psp/stripe-selector-extraction-pilot.md) tests one independent reviewer on 49 S44 selectors and 14 substantive counterexamples. Its [results](../../../tracking/ingest/stripe/classification-pilot/runs/2026-12-22-s44-deterministic/report.md) compare both prior workflows.
+
+The [S44 selector replay](../../../rules/psp/stripe-selector-pilot.md) tests smaller classification orders on 49 collected selector pages. Its [results](../../../tracking/ingest/stripe/classification-pilot/runs/2026-12-22-s44-selectors/report.md) cover classification speed and knowledge quality. The original 24-page pilot below is unchanged.
+
 20 December 2026 · Offline replay, raw-only revision · [Pilot rules](../../../rules/psp/stripe.md#historical-classification-pilot) · [24 pinned captures](../../../tracking/ingest/stripe/classification-pilot/manifest.proposed.json)
 
 **Test classification first, then concurrency, then the model.** The main question is whether a reader can still find the right answer and its evidence after we spend less time on repeated material. A second question is how much work a fresh collection actually creates.

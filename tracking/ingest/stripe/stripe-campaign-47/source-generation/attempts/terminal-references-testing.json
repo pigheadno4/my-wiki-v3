@@ -1,0 +1,223 @@
+{
+  "order": {
+    "job_id": "terminal-references-testing",
+    "canonical_url": "https://docs.stripe.com/terminal/references/testing",
+    "raw_path": "raw/stripe-terminal-references-testing-2026-11-07.md",
+    "raw_sha256": "2bcb715ce0af070a7db17916b24e6a7e58de31e3745a7c2b1ad1d2a7f63ba84b",
+    "raw_lines": 326,
+    "complete_lines": [
+      1,
+      326
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-terminal",
+      "stripe-testing",
+      "stripe-ab-testing-payment-methods",
+      "stripe-automated-testing",
+      "stripe-terminal-refunds"
+    ],
+    "sources": [
+      "source-stripe-terminal-testing",
+      "source-stripe-terminal-overview",
+      "source-stripe-terminal-stripe-m2",
+      "source-stripe-a-b-testing-payment-methods",
+      "source-stripe-apps-ui-testing"
+    ],
+    "historical_candidates": [
+      {
+        "prior_url": "",
+        "prior_raw": "raw/stripe-terminal-testing-2025.md",
+        "possible_sources": [
+          "wiki/sources/source-stripe-terminal-testing.md"
+        ]
+      }
+    ],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "terminal-references-testing",
+          "start": 1798261226.781117,
+          "end": 1798261289.4434528,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 62.66233587265015,
+          "bytes": 150415,
+          "usage": {
+            "input_tokens": 45451,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1374,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "7881ebead6d0681218ed2911a4c2905e458ad3569f8590ce68315d013acb9f9f",
+          "session_sha256": "1e8633012966acd9ee8a633029188fdf64f192bd13e3d410be80cfd94e3ceb36",
+          "answer_sha256": "ce2bca2efe07afa4d5cce6414ab34db80bbdffa266bf3effcb9eda81771b0e56"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Any configuration passed on the confirm call takes priority over the cached values from the collect step.",
+              "location": "L37"
+            },
+            {
+              "text": "Because refunds fail asynchronously, the refund appears successful at first, only returning the `failed` status in subsequent fetches.",
+              "location": "L85"
+            },
+            {
+              "text": "`testReaderUpdate` is for sandbox connections only. Don’t set it when connecting to a live mode reader.",
+              "location": "L138"
+            },
+            {
+              "text": "`TapToPayConnectionConfiguration` only supports the `.required(components)` scenario. Other types return an error.",
+              "location": "L185"
+            },
+            {
+              "text": "`testReaderUpdate` in `ConnectTapToPayParams` is iOS only and supports `required` and `random` types, or omit it for no update. Setting it on Android returns an error.",
+              "location": "L281"
+            }
+          ],
+          "title": "Terminal integration testing",
+          "summary": "The November 7, 2026 guide covered simulated card payments, server-driven presentment, sandbox reader updates and physical test cards. It recommended testing with the simulator before ordering hardware, then testing the complete hardware integration with a physical test card. Mobile wallets such as Apple Pay and Google Pay were unavailable in a sandbox (L9–L14).",
+          "details": "- The simulated reader had no UI. Successful SDK or API calls indicated that it was working. SDKs simulated card presentment automatically as needed. Server-driven integrations used `present_payment_method` to simulate a tap or insertion (L24–L28, L87–L94).\n- Configure the simulated card before collection. Collection settings persisted for 30 minutes, with explicit confirmation settings taking precedence. The standard card table lists the supported test numbers and methods. The PIN scenarios distinguish direct PIN entry from an SCA retry after an initial contactless failure. The offline retry required insertion and PIN entry, while the online retry prompted for an online PIN (L37–L71).\n- The error cards returned `setup_intent_authentication_failure` when saving directly without charging or testing SetupIntents. For payments, `refund_fail` simulated a successful charge followed by an asynchronous failure when refunding the captured charge. The refund initially appeared successful. Subsequent retrieval showed `failed` with `expired_or_canceled_card`, and Stripe sent a `refund.failed` webhook (L73–L85).\n- Without presentment parameters, a PaymentIntent with `card_present` alone or alongside `interac_present` defaulted to Visa `4242424242424242`. Interac alone defaulted to `4506445006931933`. Supplying a card number or other type-specific details required a matching `type`. Standard test cards also supported amount-based failure tests (L113–L128, L132).\n- Server-driven SetupIntent tests still required customer consent and `allow_redisplay` for `process_setup_intent` (L130).\n- The earlier seven-option simulated Bluetooth update list describes the historical configuration. The November guide used `testReaderUpdate` during connection for simulated and physical mobile readers in a sandbox only. It explicitly prohibited setting it for live reader connections. Native iOS listed Bluetooth and USB configurations, Android listed Bluetooth and USB, and React Native listed Bluetooth, Bluetooth proximity and USB parameters (L136–L148, L194–L196, L242–L244).\n- The November mobile reader tables covered optional updates with a `requiredAt` date, required updates during connection and random selection that could include no update. `requiredOffline` blocked offline connection because the reader version was disallowed. Online, the reader updated and connected. Both low-battery scenarios prevented installation from starting. `lowBattery` blocked connection, while `lowBatterySucceedConnect` allowed connection because the software was recent enough (L152–L159, L198–L205, L246–L253).\n- Native iOS documented simulated Tap to Pay readers in a sandbox and accepted only `.required(components)`. Other scenarios returned an error. React Native’s `ConnectTapToPayParams` accepted `required` or `random` on iOS, with omission meaning no update. Setting `testReaderUpdate` there on Android returned an error (L148, L185, L281).\n- The standard physical test card supported chip and contactless entry only with Stripe pre-certified readers against the sandbox API. Live mode returned an error. The default PIN was `1234` unless specified otherwise. The amount table gives approval and decline codes. For zero-decimal currencies, use the rightmost two digits of the whole amount (L285–L306).\n- For endings `02` and `03`, the guide specified a cardholder-facing screen and insertion or a tap where supported. If the card required a PIN, `02` first declined with `offline_pin_required`. A reader supporting chip entry prompted for `1234` to complete the test payment. `03` first declined with `online_or_offline_pin_required` and prompted for any four-digit PIN to complete the test payment (L295–L296).\n- Canada-only Interac and Australia-only eftpos tests used their respective simulated cards or separate physical cards available through the Dashboard. The Stripe-branded physical card could not substitute for either regional card. Both used `card_present` test amounts and PIN `1234` unless otherwise specified (L308–L320).\n- The Interac test card supported `interac_present` payments and refunds without contactless payments. To simulate a declined refund, create a partial refund ending in `01`, `05`, `55`, `65` or `75` (L312–L314).\n\n> [!warning] Contradiction\n> The earlier source and Terminal concept describe physical amount ending `03` as an online PIN flow. The November guide specified `online_or_offline_pin_required` when the card required a PIN, followed by a prompt accepting any four-digit PIN (L296).",
+          "concept_note": "November 2026 Terminal testing guide covering simulated card presentment, sandbox reader updates by platform, physical PIN scenarios and regional test cards.",
+          "warnings": [],
+          "concept_warning": "The earlier physical test card table describes amount ending `03` as online PIN only. The November guide specified `online_or_offline_pin_required` when a PIN was required and accepted any four-digit PIN to complete the test payment (L296)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "terminal-references-testing",
+          "start": 1798261289.460298,
+          "end": 1798261352.594469,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 63.13417100906372,
+          "bytes": 160234,
+          "usage": {
+            "input_tokens": 48052,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 142,
+            "reasoning_output_tokens": 21
+          },
+          "prompt_sha256": "48e72e298db11890872b8afa8cdca13a00f0d34e6334d0b02ce9b84136902921",
+          "session_sha256": "64888d06be4adeb7c6afe8c075af17d2879c7d91c5403cb22d63093a0c0741d6",
+          "answer_sha256": "2e083882f95909a5809e3e03b8d248f8cded2f5c6a8c65b3db980d9d16f6b89c"
+        },
+        "result": {
+          "job_id": "terminal-references-testing",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately covers the testing workflows, sandbox restrictions, platform-specific update scenarios, PIN conditions and regional card rules. All five quotes match the supplied raw. The source and concept routes are correct, and both warnings accurately identify the earlier summaries’ overly narrow description of amount ending `03`. Historical update options remain clearly distinguished from the November guidance.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "terminal-references-testing"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "terminal-references-testing",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe Terminal: Test Stripe Terminal\"\ntype: source\ndate_ingested: 2026-04-24\ndate_updated: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/terminal/references/testing\"\nraw_files:\n  - \"stripe-terminal-references-testing-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07.md\"\n  - \"stripe-terminal-testing-2025.md\"\ntags: [stripe, terminal, in-person, testing, simulated-reader, test-cards, physical-test-card, pin]\n---\n\n## November 2026 · terminal/references/testing\n\nThe November 7, 2026 guide covered simulated card payments, server-driven presentment, sandbox reader updates and physical test cards. It recommended testing with the simulator before ordering hardware, then testing the complete hardware integration with a physical test card. Mobile wallets such as Apple Pay and Google Pay were unavailable in a sandbox (L9–L14).\n\n- The simulated reader had no UI. Successful SDK or API calls indicated that it was working. SDKs simulated card presentment automatically as needed. Server-driven integrations used `present_payment_method` to simulate a tap or insertion (L24–L28, L87–L94).\n- Configure the simulated card before collection. Collection settings persisted for 30 minutes, with explicit confirmation settings taking precedence. The standard card table lists the supported test numbers and methods. The PIN scenarios distinguish direct PIN entry from an SCA retry after an initial contactless failure. The offline retry required insertion and PIN entry, while the online retry prompted for an online PIN (L37–L71).\n- The error cards returned `setup_intent_authentication_failure` when saving directly without charging or testing SetupIntents. For payments, `refund_fail` simulated a successful charge followed by an asynchronous failure when refunding the captured charge. The refund initially appeared successful. Subsequent retrieval showed `failed` with `expired_or_canceled_card`, and Stripe sent a `refund.failed` webhook (L73–L85).\n- Without presentment parameters, a PaymentIntent with `card_present` alone or alongside `interac_present` defaulted to Visa `4242424242424242`. Interac alone defaulted to `4506445006931933`. Supplying a card number or other type-specific details required a matching `type`. Standard test cards also supported amount-based failure tests (L113–L128, L132).\n- Server-driven SetupIntent tests still required customer consent and `allow_redisplay` for `process_setup_intent` (L130).\n- The earlier seven-option simulated Bluetooth update list describes the historical configuration. The November guide used `testReaderUpdate` during connection for simulated and physical mobile readers in a sandbox only. It explicitly prohibited setting it for live reader connections. Native iOS listed Bluetooth and USB configurations, Android listed Bluetooth and USB, and React Native listed Bluetooth, Bluetooth proximity and USB parameters (L136–L148, L194–L196, L242–L244).\n- The November mobile reader tables covered optional updates with a `requiredAt` date, required updates during connection and random selection that could include no update. `requiredOffline` blocked offline connection because the reader version was disallowed. Online, the reader updated and connected. Both low-battery scenarios prevented installation from starting. `lowBattery` blocked connection, while `lowBatterySucceedConnect` allowed connection because the software was recent enough (L152–L159, L198–L205, L246–L253).\n- Native iOS documented simulated Tap to Pay readers in a sandbox and accepted only `.required(components)`. Other scenarios returned an error. React Native’s `ConnectTapToPayParams` accepted `required` or `random` on iOS, with omission meaning no update. Setting `testReaderUpdate` there on Android returned an error (L148, L185, L281).\n- The standard physical test card supported chip and contactless entry only with Stripe pre-certified readers against the sandbox API. Live mode returned an error. The default PIN was `1234` unless specified otherwise. The amount table gives approval and decline codes. For zero-decimal currencies, use the rightmost two digits of the whole amount (L285–L306).\n- For endings `02` and `03`, the guide specified a cardholder-facing screen and insertion or a tap where supported. If the card required a PIN, `02` first declined with `offline_pin_required`. A reader supporting chip entry prompted for `1234` to complete the test payment. `03` first declined with `online_or_offline_pin_required` and prompted for any four-digit PIN to complete the test payment (L295–L296).\n- Canada-only Interac and Australia-only eftpos tests used their respective simulated cards or separate physical cards available through the Dashboard. The Stripe-branded physical card could not substitute for either regional card. Both used `card_present` test amounts and PIN `1234` unless otherwise specified (L308–L320).\n- The Interac test card supported `interac_present` payments and refunds without contactless payments. To simulate a declined refund, create a partial refund ending in `01`, `05`, `55`, `65` or `75` (L312–L314).\n\n> [!warning] Contradiction\n> The earlier source and Terminal concept describe physical amount ending `03` as an online PIN flow. The November guide specified `online_or_offline_pin_required` when the card required a PIN, followed by a prompt accepting any four-digit PIN (L296).\n\n## Stripe Terminal: Test Stripe Terminal\n\nComplete testing reference for Stripe Terminal: simulated reader, test card numbers, physical test card amount codes, simulated update scenarios.\n\n## Key Takeaways\n\n### Testing stages\n\n1. Simulated reader (no hardware required)\n2. Physical test card (requires reader)\n\n**Mobile wallets (Apple Pay, Google Pay) cannot be tested in test mode.**\n\n### Simulated reader\n\n- Built into all SDKs + server-driven integration\n- No UI — works when SDK/API calls succeed\n- SDK integrations: auto-simulate card presentment\n- Server-driven: must call `stripe.testHelpers.terminal.readers.presentPaymentMethod('tmr_xxx')` explicitly\n- SimulatorConfiguration: test card config persists **30 minutes** across collect + confirm steps\n\n- [[raw/stripe-api-terminal-readers-present-payment-method-2026-11-07]] — Simulate presenting a payment method to a test-mode Reader.\n\n- [[raw/stripe-changelog-basil-2025-08-27-card-present-payment-method-2026-11-07]] — 2025-08-27.basil reference. Historical card_present PaymentMethod input for the simulated reader.\n\n#### August 2025 Basil simulated reader CVC optionality\n\nThe August 27, 2025 Basil changelog makes `card.cvc` optional on the `present_payment_method` test helper for a simulated Terminal Reader. The direct upgrade header is `Stripe-Version: 2025-08-27.basil`. The note gives no validation behavior when CVC is supplied, action result or rule for a physical reader. (Changelog raw lines 9–21 and 61–68.)\n\nRuby, Python, Java and Node.js list changes to their corresponding request bindings. The PHP, Go and .NET change blocks list no binding change. The package upgrade blocks give separate guidance. (Changelog raw lines 23–57 and 72–147.)\n\n### Standard simulated test cards (20 cards)\n\nFull table in [[stripe-terminal-testing-2025]] raw file. Key cards:\n\n| Card number | Method | Brand |\n| --- | --- | --- |\n| 4242424242424242 | `visa` | Visa |\n| 5555555555554444 | `mastercard` | Mastercard |\n| 378282246310005 | `amex` | American Express |\n| 6011111111111117 | `discover` | Discover |\n| 4506445006931933 | `interac` | Interac |\n| 6280000360000978 | `eftpos_au_debit` | eftpos Australia |\n| 4000002500001001 | `cartes_bancaires_visa_debit` | Cartes Bancaires / Visa |\n| 4711009900000316877 | `girocard_debit` | Girocard |\n\n### PIN test cards (success cases)\n\n| Card number | Method | Simulates |\n| --- | --- | --- |\n| 4001007020000002 | `offline_pin_cvm` | Offline PIN entry |\n| 4000008260000075 | `offline_pin_sca_retry` | SCA retry → insert + offline PIN |\n| 4001000360000005 | `online_pin_cvm` | Online PIN entry |\n| 4000002760000008 | `online_pin_sca_retry` | SCA retry → online PIN |\n\n### Error test cards\n\n| Card number | Method | Result |\n| --- | --- | --- |\n| 4000000000000002 | `charge_declined` | Declined: `card_declined` |\n| 4000000000009995 | `charge_declined_insufficient_funds` | Declined: `insufficient_funds` |\n| 4000000000009987 | `charge_declined_lost_card` | Declined: `lost_card` |\n| 4000000000009979 | `charge_declined_stolen_card` | Declined: `stolen_card` |\n| 4000000000000069 | `charge_declined_expired_card` | Declined: `expired_card` |\n| 4000000000000119 | `charge_declined_processing_error` | Declined: `processing_error` |\n| 4000000000005126 | `refund_fail` | Charge succeeds; refund fails async (`expired_or_canceled_card`) |\n\n### Physical test card (sandbox only)\n\n- Works only with Stripe pre-certified readers in sandbox mode\n- Chip + contactless; PIN: **`1234`** (unless otherwise stated)\n- **Test by amount decimal**:\n\n| Last two digits | Result |\n| --- | --- |\n| **00** | Approved |\n| **01** | Declined: `call_issuer` |\n| **02** | Offline PIN flow (requires screen reader) |\n| **03** | Online PIN flow (any 4-digit PIN) |\n| **05** | Declined: `generic_decline` |\n| **55** | Declined: `incorrect_pin` |\n| **65** | Declined: `withdrawal_count_limit_exceeded` |\n| **75** | Declined: `pin_try_exceeded` |\n\nFor zero-decimal currencies (e.g. JPY), use those digits as the rightmost two digits of the full amount (e.g. 105 JPY → `generic_decline`).\n\n- [[source-stripe-get-started-use-cases-in-person-payments#Direct-retail server-driven setup]] — Direct-retail server-driven Terminal setup, sample exclusions and sandbox scope.\n\n### Regional physical test cards\n\n- **Interac** (CA only): separate card from Dashboard; supports `interac_present` payments + refunds; no contactless\n- **eftpos** (AU only): separate card from Dashboard; same test amounts as `card_present`\n\n### Simulated reader update scenarios (7 options)\n\nConfigure before `connectReader`. Options: `None/NONE`, `Required/REQUIRED`, `RequiredForOffline/REQUIRED_FOR_OFFLINE`, `Available/UPDATE_AVAILABLE`, `LowBattery/LOW_BATTERY`, `LowBatterySucceedConnect/LOW_BATTERY_SUCCEED_CONNECT`, `Random/RANDOM`.\n\n## Relevant Wiki Pages\n\n- [[stripe]] — Stripe company overview\n- [[stripe-terminal]] — Stripe Terminal concept page\n\n## Raw Sources\n\n- [[raw/stripe-terminal-references-testing-2026-11-07|terminal/references/testing · 2026-11-07]]\n\n- [[raw/stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07|August 27, 2025 Basil simulated reader CVC optionality changelog]]\n- [[stripe-terminal-testing-2025]] — verbatim Terminal testing reference (simulated test cards, physical test card amounts, update scenarios)\n",
+        "quotes": [
+          {
+            "text": "Any configuration passed on the confirm call takes priority over the cached values from the collect step.",
+            "location": "L37"
+          },
+          {
+            "text": "Because refunds fail asynchronously, the refund appears successful at first, only returning the `failed` status in subsequent fetches.",
+            "location": "L85"
+          },
+          {
+            "text": "`testReaderUpdate` is for sandbox connections only. Don’t set it when connecting to a live mode reader.",
+            "location": "L138"
+          },
+          {
+            "text": "`TapToPayConnectionConfiguration` only supports the `.required(components)` scenario. Other types return an error.",
+            "location": "L185"
+          },
+          {
+            "text": "`testReaderUpdate` in `ConnectTapToPayParams` is iOS only and supports `required` and `random` types, or omit it for no update. Setting it on Android returns an error.",
+            "location": "L281"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "terminal-references-testing",
+              "target_path": "wiki/concepts/stripe-terminal.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-terminal-testing#November 2026 · terminal/references/testing]] — November 2026 Terminal testing guide covering simulated card presentment, sandbox reader updates by platform, physical PIN scenarios and regional test cards.\n\n> [!warning] Contradiction\n> The earlier physical test card table describes amount ending `03` as online PIN only. The November guide specified `online_or_offline_pin_required` when a PIN was required and accepted any four-digit PIN to complete the test payment (L296). See [[source-stripe-terminal-testing#November 2026 · terminal/references/testing]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-terminal-references-testing-2026-11-07.md",
+        "raw_sha256": "2bcb715ce0af070a7db17916b24e6a7e58de31e3745a7c2b1ad1d2a7f63ba84b",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Any configuration passed on the confirm call takes priority over the cached values from the collect step.",
+          "line": 37
+        },
+        {
+          "text": "Because refunds fail asynchronously, the refund appears successful at first, only returning the `failed` status in subsequent fetches.",
+          "line": 85
+        },
+        {
+          "text": "`testReaderUpdate` is for sandbox connections only. Don’t set it when connecting to a live mode reader.",
+          "line": 138
+        },
+        {
+          "text": "`TapToPayConnectionConfiguration` only supports the `.required(components)` scenario. Other types return an error.",
+          "line": 185
+        },
+        {
+          "text": "`testReaderUpdate` in `ConnectTapToPayParams` is iOS only and supports `required` and `random` types, or omit it for no update. Setting it on Android returns an error.",
+          "line": 281
+        }
+      ],
+      "input": {
+        "job_id": "terminal-references-testing",
+        "canonical_url": "https://docs.stripe.com/terminal/references/testing",
+        "raw_path": "raw/stripe-terminal-references-testing-2026-11-07.md",
+        "raw_sha256": "2bcb715ce0af070a7db17916b24e6a7e58de31e3745a7c2b1ad1d2a7f63ba84b",
+        "complete_lines": [
+          1,
+          326
+        ],
+        "target": "wiki/sources/source-stripe-terminal-testing.md",
+        "baseline_sha256": "5248b5694d3537a290c34073c02df894ca2803ff994c6fe41e16189cc8bdd510",
+        "concept": "wiki/concepts/stripe-terminal.md",
+        "concept_sha256": "af675505e18c4f96ab3040c387379e4166196265782ae17cf78862f4a489d725",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

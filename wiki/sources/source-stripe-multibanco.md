@@ -24,6 +24,9 @@ The May 7 and November 7, 2026 overviews describe Multibanco (`multibanco`) as a
 
 ## Refunds and disputes
 
+> [!warning] Contradiction
+> The legacy Sources guide specified a 180-day refund window, while the separate Multibanco guide recorded 365 days in May and 456 days in November. The evidence does not reconcile their applicability to individual charges. See [[source-stripe-sources-multibanco]] for the November 7, 2026 evidence.
+
 - **Submission window.** The May overview gives 365 days from the original payment. The November overview gives 456 days and says submission cannot be canceled. Both document full and partial refunds from the Dashboard or Refunds API, with funds typically reaching the customer's bank account within one day depending on the bank. The captures leave any retroactive application of the longer window unspecified.
 - **Final status.** Read the final status in the Dashboard refund entry, on the retrieved Refund object's `status` field, or from a `refund.updated` or `refund.failed` event after verifying the event signature. If the refund status is `succeeded`, share `destination_details.multibanco.reference` if available. If it is `failed`, Stripe returns the amount to the merchant's Stripe balance and the merchant must refund the customer another way.
 - **Dispute scope.** The overviews describe no Multibanco dispute process that can result in a chargeback withdrawing funds from the merchant's Stripe account.

@@ -6,6 +6,42 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-26] ingest | Stripe S49 documentation
+
+Reviewed 65 November 7 Stripe captures. Added 61 sources, updated 0 existing sources with new evidence and kept 4 captures for navigation. 61 factual contributions bring the catalog to 2,312 Stripe sources. See [[stripe-index]] and the new topics [[stripe-salesforce]], [[stripe-salesforce-commerce]], [[stripe-shopware]], [[stripe-workflows]], [[stripe-woocommerce]], [[stripe-verified]], [[stripe-webhooks]], [[stripe-workbench]], [[stripe-workload-identity-federation]].
+
+This final round covers commerce and Salesforce integrations, Stripe Verified, the deprecated Visa Checkout guide, webhooks, Workbench, Workflows and Workload Identity Federation. It completes the approved queue of 3,965 captures from S10 through S49. Navigation links preserve each guide’s scope.
+
+## [2026-12-26] ingest | Stripe S48 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 90 sources, updated 2 existing sources with new evidence and kept 8 captures for navigation. 92 factual contributions bring the catalog to 2,251 Stripe sources. See [[stripe-index]] and the new topics [[stripe-app-integrations]], [[stripe-adobe-commerce]], [[stripe-terminal-partner-apps]], [[stripe-mirakl]], [[stripe-netsuite-payments]], [[stripe-netsuite]], [[stripe-netsuite-reconciliation]].
+
+The integration guides cover Adobe Commerce plugins, retail and hotel systems, Mirakl marketplaces and the Stripe Connector for NetSuite. Other guides cover Treasury for businesses, API upgrades and payment methods. Navigation links preserve the capture’s scope. Sign-in pages do not supply the personalized instructions behind them.
+
+## [2026-12-26] ingest | Stripe S47 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 2 existing sources with new evidence and kept 7 captures for navigation. Added matching warnings to 3 earlier guides. 93 factual contributions bring the catalog to 2,161 Stripe sources. See [[stripe-index]] and the new topics [[stripe-terraform]], [[stripe-testing]], [[stripe-treasury]], [[stripe-treasury-for-platforms]].
+
+The guides cover Terminal hardware and integrations, Terraform, testing, TLS certificates and the versioned transfer and payout split. Treasury guidance distinguishes a business managing its own funds from platform services for connected accounts and preserves legacy v1 guidance separately. 4 selectors link to 10 distinct variants missing from the November inventory. Their implementation details remain unverified.
+
+## [2026-12-22] ingest | Stripe S46 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 51 sources, updated 22 existing sources with new evidence and kept 27 captures for navigation. Added matching warnings to 2 earlier guides. 73 factual contributions bring the catalog to 2,070 Stripe sources. See [[stripe-index]].
+
+The reviewed guides cover Stripe Tax registration, reporting, regional coverage and integration choices, along with Terminal payments, reader setup and fleet management. 24 selectors link to 277 distinct variants missing from the November inventory. Their implementation details remain unverified.
+
+## [2026-12-22] ingest | Stripe S45 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 92 sources, updated 1 existing sources with new evidence and kept 7 captures for navigation. Added matching warnings to 1 earlier guides. 93 factual contributions bring the catalog to 2,019 Stripe sources. See [[stripe-index]] and the new topics [[stripe-fee-credits]], [[stripe-vscode]], [[stripe-stripebot]].
+
+The reviewed guides cover Stripe Apps, developer tools, payments, reporting and Stripe Tax. Three pages link to eight variants absent from the November inventory. Their implementation details remain unverified.
+
+## [2026-12-22] ingest | Stripe S44 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 47 sources, updated 0 existing sources with new evidence and kept 53 captures for navigation. Added matching warnings to 6 earlier guides. 47 factual contributions bring the catalog to 1,927 Stripe sources. See [[stripe-index]] and the new topics [[stripe-security]], [[stripe-service-principals]], [[stripe-signals]], [[stripe-agent-skills]], [[stripe-sources]], [[stripe-stablecoins]], [[stripe-standalone-fees]], [[stripe-apps-ui]].
+
+The reviewed guides cover security, fraud signals, legacy Sources, stablecoins, standalone fees and Stripe Apps. The 49 selectors link to 104 variants absent from the November inventory. Their implementation details remain unverified.
+
 ## [2026-12-21] ingest | Stripe S43 documentation
 
 Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 4 existing sources with new evidence and kept 5 captures for navigation. 95 factual contributions bring the catalog to 1,880 Stripe sources. See [[stripe-index]] and the new topics [[stripe-api-operations]], [[stripe-revenue-recognition-reports]], [[stripe-revenue-recognition]], [[stripe-revenue-recognition-data-import]], [[stripe-sandboxes]], [[stripe-sdks]].

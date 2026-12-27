@@ -53,6 +53,9 @@ This is v2 eligibility readback. The release leaves the included field’s empty
 
 ## Financial Account operations
 
+> [!warning] Contradiction
+> The legacy v1 guide listed multiple financial accounts but conditioned them on preview enrollment in its architecture section, despite a January 2025 general-availability announcement for Treasury-enabled accounts. The applicable enrollment rule remained unresolved. See [[source-stripe-treasury-connect-legacy-v1-how-financial-accounts-for-platforms-works]] for the November 7, 2026 evidence.
+
 | Operation | Treasury v1 endpoint |
 | --- | --- |
 | Create | `POST /v1/treasury/financial_accounts` |

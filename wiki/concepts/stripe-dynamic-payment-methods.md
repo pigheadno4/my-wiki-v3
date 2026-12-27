@@ -70,5 +70,10 @@ Works alongside Dashboard rules and code-based logic.
 
 ## Sources
 
+- [[source-stripe-automatic-payment-methods#November 2026 · upgrades/manage-payment-methods]] — November 2026 upgrade guide for Dashboard-managed Intent defaults, confirmation requirements and explicit payment method lists.
+
+> [!warning] Contradiction
+> The May guide used `payment_method_types` for the explicit-list confirmation alternative. The November guide used `allowed_payment_method_types` there and retained `payment_method_types` for creation defaults. See [[source-stripe-automatic-payment-methods#November 2026 · upgrades/manage-payment-methods]].
+
 - [[source-stripe-dynamic-payment-methods]] covers the May and November 2026 guides for advanced migration, transaction exclusions, eligibility and ranking, including dated Bacs, TWINT and Swish qualifications.
 - [[source-stripe-automatic-payment-methods]] — Aug 2023 API change: omit payment_method_types → Dashboard methods; allow_redirects: never option; Elements migration

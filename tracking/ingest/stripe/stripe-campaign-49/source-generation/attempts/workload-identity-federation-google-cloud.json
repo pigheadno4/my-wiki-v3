@@ -1,0 +1,218 @@
+{
+  "order": {
+    "job_id": "workload-identity-federation-google-cloud",
+    "canonical_url": "https://docs.stripe.com/workload-identity-federation/google-cloud",
+    "raw_path": "raw/stripe-workload-identity-federation-google-cloud-2026-11-07.md",
+    "raw_sha256": "4736d82f0fe83436289da17014280a27678075666ccd1955a80d106cf9fa6929",
+    "raw_lines": 341,
+    "complete_lines": [
+      1,
+      341
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-workload-identity-federation",
+      "stripe-api-keys",
+      "stripe-security",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-workload-identity-federation",
+      "source-stripe-identity",
+      "source-stripe-data-access-data-in-warehouse-cloud-storage-google-cloud-storage",
+      "source-stripe-google-pay",
+      "source-stripe-identity-explaining-identity",
+      "source-stripe-identity-insights"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "workload-identity-federation-google-cloud",
+          "start": 1798277345.3704991,
+          "end": 1798277378.300784,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 32.93028497695923,
+          "bytes": 29872,
+          "usage": {
+            "input_tokens": 20572,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 980,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "d5b56e2cb719f95bacfc724f3f5f2568bf3bdce133a78eda66b766315673d5c2",
+          "session_sha256": "c54428c8f8103d9647d82edbf66e3647fdd08417f783f5d202eecae08aece36c",
+          "answer_sha256": "ab8f54fbf833cf2e1fdb50b61caa8ae51298fcccef130f388020d3671f60e4de"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Authenticate to the Stripe API from Google Cloud without a long-lived API key.",
+              "location": "L7"
+            },
+            {
+              "text": "- **Issuer URL**: `https://accounts.google.com`",
+              "location": "L204"
+            },
+            {
+              "text": "> During private preview, Workload Identity Federation with Google Cloud is only supported using the Ruby SDK.",
+              "location": "L209"
+            },
+            {
+              "text": "In production, your workload runs as the service account, and `GcpWorkloadIdentity` gets an identity token for it automatically. Cloud Shell runs as your Google account instead, so `GcpWorkloadIdentity` would get a token for your account, and Stripe would reject it because it doesn’t match your service principal’s subject.",
+              "location": "L268"
+            },
+            {
+              "text": "> The script stops with an error if you leave either placeholder unchanged.",
+              "location": "L279"
+            }
+          ],
+          "title": "Workload Identity Federation with Google Cloud",
+          "summary": "The November 7, 2026 guide described how Google Cloud workloads could authenticate to the Stripe API without a long-lived API key. The private preview required a Stripe Organization with preview access and supported only the Ruby SDK. The guide covered production workloads and local testing through Cloud Shell. (L5–L17, L207–L215, L247–L270)",
+          "details": "- Setup required a Google Cloud project with permission to create service accounts. The service account itself needed no Google Cloud roles to call Stripe. The guide offered console, CLI and Terraform setup. Terraform required version 1.5 or later and Application Default Credentials outside Cloud Shell. Signing in to the gcloud CLI alone did not establish those credentials. (L13–L31, L48–L60, L76–L98, L122–L126, L157–L161)\n- For production, the guide described attaching the service account through a Cloud Run revision or editing a stopped Compute Engine instance. GKE required Workload Identity, a Kubernetes service account annotated with the Google service account email, and the `roles/iam.workloadIdentityUser` grant on the Google service account. Local testing skipped workload attachment. (L178–L189)\n- In the Stripe Organization Dashboard, the administrator configured a service principal with issuer `https://accounts.google.com` and the Google service account’s numeric unique ID as the subject. A principal could represent multiple workloads through multiple subjects. The administrator assigned template or custom API permissions and copied the principal’s client ID for token exchange. (L191–L205)\n- The production Ruby example used `stripe` version `20.1.0.pre.alpha.4` and `stripe-workload-identity` version `0.1.0.pre.alpha.2`. `GcpWorkloadIdentity` obtained the workload’s identity token automatically, and the SDK handled short-lived access token creation and exchange. The client ID identified the service principal, while `stripe_context` identified the organization’s Stripe account that the request acted on. (L207–L235, L268)\n- Optional Cloud Shell testing required enabling the IAM Service Account Credentials API and granting the tester’s Google account both Service Account OpenID Connect Identity Token Creator and Service Account Token Creator on the service account. The guide excluded these impersonation grants from production and instructed Terraform users to leave `tester_email` unset there. Role changes could take one or two minutes. (L33–L46, L63–L74, L129–L139, L170–L174)\n- Cloud Shell ran as the tester’s Google account. The production identity provider would therefore obtain a token whose subject Stripe would reject. The local example used `ImpersonatedGcpIdentity` and gcloud to obtain a service account token for audience `https://access.stripe.com/wif`. The token check showed the service account email and numeric subject. The guide advised retrying after a minute if permissions had not taken effect. (L247–L270, L290–L305)\n- The local script installed only the `stripe` preview gem at `20.1.0.pre.alpha.4`. It stopped if either the principal client ID or Stripe account ID was empty or still contained the example suffix. The example called the customer creation API and printed the new customer’s ID. (L272–L288, L307–L336)",
+          "concept_note": "Google Cloud private-preview setup guide covering service account trust, production Ruby authentication and Cloud Shell impersonation.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "workload-identity-federation-google-cloud",
+          "start": 1798277378.307141,
+          "end": 1798277395.0176818,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 16.710540771484375,
+          "bytes": 33044,
+          "usage": {
+            "input_tokens": 21385,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 190,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "8a989d0f0de777f4a601aed8f8816c6f8bdf7c156eb32ff44c1e069ba4c55dab",
+          "session_sha256": "d13176b1abcd8a44d18de6f023c0c66fd0c892be1c528d5eb211a9a1ba67079d",
+          "answer_sha256": "3f49b346d03b80e07b563f05d334624cd4c1adf3780b24940e63f63737e8acff"
+        },
+        "result": {
+          "job_id": "workload-identity-federation-google-cloud",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The full November capture supports a separate Google Cloud implementation source and the proposed reciprocal link. The candidate preserves the Organization and private-preview prerequisites, Ruby-only support, exact gem versions, service account trust inputs, workload attachment requirements and local impersonation warnings. It distinguishes the workload, tester, service principal and Stripe account acted on. The Dashboard description does not assert a specific required administrator role. The production and Cloud Shell examples, failure cases and customer creation outcome are accurately summarized. All five quotations match the supplied capture. The source and concept destinations agree with the trusted order, and the proposed Sources entry accurately describes the guide. No material omissions or conflicts were found.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "workload-identity-federation-google-cloud"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "workload-identity-federation-google-cloud",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Workload Identity Federation with Google Cloud\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/workload-identity-federation/google-cloud\"\nraw_files:\n  - \"stripe-workload-identity-federation-google-cloud-2026-11-07.md\"\ntags: [stripe, workload-identity-federation]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how Google Cloud workloads could authenticate to the Stripe API without a long-lived API key. The private preview required a Stripe Organization with preview access and supported only the Ruby SDK. The guide covered production workloads and local testing through Cloud Shell. (L5–L17, L207–L215, L247–L270)\n\n## Key takeaways and detail locators\n\n- Setup required a Google Cloud project with permission to create service accounts. The service account itself needed no Google Cloud roles to call Stripe. The guide offered console, CLI and Terraform setup. Terraform required version 1.5 or later and Application Default Credentials outside Cloud Shell. Signing in to the gcloud CLI alone did not establish those credentials. (L13–L31, L48–L60, L76–L98, L122–L126, L157–L161)\n- For production, the guide described attaching the service account through a Cloud Run revision or editing a stopped Compute Engine instance. GKE required Workload Identity, a Kubernetes service account annotated with the Google service account email, and the `roles/iam.workloadIdentityUser` grant on the Google service account. Local testing skipped workload attachment. (L178–L189)\n- In the Stripe Organization Dashboard, the administrator configured a service principal with issuer `https://accounts.google.com` and the Google service account’s numeric unique ID as the subject. A principal could represent multiple workloads through multiple subjects. The administrator assigned template or custom API permissions and copied the principal’s client ID for token exchange. (L191–L205)\n- The production Ruby example used `stripe` version `20.1.0.pre.alpha.4` and `stripe-workload-identity` version `0.1.0.pre.alpha.2`. `GcpWorkloadIdentity` obtained the workload’s identity token automatically, and the SDK handled short-lived access token creation and exchange. The client ID identified the service principal, while `stripe_context` identified the organization’s Stripe account that the request acted on. (L207–L235, L268)\n- Optional Cloud Shell testing required enabling the IAM Service Account Credentials API and granting the tester’s Google account both Service Account OpenID Connect Identity Token Creator and Service Account Token Creator on the service account. The guide excluded these impersonation grants from production and instructed Terraform users to leave `tester_email` unset there. Role changes could take one or two minutes. (L33–L46, L63–L74, L129–L139, L170–L174)\n- Cloud Shell ran as the tester’s Google account. The production identity provider would therefore obtain a token whose subject Stripe would reject. The local example used `ImpersonatedGcpIdentity` and gcloud to obtain a service account token for audience `https://access.stripe.com/wif`. The token check showed the service account email and numeric subject. The guide advised retrying after a minute if permissions had not taken effect. (L247–L270, L290–L305)\n- The local script installed only the `stripe` preview gem at `20.1.0.pre.alpha.4`. It stopped if either the principal client ID or Stripe account ID was empty or still contained the example suffix. The example called the customer creation API and printed the new customer’s ID. (L272–L288, L307–L336)\n\n## Related\n\n- [[stripe]]\n- [[stripe-workload-identity-federation]]\n\n## Raw Sources\n\n- [[raw/stripe-workload-identity-federation-google-cloud-2026-11-07|workload-identity-federation/google-cloud · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Authenticate to the Stripe API from Google Cloud without a long-lived API key.",
+            "location": "L7"
+          },
+          {
+            "text": "- **Issuer URL**: `https://accounts.google.com`",
+            "location": "L204"
+          },
+          {
+            "text": "> During private preview, Workload Identity Federation with Google Cloud is only supported using the Ruby SDK.",
+            "location": "L209"
+          },
+          {
+            "text": "In production, your workload runs as the service account, and `GcpWorkloadIdentity` gets an identity token for it automatically. Cloud Shell runs as your Google account instead, so `GcpWorkloadIdentity` would get a token for your account, and Stripe would reject it because it doesn’t match your service principal’s subject.",
+            "location": "L268"
+          },
+          {
+            "text": "> The script stops with an error if you leave either placeholder unchanged.",
+            "location": "L279"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "workload-identity-federation-google-cloud",
+              "target_path": "wiki/concepts/stripe-workload-identity-federation.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-workload-identity-federation-google-cloud]] — Google Cloud private-preview setup guide covering service account trust, production Ruby authentication and Cloud Shell impersonation.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-workload-identity-federation-google-cloud-2026-11-07.md",
+        "raw_sha256": "4736d82f0fe83436289da17014280a27678075666ccd1955a80d106cf9fa6929",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Authenticate to the Stripe API from Google Cloud without a long-lived API key.",
+          "line": 7
+        },
+        {
+          "text": "- **Issuer URL**: `https://accounts.google.com`",
+          "line": 204
+        },
+        {
+          "text": "> During private preview, Workload Identity Federation with Google Cloud is only supported using the Ruby SDK.",
+          "line": 209
+        },
+        {
+          "text": "In production, your workload runs as the service account, and `GcpWorkloadIdentity` gets an identity token for it automatically. Cloud Shell runs as your Google account instead, so `GcpWorkloadIdentity` would get a token for your account, and Stripe would reject it because it doesn’t match your service principal’s subject.",
+          "line": 268
+        },
+        {
+          "text": "> The script stops with an error if you leave either placeholder unchanged.",
+          "line": 279
+        }
+      ],
+      "input": {
+        "job_id": "workload-identity-federation-google-cloud",
+        "canonical_url": "https://docs.stripe.com/workload-identity-federation/google-cloud",
+        "raw_path": "raw/stripe-workload-identity-federation-google-cloud-2026-11-07.md",
+        "raw_sha256": "4736d82f0fe83436289da17014280a27678075666ccd1955a80d106cf9fa6929",
+        "complete_lines": [
+          1,
+          341
+        ],
+        "target": "wiki/sources/source-stripe-workload-identity-federation-google-cloud.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-workload-identity-federation.md",
+        "concept_sha256": "b7199307e52adfe46363de0381d6739690c3a453ee725d5b624534324e7ce0f6",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

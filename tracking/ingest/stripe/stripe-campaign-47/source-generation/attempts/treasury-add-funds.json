@@ -1,0 +1,410 @@
+{
+  "order": {
+    "job_id": "treasury-add-funds",
+    "canonical_url": "https://docs.stripe.com/treasury/add-funds",
+    "raw_path": "raw/stripe-treasury-add-funds-2026-11-07.md",
+    "raw_sha256": "6b2fc6dfa2229e47bbff0d245a19097e37c26c05c82a83a5dda8f7eeeb0c9902",
+    "raw_lines": 355,
+    "complete_lines": [
+      1,
+      355
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury",
+      "stripe-money-management-v2",
+      "stripe-stablecoins",
+      "stripe-payouts",
+      "stripe-issuing",
+      "stripe-treasury-transactions",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-money-movement",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-treasury",
+      "source-stripe-get-started-account-add-funds",
+      "source-stripe-api-treasury-outbound-payments",
+      "source-stripe-api-treasury-outbound-payments-create",
+      "source-stripe-api-treasury-transactions",
+      "source-stripe-api-treasury-transactions-list"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-add-funds",
+          "start": 1798261361.5621161,
+          "end": 1798261425.882022,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 64.31990575790405,
+          "bytes": 34228,
+          "usage": {
+            "input_tokens": 21643,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1504,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "29747e5fae3d2c0f6ead893489c9df545e5fe4d74fe5539ef2da7ef24c51b7d8",
+          "session_sha256": "3ced06bd184bce3157f2b254eef977aa4c340e0d30eecb9f348e8233402fb8b1",
+          "answer_sha256": "78a368983b166d6f0fd6c708c5db030f032f74ed41da21f636910b301a1fa133"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "To configure a recurring transfer from your payments balance, you must be on an automatic payout schedule.",
+              "location": "L83"
+            },
+            {
+              "text": "By default, your financial account can have one active financial address per currency. Addresses that are still being created also count toward this limit.",
+              "location": "L139"
+            },
+            {
+              "text": "When you pull funds, you initiate the transfer through Stripe. You can only pull funds from verified bank accounts. This funding method doesn’t support recurring transfers.",
+              "location": "L186"
+            },
+            {
+              "text": "The bank returned the debit after initial success (can occur days later).",
+              "location": "L288"
+            },
+            {
+              "text": "Currency support for your financial account depends on the location of both your business and your business representative:",
+              "location": "L325"
+            }
+          ],
+          "title": "Fund your financial account",
+          "summary": "The November 7, 2026 guide described how a business could fund its own financial account from settled Stripe payments, its crypto wallet or an external bank account. It covered Dashboard and API procedures, regional eligibility, transfer timing and reconciliation. Adding funds required administrator access, and funding options depended on business location (L5–L24, L290–L317, L321–L355).",
+          "details": "- **Payments balance.** After the first successful live payment, the guide allowed 7–14 days for the first transfer, depending on industry, country and risk. Subsequent transfers were described as instant. The Dashboard supported one-time transfers and, with an automatic payout schedule, recurring transfers of a target amount or all settled funds (L26–L38, L79–L91).\n- **One-time API transfer.** The example checked available funds with `/v1/balance`, selected a financial account using the v2 API or Dashboard, then created a `/v1/payouts` payout with the account ID in `payout_method` and an amount no greater than the available payments balance. The v2 examples used `2026-10-28.preview`. Global Payouts required an account of type `storage`. A `balance_transfer` ReceivedCredit linked back to the payout through `balance_transfer.payout` (L40–L77).\n- **Crypto wallet.** Eligible businesses could fund their stablecoin balance from their own wallet. Moving funds to fiat required a separate conversion. The deposit address and asset had to match the selected network, with USDC.e on Tempo and USDC on the other supported networks. The guide estimated minutes for wallet transfers (L19–L22, L93–L108).\n- **Bank push.** The business initiated the transfer at its bank using details obtained from the Dashboard or API. Mismatched personal, business or contact information could delay or prevent funding. The preview v2 API used the destination account ID and receiving currency to create a bank financial address. Each currency supported one domicile, used by default if omitted. The guide placed EUR addresses in Germany (L110–L138).\n- **Financial addresses.** The default limit was one active address per financial account per currency, including addresses being created. At the limit, the guide directed readers to retrieve an existing active or pending address. Activation changed `pending` to `active` and triggered `v2.money_management.financial_address.activated`. Retrieval returned the full account number or IBAN by default. The guide distinguished receiving and settlement currencies and said they matched at capture. USD, GBP and EUR credential fields appear at L164–L172 (L139–L162, L174–L178).\n- **Bank pull.** Stripe-initiated pulls required a verified bank account and did not support recurring transfers. The instructions covered US ACH debit. UK Bacs Direct Debit required contacting a Stripe representative to confirm eligibility and request private preview access. US ACH limits were USD 50,000 per transfer and USD 100,000 per rolling seven days, with potentially higher account-specific limits. Multiple transfers in a day could exceed the individual transfer limit in aggregate if each transfer and the rolling total stayed within the account’s limits (L180–L192).\n- **Verification and settlement.** The guide recommended instant verification through Financial Connections. Manual `ACCTVERIFY` microdeposits appeared within 1–2 business days, separate from the estimated 3–5 business days for a pull. The Dashboard used a linked account. The preview v2 InboundTransfer request body used the verified US bank account ID in `from.payment_method` and the destination account ID in `to.financial_account` (L21–L22, L194–L216, L218–L269).\n- **Debit lifecycle.** The guide distinguished queued and processing debits, bank confirmation (`bank_debit_succeeded`), funds availability (`available`) and failure (`bank_debit_failed`). A bank could return a debit days after initial success (`bank_debit_returned`). The Dashboard timeline and webhook event table covered tracking these stages (L271–L288).\n- **Reconciliation.** The Dashboard showed transaction timelines, IDs and itemized receipts. The API exposed funding status and a receipt URL on the InboundTransfer or ReceivedCredit. The Transactions GET request used the funding ID as the `flow` query parameter. One attempt could produce separate funds and fee transactions, each `pending`, `posted` and available, or `void`. For bank pushes, `amount` recorded the credit and `amount_received` recorded what the bank sent. The ReceivedCredit also identified the originating bank account and network (L290–L317).\n- **Currency eligibility.** The table listed USD, USDC, GBP and EUR for US entities with US representatives. It listed only USDC for US entities with international representatives and for international entities in eligible countries. UK entities with UK representatives supported USD, GBP and EUR. Australian entities supported those three currencies plus AUD. This guide’s USDC footnote described general availability in the US and private preview elsewhere (L321–L335).\n- **Typical bank timing.** The network table qualified the general 0–2 business day push estimate. USD ACH Credit took 0–2 business days and international ACH took 0–3. Fedwire was same day and US-only RTP took minutes. The listed ET cutoffs were 8:30 p.m. for ACH, 1:00 p.m. for same-day ACH and 5:00 p.m. for Fedwire. GBP, EUR and AUD network estimates ranged from seconds for SEPA Instant to 0–1 business days for BECS (L21–L24, L337–L355).",
+          "concept_note": "November 2026 business financial account funding guide covering Dashboard and API transfers, wallet deposits, bank debits, regional eligibility and reconciliation.",
+          "warnings": [
+            "L335 described USDC as generally available in the US. The supplied overview context described US stablecoin balances as public preview. The evidence does not establish whether the two release labels covered the same feature scope."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-add-funds",
+          "start": 1798261425.887104,
+          "end": 1798261468.9655108,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 43.0784068107605,
+          "bytes": 38972,
+          "usage": {
+            "input_tokens": 22805,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 178,
+            "reasoning_output_tokens": 41
+          },
+          "prompt_sha256": "fdea3549a4df2c8ae9b0f17174bd3df32e12b751b5d81915d2c1d48a540ee0db",
+          "session_sha256": "f47b3f4ba79d528a707ae1a4625d77c8d28f8a89d3a4c0dd728857c1239071cb",
+          "answer_sha256": "5305fc503389883038c2b48b99810b5d0ed09484c3e73b1d6c50c73b6b2882b4"
+        },
+        "result": {
+          "job_id": "treasury-add-funds",
+          "attempt": 1,
+          "verdict": "changes_requested",
+          "reason": "The bank pull summary assigns initiation to Stripe. L186 explicitly says the business initiates the transfer through Stripe. This distinction matters when identifying who starts a funding transaction. The remaining November contribution, grounding quotes and reciprocal source link are supported.",
+          "required_changes": [
+            "In the Bank pull takeaway, replace “Stripe-initiated pulls” with “Pulls initiated by the business through Stripe” to preserve the actor identified at L186."
+          ],
+          "review_scope": "full",
+          "retry_review_scope": "targeted",
+          "shared_update_decisions": [
+            "treasury-add-funds"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-add-funds",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Fund your financial account\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/add-funds\"\nraw_files:\n  - \"stripe-treasury-add-funds-2026-11-07.md\"\ntags: [stripe, treasury]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how a business could fund its own financial account from settled Stripe payments, its crypto wallet or an external bank account. It covered Dashboard and API procedures, regional eligibility, transfer timing and reconciliation. Adding funds required administrator access, and funding options depended on business location (L5–L24, L290–L317, L321–L355).\n\n## Key takeaways and detail locators\n\n- **Payments balance.** After the first successful live payment, the guide allowed 7–14 days for the first transfer, depending on industry, country and risk. Subsequent transfers were described as instant. The Dashboard supported one-time transfers and, with an automatic payout schedule, recurring transfers of a target amount or all settled funds (L26–L38, L79–L91).\n- **One-time API transfer.** The example checked available funds with `/v1/balance`, selected a financial account using the v2 API or Dashboard, then created a `/v1/payouts` payout with the account ID in `payout_method` and an amount no greater than the available payments balance. The v2 examples used `2026-10-28.preview`. Global Payouts required an account of type `storage`. A `balance_transfer` ReceivedCredit linked back to the payout through `balance_transfer.payout` (L40–L77).\n- **Crypto wallet.** Eligible businesses could fund their stablecoin balance from their own wallet. Moving funds to fiat required a separate conversion. The deposit address and asset had to match the selected network, with USDC.e on Tempo and USDC on the other supported networks. The guide estimated minutes for wallet transfers (L19–L22, L93–L108).\n- **Bank push.** The business initiated the transfer at its bank using details obtained from the Dashboard or API. Mismatched personal, business or contact information could delay or prevent funding. The preview v2 API used the destination account ID and receiving currency to create a bank financial address. Each currency supported one domicile, used by default if omitted. The guide placed EUR addresses in Germany (L110–L138).\n- **Financial addresses.** The default limit was one active address per financial account per currency, including addresses being created. At the limit, the guide directed readers to retrieve an existing active or pending address. Activation changed `pending` to `active` and triggered `v2.money_management.financial_address.activated`. Retrieval returned the full account number or IBAN by default. The guide distinguished receiving and settlement currencies and said they matched at capture. USD, GBP and EUR credential fields appear at L164–L172 (L139–L162, L174–L178).\n- **Bank pull.** Stripe-initiated pulls required a verified bank account and did not support recurring transfers. The instructions covered US ACH debit. UK Bacs Direct Debit required contacting a Stripe representative to confirm eligibility and request private preview access. US ACH limits were USD 50,000 per transfer and USD 100,000 per rolling seven days, with potentially higher account-specific limits. Multiple transfers in a day could exceed the individual transfer limit in aggregate if each transfer and the rolling total stayed within the account’s limits (L180–L192).\n- **Verification and settlement.** The guide recommended instant verification through Financial Connections. Manual `ACCTVERIFY` microdeposits appeared within 1–2 business days, separate from the estimated 3–5 business days for a pull. The Dashboard used a linked account. The preview v2 InboundTransfer request body used the verified US bank account ID in `from.payment_method` and the destination account ID in `to.financial_account` (L21–L22, L194–L216, L218–L269).\n- **Debit lifecycle.** The guide distinguished queued and processing debits, bank confirmation (`bank_debit_succeeded`), funds availability (`available`) and failure (`bank_debit_failed`). A bank could return a debit days after initial success (`bank_debit_returned`). The Dashboard timeline and webhook event table covered tracking these stages (L271–L288).\n- **Reconciliation.** The Dashboard showed transaction timelines, IDs and itemized receipts. The API exposed funding status and a receipt URL on the InboundTransfer or ReceivedCredit. The Transactions GET request used the funding ID as the `flow` query parameter. One attempt could produce separate funds and fee transactions, each `pending`, `posted` and available, or `void`. For bank pushes, `amount` recorded the credit and `amount_received` recorded what the bank sent. The ReceivedCredit also identified the originating bank account and network (L290–L317).\n- **Currency eligibility.** The table listed USD, USDC, GBP and EUR for US entities with US representatives. It listed only USDC for US entities with international representatives and for international entities in eligible countries. UK entities with UK representatives supported USD, GBP and EUR. Australian entities supported those three currencies plus AUD. This guide’s USDC footnote described general availability in the US and private preview elsewhere (L321–L335).\n- **Typical bank timing.** The network table qualified the general 0–2 business day push estimate. USD ACH Credit took 0–2 business days and international ACH took 0–3. Fedwire was same day and US-only RTP took minutes. The listed ET cutoffs were 8:30 p.m. for ACH, 1:00 p.m. for same-day ACH and 5:00 p.m. for Fedwire. GBP, EUR and AUD network estimates ranged from seconds for SEPA Instant to 0–1 business days for BECS (L21–L24, L337–L355).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-add-funds-2026-11-07|treasury/add-funds · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "To configure a recurring transfer from your payments balance, you must be on an automatic payout schedule.",
+            "location": "L83"
+          },
+          {
+            "text": "By default, your financial account can have one active financial address per currency. Addresses that are still being created also count toward this limit.",
+            "location": "L139"
+          },
+          {
+            "text": "When you pull funds, you initiate the transfer through Stripe. You can only pull funds from verified bank accounts. This funding method doesn’t support recurring transfers.",
+            "location": "L186"
+          },
+          {
+            "text": "The bank returned the debit after initial success (can occur days later).",
+            "location": "L288"
+          },
+          {
+            "text": "Currency support for your financial account depends on the location of both your business and your business representative:",
+            "location": "L325"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-add-funds",
+              "target_path": "wiki/concepts/stripe-treasury.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-treasury-add-funds]] — November 2026 business financial account funding guide covering Dashboard and API transfers, wallet deposits, bank debits, regional eligibility and reconciliation.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "L335 described USDC as generally available in the US. The supplied overview context described US stablecoin balances as public preview. The evidence does not establish whether the two release labels covered the same feature scope."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-add-funds-2026-11-07.md",
+        "raw_sha256": "6b2fc6dfa2229e47bbff0d245a19097e37c26c05c82a83a5dda8f7eeeb0c9902",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "To configure a recurring transfer from your payments balance, you must be on an automatic payout schedule.",
+          "line": 83
+        },
+        {
+          "text": "By default, your financial account can have one active financial address per currency. Addresses that are still being created also count toward this limit.",
+          "line": 139
+        },
+        {
+          "text": "When you pull funds, you initiate the transfer through Stripe. You can only pull funds from verified bank accounts. This funding method doesn’t support recurring transfers.",
+          "line": 186
+        },
+        {
+          "text": "The bank returned the debit after initial success (can occur days later).",
+          "line": 288
+        },
+        {
+          "text": "Currency support for your financial account depends on the location of both your business and your business representative:",
+          "line": 325
+        }
+      ],
+      "input": {
+        "job_id": "treasury-add-funds",
+        "canonical_url": "https://docs.stripe.com/treasury/add-funds",
+        "raw_path": "raw/stripe-treasury-add-funds-2026-11-07.md",
+        "raw_sha256": "6b2fc6dfa2229e47bbff0d245a19097e37c26c05c82a83a5dda8f7eeeb0c9902",
+        "complete_lines": [
+          1,
+          355
+        ],
+        "target": "wiki/sources/source-stripe-treasury-add-funds.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury.md",
+        "concept_sha256": "7c289a20acc95088f4414913f4a1ccc0cdbd3218478d3e591bc483e0eb799393",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    },
+    "2": {
+      "worker": {
+        "call": {
+          "job": "treasury-add-funds",
+          "start": 1798261468.973365,
+          "end": 1798261519.542335,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 50.56896996498108,
+          "bytes": 41339,
+          "usage": {
+            "input_tokens": 22654,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1434,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "e6fd5db0b6c79076237fff549c2f53207c4f44e8e4020ab870ce420353c32cd9",
+          "session_sha256": "2c3a924ed5a56ff82fa80db6e87884d5ae13c258f92205661a372a3ab959222c",
+          "answer_sha256": "7fcb853f8aaad77441b60764e8ae0005f0018236c1a3c0925cffc157a70f8601"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "To configure a recurring transfer from your payments balance, you must be on an automatic payout schedule.",
+              "location": "L83"
+            },
+            {
+              "text": "By default, your financial account can have one active financial address per currency. Addresses that are still being created also count toward this limit.",
+              "location": "L139"
+            },
+            {
+              "text": "When you pull funds, you initiate the transfer through Stripe. You can only pull funds from verified bank accounts. This funding method doesn’t support recurring transfers.",
+              "location": "L186"
+            },
+            {
+              "text": "The bank returned the debit after initial success (can occur days later).",
+              "location": "L288"
+            },
+            {
+              "text": "Currency support for your financial account depends on the location of both your business and your business representative:",
+              "location": "L325"
+            }
+          ],
+          "title": "Fund your financial account",
+          "summary": "The November 7, 2026 guide described how a business could fund its own financial account from settled Stripe payments, its crypto wallet or an external bank account. It covered Dashboard and API procedures, regional eligibility, transfer timing and reconciliation. Adding funds required administrator access, and funding options depended on business location (L5–L24, L290–L317, L321–L355).",
+          "details": "- **Payments balance.** After the first successful live payment, the guide allowed 7–14 days for the first transfer, depending on industry, country and risk. Subsequent transfers were described as instant. The Dashboard supported one-time transfers and, with an automatic payout schedule, recurring transfers of a target amount or all settled funds (L26–L38, L79–L91).\n- **One-time API transfer.** The example checked available funds with `/v1/balance`, selected a financial account using the v2 API or Dashboard, then created a `/v1/payouts` payout with the account ID in `payout_method` and an amount no greater than the available payments balance. The v2 examples used `2026-10-28.preview`. Global Payouts required an account of type `storage`. A `balance_transfer` ReceivedCredit linked back to the payout through `balance_transfer.payout` (L40–L77).\n- **Crypto wallet.** Eligible businesses could fund their stablecoin balance from their own wallet. Moving funds to fiat required a separate conversion. The deposit address and asset had to match the selected network, with USDC.e on Tempo and USDC on the other supported networks. The guide estimated minutes for wallet transfers (L19–L22, L93–L108).\n- **Bank push.** The business initiated the transfer at its bank using details obtained from the Dashboard or API. Mismatched personal, business or contact information could delay or prevent funding. The preview v2 API used the destination account ID and receiving currency to create a bank financial address. Each currency supported one domicile, used by default if omitted. The guide placed EUR addresses in Germany (L110–L138).\n- **Financial addresses.** The default limit was one active address per financial account per currency, including addresses being created. At the limit, the guide directed readers to retrieve an existing active or pending address. Activation changed `pending` to `active` and triggered `v2.money_management.financial_address.activated` (L139–L162). Retrieval returned the full account number or IBAN by default. The guide distinguished receiving and settlement currencies and said they matched at capture. It listed the USD, GBP and EUR credential fields at L164–L172.\n- **Bank pull.** Pulls initiated by the business through Stripe required a verified bank account and did not support recurring transfers. The instructions covered US ACH debit. UK Bacs Direct Debit required contacting a Stripe representative to confirm eligibility and request private preview access. US ACH debit limits were USD 50,000 per transfer and USD 100,000 per rolling seven days, with potentially higher account-specific limits. Multiple transfers in a day could exceed the individual transfer limit in aggregate if each transfer and the rolling total stayed within the account’s limits (L180–L192).\n- **Verification and settlement.** The guide recommended instant verification through Financial Connections. Manual `ACCTVERIFY` microdeposits appeared within 1–2 business days, separate from the estimated 3–5 business days for a pull. The Dashboard used a linked account. The preview v2 InboundTransfer request body used the verified US bank account ID in `from.payment_method` and the destination account ID in `to.financial_account` (L21–L22, L194–L216, L218–L269).\n- **Debit lifecycle.** The guide distinguished queued and processing debits, bank confirmation (`bank_debit_succeeded`), funds availability (`available`) and failure (`bank_debit_failed`). A bank could return a debit days after initial success (`bank_debit_returned`). The Dashboard timeline and webhook event table covered tracking these stages (L271–L288).\n- **Reconciliation.** The Dashboard showed transaction timelines, IDs and itemized receipts. The API exposed funding status and a receipt URL on the InboundTransfer or ReceivedCredit. The Transactions GET request used the funding ID as the `flow` query parameter. One attempt could produce separate funds and fee transactions, each `pending`, `posted` and available, or `void`. For bank pushes, `amount` recorded the credit and `amount_received` recorded what the bank sent. The ReceivedCredit also identified the originating bank account and network (L290–L317).\n- **Currency eligibility.** The table listed USD, USDC, GBP and EUR for US entities with US representatives. It listed only USDC for US entities with international representatives and for international entities in eligible countries. UK entities with UK representatives supported USD, GBP and EUR. Australian entities supported those three currencies plus AUD. This guide’s USDC footnote described general availability in the US and private preview elsewhere (L321–L335).\n- **Typical bank timing.** The network table qualified the general 0–2 business day push estimate. USD ACH Credit took 0–2 business days and international ACH took 0–3. Fedwire was same day and US-only RTP took minutes. The listed ET cutoffs were 8:30 p.m. for ACH, 1:00 p.m. for same-day ACH and 5:00 p.m. for Fedwire. GBP, EUR and AUD network estimates ranged from seconds for SEPA Instant to 0–1 business days for BECS (L21–L24, L337–L355).",
+          "concept_note": "November 2026 business financial account funding guide covering Dashboard and API transfers, wallet deposits, bank debits, regional eligibility and reconciliation.",
+          "warnings": [
+            "L335 described USDC as generally available in the US. The supplied overview context described US stablecoin balances as public preview. The evidence does not establish whether the two release labels covered the same feature scope."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-add-funds",
+          "start": 1798261519.548419,
+          "end": 1798261560.236972,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 40.68855309486389,
+          "bytes": 38996,
+          "usage": {
+            "input_tokens": 22312,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 129,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "7ccb0c6a36c8227b87b8f5c732bdc1cb36c08db60c1d1f39c6c6666f76f1df8a",
+          "session_sha256": "7c55266da7403ed555241418652f17f51e0185cc1880dfa835c76bffec8455ad",
+          "answer_sha256": "645c7c279964dfa953cf7932a833fcd3702f205a65f341a817ab270ca52bfba9"
+        },
+        "result": {
+          "job_id": "treasury-add-funds",
+          "attempt": 2,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the complete pinned guide, including funding methods, API versions, regional restrictions, transfer limits, verification timing, debit returns and reconciliation. All five quotes match their cited lines. The USDC release wording remains scoped to this guide, and the shared update flags the unresolved difference with the overview. The reciprocal link correctly routes readers to business financial account funding under Stripe Treasury.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-add-funds"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-add-funds",
+        "attempt": 2,
+        "source_page": "---\ntitle: \"Stripe — Fund your financial account\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/add-funds\"\nraw_files:\n  - \"stripe-treasury-add-funds-2026-11-07.md\"\ntags: [stripe, treasury]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how a business could fund its own financial account from settled Stripe payments, its crypto wallet or an external bank account. It covered Dashboard and API procedures, regional eligibility, transfer timing and reconciliation. Adding funds required administrator access, and funding options depended on business location (L5–L24, L290–L317, L321–L355).\n\n## Key takeaways and detail locators\n\n- **Payments balance.** After the first successful live payment, the guide allowed 7–14 days for the first transfer, depending on industry, country and risk. Subsequent transfers were described as instant. The Dashboard supported one-time transfers and, with an automatic payout schedule, recurring transfers of a target amount or all settled funds (L26–L38, L79–L91).\n- **One-time API transfer.** The example checked available funds with `/v1/balance`, selected a financial account using the v2 API or Dashboard, then created a `/v1/payouts` payout with the account ID in `payout_method` and an amount no greater than the available payments balance. The v2 examples used `2026-10-28.preview`. Global Payouts required an account of type `storage`. A `balance_transfer` ReceivedCredit linked back to the payout through `balance_transfer.payout` (L40–L77).\n- **Crypto wallet.** Eligible businesses could fund their stablecoin balance from their own wallet. Moving funds to fiat required a separate conversion. The deposit address and asset had to match the selected network, with USDC.e on Tempo and USDC on the other supported networks. The guide estimated minutes for wallet transfers (L19–L22, L93–L108).\n- **Bank push.** The business initiated the transfer at its bank using details obtained from the Dashboard or API. Mismatched personal, business or contact information could delay or prevent funding. The preview v2 API used the destination account ID and receiving currency to create a bank financial address. Each currency supported one domicile, used by default if omitted. The guide placed EUR addresses in Germany (L110–L138).\n- **Financial addresses.** The default limit was one active address per financial account per currency, including addresses being created. At the limit, the guide directed readers to retrieve an existing active or pending address. Activation changed `pending` to `active` and triggered `v2.money_management.financial_address.activated` (L139–L162). Retrieval returned the full account number or IBAN by default. The guide distinguished receiving and settlement currencies and said they matched at capture. It listed the USD, GBP and EUR credential fields at L164–L172.\n- **Bank pull.** Pulls initiated by the business through Stripe required a verified bank account and did not support recurring transfers. The instructions covered US ACH debit. UK Bacs Direct Debit required contacting a Stripe representative to confirm eligibility and request private preview access. US ACH debit limits were USD 50,000 per transfer and USD 100,000 per rolling seven days, with potentially higher account-specific limits. Multiple transfers in a day could exceed the individual transfer limit in aggregate if each transfer and the rolling total stayed within the account’s limits (L180–L192).\n- **Verification and settlement.** The guide recommended instant verification through Financial Connections. Manual `ACCTVERIFY` microdeposits appeared within 1–2 business days, separate from the estimated 3–5 business days for a pull. The Dashboard used a linked account. The preview v2 InboundTransfer request body used the verified US bank account ID in `from.payment_method` and the destination account ID in `to.financial_account` (L21–L22, L194–L216, L218–L269).\n- **Debit lifecycle.** The guide distinguished queued and processing debits, bank confirmation (`bank_debit_succeeded`), funds availability (`available`) and failure (`bank_debit_failed`). A bank could return a debit days after initial success (`bank_debit_returned`). The Dashboard timeline and webhook event table covered tracking these stages (L271–L288).\n- **Reconciliation.** The Dashboard showed transaction timelines, IDs and itemized receipts. The API exposed funding status and a receipt URL on the InboundTransfer or ReceivedCredit. The Transactions GET request used the funding ID as the `flow` query parameter. One attempt could produce separate funds and fee transactions, each `pending`, `posted` and available, or `void`. For bank pushes, `amount` recorded the credit and `amount_received` recorded what the bank sent. The ReceivedCredit also identified the originating bank account and network (L290–L317).\n- **Currency eligibility.** The table listed USD, USDC, GBP and EUR for US entities with US representatives. It listed only USDC for US entities with international representatives and for international entities in eligible countries. UK entities with UK representatives supported USD, GBP and EUR. Australian entities supported those three currencies plus AUD. This guide’s USDC footnote described general availability in the US and private preview elsewhere (L321–L335).\n- **Typical bank timing.** The network table qualified the general 0–2 business day push estimate. USD ACH Credit took 0–2 business days and international ACH took 0–3. Fedwire was same day and US-only RTP took minutes. The listed ET cutoffs were 8:30 p.m. for ACH, 1:00 p.m. for same-day ACH and 5:00 p.m. for Fedwire. GBP, EUR and AUD network estimates ranged from seconds for SEPA Instant to 0–1 business days for BECS (L21–L24, L337–L355).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-add-funds-2026-11-07|treasury/add-funds · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "To configure a recurring transfer from your payments balance, you must be on an automatic payout schedule.",
+            "location": "L83"
+          },
+          {
+            "text": "By default, your financial account can have one active financial address per currency. Addresses that are still being created also count toward this limit.",
+            "location": "L139"
+          },
+          {
+            "text": "When you pull funds, you initiate the transfer through Stripe. You can only pull funds from verified bank accounts. This funding method doesn’t support recurring transfers.",
+            "location": "L186"
+          },
+          {
+            "text": "The bank returned the debit after initial success (can occur days later).",
+            "location": "L288"
+          },
+          {
+            "text": "Currency support for your financial account depends on the location of both your business and your business representative:",
+            "location": "L325"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-add-funds",
+              "target_path": "wiki/concepts/stripe-treasury.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-treasury-add-funds]] — November 2026 business financial account funding guide covering Dashboard and API transfers, wallet deposits, bank debits, regional eligibility and reconciliation.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "L335 described USDC as generally available in the US. The supplied overview context described US stablecoin balances as public preview. The evidence does not establish whether the two release labels covered the same feature scope."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-add-funds-2026-11-07.md",
+        "raw_sha256": "6b2fc6dfa2229e47bbff0d245a19097e37c26c05c82a83a5dda8f7eeeb0c9902",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "To configure a recurring transfer from your payments balance, you must be on an automatic payout schedule.",
+          "line": 83
+        },
+        {
+          "text": "By default, your financial account can have one active financial address per currency. Addresses that are still being created also count toward this limit.",
+          "line": 139
+        },
+        {
+          "text": "When you pull funds, you initiate the transfer through Stripe. You can only pull funds from verified bank accounts. This funding method doesn’t support recurring transfers.",
+          "line": 186
+        },
+        {
+          "text": "The bank returned the debit after initial success (can occur days later).",
+          "line": 288
+        },
+        {
+          "text": "Currency support for your financial account depends on the location of both your business and your business representative:",
+          "line": 325
+        }
+      ],
+      "input": {
+        "job_id": "treasury-add-funds",
+        "canonical_url": "https://docs.stripe.com/treasury/add-funds",
+        "raw_path": "raw/stripe-treasury-add-funds-2026-11-07.md",
+        "raw_sha256": "6b2fc6dfa2229e47bbff0d245a19097e37c26c05c82a83a5dda8f7eeeb0c9902",
+        "complete_lines": [
+          1,
+          355
+        ],
+        "target": "wiki/sources/source-stripe-treasury-add-funds.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury.md",
+        "concept_sha256": "7c289a20acc95088f4414913f4a1ccc0cdbd3218478d3e591bc483e0eb799393",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 2
+      }
+    }
+  },
+  "accepted": 2
+}

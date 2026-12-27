@@ -1,0 +1,219 @@
+{
+  "order": {
+    "job_id": "tax-off-stripe",
+    "canonical_url": "https://docs.stripe.com/tax/off-stripe",
+    "raw_path": "raw/stripe-tax-off-stripe-2026-11-07.md",
+    "raw_sha256": "553c39fed7f8d5f228ac52e7ecd64163cde7dbb081ef5a56eb56e4be6b36eadd",
+    "raw_lines": 705,
+    "complete_lines": [
+      1,
+      705
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-tax",
+      "stripe-checkout",
+      "stripe-payment-intents",
+      "stripe-subscriptions",
+      "stripe-off-session-payments",
+      "stripe-tax-id-element",
+      "stripe-tax-reporting-forms"
+    ],
+    "sources": [
+      "source-stripe-tax",
+      "source-stripe-reports-report-types-tax",
+      "source-stripe-api-tax-calculations-create",
+      "source-stripe-api-tax-calculations-retrieve",
+      "source-stripe-api-tax-codes-list",
+      "source-stripe-api-tax-ids",
+      "source-stripe-api-tax-location-create"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "tax-off-stripe",
+          "start": 1797945680.271015,
+          "end": 1797945721.113842,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 40.8428270816803,
+          "bytes": 68396,
+          "usage": {
+            "input_tokens": 33793,
+            "cached_input_tokens": 16000,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1167,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "609db0fc6f2112ff6dbc52954f386c4f2465530af9320b0486667c427c11b010",
+          "session_sha256": "c73a9d2692aecab0464680e3b7a40ff2639952ed3880c40b0a421b42d40bfb62",
+          "answer_sha256": "233111c006e0e9d39d2d27fb62c7e0d5a159480a5fd77f5857fde241a6b995a3"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Use the Stripe Tax API to calculate and report tax on payments processed outside of Stripe.",
+              "location": "L7"
+            },
+            {
+              "text": "The `Tax Transaction` is considered effective on the date it’s created. Tax amounts aren’t recalculated if the tax rate changes after you create the `Tax Transaction` object.",
+              "location": "L205"
+            },
+            {
+              "text": "Fully reversing a transaction doesn’t affect previous partial reversals.",
+              "location": "L345"
+            },
+            {
+              "text": "You can create up to 30 partial reversals for each sale. Reversing more than the amount of tax you collected returns an error.",
+              "location": "L349"
+            },
+            {
+              "text": "The flat amount distributes according to what’s *left* to refund in the transaction, not what was originally recorded.",
+              "location": "L519"
+            }
+          ],
+          "title": "Collect tax on off-Stripe payments",
+          "summary": "The November 7, 2026 guide described how merchants using third-party processors or in-house payment and invoicing systems could calculate tax server-side, record externally processed sales for reporting and filing, and record or correct refunds through the Stripe Tax API.",
+          "details": "- Recorded off-Stripe transactions counted toward threshold monitoring by default in live mode and were available for reporting and filing. US tax registration and automated US filing services required eligibility, a Tax Complete subscription and completion of the required setup. The guide listed separate integrations for payments processed by Stripe (L9–18).\n- Merchants had to add registrations in the Dashboard. Stripe Tax calculated tax only where the merchant was registered to collect it. Minimum customer address inputs were a postal code in the US, a postal code or province in Canada, and a country code elsewhere. The guide recommended full addresses, allowed preliminary IP-based estimates and described a fee per calculation call (L20–44).\n- The captured New York clothing example treated three items totaling 150 USD as exempt because each cost 50 USD, below the example’s 110 USD threshold. Irish examples illustrated tax-inclusive ebook pricing and a 59.99 EUR item with 5 EUR shipping totaling 64.99 EUR (L90–143).\n- The ship-from beta applied when a supplied origin was in certain states, such as Illinois, and the shipment contained physical goods. For mixed shipments, the origin determined tax on both goods and services. The example used Naperville as the origin (L145–170).\n- The guide used `amount_total` as the customer charge. Exclusive tax increased that total, while inclusive tax was already included. An invalid or insufficiently precise address could produce `customer_tax_location_invalid`, prompting the customer to check their address (L172–197).\n- After successful external payment, the merchant could create a Tax Transaction from the calculation ID until `expires_at`, 90 days after calculation creation. Later attempts returned an error. The transaction took effect on its creation date, and subsequent rate changes did not recalculate its tax. A unique reference supported export reconciliation, and the merchant stored the transaction ID with the order for refunds. The sample itemized export was dated February 23, 2023 (L199–227).\n- Issuing a refund required recording a reversal with a unique reference and opposite-signed amounts. A full refund used `mode=full`. A partial refund used `mode=partial`, with up to 30 partial reversals per sale. Reversing more tax than collected returned an error (L229–238, L252–265, L345–365).\n- Each reversed line required `amount` and `amount_tax`, preserving the original line’s inclusive treatment. Entire refunded lines used the original amounts with negative signs. The half-line example reversed `5000` and `500` as `-2500` and `-250` (L417–423).\n- Disproportionate tax refunds could make reports unreliable because taxable and nontaxable amounts would not adjust automatically and reports would omit the reversal reason. Stripe recommended fully reversing and recreating the transaction with corrected inputs instead of refunding partial line-item tax amounts (L425–427).\n- A flat after-tax partial refund allocated the negative amount across items and shipping according to their remaining refundable balances, then split each allocation according to remaining tax. In the 33 USD example, after the 10 USD item had been fully refunded, a further 16.50 USD refund went entirely to the 20 USD item as `-15.00 USD` and `-1.50 USD` tax. Flat tax-only refunds had a separate preview requiring an email access request (L240–250, L429–444, L513–519, L536–546, L613).\n- Tax transactions were immutable. To undo an incorrect or obsolete partial refund, the merchant created a full reversal targeting that partial reversal. Fully reversing the original sale left earlier partial reversals intact, so each also needed a full reversal to avoid duplicate refunds (L345, L615–635).\n- Sandbox responses matched live-mode structure, but tax results were not guaranteed to be current. The documented limit was 1,000 calculations per day, with higher limits available by contacting support. The Dashboard Tax Transactions page showed recorded transactions and excluded calculations (L685–695).",
+          "concept_note": "November 2026 Tax API guide for externally processed payments, sale recording, refund allocation and reversal corrections.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "tax-off-stripe",
+          "start": 1797945721.120151,
+          "end": 1797945749.4235399,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 28.303388833999634,
+          "bytes": 72185,
+          "usage": {
+            "input_tokens": 34712,
+            "cached_input_tokens": 16000,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 143,
+            "reasoning_output_tokens": 19
+          },
+          "prompt_sha256": "86074b8f2f5311f86ff0b024a0cc019c946b514a536bf790f73a46767dbd28b0",
+          "session_sha256": "ea411989141f09a409a385d6a1d61202997bcd2ecd37e5d71a0cf6c2c72d7fdb",
+          "answer_sha256": "cb69e6a4afc704692c113afd8722fe82c36b9fb64b27ba2da4c823174c285a01"
+        },
+        "result": {
+          "job_id": "tax-off-stripe",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the off-Stripe payment workflow, calculation expiry, transaction timing, refund allocation and correction rules, reporting risks, and sandbox limitations. It preserves the eligibility conditions, beta and preview distinctions, and dated examples. All five quotes match the supplied raw. The reciprocal link belongs under Sources in the Stripe Tax concept and accurately describes the new source.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "tax-off-stripe"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "tax-off-stripe",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Collect tax on off-Stripe payments\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/off-stripe\"\nraw_files:\n  - \"stripe-tax-off-stripe-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how merchants using third-party processors or in-house payment and invoicing systems could calculate tax server-side, record externally processed sales for reporting and filing, and record or correct refunds through the Stripe Tax API.\n\n## Key takeaways and detail locators\n\n- Recorded off-Stripe transactions counted toward threshold monitoring by default in live mode and were available for reporting and filing. US tax registration and automated US filing services required eligibility, a Tax Complete subscription and completion of the required setup. The guide listed separate integrations for payments processed by Stripe (L9–18).\n- Merchants had to add registrations in the Dashboard. Stripe Tax calculated tax only where the merchant was registered to collect it. Minimum customer address inputs were a postal code in the US, a postal code or province in Canada, and a country code elsewhere. The guide recommended full addresses, allowed preliminary IP-based estimates and described a fee per calculation call (L20–44).\n- The captured New York clothing example treated three items totaling 150 USD as exempt because each cost 50 USD, below the example’s 110 USD threshold. Irish examples illustrated tax-inclusive ebook pricing and a 59.99 EUR item with 5 EUR shipping totaling 64.99 EUR (L90–143).\n- The ship-from beta applied when a supplied origin was in certain states, such as Illinois, and the shipment contained physical goods. For mixed shipments, the origin determined tax on both goods and services. The example used Naperville as the origin (L145–170).\n- The guide used `amount_total` as the customer charge. Exclusive tax increased that total, while inclusive tax was already included. An invalid or insufficiently precise address could produce `customer_tax_location_invalid`, prompting the customer to check their address (L172–197).\n- After successful external payment, the merchant could create a Tax Transaction from the calculation ID until `expires_at`, 90 days after calculation creation. Later attempts returned an error. The transaction took effect on its creation date, and subsequent rate changes did not recalculate its tax. A unique reference supported export reconciliation, and the merchant stored the transaction ID with the order for refunds. The sample itemized export was dated February 23, 2023 (L199–227).\n- Issuing a refund required recording a reversal with a unique reference and opposite-signed amounts. A full refund used `mode=full`. A partial refund used `mode=partial`, with up to 30 partial reversals per sale. Reversing more tax than collected returned an error (L229–238, L252–265, L345–365).\n- Each reversed line required `amount` and `amount_tax`, preserving the original line’s inclusive treatment. Entire refunded lines used the original amounts with negative signs. The half-line example reversed `5000` and `500` as `-2500` and `-250` (L417–423).\n- Disproportionate tax refunds could make reports unreliable because taxable and nontaxable amounts would not adjust automatically and reports would omit the reversal reason. Stripe recommended fully reversing and recreating the transaction with corrected inputs instead of refunding partial line-item tax amounts (L425–427).\n- A flat after-tax partial refund allocated the negative amount across items and shipping according to their remaining refundable balances, then split each allocation according to remaining tax. In the 33 USD example, after the 10 USD item had been fully refunded, a further 16.50 USD refund went entirely to the 20 USD item as `-15.00 USD` and `-1.50 USD` tax. Flat tax-only refunds had a separate preview requiring an email access request (L240–250, L429–444, L513–519, L536–546, L613).\n- Tax transactions were immutable. To undo an incorrect or obsolete partial refund, the merchant created a full reversal targeting that partial reversal. Fully reversing the original sale left earlier partial reversals intact, so each also needed a full reversal to avoid duplicate refunds (L345, L615–635).\n- Sandbox responses matched live-mode structure, but tax results were not guaranteed to be current. The documented limit was 1,000 calculations per day, with higher limits available by contacting support. The Dashboard Tax Transactions page showed recorded transactions and excluded calculations (L685–695).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-off-stripe-2026-11-07|tax/off-stripe · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Use the Stripe Tax API to calculate and report tax on payments processed outside of Stripe.",
+            "location": "L7"
+          },
+          {
+            "text": "The `Tax Transaction` is considered effective on the date it’s created. Tax amounts aren’t recalculated if the tax rate changes after you create the `Tax Transaction` object.",
+            "location": "L205"
+          },
+          {
+            "text": "Fully reversing a transaction doesn’t affect previous partial reversals.",
+            "location": "L345"
+          },
+          {
+            "text": "You can create up to 30 partial reversals for each sale. Reversing more than the amount of tax you collected returns an error.",
+            "location": "L349"
+          },
+          {
+            "text": "The flat amount distributes according to what’s *left* to refund in the transaction, not what was originally recorded.",
+            "location": "L519"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "tax-off-stripe",
+              "target_path": "wiki/concepts/stripe-tax.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-tax-off-stripe]] — November 2026 Tax API guide for externally processed payments, sale recording, refund allocation and reversal corrections.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-tax-off-stripe-2026-11-07.md",
+        "raw_sha256": "553c39fed7f8d5f228ac52e7ecd64163cde7dbb081ef5a56eb56e4be6b36eadd",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Use the Stripe Tax API to calculate and report tax on payments processed outside of Stripe.",
+          "line": 7
+        },
+        {
+          "text": "The `Tax Transaction` is considered effective on the date it’s created. Tax amounts aren’t recalculated if the tax rate changes after you create the `Tax Transaction` object.",
+          "line": 205
+        },
+        {
+          "text": "Fully reversing a transaction doesn’t affect previous partial reversals.",
+          "line": 345
+        },
+        {
+          "text": "You can create up to 30 partial reversals for each sale. Reversing more than the amount of tax you collected returns an error.",
+          "line": 349
+        },
+        {
+          "text": "The flat amount distributes according to what’s *left* to refund in the transaction, not what was originally recorded.",
+          "line": 519
+        }
+      ],
+      "input": {
+        "job_id": "tax-off-stripe",
+        "canonical_url": "https://docs.stripe.com/tax/off-stripe",
+        "raw_path": "raw/stripe-tax-off-stripe-2026-11-07.md",
+        "raw_sha256": "553c39fed7f8d5f228ac52e7ecd64163cde7dbb081ef5a56eb56e4be6b36eadd",
+        "complete_lines": [
+          1,
+          705
+        ],
+        "target": "wiki/sources/source-stripe-tax-off-stripe.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-tax.md",
+        "concept_sha256": "e080f962262b6d5d0b8a07d4185552d969a42a1b9d0ac40f9b754b6101202ec3",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

@@ -1,0 +1,225 @@
+{
+  "order": {
+    "job_id": "tax-tax-for-platforms",
+    "canonical_url": "https://docs.stripe.com/tax/tax-for-platforms",
+    "raw_path": "raw/stripe-tax-tax-for-platforms-2026-11-07.md",
+    "raw_sha256": "c1cdccf1d3e705c2648d919ad957a2743ba04be98d6a4905393c945c0633a08d",
+    "raw_lines": 886,
+    "complete_lines": [
+      1,
+      886
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-tax",
+      "stripe-subscriptions",
+      "stripe-payment-links",
+      "stripe-tax-id-element",
+      "stripe-tax-reporting-forms",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-tax-connect",
+      "source-stripe-tax",
+      "source-stripe-tax-ai",
+      "source-stripe-api-tax-calculations-create",
+      "source-stripe-api-tax-calculations-retrieve",
+      "source-stripe-api-tax-codes-list"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "tax-tax-for-platforms",
+          "start": 1797948345.535681,
+          "end": 1797948390.960074,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 45.42439293861389,
+          "bytes": 101353,
+          "usage": {
+            "input_tokens": 41879,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1407,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "1843f2159aee5e0a993db917b1a7b01227251e087644adb6261a2c0b48fabd46",
+          "session_sha256": "e39bd15fa95b17e4604c31eb4c4bb8b73860c0531c5465ab9f83f68e9b841e2a",
+          "answer_sha256": "51f94e1ad081906e6e09f927726c4e6bd5863d73ecbb08a0758e0d2f90b3557e"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Use this guide if your connected accounts are responsible for collecting, filing, and reporting taxes.",
+              "location": "L11"
+            },
+            {
+              "text": "Both attributes are required to calculate taxes for the connected account.",
+              "location": "L95"
+            },
+            {
+              "text": "In this scenario, the connected account is liable for tax on the transaction, even though the platform owns the `PaymentIntent`.",
+              "location": "L677"
+            },
+            {
+              "text": "A `pending` status means required settings are missing, not that activation is still processing.",
+              "location": "L776"
+            },
+            {
+              "text": "To generate reports for connected accounts, use the `connected_account` parameter instead of the `Stripe-Account` header.",
+              "location": "L806"
+            }
+          ],
+          "title": "Tax for software platforms",
+          "summary": "The November 7, 2026 guide covered Stripe Tax integration for software platforms whose connected accounts were responsible for collecting, filing and reporting taxes. It described account readiness, charge-specific calculation and collection, troubleshooting, reporting and incremental country rollout.",
+          "details": "- Platforms had to verify the connected account’s head office location, preset tax code, at least one registration and `active` tax settings before enabling automatic tax. The Dashboard exposed separate settings, threshold and registration statuses. A registration had to be active in the relevant jurisdiction for collection there (L95–119, L748–758).\n- Accounts with Dashboard access could configure their settings there. Connect onboarding could collect the head office location and preset code only before onboarding was complete. Platforms could use the Tax Settings and Tax Registrations APIs with the connected account’s `Stripe-Account` header or provide embedded components through an AccountSession and ConnectJS. The component demos differed from live use. The guide said production use required no user authentication for custom accounts without Stripe Dashboard access (L15–99).\n- Product classification was required. An account preset could suffice for a single product category, while optional catalog mapping allowed individual product codes (L121–125).\n- Payment Links, Checkout Sessions, Subscriptions and Invoices showed `automatic_tax[enabled]=true`. Direct charges used the connected account header. Destination charges and separate charges with transfers assigned `automatic_tax[liability]` to the connected account. Destination charges also specified the transfer destination. The exact fields varied across one-time Payment Links (L133–208), subscription Payment Links (L210–283), one-time Checkout (L287–368), subscription Checkout (L370–449), Subscriptions (L453–530) and Invoices (L532–602).\n- For destination and separate charges, one-time Payment Links and Checkout treated invoice issuer configuration as optional when automatically sending invoices. Subscription flows specified the connected account as invoice issuer. The Subscriptions and Invoices sections warned that in jurisdictions such as the EU where invoice PDFs serve as tax instruments, the issuer must always match the tax-liable entity (L158–181, L235–257, L314–339, L397–421, L479–502, L556–577).\n- The Subscriptions API instructions explicitly included `on_behalf_of` for separate charges and transfers. Destination subscriptions treated it as optional when the connected account was the settlement merchant. Subscription Payment Links and Checkout used the optional `subscription_data[on_behalf_of]` under that condition for both charge types (L233–257, L395–421, L477–515).\n- Custom PaymentIntent flows calculated tax under the connected account using `Stripe-Account`, then used the calculation’s `amount_total` as the payment amount and its ID in `metadata[tax_calculation]`. Direct charges also used the header on the PaymentIntent. For destination and separate charges, the platform owned the PaymentIntent while the connected account remained liable. Separate charges called for `on_behalf_of` when the connected account was the settlement merchant (L604–728).\n- Off-Stripe payments also used connected-account Tax Calculation requests. Both custom workflows required creating tax transactions to record collected tax and accounting for refunds. The guide described the connected account receiving credit for collected tax by default across integrations (L730–750).\n- A zero amount with `not_collecting` indicated a missing active registration for the transaction jurisdiction. The guide called for confirming registration activation before retrying. Other zero amounts could reflect exemptions, reverse charges or zero-rated products. Pending settings required checking `status_details.pending.missing_fields` (L756–776).\n- Accounts with Dashboard access could use Tax Reporting. For accounts without access, the platform could request `connected_account_tax.transactions.itemized.2` through the Report API. The 2022 examples covered all accounts or one account using `parameters[connected_account]` instead of the account header. The embedded export section supplied only a documentation link (L778–819).\n- The optional rollout examples checked active settings and a platform-defined country list, or tested whether active registration countries overlapped the supported list. Embedded components exposed `displayCountries` for registrations and `displayHeadOfficeCountries` for head office choices. The example list did not establish live country eligibility (L821–881).\n\n> [!warning] Contradiction\n> The concept’s general PaymentIntent `automatic_tax` instruction does not describe this guide’s custom Tax Calculation and transaction-recording workflow. The rollout comment mentioned Payment Intents, but the example created a Checkout Session (L604–632, L697–730, L852–857). Transfer instructions referred to a Payment Intent while the examples supplied `CHARGE_ID` as `source_transaction` (L198–207, L273–282, L358–367, L439–448, L520–529, L592–601, L714–723). The rollout diagram checked `head_office.address.country`, while the Ruby example checked `account.country` (L832–850). The guide did not establish that these country fields were interchangeable.",
+          "concept_note": "November 2026 software platform guide to connected-account tax readiness, charge-specific collection, reporting and country rollout.",
+          "warnings": [
+            "The transfer prose referred to Payment Intents while the examples used CHARGE_ID for source_transaction.",
+            "The country rollout diagram and Ruby example checked different country fields.",
+            "The custom PaymentIntent workflow did not establish support for the concept’s general automatic_tax instruction."
+          ],
+          "concept_warning": "The guide documented separate Tax Calculations for PaymentIntents, used CHARGE_ID in transfer examples despite Payment Intent wording, and checked different country fields in its rollout diagram and Ruby example (L604–730, L832–857)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "tax-tax-for-platforms",
+          "start": 1797948390.9666612,
+          "end": 1797948411.973949,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 21.007287740707397,
+          "bytes": 106357,
+          "usage": {
+            "input_tokens": 42980,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 133,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "4e4961b21bb699ef0cb30e55170504b96def2f8e9e50d7dc73c4d91967c97d33",
+          "session_sha256": "a8d94b492d481cb1983b354ed9b3ed797e6ee5fcfc789747066ebf4eb58e0199",
+          "answer_sha256": "4adcffa73648953b10684bb9f81231ee0a3609a77ff4d877189b23570659f0e3"
+        },
+        "result": {
+          "job_id": "tax-tax-for-platforms",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately reflects the complete supplied guide, including connected-account liability, readiness requirements, charge-specific instructions, invoice issuer warnings, custom tax recording, troubleshooting, reporting and country rollout. It preserves the distinct subscription on_behalf_of requirements and identifies the transfer and country-field discrepancies. All five quotes match the supplied evidence. The separate source and reciprocal Stripe Tax concept update are appropriate and preserve the documented limitations.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "tax-tax-for-platforms"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "tax-tax-for-platforms",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Tax for software platforms\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/tax-for-platforms\"\nraw_files:\n  - \"stripe-tax-tax-for-platforms-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## Overview\n\nThe November 7, 2026 guide covered Stripe Tax integration for software platforms whose connected accounts were responsible for collecting, filing and reporting taxes. It described account readiness, charge-specific calculation and collection, troubleshooting, reporting and incremental country rollout.\n\n## Key takeaways and detail locators\n\n- Platforms had to verify the connected account’s head office location, preset tax code, at least one registration and `active` tax settings before enabling automatic tax. The Dashboard exposed separate settings, threshold and registration statuses. A registration had to be active in the relevant jurisdiction for collection there (L95–119, L748–758).\n- Accounts with Dashboard access could configure their settings there. Connect onboarding could collect the head office location and preset code only before onboarding was complete. Platforms could use the Tax Settings and Tax Registrations APIs with the connected account’s `Stripe-Account` header or provide embedded components through an AccountSession and ConnectJS. The component demos differed from live use. The guide said production use required no user authentication for custom accounts without Stripe Dashboard access (L15–99).\n- Product classification was required. An account preset could suffice for a single product category, while optional catalog mapping allowed individual product codes (L121–125).\n- Payment Links, Checkout Sessions, Subscriptions and Invoices showed `automatic_tax[enabled]=true`. Direct charges used the connected account header. Destination charges and separate charges with transfers assigned `automatic_tax[liability]` to the connected account. Destination charges also specified the transfer destination. The exact fields varied across one-time Payment Links (L133–208), subscription Payment Links (L210–283), one-time Checkout (L287–368), subscription Checkout (L370–449), Subscriptions (L453–530) and Invoices (L532–602).\n- For destination and separate charges, one-time Payment Links and Checkout treated invoice issuer configuration as optional when automatically sending invoices. Subscription flows specified the connected account as invoice issuer. The Subscriptions and Invoices sections warned that in jurisdictions such as the EU where invoice PDFs serve as tax instruments, the issuer must always match the tax-liable entity (L158–181, L235–257, L314–339, L397–421, L479–502, L556–577).\n- The Subscriptions API instructions explicitly included `on_behalf_of` for separate charges and transfers. Destination subscriptions treated it as optional when the connected account was the settlement merchant. Subscription Payment Links and Checkout used the optional `subscription_data[on_behalf_of]` under that condition for both charge types (L233–257, L395–421, L477–515).\n- Custom PaymentIntent flows calculated tax under the connected account using `Stripe-Account`, then used the calculation’s `amount_total` as the payment amount and its ID in `metadata[tax_calculation]`. Direct charges also used the header on the PaymentIntent. For destination and separate charges, the platform owned the PaymentIntent while the connected account remained liable. Separate charges called for `on_behalf_of` when the connected account was the settlement merchant (L604–728).\n- Off-Stripe payments also used connected-account Tax Calculation requests. Both custom workflows required creating tax transactions to record collected tax and accounting for refunds. The guide described the connected account receiving credit for collected tax by default across integrations (L730–750).\n- A zero amount with `not_collecting` indicated a missing active registration for the transaction jurisdiction. The guide called for confirming registration activation before retrying. Other zero amounts could reflect exemptions, reverse charges or zero-rated products. Pending settings required checking `status_details.pending.missing_fields` (L756–776).\n- Accounts with Dashboard access could use Tax Reporting. For accounts without access, the platform could request `connected_account_tax.transactions.itemized.2` through the Report API. The 2022 examples covered all accounts or one account using `parameters[connected_account]` instead of the account header. The embedded export section supplied only a documentation link (L778–819).\n- The optional rollout examples checked active settings and a platform-defined country list, or tested whether active registration countries overlapped the supported list. Embedded components exposed `displayCountries` for registrations and `displayHeadOfficeCountries` for head office choices. The example list did not establish live country eligibility (L821–881).\n\n> [!warning] Contradiction\n> The concept’s general PaymentIntent `automatic_tax` instruction does not describe this guide’s custom Tax Calculation and transaction-recording workflow. The rollout comment mentioned Payment Intents, but the example created a Checkout Session (L604–632, L697–730, L852–857). Transfer instructions referred to a Payment Intent while the examples supplied `CHARGE_ID` as `source_transaction` (L198–207, L273–282, L358–367, L439–448, L520–529, L592–601, L714–723). The rollout diagram checked `head_office.address.country`, while the Ruby example checked `account.country` (L832–850). The guide did not establish that these country fields were interchangeable.\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-tax-for-platforms-2026-11-07|tax/tax-for-platforms · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Use this guide if your connected accounts are responsible for collecting, filing, and reporting taxes.",
+            "location": "L11"
+          },
+          {
+            "text": "Both attributes are required to calculate taxes for the connected account.",
+            "location": "L95"
+          },
+          {
+            "text": "In this scenario, the connected account is liable for tax on the transaction, even though the platform owns the `PaymentIntent`.",
+            "location": "L677"
+          },
+          {
+            "text": "A `pending` status means required settings are missing, not that activation is still processing.",
+            "location": "L776"
+          },
+          {
+            "text": "To generate reports for connected accounts, use the `connected_account` parameter instead of the `Stripe-Account` header.",
+            "location": "L806"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "tax-tax-for-platforms",
+              "target_path": "wiki/concepts/stripe-tax.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-tax-tax-for-platforms]] — November 2026 software platform guide to connected-account tax readiness, charge-specific collection, reporting and country rollout.\n\n> [!warning] Contradiction\n> The guide documented separate Tax Calculations for PaymentIntents, used CHARGE_ID in transfer examples despite Payment Intent wording, and checked different country fields in its rollout diagram and Ruby example (L604–730, L832–857). See [[source-stripe-tax-tax-for-platforms]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The transfer prose referred to Payment Intents while the examples used CHARGE_ID for source_transaction.",
+                "The country rollout diagram and Ruby example checked different country fields.",
+                "The custom PaymentIntent workflow did not establish support for the concept’s general automatic_tax instruction."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-tax-tax-for-platforms-2026-11-07.md",
+        "raw_sha256": "c1cdccf1d3e705c2648d919ad957a2743ba04be98d6a4905393c945c0633a08d",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Use this guide if your connected accounts are responsible for collecting, filing, and reporting taxes.",
+          "line": 11
+        },
+        {
+          "text": "Both attributes are required to calculate taxes for the connected account.",
+          "line": 95
+        },
+        {
+          "text": "In this scenario, the connected account is liable for tax on the transaction, even though the platform owns the `PaymentIntent`.",
+          "line": 677
+        },
+        {
+          "text": "A `pending` status means required settings are missing, not that activation is still processing.",
+          "line": 776
+        },
+        {
+          "text": "To generate reports for connected accounts, use the `connected_account` parameter instead of the `Stripe-Account` header.",
+          "line": 806
+        }
+      ],
+      "input": {
+        "job_id": "tax-tax-for-platforms",
+        "canonical_url": "https://docs.stripe.com/tax/tax-for-platforms",
+        "raw_path": "raw/stripe-tax-tax-for-platforms-2026-11-07.md",
+        "raw_sha256": "c1cdccf1d3e705c2648d919ad957a2743ba04be98d6a4905393c945c0633a08d",
+        "complete_lines": [
+          1,
+          886
+        ],
+        "target": "wiki/sources/source-stripe-tax-tax-for-platforms.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-tax.md",
+        "concept_sha256": "4f61ccbc891f7c3022bd85c7cc1a374c8cb46c063ad3734035eba9ada2221fbb",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

@@ -54,3 +54,7 @@ Each example includes an **event log** to trace the full SDK interaction sequenc
 ## Raw Sources
 
 - [[stripe-terminal-example-applications-2025]] — verbatim example applications guide
+
+## Related raw API references
+
+- [[raw/stripe-terminal-example-applications-2026-11-07|terminal/example-applications · 2026-11-07]] — Stripe Terminal example applications for JavaScript, iOS, Android and React Native with simulated reader payment collection

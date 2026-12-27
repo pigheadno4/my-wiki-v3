@@ -207,6 +207,76 @@ frozen replay inputs and the standing campaign's serial drafting limit.
   destination issue first, even when the review also requests wording fixes.
   Existing full-read, approval and audit requirements still apply.
 
+### Live Stripe Apps selectors
+
+Use the [tested procedure](../../tracking/ingest/stripe/classification-pilot/runs/2026-12-22-s44-deterministic/report.md)
+in S45 and in future rounds that adopt this rule. This grants no additional
+round authority. Run the [extractor](../../scripts/stripe_ingest_selectors.py)
+against the full pinned capture and dated collection before triage. Only
+Stripe Apps component SDK indexes and app example authentication indexes
+qualify. Require the exact collector identity, title, purpose line, notice,
+ordered labels and same-document query URLs. Check a unique, pinned parent
+and topic. Front-end examples belong with the UI guide, back-end examples
+with the server guide and full-stack examples with the Apps overview that
+spans both. Keep implementation links with their actual collection status.
+
+For a match, build the two answers, three to five located verbatim quotes,
+scope caption, destination and all variant identities mechanically. Retain
+the candidate and extractor version. Send it with the complete numbered
+capture and parent evidence to one independent full reviewer. Require
+explicit approval of purpose-only scope, both answers and each link. Check
+for access, dates, limits, errors, lifecycle, migration, defaults and other
+substantive rules even in a single line. Never infer behavior from an
+uncollected body. Only approved navigation avoids a source draft.
+
+Send all other shapes and any uncertain meaning through the full semantic
+worker and independent reviewer. This includes a deprecated product with
+an index. Preserve the variants alongside factual guidance. Retain any
+rejected candidate and count the attempt toward the existing limit. Resolve
+disputed ownership before retry and keep identity or evidence mismatches
+open until reconciled. Keep the fixed audits and expansion rules. Report
+eligible pages, escalations and timings separately from whole-round speed.
+
+### Stripe round preflight
+
+Before dispatching roles for an approved Stripe round, run these two checks
+with the [startup helper](../../scripts/stripe_ingest_preflight.py). Record
+the timings, outcomes and recovery in the round evidence. Include them in
+coordinator elapsed time. Neither check authorizes a new round.
+
+1. **Check the local launcher once.** From the same execution environment,
+   run `python3 scripts/stripe_ingest_preflight.py launcher --cwd NEUTRAL`
+   with the role directory and actual binary. One disposable local server
+   must initialize and exit cleanly within ten seconds. It receives no
+   evidence or model prompt. On failure keep the queue closed, diagnose the
+   local problem and repeat the check after recovery. Never send all workers
+   to retry the same startup failure. On success use the authorized limits
+   and fallback rules. The handshake says nothing about remote capacity or
+   authentication. Keep the ordinary service checks. Offline replays reuse
+   the probe record and require no live launcher.
+2. **Screen the existing Stripe index.** Save the JSON from
+   `python3 scripts/stripe_ingest_preflight.py scan` at startup. It records
+   the index hash and every repeated whole-page source destination with line
+   numbers. Labels do not distinguish destinations. Preserve section routes.
+   Match the scan to proposed owners during routing and run
+   `python3 scripts/stripe_ingest_preflight.py check SCAN.json ROUTES.json`
+   against every frozen target, including navigation parents and reroutes.
+   Refresh on index drift. Keep unrelated repeats visible and outside the
+   edit scope. Resolve affected repeats before committing to the merge plan.
+   The coordinator may prepare a reviewed repair in staging while other
+   jobs continue. Preserve dated evidence, verify any replacement heading
+   and repeat both commands with `--index STAGED_INDEX` before merge review.
+   Block unresolved affected routes. Retain
+   the final link, count, duplicate and baseline checks at installation.
+
+The [S45 scheduling replay](../../tracking/ingest/stripe/classification-pilot/runs/2026-12-22-s45-concurrency/report.md)
+uses only saved evidence. Compare the same 93 factual destinations at eight
+and ten slots in manifest order. Preserve independent reviews, correction
+chains, transport failures and audit samples. Report fixed limits separately
+from ten with fallback to eight. Keep measured local work separate from
+projected model time and report any unchanged coordinator intervals explicitly.
+No fresh generation, changes to S45 evidence, wiki writes or S46 execution.
+
 ### Stripe coordinator and merge checks
 
 Follow [staged merge preparation and review](../ingest.md#staged-merge-preparation-and-review)
@@ -216,16 +286,33 @@ separately approves a round-specific exception.
 
 For approved parallel Stripe rounds apply [the shared scheduling rules](../ingest.md#scheduling-an-approved-parallel-round)
 with [the Stripe scheduler](../../scripts/stripe_ingest_scheduler.py).
-S43 alone has approval for ten shared calls and ten distinct concurrent
+S43, S44 and S45 each have separate approval for ten shared calls and ten distinct concurrent
 source destinations, with fallback to eight. Keep classification and its
 audit ahead of drafting. Keep one writer and stop after local validation.
 Use one admission directory across all roles. Check service errors every
-two seconds. For S43 allow 100 seconds per first call, or 180 seconds for
+two seconds. For these rounds allow 100 seconds per first call, or 180 seconds for
 prompts of at least 128 KiB. A transient failure permits one retry on the
 same order with the previous 390-second ceiling. On a quota signal pause
 immediately. Restore ten after recovery only at an idle audited boundary.
-These are operational settings for S43. Preserve the standing limits on
+These are operational settings for S43 through S45. Stop S45 after validated
+local promotion and before S46. Preserve the standing limits on
 other rounds and the unchanged historical pilot inputs.
+
+- For S44 and S45, run `navigation_parents` in the [routing helper](../../scripts/stripe_ingest_routing.py)
+  when building each classification order. Supply the closest matching URL
+  ancestor and any verified cross-directory UI overview. Check the actual
+  subject, platform, version and heading. Preserve all tied candidates and
+  resolve their ownership before the routing freeze. For a same-round owner
+  verify its final disposition, exact source path and reciprocal links.
+- Run `validate_wiki.check_text` before each draft review. Check the source
+  and its concept insertion with planned destinations in the link index.
+  Preserve unresolved dates, versions and conflicting guidance in words
+  when a literal marker in a table would fail validation. Record early
+  findings separately from later staging and merge findings.
+- Before activating S44, replay the S43 Android directory against its
+  pre-round parent and check all original S43 approved drafts as well as
+  the corrected SDK guide. Preserve S43 receipts. Report observed timings
+  separately from any hypothetical savings. End S44 at the local checkpoint.
 
 - For each navigation entry, pin its raw hash, exact parent URL including query,
   destination page and any approved scope caption. Record every selector label
@@ -250,6 +337,147 @@ other rounds and the unchanged historical pilot inputs.
   must detect the historical subscription, Dashboard, save-during-payment
   and discount defects before consulting final page hashes. Retain separate
   checks for each missing payment scope and for incorrect availability.
+
+### Stripe overlap scheduling and conflict preparation
+
+Use these two [coordinator helpers](../../scripts/stripe_ingest_coordinator.py)
+in future explicitly approved parallel Stripe rounds. Keep both startup
+checks, the original review scope and the authorized limit for the round.
+
+1. [Share idle slots](../ingest.md#share-idle-classification-slots) with
+   ready overlap and coverage reviews. Start with at most two concurrent
+   comparisons. After all classifications have started, use
+   `routing_allowance` at each completion to lend capacity. Reserve room
+   for the larger of unfinished primary orders and the pending fixed audits.
+   Give expansion, corrections and retries priority. Acquire each actual
+   lease from the same `CallPool`. Stop admission on hold and respect
+   fallback even while existing calls drain. No extra worker pool or
+   provisional source jobs. Keep the index checks at the routing freeze.
+2. [Prepare comparisons](../ingest.md#prepare-conflicting-claims-during-drafting)
+   with `ConflictIndex` as approved factual drafts arrive. Pin the round
+   rules and baselines. Retain the exact claims, evidence and destinations
+   for each side. Check thresholds and units, rule versus example,
+   alternative causes, territorial and device eligibility, preview status
+   and guide-specific qualifications. Supplement the English patterns with
+   independent review of the complete combined change, including any
+   unrecognized topics. A conflict can cross topic boundaries. Keep
+   potentially related pages in the review even when no pattern matches.
+   Rebuild on changed inputs. Leave a disputed resolution open.
+
+For the [offline S46 replay](../../tracking/ingest/stripe/classification-pilot/runs/2026-12-26-s46-coordinator/report.md),
+use the saved 100 classifications, 73 approved contributions, 27 navigation
+routes, 37 earlier-guide and coverage checks, six fixed audits and recorded
+review decisions. Freeze the comparison results before consulting rejected
+merges, patches or final pages. Check both sides of all six historical
+issues, negative controls, approved amendments and all 104 final page hashes.
+Keep measured local checks separate from estimated scheduling gains and
+show the cost of any assumed reduction in rework. No fresh model calls,
+collection, wiki or campaign edits, publication or S47 activation.
+
+### Stripe completeness and provisional warnings
+
+Use both checks for future explicitly approved parallel Stripe rounds.
+Keep the startup checks, shared limit and fallback, fixed audits, full
+expansion on a material partial or failure and independent merge review.
+Include the [checks](../../scripts/stripe_ingest_checks.py) in the rule pins.
+
+1. Follow [first-pass completeness](../ingest.md#first-pass-completeness).
+   Send the same instruction to classification workers, drafters and their
+   reviewers. For each attempted handoff run `check_claims` on the pinned
+   raw and worker result before independent review. Record its findings
+   with the order and attempt outside the receipt. Inspect claims about
+   who acts for a connected account, all mandatory and conditionally
+   requested states, and version or preview restrictions. The English
+   patterns cover only a subset. Keep links to absent variants as navigation.
+2. Use `ReviewIndex` in place of `ConflictIndex` for new preparations. It
+   retains the existing comparisons. After each approved factual addition,
+   replacement or withdrawal refresh `proposals()` and follow the
+   [provisional warning procedure](../ingest.md#prepare-provisional-warnings).
+   Compare manual payout estimates by speed. Preserve conditional access
+   and overlapping bounds. Compare ACH payroll parameters by API object
+   and exact field path across legacy, mixed and current implementations.
+   Supply the proposal and both passages to the existing merge reviewer.
+   Pin the last version and require an explicit disposition. Keep broader
+   checks across topics even when no warning is proposed.
+
+For the [S47 replay](../../tracking/ingest/stripe/classification-pilot/runs/2026-12-26-s47-completeness/report.md),
+reuse the saved 100 classifications, 93 factual jobs, seven navigation
+routes, all attempts, audits, reviews and timings. Freeze detections on
+pre-correction inputs before grading. Require both S47 audit findings,
+both merge findings and all six S46 merge findings with opposing evidence.
+Test corrections, missing sides, changed dependencies and unrelated cases.
+Separate measured local work, actual elapsed times and assumptions about
+overlap. No new model calls, collection, live edits, publication or S48.
+
+### NetSuite conflicts and role recovery
+
+For future explicitly approved parallel Stripe rounds, retain the checks
+above and pin both the [comparison helper](../../scripts/stripe_ingest_checks.py)
+and [scheduler](../../scripts/stripe_ingest_scheduler.py).
+
+1. Use `ReviewIndex` on independent factual approvals across concepts.
+   Compare Price metadata precedence against dynamic matching for the same
+   NetSuite item field. Keep recurring and one-time scope, including contrary
+   guidance on whether one-time metadata is supported. Compare the deposit
+   line for a won dispute reversal across payout and dispute guides. Do not
+   treat a fee refund as the reversal. Attach exact passages, approved
+   takeaways and proposed warnings to the existing merge review. Recompute
+   on every approval, replacement or withdrawal. Keep the ordinary
+   cross-guide comparisons and source audits even when no pattern matches.
+2. Follow [bounded recovery](../ingest.md#bounded-timeout-recovery). Hold the
+   shared `CallPool` lease around `run_role(..., pool=pool)`. Use the approved
+   deadline and a separate two-second cleanup bound. Record the
+   `RoleTimeout.recovery` evidence and the order and prompt hashes. If
+   eligible, release the old lease and reacquire under the reduced cap for
+   the single pinned transport retry. Treat `CleanupError`, a hold, quota or
+   exhausted transport budget as a stop. Never retry a partial response as
+   a semantic correction. Restore capacity only at an idle, verified boundary.
+
+For the [offline S48 replay](../../tracking/ingest/stripe/classification-pilot/runs/2026-12-26-s48-recovery/report.md),
+use saved S48 orders, attempts, approvals, audits and call timings. Freeze
+detections before grading against the first merge and corrections. Check
+both NetSuite conflicts, one-time price scope, eight affected pages,
+negative controls and the historical S47 and S46 cases. Verify the first
+and final page hashes. Test recovery on local disposable processes only.
+Separate measured cleanup, modeled critical-path savings, coordinator work
+and hypothetical overlap. No model dispatch, campaign or wiki edits,
+publication or S49 activation.
+
+### Webhook classification
+
+In approved Stripe classifications, check both answers independently
+against the dated capture. When a page covers several webhook formats,
+keep each API instruction with its actor, account scope, handler format,
+version and applicable SDK exceptions. A version name alone cannot select
+the event format.
+
+For example, the November 7 [receiving guide](../../raw/stripe-webhooks-2026-11-07.md)
+uses `event.context` to select an account-specific API key in the snapshot
+example. Its Clover+ **thin** organization handler requires manual
+`Stripe-Context` on API calls except `.fetchRelatedObject()` and
+`.fetchEvent()`, which supply it automatically. Check a new capture on
+its own terms. Never infer a universal rule from the example.
+
+1. Run [`check_claims`](../../scripts/stripe_ingest_checks.py) on the
+   pinned raw and each classification submission before the existing
+   independent review. Bind the finding to the attempt, raw, answer and
+   checker hashes. Attach the exact claim, governing heading, instruction
+   and available contrasting example lines to that review. Rerun after
+   correction or changed inputs. Keep the receipt unchanged.
+2. Require a specific disposition of a `webhook_context` finding in the
+   review reason or required changes. Hold an unanswered finding. Correct
+   an overbroad claim within the original attempt limit and require full
+   independent review. The English check is a prompt for review. Keep
+   the full read even when it raises nothing. Keep all three fixed audits
+   and expand on any material partial or failure.
+
+For the [offline S49 replay](../../tracking/ingest/stripe/classification-pilot/runs/2026-12-26-s49-context/report.md),
+freeze checks on the 65 original submissions before comparing with the
+correction or audit. Test all saved handoffs, earlier safeguards and final
+page hashes. Distinguish observed elapsed time and measured local work
+from estimates conditional on early correction and a clean fixed sample.
+Keep the historical results unchanged. No new model calls, collection,
+wiki edits or publication.
 
 ## Known `url_fixups`
 

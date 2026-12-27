@@ -113,6 +113,8 @@ tags: [stripe, reporting, report-run, report-type, reconciliation]
 
 ## Sources
 
+- [[source-stripe-reports]] — November 2026 reporting overview covering free reports, advanced accounting tools, scheduling and Revenue Recognition export formats.
+
 - [[source-stripe-reports-activity-breakdown]] — November 2026 Dashboard guide to platform account activity breakdown, inherited report settings and filtered CSV exports.
 - [[source-stripe-reports-all-fees]] — November 2026 Fees report guide to transaction attribution, date selection, balance reconciliation, organization exports and version 2 report schemas.
 

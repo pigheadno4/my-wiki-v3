@@ -94,6 +94,23 @@ these controls. A provider without its own authorization remains serial-only.
 
 ### Check the destination before drafting
 
+Where an approved round explicitly allows [Stripe Apps selector extraction](psp/stripe.md#live-stripe-apps-selectors),
+the coordinator may construct a provisional navigation receipt in place of
+the classification worker. Keep the independent full read, both answers,
+grounding, destination checks, fixed audits and single-writer close. A
+structural match alone cannot settle a capture. This exception never applies
+to factual drafting or its review.
+
+During classification, give each worker and independent reviewer the closest
+matching source candidates, including related overviews whose titles differ
+from the URL. Check the source's subject and scope. A directory can point to
+a proposed owner in this round only if that owner later receives factual
+approval. Preserve the exact child URL and variant. Record the proposed
+owners and evidence hashes. Surface a missing, ambiguous or rejected parent
+to the coordinator while unrelated classifications continue. Resolve the gap
+and review the corrected route before closing classification. A suggestion
+does not establish coverage or override review.
+
 For each proposed source, compare its purpose, actor and scope with the
 concept definition, including its section heading. A product mentioned in
 an example can be related navigation without being the primary topic.
@@ -115,6 +132,31 @@ of the revised contribution and shared updates. Recheck dependent merges.
 Leave ambiguity open. Ordinary content corrections retain the existing
 attempt limits. Changing a route never waives a review or resets the budget.
 
+### First-pass completeness
+
+For campaigns adopting this check, use the same full read and the same
+independent review. Before returning a classification answer, source draft
+or shared factual suggestion, check the retained action against its passage.
+Who acts, on whose behalf, under which prerequisites, and in which version
+or environment? Keep mandatory, conditional and optional steps distinct.
+For a completion claim, verify the trigger and every required state, including
+states conditional on a prior request. Check the governing heading and any
+table notes. Do not broaden a limited preview or infer behavior from a link.
+
+Include any local findings in that attempt's existing review order. Keep the
+original submission, locations and decision. The reviewer checks the whole
+capture independently, including unflagged claims. Resolve each finding with
+evidence or return the claim for correction within the existing budget.
+No automatic semantic edits, additional review pass or expansion waiver.
+
+When a guide covers multiple event formats or SDK versions, check each
+classification answer against the heading that governs the instruction.
+Keep the account scope, format, version and any automatic exceptions with
+the action. A qualifier on a different instruction cannot supply them.
+Distinguish an example's credential choice from a general requirement.
+Apply the [Stripe webhook check](psp/stripe.md#webhook-classification)
+where that rule applies.
+
 ### Parallel source drafting and review
 
 Use this option only within the approved website campaign exception above.
@@ -132,7 +174,15 @@ worker budget. Without a specified source limit, keep one source job active.
    drafting, independent review and any corrections. Allow another destination
    to start as soon as a slot is free. Keep jobs for the same destination in
    manifest order. Stop dependent work on an unresolved predecessor or drift.
-3. A fresh independent reviewer may begin as soon as that candidate is ready
+3. Immediately after rendering, run the wiki formatting checks on the source
+   and the proposed concept edit in memory, using the pinned baseline and
+   planned link targets. Record the attempt, input hashes and line-specific
+   findings before sending it for independent review. Return a rejected
+   draft for correction within its existing budget. Keep quoted evidence
+   unchanged, even if the published wording needs a faithful paraphrase.
+   Never silently replace a placeholder or strip a warning. Repeat validation
+   on the assembled and installed pages.
+   A fresh independent reviewer may begin as soon as that candidate is ready
    while other workers continue drafting. Keep full reads, quote checks,
    review scope and retry limits unchanged. Record each attempt, its evidence,
    target, start, end and outcome. A pause stops new assignments.
@@ -168,6 +218,35 @@ Use the round's approved limits. These controls grant no additional slots.
   recovery times. Report time above the reduced limit while draining and
   any admissions that exceeded it separately. If a control never triggered,
   distinguish test coverage from live observations.
+
+### Bounded timeout recovery
+
+For approved rounds using this safeguard, isolate each local role in its own
+process group. Apply one monotonic deadline across input, output and exit.
+An open pipe, a helper that outlives its launcher or continuous output must
+not restart the clock. On timeout or capacity failure, reduce admission,
+discard partial output and stop only the affected group. Hold the lease
+through bounded cleanup. Verify direct-child reap and group disappearance
+before admitting an identical retry. If either is uncertain, persist a hold
+for every dispatcher and stop retries until the coordinator verifies recovery.
+Record deadline, stop, cleanup, release and retry separately. Do not credit
+time saved on one call while another call still blocks the same stage.
+
+### Share idle classification slots
+
+In a parallel round that adopts this policy, queue comparisons with earlier
+guides and missing coverage checks as soon as the route has independent
+approval. Bind the check to that receipt, the raw hash, proposed owner and
+earlier evidence. Discard stale conclusions after a reroute. Keep the
+provider's ordinary review allocation while classification has queued work.
+As the queue drains, lend unused slots to ready comparisons in approval
+order. Protect unfinished classification, corrections and the fixed audit
+sample first. Use the same atomic admission pool, reduced limit, pause and
+retry controls for every call. Log readiness, dispatch and completion.
+
+Complete every required comparison, coverage check and classification audit
+before freezing routes. Block drafting on an unresolved check, expanded
+audit or changed dependency. Lending slots does not permit early drafting.
 
 **Pipeline safeguards for the isolated replay.** Freeze the audit selection
 algorithm and all potential destinations before dispatch. A source can start
@@ -253,6 +332,55 @@ Report elapsed time for preparation, review, rework, waiting and validation
 separately. Keep cached replay timings distinct from estimates for fresh
 reviews. Compare the final pages, unresolved cases and known failure cases
 against the frozen control.
+
+### Prepare conflicting claims during drafting
+
+Where enabled, the coordinator can index each **independently approved
+factual contribution** privately while other drafts continue. Compare
+claims about the same subject across sources. Put the relevant passages
+side by side with their dates, actors, scope, version, raw locations, source
+destinations and receipt hashes. Keep examples distinct from rules and
+absence of confirmation distinct from a prohibition. Never use navigation
+as factual evidence. Refresh affected comparisons whenever an input changes.
+
+Prepare possible wording and reciprocal links early. Keep the approved
+drafts intact. A candidate is a question for independent review. No match
+does not clear a page. Wait for all contributors and the source audit before
+making merge decisions. Give the reviewer the combined context, candidates
+and any proposed changes. Require explicit dispositions and recheck affected
+dependencies. Preserve both sides of an unresolved discrepancy with dated
+warnings. New factual changes still require full source review.
+
+Measure preparation separately from waiting, review, repair and validation.
+Count concurrent work only once. A saved replay may test early detection
+and reconstruct approved changes. It cannot establish how quickly a reviewer
+would resolve a new issue.
+
+### Prepare provisional warnings
+
+Where enabled, compare like operations across approved contributions. Match
+the object, actor, route, speed, market, environment and version. Distinguish
+typical arrival from a deadline, business days from elapsed hours and one
+request object's fields from another's. Preserve differing scopes. Record
+overlapping estimates separately from incompatible instructions.
+
+As soon as both sides have independent approval, prepare a private warning
+proposal with exact passages, dated links, affected sources and topics, and
+the question the reviewer must settle. Bind it to all contributors, rules,
+baselines and review receipts. Replace it when a side changes and withdraw
+it on invalidation. Continue to check the entire combined change, including
+cases outside the automatic patterns. No proposal edits an approved draft,
+settles a conflict or waives any review. Apply the staged merge gates above.
+
+When comparing configuration rules, retain the object, field, competing
+settings, direction of precedence and applicable workflows. Distinguish
+whether a setting is supported from which setting wins. For accounting
+claims, compare the same event and record component. A charge reversal, a
+fee and its refund may be separate postings. Require support in the approved
+claim and its cited raw passage. Keep all affected sources and concepts
+linked to the question, including later approvals on a different topic.
+Unresolved cases need dated warnings and independent review of each changed
+page. Retain the original approvals and all unaffected review decisions.
 
 Validation is layered rather than repeated globally after every page:
 

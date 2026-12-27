@@ -16,6 +16,9 @@ tags: [stripe, multicapture, capture, payment-intents, checkout, ic-plus, connec
 
 ## Availability
 
+> [!warning] Contradiction
+> The May online guide's online-only scope and 50-capture total do not cover the November Terminal early-access guide, which documented card-present payments and up to 50 non-final captures plus one final capture. See [[source-stripe-terminal-features-multicapture]] for the November 7, 2026 evidence.
+
 - Stripe offers multicapture to users on IC+ pricing. The May guide directs blended-pricing users seeking access to contact Stripe support.
 - Multicapture supports only online card payments and requires manual capture. The guide lists Amex, Visa, Discover, Mastercard, Cartes Bancaires, Diners Club, CUP and JCB. CUP is US only. JCB is available in the US, Canada, Australia and New Zealand.
 - Up to 50 captures per PaymentIntent. Separate charges and transfers using `source_transaction` are outside the supported Connect flows.

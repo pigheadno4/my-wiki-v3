@@ -565,6 +565,164 @@ Terminal shares the same Dashboard and payment infrastructure as Stripe's online
 
 ## Sources
 
+- [[source-stripe-terminal-quickstart]] — November 2026 Terminal quickstart covering server-driven and SDK payment flows, simulated readers, backend examples, capture and error handling.
+
+> [!warning] Contradiction
+> The November quickstart lists US P630 and UX700 general availability and broader previews than the earlier hardware table. Its US V660p public preview conflicts with the November V660p setup guide. Its backend examples use `allowed_payment_method_types` where the historical S700 sample and concept use `payment_method_types`. Live API compatibility remains unresolved. See [[source-stripe-terminal-quickstart]].
+
+- [[source-stripe-terminal-readers-bbpos-chipper2xbt]] — November 2026 BBPOS Chipper 2X BT device reference covering NFC diagnostics, revision-specific firmware, configurations, key identifiers and historical CAPK requirements.
+
+> [!warning] Contradiction
+> The Chipper 2X BT reference repeats indefinite standby (L32), while the setup guide also specifies shutdown after ten hours of inactivity (setup L26, L40). The reference’s six-character revision rule and underscore separator description also conflict with its printed CHB20 heading and version strings (L65–L73, L115, L145). See [[source-stripe-terminal-readers-bbpos-chipper2xbt]].
+
+- [[source-stripe-terminal-readers-reference-m425]] — November 2026 Verifone M425 troubleshooting reference covering connectivity diagnostics, payment and update failures, daily PCI restarts and software version checks.
+
+> [!warning] Contradiction
+> The M425 troubleshooting guide attributed its payment sound table to the UX700 (L17–L24), leaving M425 beep patterns unverified. See [[source-stripe-terminal-readers-reference-m425]].
+
+- [[source-stripe-terminal-readers-reference-p630]] — November 2026 Verifone P630 troubleshooting reference covering payment sounds, connectivity diagnostics, the midnight PCI restart and software version checks.
+
+> [!warning] Contradiction
+> The earlier Terminal hardware table listed US public preview and fewer preview markets. The November P630 reference listed US general availability and broader public and private previews (L11). See [[source-stripe-terminal-readers-reference-p630]].
+
+- [[source-stripe-terminal-readers-reference-ux700]] — November 2026 Verifone UX700 troubleshooting reference covering payment sounds, connectivity tests, software updates and the daily PCI restart.
+
+> [!warning] Contradiction
+> The earlier UX700 hardware table listed US public preview and narrower preview markets. The November reference listed US general availability and broader public and private previews. It did not establish Singapore’s exclusion (L9–L13). See [[source-stripe-terminal-readers-reference-ux700]].
+
+- [[source-stripe-terminal-readers-reference-v660p]] — November 2026 Verifone V660p troubleshooting reference covering payment sounds, connectivity diagnostics, software updates and daily restarts.
+
+> [!warning] Contradiction
+> The V660p troubleshooting reference and setup guide listed US general availability (both L11), while the November Verifone comparison (L11) and custom POS design guide (L903) listed US public preview. US availability remained unresolved. See [[source-stripe-terminal-readers-reference-v660p]].
+
+- [[source-stripe-terminal-readers-stripe-reader-t600]] — November 2026 Reader T600 product reference covering payment sounds, diagnostics, power, update timing, regional firmware, PCI identifiers and device specifications.
+
+> [!warning] Contradiction
+> The Terminal concept’s general battery threshold for updates cannot apply to the battery-free T600. The guide specified continuous external power for scheduled automatic updates (L57–L61, L79–L81). See [[source-stripe-terminal-readers-stripe-reader-t600]].
+
+- [[source-stripe-terminal-deployment-checklist#November 2026 · terminal/references/checklist]] — May and November 2026 Terminal deployment checklists covering reader setup, SDK and server-driven testing, payment recovery, webhooks and offline contingency planning.
+
+> [!warning] Contradiction
+> The November checklist described Android USB as generally available and iOS USB as access by request (L99), qualifying the Android-only summary. Its “live testing” wording for physical test cards (L37) conflicts with the concept’s sandbox-only guidance and does not establish live-mode test-card support. See [[source-stripe-terminal-deployment-checklist#November 2026 · terminal/references/checklist]].
+
+- [[source-stripe-terminal-references-sdk-versioning]] — November 2026 Terminal mobile SDK versioning reference covering support phases, end-of-life enforcement, minimum reader connection versions and the React Native preview exception.
+- [[source-stripe-terminal-testing#November 2026 · terminal/references/testing]] — November 2026 Terminal testing guide covering simulated card presentment, sandbox reader updates by platform, physical PIN scenarios and regional test cards.
+
+> [!warning] Contradiction
+> The earlier physical test card table describes amount ending `03` as online PIN only. The November guide specified `online_or_offline_pin_required` when a PIN was required and accepted any four-digit PIN to complete the test payment (L296). See [[source-stripe-terminal-testing#November 2026 · terminal/references/testing]].
+
+- [[source-stripe-terminal-unattended-readers]] — November 2026 Terminal guide to unattended UX700 payments, regional previews, card network restrictions, compliance and Location configuration.
+
+> [!warning] Contradiction
+> The earlier UX700 hardware table listed US public preview and private preview only in the UK and Ireland. The November unattended payments guide listed US general availability and broader preview markets (L9–L36). See [[source-stripe-terminal-unattended-readers]].
+
+- [[source-stripe-terminal-design-custom-pos#November 2026 · terminal/designing-integration]] — April and November 2026 custom POS design guides covering reader and SDK choices, server-driven limits, Verifone regional previews, T600 deployment and Tap to Pay testing.
+
+> [!warning] Contradiction
+> The November 7, 2026 design guide lists US P630 and UX700 as generally available and documents broader Verifone preview markets than the earlier reader table (L903–905). See [[source-stripe-terminal-design-custom-pos#November 2026 · terminal/designing-integration]].
+
+- [[source-stripe-terminal-features-locale-config]] — November 2026 Terminal guide to Android and iOS API error localization, cardholder display rules and reader-specific language fallbacks.
+- [[source-stripe-terminal-moto#November 2026 · terminal/features/mail-telephone-orders/overview]] — November 2026 Terminal MOTO overview covering reader access, merchant eligibility checks, compliance and separate payment and card-saving guides.
+
+> [!warning] Contradiction
+> The Terminal concept describes MOTO pricing as higher. The November overview excluded card-present pricing without establishing a higher rate (L19). See [[source-stripe-terminal-moto#November 2026 · terminal/features/mail-telephone-orders/overview]].
+
+- [[source-stripe-terminal-features-operate-offline-network-transitions]] — November 2026 cellular-reader network transitions guide covering SDK reconnection, offline storage and server-driven fallback timing.
+- [[source-stripe-terminal-features-operate-offline-test-offline]] — November 2026 Terminal sandbox guide to simulating SDK and smart reader network failures, monitoring connectivity, and the Tap to Pay on iPhone testing restriction.
+
+> [!warning] Contradiction
+> The Terminal payment input table excludes offline mode for all Tap to Pay devices, while L20 describes a physical iPhone requirement for offline mode. Live eligibility and Android offline support remain unresolved by this guide. See [[source-stripe-terminal-features-operate-offline-test-offline]].
+
+- [[source-stripe-terminal-features-print-content]] — November 2026 Verifone V660p embedded printing guide covering image preparation, server-driven and SDK submissions, completion events and platform-specific errors.
+
+> [!warning] Contradiction
+> The Print Content API curl example conflicts with the guide’s files.stripe.com multipart request. Its simulated WisePOS E response leaves the guide’s V660p-only physical printing scope unchanged. See [[source-stripe-terminal-features-print-content]].
+
+- [[source-stripe-terminal-warranty-claims#November 2026 · terminal/fleet/submitting-warranty-claim]] — November 2026 Terminal warranty guide covering reader and dock claims, review, conditional returns and replacement coverage.
+- [[source-stripe-terminal-network-requirements#November 2026 · terminal/network-requirements]] — November 2026 Terminal network guide covering mobile and smart readers, local SDK versus server-driven connectivity, DNS tests and browser permissions.
+
+> [!warning] Contradiction
+> The earlier general warning against simultaneous WiFi and Ethernet was too broad. The November guide limited it to local SDK connections and explicitly permitted both for server-driven readers (L43–45). See [[source-stripe-terminal-network-requirements#November 2026 · terminal/network-requirements]].
+
+- [[source-stripe-terminal-how-it-works#November 2026 · terminal/overview]] — November 2026 guide to Terminal setup options, reader locations, ready-made app previews and encryption tiers.
+
+> [!warning] Contradiction
+> The November guide's no-code options limit the earlier four-component description to custom SDK deployments. Its reference to supported partner hardware integrations at L46 neither confirms nor rules out support for third-party payment readers. See [[source-stripe-terminal-how-it-works#November 2026 · terminal/overview]].
+
+- [[source-stripe-terminal-global-availability#November 2026 · terminal/payments/collect-card-payment/supported-card-brands]] — November 2026 Terminal availability guide covering country classifications, card brands, regional reader combinations and UnionPay private-preview access.
+
+> [!warning] Contradiction
+> For Mexico, the November 7, 2026 [[source-stripe-terminal-global-availability#November 2026 · terminal/payments/collect-card-payment/supported-card-brands|global availability guide]] marked MX as Tap to Pay only (L49–55). The [[source-stripe-terminal-select-reader#November 2026 · terminal/payments/setup-reader|reader selection guide]] listed the S710 and WisePad 3 in public preview there (L192–193). Physical reader eligibility remains unresolved.
+
+> [!warning] Contradiction
+> The November guide differs from the April country classifications and the earlier UnionPay and girocard limits. Its combined Discover & Diners row leaves the earlier Diners exclusion in Japan unresolved. See [[source-stripe-terminal-global-availability#November 2026 · terminal/payments/collect-card-payment/supported-card-brands]].
+
+- [[source-stripe-terminal-payments-ready-made-apps]] — November 2026 guide to standalone reader and mobile Terminal app previews, device setup, feature limits, receipts and refund controls.
+- [[source-stripe-terminal-payments-ready-made-apps-connect]] — November 2026 standalone mode guide for Connect platforms covering reader registration, Location configuration, payment routing and fee eligibility.
+- [[source-stripe-terminal-payments-ready-made-apps-customization]] — November 2026 customization guide for standalone readers and the Stripe Terminal app, covering shared location settings, capture options, transaction history and refund controls.
+- [[source-stripe-terminal-select-reader#November 2026 · terminal/payments/setup-reader]] — November 2026 Terminal reader selection guide covering T600, integration modes, country-specific reader previews, offline support and update handling.
+
+> [!warning] Contradiction
+> The November comparison documents an iPhone-only Tap to Pay offline private preview, broader country-specific physical reader and Verifone listings, and application-triggered optional mobile reader updates. These qualify the earlier unsupported, availability and automatic-update summaries. See [[source-stripe-terminal-select-reader#November 2026 · terminal/payments/setup-reader]].
+
+- [[source-stripe-terminal-payments-setup-reader-bbpos-chipper2xbt]] — November 2026 legacy BBPOS Chipper 2X BT setup guide covering connection prerequisites, power controls, LED diagnostics and post-update recovery.
+
+> [!warning] Contradiction
+> The Chipper 2X BT setup guide says the reader shuts down after 10 hours of inactivity (L26) but also says standby lasts indefinitely (L40). See [[source-stripe-terminal-payments-setup-reader-bbpos-chipper2xbt]].
+
+- [[source-stripe-terminal-setup-wisepad3#November 2026 · terminal/payments/setup-reader/bbpos-wisepad3]] — April and November 2026 WisePad 3 setup guides covering market listings, mobile SDK connections, liquid ingress, charging and battery estimates.
+
+> [!warning] Contradiction
+> The April setup banner listed 24 markets despite the earlier summary’s count of 25. The November banner listed 37, including markets classified as Tap to Pay only in the Terminal concept. Neither banner established preview status. See [[source-stripe-terminal-setup-wisepad3#November 2026 · terminal/payments/setup-reader/bbpos-wisepad3]].
+
+- [[source-stripe-terminal-setup-wisepos-e#November 2026 · terminal/payments/setup-reader/bbpos-wisepos-e]] — April and November 2026 WisePOS E setup guides covering power, battery estimates, Wi-Fi, Ethernet dock behavior and device specifications.
+
+> [!warning] Contradiction
+> The WisePOS E setup prose estimated about eight hours per full charge in countertop deployment, while the November specifications estimated 12 hours of active use. The earlier eight-hour active-use summary overstated the prose. See [[source-stripe-terminal-setup-wisepos-e#November 2026 · terminal/payments/setup-reader/bbpos-wisepos-e]].
+
+- [[source-stripe-terminal-setup-m425#November 2026 · terminal/payments/setup-reader/m425]] — November 2026 Verifone M425 setup guide covering US and Canadian public preview, power, registration, network connections and hardware support.
+
+> [!warning] Contradiction
+> The earlier M425 entry excluded private previews elsewhere and asserted there was no battery. The November guide established neither claim, and its light-theme default explicitly referred to the P630. See [[source-stripe-terminal-setup-m425#November 2026 · terminal/payments/setup-reader/m425]].
+
+- [[source-stripe-terminal-setup-p630#November 2026 · terminal/payments/setup-reader/p630]] — November 2026 Verifone P630 setup guide covering regional availability, Sales ordering, POS networking and device specifications.
+
+> [!warning] Contradiction
+> The earlier P630 hardware row listed US public preview and fewer preview markets. The November guide listed US general availability and expanded previews. It documented WiFi and Ethernet, leaving the April cellular reference unconfirmed. See [[source-stripe-terminal-setup-p630#November 2026 · terminal/payments/setup-reader/p630]].
+
+- [[source-stripe-terminal-setup-reader-m2#November 2026 · terminal/payments/setup-reader/stripe-m2]] — November 2026 M2 setup guide covering US and Puerto Rico availability, custom SDK requirements, connection indicators, power controls and battery estimates.
+
+> [!warning] Contradiction
+> The M2 setup guide described four Bluetooth connection flashes, while the separate M2 reference described three for Bluetooth or USB. The Bluetooth count remains unresolved. See [[source-stripe-terminal-setup-reader-m2#November 2026 · terminal/payments/setup-reader/stripe-m2]].
+
+- [[source-stripe-terminal-setup-reader-s700-s710#November 2026 · terminal/payments/setup-reader/stripe-reader-s700-s710]] — April and November 2026 S700/S710 setup guides covering market lists, S710 SDK minimums, Wi-Fi disconnection, Ethernet verification and cellular-enabled network priority.
+
+> [!warning] Contradiction
+> The Terminal concept attributes 39 November setup markets to the S710, but L8 does not identify either list by model. See [[source-stripe-terminal-setup-reader-s700-s710#November 2026 · terminal/payments/setup-reader/stripe-reader-s700-s710]].
+
+- [[source-stripe-terminal-payments-setup-reader-stripe-reader-t600]] — November 2026 T600 setup guide covering SDK minimums, power controls, landscape configuration and Ethernet priority over Wi-Fi.
+- [[source-stripe-terminal-setup-ux700#November 2026 · terminal/payments/setup-reader/ux700]] — April and November 2026 Verifone UX700 setup guides covering regional availability, network priority, unattended payments and device specifications.
+
+> [!warning] Contradiction
+> The Terminal hardware table retains the April UX700 preview classifications. November listed US general availability and expanded both preview lists. Neither setup guide established Singapore’s exclusion. See [[source-stripe-terminal-setup-ux700#November 2026 · terminal/payments/setup-reader/ux700]].
+
+- [[source-stripe-terminal-setup-v660p#November 2026 · terminal/payments/setup-reader/v660p]] — November 2026 Verifone V660p setup guide covering market status, integration options, battery estimates, Ethernet switching and hardware specifications.
+
+> [!warning] Contradiction
+> The earlier V660p hardware summary lists US public preview and fewer preview markets. The November 7, 2026 guide lists US general availability and expanded previews, qualifies the below-10% battery warning by duration and gives both 10-hour and 12-hour active-use estimates. See [[source-stripe-terminal-setup-v660p#November 2026 · terminal/payments/setup-reader/v660p]].
+
+- [[source-stripe-terminal-setup-verifone#November 2026 · terminal/payments/setup-reader/verifone]] — November 2026 Verifone setup guide covering regional availability, ordering, four-model hardware comparisons and reader software fixes.
+
+> [!warning] Contradiction
+> The November Verifone comparison listed US general availability for P630 and UX700. It listed the V660p in US public preview (L11), as did the [[source-stripe-terminal-design-custom-pos#November 2026 · terminal/designing-integration|custom POS design guide]] (L903). The [[source-stripe-terminal-setup-v660p#November 2026 · terminal/payments/setup-reader/v660p|V660p setup guide]] listed US general availability (L11). US V660p status remains unresolved. Both comparison tables listed 12 hours of active V660p use. The earlier wiki estimated about 10. The November comparison alone did not confirm charging guidance. The V660p setup guide specified eight hours before first use and warned against extended periods below 10% charge (L32). The M425 brightness unit remains unverified. See [[source-stripe-terminal-setup-verifone#November 2026 · terminal/payments/setup-reader/verifone]].
+
+- [[source-stripe-terminal-s700-s710-accessories#November 2026 · terminal/payments/stripe-reader-s700-s710/accessories]] — November 2026 S700/S710 accessories guide covering Hub compatibility, on-reader peripheral access, power limits and Dock USB pass-through.
+
+> [!warning] Contradiction
+> The April 2026 guide routed Hub peripherals to a separate POS device. The November guide restricted access in standard SDK or server-driven integrations to an Apps on Devices application running on the reader (L25). See [[source-stripe-terminal-s700-s710-accessories#November 2026 · terminal/payments/stripe-reader-s700-s710/accessories]].
+
+- [[source-stripe-terminal-payments-stripe-reader-t600-accessories]] — November 2026 Reader T600 accessory guide covering development power, Reader Hub peripheral connections and limits, regional adapters and VESA mounting.
+
 - [[source-stripe-no-code-in-person]] — The November 7, 2026 guide explains how merchants can use Tap to Pay through the Stripe Dashboard mobile app without writing code. It also covers manual card entry, public-preview standalone reader payments and private-preview Terminal app access.
 
 

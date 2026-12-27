@@ -5,9 +5,20 @@ date_ingested: 2026-11-09
 original_format: webpage
 canonical_url: "https://docs.stripe.com/elements/express-checkout-element/migration"
 raw_files:
+  - "stripe-stripe-js-elements-payment-request-button-2026-11-07.md"
   - "stripe-express-checkout-element-migration-2025.md"
 tags: [stripe, elements, express-checkout, payment-request-button, migration, apple-pay, google-pay, paypal, payment-intents]
+date_updated: 2026-12-22
 ---
+
+## November 2026 · stripe-js/elements/payment-request-button
+
+The November 7, 2026 Payment Request Button index marked its guidance for collecting payment and address information from Apple Pay, Google Pay, or Link customers as deprecated and directed readers to the Express Checkout Element.
+
+- **Deprecation warning.** Stripe identified the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md) and [migration guide](https://docs.stripe.com/elements/express-checkout-element/migration.md) as the successors. This notice gave no runtime removal date or version cutoff (lines 5–12).
+- The index linked separate [HTML + JS](https://docs.stripe.com/stripe-js/elements/payment-request-button.md?client=html) and [React](https://docs.stripe.com/stripe-js/elements/payment-request-button.md?client=react) variants. These selectors identified client implementations, distinct from the migration guide’s API choices. Neither client variant’s body was captured (lines 14–19).
+
+- [[stripe]]
 
 ## Summary
 
@@ -136,5 +147,9 @@ The later capture at this canonical URL is a navigation index. It links a Checko
 - [[source-stripe-express-checkout-element-accept-payment]] — full integration guide
 
 ## Raw Sources
+
+- [[raw/stripe-stripe-js-elements-payment-request-button-2026-11-07|stripe-js/elements/payment-request-button · 2026-11-07]] — Variant links provide navigation only. Missing implementations remain unverified.
+  - HTML + JS `?client=html` (uncollected)
+  - React `?client=react` (uncollected)
 
 - [[raw/stripe-express-checkout-element-migration-2025|2026-04-21 Payment Intents migration guide]] — verbatim historical guide

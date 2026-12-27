@@ -17,6 +17,9 @@ The November 7, 2026 Stripe App Installs overview describes an install as an app
 
 ## Operations and events
 
+> [!warning] Contradiction
+> The settings guide called the Dashboard settings page the only uninstall location, while the App Installs API reference documented programmatic uninstall. See [[source-stripe-apps-app-settings]] for the November 7, 2026 evidence.
+
 | Operation | Endpoint |
 | --- | --- |
 | Create | `POST /v1/apps/installs` |

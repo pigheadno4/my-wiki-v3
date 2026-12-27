@@ -58,6 +58,8 @@ Connect transfer reversals add to the platform balance and subtract from the des
 
 ## Related routes
 
+- [[source-stripe-transfer-payout-split]] — API version `2017-04-06` migration guide covering the Transfer and Payout split, field and event changes, balance transaction types, Account renames and legacy Recipients access.
+
 - [[source-stripe-terminal-connect#Separate charges and transfers]] — Terminal-specific Connect charge and transfer guidance.
 
 - [[source-stripe-refunds]] — Charge refunds have their own state and refund API.

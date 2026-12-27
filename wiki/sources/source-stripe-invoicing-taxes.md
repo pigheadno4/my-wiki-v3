@@ -28,3 +28,7 @@ The separate net-price setting controls whether a PDF line-item price shows incl
 ## Raw Sources
 
 - [[raw/stripe-invoicing-taxes-2026-11-07|November 7, 2026 capture]]
+
+## Related raw API references
+
+- [[raw/stripe-tax-invoicing-2026-11-07|tax/invoicing · 2026-11-07]] — Stripe Tax on one-off and subscription-generated invoices, including Dashboard setup, Accounts v2 preview and Customer v1 location setup, Customer v1 invoice API examples and filing-currency PDFs.

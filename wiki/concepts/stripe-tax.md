@@ -12,8 +12,16 @@ Stripe's automated tax calculation and collection product. Handles sales tax, VA
 ## How It Works
 
 - **Enable**: `automatic_tax: { enabled: true }` on a Checkout Session, Invoice, or Payment Intent
+
+> [!warning] Contradiction
+> The concept’s PaymentIntent automatic_tax enablement claim is unsupported by this guide, which documents a separate Tax API calculation and simplified or custom transaction handling. See [[source-stripe-tax-payment-intent]].
+
 - **Location**: Stripe uses the customer's address to determine applicable tax jurisdiction
   - Priority: shipping address > billing address (fallback)
+
+> [!warning] Contradiction
+> The general shipping-to-billing fallback omits the Customer v1 invalid-address stopping condition and does not describe the separate Checkout, Payment Links and Tax API rules. See [[source-stripe-tax-customer-locations]].
+
 
   For a performance venue, the November Tax Location object describes sourcing tax from the performance or event location. See [[source-stripe-api-tax-location-object]] and the [[source-stripe-api-tax-calculations-line-items-object|Calculation Line Item object]] for the separately documented conditions.
 
@@ -34,6 +42,10 @@ A Tax Registration records regional registration in Stripe for automatic tax col
 ## Checkout Integration
 
 - **New customers**: Checkout auto-creates customer + saves collected address; no extra config needed
+
+> [!warning] Contradiction
+> The concept describes automatic new customer creation without configuration, while the November Checkout page guide specifies customer_creation=always to create the customer record with collected addresses. See [[source-stripe-tax-checkout-page]].
+
 - **Existing customers — use saved address**: verify address validity first
   - Accounts v2: check `automatic_indirect_tax.status = 'active'`
   - Customers v1: check `tax.automatic_tax = 'supported'` or `'not_collecting'`
@@ -201,6 +213,163 @@ Use `stripe.taxRates.create()` when you need hard-coded rates instead of automat
 - [[source-stripe-invoicing-taxes-tax-rates]] — November 2026 Invoicing guide for manual rates on draft invoice lines and invoice defaults.
 
 ## Sources
+
+- [[source-stripe-tax-payment-links]] — November 2026 Payment Links guide to automatic tax setup, country-dependent tax ID requirements and Dashboard verification visibility.
+- [[source-stripe-tax-physical-goods]] — November 2026 physical goods guide covering pickup eligibility, shipping origins, retail delivery fees and cross-border tax registrations.
+
+> [!warning] Contradiction
+> The November 7, 2026 [[source-stripe-tax-physical-goods|physical goods guide]] used **less than 150 EUR** for IOSS (L43). The [[source-stripe-tax-registering|registration guide]] (L228) and [[source-stripe-tax-supported-countries-european-union|EU guide]] (L66, L82, L141) included consignments worth **exactly 150 EUR**. The captures disagree at the boundary.
+
+> [!warning] Contradiction
+> The general customer-address priority overlooks eligible in-store and pickup sales that could use the store performance location. In-person purchases shipped to the customer used the ship-to address (L25–27). See [[source-stripe-tax-physical-goods]].
+
+- [[source-stripe-tax-products-prices-tax-codes-tax-behavior]] — November 2026 guide to product and shipping tax code presets, currency-specific Price behavior, reverse-charge pricing and itemized exports.
+
+> [!warning] Contradiction
+> The concept describes tax_code as a Product or Price field. The guide documented it on Products or inline product_data and assigned tax_behavior to Prices (L27, L74–81, L107–110, L115–125). See [[source-stripe-tax-products-prices-tax-codes-tax-behavior]].
+
+- [[source-stripe-tax-registering]] — November 2026 sales tax, VAT and GST registration guide covering assistance eligibility, collection schedules, Dashboard location statuses and regional registration types.
+
+> [!warning] Contradiction
+> The registration guide referred to deleting and re-adding an active registration (L69), while the Tax Registrations Update API entry described deletion as prohibited. The guide documented expiration and a new registration for temporary stops (L54–67). See [[source-stripe-tax-registering]].
+
+- [[source-stripe-tax-remittance]] — November 2026 remittance guide covering collected tax, ordinary payouts, filing payment methods and the limited US tax account private preview.
+- [[source-stripe-tax-reports]] — November 2026 Tax reporting guide covering CSV reconciliation, US and Canadian location reports, refund periods and changes to reported tax balances.
+- [[source-stripe-tax-reports-choosing-a-report]] — November 2026 guide to choosing Stripe Tax reports for filing, audits and multichannel reconciliation, including location report exclusions.
+- [[source-stripe-tax-reports-tax-amounts]] — November 2026 Stripe Tax reporting guide to payment collection status, filing liability, estimated tax due and remittance.
+- [[source-stripe-tax-set-up]] — November 2026 setup guide covering configuration defaults, registration requirements, Dashboard and API activation, filing options and shutdown.
+
+> [!warning] Contradiction
+> The concept’s PaymentIntent automatic_tax instruction conflicts with the setup guide’s separate Tax API calculation and recording workflow for custom PaymentIntents (L81–83). See [[source-stripe-tax-set-up]].
+
+- [[source-stripe-tax-ship-from-address]] — November 2026 standalone Tax API guide to ship-from address requirements, jurisdiction-specific origin selection, IOSS and transaction splitting.
+
+> [!warning] Contradiction
+> The concept’s Illinois-origin beta description conflicts with the November guide’s standalone Tax API scope and documented US state rules. The guide offered preview requests for other integrations. See [[source-stripe-tax-ship-from-address]].
+
+- [[source-stripe-tax-standalone-tax-api]] — November 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, covering calculation input precedence, reverse charges, retail delivery fees and tax code error recovery.
+
+> [!warning] Contradiction
+> The November 7, 2026 [[source-stripe-tax-standalone-tax-api|standalone Tax API example]] used Naperville, Illinois as the origin for a Florida business shipping to Springfield, Illinois (L222–243). For a Florida head office, the [[source-stripe-tax-ship-from-address|ship-from guide]] would default to the head office because its US exceptions did not list Illinois (L79–88). The sourcing conflict remains unresolved.
+
+> [!warning] Contradiction
+> The Illinois example reported exclusive tax but marked it inclusive in the breakdown (L230, L248–255). The Colorado example changed shipping from 400 in the request to zero in the response (L306, L319–323). Both discrepancies remain unresolved. See [[source-stripe-tax-standalone-tax-api]].
+
+- [[source-stripe-tax-subscription-schedules-automatic-tax-default]] — November 2026 private-preview guide to subscription schedule tax defaults, phase compatibility checks, downstream inheritance and enablement diagnostics.
+- [[source-stripe-billing-taxes-collect#November 2026 · tax/subscriptions]] — November 2026 Tax subscriptions guide for first-time Customer v1 automatic tax setup, registration, first-invoice payment, location failures and refund allocation.
+- [[source-stripe-tax-subscriptions-automatic-tax-default]] — November 2026 private-preview guide to Subscriptions API automatic tax defaults, invoice inheritance, update conflict recovery and enablement diagnostics.
+- [[source-stripe-tax-subscriptions-pricing-plans-tax-codes-behavior]] — November 2026 Billing Meters pricing plan guide covering rate-card tax codes, automatic tax configuration and tax behavior defaults.
+- [[source-stripe-tax-subscriptions-rate-card-tax-codes-tax-behavior]] — November 2026 Billing Meters rate card guide covering item-level tax codes, preview automatic rules, currency-based tax defaults and rate card overrides.
+- [[source-stripe-tax-subscriptions-rate-cards]] — November 2026 Billing Meters rate card tax guide covering customer location, v2 preview billing cadences, collection methods and rate card version selection.
+- [[source-stripe-tax-supported-countries]] — November 2026 country coverage guide distinguishing business and customer locations, product tax code restrictions, jurisdiction-specific taxes and support dates.
+- [[source-stripe-tax-supported-countries-africa]] — November 2026 Africa guide covering remote seller eligibility, registration monitoring, country-specific product coverage, transaction exclusions and filing responsibilities.
+- [[source-stripe-tax-supported-countries-asia-pacific]] — November 2026 Asia Pacific tax guide covering regional seller and product eligibility, registration monitoring, cross-border treatment, and filing responsibilities.
+- [[source-stripe-tax-supported-countries-canada]] — November 2026 Canada tax guide covering provincial registration, threshold monitoring, cross-border calculations and simplified GST/HST filing eligibility.
+- [[source-stripe-tax-supported-countries-europe]] — November 2026 guide to non-EU European tax coverage, remote seller restrictions, registration monitoring and filing assistance.
+- [[source-stripe-tax-supported-countries-european-union]] — November 2026 EU VAT guide covering domestic, OSS and IOSS registrations, calculation assumptions, reverse charge, marketplace liability and filing.
+- [[source-stripe-tax-supported-countries-latin-america-and-caribbean]] — November 2026 regional tax guide covering Mexico’s distinct coverage, remote seller eligibility, registration monitoring, cross-border treatment and filing responsibility in Latin America and the Caribbean.
+- [[source-stripe-tax-supported-countries-united-states]] — November 2026 US sales tax guide covering nexus monitoring limits, regional registration, sourcing exceptions, tax holidays and marketplace facilitator liability.
+- [[source-stripe-tax-tax-codes]] — November 2026 product tax code catalog covering category selection, preset defaults, performance location restrictions and product-specific conditions.
+
+> [!warning] Contradiction
+> Codes requiring performance_location could not be set on Product tax_code or Tax Settings defaults.tax_code (L26–31). The leased vehicle warranty and maintenance labels also conflicted with their descriptions (L235–238). See [[source-stripe-tax-tax-codes]].
+
+- [[source-stripe-tax-tax-customizations]] — November 2026 Dashboard guide to product tax code customizations, rule maintenance and precedence, reporting exclusions and Connect eligibility.
+
+> [!warning] Contradiction
+> The concept’s general claim that no manual rate management was needed did not cover merchant-maintained taxability and custom rates. Rules using Stripe’s standard rate still received rate updates (L17, L42–43, L60). See [[source-stripe-tax-tax-customizations]].
+
+- [[source-stripe-tax-tax-for-marketplaces]] — November 2026 marketplace guide to platform tax liability, Connect charge types, withholding deadlines, refund responsibilities and itemized reporting.
+
+> [!warning] Contradiction
+> The concept’s general PaymentIntent automatic_tax instruction does not describe the marketplace guide’s separate Tax Calculation, metadata and explicit transaction recording and refund accounting (L451–525). See [[source-stripe-tax-tax-for-marketplaces]].
+
+- [[source-stripe-tax-tax-for-platforms]] — November 2026 software platform guide to connected-account tax readiness, charge-specific collection, reporting and country rollout.
+
+> [!warning] Contradiction
+> The November 7, 2026 [[source-stripe-tax-tax-for-platforms|platform guide]] directed platforms to check the connected account’s active registration for a zero amount with `not_collecting` (L756–776). The [[source-stripe-tax-zero-tax|zero-tax guide]] also identified an explicit Nontaxable product code (`txcd_00000000`) as a cause and advised checking it first (L55–60). The reason alone cannot establish that a registration is missing.
+
+> [!warning] Contradiction
+> The guide documented separate Tax Calculations for PaymentIntents, used CHARGE_ID in transfer examples despite Payment Intent wording, and checked different country fields in its rollout diagram and Ruby example (L604–730, L832–857). See [[source-stripe-tax-tax-for-platforms]].
+
+- [[source-stripe-tax-tax-rates]] — November 2026 manual tax rates guide covering invoices, subscriptions, Checkout payments, remittance exports and migration from deprecated tax fields.
+
+> [!warning] Contradiction
+> The guide described country and state as creation-only (L65), while the November Update Tax Rate reference listed both as optional update parameters. The guide’s mixed-tax discount instructions also disagreed with its table’s inclusive tax formula (L195, L201–204). See [[source-stripe-tax-tax-rates]].
+
+- [[source-stripe-tax-testing]] — November 2026 sandbox testing guide covering registration prerequisites, integration-specific tests, calculation review and reporting delays.
+- [[source-stripe-tax-third-party-apps]] — November 2026 guide to choosing Avalara or Anrok for account-wide automatic tax, migrating existing items and handling provider outages and credential rotation.
+- [[source-stripe-tax-third-party-apps-agentic-commerce]] — November 2026 agentic commerce guide covering third-party tax app setup, product feed classification, Anrok defaults and Avalara preview access.
+- [[source-stripe-tax-third-party-apps-supported-integrations]] — November 2026 comparison of Stripe Tax, Anrok and Avalara integration support, feature restrictions and preview access.
+- [[source-stripe-tax-use-stripe-to-register-outside-united-states]] — November 2026 Tax Complete registration guide covering EU Non-Union OSS and Canadian simplified GST/HST eligibility, authority applications, effective dates and earlier liabilities.
+
+> [!warning] Contradiction
+> The Canadian guide gave different effective-date instructions for applicants below the threshold, naming the expected crossing date at L207 and the day the expectation became reasonable at L211. See [[source-stripe-tax-use-stripe-to-register-outside-united-states]].
+
+- [[source-stripe-tax-use-stripe-to-register-united-states]] — November 2026 US sales tax registration guide covering Tax Complete eligibility, state fees and grace periods, application processing, late registration and collection start dates.
+- [[source-stripe-tax-use-taxually-to-register]] — November 2026 Taxually guide to requesting tax registration outside the US, regional subscription requirements and automatic addition of completed registrations to Stripe Tax.
+- [[source-stripe-tax-zero-tax]] — November 2026 guide to zero tax reasons, reverse charges, exemption documentation, inclusive pricing and excluded territory rules.
+
+- [[source-stripe-tax]] — November 2026 product overview covering compliance management, Stripe and off-Stripe payment integrations, Connect collection, and pricing options.
+- [[source-stripe-tax-address-resolution]] — November 2026 Address Resolution API preview guide covering tax-rate precision, address issues and country-specific validation before calculation.
+
+> [!warning] Contradiction
+> The Spanish `38003` example returned no issues without a state, conflicting with the claim that Spanish postal codes supplied without a state always trigger a `state` issue (L324–339, L378–395). See [[source-stripe-tax-address-resolution]].
+
+- [[source-stripe-tax-ai]] — November 2026 AI services tax guide covering product classification, US code selection, EU VAT registration and B2B reverse charge.
+- [[source-stripe-tax-calculating]] — November 2026 calculation guide covering registration-dependent zero tax, location rules, discounts, automatic tax rounding and jurisdictional breakdowns.
+- [[source-stripe-tax-calculating-adaptive-pricing]] — November 2026 Adaptive Pricing guide to indirect tax assessment, presentment and filing currencies, refunds and currency-based tax behavior.
+
+> [!warning] Contradiction
+> The German tax-exclusive example lists 17.90 EUR in tax and a 112.66 EUR total, while the stated rate yields 18.00 EUR and 112.76 EUR after rounding (L39–44). See [[source-stripe-tax-calculating-adaptive-pricing]].
+
+- [[source-stripe-tax-checkout]] — November 2026 Checkout tax guide covering calculation prerequisites, integration choices and Managed Payments liability for digital products.
+- [[source-stripe-tax-checkout-automatic-tax-default]] — November 2026 private-preview guide to Checkout Session tax defaults, subscription inheritance, compatibility checks and debugging.
+- [[source-stripe-tax-checkout-elements]] — November 2026 Checkout Elements guide to automatic tax, address precedence, field errors, React and JavaScript tax display, and real-time tax ID verification.
+- [[source-stripe-tax-checkout-page]] — November 2026 hosted and full embedded Checkout guide covering tax registrations, customer address precedence, payment methods and calculation verification.
+- [[source-stripe-tax-checkout-tax-ids]] — November 2026 Checkout guide to business tax ID collection, Customer and Account storage, guest limitations, verification events and tax treatment.
+- [[source-stripe-tax-connect]] — November 2026 Connect guide to determining tax responsibility, with software platform and marketplace examples.
+- [[source-stripe-tax-customer-locations]] — November 2026 customer address guide covering integration-specific location selection, Customer v1 validation, regional accuracy and invoice recovery.
+- [[source-stripe-tax-digital-products]] — November 2026 digital products guide covering tax code selection, reader payments, US and EU considerations and conditional B2B reverse charges.
+- [[source-stripe-tax-exemptions]] — November 2026 private-preview guide to customer exemption management, jurisdiction and date rules, and calculation results across the Tax API, Invoices, Subscriptions and Checkout.
+- [[source-stripe-tax-file-with-stripe]] — November 2026 US sales tax filing guide covering TaxJar enrollment, remittance, transaction exclusions, refund carryforwards and change deadlines.
+- [[source-stripe-tax-file-with-stripe-outside-us]] — November 2026 merchant filing guide for Canadian simplified GST/HST and Irish Non-Union OSS, including eligibility, quarterly review, payment and corrections.
+- [[source-stripe-tax-file-with-taxually]] — November 2026 Taxually filing guide covering regional subscription requirements, jurisdiction selection, onboarding and application review before filing returns.
+- [[source-stripe-tax-filing]] — November 2026 filing and remittance guide covering merchant responsibilities, regional registration restrictions, partner credits and the global filing private preview.
+- [[source-stripe-tax-how-tax-works]] — November 2026 compliance guide covering registration, subscription migration, filing options, integration-specific tax fees and Connect fee payers.
+
+> [!warning] Contradiction
+> The November 2026 guide left zero-amount Tax API fees unresolved. L81 allowed a possible fee, while L83 excluded fees for all zero-amount transactions. See [[source-stripe-tax-how-tax-works]].
+
+- [[source-stripe-tax-imports]] — November 2026 public preview guide to external sales CSV imports, versioned corrections and tax reporting reconciliation.
+- [[source-stripe-tax-invoicing-automatic-tax-default]] — November 2026 private-preview guide to standalone Invoices API tax defaults, Connect caller precedence, draft conflict recovery and enablement diagnostics.
+- [[source-stripe-tax-invoicing-refunds]] — November 2026 Invoicing guide to refund allocation, credit notes and tax reporting after failed or canceled refunds.
+- [[source-stripe-tax-invoicing-tax-ids]] — November 2026 Invoicing guide to account ID selection, customer tax ID verification events and tax treatment.
+- [[source-stripe-tax-location-sales]] — November 2026 guide to venue sourcing for event tickets, optional in-person location overrides, business-country coverage and Tax Location creation limits.
+- [[source-stripe-tax-manual-rules-fallback]] — November 2026 private preview guide to manual fallback rules for unsupported jurisdictions, matching conditions and invoice attribution.
+
+> [!warning] Contradiction
+> The concept’s general statement that no manual rate management is needed does not cover this private preview. Merchants determined fallback rates and identified rules needing updates when rates changed (L62, L198–202). See [[source-stripe-tax-manual-rules-fallback]].
+
+- [[source-stripe-tax-monitoring]] — November 2026 merchant guide to tax registration threshold monitoring, location attribution, Connect liability, Dashboard statuses and notification eligibility.
+
+> [!warning] Contradiction
+> The monitoring guide gave different transaction inclusion timings at L19 and L65, and its country-only attribution example contradicted its explanation at L124. See [[source-stripe-tax-monitoring]].
+
+- [[source-stripe-tax-off-stripe]] — November 2026 Tax API guide for externally processed payments, sale recording, refund allocation and reversal corrections.
+- [[source-stripe-tax-optional-tax-location-integration-guide]] — November 2026 integration guide for optional in-person tax locations, mixed-cart sourcing and Connect liability.
+- [[source-stripe-tax-payment-intent]] — November 2026 PaymentIntents guide covering Tax API calculations, payment amounts, simplified transaction recording and custom line-item reversals.
+- [[source-stripe-tax-payment-intent-custom]] — November 2026 custom PaymentIntents Tax API guide covering post-payment recording, calculation expiry, refund allocation and reversal corrections.
+
+> [!warning] Contradiction
+> The concept’s general PaymentIntent `automatic_tax` instruction does not describe this custom calculation and manual recording workflow. The separate India address minimum in the [[source-stripe-tax-payment-intent|PaymentIntents overview]] remains unresolved against the custom guide. See [[source-stripe-tax-payment-intent-custom]].
+
+- [[source-stripe-tax-payment-intent-simplified]] — November 2026 basic PaymentIntents tax guide covering calculation linkage, automatic recording, refund reversals and Connect account restrictions.
+
+> [!warning] Contradiction
+> The concept lists automatic_tax enablement on PaymentIntents, but the November basic integration documented a Tax Calculation linked through hooks[inputs][tax][calculation] and did not establish support for Checkout’s automatic_tax setting on PaymentIntents. See [[source-stripe-tax-payment-intent-simplified]].
+
+- [[source-stripe-tax-payment-intent-tax-ids]] — November 2026 Payment Intents guide to Tax ID Element collection, CustomerSession permissions, owner-specific verification events and tax calculation treatment.
 
 - [[source-metronome-integrations-tax-integrations-avalara]] — boundary between native Stripe Tax and Avalara through Stripe's third-party tax-app framework
 

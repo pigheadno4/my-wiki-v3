@@ -92,3 +92,11 @@ The `2026-10-28.endive` example supplies `allow_relinking=true` and a merchant d
 
 - [[raw/stripe-api-terminal-onboarding-link-create-2026-11-07|Create Terminal Onboarding Link API, captured 2026-11-07]]
 - [[stripe-terminal-tap-to-pay-2025]] — verbatim Tap to Pay iPhone + Android combined guide
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-payments-setup-reader-tap-to-pay-2026-11-07|terminal/payments/setup-reader/tap-to-pay · 2026-11-07]] — Tap to Pay setup for contactless payments on a compatible iPhone or Android device
+  - iPhone `?platform=ios` (uncollected)
+  - Android `?platform=android` (uncollected)

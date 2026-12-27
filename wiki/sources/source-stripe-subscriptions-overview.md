@@ -78,3 +78,7 @@ The 2026-05-12 capture says a `send_invoice` first invoice can be edited for one
 
 - [[raw/stripe-billing-subscriptions-overview-2026-11-07]] — 2026-11-07 lifecycle and status-resolution capture (186 lines)
 - [[raw/stripe-subscriptions-overview-2026]] — 2026-05-12 lifecycle guide with payment-behavior and first-invoice examples (180 lines)
+
+## Related raw API references
+
+- [[raw/stripe-subscriptions-2026-11-07|subscriptions · 2026-11-07]] — Stripe Billing subscription guides for recurring payments, a Checkout quickstart with test data, no-code setup, and Connect platform SaaS fees and direct customer payments to businesses.

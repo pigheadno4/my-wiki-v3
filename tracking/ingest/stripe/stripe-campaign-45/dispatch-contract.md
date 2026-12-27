@@ -1,0 +1,27 @@
+# Stripe S45 local execution
+
+The user's 22 December 2026 approval covers this [S45 manifest](manifest.json) only. The [round authorization](execution-authorization.json) permits concurrent source work for the 100 pinned November captures at positions 3,801–3,900. The original [standing workflow](../remaining-ingestion/workflow.proposed.md) and [authorization](../remaining-ingestion/authorization.json) continue to govern the other rounds. No collection, publication or S46 execution is included.
+
+## Order and capacity
+
+Use a single pool of at most ten read-only role calls. Each works on one raw at a time. Each worker has a different reviewer. Preserve full initial reads, exact canonical URLs, hash checks, three to five located quotes and both triage answers. A selector can carry a substantive deprecation or eligibility condition. Record uncollected variants without inferring their behavior. Preserve older evidence when a current URL leads to a selector.
+
+Complete triage and independent auditing before source work. Run the [destination check](../../../../rules/ingest.md#check-the-destination-before-drafting) and the [Stripe overlap screen](../../../../rules/psp/stripe.md#stripe-source-routing). Verify the selected subject, legacy owner and exact variant. Review the decisions before reserving source paths. Return a rejected fixed route to the coordinator with its findings. Keep the three-attempt limit.
+
+Up to ten different approved destinations can be active. Reserve each path through review and correction. Process jobs for the same path in manifest order. A worker can start as soon as another destination clears. Block successors to an unresolved predecessor. There is no overlap between unfinished classification and source drafting. Maintain the shared cap through review and audit. Reduce new assignments to eight on capacity trouble or sustained service slowdown. Keep finished work when a dispatch pauses.
+
+## Review and close
+
+Use the three fixed triage samples. Freeze the three source samples from the source-required list in manifest order before drafting, with the selection rule recorded in the manifest. Expand a material partial or failure to the whole applicable stage. Follow the [staged merge procedure](../../../../rules/ingest.md#staged-merge-preparation-and-review) and [Stripe checks](../../../../rules/psp/stripe.md#stripe-coordinator-and-merge-checks). Prepare isolated destinations once all contributors are approved. Separate navigation metadata from the factual evidence. Verify every exact insertion and catalog entry. Independently review combined factual updates, new concept text, material scope or warning changes and ambiguous edits. Recheck changed dependencies and retain unrelated approvals. The coordinator alone applies approved changes locally after checking the pinned baselines. Write concepts before sources and update the Stripe catalogs and logs once. Check evidence ownership, navigation-only boundaries, links, source counts and validation against the initial global baseline. Record the checkpoint and pause before S46.
+
+## Comparison
+
+Measure activation through local validation against S44. Separate initial classification, audit and routing, source drafting plus full reviews, independent checks, merge checks and rework, and final validation. Report slot use, retained evidence, collection gaps and exceptions.
+
+Apply the [scheduler](../../../../rules/ingest.md#scheduling-an-approved-parallel-round) and [S45 settings](../../../../rules/psp/stripe.md#stripe-coordinator-and-merge-checks). Count all in-flight roles before dispatch. Stop and reap failed calls before a single pinned retry. Give ready follow-ups priority after approval.
+
+Before routing closes, include likely parents from pinned sources and the same round. Resolve rejected routes during classification. Validate rendered drafts and their proposed concept edits before review. Compare with [S44](../stripe-campaign-44/report.md).
+
+## Selector exception
+
+Apply the [live selector rules](../../../../rules/psp/stripe.md#live-stripe-apps-selectors) and preserve the [prior comparison](../classification-pilot/runs/2026-12-22-s44-deterministic/report.md). An exact selector may replace its triage worker with deterministic extraction. Independently review the whole raw and both answers. Count rejected candidates against the three attempts. Send substantive or ambiguous cases to full triage and leave unresolved identities open. The three fixed samples in each stage remain mandatory.

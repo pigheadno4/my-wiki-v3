@@ -3,10 +3,29 @@ title: "Stripe Terminal: Collect and Save Payment Details for Future Use"
 type: source
 date_ingested: 2026-05-01
 original_format: webpage
+canonical_url: "https://docs.stripe.com/terminal/features/saving-payment-details/overview"
 raw_files:
+  - "stripe-terminal-features-saving-payment-details-overview-2026-11-07.md"
   - "stripe-terminal-save-payment-details-2025.md"
 tags: [stripe, stripe-terminal, saved-payment-methods, generated-card, off-session, card-fingerprint, compliance, recurring-payments]
+date_updated: 2026-12-22
 ---
+
+## November 2026 · terminal/features/saving-payment-details/overview
+
+The November 7, 2026 Terminal overview described collecting payment methods in person, including NFC-based mobile wallets, for online reuse. It covered starting a Billing subscription, saving details to a customer’s online account and deferring payment. It linked separate guides for saving without charging and saving after payment (L7–16).
+
+> [!warning] Contradiction
+> The earlier source summary describes `generated_card` creation unconditionally. The November overview says Stripe can create one in most cases. A card-present PaymentMethod used with a PaymentIntent or SetupIntent cannot itself be saved directly (L20).
+
+- To reuse a card or mobile wallet saved from a Terminal PaymentIntent, attach the `generated_card` to a customer-configured `Account` or `Customer`. Attachment to a PaymentIntent alone prevents future reuse (L26–28).
+- For a later charge, create and confirm a PaymentIntent with the saved method. Outside checkout, set `off_session=true`. The PaymentIntent returns an error if customer authentication is required. Generated-card payments are online payments and cannot use Terminal SDK methods, including `confirmPaymentIntent` (L24–32, L60).
+- The curl examples use `customer_account` for Accounts v2 and `customer` for Customers v1. Both illustrate creation with an amount of 1099 JPY. Neither shows `off_session` or confirmation (L34–58).
+- The `fingerprint` on `card_present` and `card` PaymentMethods identifies a card number and can help correlate retail and online transactions. Mobile wallet cards such as Apple Pay or Google Pay do not share the fingerprint of the card used online. Starting with API version `2018-01-23`, the overview described a uniform fingerprint across a Connect platform’s connected accounts for these PaymentMethods, allowing the platform to look up the card’s charges in a connected account (L64–66).
+- Merchants remain responsible for applicable laws, regulations and network rules. The overview mentioned MOTO orders in this compliance context. Checkout terms must explain how details will be saved and allow customers to opt in (L70–72).
+- For off-session charges, terms must also cover authority to initiate specified payments, expected timing and frequency, how amounts are determined and any subscription cancellation policy. Keep a record of the customer’s written agreement and limit use to the stated purpose. Combining off-session charging with future checkout display requires explicit consent. A checkbox was one example (L72–81).
+
+- [[stripe]]
 
 ## Summary
 
@@ -46,5 +65,7 @@ When saving payment details, merchants must:
 - [[stripe-saved-payment-methods]] — online saved payment methods (non-Terminal)
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-features-saving-payment-details-overview-2026-11-07|terminal/features/saving-payment-details/overview · 2026-11-07]]
 
 - [[stripe-terminal-save-payment-details-2025]] — verbatim webpage content

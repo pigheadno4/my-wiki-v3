@@ -1,0 +1,224 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-error-resolution",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/error-resolution",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-error-resolution-2026-11-07.md",
+    "raw_sha256": "c1c044cabaefd4af5b3ee01325eb18924bbf0bf652fa2f41f3ad756cda6649a2",
+    "raw_lines": 410,
+    "complete_lines": [
+      1,
+      410
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite",
+      "stripe-netsuite-payments",
+      "stripe-netsuite-reconciliation",
+      "stripe-app-integrations",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-terminal-apps-on-devices",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-apps",
+      "source-stripe-api-apps-installs",
+      "source-stripe-api-apps-installs-create",
+      "source-stripe-api-apps-installs-list",
+      "source-stripe-api-apps-installs-retrieve"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-error-resolution",
+          "start": 1798274336.540567,
+          "end": 1798274379.6208389,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 43.08027195930481,
+          "bytes": 46776,
+          "usage": {
+            "input_tokens": 24255,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1584,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "564ea32580cd7cae577778010f9e67f450bc6cad9ccceb78f04507513b8cd09c",
+          "session_sha256": "6f6531ce86fb5228d4236bba9dad10933bd8724df87cdaa9ba5649fccd75f03e",
+          "answer_sha256": "24092fe008dbb59eab428cf459274a37a3b534c2c68b5ee41ed1cf55c6c003b1"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The payout deposit can’t be created until all associated transactions sync successfully. This is a waiting state, not necessarily an error.",
+              "location": "L54"
+            },
+            {
+              "text": "The payout deposit can’t be created until you resolve all validation errors.",
+              "location": "L143"
+            },
+            {
+              "text": "You attempted to create a payment link from a NetSuite sales order, which isn’t supported.",
+              "location": "L314"
+            },
+            {
+              "text": "By default, if a duplicate payment occurs in Stripe, the connector won’t sync the payment because NetSuite doesn’t allow a second payment.",
+              "location": "L318"
+            },
+            {
+              "text": "The maximum number of IDs you can submit at once is shown in the UI.",
+              "location": "L367"
+            }
+          ],
+          "title": "Troubleshoot the Connector for NetSuite",
+          "summary": "The November 7, 2026 guide covered troubleshooting the Stripe Connector for NetSuite when syncing Stripe records and payouts into NetSuite, loading invoice or customer payment pages, reconciling duplicate payments and resubmitting records for sync.",
+          "details": "- **Record sync.** The connector’s sync records window listed errors. The guide covered failed payment applications, missing or invalid field defaults, deleted records referenced in Stripe metadata and payments exceeding invoice balances. It directed businesses to their implementation partner for missing tax configuration and required restoring the original amount on manually modified connector-created invoices (L13–L33).\n- **Payout waiting states.** `inventorying_waiting_on_child_records` meant associated transactions had yet to sync. The guide advised checking payout details, fixing underlying errors and retrying as needed. `validating_waiting_on_child_records` meant transactions had failed validation. The deposit proceeded automatically once all transactions synced and all validation errors were resolved (L52–L62, L141–L155).\n- **Account configuration.** Each payout currency required a bank deposit account mapping. The connector also required an undeposited funds account and any other account mappings identified by the error. For inaccessible accounts, the guide recommended checking NetSuite records, mapped IDs and the Stripe Limited Access role’s viewing permissions. Missing mappings called for saving the configuration and retrying the payout sync (L39–L50, L64–L84, L110–L131).\n- **Search permissions.** For an unavailable subsidiary, a NetSuite administrator was directed to grant the Stripe Limited Access role access to required subsidiaries and at least View under Lists > Subsidiaries. For a failed subsidiary search, the guide advised retrying after a few minutes, then checking Full subsidiary permission, Reports > Search and the bank account’s subsidiary configuration. Deposit searches required at least View under Transactions > Make Deposits and Reports > Search enabled (L86–L108, L238–L248).\n- **Retries and escalation.** The connector automatically retried `transient_netsuite_error` with exponential backoff. The guide advised contacting Stripe support after more than 24 hours of persistence. For the listed internal payout errors, it requested the payout ID and error code even though some operations could retry automatically (L133–L139, L250–L258).\n- **Deposit reconciliation.** A record could not be deposited twice. The guide distinguished a manual deposit or incorrect ledger account from a valid earlier payout that might require exclusion with Stripe support. It advised checking audit history before recreating unintentionally deleted records and contacting support to relink them. Each Stripe transaction within a payout required a distinct NetSuite record. Duplicate associations could be corrected with the connector’s manual override tool (L157–L197).\n- **Accounting checks.** Records needed a subsidiary valid for the deposit account, a common undeposited funds account and amounts matching Stripe exactly. The guide advised consulting the accounting team before changing subsidiaries or accounts because corrections might require journal entries. Intentional amount differences warranted Stripe support (L199–L236).\n- **Payment page access.** The integration and corresponding page feature needed to be enabled. The guide also identified incorrect bundle live mode, missing business and live mode configuration, incomplete onboarding and missing currency as possible failures. Customer subsidiary access required the Stripe Limited Access role to cover every subsidiary used by the connector, allow cross-subsidiary record viewing and have View permission for Subsidiaries (L266–L276, L295–L306).\n- **Customer payment pages.** The guide specified a minimum customer balance of 50 cents USD and one payment per day. A successful payment through the customer page within the preceding 24 hours triggered `scn_recent_payment_found` (L281, L288, L307).\n- **Invoice links.** Invoice templates used with payment links required Currency and a visible Amount Due or Amount Remaining field. A paid invoice or one without a payable balance could invalidate the link. The invoice’s internal ID and stored GUID had to match the link, with two GUID parts separated by an underscore (L267, L279, L282–L291, L308–L312, L330–L337).\n- **Bundle and field access.** The Hidden GUID field did not automatically generate IDs for invoices created before bundle installation, including invoices created from earlier sales orders. Bundle updates reset the Default Value configuration and required reconfiguration. The Stripe Limited Access role needed any invoice-specific permissions. Roles unable to retain a saved GUID needed Edit access on `custbody_stripe_payment_link_guid` because View was insufficient (L339–L355).\n- **Duplicate payments.** Stripe allowed invoice overpayment, but NetSuite rejected another payment on a fully paid invoice. The connector skipped duplicates by default. For a deposit reconciliation error, the guide offered manually removing the first payment from the invoice to allow the second. Optional duplicate handling imported payments on fully paid invoices as unapplied payments for use on another invoice or manual refund in Stripe. The guide advised discussing accounting and technical implications with the implementation partner before enabling **Allow duplicate invoice payments** globally. Alternatively, the Stripe API could set `netsuite_allow_duplicate: true` in an individual duplicate charge’s metadata (L316–L328).\n- **Bulk sync.** Dashboard Support Tooling accepted comma-separated Stripe resource IDs up to the limit shown in the interface. Accepted IDs entered the queue immediately. Rejected IDs could be corrected and resubmitted. Queue statuses were Queued, Successful and Unsuccessful. Sync statuses were Before Backfill for records predating go-live, Successful and Unsuccessful. A valid ID could be ineligible for sync, and an already successful ID needed no retry. Prioritized indicated precedence over other record syncs (L357–L410).\n\n> [!warning] Contradiction\n> `scn_invalid_record_type` grouped sales orders with invoices when describing excluded record types, but `scn_invalid_payment_link_resource` identified sales orders as invalid and `scn_unsupported_record_type` explicitly described sales-order payment links as unsupported. The wording does not establish sales-order support (L277–L280, L314).",
+          "concept_note": "Connector for NetSuite troubleshooting guide covering record and payout reconciliation, payment page errors, duplicate payments and bulk sync status.",
+          "warnings": [
+            "The payment-link error descriptions conflict on sales orders (L277, L280, L314)."
+          ],
+          "concept_warning": "The guide grouped sales orders with invoices in one payment-link error description but explicitly called sales-order links unsupported elsewhere. Do not infer support from that grouping."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-error-resolution",
+          "start": 1798274379.630651,
+          "end": 1798274394.456089,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 14.825438022613525,
+          "bytes": 53927,
+          "usage": {
+            "input_tokens": 25775,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 192,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "a0cf3cd6ef2f6929e2af7388c99854e4e1c47be4c978e56cf26618c1ac82c815",
+          "session_sha256": "be1081efc2965d36ed4e759ea77ba1cb33e95da822f5c4c3132fce2e406221cc",
+          "answer_sha256": "623984ad5b03bcc590e3c9eda15f7d082058aa7de84375e0cd142d1b2b44c10a"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-error-resolution",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The full November 7 capture supports the candidate and all five grounding quotes. The source correctly distinguishes connector and administrator actions, payout waiting states, error-specific permissions, retry conditions, accounting cautions, customer payment limits, invoice-link requirements, duplicate-payment options and bulk sync statuses. It preserves the conflicting sales-order descriptions without inferring support. The dated scope is accurate, and the capture specifies no additional version restriction. The dedicated source and reciprocal reconciliation concept link are appropriate. The shared update accurately describes coverage and retains the warning.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-error-resolution"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-error-resolution",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Troubleshoot the Connector for NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/error-resolution\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-error-resolution-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## Overview\n\nThe November 7, 2026 guide covered troubleshooting the Stripe Connector for NetSuite when syncing Stripe records and payouts into NetSuite, loading invoice or customer payment pages, reconciling duplicate payments and resubmitting records for sync.\n\n## Key takeaways and detail locators\n\n- **Record sync.** The connector’s sync records window listed errors. The guide covered failed payment applications, missing or invalid field defaults, deleted records referenced in Stripe metadata and payments exceeding invoice balances. It directed businesses to their implementation partner for missing tax configuration and required restoring the original amount on manually modified connector-created invoices (L13–L33).\n- **Payout waiting states.** `inventorying_waiting_on_child_records` meant associated transactions had yet to sync. The guide advised checking payout details, fixing underlying errors and retrying as needed. `validating_waiting_on_child_records` meant transactions had failed validation. The deposit proceeded automatically once all transactions synced and all validation errors were resolved (L52–L62, L141–L155).\n- **Account configuration.** Each payout currency required a bank deposit account mapping. The connector also required an undeposited funds account and any other account mappings identified by the error. For inaccessible accounts, the guide recommended checking NetSuite records, mapped IDs and the Stripe Limited Access role’s viewing permissions. Missing mappings called for saving the configuration and retrying the payout sync (L39–L50, L64–L84, L110–L131).\n- **Search permissions.** For an unavailable subsidiary, a NetSuite administrator was directed to grant the Stripe Limited Access role access to required subsidiaries and at least View under Lists > Subsidiaries. For a failed subsidiary search, the guide advised retrying after a few minutes, then checking Full subsidiary permission, Reports > Search and the bank account’s subsidiary configuration. Deposit searches required at least View under Transactions > Make Deposits and Reports > Search enabled (L86–L108, L238–L248).\n- **Retries and escalation.** The connector automatically retried `transient_netsuite_error` with exponential backoff. The guide advised contacting Stripe support after more than 24 hours of persistence. For the listed internal payout errors, it requested the payout ID and error code even though some operations could retry automatically (L133–L139, L250–L258).\n- **Deposit reconciliation.** A record could not be deposited twice. The guide distinguished a manual deposit or incorrect ledger account from a valid earlier payout that might require exclusion with Stripe support. It advised checking audit history before recreating unintentionally deleted records and contacting support to relink them. Each Stripe transaction within a payout required a distinct NetSuite record. Duplicate associations could be corrected with the connector’s manual override tool (L157–L197).\n- **Accounting checks.** Records needed a subsidiary valid for the deposit account, a common undeposited funds account and amounts matching Stripe exactly. The guide advised consulting the accounting team before changing subsidiaries or accounts because corrections might require journal entries. Intentional amount differences warranted Stripe support (L199–L236).\n- **Payment page access.** The integration and corresponding page feature needed to be enabled. The guide also identified incorrect bundle live mode, missing business and live mode configuration, incomplete onboarding and missing currency as possible failures. Customer subsidiary access required the Stripe Limited Access role to cover every subsidiary used by the connector, allow cross-subsidiary record viewing and have View permission for Subsidiaries (L266–L276, L295–L306).\n- **Customer payment pages.** The guide specified a minimum customer balance of 50 cents USD and one payment per day. A successful payment through the customer page within the preceding 24 hours triggered `scn_recent_payment_found` (L281, L288, L307).\n- **Invoice links.** Invoice templates used with payment links required Currency and a visible Amount Due or Amount Remaining field. A paid invoice or one without a payable balance could invalidate the link. The invoice’s internal ID and stored GUID had to match the link, with two GUID parts separated by an underscore (L267, L279, L282–L291, L308–L312, L330–L337).\n- **Bundle and field access.** The Hidden GUID field did not automatically generate IDs for invoices created before bundle installation, including invoices created from earlier sales orders. Bundle updates reset the Default Value configuration and required reconfiguration. The Stripe Limited Access role needed any invoice-specific permissions. Roles unable to retain a saved GUID needed Edit access on `custbody_stripe_payment_link_guid` because View was insufficient (L339–L355).\n- **Duplicate payments.** Stripe allowed invoice overpayment, but NetSuite rejected another payment on a fully paid invoice. The connector skipped duplicates by default. For a deposit reconciliation error, the guide offered manually removing the first payment from the invoice to allow the second. Optional duplicate handling imported payments on fully paid invoices as unapplied payments for use on another invoice or manual refund in Stripe. The guide advised discussing accounting and technical implications with the implementation partner before enabling **Allow duplicate invoice payments** globally. Alternatively, the Stripe API could set `netsuite_allow_duplicate: true` in an individual duplicate charge’s metadata (L316–L328).\n- **Bulk sync.** Dashboard Support Tooling accepted comma-separated Stripe resource IDs up to the limit shown in the interface. Accepted IDs entered the queue immediately. Rejected IDs could be corrected and resubmitted. Queue statuses were Queued, Successful and Unsuccessful. Sync statuses were Before Backfill for records predating go-live, Successful and Unsuccessful. A valid ID could be ineligible for sync, and an already successful ID needed no retry. Prioritized indicated precedence over other record syncs (L357–L410).\n\n> [!warning] Contradiction\n> `scn_invalid_record_type` grouped sales orders with invoices when describing excluded record types, but `scn_invalid_payment_link_resource` identified sales orders as invalid and `scn_unsupported_record_type` explicitly described sales-order payment links as unsupported. The wording does not establish sales-order support (L277–L280, L314).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-error-resolution-2026-11-07|use-stripe-apps/netsuite/error-resolution · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "The payout deposit can’t be created until all associated transactions sync successfully. This is a waiting state, not necessarily an error.",
+            "location": "L54"
+          },
+          {
+            "text": "The payout deposit can’t be created until you resolve all validation errors.",
+            "location": "L143"
+          },
+          {
+            "text": "You attempted to create a payment link from a NetSuite sales order, which isn’t supported.",
+            "location": "L314"
+          },
+          {
+            "text": "By default, if a duplicate payment occurs in Stripe, the connector won’t sync the payment because NetSuite doesn’t allow a second payment.",
+            "location": "L318"
+          },
+          {
+            "text": "The maximum number of IDs you can submit at once is shown in the UI.",
+            "location": "L367"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-error-resolution",
+              "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-error-resolution]] — Connector for NetSuite troubleshooting guide covering record and payout reconciliation, payment page errors, duplicate payments and bulk sync status.\n\n> [!warning] Contradiction\n> The guide grouped sales orders with invoices in one payment-link error description but explicitly called sales-order links unsupported elsewhere. Do not infer support from that grouping. See [[source-stripe-use-stripe-apps-netsuite-error-resolution]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The payment-link error descriptions conflict on sales orders (L277, L280, L314)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-error-resolution-2026-11-07.md",
+        "raw_sha256": "c1c044cabaefd4af5b3ee01325eb18924bbf0bf652fa2f41f3ad756cda6649a2",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "The payout deposit can’t be created until all associated transactions sync successfully. This is a waiting state, not necessarily an error.",
+          "line": 54
+        },
+        {
+          "text": "The payout deposit can’t be created until you resolve all validation errors.",
+          "line": 143
+        },
+        {
+          "text": "You attempted to create a payment link from a NetSuite sales order, which isn’t supported.",
+          "line": 314
+        },
+        {
+          "text": "By default, if a duplicate payment occurs in Stripe, the connector won’t sync the payment because NetSuite doesn’t allow a second payment.",
+          "line": 318
+        },
+        {
+          "text": "The maximum number of IDs you can submit at once is shown in the UI.",
+          "line": 367
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-error-resolution",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/error-resolution",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-error-resolution-2026-11-07.md",
+        "raw_sha256": "c1c044cabaefd4af5b3ee01325eb18924bbf0bf652fa2f41f3ad756cda6649a2",
+        "complete_lines": [
+          1,
+          410
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-error-resolution.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-reconciliation.md",
+        "concept_sha256": "71ebe2d32800ee088f0ab8dbe923eee8f2ee674bb0e87090b2950e71ba216e50",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

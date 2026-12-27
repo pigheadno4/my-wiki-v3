@@ -120,6 +120,63 @@ Stripe Treasury for platforms v1 moves money into and out of a [[stripe-treasury
 
 ## Related routes
 
+- [[source-stripe-treasury-connect-legacy-v1-examples-moving-money]] — November 2026 Treasury for platforms legacy v1 guide to bank account ownership, PaymentMethod attachment, verification and vendor payment examples.
+
+> [!warning] Contradiction
+> The legacy v1 guide’s verification instructions and examples disagree on `instant` versus `automatic`, the bank collection method name, whether acceptance completes verification, and microdeposit amounts versus a descriptor code. See [[source-stripe-treasury-connect-legacy-v1-examples-moving-money]].
+
+- [[source-stripe-treasury-connect-legacy-v1-money-movement-timelines]] — November 2026 legacy Treasury for platforms v1 guide to network timing, partner cutoffs, payout eligibility and same-day ACH limits.
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-into-credit-reversals]] — November 2026 legacy Treasury for platforms v1 guide to connected-account credit reversal eligibility, creation, lookup, testing and webhooks.
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers]] — November 2026 Treasury for platforms legacy v1 implementation guide covering inbound ACH review, availability holds, same-day risk, return reconciliation and testing.
+
+> [!warning] Contradiction
+> The retrieval example requests financial account expansion but shows an expanded transaction. The general processing-at-creation description omits the requires_confirmation exception for accounts with platform review enabled. See [[source-stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers]].
+
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-into-received-credits]] — November 2026 legacy Treasury for platforms v1 guide to connected-account ReceivedCredits, RTP settlement and finality, testing and webhooks.
+
+> [!warning] Contradiction
+> The v1 guide’s ACH test example mixed external-bank and same-platform origins, leaving the simulated source unclear (L156–L168). See [[source-stripe-treasury-connect-legacy-v1-moving-money-into-received-credits]].
+
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-moving-money-into-financial-accounts]] — November 2026 legacy Treasury for platforms v1 guide to financial account funding, conditional credit reversals and testing incoming money flows.
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-moving-money-out]] — November 2026 legacy Treasury for platforms v1 guide to outbound flows, bank account attachment, returns and network-specific tracking.
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-noc-sec-handling]] — Legacy Treasury for platforms v1 guide to ACH account corrections, webhook and email notifications, and SEC codes by account ownership.
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals]] — November 2026 legacy Treasury for platforms v1 guide to debit reversal eligibility, ACH return deadlines, connected-account requests, testing and webhooks.
+
+> [!warning] Contradiction
+> The guide’s examples list processing, canceled and completed as status values, while the concept’s DebitReversal Object entry describes failed and succeeded as network outcomes. The difference remains unresolved (L93–L101, L120–L125). See [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals]].
+
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments]] — November 2026 legacy Treasury for platforms v1 implementation guide for third-party outbound payments, network prerequisites, balance changes and test workflows.
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers]] — November 2026 legacy Treasury for platforms v1 OutboundTransfer guide covering same-owner destinations, ACH and wire requirements, cancellation, balance effects and sandbox testing.
+
+> [!warning] Contradiction
+> The guide says the sandbox return helper starts from `posted` (L372–L374), while the concept’s test-mode Return reference requires `processing`. The prerequisite remains unresolved. See [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers]].
+
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits]] — November 2026 Treasury for platforms legacy v1 ReceivedDebit guide covering withdrawal webhooks, late InboundTransfer returns and sandbox simulation.
+
+> [!warning] Contradiction
+> The legacy v1 guide used different linked-flow fields for the original InboundTransfer (L91–L96, L149) and omitted the success filter from a list example described as returning the last successful debit (L124–L133). See [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits]].
+
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-payouts]] — November 2026 legacy Treasury for platforms v1 guide to payout destinations, speeds, sandbox testing and platform top-ups.
+
+> [!warning] Contradiction
+> In the November 7, 2026 captures, the [[source-stripe-treasury-connect-legacy-v1-moving-money-payouts|legacy v1 payouts guide]] says standard manual payouts generally arrive within two hours and instant manual payouts within 30 minutes for platforms with faster payouts enabled. The [[source-stripe-treasury-connect-legacy-v1-money-movement-timelines|legacy v1 timing guide]] and the [[source-stripe-treasury-connect-money-movement-timelines|current timing guide]] give one business day for standard and within an hour for eligible instant payouts. The standard estimates disagree. The instant windows overlap. These guides do not establish a single delivery time.
+
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-regulatory-receipts]] — November 2026 legacy Treasury for platforms v1 guide to regulatory disclosures, connected-account receipt access and hosted receipt URLs across seven money movement resources.
+- [[source-stripe-treasury-connect-legacy-v1-moving-money-working-with-bankaccount-objects]] — Legacy Treasury for platforms v1 guide to US bank account attachment, verification and mandates across inbound transfers, outbound transfers and outbound payments.
+- [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments]] — November 2026 guide to preview v2 OutboundPayments for existing Treasury for platforms v1 integrations, including recipient setup, payout limits, private-preview checks and sandbox testing.
+
+> [!warning] Contradiction
+> The guide gives conflicting financial-account request formats (L541–L601) and uses `pending` in a US sandbox example where the general payout table starts at `processing` (L186, L1756). See [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments]].
+
+> [!warning] Contradiction
+> For US ACH payroll, the [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments|mixed-version guide]] uses `transaction_purpose` for v2 OutboundPayments on legacy v1 integrations. The [[source-stripe-treasury-connect-moving-money-out-of-outbound-payments|v2 guide]] uses `transaction_purpose` for Payout Intents and `purpose` for Outbound Payments. The November 7, 2026 captures leave the applicable OutboundPayment field unresolved.
+
+
+- [[source-stripe-treasury-connect-money-movement-timelines]] — November 2026 Treasury for platforms guide to network and partner cutoffs, Direct FedACH private preview, inbound arrival conditions, payout eligibility and same-day ACH limits.
+
+> [!warning] Contradiction
+> The guide defined tracking receipt as settlement confirmation, but Direct FedACH tables showed tracking before Federal Reserve settlement (L34–L35, L71–L83). See [[source-stripe-treasury-connect-money-movement-timelines]].
+
 - [[stripe-bank-transfers]] — Customer Balance funding and bank-transfer payment guidance have their own scope.
 
 - [[stripe-balance-debit-agreements]] — Separate balance-debit agreement, payment method and mandate workflow.

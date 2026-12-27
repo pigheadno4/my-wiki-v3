@@ -11,6 +11,8 @@ Stripe provides libraries for integrating with its APIs. The November 7, 2026 gu
 
 ## Sources
 
+- [[source-stripe-api-versioning#November 2026 · upgrades]] — November 2026 API upgrade guide covering target version selection, snapshot destination replacement, staged webhook migration and rollback.
+
 - [[source-stripe-sdks]] — Cross-platform SDK directory and overview of how breaking API changes affect SDK major versions.
 - [[source-stripe-sdks-community]] — Community SDK directory by language or framework, with Stripe’s support and review disclaimer.
 - [[source-stripe-sdks-mobile-sdk-versioning]] — Mobile SDK policy covering iOS, Android and React Native release numbering, update support and backend API compatibility.

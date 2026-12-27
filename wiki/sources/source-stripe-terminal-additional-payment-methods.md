@@ -86,3 +86,14 @@ Scan QR code with mobile phone in sandbox → URL goes to Stripe-hosted test pay
 - [[raw/stripe-changelog-dahlia-2026-04-22-klarna-payments-with-terminal-readers-qr-code-support-2026-11-07|April 2026 Dahlia Terminal Klarna QR support changelog]]
 - [[raw/stripe-changelog-basil-2025-05-28-terminal-wechat-pay-and-affirm-2026-11-07|May 28, 2025 Terminal WeChat Pay and Affirm preview changelog]]
 - [[stripe-terminal-additional-payment-methods-2025]] — verbatim additional payment methods guide (921 lines; all 5 platforms)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-payments-additional-payment-methods-2026-11-07|terminal/payments/additional-payment-methods · 2026-11-07]] — Additional QR code payment methods on Terminal readers for Server-driven, JavaScript, iOS, Android and React Native integrations
+  - Server-driven `?terminal-sdk-platform=server-driven` (uncollected)
+  - JavaScript `?terminal-sdk-platform=js` (uncollected)
+  - iOS `?terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-sdk-platform=android` (uncollected)
+  - React Native `?terminal-sdk-platform=react-native` (uncollected)

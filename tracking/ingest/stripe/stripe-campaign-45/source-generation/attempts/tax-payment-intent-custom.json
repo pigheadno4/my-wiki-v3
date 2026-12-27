@@ -1,0 +1,225 @@
+{
+  "order": {
+    "job_id": "tax-payment-intent-custom",
+    "canonical_url": "https://docs.stripe.com/tax/payment-intent/custom",
+    "raw_path": "raw/stripe-tax-payment-intent-custom-2026-11-07.md",
+    "raw_sha256": "f932bd3981d8942932d019ce0acbe6c5406c1e6a4b78d4a23247e39a629a0df8",
+    "raw_lines": 853,
+    "complete_lines": [
+      1,
+      853
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-tax",
+      "stripe-checkout",
+      "stripe-payment-intents",
+      "stripe-subscriptions",
+      "stripe-custom-payment-methods",
+      "stripe-tax-id-element",
+      "stripe-tax-reporting-forms"
+    ],
+    "sources": [
+      "source-stripe-tax-payment-intent",
+      "source-stripe-reports-report-types-tax",
+      "source-stripe-api-tax-calculations-create",
+      "source-stripe-api-tax-calculations-retrieve",
+      "source-stripe-api-tax-codes-list",
+      "source-stripe-api-tax-ids",
+      "source-stripe-api-tax-location-create"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "tax-payment-intent-custom",
+          "start": 1797945693.3632371,
+          "end": 1797945749.349039,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 55.98580193519592,
+          "bytes": 75335,
+          "usage": {
+            "input_tokens": 37231,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1268,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "84d65ba94a41e25beb213c2a8b7dfc1476843c988ad15e0e3b47d6cdb8ab8f2b",
+          "session_sha256": "f30a9a1fa694bf5055a37d7520ed39016f301c03dfc3d6cc09b512c1ae1153c5",
+          "answer_sha256": "9bcd32ff36e726dfa7ff8293156793968347dcbcdf914a40aa03b676ae820a1d"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "After your customer completes their payment, record the transaction so it appears in Stripe Tax reporting.",
+              "location": "L21"
+            },
+            {
+              "text": "The `Tax Transaction` is considered effective on the date it’s created.",
+              "location": "L234"
+            },
+            {
+              "text": "Fully reversing a transaction doesn’t affect previous partial reversals.",
+              "location": "L374"
+            },
+            {
+              "text": "You can create up to 30 partial reversals for each sale.",
+              "location": "L378"
+            },
+            {
+              "text": "The flat amount distributes according to what’s *left* to refund in the transaction, not what was originally recorded.",
+              "location": "L548"
+            }
+          ],
+          "title": "Custom Tax API with PaymentIntents",
+          "summary": "The November 7, 2026 guide described a custom PaymentIntents integration in which the merchant calculated tax, recorded successful payments for tax reporting and managed reversals down to individual line items. The guide distinguished this workflow from the simplified integration, where Stripe handled tax transactions and reversals automatically. The custom Tax API could also serve multiple payment processors.",
+          "details": "- The guide directed Checkout, Invoicing and Subscriptions users to their built-in tax integrations. The custom flow required adding registrations in the Dashboard and calculated tax only in registered jurisdictions. Each calculation API call incurred a fee (L9–29, L49–51, L63–73).\n- The guide recommended a full address for accuracy and allowed an initial IP-based estimate. It listed a postal code as the US minimum, a postal code or province for Canada and a country code for other countries. It gave no separate India minimum. An invalid or insufficiently precise address could produce `customer_tax_location_invalid` (L53–61, L210–226).\n- The ship-from beta applied when the merchant supplied an origin address in certain states, including Illinois, and the shipment contained physical goods. For mixed shipments, the origin determined tax on both goods and services (L174–178).\n- The Node.js example calculated tax on the server and created or updated a PaymentIntent using `amount_total`. Exclusive tax increased that total, while inclusive tax was already included. The merchant could retain the calculation ID in PaymentIntent metadata or its own database. The client received the `client_secret` for payment. Integrations using the Payment Element were instructed to fetch server updates after updating the PaymentIntent (L201–208, L730–734, L790–845).\n- After successful payment, the server created a Tax Transaction from the calculation ID with a unique reference for reconciliation. The calculation expired 90 days after creation, and using it after `expires_at` returned an error. The transaction took effect on its creation date, with no recalculation for subsequent rate changes. The guide advised storing its ID with the order for refunds. The Dashboard Tax Transactions page showed recorded transactions only (L228–246, L720–724).\n- Issuing a refund required a separate reversal with a unique reference and opposite-signed amounts. A full refund used `mode=full`. A partial refund used `mode=partial`, with up to 30 partial reversals per sale. Reversing more tax than collected returned an error. Flat, tax-only refunds were a separate preview requiring an access request by email (L258–294, L374–378).\n- Each reversed line required `amount` and `amount_tax`, retaining the original line’s inclusive treatment where applicable. Entire refunded lines used the original values with negative signs. Merchants calculated partial-line amounts themselves. Disproportionate tax refunds could make reports unreliable because taxable and nontaxable amounts were not automatically adjusted and the reason for reversal was absent. The guide recommended fully reversing and recreating the transaction with corrected inputs (L446–456).\n- A flat after-tax partial refund was allocated across items and shipping in proportion to their remaining refundable balances. Each allocation was then split according to the remaining tax share. In the example, after the first item had been fully refunded, the entire subsequent 16.50 USD refund went to the second item as `amount = -15.00 USD` and `amount_tax = -1.50 USD` (L458–470, L542–548, L642).\n- Tax transactions were immutable. To undo a partial refund, the merchant created a full reversal targeting the partial reversal’s transaction ID. Fully reversing the original sale left earlier partial reversals intact, so each also needed a full reversal to avoid duplicate refunds (L374, L644–664).\n- The captured sandbox guidance described the same response structure as live mode, warned that taxation results might be outdated and specified a limit of 1,000 calculations per day. Higher limits required contacting support (L714–718).\n\n> [!warning] Contradiction\n> The Stripe Tax concept’s general enablement instruction extends `automatic_tax` to PaymentIntents. This custom guide documented separate calculation and manual recording calls. Its PaymentIntent example used `automatic_payment_methods` for payment methods and supplied the calculated total directly (L9–29, L228–246, L805–826). The proposed PaymentIntents overview also lists a separate India address minimum, which the custom guide does not distinguish (L57–61). The India requirement remains unresolved across the two guides.",
+          "concept_note": "November 2026 custom PaymentIntents Tax API guide covering post-payment recording, calculation expiry, refund allocation and reversal corrections.",
+          "warnings": [
+            "The custom guide gave no separate India address minimum. The discrepancy with the proposed PaymentIntents overview remains unresolved.",
+            "The custom PaymentIntent example does not establish support for the concept’s general `automatic_tax` enablement instruction."
+          ],
+          "concept_warning": "The concept’s general PaymentIntent `automatic_tax` instruction does not describe this custom calculation and manual recording workflow. The separate India address minimum in the proposed overview remains unresolved against the custom guide."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "tax-payment-intent-custom",
+          "start": 1797945749.354979,
+          "end": 1797945775.8262131,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 26.47123408317566,
+          "bytes": 80005,
+          "usage": {
+            "input_tokens": 36538,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 117,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "2c9669fa50c13eb241d530d374ba89661fa03fe3cb3df1faf0bb277b66825855",
+          "session_sha256": "f37a1f7abcc2e7aa80305f63481d6c22bb3f5dd1a7450f3a8c21fa480b414c2d",
+          "answer_sha256": "3b1de0b4b1223ad6776bda21c930fd98758c635f38183be08bbedf877423b8ca"
+        },
+        "result": {
+          "job_id": "tax-payment-intent-custom",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately describes the custom PaymentIntents workflow, recording and expiry rules, refund allocation, reversal corrections and reporting risks. It preserves the beta, preview, Payment Element and sandbox qualifications and flags both unresolved discrepancies. All five quotes match the supplied raw. The source and reciprocal Stripe Tax concept update use the approved destinations.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "tax-payment-intent-custom"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "tax-payment-intent-custom",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Custom Tax API with PaymentIntents\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/payment-intent/custom\"\nraw_files:\n  - \"stripe-tax-payment-intent-custom-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## Overview\n\nThe November 7, 2026 guide described a custom PaymentIntents integration in which the merchant calculated tax, recorded successful payments for tax reporting and managed reversals down to individual line items. The guide distinguished this workflow from the simplified integration, where Stripe handled tax transactions and reversals automatically. The custom Tax API could also serve multiple payment processors.\n\n## Key takeaways and detail locators\n\n- The guide directed Checkout, Invoicing and Subscriptions users to their built-in tax integrations. The custom flow required adding registrations in the Dashboard and calculated tax only in registered jurisdictions. Each calculation API call incurred a fee (L9–29, L49–51, L63–73).\n- The guide recommended a full address for accuracy and allowed an initial IP-based estimate. It listed a postal code as the US minimum, a postal code or province for Canada and a country code for other countries. It gave no separate India minimum. An invalid or insufficiently precise address could produce `customer_tax_location_invalid` (L53–61, L210–226).\n- The ship-from beta applied when the merchant supplied an origin address in certain states, including Illinois, and the shipment contained physical goods. For mixed shipments, the origin determined tax on both goods and services (L174–178).\n- The Node.js example calculated tax on the server and created or updated a PaymentIntent using `amount_total`. Exclusive tax increased that total, while inclusive tax was already included. The merchant could retain the calculation ID in PaymentIntent metadata or its own database. The client received the `client_secret` for payment. Integrations using the Payment Element were instructed to fetch server updates after updating the PaymentIntent (L201–208, L730–734, L790–845).\n- After successful payment, the server created a Tax Transaction from the calculation ID with a unique reference for reconciliation. The calculation expired 90 days after creation, and using it after `expires_at` returned an error. The transaction took effect on its creation date, with no recalculation for subsequent rate changes. The guide advised storing its ID with the order for refunds. The Dashboard Tax Transactions page showed recorded transactions only (L228–246, L720–724).\n- Issuing a refund required a separate reversal with a unique reference and opposite-signed amounts. A full refund used `mode=full`. A partial refund used `mode=partial`, with up to 30 partial reversals per sale. Reversing more tax than collected returned an error. Flat, tax-only refunds were a separate preview requiring an access request by email (L258–294, L374–378).\n- Each reversed line required `amount` and `amount_tax`, retaining the original line’s inclusive treatment where applicable. Entire refunded lines used the original values with negative signs. Merchants calculated partial-line amounts themselves. Disproportionate tax refunds could make reports unreliable because taxable and nontaxable amounts were not automatically adjusted and the reason for reversal was absent. The guide recommended fully reversing and recreating the transaction with corrected inputs (L446–456).\n- A flat after-tax partial refund was allocated across items and shipping in proportion to their remaining refundable balances. Each allocation was then split according to the remaining tax share. In the example, after the first item had been fully refunded, the entire subsequent 16.50 USD refund went to the second item as `amount = -15.00 USD` and `amount_tax = -1.50 USD` (L458–470, L542–548, L642).\n- Tax transactions were immutable. To undo a partial refund, the merchant created a full reversal targeting the partial reversal’s transaction ID. Fully reversing the original sale left earlier partial reversals intact, so each also needed a full reversal to avoid duplicate refunds (L374, L644–664).\n- The captured sandbox guidance described the same response structure as live mode, warned that taxation results might be outdated and specified a limit of 1,000 calculations per day. Higher limits required contacting support (L714–718).\n\n> [!warning] Contradiction\n> The Stripe Tax concept’s general enablement instruction extends `automatic_tax` to PaymentIntents. This custom guide documented separate calculation and manual recording calls. Its PaymentIntent example used `automatic_payment_methods` for payment methods and supplied the calculated total directly (L9–29, L228–246, L805–826). The proposed PaymentIntents overview also lists a separate India address minimum, which the custom guide does not distinguish (L57–61). The India requirement remains unresolved across the two guides.\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-payment-intent-custom-2026-11-07|tax/payment-intent/custom · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "After your customer completes their payment, record the transaction so it appears in Stripe Tax reporting.",
+            "location": "L21"
+          },
+          {
+            "text": "The `Tax Transaction` is considered effective on the date it’s created.",
+            "location": "L234"
+          },
+          {
+            "text": "Fully reversing a transaction doesn’t affect previous partial reversals.",
+            "location": "L374"
+          },
+          {
+            "text": "You can create up to 30 partial reversals for each sale.",
+            "location": "L378"
+          },
+          {
+            "text": "The flat amount distributes according to what’s *left* to refund in the transaction, not what was originally recorded.",
+            "location": "L548"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "tax-payment-intent-custom",
+              "target_path": "wiki/concepts/stripe-tax.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-tax-payment-intent-custom]] — November 2026 custom PaymentIntents Tax API guide covering post-payment recording, calculation expiry, refund allocation and reversal corrections.\n\n> [!warning] Contradiction\n> The concept’s general PaymentIntent `automatic_tax` instruction does not describe this custom calculation and manual recording workflow. The separate India address minimum in the proposed overview remains unresolved against the custom guide. See [[source-stripe-tax-payment-intent-custom]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The custom guide gave no separate India address minimum. The discrepancy with the proposed PaymentIntents overview remains unresolved.",
+                "The custom PaymentIntent example does not establish support for the concept’s general `automatic_tax` enablement instruction."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-tax-payment-intent-custom-2026-11-07.md",
+        "raw_sha256": "f932bd3981d8942932d019ce0acbe6c5406c1e6a4b78d4a23247e39a629a0df8",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "After your customer completes their payment, record the transaction so it appears in Stripe Tax reporting.",
+          "line": 21
+        },
+        {
+          "text": "The `Tax Transaction` is considered effective on the date it’s created.",
+          "line": 234
+        },
+        {
+          "text": "Fully reversing a transaction doesn’t affect previous partial reversals.",
+          "line": 374
+        },
+        {
+          "text": "You can create up to 30 partial reversals for each sale.",
+          "line": 378
+        },
+        {
+          "text": "The flat amount distributes according to what’s *left* to refund in the transaction, not what was originally recorded.",
+          "line": 548
+        }
+      ],
+      "input": {
+        "job_id": "tax-payment-intent-custom",
+        "canonical_url": "https://docs.stripe.com/tax/payment-intent/custom",
+        "raw_path": "raw/stripe-tax-payment-intent-custom-2026-11-07.md",
+        "raw_sha256": "f932bd3981d8942932d019ce0acbe6c5406c1e6a4b78d4a23247e39a629a0df8",
+        "complete_lines": [
+          1,
+          853
+        ],
+        "target": "wiki/sources/source-stripe-tax-payment-intent-custom.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-tax.md",
+        "concept_sha256": "e080f962262b6d5d0b8a07d4185552d969a42a1b9d0ac40f9b754b6101202ec3",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

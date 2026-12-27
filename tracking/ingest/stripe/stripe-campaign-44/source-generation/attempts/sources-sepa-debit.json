@@ -1,0 +1,222 @@
+{
+  "order": {
+    "job_id": "sources-sepa-debit",
+    "canonical_url": "https://docs.stripe.com/sources/sepa-debit",
+    "raw_path": "raw/stripe-sources-sepa-debit-2026-11-07.md",
+    "raw_sha256": "65c012a03b9780e9074f3ad86ceab9f38ea9815499ed3786f4a612d947a2a11d",
+    "raw_lines": 424,
+    "complete_lines": [
+      1,
+      424
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-sources",
+      "stripe-payment-methods",
+      "stripe-payment-intents",
+      "stripe-sepa-debit",
+      "stripe-acss-debit",
+      "stripe-au-becs-debit",
+      "stripe-nz-becs-debit"
+    ],
+    "sources": [
+      "source-stripe-payment-methods-overview",
+      "source-stripe-sepa-debit",
+      "source-stripe-subscriptions-sepa-debit",
+      "source-stripe-js-setup-intents-confirm-sepa-debit-setup",
+      "source-stripe-payments-customer-balance-direct-sepa-ct-sources-migration",
+      "source-stripe-acss-debit"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "sources-sepa-debit",
+          "start": 1797939768.699754,
+          "end": 1797939833.74287,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 65.04311609268188,
+          "bytes": 41963,
+          "usage": {
+            "input_tokens": 27360,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1218,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "d5989a524a2fe4229dfcdafa52b75ff70bd6d208d44e8d4785318a1cf724fc82",
+          "session_sha256": "d453751ca2070b2dc5a505f3137b511b174bec1977fd752a31fa78118011870e",
+          "answer_sha256": "461812257f59ac5e4d2f5783f2e0536f97920aa424dd909ece9f5e7701bdba41"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "We deprecated the Sources API and plan to remove support for local payment methods.",
+              "location": "L9"
+            },
+            {
+              "text": "As SEPA Direct Debit payments are a pull-based payment method, there is no movement of funds during the creation of a source.",
+              "location": "L115"
+            },
+            {
+              "text": "A charge created from a SEPA Direct Debit source can remain in a pending state for up to 14 business days from its creation, though the average time is around five business days.",
+              "location": "L170"
+            },
+            {
+              "text": "By default, `mandate[notification_method]` is set to *none* at Source creation but can be updated later.",
+              "location": "L363"
+            },
+            {
+              "text": "A refund can only be processed after the payment process has completed.",
+              "location": "L413"
+            }
+          ],
+          "title": "SEPA Direct Debit payments with Sources",
+          "summary": "The November 7, 2026 guide documented the legacy Sources integration for Stripe users in Europe and the United States accepting EUR-denominated SEPA Direct Debit payments from customers in SEPA countries. Stripe had deprecated the Sources API, planned to remove local payment method support and required existing SEPA Direct Debit integrations using Sources to migrate to the Payment Methods API. The guide linked to the migration and current integration guides without confirming that removal had occurred (L9–17).",
+          "details": "- The guide described a reusable, asynchronous debit initiated by the merchant. It listed a €10,000 limit per transaction and an additional €10,000 weekly limit for new users that increased with processing activity (L17–19).\n- Before creating a Source, the merchant had to obtain mandate acceptance and display the standard authorization text with its company name near the confirmation button. The merchant had to share the resulting `sepa_debit[mandate_url]` on the confirmation page or by email (L21–33).\n- Stripe recommended Stripe.js and the IBAN Element to keep bank details off the merchant’s server. A custom client form could call `stripe.createSource`. Merchants passing bank information through their servers had to safeguard it (L35–55).\n- Custom creation used `type=sepa_debit`, `currency=eur`, the IBAN and the account holder’s full name. The owner address, including `country` and `line1`, was required only for IBAN country codes AD, PF, TF, GI, GB, GG, VA, IM, JE, MC, NC, BL, PM, SM, CH and WF. The guide listed creation errors separately (L43–73, L121–130).\n- Creation moved no funds. After IBAN collection and mandate acceptance, the Source was immediately `chargeable` without further customer action. Attachment to a Customer was required for reuse. The attached-source example used both IDs to create a `pending` Charge (L115, L134–162).\n- The integration needed webhooks for Source and Charge status notifications. A Charge could remain pending for up to 14 business days from creation, averaging around five. Stripe advised confirming the order after `charge.succeeded` and notifying the customer immediately on `charge.failed`. Waiting for success before fulfillment was optional. Country-specific test IBANs covered success, failure and immediate dispute after success (L166–181, L183–329, L331–333).\n- An unconfirmed Charge moved from `pending` to `failed`. Stripe also marked the Source `failed` if it expected subsequent charges to fail. A charge rejected with `charge_exceeds_source_limit` because of rolling processing limits could be retried later (L333–337).\n- Each debit required notice. The guide recommended at least 14 calendar days before payment creation unless the mandate specified shorter notice. Stripe’s mandate specified up to two calendar days in advance of future payments and allowed notification during charge creation. One notice could cover multiple dated debits of the same recurring amount. Required notice contents appear at L345–351 (L339–351).\n- `mandate[notification_method]` defaulted to `none`, leaving notices entirely to the merchant, and could be changed later. At Charge creation, `email` triggered Stripe emails and `manual` triggered `source.mandate_notification` for the merchant to send the notice. The guidance on obtaining a creditor identifier from a financial institution in the country of the main office or residence applied only to EU businesses (L353–373).\n- The guide used different starting points for dispute periods. Banks automatically honored disputes within eight weeks of the account debit. For the period beyond eight weeks from payment creation and up to 13 months, customers could dispute only debits they considered unauthorized. Stripe supplied the mandate automatically, but the bank could still grant a refund (L383–385).\n- A bank could reclaim funds by dispute if it funded a successful Charge and subsequently could not debit the account. Stripe sent `charge.dispute.created` and deducted the disputed amount plus a fee based on default settlement currency. Disputes were final with no appeal. Agreed repayment required a new payment (L181, L387–401).\n- Refund requests had to be submitted within 180 days of the original charge. Partial refunds required the API because the Dashboard did not support them. Full or partial refunds requested while payment was pending proceeded only on `succeeded` and were canceled on `failed` (L405–413).\n- Refund processing typically took three to four business days. The guide advised immediately telling customers that arrival could take up to five business days. A merchant refund and a bank dispute could produce duplicate credits (L411, L415–419).",
+          "concept_note": "Legacy SEPA Direct Debit Sources guide covering mandate acceptance, reusable Sources, asynchronous Charges, debit notices, disputes and refunds for European and US Stripe users.",
+          "warnings": [
+            "The guide measured the initial eight-week dispute window from account debit at L383 and the later dispute period from payment creation at L385."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "sources-sepa-debit",
+          "start": 1797939833.746401,
+          "end": 1797939853.970222,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 20.22382092475891,
+          "bytes": 46713,
+          "usage": {
+            "input_tokens": 28467,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 120,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "38b556006dfe9980517c029e55eb256b3532f78ec3199216359571156cc870f3",
+          "session_sha256": "33c2f13787c5ca6ec62607105a34425c1f01ee82b552fcbf309a18c52e20518a",
+          "answer_sha256": "98ec1d737afedc19711db34f711c8f1494a9fde7c06ceee41c31a53047ed3a5c"
+        },
+        "result": {
+          "job_id": "sources-sepa-debit",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the complete supplied snapshot, including the legacy regional scope, migration requirement, Source and Charge lifecycle, notification defaults, EU-only creditor guidance, distinct dispute timing anchors and refund risks. All five quotes match the cited evidence. The reciprocal link correctly places the dated guide under Sources and distinguishes it from the general payment method overview.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "sources-sepa-debit"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "sources-sepa-debit",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — SEPA Direct Debit payments with Sources\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/sources/sepa-debit\"\nraw_files:\n  - \"stripe-sources-sepa-debit-2026-11-07.md\"\ntags: [stripe, sources]\n---\n\n## Overview\n\nThe November 7, 2026 guide documented the legacy Sources integration for Stripe users in Europe and the United States accepting EUR-denominated SEPA Direct Debit payments from customers in SEPA countries. Stripe had deprecated the Sources API, planned to remove local payment method support and required existing SEPA Direct Debit integrations using Sources to migrate to the Payment Methods API. The guide linked to the migration and current integration guides without confirming that removal had occurred (L9–17).\n\n## Key takeaways and detail locators\n\n- The guide described a reusable, asynchronous debit initiated by the merchant. It listed a €10,000 limit per transaction and an additional €10,000 weekly limit for new users that increased with processing activity (L17–19).\n- Before creating a Source, the merchant had to obtain mandate acceptance and display the standard authorization text with its company name near the confirmation button. The merchant had to share the resulting `sepa_debit[mandate_url]` on the confirmation page or by email (L21–33).\n- Stripe recommended Stripe.js and the IBAN Element to keep bank details off the merchant’s server. A custom client form could call `stripe.createSource`. Merchants passing bank information through their servers had to safeguard it (L35–55).\n- Custom creation used `type=sepa_debit`, `currency=eur`, the IBAN and the account holder’s full name. The owner address, including `country` and `line1`, was required only for IBAN country codes AD, PF, TF, GI, GB, GG, VA, IM, JE, MC, NC, BL, PM, SM, CH and WF. The guide listed creation errors separately (L43–73, L121–130).\n- Creation moved no funds. After IBAN collection and mandate acceptance, the Source was immediately `chargeable` without further customer action. Attachment to a Customer was required for reuse. The attached-source example used both IDs to create a `pending` Charge (L115, L134–162).\n- The integration needed webhooks for Source and Charge status notifications. A Charge could remain pending for up to 14 business days from creation, averaging around five. Stripe advised confirming the order after `charge.succeeded` and notifying the customer immediately on `charge.failed`. Waiting for success before fulfillment was optional. Country-specific test IBANs covered success, failure and immediate dispute after success (L166–181, L183–329, L331–333).\n- An unconfirmed Charge moved from `pending` to `failed`. Stripe also marked the Source `failed` if it expected subsequent charges to fail. A charge rejected with `charge_exceeds_source_limit` because of rolling processing limits could be retried later (L333–337).\n- Each debit required notice. The guide recommended at least 14 calendar days before payment creation unless the mandate specified shorter notice. Stripe’s mandate specified up to two calendar days in advance of future payments and allowed notification during charge creation. One notice could cover multiple dated debits of the same recurring amount. Required notice contents appear at L345–351 (L339–351).\n- `mandate[notification_method]` defaulted to `none`, leaving notices entirely to the merchant, and could be changed later. At Charge creation, `email` triggered Stripe emails and `manual` triggered `source.mandate_notification` for the merchant to send the notice. The guidance on obtaining a creditor identifier from a financial institution in the country of the main office or residence applied only to EU businesses (L353–373).\n- The guide used different starting points for dispute periods. Banks automatically honored disputes within eight weeks of the account debit. For the period beyond eight weeks from payment creation and up to 13 months, customers could dispute only debits they considered unauthorized. Stripe supplied the mandate automatically, but the bank could still grant a refund (L383–385).\n- A bank could reclaim funds by dispute if it funded a successful Charge and subsequently could not debit the account. Stripe sent `charge.dispute.created` and deducted the disputed amount plus a fee based on default settlement currency. Disputes were final with no appeal. Agreed repayment required a new payment (L181, L387–401).\n- Refund requests had to be submitted within 180 days of the original charge. Partial refunds required the API because the Dashboard did not support them. Full or partial refunds requested while payment was pending proceeded only on `succeeded` and were canceled on `failed` (L405–413).\n- Refund processing typically took three to four business days. The guide advised immediately telling customers that arrival could take up to five business days. A merchant refund and a bank dispute could produce duplicate credits (L411, L415–419).\n\n## Related\n\n- [[stripe]]\n- [[stripe-sources]]\n\n## Raw Sources\n\n- [[raw/stripe-sources-sepa-debit-2026-11-07|sources/sepa-debit · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "We deprecated the Sources API and plan to remove support for local payment methods.",
+            "location": "L9"
+          },
+          {
+            "text": "As SEPA Direct Debit payments are a pull-based payment method, there is no movement of funds during the creation of a source.",
+            "location": "L115"
+          },
+          {
+            "text": "A charge created from a SEPA Direct Debit source can remain in a pending state for up to 14 business days from its creation, though the average time is around five business days.",
+            "location": "L170"
+          },
+          {
+            "text": "By default, `mandate[notification_method]` is set to *none* at Source creation but can be updated later.",
+            "location": "L363"
+          },
+          {
+            "text": "A refund can only be processed after the payment process has completed.",
+            "location": "L413"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "sources-sepa-debit",
+              "target_path": "wiki/concepts/stripe-sources.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-sources-sepa-debit]] — Legacy SEPA Direct Debit Sources guide covering mandate acceptance, reusable Sources, asynchronous Charges, debit notices, disputes and refunds for European and US Stripe users.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide measured the initial eight-week dispute window from account debit at L383 and the later dispute period from payment creation at L385."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-sources-sepa-debit-2026-11-07.md",
+        "raw_sha256": "65c012a03b9780e9074f3ad86ceab9f38ea9815499ed3786f4a612d947a2a11d",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "We deprecated the Sources API and plan to remove support for local payment methods.",
+          "line": 9
+        },
+        {
+          "text": "As SEPA Direct Debit payments are a pull-based payment method, there is no movement of funds during the creation of a source.",
+          "line": 115
+        },
+        {
+          "text": "A charge created from a SEPA Direct Debit source can remain in a pending state for up to 14 business days from its creation, though the average time is around five business days.",
+          "line": 170
+        },
+        {
+          "text": "By default, `mandate[notification_method]` is set to *none* at Source creation but can be updated later.",
+          "line": 363
+        },
+        {
+          "text": "A refund can only be processed after the payment process has completed.",
+          "line": 413
+        }
+      ],
+      "input": {
+        "job_id": "sources-sepa-debit",
+        "canonical_url": "https://docs.stripe.com/sources/sepa-debit",
+        "raw_path": "raw/stripe-sources-sepa-debit-2026-11-07.md",
+        "raw_sha256": "65c012a03b9780e9074f3ad86ceab9f38ea9815499ed3786f4a612d947a2a11d",
+        "complete_lines": [
+          1,
+          424
+        ],
+        "target": "wiki/sources/source-stripe-sources-sepa-debit.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-sources.md",
+        "concept_sha256": "f7c68a59584ce88c5bd302e82235f85834f0e54fa6677e2507532adb28983427",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

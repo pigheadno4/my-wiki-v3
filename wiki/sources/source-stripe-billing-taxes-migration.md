@@ -55,3 +55,7 @@ The May 13 and November 7, 2026 captures describe two ways to migrate existing [
 
 - [[raw/stripe-billing-taxes-migration-2026-11-07|Stripe Tax subscription migration guide, fetched 2026-11-07]]
 - [[raw/stripe-billing-taxes-migration-2026|Stripe Tax subscription migration guide, fetched 2026-05-13]]
+
+## Related raw API references
+
+- [[raw/stripe-tax-subscriptions-update-2026-11-07|tax/subscriptions/update · 2026-11-07]] — Stripe Tax for existing Billing subscriptions — live-mode automated migration and manual Dashboard or API updates

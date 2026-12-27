@@ -5,11 +5,25 @@ date_ingested: 2026-12-01
 original_format: webpage
 canonical_url: "https://docs.stripe.com/api/versioning"
 raw_files:
+  - "stripe-upgrades-2026-11-07.md"
   - "stripe-sdks-set-version-2026-11-07.md"
   - "stripe-api-versioning-2026-11-07.md"
 tags: [stripe, api-versioning, sdk, webhooks]
-date_updated: 2026-12-21
+date_updated: 2026-12-26
 ---
+
+## November 2026 · upgrades
+
+The November 7, 2026 upgrade guide described how to select and test a target API version, adapt request handling, replace snapshot event destinations and migrate webhook endpoints in stages while retaining a rollback option.
+
+- Stripe recommended checking existing request versions in Workbench, reviewing relevant breaking changes in the changelog and updating code to handle changed responses. Developers could test newer API calls with the `Stripe-Version` header in live mode or a sandbox. The guide also covered SDK version constraints and overrides (L13–L23, L25–L178, L180–L184).
+- For snapshot events delivered to webhooks, Amazon EventBridge or Azure Event Grid, the destination’s `snapshot_api_version` controlled payload rendering independently of the server-side SDK version. Thin event payloads were unversioned. Developers could set the snapshot version only at creation and had to create and test a replacement before deleting the existing destination. Overlapping active destinations required an idempotent handler because both received subscribed events (L186–L190).
+- Webhook migration required verifying incoming signatures and allowing traffic from Stripe’s public IP addresses. Developers were to create a replacement with the original event subscriptions and URL, adding a query parameter to distinguish deliveries. The endpoint’s `api_version` set the target version. The Dashboard or API could create an endpoint for the latest version, while other versions required the API. The guide instructed developers to disable the replacement immediately after creation (L192–L204).
+- Before enabling the replacement, developers were to use the URL query parameter to process old-version deliveries normally and ignore new-version deliveries with a `200` response to prevent retries. Once both endpoints were enabled, each event arrived twice, once in each version (L207–L214).
+- At cutover, the handler was to process new-version deliveries and ignore old-version deliveries. Stripe recommended returning `400` for the old deliveries so automatic retries would support a rollback (L217–L222).
+- If monitoring showed incorrect processing, Stripe advised reverting the code, temporarily disabling the new endpoint and processing failed events. Automatic resending depended on having returned `400` in the preceding step. Developers were then to fix the issue, re-enable the new endpoint and resume monitoring (L225–L235).
+- After a successful upgrade, leaving the old endpoint enabled could disrupt integrations expecting `200` because the server continued returning `400`. Disabling the old endpoint stopped redelivery of events that had returned `400` (L237–L241).
+- The guide recommended sandbox testing and linked to product-specific checks for Billing subscription simulations, Invoicing notifications and failures, Connect account verification, Terminal reader updates and PaymentIntent payment simulations (L244–L254).
 
 ## November 2026 · sdks/set-version
 
@@ -70,6 +84,8 @@ Webhook endpoint creation may specify an event API version. Otherwise, the refer
 - [[stripe-php-sdk]] — Separate Stripe PHP SDK version handling.
 
 ## Raw Sources
+
+- [[raw/stripe-upgrades-2026-11-07|upgrades · 2026-11-07]]
 
 - [[raw/stripe-sdks-set-version-2026-11-07|sdks/set-version · 2026-11-07]]
 

@@ -51,3 +51,14 @@ Must pass `allow_redisplay: 'always'` or `'limited'` when processing — control
 ## Raw Sources
 
 - [[stripe-terminal-moto-save-card-2025]] — verbatim MOTO save-card guide (all 5 platforms)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-features-mail-telephone-orders-save-directly-2026-11-07|terminal/features/mail-telephone-orders/save-directly · 2026-11-07]] — Stripe Terminal MOTO card saving for future payments across Server-driven, iOS, Android, JavaScript and React Native
+  - Server-driven `?terminal-sdk-platform=server-driven` (uncollected)
+  - iOS `?terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-sdk-platform=android` (uncollected)
+  - JavaScript `?terminal-sdk-platform=js` (uncollected)
+  - React Native `?terminal-sdk-platform=react-native` (uncollected)

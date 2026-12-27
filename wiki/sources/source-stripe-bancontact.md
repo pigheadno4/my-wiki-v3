@@ -18,6 +18,9 @@ tags: [stripe, bancontact, belgium, eur, bank-redirect, sepa-debit, authenticate
 
 ## Key takeaways
 
+> [!warning] Contradiction
+> The legacy Bancontact Sources guide specified a 1 EUR minimum and 180 days for refunds, while the November Bancontact overview specified 0.50 EUR and 730 days. Live applicability remains undetermined. See [[source-stripe-sources-bancontact]] for the November 7, 2026 evidence.
+
 - **Eligibility and limits (2026-11-07):** Belgian customer location, EUR presentment, domestic or cross-border payments, and a 0.50 EUR minimum. The page lists supported merchant and Connect business locations and B2B/B2C models; it warns that accounts can be reviewed after activation. Listed countries do not establish an individual account's eligibility.
 - **Refunds (2026-11-07):** Full or partial refunds may be submitted within 730 days/two years of the original payment, through the Dashboard or Refunds API. This replaces the 180-day limit stated by the 2026-05-03 capture. Submission cannot be canceled and is not proof of completion. Bancontact refunds are separate bank credits, not reversals; funds typically reach the bank in 2–5 days, varying by bank. Check Refund `status` or final `refund.updated`/`refund.failed` events. On failure, Stripe returns funds to the Stripe balance and the customer must be refunded another way. A refund reference may be shared after `succeeded`, if available.
 - **Disputes and capture:** The page says Bancontact does not support the standard dispute/chargeback process; customers who contact their bank are directed to the merchant, who can refund. Manual, partial, multi- and over-capture are unsupported.

@@ -1,0 +1,228 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-moving-money-into-inbound-transfers",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/into/inbound-transfers",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers-2026-11-07.md",
+    "raw_sha256": "b4c077072d608f57c38766a9387a603d24deae682dfe1bfb3299d84c9e0eb419",
+    "raw_lines": 436,
+    "complete_lines": [
+      1,
+      436
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-money-movement",
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers",
+      "stripe-bank-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-api-treasury-inbound-transfers",
+      "source-stripe-api-treasury-inbound-transfers-create",
+      "source-stripe-api-treasury-inbound-transfers-cancel",
+      "source-stripe-api-treasury-inbound-transfers-object",
+      "source-stripe-api-v2-money-management-inbound-transfers"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-into-inbound-transfers",
+          "start": 1798261938.7594628,
+          "end": 1798261985.954261,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 47.19479823112488,
+          "bytes": 52563,
+          "usage": {
+            "input_tokens": 25255,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1256,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "5ba1d9717461e11256337e44fefa52e96d9a69cf949029698c89c2a15bbf2398",
+          "session_sha256": "88dabe8db4c2fbdc43b32cd4a9a97cdead76ebc58b4cd8b6e21fb4ae27582b76",
+          "answer_sha256": "1b592eee98d1520c8edc1e5ddb7ea5ed16ceedf01edf0bde2fb853bb41b8cfc9"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "Inbound transfers don’t support moving funds from a third-party external account.",
+              "location": "L17"
+            },
+            {
+              "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+              "location": "L93"
+            },
+            {
+              "text": "You have 5 business days to confirm or cancel inbound transfers in the `requires_confirmation` state.",
+              "location": "L319"
+            },
+            {
+              "text": "Stripe sends a webhook event when it creates the `ReceivedDebit`, but doesn’t send another `InboundTransfer` webhook event when `inbound_transfer.returned` changes.",
+              "location": "L356"
+            }
+          ],
+          "title": "Treasury for platforms legacy v1 inbound transfers",
+          "summary": "The November 7, 2026 guide described how Treasury for platforms legacy v1 used `InboundTransfer` objects to pull funds by ACH from a financial account owner’s external US bank account into their financial account. It warned against building new v1 integrations and pointed to [Treasury for platforms v2](https://docs.stripe.com/treasury/connect.md). Standard transfers took 2–4 business days (L9–L17).",
+          "details": "- Third-party external accounts were ineligible. The guide directed platforms to accept those funds through ACH Debit into the Payments balance, then pay out to the financial account (L17).\n- `POST /v1/treasury/inbound_transfers` required an amount in cents, `usd`, the destination `financial_account` and an `origin_payment_method`. The owner had to authorize the debit. The source could be an account-attached payment method set up for inbound flows with bank verification through a SetupIntent, or a BankAccount already verified as an ExternalAccount. The example’s `Stripe-Account` identified the owner of both the financial account and payment method. Updates after creation were unsupported, including metadata changes (L21–L26, L44–L50, L130–L133).\n- Stripe could cancel a creation request in rare risk cases and return HTTP 402. Separately, same-day ACH was a limited preview requiring access through treasury-support@stripe.com. Requests with same-day parameters errored before approval. With `origin_payment_method_options.us_bank_account.ach.submission` set to `same_day`, success before the linked cutoff meant same-business-day arrival, otherwise arrival was the following business day (L87–L95).\n- A high-risk same-day creation request could fail with `inbound_transfer_not_same_day_eligible`. The guide instructed platforms to retry with `standard`. The platform was responsible if a connected account withdrew funds before a return and the return caused a negative financial account balance (L99–L113).\n- Platforms could request `inbound_transfers.ach.platform_review` for new or existing financial accounts. With the feature enabled, all inbound transfers required confirmation before bank submission. The platform had five business days to confirm through `/v1/treasury/inbound_transfers/{id}/confirm` or cancel before automatic cancellation. At confirmation, optional `funds_availability_delay` held funds for a specified number of seconds. The guide recommended 432,000 seconds to extend the hold beyond the ACH return window (L295–L321, L323–L338).\n- The transition table allowed `processing` to move to `requires_confirmation`, `failed`, `canceled` or `succeeded`. A held transfer could move to `processing` or `canceled`. Failure created no Transaction and did not debit the payment method. Cancellation before network submission voided the transaction without moving funds. Success credited the account and created a Transaction (L346–L350).\n- A bank return after success set `returned=true` and created a ReceivedDebit for the removed funds. Stripe sent a ReceivedDebit creation event without another InboundTransfer event for the flag change. Platforms could reconcile the return through `received_debit.linked_flows.inbound_transfer`. The webhook list explicitly named only `treasury.inbound_transfer.created`, `treasury.inbound_transfer.succeeded` and `treasury.inbound_transfer.failed` (L354–L358, L431–L436).\n- The list request required `financial_account` and allowed a `status` filter. The retrieval and list examples showed only `processing`, `succeeded` and `failed`. The full transition table also included `requires_confirmation` and `canceled`, without establishing filter support for those additional states (L144, L270–L290, L346–L350).\n- End-to-end tests used a test SetupIntent and PaymentMethod. The token tables covered success, continued processing, failures and a dispute after success. A separate same-day ineligibility token simulated creation failure. Test helpers simulated success, failure and return after success. The failure helper defaulted to `could_not_process` when the request body omitted `failure_details.code`. The guide described checking relevant webhooks and retrieving the transfer after transitions (L362–L387, L391–L427).\n\n> [!warning] Contradiction\n> The retrieval prose described expanding `transaction` in the body, but the curl GET example selected `expand[]=financial_account` in the query. The response showed a financial account ID and an expanded `transaction` (L176–L182, L196, L234–L264). The concept’s general statement that creation starts in `processing` also needs the guide’s exception for accounts with platform review enabled, where transfers start in `requires_confirmation` (L295, L319, L346–L347).",
+          "concept_note": "November 2026 Treasury for platforms legacy v1 implementation guide covering inbound ACH review, availability holds, same-day risk, return reconciliation and testing.",
+          "warnings": [
+            "Same-day ACH was a limited preview requiring access. The capture does not establish live eligibility.",
+            "The abbreviated status examples do not establish filter support for every lifecycle state."
+          ],
+          "concept_warning": "The retrieval example requests financial account expansion but shows an expanded transaction. The general processing-at-creation description omits the requires_confirmation exception for accounts with platform review enabled."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-into-inbound-transfers",
+          "start": 1798261985.959001,
+          "end": 1798262044.090655,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 58.131654024124146,
+          "bytes": 57105,
+          "usage": {
+            "input_tokens": 26861,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 189,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ce248253a07fad7bf1c5dd895af70c4bce7fb36330e37e55086e0086695fecc9",
+          "session_sha256": "4768b9bd34274f1f696bc828ffef8c51c529903a6d2b8c04b74d2bbbd7e79ba5",
+          "answer_sha256": "ff0a1a3380c4384cec2b4008d8c8beb5358c1f4ad9bd95dca026bffe2f52b236"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-moving-money-into-inbound-transfers",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately summarizes the complete November 7 capture, preserves the legacy scope, ownership restrictions, preview conditions and platform liability, and covers the review deadline, availability delay, same-day fallback, return reconciliation and testing workflows. All five quotes match the supplied evidence. The retrieval discrepancy and platform review exception are correctly identified. The candidate avoids unsupported claims about status filters, webhook names and live eligibility. The proposed concept update uses the correct destination and reciprocal source link.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-moving-money-into-inbound-transfers"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-into-inbound-transfers",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Treasury for platforms legacy v1 inbound transfers\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/into/inbound-transfers\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how Treasury for platforms legacy v1 used `InboundTransfer` objects to pull funds by ACH from a financial account owner’s external US bank account into their financial account. It warned against building new v1 integrations and pointed to [Treasury for platforms v2](https://docs.stripe.com/treasury/connect.md). Standard transfers took 2–4 business days (L9–L17).\n\n## Key takeaways and detail locators\n\n- Third-party external accounts were ineligible. The guide directed platforms to accept those funds through ACH Debit into the Payments balance, then pay out to the financial account (L17).\n- `POST /v1/treasury/inbound_transfers` required an amount in cents, `usd`, the destination `financial_account` and an `origin_payment_method`. The owner had to authorize the debit. The source could be an account-attached payment method set up for inbound flows with bank verification through a SetupIntent, or a BankAccount already verified as an ExternalAccount. The example’s `Stripe-Account` identified the owner of both the financial account and payment method. Updates after creation were unsupported, including metadata changes (L21–L26, L44–L50, L130–L133).\n- Stripe could cancel a creation request in rare risk cases and return HTTP 402. Separately, same-day ACH was a limited preview requiring access through treasury-support@stripe.com. Requests with same-day parameters errored before approval. With `origin_payment_method_options.us_bank_account.ach.submission` set to `same_day`, success before the linked cutoff meant same-business-day arrival, otherwise arrival was the following business day (L87–L95).\n- A high-risk same-day creation request could fail with `inbound_transfer_not_same_day_eligible`. The guide instructed platforms to retry with `standard`. The platform was responsible if a connected account withdrew funds before a return and the return caused a negative financial account balance (L99–L113).\n- Platforms could request `inbound_transfers.ach.platform_review` for new or existing financial accounts. With the feature enabled, all inbound transfers required confirmation before bank submission. The platform had five business days to confirm through `/v1/treasury/inbound_transfers/{id}/confirm` or cancel before automatic cancellation. At confirmation, optional `funds_availability_delay` held funds for a specified number of seconds. The guide recommended 432,000 seconds to extend the hold beyond the ACH return window (L295–L321, L323–L338).\n- The transition table allowed `processing` to move to `requires_confirmation`, `failed`, `canceled` or `succeeded`. A held transfer could move to `processing` or `canceled`. Failure created no Transaction and did not debit the payment method. Cancellation before network submission voided the transaction without moving funds. Success credited the account and created a Transaction (L346–L350).\n- A bank return after success set `returned=true` and created a ReceivedDebit for the removed funds. Stripe sent a ReceivedDebit creation event without another InboundTransfer event for the flag change. Platforms could reconcile the return through `received_debit.linked_flows.inbound_transfer`. The webhook list explicitly named only `treasury.inbound_transfer.created`, `treasury.inbound_transfer.succeeded` and `treasury.inbound_transfer.failed` (L354–L358, L431–L436).\n- The list request required `financial_account` and allowed a `status` filter. The retrieval and list examples showed only `processing`, `succeeded` and `failed`. The full transition table also included `requires_confirmation` and `canceled`, without establishing filter support for those additional states (L144, L270–L290, L346–L350).\n- End-to-end tests used a test SetupIntent and PaymentMethod. The token tables covered success, continued processing, failures and a dispute after success. A separate same-day ineligibility token simulated creation failure. Test helpers simulated success, failure and return after success. The failure helper defaulted to `could_not_process` when the request body omitted `failure_details.code`. The guide described checking relevant webhooks and retrieving the transfer after transitions (L362–L387, L391–L427).\n\n> [!warning] Contradiction\n> The retrieval prose described expanding `transaction` in the body, but the curl GET example selected `expand[]=financial_account` in the query. The response showed a financial account ID and an expanded `transaction` (L176–L182, L196, L234–L264). The concept’s general statement that creation starts in `processing` also needs the guide’s exception for accounts with platform review enabled, where transfers start in `requires_confirmation` (L295, L319, L346–L347).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers-2026-11-07|treasury/connect/legacy/v1/moving-money/into/inbound-transfers · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "Inbound transfers don’t support moving funds from a third-party external account.",
+            "location": "L17"
+          },
+          {
+            "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+            "location": "L93"
+          },
+          {
+            "text": "You have 5 business days to confirm or cancel inbound transfers in the `requires_confirmation` state.",
+            "location": "L319"
+          },
+          {
+            "text": "Stripe sends a webhook event when it creates the `ReceivedDebit`, but doesn’t send another `InboundTransfer` webhook event when `inbound_transfer.returned` changes.",
+            "location": "L356"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-moving-money-into-inbound-transfers",
+              "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+              "update_kind": "durable_fact",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers]] — November 2026 Treasury for platforms legacy v1 implementation guide covering inbound ACH review, availability holds, same-day risk, return reconciliation and testing.\n\n> [!warning] Contradiction\n> The retrieval example requests financial account expansion but shows an expanded transaction. The general processing-at-creation description omits the requires_confirmation exception for accounts with platform review enabled. See [[source-stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "Same-day ACH was a limited preview requiring access. The capture does not establish live eligibility.",
+                "The abbreviated status examples do not establish filter support for every lifecycle state."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers-2026-11-07.md",
+        "raw_sha256": "b4c077072d608f57c38766a9387a603d24deae682dfe1bfb3299d84c9e0eb419",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "Inbound transfers don’t support moving funds from a third-party external account.",
+          "line": 17
+        },
+        {
+          "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+          "line": 93
+        },
+        {
+          "text": "You have 5 business days to confirm or cancel inbound transfers in the `requires_confirmation` state.",
+          "line": 319
+        },
+        {
+          "text": "Stripe sends a webhook event when it creates the `ReceivedDebit`, but doesn’t send another `InboundTransfer` webhook event when `inbound_transfer.returned` changes.",
+          "line": 356
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-into-inbound-transfers",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/into/inbound-transfers",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers-2026-11-07.md",
+        "raw_sha256": "b4c077072d608f57c38766a9387a603d24deae682dfe1bfb3299d84c9e0eb419",
+        "complete_lines": [
+          1,
+          436
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-money-movement.md",
+        "concept_sha256": "24d42c18666919ece543eb52ef402092624e2b308cf2dd8876aea0bb29095798",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

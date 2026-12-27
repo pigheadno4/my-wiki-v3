@@ -41,6 +41,23 @@ A FinancialAccount holds money separately from the Payments balance and serves a
 
 ## Related routes
 
+- [[source-stripe-treasury-connect-account-management-financial-accounts]] — November 2026 Treasury for platforms v2 guide to connected-account balances, reserves, storage capabilities, the US Prebuilt payments private preview, webhooks and permanent closure.
+- [[source-stripe-treasury-connect-legacy-v1-account-management-financial-account-features]] — November 2026 legacy Treasury for platforms v1 guide to connected-account capability prerequisites, feature activation, directional restrictions and webhook reconciliation.
+
+> [!warning] Contradiction
+> The legacy guide’s outbound-only example and prose disagreed on whether inbound ACH transfers remained active. Its subsequent ABA example cited an inbound restriction (L275–L285, L312, L334). See [[source-stripe-treasury-connect-legacy-v1-account-management-financial-account-features]].
+
+- [[source-stripe-treasury-connect-legacy-v1-account-management-financial-accounts]] — November 2026 legacy Treasury for platforms v1 guide to connected account provisioning, feature activation, permanent closure and post-closure liability.
+- [[source-stripe-treasury-connect-legacy-v1-account-management-platform-financial-account]] — November 2026 legacy Treasury for platforms v1 guide to platform financial account provisioning, default account responsibilities and same-platform money movement.
+
+> [!warning] Contradiction
+> The legacy v1 guide’s examples conflicted with its platform card attachment restriction and its description of closure details for open accounts (L25–L26, L101–L113, L134–L138). See [[source-stripe-treasury-connect-legacy-v1-account-management-platform-financial-account]].
+
+- [[source-stripe-treasury-connect-legacy-v1-examples-financial-accounts]] — November 2026 legacy Treasury for platforms v1 and Issuing example covering Custom connected account onboarding, feature activation and cards backed by a FinancialAccount balance.
+
+> [!warning] Contradiction
+> The legacy example shows an ABA address while activation is pending, a full account number without visible expansion and a non-null closed object on an open account, contrary to its field comments. See [[source-stripe-treasury-connect-legacy-v1-examples-financial-accounts]].
+
 - [[stripe-financial-account-disclosures]] — The React disclosure wrapper has separate rendering and eligibility evidence.
 
 - [[source-stripe-api-balance-balance-object]] — Stripe processing Balance object and its own currency buckets.

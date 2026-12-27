@@ -1,0 +1,421 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/debit-reversals",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07.md",
+    "raw_sha256": "bcd91088dfa77219d9c6c58939b412cc263e4667e1bd9e0352a2841ea0733c8c",
+    "raw_lines": 148,
+    "complete_lines": [
+      1,
+      148
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-money-movement",
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-acss-debit",
+      "stripe-au-becs-debit",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-api-treasury-debit-reversals",
+      "source-stripe-api-treasury-debit-reversals-create",
+      "source-stripe-api-treasury-debit-reversals-list",
+      "source-stripe-api-treasury-debit-reversals-object",
+      "source-stripe-api-treasury-credit-reversals"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+          "start": 1798261965.342536,
+          "end": 1798262010.293102,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 44.9505660533905,
+          "bytes": 33101,
+          "usage": {
+            "input_tokens": 20723,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 913,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "827c0c4f04f506baa113d7bf9be247b3bf72e3f813d29379e33816dc9c109066",
+          "session_sha256": "6588f741bd2385a77e7b9335692fab8480b3ee1eb045e079ce0566ded68f3a61",
+          "answer_sha256": "e53829c3d521019a96de9ff88d35862271e262b45ad2e3f4f3b6f7a6389148ce"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "Whether you can return the funds of a `ReceivedDebit` depends on the network and source flow.",
+              "location": "L13"
+            },
+            {
+              "text": "You have approximately 1 business day to return ACH debits using the API after receipt.",
+              "location": "L26"
+            },
+            {
+              "text": "After this time, ACH debit funds might still be returnable but funds return isn’t guaranteed.",
+              "location": "L26"
+            },
+            {
+              "text": "You can’t update `DebitReversals`, so you must set any optional [metadata](https://docs.stripe.com/api/treasury/debit_reversals/object.md#debit_reversal_object-metadata) on creation.",
+              "location": "L34"
+            }
+          ],
+          "title": "Moving money using DebitReversal objects",
+          "summary": "The November 7, 2026 guide described how connected accounts using legacy Treasury for platforms v1 could recover eligible funds pulled from a financial account by an external account holder. Stripe warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L5–L13, L39–L43).",
+          "details": "- Returning funds from a `ReceivedDebit` created a separate `DebitReversal`. Eligibility depended on the network and source flow. In `reversal_details`, a null restricted reason with a deadline allowed a return until that timestamp. `deadline_passed` barred an API return, `already_reversed` meant the funds had already been returned even if a deadline remained, and `source_flow_restricted` meant the source flow was irreversible (L13–L22).\n- The ACH API return window was approximately one business day after receipt. After the deadline, users could ask support to recover funds without any guarantee of success. For debits arising from Issuing card activity, the guide directed readers to Issuing disputes (L24–L28).\n- Creation used `POST /v1/treasury/debit_reversals` with the original debit ID in the required `received_debit` body parameter. The examples used the `Stripe-Account` header for the connected account. Reversals could not be updated, so optional metadata had to be set at creation (L32–L43, L75–L77, L132–L136).\n- The non-live creation example returned `processing` with a null resolution, without establishing that funds had been recovered. The request supplied `metadata[reason]`, but the response showed empty metadata without explanation (L39–L68).\n- Retrieval used the reversal ID in the GET path. Listing used `GET /v1/treasury/debit_reversals` with a required `financial_account` query parameter and optional `status`, `received_debit` and pagination parameters (L72–L80, L112–L137).\n\n> [!warning] Contradiction\n> The guide’s commented retrieval example showed `processing`, `canceled` and `completed` as statuses and null or `won` as resolution values. Its list example showed the same statuses (L93–L101, L120–L125). The Treasury Money Movement concept’s DebitReversal Object entry instead describes `failed` and `succeeded` as network outcomes after `processing`. The guide did not reconcile these terms. Its examples do not establish an exhaustive lifecycle.\n\n- Testing required creating a test `ReceivedDebit` first, then passing its ID as `received_debit` to the creation endpoint. The captured guide linked back to itself without giving instructions for creating that prerequisite. It listed `treasury.debit_reversal.created` on creation and `treasury.debit_reversal.completed` on completion (L139–L148).",
+          "concept_note": "November 2026 legacy Treasury for platforms v1 guide to debit reversal eligibility, ACH return deadlines, connected-account requests, testing and webhooks.",
+          "warnings": [
+            "The creation example supplied a metadata reason but returned empty metadata without explanation (L39–L43, L57–L58).",
+            "The test ReceivedDebit link pointed back to the same guide, which did not explain how to create that prerequisite (L139–L141)."
+          ],
+          "concept_warning": "The guide’s examples show canceled and completed after processing, while the concept’s DebitReversal Object entry describes failed and succeeded as network outcomes. The difference remains unresolved (L93–L101, L120–L125)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+          "start": 1798262010.2975008,
+          "end": 1798262051.9038239,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 41.60632300376892,
+          "bytes": 35669,
+          "usage": {
+            "input_tokens": 21996,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 237,
+            "reasoning_output_tokens": 16
+          },
+          "prompt_sha256": "2c27dc33b118b6eb3b57c061cbf0086d768be50d47eb2bd08074157e4448d17c",
+          "session_sha256": "9dec9221fe15fd128a8bfbda8959459f83c6d959cb2b3b85d032307b45122bb6",
+          "answer_sha256": "73cf458d7dcaebd6ddf6c2f400297726ff0d7ed5c49e0e8da72a68bbff7ee8b6"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+          "attempt": 1,
+          "verdict": "changes_requested",
+          "reason": "The source page accurately preserves the legacy scope, eligibility restrictions, deadlines, exceptions, example discrepancies and testing requirements. The quotes and reciprocal route are supported. The proposed concept warning, however, turns example status values into an asserted transition sequence.",
+          "required_changes": [
+            "In the shared update for wiki/concepts/stripe-treasury-money-movement.md, replace “show canceled and completed after processing” with “list processing, canceled and completed as status values.” Lines 93–101 and 120–125 do not establish transition order. Preserve the unresolved difference with the DebitReversal Object entry."
+          ],
+          "review_scope": "full",
+          "retry_review_scope": "targeted",
+          "shared_update_decisions": [
+            {
+              "update_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+              "verdict": "rejected",
+              "reason": "The warning asserts an unsupported lifecycle sequence. The destination and navigation description are correct."
+            }
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Moving money using DebitReversal objects\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/debit-reversals\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how connected accounts using legacy Treasury for platforms v1 could recover eligible funds pulled from a financial account by an external account holder. Stripe warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L5–L13, L39–L43).\n\n## Key takeaways and detail locators\n\n- Returning funds from a `ReceivedDebit` created a separate `DebitReversal`. Eligibility depended on the network and source flow. In `reversal_details`, a null restricted reason with a deadline allowed a return until that timestamp. `deadline_passed` barred an API return, `already_reversed` meant the funds had already been returned even if a deadline remained, and `source_flow_restricted` meant the source flow was irreversible (L13–L22).\n- The ACH API return window was approximately one business day after receipt. After the deadline, users could ask support to recover funds without any guarantee of success. For debits arising from Issuing card activity, the guide directed readers to Issuing disputes (L24–L28).\n- Creation used `POST /v1/treasury/debit_reversals` with the original debit ID in the required `received_debit` body parameter. The examples used the `Stripe-Account` header for the connected account. Reversals could not be updated, so optional metadata had to be set at creation (L32–L43, L75–L77, L132–L136).\n- The non-live creation example returned `processing` with a null resolution, without establishing that funds had been recovered. The request supplied `metadata[reason]`, but the response showed empty metadata without explanation (L39–L68).\n- Retrieval used the reversal ID in the GET path. Listing used `GET /v1/treasury/debit_reversals` with a required `financial_account` query parameter and optional `status`, `received_debit` and pagination parameters (L72–L80, L112–L137).\n\n> [!warning] Contradiction\n> The guide’s commented retrieval example showed `processing`, `canceled` and `completed` as statuses and null or `won` as resolution values. Its list example showed the same statuses (L93–L101, L120–L125). The Treasury Money Movement concept’s DebitReversal Object entry instead describes `failed` and `succeeded` as network outcomes after `processing`. The guide did not reconcile these terms. Its examples do not establish an exhaustive lifecycle.\n\n- Testing required creating a test `ReceivedDebit` first, then passing its ID as `received_debit` to the creation endpoint. The captured guide linked back to itself without giving instructions for creating that prerequisite. It listed `treasury.debit_reversal.created` on creation and `treasury.debit_reversal.completed` on completion (L139–L148).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07|treasury/connect/legacy/v1/moving-money/out-of/debit-reversals · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "Whether you can return the funds of a `ReceivedDebit` depends on the network and source flow.",
+            "location": "L13"
+          },
+          {
+            "text": "You have approximately 1 business day to return ACH debits using the API after receipt.",
+            "location": "L26"
+          },
+          {
+            "text": "After this time, ACH debit funds might still be returnable but funds return isn’t guaranteed.",
+            "location": "L26"
+          },
+          {
+            "text": "You can’t update `DebitReversals`, so you must set any optional [metadata](https://docs.stripe.com/api/treasury/debit_reversals/object.md#debit_reversal_object-metadata) on creation.",
+            "location": "L34"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+              "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+              "update_kind": "durable_fact",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals]] — November 2026 legacy Treasury for platforms v1 guide to debit reversal eligibility, ACH return deadlines, connected-account requests, testing and webhooks.\n\n> [!warning] Contradiction\n> The guide’s examples show canceled and completed after processing, while the concept’s DebitReversal Object entry describes failed and succeeded as network outcomes. The difference remains unresolved (L93–L101, L120–L125). See [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The creation example supplied a metadata reason but returned empty metadata without explanation (L39–L43, L57–L58).",
+                "The test ReceivedDebit link pointed back to the same guide, which did not explain how to create that prerequisite (L139–L141)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07.md",
+        "raw_sha256": "bcd91088dfa77219d9c6c58939b412cc263e4667e1bd9e0352a2841ea0733c8c",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "Whether you can return the funds of a `ReceivedDebit` depends on the network and source flow.",
+          "line": 13
+        },
+        {
+          "text": "You have approximately 1 business day to return ACH debits using the API after receipt.",
+          "line": 26
+        },
+        {
+          "text": "After this time, ACH debit funds might still be returnable but funds return isn’t guaranteed.",
+          "line": 26
+        },
+        {
+          "text": "You can’t update `DebitReversals`, so you must set any optional [metadata](https://docs.stripe.com/api/treasury/debit_reversals/object.md#debit_reversal_object-metadata) on creation.",
+          "line": 34
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/debit-reversals",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07.md",
+        "raw_sha256": "bcd91088dfa77219d9c6c58939b412cc263e4667e1bd9e0352a2841ea0733c8c",
+        "complete_lines": [
+          1,
+          148
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-money-movement.md",
+        "concept_sha256": "24d42c18666919ece543eb52ef402092624e2b308cf2dd8876aea0bb29095798",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    },
+    "2": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+          "start": 1798262051.90808,
+          "end": 1798262099.446731,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 47.53865098953247,
+          "bytes": 37652,
+          "usage": {
+            "input_tokens": 22223,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 991,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ef17c72113f17be69a84958017ea99c289e03c5520f50a163ca53dd23b553d8d",
+          "session_sha256": "670b2a5af26bf70a04f60922b455484e56245b4bb63f2c5b0c1d9b71413f7a74",
+          "answer_sha256": "97765771499dcf571762d94eb83ddcd10769cc62c389e8affd19435ccbf05e20"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "Whether you can return the funds of a `ReceivedDebit` depends on the network and source flow.",
+              "location": "L13"
+            },
+            {
+              "text": "You have approximately 1 business day to return ACH debits using the API after receipt.",
+              "location": "L26"
+            },
+            {
+              "text": "After this time, ACH debit funds might still be returnable but funds return isn’t guaranteed.",
+              "location": "L26"
+            },
+            {
+              "text": "You can’t update `DebitReversals`, so you must set any optional [metadata](https://docs.stripe.com/api/treasury/debit_reversals/object.md#debit_reversal_object-metadata) on creation.",
+              "location": "L34"
+            }
+          ],
+          "title": "Moving money using DebitReversal objects",
+          "summary": "The November 7, 2026 guide described how connected accounts using legacy Treasury for platforms v1 could recover eligible funds pulled from a financial account by an external account holder. Stripe warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L5–L13, L39–L43).",
+          "details": "- Returning funds from a `ReceivedDebit` created a separate `DebitReversal`. Eligibility depended on the network and source flow. In `reversal_details`, a null restricted reason with a deadline allowed a return until that timestamp. `deadline_passed` barred an API return, `already_reversed` meant the funds had already been returned even if a deadline remained, and `source_flow_restricted` meant the source flow was irreversible (L13–L22).\n- The ACH API return window was approximately one business day after receipt. After the deadline, users could ask support to recover funds without any guarantee of success. For debits arising from Issuing card activity, the guide directed readers to Issuing disputes (L24–L28).\n- Creation used `POST /v1/treasury/debit_reversals` with the original debit ID in the required `received_debit` body parameter. The examples used the `Stripe-Account` header for the connected account. Reversals could not be updated, so optional metadata had to be set at creation (L32–L43, L75–L77, L132–L136).\n- The non-live creation example returned `processing` with a null resolution, without establishing that funds had been recovered. The request supplied `metadata[reason]`, but the response showed empty metadata without explanation (L39–L68).\n- Retrieval used the reversal ID in the GET path. Listing used `GET /v1/treasury/debit_reversals` with a required `financial_account` query parameter and optional `status`, `received_debit` and pagination parameters (L72–L80, L112–L137).\n\n> [!warning] Contradiction\n> The guide’s retrieval and list examples listed `processing`, `canceled` and `completed` as status values. The retrieval example also showed null or `won` as resolution values (L93–L101, L120–L125). The Treasury Money Movement concept’s DebitReversal Object entry describes `failed` and `succeeded` as network outcomes after `processing`. The difference remains unresolved. The guide’s examples establish neither transition order nor an exhaustive lifecycle.\n\n- Testing required creating a test `ReceivedDebit` first, then passing its ID as `received_debit` to the creation endpoint. The captured guide linked back to itself without explaining how to create that prerequisite. It listed `treasury.debit_reversal.created` on creation and `treasury.debit_reversal.completed` on completion (L139–L148).",
+          "concept_note": "November 2026 legacy Treasury for platforms v1 guide to debit reversal eligibility, ACH return deadlines, connected-account requests, testing and webhooks.",
+          "warnings": [
+            "The creation example supplied a metadata reason but returned empty metadata without explanation (L39–L43, L57–L58).",
+            "The test ReceivedDebit link pointed back to the same guide, which did not explain how to create that prerequisite (L139–L141)."
+          ],
+          "concept_warning": "The guide’s examples list processing, canceled and completed as status values, while the concept’s DebitReversal Object entry describes failed and succeeded as network outcomes. The difference remains unresolved (L93–L101, L120–L125)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+          "start": 1798262099.4506829,
+          "end": 1798262132.820559,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 33.36987614631653,
+          "bytes": 35684,
+          "usage": {
+            "input_tokens": 21511,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 189,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "6bc083f67f6f6031011d1c2af7c295c948201bbb094fc8048a4eef53b15283e5",
+          "session_sha256": "cf93da4b7548d661e5a6c5954f525f7d57d4de2a5fedb1c078178ac2bfd98d5b",
+          "answer_sha256": "d974fef1427245eb4f5aac8ea90042c63784e84b611fa3bbdfbe5c3b6954f674"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+          "attempt": 2,
+          "verdict": "approved",
+          "reason": "The November contribution accurately preserves the legacy v1 scope, reversal eligibility, ACH deadline and recovery uncertainty, Issuing exception, creation requirements, testing prerequisite and webhook events. It distinguishes the non-live example from successful recovery and identifies the unexplained metadata discrepancy and unresolved status differences. All five quotes match the supplied raw. The reciprocal source and concept links use the approved destinations, and the shared update accurately describes the guide and its conflict with the existing concept.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+        "attempt": 2,
+        "source_page": "---\ntitle: \"Stripe — Moving money using DebitReversal objects\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/debit-reversals\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how connected accounts using legacy Treasury for platforms v1 could recover eligible funds pulled from a financial account by an external account holder. Stripe warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L5–L13, L39–L43).\n\n## Key takeaways and detail locators\n\n- Returning funds from a `ReceivedDebit` created a separate `DebitReversal`. Eligibility depended on the network and source flow. In `reversal_details`, a null restricted reason with a deadline allowed a return until that timestamp. `deadline_passed` barred an API return, `already_reversed` meant the funds had already been returned even if a deadline remained, and `source_flow_restricted` meant the source flow was irreversible (L13–L22).\n- The ACH API return window was approximately one business day after receipt. After the deadline, users could ask support to recover funds without any guarantee of success. For debits arising from Issuing card activity, the guide directed readers to Issuing disputes (L24–L28).\n- Creation used `POST /v1/treasury/debit_reversals` with the original debit ID in the required `received_debit` body parameter. The examples used the `Stripe-Account` header for the connected account. Reversals could not be updated, so optional metadata had to be set at creation (L32–L43, L75–L77, L132–L136).\n- The non-live creation example returned `processing` with a null resolution, without establishing that funds had been recovered. The request supplied `metadata[reason]`, but the response showed empty metadata without explanation (L39–L68).\n- Retrieval used the reversal ID in the GET path. Listing used `GET /v1/treasury/debit_reversals` with a required `financial_account` query parameter and optional `status`, `received_debit` and pagination parameters (L72–L80, L112–L137).\n\n> [!warning] Contradiction\n> The guide’s retrieval and list examples listed `processing`, `canceled` and `completed` as status values. The retrieval example also showed null or `won` as resolution values (L93–L101, L120–L125). The Treasury Money Movement concept’s DebitReversal Object entry describes `failed` and `succeeded` as network outcomes after `processing`. The difference remains unresolved. The guide’s examples establish neither transition order nor an exhaustive lifecycle.\n\n- Testing required creating a test `ReceivedDebit` first, then passing its ID as `received_debit` to the creation endpoint. The captured guide linked back to itself without explaining how to create that prerequisite. It listed `treasury.debit_reversal.created` on creation and `treasury.debit_reversal.completed` on completion (L139–L148).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07|treasury/connect/legacy/v1/moving-money/out-of/debit-reversals · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "Whether you can return the funds of a `ReceivedDebit` depends on the network and source flow.",
+            "location": "L13"
+          },
+          {
+            "text": "You have approximately 1 business day to return ACH debits using the API after receipt.",
+            "location": "L26"
+          },
+          {
+            "text": "After this time, ACH debit funds might still be returnable but funds return isn’t guaranteed.",
+            "location": "L26"
+          },
+          {
+            "text": "You can’t update `DebitReversals`, so you must set any optional [metadata](https://docs.stripe.com/api/treasury/debit_reversals/object.md#debit_reversal_object-metadata) on creation.",
+            "location": "L34"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+              "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+              "update_kind": "durable_fact",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals]] — November 2026 legacy Treasury for platforms v1 guide to debit reversal eligibility, ACH return deadlines, connected-account requests, testing and webhooks.\n\n> [!warning] Contradiction\n> The guide’s examples list processing, canceled and completed as status values, while the concept’s DebitReversal Object entry describes failed and succeeded as network outcomes. The difference remains unresolved (L93–L101, L120–L125). See [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The creation example supplied a metadata reason but returned empty metadata without explanation (L39–L43, L57–L58).",
+                "The test ReceivedDebit link pointed back to the same guide, which did not explain how to create that prerequisite (L139–L141)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07.md",
+        "raw_sha256": "bcd91088dfa77219d9c6c58939b412cc263e4667e1bd9e0352a2841ea0733c8c",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "Whether you can return the funds of a `ReceivedDebit` depends on the network and source flow.",
+          "line": 13
+        },
+        {
+          "text": "You have approximately 1 business day to return ACH debits using the API after receipt.",
+          "line": 26
+        },
+        {
+          "text": "After this time, ACH debit funds might still be returnable but funds return isn’t guaranteed.",
+          "line": 26
+        },
+        {
+          "text": "You can’t update `DebitReversals`, so you must set any optional [metadata](https://docs.stripe.com/api/treasury/debit_reversals/object.md#debit_reversal_object-metadata) on creation.",
+          "line": 34
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-debit-reversals",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/debit-reversals",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07.md",
+        "raw_sha256": "bcd91088dfa77219d9c6c58939b412cc263e4667e1bd9e0352a2841ea0733c8c",
+        "complete_lines": [
+          1,
+          148
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-money-movement.md",
+        "concept_sha256": "24d42c18666919ece543eb52ef402092624e2b308cf2dd8876aea0bb29095798",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 2
+      }
+    }
+  },
+  "accepted": 2
+}

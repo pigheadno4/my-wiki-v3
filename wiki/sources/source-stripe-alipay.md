@@ -43,6 +43,9 @@ This configures collection by sending an invoice. The release supplies no automa
 
 ## Customer flow, refunds and disputes
 
+> [!warning] Contradiction
+> The legacy Sources guide described disputes over goods or services and balance deductions, while the separate Alipay guide described no standard dispute process or balance withdrawal. See [[source-stripe-sources-alipay]] for the November 7, 2026 evidence.
+
 On mobile the customer continues in the Alipay app or mobile website; on desktop they sign in or scan a QR code in the app. They review the amount and exchange rate and authorize within **five minutes**. The page describes a merchant return after success, but arriving at a return page alone is not proof of success or settlement.
 
 Submit a full or partial refund within **90 days** through Dashboard or Refunds API. It is asynchronous, can take up to **five minutes**, cannot be canceled, and is never a reversal. Alipay returns funds to the original Alipay balance or linked payment source. Check Refund `status` or final `refund.updated`/`refund.failed` events; a failed refund returns funds to the Stripe balance and requires another way to refund the customer. Submission does not establish `succeeded`.

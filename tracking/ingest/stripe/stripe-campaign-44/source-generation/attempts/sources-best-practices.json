@@ -1,0 +1,218 @@
+{
+  "order": {
+    "job_id": "sources-best-practices",
+    "canonical_url": "https://docs.stripe.com/sources/best-practices",
+    "raw_path": "raw/stripe-sources-best-practices-2026-11-07.md",
+    "raw_sha256": "daf1bc0451f7fa0ba64349317f97a3b66a6efa9637d4e45c41348860ebb5a93b",
+    "raw_lines": 135,
+    "complete_lines": [
+      1,
+      135
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-sources",
+      "stripe-payment-methods",
+      "stripe-payment-intents",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-payment-methods-overview",
+      "source-stripe-batch-api-best-practices",
+      "source-stripe-disputes-best-practices",
+      "source-stripe-keys-best-practices",
+      "source-stripe-klarna-best-practices",
+      "source-stripe-payment-element-best-practices"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "sources-best-practices",
+          "start": 1797939707.3672,
+          "end": 1797939753.478197,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 46.11099720001221,
+          "bytes": 21822,
+          "usage": {
+            "input_tokens": 22306,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 639,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "9ce545724421efa53caac51a66a512e9d6ea410a5b9429b205516cfec49c0c4e",
+          "session_sha256": "0a44aba80e2db677a32689430d311558a921de5c223eb4a14272afa728800acd",
+          "answer_sha256": "c4b27a8db8016a533e285670d65becd416385b4d0c70166d28c31a82f0b0b72a"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "We’ve deprecated the Sources API and plan to remove support.",
+              "location": "L16"
+            },
+            {
+              "text": "When making a charge request, use your internal order ID as an [idempotency key](https://docs.stripe.com/api.md#idempotent_requests) to avoid any possible race condition.",
+              "location": "L60"
+            },
+            {
+              "text": "Client-side polling stops if the customer leaves your page.",
+              "location": "L72"
+            },
+            {
+              "text": "Only confirm your order after you receive the `charge.succeeded` webhook (this might happen instantly, but it may not).",
+              "location": "L121"
+            },
+            {
+              "text": "You should also listen for the `charge.failed` webhooks to make sure to cancel the order associated with the received charge.",
+              "location": "L127"
+            }
+          ],
+          "title": "Best practices for using Sources (deprecated)",
+          "summary": "The November 7, 2026 guide documented how legacy Sources integrations managed orders from Source creation through Charge confirmation or failure. Stripe had deprecated the Sources API and planned to remove support. Existing integrations had to migrate to Payment Intents and Payment Methods, and new integrations could not use Sources.",
+          "details": "- The guide identified the Payment Intents and Payment Methods migration guide and the Payment Methods API reference as its successors. It directed new integrations to payment method integration options (L9–18).\n- Typical card payments excluding 3D Secure provided synchronous confirmation without requiring webhooks. Other methods could require customer action before a Source became `chargeable`, even after the customer left checkout. Those flows required webhook handling (L22–38).\n- Stripe recommended indexing orders by Source ID. On `source.chargeable`, the integration was to retrieve the order, verify that it still awaited payment and create a Charge. For a reusable Source intended for reuse, the integration had to attach it to a Customer before charging. Stripe recommended saving the Charge ID on the order (L52–62).\n- The confirmation page could poll the internal order or use Stripe.js to retrieve the Source. If the Source became `chargeable` before webhook delivery, the client could ask the server to charge it. Stripe recommended using the order ID as the idempotency key to prevent races. The webhook remained necessary because polling stopped when the customer left (L60, L64–99).\n- A `chargeable` Source or a pending Charge still meant payment confirmation was outstanding. Stripe recommended timing out prolonged polling, showing an awaiting-confirmation message and confirming the order by email only after `charge.succeeded` in the webhook flow. Asynchronous confirmation could take days (L38–46, L70, L102–121).\n- The guide advised canceling the associated order on `source.canceled`, `source.failed` or `charge.failed`, notifying the customer and optionally inviting another payment attempt. A pending Source could expire after checkout abandonment. Source failure could reflect customer refusal or a payment scheme failure (L34–36, L123–129).",
+          "concept_note": "Deprecated Sources best practices guide covering the Source-to-Charge order lifecycle, polling and webhook races, confirmation and failure recovery.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "sources-best-practices",
+          "start": 1797939753.482143,
+          "end": 1797939776.3427572,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 22.86061429977417,
+          "bytes": 23887,
+          "usage": {
+            "input_tokens": 22842,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 157,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "2ed86af5d434ec86661a4aa9779d57736d68b8d655f5b6fce0f16d688afdffee",
+          "session_sha256": "a98cd0db5b5c4c989b3ca4615f075d63144439b609ad345b6e8b4b8c6bc8366c",
+          "answer_sha256": "5f563c9a2690dab6f949b436807c8eebf2c14fee64602ab0c91bf3d109afba5e"
+        },
+        "result": {
+          "job_id": "sources-best-practices",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately summarizes the November 7 snapshot, preserves the deprecation and migration warnings, and distinguishes synchronous card payments from flows requiring webhooks. It correctly separates Source chargeability from payment confirmation and covers polling races, idempotency, order confirmation and failure recovery. All five quotes match the supplied raw. The reciprocal link belongs under Sources in the proposed concept and points to the assigned source page.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "sources-best-practices"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "sources-best-practices",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Best practices for using Sources (deprecated)\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/sources/best-practices\"\nraw_files:\n  - \"stripe-sources-best-practices-2026-11-07.md\"\ntags: [stripe, sources]\n---\n\n## Overview\n\nThe November 7, 2026 guide documented how legacy Sources integrations managed orders from Source creation through Charge confirmation or failure. Stripe had deprecated the Sources API and planned to remove support. Existing integrations had to migrate to Payment Intents and Payment Methods, and new integrations could not use Sources.\n\n## Key takeaways and detail locators\n\n- The guide identified the Payment Intents and Payment Methods migration guide and the Payment Methods API reference as its successors. It directed new integrations to payment method integration options (L9–18).\n- Typical card payments excluding 3D Secure provided synchronous confirmation without requiring webhooks. Other methods could require customer action before a Source became `chargeable`, even after the customer left checkout. Those flows required webhook handling (L22–38).\n- Stripe recommended indexing orders by Source ID. On `source.chargeable`, the integration was to retrieve the order, verify that it still awaited payment and create a Charge. For a reusable Source intended for reuse, the integration had to attach it to a Customer before charging. Stripe recommended saving the Charge ID on the order (L52–62).\n- The confirmation page could poll the internal order or use Stripe.js to retrieve the Source. If the Source became `chargeable` before webhook delivery, the client could ask the server to charge it. Stripe recommended using the order ID as the idempotency key to prevent races. The webhook remained necessary because polling stopped when the customer left (L60, L64–99).\n- A `chargeable` Source or a pending Charge still meant payment confirmation was outstanding. Stripe recommended timing out prolonged polling, showing an awaiting-confirmation message and confirming the order by email only after `charge.succeeded` in the webhook flow. Asynchronous confirmation could take days (L38–46, L70, L102–121).\n- The guide advised canceling the associated order on `source.canceled`, `source.failed` or `charge.failed`, notifying the customer and optionally inviting another payment attempt. A pending Source could expire after checkout abandonment. Source failure could reflect customer refusal or a payment scheme failure (L34–36, L123–129).\n\n## Related\n\n- [[stripe]]\n- [[stripe-sources]]\n\n## Raw Sources\n\n- [[raw/stripe-sources-best-practices-2026-11-07|sources/best-practices · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "We’ve deprecated the Sources API and plan to remove support.",
+            "location": "L16"
+          },
+          {
+            "text": "When making a charge request, use your internal order ID as an [idempotency key](https://docs.stripe.com/api.md#idempotent_requests) to avoid any possible race condition.",
+            "location": "L60"
+          },
+          {
+            "text": "Client-side polling stops if the customer leaves your page.",
+            "location": "L72"
+          },
+          {
+            "text": "Only confirm your order after you receive the `charge.succeeded` webhook (this might happen instantly, but it may not).",
+            "location": "L121"
+          },
+          {
+            "text": "You should also listen for the `charge.failed` webhooks to make sure to cancel the order associated with the received charge.",
+            "location": "L127"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "sources-best-practices",
+              "target_path": "wiki/concepts/stripe-sources.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-sources-best-practices]] — Deprecated Sources best practices guide covering the Source-to-Charge order lifecycle, polling and webhook races, confirmation and failure recovery.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-sources-best-practices-2026-11-07.md",
+        "raw_sha256": "daf1bc0451f7fa0ba64349317f97a3b66a6efa9637d4e45c41348860ebb5a93b",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "We’ve deprecated the Sources API and plan to remove support.",
+          "line": 16
+        },
+        {
+          "text": "When making a charge request, use your internal order ID as an [idempotency key](https://docs.stripe.com/api.md#idempotent_requests) to avoid any possible race condition.",
+          "line": 60
+        },
+        {
+          "text": "Client-side polling stops if the customer leaves your page.",
+          "line": 72
+        },
+        {
+          "text": "Only confirm your order after you receive the `charge.succeeded` webhook (this might happen instantly, but it may not).",
+          "line": 121
+        },
+        {
+          "text": "You should also listen for the `charge.failed` webhooks to make sure to cancel the order associated with the received charge.",
+          "line": 127
+        }
+      ],
+      "input": {
+        "job_id": "sources-best-practices",
+        "canonical_url": "https://docs.stripe.com/sources/best-practices",
+        "raw_path": "raw/stripe-sources-best-practices-2026-11-07.md",
+        "raw_sha256": "daf1bc0451f7fa0ba64349317f97a3b66a6efa9637d4e45c41348860ebb5a93b",
+        "complete_lines": [
+          1,
+          135
+        ],
+        "target": "wiki/sources/source-stripe-sources-best-practices.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-sources.md",
+        "concept_sha256": "f7c68a59584ce88c5bd302e82235f85834f0e54fa6677e2507532adb28983427",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

@@ -1,0 +1,402 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md",
+    "raw_sha256": "8ecd27d97e4f2a933419186f25cc5d50660d45a742ca1c658e3076dd2a01c2d9",
+    "raw_lines": 137,
+    "complete_lines": [
+      1,
+      137
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite-reconciliation",
+      "stripe-netsuite",
+      "stripe-netsuite-payments",
+      "stripe-app-integrations",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-subscriptions-invoices",
+      "stripe-terminal-apps-on-devices"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-get-started-use-cases-invoices",
+      "source-stripe-api-invoices",
+      "source-stripe-api-invoices-create",
+      "source-stripe-api-invoices-retrieve",
+      "source-stripe-apps"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+          "start": 1798274492.774539,
+          "end": 1798274526.2828841,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 33.50834512710571,
+          "bytes": 24001,
+          "usage": {
+            "input_tokens": 18692,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1105,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "9c0cf32be92214f213984ac155fb8aa0601c70cb49c647fad7f0ca8f07c20803",
+          "session_sha256": "a2ae4b5b6dcafab80e8c005dac9be3687f849e366c767c7714489969bfd4dea3",
+          "answer_sha256": "afaf4ffe8e00d47fe83bf3a2f9f323e85a622d3fc9f3dacb7b1a7efc5c178747"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The initial invoice continues to generate revenue during the specified billing period. The new invoice generates revenue during the new subscription period.",
+              "location": "L22"
+            },
+            {
+              "text": "The connector can either sync these trial period invoices into NetSuite or ignore them.",
+              "location": "L52"
+            },
+            {
+              "text": "The connector doesn’t support reopening invoices marked as uncollectible in Stripe.",
+              "location": "L104"
+            },
+            {
+              "text": "If you use a unique global item to represent bad debt, the schedules from the original invoice aren’t copied to the credit memo.",
+              "location": "L124"
+            },
+            {
+              "text": "If you use a customized dunning system to handle payment retries and invoice status changes, the closing date for the invoice might differ from the Stripe closing date.",
+              "location": "L126"
+            }
+          ],
+          "title": "Invoices in NetSuite",
+          "summary": "The November 7, 2026 guide described how the Stripe Connector for NetSuite automatically synced invoices originating in Stripe Billing subscriptions or Stripe Invoicing into NetSuite. It covered the accounting records for payments, refunds, subscription changes and unpaid invoices, separate from collecting payments on NetSuite invoices (L7–L16).",
+          "details": "- For each subscription billing period, the connector created a NetSuite invoice including product prices. When an invoice was paid, it created and applied a NetSuite customer payment. When a refund was initiated, it created a credit memo and customer refund and applied the memo to the refund to reverse cash and income (L9–L15).\n- Subscription changes left the initial Stripe and NetSuite invoices unchanged. The next cycle’s invoice included prorations and product changes. Upgrades charged the difference after allowing for unused time. Downgrades credited unused value to the Stripe customer balance without a refund. The connector recorded the credit applied to the next invoice with a credit memo, and excess credit carried forward (L16–L32).\n- For a yearly-to-monthly switch, the guide recommended a full refund, cancellation and replacement in Stripe to recognize no revenue on the original yearly subscription. For partial recognition on the new monthly subscription, it described refunding only the prorated unused time before cancellation and replacement. It advised discussing a direct midterm change with the implementation partner (L36–L48).\n- The connector could ignore trial invoices whose lines were all zero. Syncing them required the implementation partner to enable `Sync trial invoices` in Stripe app settings. The connector still synced invoices with nonzero lines that netted to zero because those lines could affect the general ledger (L52–L58).\n- The guide supported but discouraged paying invoices with Stripe customer credit. A negative balance could cover part or all of an invoice. For multiple lines, the connector used `Stripe Customer Balance Item` because it could not allocate the credit by item. A positive balance below the invoice currency’s payment minimum could appear on the next invoice as `Stripe Customer Balance Debit Item`. An invoice below the minimum was not created in NetSuite (L62–L66).\n- Editing a Stripe invoice caused the connector to void the original NetSuite invoice with a credit memo and create a replacement. NetSuite represented a negative Stripe invoice as a zero-dollar invoice, with the credit applied to the next invoice (L70–L74).\n- After a failed payment, the invoice remained unpaid in Stripe and open in NetSuite pending payment, voiding or an uncollectible designation. Stripe could be configured to mark the invoice uncollectible after all retries failed. A retry setting that canceled the subscription also marked the associated invoice uncollectible. Without automatic marking or another closing process, unpaid invoices remained open in NetSuite (L78–L84, L100–L113).\n- When an open, unpaid invoice on a past-due subscription was marked uncollectible, Stripe stopped collection and treated the subscription as paid for continuation purposes while its status remained `past_due`. By default, the connector closed the NetSuite invoice with a credit memo that reversed accounts receivable and posted to an income account. `Keep unpaid invoices open` disabled automatic closure. The connector did not support reopening invoices marked uncollectible in Stripe (L92–L104).\n- Closing credit memos normally used the original items’ revenue recognition schedules. The implementation partner could enable `Global item for unpaid invoices` in Stripe app settings to allow a separate bad debt item and a custom posting account. With that item, the original schedules were not copied (L117–L124).\n- The connector reported the dates Stripe recorded `paid`, `uncollectible` or `void`. Custom dunning could cause the invoice closing date to differ from Stripe’s date (L126).\n- One-time prices created with `price_data` were archived after use and mapped to the global `Stripe Item`. Shipping costs appeared on a NetSuite invoice line using the `Stripe Shipping` global item (L86–L88, L128–L130).",
+          "concept_note": "Connector guide to Stripe-originated invoices in NetSuite, including subscription changes, credit memos and unpaid invoice closure.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+          "start": 1798274526.296916,
+          "end": 1798274544.539742,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 18.242825984954834,
+          "bytes": 28567,
+          "usage": {
+            "input_tokens": 19758,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 227,
+            "reasoning_output_tokens": 19
+          },
+          "prompt_sha256": "885db1e02f6f94ae9ea071b47947bc8e2d156f5a344c8e96b5b00d82eab8aa0c",
+          "session_sha256": "c72c9b1da738c9c499a195d189ba5c147e664d67a4350cfede866b7c91fff0e6",
+          "answer_sha256": "5d40962015f42c5e8fa3c38e43531de16df9841c20cdc5806545752dc29ff987"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+          "attempt": 1,
+          "verdict": "changes_requested",
+          "reason": "The candidate accurately covers the November capture’s invoice synchronization scope, subscription changes, revenue recognition choices, partner-enabled settings, payment retries, closure exceptions and custom dunning caveat. All five quotes match the supplied raw. The reciprocal link belongs under Sources in the proposed reconciliation concept. One retained claim assigns the handling of negative invoices to the wrong actor. L74 says Stripe represents negative invoices as zero-dollar invoices in NetSuite because NetSuite does not allow negative invoices.",
+          "required_changes": [
+            "In the takeaway covering L70–L74, state that Stripe represented a negative invoice as a zero-dollar invoice in NetSuite and applied the negative amount to the next invoice as a customer balance credit."
+          ],
+          "review_scope": "full",
+          "retry_review_scope": "targeted",
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-stripe-invoices-netsuite"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Invoices in NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite automatically synced invoices originating in Stripe Billing subscriptions or Stripe Invoicing into NetSuite. It covered the accounting records for payments, refunds, subscription changes and unpaid invoices, separate from collecting payments on NetSuite invoices (L7–L16).\n\n## Key takeaways and detail locators\n\n- For each subscription billing period, the connector created a NetSuite invoice including product prices. When an invoice was paid, it created and applied a NetSuite customer payment. When a refund was initiated, it created a credit memo and customer refund and applied the memo to the refund to reverse cash and income (L9–L15).\n- Subscription changes left the initial Stripe and NetSuite invoices unchanged. The next cycle’s invoice included prorations and product changes. Upgrades charged the difference after allowing for unused time. Downgrades credited unused value to the Stripe customer balance without a refund. The connector recorded the credit applied to the next invoice with a credit memo, and excess credit carried forward (L16–L32).\n- For a yearly-to-monthly switch, the guide recommended a full refund, cancellation and replacement in Stripe to recognize no revenue on the original yearly subscription. For partial recognition on the new monthly subscription, it described refunding only the prorated unused time before cancellation and replacement. It advised discussing a direct midterm change with the implementation partner (L36–L48).\n- The connector could ignore trial invoices whose lines were all zero. Syncing them required the implementation partner to enable `Sync trial invoices` in Stripe app settings. The connector still synced invoices with nonzero lines that netted to zero because those lines could affect the general ledger (L52–L58).\n- The guide supported but discouraged paying invoices with Stripe customer credit. A negative balance could cover part or all of an invoice. For multiple lines, the connector used `Stripe Customer Balance Item` because it could not allocate the credit by item. A positive balance below the invoice currency’s payment minimum could appear on the next invoice as `Stripe Customer Balance Debit Item`. An invoice below the minimum was not created in NetSuite (L62–L66).\n- Editing a Stripe invoice caused the connector to void the original NetSuite invoice with a credit memo and create a replacement. NetSuite represented a negative Stripe invoice as a zero-dollar invoice, with the credit applied to the next invoice (L70–L74).\n- After a failed payment, the invoice remained unpaid in Stripe and open in NetSuite pending payment, voiding or an uncollectible designation. Stripe could be configured to mark the invoice uncollectible after all retries failed. A retry setting that canceled the subscription also marked the associated invoice uncollectible. Without automatic marking or another closing process, unpaid invoices remained open in NetSuite (L78–L84, L100–L113).\n- When an open, unpaid invoice on a past-due subscription was marked uncollectible, Stripe stopped collection and treated the subscription as paid for continuation purposes while its status remained `past_due`. By default, the connector closed the NetSuite invoice with a credit memo that reversed accounts receivable and posted to an income account. `Keep unpaid invoices open` disabled automatic closure. The connector did not support reopening invoices marked uncollectible in Stripe (L92–L104).\n- Closing credit memos normally used the original items’ revenue recognition schedules. The implementation partner could enable `Global item for unpaid invoices` in Stripe app settings to allow a separate bad debt item and a custom posting account. With that item, the original schedules were not copied (L117–L124).\n- The connector reported the dates Stripe recorded `paid`, `uncollectible` or `void`. Custom dunning could cause the invoice closing date to differ from Stripe’s date (L126).\n- One-time prices created with `price_data` were archived after use and mapped to the global `Stripe Item`. Shipping costs appeared on a NetSuite invoice line using the `Stripe Shipping` global item (L86–L88, L128–L130).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07|use-stripe-apps/netsuite/stripe-invoices-netsuite · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "The initial invoice continues to generate revenue during the specified billing period. The new invoice generates revenue during the new subscription period.",
+            "location": "L22"
+          },
+          {
+            "text": "The connector can either sync these trial period invoices into NetSuite or ignore them.",
+            "location": "L52"
+          },
+          {
+            "text": "The connector doesn’t support reopening invoices marked as uncollectible in Stripe.",
+            "location": "L104"
+          },
+          {
+            "text": "If you use a unique global item to represent bad debt, the schedules from the original invoice aren’t copied to the credit memo.",
+            "location": "L124"
+          },
+          {
+            "text": "If you use a customized dunning system to handle payment retries and invoice status changes, the closing date for the invoice might differ from the Stripe closing date.",
+            "location": "L126"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+              "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite]] — Connector guide to Stripe-originated invoices in NetSuite, including subscription changes, credit memos and unpaid invoice closure.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md",
+        "raw_sha256": "8ecd27d97e4f2a933419186f25cc5d50660d45a742ca1c658e3076dd2a01c2d9",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "The initial invoice continues to generate revenue during the specified billing period. The new invoice generates revenue during the new subscription period.",
+          "line": 22
+        },
+        {
+          "text": "The connector can either sync these trial period invoices into NetSuite or ignore them.",
+          "line": 52
+        },
+        {
+          "text": "The connector doesn’t support reopening invoices marked as uncollectible in Stripe.",
+          "line": 104
+        },
+        {
+          "text": "If you use a unique global item to represent bad debt, the schedules from the original invoice aren’t copied to the credit memo.",
+          "line": 124
+        },
+        {
+          "text": "If you use a customized dunning system to handle payment retries and invoice status changes, the closing date for the invoice might differ from the Stripe closing date.",
+          "line": 126
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md",
+        "raw_sha256": "8ecd27d97e4f2a933419186f25cc5d50660d45a742ca1c658e3076dd2a01c2d9",
+        "complete_lines": [
+          1,
+          137
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-reconciliation.md",
+        "concept_sha256": "71ebe2d32800ee088f0ab8dbe923eee8f2ee674bb0e87090b2950e71ba216e50",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    },
+    "2": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+          "start": 1798274544.543099,
+          "end": 1798274580.9942799,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 36.451180934906006,
+          "bytes": 29562,
+          "usage": {
+            "input_tokens": 19800,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1065,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "43dec7d3452b572bc9d3588ca3c412bf9215767766cc8998881c46ca298cdbc4",
+          "session_sha256": "3e00fafc3538d20b1d9d009fec2eb342865eb1553b7a4600138e02521d48e88b",
+          "answer_sha256": "4bf110e5624aea8e92ce076506196cccd57775a34fe0f2351abc260604eb562e"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The initial invoice continues to generate revenue during the specified billing period. The new invoice generates revenue during the new subscription period.",
+              "location": "L22"
+            },
+            {
+              "text": "The connector can either sync these trial period invoices into NetSuite or ignore them.",
+              "location": "L52"
+            },
+            {
+              "text": "Because of this, Stripe represents negative invoices as a zero-dollar invoice in NetSuite, with the negative amount applied on the next invoice as a customer balance credit.",
+              "location": "L74"
+            },
+            {
+              "text": "The connector doesn’t support reopening invoices marked as uncollectible in Stripe.",
+              "location": "L104"
+            },
+            {
+              "text": "If you use a unique global item to represent bad debt, the schedules from the original invoice aren’t copied to the credit memo.",
+              "location": "L124"
+            }
+          ],
+          "title": "Invoices in NetSuite",
+          "summary": "The November 7, 2026 guide described how the Stripe Connector for NetSuite automatically synced invoices originating in Stripe Billing subscriptions or Stripe Invoicing into NetSuite. It covered accounting records for payments, refunds, subscription changes and unpaid invoices, separate from collecting payments on NetSuite invoices (L7–L16).",
+          "details": "- For each subscription billing period, the connector created a NetSuite invoice including product prices. When an invoice was paid, it created and applied a NetSuite customer payment. When a refund was initiated, it created a credit memo and customer refund and applied the memo to the refund to reverse cash and income (L9–L15).\n- Subscription changes left the initial Stripe and NetSuite invoices unchanged. Each invoice continued to generate revenue for its own billing period. The next cycle’s invoice included prorations and product changes. Upgrades charged the difference after allowing for unused time. Downgrades credited unused value to the Stripe customer balance without a refund. The connector recorded the credit applied to the next invoice with a credit memo, and excess credit carried forward (L16–L32).\n- For a yearly-to-monthly switch, the guide recommended a full refund, cancellation and replacement in Stripe to recognize no revenue on the original yearly subscription. For partial revenue recognition on the new monthly subscription, it described refunding only the prorated unused time before cancellation and replacement. It advised discussing a direct midterm change with the implementation partner (L36–L48).\n- The connector could ignore trial invoices whose lines were all zero. Syncing them required the implementation partner to enable `Sync trial invoices` in Stripe app settings. The connector still synced invoices with nonzero lines that netted to zero because those lines could affect the general ledger (L52–L58).\n- The guide supported but discouraged paying invoices with Stripe customer credit. A negative balance could cover part or all of an invoice. For multiple lines, the connector used `Stripe Customer Balance Item` because it could not allocate the credit by item. A positive balance below the invoice currency’s payment minimum could appear on the next invoice as `Stripe Customer Balance Debit Item`. An invoice below the minimum was not created in NetSuite (L62–L66).\n- Editing a Stripe invoice caused the connector to void the original NetSuite invoice with a credit memo and create a replacement. Because NetSuite did not allow negative invoices, Stripe represented a negative invoice as a zero-dollar invoice in NetSuite and applied the negative amount to the next invoice as a customer balance credit (L70–L74).\n- After a failed payment, the invoice remained unpaid in Stripe and open in NetSuite pending payment, voiding or an uncollectible designation. Stripe could be configured to mark the invoice uncollectible after all retries failed. A retry setting that canceled the subscription also marked the associated invoice uncollectible. Without automatic marking or another closing process, unpaid invoices remained open in NetSuite (L78–L84, L100–L113).\n- When an open, unpaid invoice on a past-due subscription was marked uncollectible, Stripe stopped collection and treated the subscription as paid for continuation purposes while its status remained `past_due`. By default, the connector closed the NetSuite invoice with a credit memo that reversed accounts receivable and posted to an income account. `Keep unpaid invoices open` disabled automatic closure. The connector did not support reopening invoices marked uncollectible in Stripe (L92–L104).\n- Closing credit memos normally used the original items’ revenue recognition schedules. The implementation partner could enable `Global item for unpaid invoices` in Stripe app settings to allow a separate bad debt item and a custom posting account. With that item, the original schedules were not copied (L117–L124).\n- The connector reported the dates Stripe recorded `paid`, `uncollectible` or `void`. Custom dunning could cause the invoice closing date to differ from Stripe’s date (L126).\n- One-time prices created with `price_data` were archived after use and mapped to the global `Stripe Item`. Shipping costs appeared on a NetSuite invoice line using the `Stripe Shipping` global item (L86–L88, L128–L130).",
+          "concept_note": "Connector guide to Stripe-originated invoices in NetSuite, including subscription changes, credit memos and unpaid invoice closure.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+          "start": 1798274581.001652,
+          "end": 1798274597.538645,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 16.5369930267334,
+          "bytes": 28735,
+          "usage": {
+            "input_tokens": 19786,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 205,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "95ff1afdbaeb032731d78c5c8672ae55de9c5accee638b397f2c30d8bacc597c",
+          "session_sha256": "dd4aab78356bdc72e17284564c2748919c45af6a1285dc622b9bdf86860799d3",
+          "answer_sha256": "dc544486661e1d4234844c03f0e3a9e0b9067507f808bcf376f5ef93513e57d9"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+          "attempt": 2,
+          "verdict": "approved",
+          "reason": "The full November 7 capture supports the candidate’s account of Stripe-originated invoices and distinguishes synchronization from collecting payments on NetSuite invoices. The summary accurately identifies Stripe, the connector and the implementation partner, preserves feature prerequisites and revenue recognition choices, and covers retry settings, closure exceptions, reopening limitations and the custom dunning date caveat. It makes no unsupported access, version or live availability claims. All five quotations match their cited passages. The reciprocal link correctly places the source under Sources in the proposed reconciliation concept and accurately describes its scope.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-stripe-invoices-netsuite"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+        "attempt": 2,
+        "source_page": "---\ntitle: \"Stripe — Invoices in NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite automatically synced invoices originating in Stripe Billing subscriptions or Stripe Invoicing into NetSuite. It covered accounting records for payments, refunds, subscription changes and unpaid invoices, separate from collecting payments on NetSuite invoices (L7–L16).\n\n## Key takeaways and detail locators\n\n- For each subscription billing period, the connector created a NetSuite invoice including product prices. When an invoice was paid, it created and applied a NetSuite customer payment. When a refund was initiated, it created a credit memo and customer refund and applied the memo to the refund to reverse cash and income (L9–L15).\n- Subscription changes left the initial Stripe and NetSuite invoices unchanged. Each invoice continued to generate revenue for its own billing period. The next cycle’s invoice included prorations and product changes. Upgrades charged the difference after allowing for unused time. Downgrades credited unused value to the Stripe customer balance without a refund. The connector recorded the credit applied to the next invoice with a credit memo, and excess credit carried forward (L16–L32).\n- For a yearly-to-monthly switch, the guide recommended a full refund, cancellation and replacement in Stripe to recognize no revenue on the original yearly subscription. For partial revenue recognition on the new monthly subscription, it described refunding only the prorated unused time before cancellation and replacement. It advised discussing a direct midterm change with the implementation partner (L36–L48).\n- The connector could ignore trial invoices whose lines were all zero. Syncing them required the implementation partner to enable `Sync trial invoices` in Stripe app settings. The connector still synced invoices with nonzero lines that netted to zero because those lines could affect the general ledger (L52–L58).\n- The guide supported but discouraged paying invoices with Stripe customer credit. A negative balance could cover part or all of an invoice. For multiple lines, the connector used `Stripe Customer Balance Item` because it could not allocate the credit by item. A positive balance below the invoice currency’s payment minimum could appear on the next invoice as `Stripe Customer Balance Debit Item`. An invoice below the minimum was not created in NetSuite (L62–L66).\n- Editing a Stripe invoice caused the connector to void the original NetSuite invoice with a credit memo and create a replacement. Because NetSuite did not allow negative invoices, Stripe represented a negative invoice as a zero-dollar invoice in NetSuite and applied the negative amount to the next invoice as a customer balance credit (L70–L74).\n- After a failed payment, the invoice remained unpaid in Stripe and open in NetSuite pending payment, voiding or an uncollectible designation. Stripe could be configured to mark the invoice uncollectible after all retries failed. A retry setting that canceled the subscription also marked the associated invoice uncollectible. Without automatic marking or another closing process, unpaid invoices remained open in NetSuite (L78–L84, L100–L113).\n- When an open, unpaid invoice on a past-due subscription was marked uncollectible, Stripe stopped collection and treated the subscription as paid for continuation purposes while its status remained `past_due`. By default, the connector closed the NetSuite invoice with a credit memo that reversed accounts receivable and posted to an income account. `Keep unpaid invoices open` disabled automatic closure. The connector did not support reopening invoices marked uncollectible in Stripe (L92–L104).\n- Closing credit memos normally used the original items’ revenue recognition schedules. The implementation partner could enable `Global item for unpaid invoices` in Stripe app settings to allow a separate bad debt item and a custom posting account. With that item, the original schedules were not copied (L117–L124).\n- The connector reported the dates Stripe recorded `paid`, `uncollectible` or `void`. Custom dunning could cause the invoice closing date to differ from Stripe’s date (L126).\n- One-time prices created with `price_data` were archived after use and mapped to the global `Stripe Item`. Shipping costs appeared on a NetSuite invoice line using the `Stripe Shipping` global item (L86–L88, L128–L130).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07|use-stripe-apps/netsuite/stripe-invoices-netsuite · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "The initial invoice continues to generate revenue during the specified billing period. The new invoice generates revenue during the new subscription period.",
+            "location": "L22"
+          },
+          {
+            "text": "The connector can either sync these trial period invoices into NetSuite or ignore them.",
+            "location": "L52"
+          },
+          {
+            "text": "Because of this, Stripe represents negative invoices as a zero-dollar invoice in NetSuite, with the negative amount applied on the next invoice as a customer balance credit.",
+            "location": "L74"
+          },
+          {
+            "text": "The connector doesn’t support reopening invoices marked as uncollectible in Stripe.",
+            "location": "L104"
+          },
+          {
+            "text": "If you use a unique global item to represent bad debt, the schedules from the original invoice aren’t copied to the credit memo.",
+            "location": "L124"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+              "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite]] — Connector guide to Stripe-originated invoices in NetSuite, including subscription changes, credit memos and unpaid invoice closure.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md",
+        "raw_sha256": "8ecd27d97e4f2a933419186f25cc5d50660d45a742ca1c658e3076dd2a01c2d9",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "The initial invoice continues to generate revenue during the specified billing period. The new invoice generates revenue during the new subscription period.",
+          "line": 22
+        },
+        {
+          "text": "The connector can either sync these trial period invoices into NetSuite or ignore them.",
+          "line": 52
+        },
+        {
+          "text": "Because of this, Stripe represents negative invoices as a zero-dollar invoice in NetSuite, with the negative amount applied on the next invoice as a customer balance credit.",
+          "line": 74
+        },
+        {
+          "text": "The connector doesn’t support reopening invoices marked as uncollectible in Stripe.",
+          "line": 104
+        },
+        {
+          "text": "If you use a unique global item to represent bad debt, the schedules from the original invoice aren’t copied to the credit memo.",
+          "line": 124
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-stripe-invoices-netsuite",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md",
+        "raw_sha256": "8ecd27d97e4f2a933419186f25cc5d50660d45a742ca1c658e3076dd2a01c2d9",
+        "complete_lines": [
+          1,
+          137
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-reconciliation.md",
+        "concept_sha256": "71ebe2d32800ee088f0ab8dbe923eee8f2ee674bb0e87090b2950e71ba216e50",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 2
+      }
+    }
+  },
+  "accepted": 2
+}

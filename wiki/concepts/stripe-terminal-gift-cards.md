@@ -26,6 +26,11 @@ tags: [stripe, terminal, gift-cards, closed-loop, readers]
 
 ## Sources
 
+- [[source-stripe-terminal-features-gift-cards]] — Terminal private preview guide for US SVS gift card reader operations, redemption, Connect settlement and sandbox testing.
+
+> [!warning] Contradiction
+> The guide’s SVS rules conflict with its activation instructions on inactive-card balance checks and with its reload example on `previous_balance` (L61–63, L77, L236–259). See [[source-stripe-terminal-features-gift-cards]].
+
 - [[source-stripe-api-terminal-readers-activate-gift-card]] — Activate Gift Card API capture.
 
 - [[source-stripe-api-terminal-readers-cashout-gift-card]] — Gift Card Cashout API capture.

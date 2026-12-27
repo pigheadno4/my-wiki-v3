@@ -7,6 +7,23 @@ tags: [stripe, money-management, treasury, api-v2]
 
 ## Overview
 
+- [[source-stripe-treasury-connect-moving-money-fund-a-financial-account]] — November 2026 Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.
+- [[source-stripe-treasury-connect-moving-money-out-of-outbound-payments]] — November 2026 Treasury for platforms v2 guide to Payout Intents and Outbound Payments, sender ownership, scheduling, failure recovery and regional verification.
+
+> [!warning] Contradiction
+> The guide lists `card` in the US USD table but requests `cards` in the push-to-card setup example (L263, L399–L413). See [[source-stripe-treasury-connect-moving-money-out-of-outbound-payments]].
+
+> [!warning] Contradiction
+> For US ACH payroll, the [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments|mixed-version guide]] uses `transaction_purpose` for v2 OutboundPayments on legacy v1 integrations. The [[source-stripe-treasury-connect-moving-money-out-of-outbound-payments|v2 guide]] uses `transaction_purpose` for Payout Intents and `purpose` for Outbound Payments. The November 7, 2026 captures leave the applicable OutboundPayment field unresolved.
+
+
+- [[source-stripe-treasury-connect-moving-money-out-of-outbound-transfers]] — November 2026 Treasury for platforms v2 guide to same-owner outbound transfers, financial address provisioning, regional payee verification and delivery options.
+
+> [!warning] Contradiction
+> The UK and EU examples showed credentials on pending non-live addresses despite instructions to retrieve and share credentials when active (L112–L162). The USD wire table estimated one business day, while the wire instructions described typical same-business-day completion (L39, L440–L442). See [[source-stripe-treasury-connect-moving-money-out-of-outbound-transfers]].
+
+- [[source-stripe-treasury-connect-moving-money-received-debits]] — November 2026 Treasury for platforms v2 preview guide to connected-account received debits, GB mandates, disputes and sandbox simulations.
+
 - [[source-stripe-money-management]] — Related navigation for the November 2026 Treasury product overview, covering account funding, transfers, third-party payments and embedded finance for Connect platforms.
 
 

@@ -29,6 +29,14 @@ Treasury Transactions represent changes to a FinancialAccount balance. The [[sou
 
 ## Related routes
 
+- [[source-stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions]] — Legacy v1 Treasury for platforms guide to financial account balances, platform reserve liability, transaction posting and entry finality.
+
+> [!warning] Contradiction
+> The legacy v1 guide described inbound_pending as always zero, yet its transaction and entry examples showed nonzero changes. See [[source-stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions]].
+
+- [[source-stripe-treasury-connect-transactions-statements]] — Treasury Connect guide to enabling and retrieving monthly financial account statements.
+- [[source-stripe-treasury-connect-transactions-working-with-transactions]] — Treasury for platforms v2 preview guide to retrieving connected-account transactions from thin events, tracing source flows and interpreting balance impacts by status.
+
 - [[source-stripe-api-balance-transactions-object]] — Balance transactions in the Stripe processing balance have a separate object.
 
 - [[stripe-financial-reporting]] — Financial Reporting runs generate report files through a separate API.

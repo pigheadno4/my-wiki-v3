@@ -1,0 +1,220 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-stripe-refunds-netsuite",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-refunds-netsuite",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-refunds-netsuite-2026-11-07.md",
+    "raw_sha256": "8b08f2755cb0d7ddc8d986ffd0dcfa26177bc4a4dce79fe1c87a8bb7c05d668a",
+    "raw_lines": 93,
+    "complete_lines": [
+      1,
+      93
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite-reconciliation",
+      "stripe-netsuite",
+      "stripe-netsuite-payments",
+      "stripe-app-integrations",
+      "stripe-refunds",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-terminal-refunds"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-refunds",
+      "source-stripe-apps",
+      "source-stripe-api-apps-installs",
+      "source-stripe-api-apps-installs-create",
+      "source-stripe-api-apps-installs-list"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-stripe-refunds-netsuite",
+          "start": 1798274501.311855,
+          "end": 1798274532.0438788,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 30.7320237159729,
+          "bytes": 20045,
+          "usage": {
+            "input_tokens": 17903,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 905,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "380d4080fb1ad2345635badbc486015790eef87375252bd84c10757650cec910",
+          "session_sha256": "ea46b2f116ee822339c10809af3d3c67c8e3d01bb6309e42d70e3718ae4673eb",
+          "answer_sha256": "73d91288fcc43b82ff0b2acb999a872ff28629b59fad08e7ca7d163375f7ebe8"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "If the charge applies to an invoice, the connector creates a credit memo and customer refund to represent the refund.",
+              "location": "L18"
+            },
+            {
+              "text": "The connector applies these payments immediately and considers them successful until proven failed.",
+              "location": "L32"
+            },
+            {
+              "text": "The connector automatically skips the refund during the reconciliation process.",
+              "location": "L53"
+            },
+            {
+              "text": "If the invoice contains a single item, the connector creates a credit memo using the single line item on the original invoice, and the refund amount.",
+              "location": "L71"
+            },
+            {
+              "text": "The `Stripe Refund Item` posts to your default income account.",
+              "location": "L86"
+            }
+          ],
+          "title": "Refunds in NetSuite",
+          "summary": "The November 7, 2026 guide described how the Stripe Connector for NetSuite synced Stripe refunds into NetSuite, selected accounting records according to how the payment was applied, and reconciled refunds to bank deposits.",
+          "details": "- For a refund issued through the Stripe API or Dashboard, the connector created a customer refund directly against an unapplied payment. For an invoice payment, it created a credit memo and customer refund, applying the memo to the refund rather than the invoice. It used the new invoice if the payment had been reassigned and omitted the memo if the payment had been removed from the invoice. Cash sales were unsupported. Stripe did not identify which invoice lines a refund covered. (L15–L28)\n- The connector immediately applied delayed-notification payments such as ACH Direct Debit and treated them as successful until failure. On failure, it unapplied the payment from the invoice and applied a NetSuite refund to the payment to reverse the ledger impact. The refund showed Stripe’s payment failure details. (L30–L39)\n- When a Stripe refund itself failed, the connector posted the reversed income amount to the **Refund failures** account configured in Account Mapping, falling back to **Income** if no account was configured. (L41–L43)\n- The implementation partner could set the account’s record sync start date to include historical transactions. For a transaction created before that date, the manual process required creating the refund in Stripe, creating a credit memo and customer refund in NetSuite, and reconciling the refund to the bank deposit manually because the connector skipped it. (L45–L53)\n- Alternatively, the implementation partner could enable `Summarize transactions before backfill` in Stripe app settings. After the refund was created in Stripe, the connector could represent it on the deposit using a single income account, without linking it to the original invoice or creating a credit memo or customer refund. The guide advised reviewing the accounting and technical implications with the partner. (L55–L57)\n- The connector posted `CustomerRefund` records to `Undeposited Funds`. Once Stripe included the refund in a payout, the connector linked it to a NetSuite deposit and moved the amount to cash. Stripe fee refunds appeared separately under `Other Deposits` on the deposit, outside `CustomerRefund` and `CreditMemo` records. (L59–L65)\n- For a partial refund on a single-item invoice, the credit memo used the original line item and refund amount. For multiple items, the connector used the non-inventory `Stripe Partial Refund Item` because it could not identify the affected lines. With revenue recognition enabled, that item used the configured schedule and deferred revenue account. (L67–L72)\n- The general credit memo default was to reuse original invoice items, reversing revenue in their original accounts. NetSuite did not allow a separate refund account per item. An implementation partner could enable **Global item for refund credit memos** to substitute `Stripe Refund Item`, allowing a specific posting account or avoiding inventory changes. The global item initially posted to the default income account. The connector preserved edits to the item’s account, name and other properties in NetSuite. (L74–L86)",
+          "concept_note": "Refund reconciliation guide covering payment application, failure handling, historical transactions, payout timing and credit memo item choices in NetSuite.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-stripe-refunds-netsuite",
+          "start": 1798274532.067698,
+          "end": 1798274547.6513312,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 15.583633184432983,
+          "bytes": 23568,
+          "usage": {
+            "input_tokens": 18772,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 171,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "34310e4cefff6b851d5be22a7c32e080bb236cebc3568d9311c2aec0e5da08cd",
+          "session_sha256": "4edb92ce875306e68737b649b7776eb9d7b716cde103ccf042b2d96f7c288634",
+          "answer_sha256": "48f55bf028babb81e2f25c2a0c7a246cc7fff4f87a7c1cb1657fdcb11a4f3d09"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-stripe-refunds-netsuite",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately describes the connector’s accounting decisions, distinguishes payment failures from refund failures, and preserves the sync cutoff, optional deposit summary, payout timing, and separate partial and global refund item rules. It correctly assigns configuration to the implementation partner and distinguishes Stripe actions from NetSuite records. The dated scope is clear, and the capture specifies no additional access or version restrictions. All five quotes match the supplied raw. The reciprocal link resolves to the assigned source and belongs under Sources in the reconciliation concept.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-stripe-refunds-netsuite"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-stripe-refunds-netsuite",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Refunds in NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/stripe-refunds-netsuite\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-stripe-refunds-netsuite-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite synced Stripe refunds into NetSuite, selected accounting records according to how the payment was applied, and reconciled refunds to bank deposits.\n\n## Key takeaways and detail locators\n\n- For a refund issued through the Stripe API or Dashboard, the connector created a customer refund directly against an unapplied payment. For an invoice payment, it created a credit memo and customer refund, applying the memo to the refund rather than the invoice. It used the new invoice if the payment had been reassigned and omitted the memo if the payment had been removed from the invoice. Cash sales were unsupported. Stripe did not identify which invoice lines a refund covered. (L15–L28)\n- The connector immediately applied delayed-notification payments such as ACH Direct Debit and treated them as successful until failure. On failure, it unapplied the payment from the invoice and applied a NetSuite refund to the payment to reverse the ledger impact. The refund showed Stripe’s payment failure details. (L30–L39)\n- When a Stripe refund itself failed, the connector posted the reversed income amount to the **Refund failures** account configured in Account Mapping, falling back to **Income** if no account was configured. (L41–L43)\n- The implementation partner could set the account’s record sync start date to include historical transactions. For a transaction created before that date, the manual process required creating the refund in Stripe, creating a credit memo and customer refund in NetSuite, and reconciling the refund to the bank deposit manually because the connector skipped it. (L45–L53)\n- Alternatively, the implementation partner could enable `Summarize transactions before backfill` in Stripe app settings. After the refund was created in Stripe, the connector could represent it on the deposit using a single income account, without linking it to the original invoice or creating a credit memo or customer refund. The guide advised reviewing the accounting and technical implications with the partner. (L55–L57)\n- The connector posted `CustomerRefund` records to `Undeposited Funds`. Once Stripe included the refund in a payout, the connector linked it to a NetSuite deposit and moved the amount to cash. Stripe fee refunds appeared separately under `Other Deposits` on the deposit, outside `CustomerRefund` and `CreditMemo` records. (L59–L65)\n- For a partial refund on a single-item invoice, the credit memo used the original line item and refund amount. For multiple items, the connector used the non-inventory `Stripe Partial Refund Item` because it could not identify the affected lines. With revenue recognition enabled, that item used the configured schedule and deferred revenue account. (L67–L72)\n- The general credit memo default was to reuse original invoice items, reversing revenue in their original accounts. NetSuite did not allow a separate refund account per item. An implementation partner could enable **Global item for refund credit memos** to substitute `Stripe Refund Item`, allowing a specific posting account or avoiding inventory changes. The global item initially posted to the default income account. The connector preserved edits to the item’s account, name and other properties in NetSuite. (L74–L86)\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-refunds-netsuite-2026-11-07|use-stripe-apps/netsuite/stripe-refunds-netsuite · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "If the charge applies to an invoice, the connector creates a credit memo and customer refund to represent the refund.",
+            "location": "L18"
+          },
+          {
+            "text": "The connector applies these payments immediately and considers them successful until proven failed.",
+            "location": "L32"
+          },
+          {
+            "text": "The connector automatically skips the refund during the reconciliation process.",
+            "location": "L53"
+          },
+          {
+            "text": "If the invoice contains a single item, the connector creates a credit memo using the single line item on the original invoice, and the refund amount.",
+            "location": "L71"
+          },
+          {
+            "text": "The `Stripe Refund Item` posts to your default income account.",
+            "location": "L86"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-stripe-refunds-netsuite",
+              "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-stripe-refunds-netsuite]] — Refund reconciliation guide covering payment application, failure handling, historical transactions, payout timing and credit memo item choices in NetSuite.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-refunds-netsuite-2026-11-07.md",
+        "raw_sha256": "8b08f2755cb0d7ddc8d986ffd0dcfa26177bc4a4dce79fe1c87a8bb7c05d668a",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "If the charge applies to an invoice, the connector creates a credit memo and customer refund to represent the refund.",
+          "line": 18
+        },
+        {
+          "text": "The connector applies these payments immediately and considers them successful until proven failed.",
+          "line": 32
+        },
+        {
+          "text": "The connector automatically skips the refund during the reconciliation process.",
+          "line": 53
+        },
+        {
+          "text": "If the invoice contains a single item, the connector creates a credit memo using the single line item on the original invoice, and the refund amount.",
+          "line": 71
+        },
+        {
+          "text": "The `Stripe Refund Item` posts to your default income account.",
+          "line": 86
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-stripe-refunds-netsuite",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-refunds-netsuite",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-refunds-netsuite-2026-11-07.md",
+        "raw_sha256": "8b08f2755cb0d7ddc8d986ffd0dcfa26177bc4a4dce79fe1c87a8bb7c05d668a",
+        "complete_lines": [
+          1,
+          93
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-stripe-refunds-netsuite.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-reconciliation.md",
+        "concept_sha256": "71ebe2d32800ee088f0ab8dbe923eee8f2ee674bb0e87090b2950e71ba216e50",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

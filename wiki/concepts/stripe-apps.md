@@ -87,6 +87,81 @@ Stripe’s November 2026 [[source-stripe-building-plugins|legacy plugin guide]] 
 
 ## Related
 
+- [[source-stripe-apps-embedded-apps-marketing-integrations]] — November 2026 embedded Mailchimp integration guide covering email automation, audience segmentation, Connect synchronization, billing and preview access requests.
+- [[source-stripe-apps-enable-local-network-access]] — November 2026 Stripe Apps troubleshooting guide covering local asset downloads for Dashboard previews, browser permissions and macOS network access.
+- [[source-stripe-apps-enable-sandbox-support]] — November 2026 public app guide to enabling general sandbox installs, configuring keys and webhooks, and testing before Marketplace review.
+- [[source-stripe-apps-events]] — November 2026 Stripe Apps webhook guide covering environment-specific endpoint setup, event permissions, versioned install notifications and local CLI testing.
+- [[source-stripe-apps-handling-modes]] — November 2026 Stripe Apps guide to installation environments, webhook routing by distribution, Marketplace sandbox trials and OAuth installation links.
+- [[source-stripe-apps-how-stripe-apps-work]] — November 2026 Stripe Apps architecture guide covering installation-specific access, webhook delivery and permission enforcement.
+
+> [!warning] Contradiction
+> The guide required both app and user permissions for UI extension calls but did not clarify whether actions beyond the user’s permissions were limited to the backend. See [[source-stripe-apps-how-stripe-apps-work]].
+
+- [[source-stripe-apps-install-links]] — November 2026 public app install links guide covering external testing, redirects, callback verification and connected-account requests.
+
+> [!warning] Contradiction
+> The guide used inconsistent redirect manifest field names and placed connected-account storage instructions immediately after a cancellation example that returned no account ID. See [[source-stripe-apps-install-links]].
+
+- [[source-stripe-apps-migrate-connect-extension]] — November 2026 Connect extension migration guide covering account selection, permission replacement, Marketplace review and continued OAuth onboarding.
+- [[source-stripe-apps-plugins-decide-migration]] — November 2026 plugin migration decision guide comparing Connect, Stripe Apps authentication methods and the limited manual restricted-key fallback.
+- [[source-stripe-apps-plugins-oauth]] — November 2026 plugin migration guide covering public OAuth 2.0 apps, environment-specific installation, previous-key deletion and payment security.
+
+> [!warning] Contradiction
+> The OAuth plugin migration guide specified older Stripe CLI and Node.js minimums and a different app creation command from the app creation tutorial. The discrepancy remained unresolved. See [[source-stripe-apps-plugins-oauth]].
+
+- [[source-stripe-apps-plugins-rak]] — November 2026 plugin migration guide covering restricted API key app setup, distribution-specific testing, existing-user migration and retirement of previous secret keys.
+- [[source-stripe-apps-post-install-actions]] — November 2026 Stripe Apps guide to manifest-driven post-install actions, default destinations and full-page routing limits.
+- [[source-stripe-apps-promote-app]] — November 2026 Marketplace app promotion guide covering post-review partner applications, Apps track benefits and badge usage requirements.
+- [[source-stripe-apps-publish-app]] — November 2026 developer guide to public Marketplace submission, OAuth installation links, review credentials and publication after approval.
+
+> [!warning] Contradiction
+> The publication guide gave different key-feature image limits and inconsistent instructions about whether reviewer credentials could require multi-factor authentication. See [[source-stripe-apps-publish-app]].
+
+- [[source-stripe-apps-reference-app-manifest]] — November 2026 Stripe Apps manifest reference covering v1 JSON, v2 YAML, migration, extension declarations, custom object versions and local overrides.
+
+> [!warning] Contradiction
+> The v1 CSP rules allowed only HTTPS, but the development example used HTTP localhost in `connect-src` without explaining an exception (L127, L409–413). See [[source-stripe-apps-reference-app-manifest]].
+
+- [[source-stripe-apps-reference-cli]] — November 2026 Stripe Apps CLI reference covering plugin setup, full-page app creation, local Dashboard development, configuration and upload for review.
+- [[source-stripe-apps-reference-permissions]] — November 2026 Stripe Apps permissions reference covering manifest and CLI management, object access, expansions and event subscriptions.
+
+> [!warning] Contradiction
+> The permissions table described read access for Account Links and Secrets despite listing only write permissions, and described write access for five resources with only read permissions listed. See [[source-stripe-apps-reference-permissions]].
+
+- [[source-stripe-apps-review-requirements]] — November 2026 Marketplace review checklist covering upgrade continuity, full-page app UX, secret handling and data-use restrictions.
+- [[source-stripe-apps-store-secrets]] — November 2026 Stripe Apps Secret Store guide covering prohibited data, permissions, scope limits, expiration and UI extension examples.
+
+> [!warning] Contradiction
+> The guide’s uploaded-app access statement at L23 conflicts with its own access restriction at L9 and the Secret Store family reference’s statement that other apps cannot view an app’s secrets. See [[source-stripe-apps-store-secrets]].
+
+- [[source-stripe-apps-test-app]] — November 2026 guide to external testing for public Stripe Apps, covering account eligibility, installation links, version updates and ending a test.
+- [[source-stripe-apps-upload-install-app]] — November 2026 developer guide to app uploads, account-specific sandbox testing, live installation and removal before Marketplace publication.
+- [[source-stripe-apps-versions-and-releases]] — November 2026 Stripe Apps developer guide to sandbox version selection, live releases, Marketplace review and reauthorization.
+
+- [[source-stripe-apps]] — November 2026 Stripe Apps overview covering developer use cases, private distribution, Marketplace publication and requests for private preview access.
+- [[source-stripe-apps-analytics]] — November 2026 public app analytics guide covering marketplace reports, metric calculations, data freshness and installation tracking.
+- [[source-stripe-apps-api-authentication]] — Stripe Apps authentication guide comparing platform keys, OAuth 2.0 and restricted API keys, with manifest settings and suggested use cases.
+- [[source-stripe-apps-api-authentication-managed-api-keys]] — November 2026 Stripe Apps developer preview guide to managed API key approval, creation, token delivery and lifecycle events.
+- [[source-stripe-apps-api-authentication-oauth]] — November 2026 Stripe Apps OAuth 2.0 guide covering installation, environment-specific code exchange and token rotation.
+
+> [!warning] Contradiction
+> The OAuth guide uses inconsistent redirect manifest field names and reverses the refresh exchange direction in its command introduction. See [[source-stripe-apps-api-authentication-oauth]].
+
+- [[source-stripe-apps-api-authentication-rak]] — November 2026 Stripe Apps guide to restricted API key authentication, installation, distribution-specific sandbox testing and key recovery.
+- [[source-stripe-apps-build-backend]] — November 2026 self-hosted backend guide covering signed UI requests, account-scoped API calls and webhook delivery by app distribution and install mode.
+- [[source-stripe-apps-create-app]] — November 2026 getting-started tutorial for creating and locally previewing a Customer details UI extension, with toolchain requirements and Marketplace publication restrictions.
+- [[source-stripe-apps-distribution-options]] — November 2026 Stripe Apps distribution guide covering Marketplace publication, team-only sharing, account limits and naming restrictions.
+
+> [!warning] Contradiction
+> The public manifest example used `Example App` despite the naming restriction on “app”. The guide did not clarify capitalization or explain the discrepancy. See [[source-stripe-apps-distribution-options]].
+
+- [[source-stripe-apps-embedded-apps]] — November 2026 private-preview integration guide for Connect app installation, viewport OAuth and transaction synchronization by charge type.
+
+> [!warning] Contradiction
+> The guide leaves the `fees_values` USD conversion and the discrepancy between `product_name` and `platform_product_name` unresolved. See [[source-stripe-apps-embedded-apps]].
+
+- [[source-stripe-apps-embedded-apps-accounting-integrations]] — November 2026 embedded accounting integrations guide covering QuickBooks Sync by Acodei and Xero synchronization, Connect flows, billing and preview access.
+
 - Company: [[stripe]]
 - Source: [[source-github-stripe-apps]]
 - History: [[changelog-github-stripe-apps]]

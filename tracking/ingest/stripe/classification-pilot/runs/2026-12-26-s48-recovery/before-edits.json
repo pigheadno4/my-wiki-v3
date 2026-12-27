@@ -1,0 +1,222 @@
+{
+  "rules": {
+    "rules/ingest.md": [
+      [
+        213,
+        226,
+        ""
+      ],
+      [
+        365,
+        375,
+        ""
+      ]
+    ],
+    "rules/psp/stripe.md": [
+      [
+        411,
+        445,
+        ""
+      ]
+    ],
+    "scripts/stripe_ingest_scheduler.py": [
+      [
+        4,
+        7,
+        ""
+      ],
+      [
+        23,
+        24,
+        ""
+      ],
+      [
+        48,
+        50,
+        ""
+      ],
+      [
+        64,
+        68,
+        ""
+      ],
+      [
+        71,
+        73,
+        ""
+      ],
+      [
+        118,
+        177,
+        "def run_role(cmd, cwd, prompt, *, deadline, poll=2):\n    \"\"\"Bound a single read-only child. Leave retry policy and evidence to its caller.\"\"\"\n    if min(deadline, poll) <= 0:\n        raise ValueError(\"Positive role deadline and poll interval required\")\n    end = time.monotonic() + deadline\n    with subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,\n                          stderr=subprocess.PIPE) as child:\n        try:\n            while True:\n"
+      ],
+      [
+        178,
+        189,
+        "                    out, err = child.communicate(prompt, timeout=min(poll, max(0, end - time.monotonic())))\n                except subprocess.TimeoutExpired as exc:\n                    prompt = None  # communicate retains pending input and buffered output\n                    if _capacity_error(exc.output):\n                        raise TimeoutError(\"capacity\") from exc\n                    if time.monotonic() >= end:\n                        raise TimeoutError(\"deadline\") from exc\n"
+      ],
+      [
+        190,
+        224,
+        "                if child.returncode and _capacity_error(out):\n                    raise TimeoutError(\"capacity\")\n                return subprocess.CompletedProcess(cmd, child.returncode, out, err)\n"
+      ],
+      [
+        225,
+        241,
+        "            if child.poll() is None:\n                child.kill()\n                child.communicate()\n"
+      ]
+    ],
+    "scripts/stripe_ingest_checks.py": [
+      [
+        10,
+        11,
+        "from stripe_ingest_coordinator import ConflictIndex, record_hash\n"
+      ],
+      [
+        171,
+        272,
+        ""
+      ],
+      [
+        281,
+        290,
+        "            for kind, subject, side, locations, attributes in _pairs(raw, body[\"details\"]):\n"
+      ],
+      [
+        292,
+        293,
+        "                    claim=\"\\n\".join(s for s in body[\"details\"].splitlines()\n                                    if (\"manual payout\" if kind == \"timing\" else \"payroll\") in s.lower()),\n                    capture_date=lines[1].removeprefix(\"<!-- Fetched: \").removesuffix(\" -->\"),\n"
+      ],
+      [
+        304,
+        316,
+        ""
+      ],
+      [
+        320,
+        321,
+        "            if group[\"kind\"] not in (\"timing\", \"request field\"):\n"
+      ],
+      [
+        326,
+        331,
+        "                if \"standard\" in attr:\n"
+      ],
+      [
+        340,
+        346,
+        "            question = (\"Check eligibility and distinguish conflicting standard estimates from overlapping \"\n                        \"instant windows.\" if group[\"kind\"] == \"timing\" else\n                        \"Check the version, operation and full ACH field path in each guide.\")\n"
+      ]
+    ]
+  },
+  "wiki": {
+    "wiki/companies/stripe.md": [
+      [
+        4,
+        5,
+        "source_count: 2161\n"
+      ],
+      [
+        3249,
+        3389,
+        ""
+      ]
+    ],
+    "wiki/concepts/stripe-dynamic-payment-methods.md": [
+      [
+        72,
+        77,
+        ""
+      ]
+    ],
+    "wiki/concepts/stripe-sdks.md": [
+      [
+        12,
+        14,
+        ""
+      ]
+    ],
+    "wiki/concepts/stripe-treasury.md": [
+      [
+        12,
+        15,
+        ""
+      ]
+    ],
+    "wiki/log.md": [
+      [
+        1,
+        5,
+        ""
+      ]
+    ],
+    "wiki/sources/source-stripe-api-versioning.md": [
+      [
+        7,
+        8,
+        ""
+      ],
+      [
+        11,
+        12,
+        "date_updated: 2026-12-21\n"
+      ],
+      [
+        13,
+        26,
+        ""
+      ],
+      [
+        87,
+        89,
+        ""
+      ]
+    ],
+    "wiki/sources/source-stripe-automatic-payment-methods.md": [
+      [
+        4,
+        5,
+        "date_updated: 2026-12-01\n"
+      ],
+      [
+        6,
+        7,
+        ""
+      ],
+      [
+        8,
+        9,
+        ""
+      ],
+      [
+        13,
+        29,
+        ""
+      ],
+      [
+        67,
+        69,
+        ""
+      ]
+    ],
+    "wiki/stripe-index.md": [
+      [
+        7277,
+        7417,
+        ""
+      ],
+      [
+        7418,
+        7426,
+        ""
+      ]
+    ],
+    "wiki/stripe-log.md": [
+      [
+        7,
+        13,
+        ""
+      ]
+    ]
+  }
+}

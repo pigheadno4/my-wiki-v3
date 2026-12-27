@@ -17,6 +17,38 @@ else:
     from validate_wiki import parse_frontmatter, split_frontmatter
 
 
+def navigation_parents(url, raw, owners):
+    """Suggest pinned (slug, text) owners for review, retaining all tied choices.
+
+    Look up exact ancestors without collapsing the child's own query identity.
+    Mobile SDK directories can describe UI choices under a separate URL tree.
+    """
+    parsed = urlsplit(url)
+    origin = "https://docs.stripe.com"
+    if parsed.scheme != "https" or parsed.netloc != "docs.stripe.com":
+        return []
+    path = parsed.path.rstrip("/")
+    if path in ("/sdks/android", "/sdks/ios", "/sdks/react-native"):
+        terms = [path.rsplit("/", 1)[1].replace("-", ""), "paymentsheet",
+                 "flowcontroller", "paymentelement"]
+
+        def covers_ui(text):
+            compact = normalize(text.split("\n## Related raw API references\n")[0]).replace(" ", "")
+            return all(term in compact for term in terms)
+
+        if covers_ui(raw):
+            matches = [slug for slug, page in owners.get(origin + "/payments/mobile", ())
+                       if covers_ui(page)]
+            if matches:
+                return list(dict.fromkeys(matches))
+
+    while "/" in path:
+        path = path.rsplit("/", 1)[0]
+        if path and (entries := owners.get(origin + path)):
+            return list(dict.fromkeys(slug for slug, _ in entries))
+    return []
+
+
 def subject(url: str) -> str | None:
     """Only these provider families have an unambiguous dedicated route."""
     parsed = urlsplit(url)

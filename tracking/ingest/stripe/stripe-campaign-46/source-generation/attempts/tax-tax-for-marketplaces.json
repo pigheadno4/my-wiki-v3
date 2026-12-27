@@ -1,0 +1,217 @@
+{
+  "order": {
+    "job_id": "tax-tax-for-marketplaces",
+    "canonical_url": "https://docs.stripe.com/tax/tax-for-marketplaces",
+    "raw_path": "raw/stripe-tax-tax-for-marketplaces-2026-11-07.md",
+    "raw_sha256": "8e2cf4c26097e8cbcae91230d62e3e1bc537ab4e68ccd15679e1657935c75642",
+    "raw_lines": 837,
+    "complete_lines": [
+      1,
+      837
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-tax",
+      "stripe-subscriptions",
+      "stripe-payment-links",
+      "stripe-tax-id-element",
+      "stripe-tax-reporting-forms",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-tax-connect",
+      "source-stripe-tax",
+      "source-stripe-tax-ai",
+      "source-stripe-api-tax-calculations-create",
+      "source-stripe-api-tax-calculations-retrieve",
+      "source-stripe-api-tax-codes-list"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "tax-tax-for-marketplaces",
+          "start": 1797948344.876267,
+          "end": 1797948391.194378,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 46.318110942840576,
+          "bytes": 102710,
+          "usage": {
+            "input_tokens": 41988,
+            "cached_input_tokens": 17792,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1255,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "e5241eca4e49e760f6b82857b7a191d541638cf6924ff5e63e6893439d726c06",
+          "session_sha256": "2665e72ec886db4d381634eb2d44bca002ae1434d8116b8adf2952abd55c59cc",
+          "answer_sha256": "29097cce4f1fbb184509a19f06fec7bbafd00ffa04d176ac7e14e8dc1e25f9c2"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Use this guide if your platform is responsible for collecting, filing, and reporting indirect taxes.",
+              "location": "L27"
+            },
+            {
+              "text": "We calculate taxes based on your platform’s head office location, preset tax code, and tax registrations. We don’t use the connected account information for tax purposes.",
+              "location": "L38"
+            },
+            {
+              "text": "We don’t recommend this charge type because the connected account controls refunds.",
+              "location": "L449"
+            },
+            {
+              "text": "After you implement it, Stripe automatically starts collecting tax in jurisdictions where you have an active registration.",
+              "location": "L542"
+            },
+            {
+              "text": "This option is best suited for transactions that don’t require currency exchange.",
+              "location": "L793"
+            }
+          ],
+          "title": "Tax for marketplaces",
+          "summary": "The November 7, 2026 guide covered Connect marketplaces responsible for collecting, filing and reporting indirect taxes. It explained how the platform configured tax collection, retained tax from connected-account proceeds and accessed reports for filing and remittance.",
+          "details": "- Marketplace facilitator or deemed seller status depended on the jurisdiction and business model. The guide directed operators to determine their responsibilities first and treated US 1099 reporting separately (L9–27).\n- Calculations used the platform’s head office, preset tax code and registrations. Connected-account tax status columns appeared empty in this model. Product classification was required, though a platform preset could suffice for a single category. The guide described automatic collection after integration in jurisdictions with active registrations (L35–56, L542).\n- For Payment Links, Checkout Sessions, Billing subscriptions and Invoicing, the guide excluded direct charges when the platform was liable. Destination charges and separate charges and transfers used `automatic_tax[liability][type]=self`. Destination charges identified the connected account in transfer data. Separate transfers used the charge ID as `source_transaction` and the connected account ID as `destination` (L64–184, L188–316, L318–439).\n- For one-time Payment Links and Checkout payments, the platform issuer setting `invoice_creation[invoice_data][issuer][type]=self` was optional when automatically sending invoices. Subscriptions through either interface called for `subscription_data[invoice_settings][issuer][type]=self`. Payment Links used top-level `transfer_data[destination]` for destination charges. Checkout nested it under `payment_intent_data` for payments and `subscription_data` for subscriptions (L72–99, L134–160, L196–225, L262–290).\n- Billing subscriptions specified `invoice_settings[issuer][type]=self` and standalone invoices specified `issuer[type]=self`. The guide said the issuer must always match the liable entity where invoice PDFs serve as tax instruments, citing the EU. Billing subscriptions with separate charges and transfers explicitly called for `on_behalf_of` set to the connected account ID. Billing destination charges, Invoicing, Payment Links and Checkout described the corresponding field as optional when the connected account was the settlement merchant (L79–99, L141–160, L203–225, L269–290, L328–366, L391–416).\n- For custom PaymentIntents, the guide discouraged direct charges because the connected account controlled refunds and needed to understand withholding to refund both parties correctly. Destination and separate-charge flows used the Tax Calculation’s `amount_total` as the payment amount and stored its ID in `metadata[tax_calculation]`. Both flows and off-Stripe payments required the platform to record tax transactions and account for refunds (L441–540).\n\n> [!warning] Contradiction\n> The concept’s general instruction to enable `automatic_tax` on a PaymentIntent does not describe this marketplace integration. The guide used a separate Tax Calculation, PaymentIntent metadata and explicit transaction recording and refund accounting (L451–525).\n\n- The platform had to retain collected tax for remittance. For Checkout and Payment Links destination charges, it could reverse the Session’s total tax using the transfer ID from the Charge and automate the reversal on `checkout.session.completed`. Separate transfers excluded tax and required a complete Session (L544–589).\n- For invoice destination charges, the platform could exclude tax from `transfer_data[amount]` or include it in `application_fee_amount` before finalization. Reversing the tax amount or making a separate transfer net of tax required a paid invoice (L599–657).\n- For subscription destination charges, the platform could preview the invoice tax before creation and set `transfer_data[amount_percent]` to exclude tax or `application_fee_percent` to retain it. Later cycles could use `invoice.created` to update flat amounts before finalization. Reversals and separate transfers used the latest invoice’s tax. Invoice and subscription reversal automation used `invoice.payment_succeeded` (L638–640, L667–742).\n- For PaymentIntent destination charges, the platform could exclude the applicable exclusive or inclusive tax from the transfer amount, include it in the application fee at creation, or reverse it after success using `payment_intent.succeeded`. Separate transfers excluded the applicable tax. Across these integrations, the guide described transfer reversals as best suited to transactions without currency exchange (L572, L640, L725, L752–810).\n- The platform could access Dashboard Tax Reporting or download itemized transactions for which it was liable through the Report API using `tax.transactions.itemized.2`. The 2022 interval was an example (L814–832).",
+          "concept_note": "November 2026 marketplace guide to platform tax liability, Connect charge types, withholding deadlines, refund responsibilities and itemized reporting.",
+          "warnings": [],
+          "concept_warning": "The concept’s general PaymentIntent automatic_tax instruction does not describe the marketplace guide’s separate Tax Calculation, metadata and explicit transaction recording and refund accounting (L451–525)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "tax-tax-for-marketplaces",
+          "start": 1797948391.202071,
+          "end": 1797948410.458478,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 19.256407022476196,
+          "bytes": 106948,
+          "usage": {
+            "input_tokens": 42940,
+            "cached_input_tokens": 17792,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 111,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "6b239182fd1501f37a0a95db1bd3985a761650592ee7b44e7d778cef070665a2",
+          "session_sha256": "ca6acb877d499b91bebad9e480fc37cd0641ba60e30701734b4541320e9418d6",
+          "answer_sha256": "9590ba237169b4cb535382562cd30337d8fb1a00cd144bc81d3c6111713172dc"
+        },
+        "result": {
+          "job_id": "tax-tax-for-marketplaces",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately preserves the platform-liable scope, charge-type restrictions, issuer and settlement merchant distinctions, refund responsibilities, withholding timing, currency-exchange qualification and reporting route. All five quotes match the supplied raw. The reciprocal Stripe Tax link and scoped PaymentIntent warning are supported and correctly placed.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "tax-tax-for-marketplaces"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "tax-tax-for-marketplaces",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Tax for marketplaces\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/tax-for-marketplaces\"\nraw_files:\n  - \"stripe-tax-tax-for-marketplaces-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## Overview\n\nThe November 7, 2026 guide covered Connect marketplaces responsible for collecting, filing and reporting indirect taxes. It explained how the platform configured tax collection, retained tax from connected-account proceeds and accessed reports for filing and remittance.\n\n## Key takeaways and detail locators\n\n- Marketplace facilitator or deemed seller status depended on the jurisdiction and business model. The guide directed operators to determine their responsibilities first and treated US 1099 reporting separately (L9–27).\n- Calculations used the platform’s head office, preset tax code and registrations. Connected-account tax status columns appeared empty in this model. Product classification was required, though a platform preset could suffice for a single category. The guide described automatic collection after integration in jurisdictions with active registrations (L35–56, L542).\n- For Payment Links, Checkout Sessions, Billing subscriptions and Invoicing, the guide excluded direct charges when the platform was liable. Destination charges and separate charges and transfers used `automatic_tax[liability][type]=self`. Destination charges identified the connected account in transfer data. Separate transfers used the charge ID as `source_transaction` and the connected account ID as `destination` (L64–184, L188–316, L318–439).\n- For one-time Payment Links and Checkout payments, the platform issuer setting `invoice_creation[invoice_data][issuer][type]=self` was optional when automatically sending invoices. Subscriptions through either interface called for `subscription_data[invoice_settings][issuer][type]=self`. Payment Links used top-level `transfer_data[destination]` for destination charges. Checkout nested it under `payment_intent_data` for payments and `subscription_data` for subscriptions (L72–99, L134–160, L196–225, L262–290).\n- Billing subscriptions specified `invoice_settings[issuer][type]=self` and standalone invoices specified `issuer[type]=self`. The guide said the issuer must always match the liable entity where invoice PDFs serve as tax instruments, citing the EU. Billing subscriptions with separate charges and transfers explicitly called for `on_behalf_of` set to the connected account ID. Billing destination charges, Invoicing, Payment Links and Checkout described the corresponding field as optional when the connected account was the settlement merchant (L79–99, L141–160, L203–225, L269–290, L328–366, L391–416).\n- For custom PaymentIntents, the guide discouraged direct charges because the connected account controlled refunds and needed to understand withholding to refund both parties correctly. Destination and separate-charge flows used the Tax Calculation’s `amount_total` as the payment amount and stored its ID in `metadata[tax_calculation]`. Both flows and off-Stripe payments required the platform to record tax transactions and account for refunds (L441–540).\n\n> [!warning] Contradiction\n> The concept’s general instruction to enable `automatic_tax` on a PaymentIntent does not describe this marketplace integration. The guide used a separate Tax Calculation, PaymentIntent metadata and explicit transaction recording and refund accounting (L451–525).\n\n- The platform had to retain collected tax for remittance. For Checkout and Payment Links destination charges, it could reverse the Session’s total tax using the transfer ID from the Charge and automate the reversal on `checkout.session.completed`. Separate transfers excluded tax and required a complete Session (L544–589).\n- For invoice destination charges, the platform could exclude tax from `transfer_data[amount]` or include it in `application_fee_amount` before finalization. Reversing the tax amount or making a separate transfer net of tax required a paid invoice (L599–657).\n- For subscription destination charges, the platform could preview the invoice tax before creation and set `transfer_data[amount_percent]` to exclude tax or `application_fee_percent` to retain it. Later cycles could use `invoice.created` to update flat amounts before finalization. Reversals and separate transfers used the latest invoice’s tax. Invoice and subscription reversal automation used `invoice.payment_succeeded` (L638–640, L667–742).\n- For PaymentIntent destination charges, the platform could exclude the applicable exclusive or inclusive tax from the transfer amount, include it in the application fee at creation, or reverse it after success using `payment_intent.succeeded`. Separate transfers excluded the applicable tax. Across these integrations, the guide described transfer reversals as best suited to transactions without currency exchange (L572, L640, L725, L752–810).\n- The platform could access Dashboard Tax Reporting or download itemized transactions for which it was liable through the Report API using `tax.transactions.itemized.2`. The 2022 interval was an example (L814–832).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-tax-for-marketplaces-2026-11-07|tax/tax-for-marketplaces · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Use this guide if your platform is responsible for collecting, filing, and reporting indirect taxes.",
+            "location": "L27"
+          },
+          {
+            "text": "We calculate taxes based on your platform’s head office location, preset tax code, and tax registrations. We don’t use the connected account information for tax purposes.",
+            "location": "L38"
+          },
+          {
+            "text": "We don’t recommend this charge type because the connected account controls refunds.",
+            "location": "L449"
+          },
+          {
+            "text": "After you implement it, Stripe automatically starts collecting tax in jurisdictions where you have an active registration.",
+            "location": "L542"
+          },
+          {
+            "text": "This option is best suited for transactions that don’t require currency exchange.",
+            "location": "L793"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "tax-tax-for-marketplaces",
+              "target_path": "wiki/concepts/stripe-tax.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-tax-tax-for-marketplaces]] — November 2026 marketplace guide to platform tax liability, Connect charge types, withholding deadlines, refund responsibilities and itemized reporting.\n\n> [!warning] Contradiction\n> The concept’s general PaymentIntent automatic_tax instruction does not describe the marketplace guide’s separate Tax Calculation, metadata and explicit transaction recording and refund accounting (L451–525). See [[source-stripe-tax-tax-for-marketplaces]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-tax-tax-for-marketplaces-2026-11-07.md",
+        "raw_sha256": "8e2cf4c26097e8cbcae91230d62e3e1bc537ab4e68ccd15679e1657935c75642",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Use this guide if your platform is responsible for collecting, filing, and reporting indirect taxes.",
+          "line": 27
+        },
+        {
+          "text": "We calculate taxes based on your platform’s head office location, preset tax code, and tax registrations. We don’t use the connected account information for tax purposes.",
+          "line": 38
+        },
+        {
+          "text": "We don’t recommend this charge type because the connected account controls refunds.",
+          "line": 449
+        },
+        {
+          "text": "After you implement it, Stripe automatically starts collecting tax in jurisdictions where you have an active registration.",
+          "line": 542
+        },
+        {
+          "text": "This option is best suited for transactions that don’t require currency exchange.",
+          "line": 793
+        }
+      ],
+      "input": {
+        "job_id": "tax-tax-for-marketplaces",
+        "canonical_url": "https://docs.stripe.com/tax/tax-for-marketplaces",
+        "raw_path": "raw/stripe-tax-tax-for-marketplaces-2026-11-07.md",
+        "raw_sha256": "8e2cf4c26097e8cbcae91230d62e3e1bc537ab4e68ccd15679e1657935c75642",
+        "complete_lines": [
+          1,
+          837
+        ],
+        "target": "wiki/sources/source-stripe-tax-tax-for-marketplaces.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-tax.md",
+        "concept_sha256": "4f61ccbc891f7c3022bd85c7cc1a374c8cb46c063ad3734035eba9ada2221fbb",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

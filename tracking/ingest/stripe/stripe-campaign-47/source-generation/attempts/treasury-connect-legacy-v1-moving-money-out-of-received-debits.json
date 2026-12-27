@@ -1,0 +1,227 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-moving-money-out-of-received-debits",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/received-debits",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07.md",
+    "raw_sha256": "714887937777204fa4bba4a5f0640f30f81802c87afcb477bb47c6483e83ec9e",
+    "raw_lines": 149,
+    "complete_lines": [
+      1,
+      149
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-money-movement",
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-api-treasury-received-debits",
+      "source-stripe-api-treasury-received-debits-object",
+      "source-stripe-api-treasury-received-debits-test-mode-create",
+      "source-stripe-api-treasury-received-credits",
+      "source-stripe-connect-account-debits"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-received-debits",
+          "start": 1798262041.009571,
+          "end": 1798262091.9048169,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 50.89524579048157,
+          "bytes": 34440,
+          "usage": {
+            "input_tokens": 21360,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 946,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "8163ced51c65291e4709c76729ba174fe535cd7474672e7efe33bdefee6de889",
+          "session_sha256": "5cc5eb4d88abce3251a7e7cb1c82eb333dd0e28f53859f40383f2c80e10e9be5",
+          "answer_sha256": "19515d976c789c6741fa34ff9b1d2a5d3682626e17a05634ca005b6dc5d05421"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "If there are insufficient funds in the account, the `ReceivedDebit` fails in most cases.",
+              "location": "L19"
+            },
+            {
+              "text": "// Transaction created by the ReceivedDebit. Only set for succeeded ReceivedDebits.",
+              "location": "L104"
+            },
+            {
+              "text": "In [sandboxes](https://docs.stripe.com/sandboxes.md), use `POST /v1/test_helpers/treasury/received_debits` to simulate `ReceivedDebit` creation.",
+              "location": "L137"
+            },
+            {
+              "text": "When you receive a `treasury.received_debit.created` event, inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return.",
+              "location": "L149"
+            }
+          ],
+          "title": "Moving money using ReceivedDebit objects",
+          "summary": "The November 7, 2026 Treasury for platforms legacy v1 guide described how externally initiated withdrawals from a financial account created ReceivedDebits and how webhooks could identify late returns of previously successful InboundTransfers. It warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L9–L19, L139–L149).",
+          "details": "- Examples included Stripe Issuing card spending, ACH debits into an external account and top-ups from a platform’s financial account into its own Stripe Payments balance. In live mode, integrations observed creation through webhooks and could not create ReceivedDebits directly. Insufficient funds caused failure in most cases (L13–L19, L137).\n- Stripe emitted `treasury.received_debit.created` on creation. For a late return, the original InboundTransfer retained `succeeded` while `returned` changed to `true`. The guide instructed recipients to inspect `linked_flows.inbound_transfer` and retrieve the InboundTransfer if an ID was present to match the debit to the original transfer (L139–L149).\n- The guide documented retrieval by ID with optional `expand[]` values (L21–L31). The debit-specific description said `transaction` was set only for successful ReceivedDebits (L104–L105). The earlier status comment referred to ReceivedCredits (L46–L49). Reversal restrictions, the deadline and the link to a DebitReversal appeared in the response example (L87–L96).\n- `GET /v1/treasury/received_debits` required `financial_account` and allowed an optional `status` filter of `succeeded` or `failed` alongside standard list parameters (L109–L121).\n- In sandboxes, `POST /v1/test_helpers/treasury/received_debits` simulated a third-party debit. The guide specified the sending account in `financial_account`, `network` set to `ach` and optional `source_details.aba`. It said test debits failed when available funds were insufficient (L135–L137).\n\n> [!warning] Contradiction\n> The response example used `linked_flows.returns_flow` for the InboundTransfer ID (L91–L96), while the late-return instructions used `linked_flows.inbound_transfer` (L149). The guide did not resolve which field to use. It also described the list example as retrieving the last successful debit, but the request supplied `limit=1` and `ending_before` without `status=succeeded` (L124–L133).",
+          "concept_note": "November 2026 Treasury for platforms legacy v1 ReceivedDebit guide covering withdrawal webhooks, late InboundTransfer returns and sandbox simulation.",
+          "warnings": [
+            "The general insufficient-funds statement was qualified with “in most cases” (L19), while the sandbox instructions described failure categorically and compared it with live mode (L137).",
+            "The status comment named ReceivedCredits (L46–L48). The debit-specific Transaction description appeared at L104–L105."
+          ],
+          "concept_warning": "The legacy v1 guide used different linked-flow fields for the original InboundTransfer (L91–L96, L149) and omitted the success filter from a list example described as returning the last successful debit (L124–L133)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-received-debits",
+          "start": 1798262091.90896,
+          "end": 1798262125.1174421,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 33.20848202705383,
+          "bytes": 36766,
+          "usage": {
+            "input_tokens": 22092,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 149,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "f8ff9309c4ae0654356ff73c74f884510c5afe1f76cec7e2a17b3a1a201d2632",
+          "session_sha256": "74d61b274a50c741dab7c26bd45d3d780493855d3f32a0811a5fa0d93f0976f2",
+          "answer_sha256": "88a1a472bc0963aa65c44b5b441508e005279b9149a71011cd46b7ae73edc000"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-moving-money-out-of-received-debits",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately covers the legacy v1 warning, live and sandbox distinctions, qualified insufficient-funds behavior, and webhook procedure for matching late returns. It preserves both documented contradictions and correctly distinguishes the ReceivedCredits comment from the debit-specific transaction description. All five quotes match the supplied raw. The proposed concept update makes the guide discoverable at the approved destination and links back to the correct source.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-moving-money-out-of-received-debits"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-received-debits",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Moving money using ReceivedDebit objects\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms legacy v1 guide described how externally initiated withdrawals from a financial account created ReceivedDebits and how webhooks could identify late returns of previously successful InboundTransfers. It warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L9–L19, L139–L149).\n\n## Key takeaways and detail locators\n\n- Examples included Stripe Issuing card spending, ACH debits into an external account and top-ups from a platform’s financial account into its own Stripe Payments balance. In live mode, integrations observed creation through webhooks and could not create ReceivedDebits directly. Insufficient funds caused failure in most cases (L13–L19, L137).\n- Stripe emitted `treasury.received_debit.created` on creation. For a late return, the original InboundTransfer retained `succeeded` while `returned` changed to `true`. The guide instructed recipients to inspect `linked_flows.inbound_transfer` and retrieve the InboundTransfer if an ID was present to match the debit to the original transfer (L139–L149).\n- The guide documented retrieval by ID with optional `expand[]` values (L21–L31). The debit-specific description said `transaction` was set only for successful ReceivedDebits (L104–L105). The earlier status comment referred to ReceivedCredits (L46–L49). Reversal restrictions, the deadline and the link to a DebitReversal appeared in the response example (L87–L96).\n- `GET /v1/treasury/received_debits` required `financial_account` and allowed an optional `status` filter of `succeeded` or `failed` alongside standard list parameters (L109–L121).\n- In sandboxes, `POST /v1/test_helpers/treasury/received_debits` simulated a third-party debit. The guide specified the sending account in `financial_account`, `network` set to `ach` and optional `source_details.aba`. It said test debits failed when available funds were insufficient (L135–L137).\n\n> [!warning] Contradiction\n> The response example used `linked_flows.returns_flow` for the InboundTransfer ID (L91–L96), while the late-return instructions used `linked_flows.inbound_transfer` (L149). The guide did not resolve which field to use. It also described the list example as retrieving the last successful debit, but the request supplied `limit=1` and `ending_before` without `status=succeeded` (L124–L133).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07|treasury/connect/legacy/v1/moving-money/out-of/received-debits · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "If there are insufficient funds in the account, the `ReceivedDebit` fails in most cases.",
+            "location": "L19"
+          },
+          {
+            "text": "// Transaction created by the ReceivedDebit. Only set for succeeded ReceivedDebits.",
+            "location": "L104"
+          },
+          {
+            "text": "In [sandboxes](https://docs.stripe.com/sandboxes.md), use `POST /v1/test_helpers/treasury/received_debits` to simulate `ReceivedDebit` creation.",
+            "location": "L137"
+          },
+          {
+            "text": "When you receive a `treasury.received_debit.created` event, inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return.",
+            "location": "L149"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-moving-money-out-of-received-debits",
+              "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+              "update_kind": "durable_fact",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits]] — November 2026 Treasury for platforms legacy v1 ReceivedDebit guide covering withdrawal webhooks, late InboundTransfer returns and sandbox simulation.\n\n> [!warning] Contradiction\n> The legacy v1 guide used different linked-flow fields for the original InboundTransfer (L91–L96, L149) and omitted the success filter from a list example described as returning the last successful debit (L124–L133). See [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The general insufficient-funds statement was qualified with “in most cases” (L19), while the sandbox instructions described failure categorically and compared it with live mode (L137).",
+                "The status comment named ReceivedCredits (L46–L48). The debit-specific Transaction description appeared at L104–L105."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07.md",
+        "raw_sha256": "714887937777204fa4bba4a5f0640f30f81802c87afcb477bb47c6483e83ec9e",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "If there are insufficient funds in the account, the `ReceivedDebit` fails in most cases.",
+          "line": 19
+        },
+        {
+          "text": "// Transaction created by the ReceivedDebit. Only set for succeeded ReceivedDebits.",
+          "line": 104
+        },
+        {
+          "text": "In [sandboxes](https://docs.stripe.com/sandboxes.md), use `POST /v1/test_helpers/treasury/received_debits` to simulate `ReceivedDebit` creation.",
+          "line": 137
+        },
+        {
+          "text": "When you receive a `treasury.received_debit.created` event, inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return.",
+          "line": 149
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-received-debits",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/received-debits",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07.md",
+        "raw_sha256": "714887937777204fa4bba4a5f0640f30f81802c87afcb477bb47c6483e83ec9e",
+        "complete_lines": [
+          1,
+          149
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-money-movement.md",
+        "concept_sha256": "24d42c18666919ece543eb52ef402092624e2b308cf2dd8876aea0bb29095798",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

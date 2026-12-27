@@ -2,13 +2,31 @@
 title: "Stripe: Manage Default Payment Methods in the Dashboard"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-12-01
+date_updated: 2026-12-26
 original_format: webpage
+canonical_url: "https://docs.stripe.com/upgrades/manage-payment-methods"
 raw_files:
+  - "stripe-upgrades-manage-payment-methods-2026-11-07.md"
   - "stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07.md"
   - "stripe-automatic-payment-methods-2025.md"
 tags: [stripe, payment-methods, dynamic-payment-methods, payment-intents, automatic-payment-methods]
 ---
+
+## November 2026 · upgrades/manage-payment-methods
+
+The November 7, 2026 upgrade guide described the August 16, 2023 change to Dashboard-managed payment methods for PaymentIntents and SetupIntents and explained how confirmation requirements varied by integration.
+
+- The guide described the earlier card-only default and the newer default of eligible Dashboard-managed methods in terms of omitting `payment_method_types` at creation. The historical changelog separately qualified the earlier default by omission of both `payment_method_types` and `automatic_payment_methods`. For PaymentIntent creation, the guide said `automatic_payment_methods.enabled` defaulted to `true` (L9–L13, L31–L33).
+- Stripe recommended migrating Card Element or individual payment method Elements to the Payment Element. Existing Stripe.js confirmation flows could continue unchanged. Stripe recommended providing `return_url` to support redirect-based methods (L27–L29, L42–L46).
+- Server-side confirmation required `return_url` unless a documented alternative applied. The API section allowed existing PaymentIntent confirmations with `off_session=true` to continue unchanged. It gave no such exception for SetupIntents (L135–L149, L178–L194).
+- For either Intent, setting `automatic_payment_methods.allow_redirects` to `never` at creation removed the confirmation URL requirement while retaining Dashboard management and excluding methods that required redirects (L149–L160, L194–L205).
+- Both confirmation sections described creating either Intent with `allowed_payment_method_types` as another way to remove the URL requirement. This option prevented Dashboard management. Both examples showed a card-only PaymentIntent (L162–L172, L207–L217).
+- The guide described an API upgrade without integration code changes for Checkout and Payment Links. It documented Checkout support for Apple Pay and Google Pay without integration changes, without specifying wallet defaults or filtering rules (L17–L21, L174–L176).
+
+> [!warning] Contradiction
+> The May 1, 2026 guide named `payment_method_types` for the explicit-list confirmation alternative. The November guide named `allowed_payment_method_types` in both confirmation sections while retaining `payment_method_types` in its creation-default explanation (L9–L13, L162–L172, L207–L217). The captures do not establish when or whether the API field changed.
+
+- [[stripe]]
 
 ## Summary
 
@@ -46,6 +64,8 @@ The `2023-08-16` API release enabled Dashboard-managed `automatic_payment_method
 See [[stripe-dynamic-payment-methods]] for migration routes and [[source-stripe-api-payment-intents-confirm|PaymentIntent Confirm]] and [[source-stripe-api-setup-intents-confirm|SetupIntent Confirm]] for the separate endpoint references.
 
 ## Raw Sources
+
+- [[raw/stripe-upgrades-manage-payment-methods-2026-11-07|upgrades/manage-payment-methods · 2026-11-07]]
 
 - [[raw/stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07|Automatic payment methods and Intent confirmation, API 2023-08-16]]
 - [[stripe-automatic-payment-methods-2025]] — verbatim webpage content (upgrade paths with Node.js/JS/React code examples)

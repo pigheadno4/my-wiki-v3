@@ -57,3 +57,12 @@ Overview of offline payment support: supported payment methods, readers, and fea
 ## Raw Sources
 
 - [[stripe-terminal-offline-payments-2025]] — verbatim offline payments overview
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-features-operate-offline-overview-2026-11-07|terminal/features/operate-offline/overview · 2026-11-07]] — Stripe Terminal offline payments overview for Mobile readers, Smart readers and Tap to Pay readers.
+  - Mobile readers `?reader-type=bluetooth` (uncollected)
+  - Smart readers `?reader-type=internet` (uncollected)
+  - Tap to Pay readers `?reader-type=tap-to-pay` (uncollected)

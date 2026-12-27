@@ -30,3 +30,11 @@ The November 7, 2026 [[stripe|Stripe]] API family describes a Tax Registration a
 ## Raw Sources
 
 - [[raw/stripe-api-tax-registrations-2026-11-07|Tax Registrations API family, captured 2026-11-07]]
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-tax-registrations-api-2026-11-07|tax/registrations-api · 2026-11-07]] — Registrations API guide for adding, scheduling, and checking active tax registrations for Connect platform and Direct usage.
+  - Connect platform `?tax-integration=connect-platform` (uncollected)
+  - Direct usage `?tax-integration=direct` (uncollected)

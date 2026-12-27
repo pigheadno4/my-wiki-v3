@@ -11,6 +11,9 @@ tags: [stripe, api-v1, stripe-tax, tax-registrations]
 
 ## Overview
 
+> [!warning] Contradiction
+> The registration guide referred to deleting and re-adding an active registration (L69), while the Tax Registrations Update API entry described deletion as prohibited. The guide documented expiration and a new registration for temporary stops (L54–67). See [[source-stripe-tax-registering]] for the November 7, 2026 evidence.
+
 The November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/tax/registrations/{id}` for a [[stripe-tax|Tax Registration]]. It requires the registration ID and returns a Tax Registration. The reference says a registration cannot be deleted after creation. Set `expires_at` to end it (raw lines 5–18 and 41–54).
 
 Optional `active_from` and `expires_at` each accept `now` or a Unix timestamp in seconds. `expires_at` is when the registration stops being active. The reference says a registration with no expiry stays active indefinitely, and leaves how to clear an existing expiry unspecified (raw lines 46–50).

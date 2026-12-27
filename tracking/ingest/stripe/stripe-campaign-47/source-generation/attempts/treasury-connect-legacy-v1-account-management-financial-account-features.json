@@ -1,0 +1,235 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-account-management-financial-account-features",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-financial-account-features-2026-11-07.md",
+    "raw_sha256": "1ece4b8405d61029e8f70275e6ac0b2900be7e16fcdb0a980e0f77cc60e3604f",
+    "raw_lines": 379,
+    "complete_lines": [
+      1,
+      379
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-money-movement",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers",
+      "stripe-financial-reporting"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-api-treasury-financial-account-features",
+      "source-stripe-api-treasury-financial-account-features-object",
+      "source-stripe-api-treasury-financial-account-features-update",
+      "source-stripe-connect-supported-embedded-components-account-management"
+    ],
+    "historical_candidates": [
+      {
+        "prior_url": "https://docs.stripe.com/api/treasury/financial_account_features",
+        "prior_raw": "raw/stripe-api-treasury-financial-account-features-2026-11-07.md",
+        "possible_sources": [
+          "wiki/sources/source-stripe-api-treasury-financial-account-features.md"
+        ]
+      }
+    ],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-financial-account-features",
+          "start": 1798261751.6022232,
+          "end": 1798261819.127708,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 67.52548480033875,
+          "bytes": 39950,
+          "usage": {
+            "input_tokens": 22844,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1334,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "68b45ef1125963fce29b4a19b74b1b7e0082f42e37596b8696083b18a6cec6b7",
+          "session_sha256": "68bbdc2dcdfb30d605358d76cc7726a676b5ee1ac3b53d8e0c2b307184c2fb91",
+          "answer_sha256": "4688f99dc76c411e80b0d6c8642982c79384ac96d5029b4e81f7ace4626ab33f"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+              "location": "L45"
+            },
+            {
+              "text": "A feature can remain in this state for up to 30 minutes while Stripe communicates with external systems.",
+              "location": "L151"
+            },
+            {
+              "text": "Restricting inbound flows for the `financial_addresses.aba` feature doesn’t block inbound wires.",
+              "location": "L323"
+            },
+            {
+              "text": "This un-restricts the feature on all of the account’s financial accounts.",
+              "location": "L370"
+            }
+          ],
+          "title": "Treasury for platforms legacy v1 financial account features",
+          "summary": "The November 7, 2026 guide described how platforms requested, monitored, removed and restricted features on connected accounts’ legacy v1 Treasury financial accounts. Stripe warned against building new v1 integrations and directed readers to Treasury for platforms v2 (L9–L19).",
+          "details": "- The guide said the Accounts v2 API did not support Treasury and Issuing workflows. For accounts created with Accounts v2, platforms could use Accounts v1 to manage the `treasury` and `card_issuing` capabilities (L13–L17).\n- Connected accounts needed `transfers` requested or active before requesting `treasury`. The feature matrix required active `card_issuing` for card creation and active `treasury` for the other listed features. ACH inbound transfers, outbound payments and outbound transfers also required `us_bank_account_ach_payments` (L19–L39).\n- `deposit_insurance` requested FDIC insurance eligibility. An active ABA address could receive ACH, wire or RTP credits and accept external bank debits. ACH inbound transfers funded the financial account by debiting an external US bank account. Both financial accounts needed `intra_stripe_flows` enabled for outbound payments over the `stripe` network (L32–L35).\n- Same-day ACH was a limited private preview. Platforms could request access through treasury-support@stripe.com. Calls including same-day ACH parameters returned an error until access was granted. Each of the three listed flows required both its base `.ach` feature and its `.ach.same_day` feature, along with `treasury` and `us_bank_account_ach_payments` (L41–L53).\n- Platforms could request features at creation or use `POST /v1/treasury/financial_accounts/:id/features` later. Setting a feature’s `requested` field to `false` removed it. A successful removal returned the updated Features object (L55–L83, L194–L205).\n- Activation required a request and completion of connected-account onboarding verification. Card issuing could activate immediately. ABA activation was asynchronous and could remain `pending` with code `activating` for up to 30 minutes. Activation created the financial address and triggered `treasury.financial_account.features_status_updated` (L85–L110, L118–L151).\n- The guide described an expanded account retrieval, but its curl example supplied `expand[]` and `supported_currencies[]` as body fields at the collection URL without an account ID or explicit GET. The example said the full ABA account number was returned only when expanded. It did not establish an unambiguous retrieval request (L153–L163, L174–L184).\n- `GET /v1/treasury/financial_accounts/:id/features` distinguished `requested` from `status` and `status_details`. Pending could mean activation or outstanding verification. Restricted states included overdue requirements, rejection, platform restrictions, closure and other restrictions. The table mapped applicable resolutions to providing information, contacting Stripe or removing a restriction (L207–L221, L243–L254).\n- Platforms could restrict inbound flows, outbound flows or both through `platform_restrictions`. Restrictions could affect only part of a feature. The table said inbound restrictions blocked ABA ACH credits but allowed inbound wires, while outbound restrictions blocked ABA debits. An ABA restriction at creation delayed address creation until lifted (L258–L267, L287–L289, L321–L341).\n- The table mapped intra-Stripe restrictions to receiving or sending payments according to direction. Outbound restrictions disabled the listed ACH and US domestic wire outbound payments and transfers. The table listed neither direction as applicable to card issuing or deposit insurance (L329–L339).\n\n> [!warning] Contradiction\n> The outbound-only example kept `inbound_transfers.ach` active, but the accompanying prose called it restricted. The table attributed disabling it to inbound restrictions only. The subsequent ABA feature example named `inbound_flows` despite the preceding outbound-only example. The guide did not reconcile these examples (L275–L285, L299–L312, L333–L334).\n\n- Stripe could restrict features for elevated fraud risk. For those interventions, the guide described a Connect Dashboard **Turn on** action that lifted the selected feature’s restriction across all financial accounts belonging to the affected connected account (L343–L370).\n- A feature request could trigger `account.updated` with new requirements pending verification. `treasury.financial_account.features_status_updated` reflected changes to the active, pending or restricted feature lists. Because events could arrive twice or out of order, the guide advised comparing local state with the latest feature state before acting on a transition (L372–L379).",
+          "concept_note": "November 2026 legacy Treasury for platforms v1 guide to connected-account capability prerequisites, feature activation, directional restrictions and webhook reconciliation.",
+          "warnings": [
+            "The expanded ABA retrieval example used the collection URL with body fields and no explicit GET or account ID (L153–L160).",
+            "The restriction examples disagreed about inbound ACH transfers and the direction of the ABA restriction (L275–L285, L312, L334)."
+          ],
+          "concept_warning": "The legacy guide’s outbound-only example and prose disagreed on whether inbound ACH transfers remained active. Its subsequent ABA example cited an inbound restriction (L275–L285, L312, L334)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-financial-account-features",
+          "start": 1798261819.132432,
+          "end": 1798261866.227922,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 47.09548997879028,
+          "bytes": 44602,
+          "usage": {
+            "input_tokens": 23965,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 154,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "f7aa7eef06ac9c1817cb17670ae0ac2b74b338e66cc9166a0de789e02b7e2d53",
+          "session_sha256": "bbd00e51e04dae28c3013c886c063abf0e8052a1e35c9a25420b868752bf0f52",
+          "answer_sha256": "ca069d110fb90a41025614fccc34b7ecbc9d59c907410a41d87a117d15cc7112"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-account-management-financial-account-features",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately summarizes the complete November snapshot, preserves the legacy and Accounts v2 warnings, and identifies the ambiguous retrieval example and conflicting restriction examples without inferring a resolution. The five quotes match the supplied raw. The proposed concept update is relevant, accurately qualified and links to the assigned source.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-account-management-financial-account-features"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-account-management-financial-account-features",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Treasury for platforms legacy v1 financial account features\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-account-management-financial-account-features-2026-11-07.md\"\ntags: [stripe, treasury-financial-accounts]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how platforms requested, monitored, removed and restricted features on connected accounts’ legacy v1 Treasury financial accounts. Stripe warned against building new v1 integrations and directed readers to Treasury for platforms v2 (L9–L19).\n\n## Key takeaways and detail locators\n\n- The guide said the Accounts v2 API did not support Treasury and Issuing workflows. For accounts created with Accounts v2, platforms could use Accounts v1 to manage the `treasury` and `card_issuing` capabilities (L13–L17).\n- Connected accounts needed `transfers` requested or active before requesting `treasury`. The feature matrix required active `card_issuing` for card creation and active `treasury` for the other listed features. ACH inbound transfers, outbound payments and outbound transfers also required `us_bank_account_ach_payments` (L19–L39).\n- `deposit_insurance` requested FDIC insurance eligibility. An active ABA address could receive ACH, wire or RTP credits and accept external bank debits. ACH inbound transfers funded the financial account by debiting an external US bank account. Both financial accounts needed `intra_stripe_flows` enabled for outbound payments over the `stripe` network (L32–L35).\n- Same-day ACH was a limited private preview. Platforms could request access through treasury-support@stripe.com. Calls including same-day ACH parameters returned an error until access was granted. Each of the three listed flows required both its base `.ach` feature and its `.ach.same_day` feature, along with `treasury` and `us_bank_account_ach_payments` (L41–L53).\n- Platforms could request features at creation or use `POST /v1/treasury/financial_accounts/:id/features` later. Setting a feature’s `requested` field to `false` removed it. A successful removal returned the updated Features object (L55–L83, L194–L205).\n- Activation required a request and completion of connected-account onboarding verification. Card issuing could activate immediately. ABA activation was asynchronous and could remain `pending` with code `activating` for up to 30 minutes. Activation created the financial address and triggered `treasury.financial_account.features_status_updated` (L85–L110, L118–L151).\n- The guide described an expanded account retrieval, but its curl example supplied `expand[]` and `supported_currencies[]` as body fields at the collection URL without an account ID or explicit GET. The example said the full ABA account number was returned only when expanded. It did not establish an unambiguous retrieval request (L153–L163, L174–L184).\n- `GET /v1/treasury/financial_accounts/:id/features` distinguished `requested` from `status` and `status_details`. Pending could mean activation or outstanding verification. Restricted states included overdue requirements, rejection, platform restrictions, closure and other restrictions. The table mapped applicable resolutions to providing information, contacting Stripe or removing a restriction (L207–L221, L243–L254).\n- Platforms could restrict inbound flows, outbound flows or both through `platform_restrictions`. Restrictions could affect only part of a feature. The table said inbound restrictions blocked ABA ACH credits but allowed inbound wires, while outbound restrictions blocked ABA debits. An ABA restriction at creation delayed address creation until lifted (L258–L267, L287–L289, L321–L341).\n- The table mapped intra-Stripe restrictions to receiving or sending payments according to direction. Outbound restrictions disabled the listed ACH and US domestic wire outbound payments and transfers. The table listed neither direction as applicable to card issuing or deposit insurance (L329–L339).\n\n> [!warning] Contradiction\n> The outbound-only example kept `inbound_transfers.ach` active, but the accompanying prose called it restricted. The table attributed disabling it to inbound restrictions only. The subsequent ABA feature example named `inbound_flows` despite the preceding outbound-only example. The guide did not reconcile these examples (L275–L285, L299–L312, L333–L334).\n\n- Stripe could restrict features for elevated fraud risk. For those interventions, the guide described a Connect Dashboard **Turn on** action that lifted the selected feature’s restriction across all financial accounts belonging to the affected connected account (L343–L370).\n- A feature request could trigger `account.updated` with new requirements pending verification. `treasury.financial_account.features_status_updated` reflected changes to the active, pending or restricted feature lists. Because events could arrive twice or out of order, the guide advised comparing local state with the latest feature state before acting on a transition (L372–L379).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-financial-accounts]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-account-management-financial-account-features-2026-11-07|treasury/connect/legacy/v1/account-management/financial-account-features · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+            "location": "L45"
+          },
+          {
+            "text": "A feature can remain in this state for up to 30 minutes while Stripe communicates with external systems.",
+            "location": "L151"
+          },
+          {
+            "text": "Restricting inbound flows for the `financial_addresses.aba` feature doesn’t block inbound wires.",
+            "location": "L323"
+          },
+          {
+            "text": "This un-restricts the feature on all of the account’s financial accounts.",
+            "location": "L370"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-account-management-financial-account-features",
+              "target_path": "wiki/concepts/stripe-treasury-financial-accounts.md",
+              "update_kind": "durable_fact",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-account-management-financial-account-features]] — November 2026 legacy Treasury for platforms v1 guide to connected-account capability prerequisites, feature activation, directional restrictions and webhook reconciliation.\n\n> [!warning] Contradiction\n> The legacy guide’s outbound-only example and prose disagreed on whether inbound ACH transfers remained active. Its subsequent ABA example cited an inbound restriction (L275–L285, L312, L334). See [[source-stripe-treasury-connect-legacy-v1-account-management-financial-account-features]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The expanded ABA retrieval example used the collection URL with body fields and no explicit GET or account ID (L153–L160).",
+                "The restriction examples disagreed about inbound ACH transfers and the direction of the ABA restriction (L275–L285, L312, L334)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-financial-account-features-2026-11-07.md",
+        "raw_sha256": "1ece4b8405d61029e8f70275e6ac0b2900be7e16fcdb0a980e0f77cc60e3604f",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+          "line": 45
+        },
+        {
+          "text": "A feature can remain in this state for up to 30 minutes while Stripe communicates with external systems.",
+          "line": 151
+        },
+        {
+          "text": "Restricting inbound flows for the `financial_addresses.aba` feature doesn’t block inbound wires.",
+          "line": 323
+        },
+        {
+          "text": "This un-restricts the feature on all of the account’s financial accounts.",
+          "line": 370
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-account-management-financial-account-features",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-financial-account-features-2026-11-07.md",
+        "raw_sha256": "1ece4b8405d61029e8f70275e6ac0b2900be7e16fcdb0a980e0f77cc60e3604f",
+        "complete_lines": [
+          1,
+          379
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-account-management-financial-account-features.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-financial-accounts.md",
+        "concept_sha256": "76ee05facb092d5afca913cca05fdaaa31015b7a6c94d867fea4c79332870041",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

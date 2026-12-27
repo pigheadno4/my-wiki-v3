@@ -74,3 +74,12 @@ Use `location` parameter when creating ConnectionToken to restrict which readers
 ## Raw Sources
 
 - [[stripe-terminal-connect-2025]] — verbatim Terminal + Connect guide (all 3 charge types + platform-owned readers preview)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-features-connect-2026-11-07|terminal/features/connect · 2026-11-07]] — Stripe Terminal for Connect platforms — Direct charges, Destination charges, and Separate charges and transfers
+  - Direct charges `?connect-charge-type=direct` (uncollected)
+  - Destination charges `?connect-charge-type=destination` (uncollected)
+  - Separate charges and transfers `?connect-charge-type=separate` (uncollected)

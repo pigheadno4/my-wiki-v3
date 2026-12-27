@@ -11,6 +11,9 @@ tags: [stripe, bank-redirects]
 
 ## Overview
 
+> [!warning] Contradiction
+> The legacy Sources guide described accepting giropay, but the giropay payments overview reported that onboarding and transactions ended June 30, 2024. See [[source-stripe-sources-giropay]] for the November 7, 2026 evidence.
+
 The November 7, 2026 giropay overview states that new business onboarding and transactions would no longer be possible after June 30, 2024. It documents the historical payment flow, eligibility and refund rules for this German online banking method.
 
 ## Key takeaways and detail locators

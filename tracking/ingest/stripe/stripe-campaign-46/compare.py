@@ -1,0 +1,116 @@
+"""Report observed S45/S46 work by route. Reads saved events only."""
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+import json
+
+HERE = Path(__file__).resolve().parent
+CONTROL = HERE.parent / "stripe-campaign-45"
+PHASES = ("initial_classification", "triage_audit_and_reroutes", "draft_and_full_review",
+          "independent_source_audit", "combined_review")
+
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+
+def check(condition, label):
+    if not condition:
+        raise ValueError(label)
+
+
+def routing_review(events):
+    """Isolate routing checks that extend beyond the fixed classification audits."""
+    start = max(e["time"] for e in events if e["op"] == "triage_audit_end")
+    stop = min(e["time"] for e in events if e["op"] == "sources_begin")
+    calls, spans = {}, []
+    for e in sorted(events, key=lambda e: e["time"]):
+        if e.get("kind") not in ("overlap-review", "coverage-review"):
+            continue
+        key = e["kind"], e["job"]
+        if e["op"] == "dispatch":
+            check(key not in calls, "Overlapping reviews on one order")
+            calls[key] = e["time"]
+        elif e["op"] in ("returned", "timeout", "call_error"):
+            spans.append((calls.pop(key), e["time"], e["kind"]))
+    check(not calls and start <= stop, "Incomplete routing checks")
+    end, busy = start, 0
+    for a, b, kind in sorted(spans):
+        busy += max(0, min(stop, b) - max(end, a))
+        end = max(end, b)
+    return dict(overlap_calls=sum(kind == "overlap-review" for _, _, kind in spans),
+                coverage_calls=sum(kind == "coverage-review" for _, _, kind in spans),
+                review_seconds_inside_audit_to_drafting=round(busy, 3),
+                remaining_seconds_inside_audit_to_drafting=round(stop - start - busy, 3))
+
+
+def summarize(folder):
+    events = [json.loads(line) for line in (folder / "events.jsonl").read_text().splitlines()]
+    stats = load(folder / "metrics.json")
+    routes = load(folder / "routing.approved.json")["entries"]
+    drafts = load(folder / "source-generation/manifest.json")["jobs"]
+    stop = load(folder / "source-generation/promotion/results.json")
+    start = load(folder / "activation-validation.json")["start"]
+    seconds = datetime.fromisoformat(stop["completed_at"]).timestamp() - start
+    check(round(seconds, 3) == stats["elapsed_seconds"], "Elapsed time")
+    overhead = seconds - sum(stats["phases"][k]["wall_seconds"] for k in PHASES)
+    check(abs(overhead - stats["coordinator_seconds"]) < .004, "Phase accounting")
+    draft_seconds = stats["phases"]["draft_and_full_review"]["wall_seconds"]
+    factual_bytes = sum(job["raw_bytes"] for job in drafts)
+    check([job["job_id"] for job in drafts] ==
+          [r["job_id"] for r in routes if r["approved_disposition"] == "source_required"],
+          "Factual workload")
+    check(stats["source_approved"] == len(drafts) == stop["promoted_drafts"], "Factual count")
+    active, timings = {}, defaultdict(list)
+    for event in sorted(events, key=lambda e: e["time"]):
+        kind = event.get("kind")
+        if kind not in ("triage", "triage-review"):
+            continue
+        key = event["job"]
+        if event["op"] == "dispatch":
+            check(key not in active, "Duplicate call " + key)
+            active[key] = event["time"]
+        if event["op"] in ("returned", "timeout", "call_error"):
+            timings[key].append(event["time"] - active.pop(key))
+    check(not active and set(timings) == {r["job_id"] for r in routes}, "Missing classification")
+    groups, selectors = defaultdict(list), {}
+    for r in routes:
+        key = r["job_id"]
+        group = ("factual" if r["approved_disposition"] == "source_required"
+                 else "navigation_selectors" if r["selector"] else "other_navigation")
+        groups[group].append(key)
+        if r["selector"]:
+            attempt = load(folder / "attempts" / (key + ".json"))
+            accepted = attempt["attempts"][str(attempt["accepted"])]
+            selectors[key] = dict(mode=accepted["receipt"]["mode"], group=group,
+                                  calls=len(timings[key]), seconds=round(sum(timings[key]), 3),
+                                  variants=len(r["variant_labels"]))
+    work = {}
+    for group, keys in groups.items():
+        elapsed = sum(sum(timings[k]) for k in keys)
+        work[group] = dict(pages=len(keys), calls=sum(len(timings[k]) for k in keys),
+                           summed_call_seconds=round(elapsed, 3), mean_seconds=round(elapsed/len(keys), 3))
+    return dict(elapsed_seconds=round(seconds, 3), coordinator_seconds=stats["coordinator_seconds"],
+                coordinator_including_merge_seconds=stats["coordinator_including_merge_seconds"],
+                intake_bytes=stats["bytes"], intake_bytes_per_second=stats["bytes_per_second"],
+                captures_per_minute=stats["captures_per_minute"],
+                factual_pages=len(drafts), factual_bytes=factual_bytes,
+                factual_per_minute=round(len(drafts) * 60 / seconds, 3),
+                factual_bytes_per_draft_second=round(factual_bytes / draft_seconds, 3),
+                classification_first_pass_pct=round(100 * stats["triage_first_pass"] / len(routes), 2),
+                draft_first_pass_pct=round(100 * stats["source_first_pass"] / len(drafts), 2),
+                after_startup_seconds=round(stats["coordinator_seconds"] -
+                                            stats["coordinator_intervals"]["activation_to_classification"], 3),
+                draft_approvals_per_minute=stats["draft_approvals_per_minute"],
+                routing_review=routing_review(events), classification_by_route=work, selectors=selectors)
+
+
+def compare():
+    prior, live = summarize(CONTROL), summarize(HERE)
+    changes = {key: round(100 * (live[key] / prior[key] - 1), 2) for key in prior
+               if isinstance(prior[key], (float, int)) and prior[key]}
+    return {"S45": prior, "S46": live, "change_percent": changes}
+
+
+if __name__ == "__main__":
+    print(json.dumps(compare(), indent=2))

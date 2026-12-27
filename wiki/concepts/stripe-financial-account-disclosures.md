@@ -28,6 +28,8 @@ Import `TreasuryDisclosure` from the root `@stripe/react-stripe-js` entrypoint. 
 
 ## Sources
 
+- [[source-stripe-treasury-connect-disclosure-component]] — Website integration guide for Treasury disclosure enablement, Stripe-managed content updates, HTML and JavaScript mounting, and React loading callbacks.
+
 - [[source-github-react-stripe-js]] - exact implementation and version-qualified caveats.
 - [[changelog-github-react-stripe-js]] - release history.
 - [[stripe]] - company context.

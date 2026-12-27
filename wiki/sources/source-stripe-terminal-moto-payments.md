@@ -54,3 +54,14 @@ Simulated reader + simulated test cards work for MOTO testing.
 ## Raw Sources
 
 - [[stripe-terminal-moto-payments-2025]] — verbatim MOTO payment processing guide (all 5 platforms)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-features-mail-telephone-orders-payments-2026-11-07|terminal/features/mail-telephone-orders/payments · 2026-11-07]] — Stripe Terminal mail order and telephone order (MOTO) payments for Server-driven, iOS, Android, JavaScript and React Native
+  - Server-driven `?terminal-sdk-platform=server-driven` (uncollected)
+  - iOS `?terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-sdk-platform=android` (uncollected)
+  - JavaScript `?terminal-sdk-platform=js` (uncollected)
+  - React Native `?terminal-sdk-platform=react-native` (uncollected)

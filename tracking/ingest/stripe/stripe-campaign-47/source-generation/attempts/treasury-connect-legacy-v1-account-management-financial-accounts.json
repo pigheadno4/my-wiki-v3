@@ -1,0 +1,226 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-account-management-financial-accounts",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-accounts",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-financial-accounts-2026-11-07.md",
+    "raw_sha256": "7b9396bf32615ebda28846fccd516219b419b346fdebd770b2ecbcd5f00ec78d",
+    "raw_lines": 315,
+    "complete_lines": [
+      1,
+      315
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-money-movement",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-api-treasury-financial-accounts-create",
+      "source-stripe-api-treasury-financial-account-features",
+      "source-stripe-api-treasury-financial-accounts-object",
+      "source-stripe-api-treasury-financial-accounts-update"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-financial-accounts",
+          "start": 1798261649.908799,
+          "end": 1798261721.778202,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 71.86940312385559,
+          "bytes": 34712,
+          "usage": {
+            "input_tokens": 21485,
+            "cached_input_tokens": 7552,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1101,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "c602687af93cce0b09f0be1f3f18cdb1463ab7f9f90e7aa46fc7b7710fedaaf7",
+          "session_sha256": "90b354bf0f70761b22913b614e93746423a0cbe2912098966c71195a6c90f59e",
+          "answer_sha256": "326435eef306251d174c911474814d31b85f6c342dab560067f2dd530c213ddc"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "You can associate a maximum of 3 financial accounts to a single connected account (closed financial accounts don’t contribute to the limit).",
+              "location": "L23"
+            },
+            {
+              "text": "The account’s `capabilities` hash must have a `treasury` value of `active`.",
+              "location": "L83"
+            },
+            {
+              "text": "You can’t reopen financial accounts after you’ve closed them.",
+              "location": "L250"
+            },
+            {
+              "text": "As a platform owner, you’re responsible for negative balances incurred after account closure.",
+              "location": "L292"
+            }
+          ],
+          "title": "Working with financial accounts in legacy Treasury for platforms v1",
+          "summary": "The November 7, 2026 guide described how platforms provisioned, managed and permanently closed financial accounts for eligible connected accounts in legacy Treasury for platforms v1. Stripe warned against building new v1 integrations and directed readers to Treasury for platforms v2 (L9–L15).",
+          "details": "- After API access, Stripe attached a financial account to the platform and enabled provisioning for eligible connected accounts. Each financial account held a separate balance and could serve as a source or destination for money movement. The API supported moving funds from the connected account balance to the financial account balance (L13–L15).\n- Stripe recommended testing in a sandbox before live creation. Test financial accounts could neither send nor receive real money, operate in live mode nor generate live accounts with real routing and account information (L17).\n- Creation used `POST /v1/treasury/financial_accounts` with the connected account ID in the `Stripe-Account` header. The guide specified a limit of three financial accounts per connected account and the same limit for the platform account. Closed accounts did not count. It directed platforms to treasury-support@stripe.com for higher thresholds without promising an increase (L21–L23).\n- Regardless of requested features, the connected account needed `capabilities.treasury` set to `active`. The guide used Accounts v1 to check capabilities and said Accounts v2 did not support Treasury workflows. Accounts v1 could manage `treasury` and `card_issuing` even for accounts created through Accounts v2. Requesting the `card_issuing` feature during creation without the corresponding connected account capability caused an error (L83–L101).\n- The guide also allowed creation before onboarding requirements were fulfilled. In that case, the financial account opened asynchronously and `treasury.financial_account.features_status_updated` reported features still restricted by outstanding requirements. The guide did not specify when `treasury` had to become active relative to that sequence (L83, L306–L315).\n- The creation example showed an open account with pending features and no ABA financial address until `financial_addresses.aba` activated. The feature arrays distinguished active, pending and restricted features, with restricted features requiring action (L129–L159, L218–L238).\n- Update and retrieval used the connected account ID in `Stripe-Account`. Retrieval omitted the full account number by default. The GET example requested it through the query parameter `expand[]=financial_addresses.aba.account_number` (L162–L192).\n- Permanent closure required no pending inbound transfers and cancellation of all attached Issuing cards. The account also needed either a zero balance and no activity in the preceding 75 days or a forwarding destination for incoming debits and credits. That destination could be another financial account or a verified external account. Closure did not change retention of associated objects such as transactions (L244–L252).\n- The platform posted to the financial account’s `/close` endpoint with the connected account ID in `Stripe-Account`. A returned `closed` status confirmed irreversible closure (L250, L254–L271). The forwarding example supplied an external bank account through `forwarding_settings` with type `payment_method`. The guide did not show how to configure another financial account as the destination (L248, L294–L302).\n- Stripe could automatically forward debits and credits when forwarding settings were supplied at closure. In rare cases Stripe could not automatically return transactions received after closure. The platform owner remained responsible for resulting negative balances. Stripe support helped return remaining funds owed to sellers or service providers and resolve negative balances (L290–L302).\n- The webhook list covered creation, closure and feature status changes. Requesting new features could also trigger `account.updated` when requirements changed and fields entered `pending_verification` (L308–L315).",
+          "concept_note": "November 2026 legacy Treasury for platforms v1 guide to connected account provisioning, feature activation, permanent closure and post-closure liability.",
+          "warnings": [
+            "The guide required an active treasury capability but did not explain its timing relative to creation before onboarding was complete (L83, L306).",
+            "The guide named another financial account as a forwarding option but illustrated only the external bank account configuration (L248, L294–L302)."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-financial-accounts",
+          "start": 1798261721.7821498,
+          "end": 1798261769.674345,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 47.89219522476196,
+          "bytes": 38343,
+          "usage": {
+            "input_tokens": 22320,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 124,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "b972c9d80112e7eeda8c14b9c074b9d1784184c297b9e17526504fd01b39f68a",
+          "session_sha256": "10ef641785cb341150919f50f50d136f2b5f3018425af6726d1bf0b97e28ebc2",
+          "answer_sha256": "23df9411937dc360741cbd0e10a919ab193147f4ea9a74b047b7950bb6ad3276"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-account-management-financial-accounts",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately preserves the legacy v1 scope, sandbox limits, capability requirements, unresolved onboarding timing, closure conditions, forwarding options and platform liability. All five quotes match the supplied raw. The proposed reciprocal link points to the correct source and fits the concept’s Related routes section.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-account-management-financial-accounts"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-account-management-financial-accounts",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Working with financial accounts in legacy Treasury for platforms v1\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-accounts\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-account-management-financial-accounts-2026-11-07.md\"\ntags: [stripe, treasury-financial-accounts]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how platforms provisioned, managed and permanently closed financial accounts for eligible connected accounts in legacy Treasury for platforms v1. Stripe warned against building new v1 integrations and directed readers to Treasury for platforms v2 (L9–L15).\n\n## Key takeaways and detail locators\n\n- After API access, Stripe attached a financial account to the platform and enabled provisioning for eligible connected accounts. Each financial account held a separate balance and could serve as a source or destination for money movement. The API supported moving funds from the connected account balance to the financial account balance (L13–L15).\n- Stripe recommended testing in a sandbox before live creation. Test financial accounts could neither send nor receive real money, operate in live mode nor generate live accounts with real routing and account information (L17).\n- Creation used `POST /v1/treasury/financial_accounts` with the connected account ID in the `Stripe-Account` header. The guide specified a limit of three financial accounts per connected account and the same limit for the platform account. Closed accounts did not count. It directed platforms to treasury-support@stripe.com for higher thresholds without promising an increase (L21–L23).\n- Regardless of requested features, the connected account needed `capabilities.treasury` set to `active`. The guide used Accounts v1 to check capabilities and said Accounts v2 did not support Treasury workflows. Accounts v1 could manage `treasury` and `card_issuing` even for accounts created through Accounts v2. Requesting the `card_issuing` feature during creation without the corresponding connected account capability caused an error (L83–L101).\n- The guide also allowed creation before onboarding requirements were fulfilled. In that case, the financial account opened asynchronously and `treasury.financial_account.features_status_updated` reported features still restricted by outstanding requirements. The guide did not specify when `treasury` had to become active relative to that sequence (L83, L306–L315).\n- The creation example showed an open account with pending features and no ABA financial address until `financial_addresses.aba` activated. The feature arrays distinguished active, pending and restricted features, with restricted features requiring action (L129–L159, L218–L238).\n- Update and retrieval used the connected account ID in `Stripe-Account`. Retrieval omitted the full account number by default. The GET example requested it through the query parameter `expand[]=financial_addresses.aba.account_number` (L162–L192).\n- Permanent closure required no pending inbound transfers and cancellation of all attached Issuing cards. The account also needed either a zero balance and no activity in the preceding 75 days or a forwarding destination for incoming debits and credits. That destination could be another financial account or a verified external account. Closure did not change retention of associated objects such as transactions (L244–L252).\n- The platform posted to the financial account’s `/close` endpoint with the connected account ID in `Stripe-Account`. A returned `closed` status confirmed irreversible closure (L250, L254–L271). The forwarding example supplied an external bank account through `forwarding_settings` with type `payment_method`. The guide did not show how to configure another financial account as the destination (L248, L294–L302).\n- Stripe could automatically forward debits and credits when forwarding settings were supplied at closure. In rare cases Stripe could not automatically return transactions received after closure. The platform owner remained responsible for resulting negative balances. Stripe support helped return remaining funds owed to sellers or service providers and resolve negative balances (L290–L302).\n- The webhook list covered creation, closure and feature status changes. Requesting new features could also trigger `account.updated` when requirements changed and fields entered `pending_verification` (L308–L315).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-financial-accounts]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-account-management-financial-accounts-2026-11-07|treasury/connect/legacy/v1/account-management/financial-accounts · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "You can associate a maximum of 3 financial accounts to a single connected account (closed financial accounts don’t contribute to the limit).",
+            "location": "L23"
+          },
+          {
+            "text": "The account’s `capabilities` hash must have a `treasury` value of `active`.",
+            "location": "L83"
+          },
+          {
+            "text": "You can’t reopen financial accounts after you’ve closed them.",
+            "location": "L250"
+          },
+          {
+            "text": "As a platform owner, you’re responsible for negative balances incurred after account closure.",
+            "location": "L292"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-account-management-financial-accounts",
+              "target_path": "wiki/concepts/stripe-treasury-financial-accounts.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-account-management-financial-accounts]] — November 2026 legacy Treasury for platforms v1 guide to connected account provisioning, feature activation, permanent closure and post-closure liability.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide required an active treasury capability but did not explain its timing relative to creation before onboarding was complete (L83, L306).",
+                "The guide named another financial account as a forwarding option but illustrated only the external bank account configuration (L248, L294–L302)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-financial-accounts-2026-11-07.md",
+        "raw_sha256": "7b9396bf32615ebda28846fccd516219b419b346fdebd770b2ecbcd5f00ec78d",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "You can associate a maximum of 3 financial accounts to a single connected account (closed financial accounts don’t contribute to the limit).",
+          "line": 23
+        },
+        {
+          "text": "The account’s `capabilities` hash must have a `treasury` value of `active`.",
+          "line": 83
+        },
+        {
+          "text": "You can’t reopen financial accounts after you’ve closed them.",
+          "line": 250
+        },
+        {
+          "text": "As a platform owner, you’re responsible for negative balances incurred after account closure.",
+          "line": 292
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-account-management-financial-accounts",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-accounts",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-financial-accounts-2026-11-07.md",
+        "raw_sha256": "7b9396bf32615ebda28846fccd516219b419b346fdebd770b2ecbcd5f00ec78d",
+        "complete_lines": [
+          1,
+          315
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-account-management-financial-accounts.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-financial-accounts.md",
+        "concept_sha256": "76ee05facb092d5afca913cca05fdaaa31015b7a6c94d867fea4c79332870041",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

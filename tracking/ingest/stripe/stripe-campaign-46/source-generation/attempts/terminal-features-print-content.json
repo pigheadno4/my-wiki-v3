@@ -1,0 +1,231 @@
+{
+  "order": {
+    "job_id": "terminal-features-print-content",
+    "canonical_url": "https://docs.stripe.com/terminal/features/print-content",
+    "raw_path": "raw/stripe-terminal-features-print-content-2026-11-07.md",
+    "raw_sha256": "1c4e32d568fcd060f90c97f762e1fa687cf96c368c7061017f88fdee79831cc1",
+    "raw_lines": 354,
+    "complete_lines": [
+      1,
+      354
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-terminal",
+      "stripe-payment-intents",
+      "stripe-connect-transfers",
+      "stripe-terminal-refunds",
+      "stripe-terminal-tipping",
+      "stripe-terminal-apps-on-devices"
+    ],
+    "sources": [
+      "source-stripe-terminal-receipts",
+      "source-stripe-terminal-overview",
+      "source-stripe-api-terminal-readers-print-content",
+      "source-stripe-terminal-stripe-m2",
+      "source-stripe-terminal-configurations",
+      "source-stripe-terminal-connect"
+    ],
+    "historical_candidates": [
+      {
+        "prior_url": "https://docs.stripe.com/api/terminal/readers/print_content",
+        "prior_raw": "raw/stripe-api-terminal-readers-print-content-2026-11-07.md",
+        "possible_sources": [
+          "wiki/sources/source-stripe-api-terminal-readers-print-content.md"
+        ]
+      }
+    ],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "terminal-features-print-content",
+          "start": 1797948497.789452,
+          "end": 1797948535.697328,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 37.90787601470947,
+          "bytes": 88651,
+          "usage": {
+            "input_tokens": 37844,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 987,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ece9f4d4fdb689b7dd8cb5bfe947780e6ca9b28bbd860493d5bfc3107490ecde",
+          "session_sha256": "fdea6df8359a503d856baad9feabe83eca173a9499eef475408d8a4846a4d3fc",
+          "answer_sha256": "4943eae03c7cd9a6511812303e222d7d68ee752832c3a43706cc8dffa196e4be"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Images are the only format that we support for printing.",
+              "location": "L13"
+            },
+            {
+              "text": "The uploaded file must not exceed 100 KB.",
+              "location": "L31"
+            },
+            {
+              "text": "This endpoint lives on the `files.stripe.com` subdomain instead of `api.stripe.com`.",
+              "location": "L40"
+            },
+            {
+              "text": "Because the request doesn’t create an action, Stripe doesn’t send a `terminal.reader.action_failed` event.",
+              "location": "L298"
+            },
+            {
+              "text": "In SDK version `0.0.1-beta.34` and later, insufficient reader battery is reported as `READER_BATTERY_LOW`. Replace any checks for the previous `PRINTER_LOW_BATTERY` code.",
+              "location": "L354"
+            }
+          ],
+          "title": "Terminal embedded printing on the Verifone V660p",
+          "summary": "The November 7, 2026 guide limited embedded printing to the Verifone V660p’s black-and-white thermal printer. It covered generating custom receipts, tickets and other documents as images, submitting them through the server-driven API or four Terminal SDKs, and handling print results.",
+          "details": "- The integration generated the image and converted it to the representation required by its platform. Stripe recommended black-and-white images at most 384 pixels wide, with character strokes and lines at least 2 pixels thick (L9–21).\n- The party submitting content was legally responsible for it and had to ensure receipts complied with applicable law. Stripe prohibited receipts that infringed third-party rights, violated applicable law or contained objectionable, offensive, deceptive, inaccurate or harmful material (L23).\n- The server-driven example sent `type=image` and a PNG or JPEG file of at most 100 KB as `multipart/form-data` to `https://files.stripe.com/v1/terminal/readers/tmr_FDOt2wlRZEdpd7/print_content` (L27–40).\n\n> [!warning] Contradiction\n> The November 7 Print Content API reference also specified `files.stripe.com` and multipart upload, but its Request example used `api.stripe.com`, `-d` and `--data-urlencode`. The integration guide used `files.stripe.com` and `-F` (L31–40). The API Response example showed `simulated_wisepos_e`, while the guide restricted physical printing to the V660p and showed `verifone_v660p` with `livemode` false (L9, L159–167). Neither example establishes live request behavior or physical WisePOS E printing support.\n\n- A successfully sent server command returned an updated Reader with the example action still `in_progress`. Validation errors such as oversized or unsupported files returned HTTP 400 immediately. An unsupported reader returned `printer_not_supported` immediately, creating no action and triggering no failure webhook (L141–187, L298).\n- Completion was reported to the backend through `terminal.reader.action_succeeded` or `terminal.reader.action_failed`, with the updated Reader in `data.object`. Success cleared both failure fields. Failure supplied a reason code and message. The table covered busy, jammed, out-of-paper, open-cover, absent, unavailable, low-battery and general printer failures (L190–199, L241, L283–296).\n- Android wrapped a `Bitmap` in `PrintContent` and reported `onSuccess` or `onFailure` with a `TerminalException`. iOS built print content from a `UIImage` and passed `nil` or an `NSError` to the completion block. See the Android error list and Objective-C/Swift equivalents (L42–88, L300–332).\n- JavaScript accepted an `HTMLCanvasElement`. React Native accepted a base64 image string or `data:` URI. Both promises resolved to an empty object on success or an object containing `error` on failure. JavaScript listed error codes at L338–346. React Native returned a `StripeError` and changed its low-battery code from `PRINTER_LOW_BATTERY` to `READER_BATTERY_LOW` in `0.0.1-beta.34` and later (L90–135, L334–354).",
+          "concept_note": "November 2026 Verifone V660p embedded printing guide covering image preparation, server-driven and SDK submissions, completion events and platform-specific errors.",
+          "warnings": [
+            "The API reference’s curl example conflicts with its own multipart and host instructions and with the integration guide.",
+            "The simulated WisePOS E response does not establish physical printer support beyond the V660p."
+          ],
+          "concept_warning": "The Print Content API curl example conflicts with the guide’s files.stripe.com multipart request. Its simulated WisePOS E response leaves the guide’s V660p-only physical printing scope unchanged."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "terminal-features-print-content",
+          "start": 1797948535.704746,
+          "end": 1797948558.860717,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 23.15597105026245,
+          "bytes": 91211,
+          "usage": {
+            "input_tokens": 40340,
+            "cached_input_tokens": 17792,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 156,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "f682c27733c52d28e33a3b2c4a8d7dcd2320aed3a4cfd54534d91c8783bcc9df",
+          "session_sha256": "1bdec4176876ef54e264c211be0fb965e036ec02487dc30ee016cd0740ed3324",
+          "answer_sha256": "2b83da1af921d3a2e023c20caf181f8698f8a5c24b80fe267f7e20d9b45eac2f"
+        },
+        "result": {
+          "job_id": "terminal-features-print-content",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately covers the V660p restriction, image requirements and recommendations, content obligations, all five integration paths, completion handling, immediate errors and the React Native version boundary. The five quotes match the supplied raw. The source and shared update preserve the API example conflict and distinguish simulated responses from physical printer support without inferring live behavior. The proposed reciprocal links and Sources placement are appropriate.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "terminal-features-print-content"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "terminal-features-print-content",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Terminal embedded printing on the Verifone V660p\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/terminal/features/print-content\"\nraw_files:\n  - \"stripe-terminal-features-print-content-2026-11-07.md\"\ntags: [stripe, terminal]\n---\n\n## Overview\n\nThe November 7, 2026 guide limited embedded printing to the Verifone V660p’s black-and-white thermal printer. It covered generating custom receipts, tickets and other documents as images, submitting them through the server-driven API or four Terminal SDKs, and handling print results.\n\n## Key takeaways and detail locators\n\n- The integration generated the image and converted it to the representation required by its platform. Stripe recommended black-and-white images at most 384 pixels wide, with character strokes and lines at least 2 pixels thick (L9–21).\n- The party submitting content was legally responsible for it and had to ensure receipts complied with applicable law. Stripe prohibited receipts that infringed third-party rights, violated applicable law or contained objectionable, offensive, deceptive, inaccurate or harmful material (L23).\n- The server-driven example sent `type=image` and a PNG or JPEG file of at most 100 KB as `multipart/form-data` to `https://files.stripe.com/v1/terminal/readers/tmr_FDOt2wlRZEdpd7/print_content` (L27–40).\n\n> [!warning] Contradiction\n> The November 7 Print Content API reference also specified `files.stripe.com` and multipart upload, but its Request example used `api.stripe.com`, `-d` and `--data-urlencode`. The integration guide used `files.stripe.com` and `-F` (L31–40). The API Response example showed `simulated_wisepos_e`, while the guide restricted physical printing to the V660p and showed `verifone_v660p` with `livemode` false (L9, L159–167). Neither example establishes live request behavior or physical WisePOS E printing support.\n\n- A successfully sent server command returned an updated Reader with the example action still `in_progress`. Validation errors such as oversized or unsupported files returned HTTP 400 immediately. An unsupported reader returned `printer_not_supported` immediately, creating no action and triggering no failure webhook (L141–187, L298).\n- Completion was reported to the backend through `terminal.reader.action_succeeded` or `terminal.reader.action_failed`, with the updated Reader in `data.object`. Success cleared both failure fields. Failure supplied a reason code and message. The table covered busy, jammed, out-of-paper, open-cover, absent, unavailable, low-battery and general printer failures (L190–199, L241, L283–296).\n- Android wrapped a `Bitmap` in `PrintContent` and reported `onSuccess` or `onFailure` with a `TerminalException`. iOS built print content from a `UIImage` and passed `nil` or an `NSError` to the completion block. See the Android error list and Objective-C/Swift equivalents (L42–88, L300–332).\n- JavaScript accepted an `HTMLCanvasElement`. React Native accepted a base64 image string or `data:` URI. Both promises resolved to an empty object on success or an object containing `error` on failure. JavaScript listed error codes at L338–346. React Native returned a `StripeError` and changed its low-battery code from `PRINTER_LOW_BATTERY` to `READER_BATTERY_LOW` in `0.0.1-beta.34` and later (L90–135, L334–354).\n\n## Related\n\n- [[stripe]]\n- [[stripe-terminal]]\n\n## Raw Sources\n\n- [[raw/stripe-terminal-features-print-content-2026-11-07|terminal/features/print-content · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Images are the only format that we support for printing.",
+            "location": "L13"
+          },
+          {
+            "text": "The uploaded file must not exceed 100 KB.",
+            "location": "L31"
+          },
+          {
+            "text": "This endpoint lives on the `files.stripe.com` subdomain instead of `api.stripe.com`.",
+            "location": "L40"
+          },
+          {
+            "text": "Because the request doesn’t create an action, Stripe doesn’t send a `terminal.reader.action_failed` event.",
+            "location": "L298"
+          },
+          {
+            "text": "In SDK version `0.0.1-beta.34` and later, insufficient reader battery is reported as `READER_BATTERY_LOW`. Replace any checks for the previous `PRINTER_LOW_BATTERY` code.",
+            "location": "L354"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "terminal-features-print-content",
+              "target_path": "wiki/concepts/stripe-terminal.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-terminal-features-print-content]] — November 2026 Verifone V660p embedded printing guide covering image preparation, server-driven and SDK submissions, completion events and platform-specific errors.\n\n> [!warning] Contradiction\n> The Print Content API curl example conflicts with the guide’s files.stripe.com multipart request. Its simulated WisePOS E response leaves the guide’s V660p-only physical printing scope unchanged. See [[source-stripe-terminal-features-print-content]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The API reference’s curl example conflicts with its own multipart and host instructions and with the integration guide.",
+                "The simulated WisePOS E response does not establish physical printer support beyond the V660p."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-terminal-features-print-content-2026-11-07.md",
+        "raw_sha256": "1c4e32d568fcd060f90c97f762e1fa687cf96c368c7061017f88fdee79831cc1",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Images are the only format that we support for printing.",
+          "line": 13
+        },
+        {
+          "text": "The uploaded file must not exceed 100 KB.",
+          "line": 31
+        },
+        {
+          "text": "This endpoint lives on the `files.stripe.com` subdomain instead of `api.stripe.com`.",
+          "line": 40
+        },
+        {
+          "text": "Because the request doesn’t create an action, Stripe doesn’t send a `terminal.reader.action_failed` event.",
+          "line": 298
+        },
+        {
+          "text": "In SDK version `0.0.1-beta.34` and later, insufficient reader battery is reported as `READER_BATTERY_LOW`. Replace any checks for the previous `PRINTER_LOW_BATTERY` code.",
+          "line": 354
+        }
+      ],
+      "input": {
+        "job_id": "terminal-features-print-content",
+        "canonical_url": "https://docs.stripe.com/terminal/features/print-content",
+        "raw_path": "raw/stripe-terminal-features-print-content-2026-11-07.md",
+        "raw_sha256": "1c4e32d568fcd060f90c97f762e1fa687cf96c368c7061017f88fdee79831cc1",
+        "complete_lines": [
+          1,
+          354
+        ],
+        "target": "wiki/sources/source-stripe-terminal-features-print-content.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-terminal.md",
+        "concept_sha256": "450da2e212a18421bc4efd6b4d464685343e735ddae17ebed6a8ffb970b5cdb5",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

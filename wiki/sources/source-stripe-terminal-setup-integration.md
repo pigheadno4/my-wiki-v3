@@ -97,3 +97,17 @@ Add `android:exported="true"` to your MainActivity in AndroidManifest.xml.
 ## Raw Sources
 
 - [[stripe-terminal-setup-integration-2025]] — verbatim SDK setup guide (all 5 platforms + Apps on Devices stub)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-payments-setup-integration-2026-11-07|terminal/payments/setup-integration · 2026-11-07]] — Stripe Terminal integration setup for in-person payments across Server-driven, JavaScript, iOS, Android, React Native, Java, .NET and Apps on Devices.
+  - Server-driven `?terminal-sdk-platform=server-driven` (uncollected)
+  - JavaScript `?terminal-sdk-platform=js` (uncollected)
+  - iOS `?terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-sdk-platform=android` (uncollected)
+  - React Native `?terminal-sdk-platform=react-native` (uncollected)
+  - Java `?terminal-sdk-platform=java` (uncollected)
+  - .NET `?terminal-sdk-platform=dotnet` (uncollected)
+  - Apps on Devices `?terminal-sdk-platform=apps-on-devices` (uncollected)

@@ -25,3 +25,11 @@ The November 7, 2026 [[stripe|Stripe]] API family describes Tax Settings as conf
 ## Raw Sources
 
 - [[raw/stripe-api-tax-settings-2026-11-07|Tax Settings API family, captured 2026-11-07]]
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-tax-settings-api-2026-11-07|tax/settings-api · 2026-11-07]] — Stripe Tax Settings API guide for configuration and calculation readiness checks for Connect platform and Direct usage
+  - Connect platform `?tax-integration=connect-platform` (uncollected)
+  - Direct usage `?tax-integration=direct` (uncollected)
