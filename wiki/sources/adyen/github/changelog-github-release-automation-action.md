@@ -38,7 +38,7 @@ Commit-qualified retained history for `adyen/release-automation-action`. Durable
 - **Change:** `package.json` raises the development `js-yaml` range to `^4.3.2`, the `undici` override to `^6.28.1`, and adds a nested `js-yaml` override for `@istanbuljs/load-nyc-config`. Repository version metadata stays at `1.4.0`.
 - **Impact and migration:** No migration indicated by the retained action definition or TypeScript implementation. No install, build, workflow execution, or tagged release was verified.
 - **Updated sections:** Concept, cumulative source and changelog, Adyen company/index/log, and root log. No new source page; the `9675ced` baseline is unchanged.
-- **Evidence:** [Snapshot](../../../../raw/github/adyen/release-automation-action/snapshots/2026-11-30-3a1c5cb/manifest.json) · [Manifest diff](../../../../tracking/github/repos/adyen/release-automation-action/comparisons/default-branch/9675ced--3a1c5cb/diff.patch).
+- **Evidence:** [Snapshot](../../../../raw/github/adyen/release-automation-action/snapshots/2026-11-30-3a1c5cb/manifest.json) · [Comparison manifest](../../../../tracking/github/repos/adyen/release-automation-action/comparisons/default-branch/9675ced--3a1c5cb/comparison.json) · [Manifest diff](../../../../tracking/github/repos/adyen/release-automation-action/comparisons/default-branch/9675ced--3a1c5cb/diff.patch).
 
 ## Evidence
 

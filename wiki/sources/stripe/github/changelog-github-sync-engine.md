@@ -36,7 +36,7 @@ Commit-qualified retained history for `stripe/sync-engine`. Durable architecture
 - **CLI and migration guidance:** Adds the interactive wizard; validates port, URL, numeric and stream inputs more strictly. Remote sync already existed; this commit improves connection errors and progress output. Verify pre-existing scripts that relied on permissive parsing.
 - **Supabase and data paths:** Adds CLI wrappers for install and uninstall, not retained implementation of deployment or cleanup. Wizard and declared command flags differ; no failure reproduced. Postgres migrations now separate URL parameters from SSL configuration; webhook verification only adds a `Buffer` import.
 - **Updated sections:** Existing cumulative source/changelog, Stripe company/index/log, and root log. No source count change, live execution, or alteration of the August baseline.
-- **Evidence:** [Exact comparison](../../../../tracking/github/repos/stripe/sync-engine/comparisons/default-branch/93321ab--559fc8e/comparison.md) · [Snapshot](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/manifest.json).
+- **Evidence:** [Exact comparison](../../../../tracking/github/repos/stripe/sync-engine/comparisons/default-branch/93321ab--559fc8e/comparison.md) · [Comparison manifest](../../../../tracking/github/repos/stripe/sync-engine/comparisons/default-branch/93321ab--559fc8e/comparison.json) · [Snapshot](../../../../raw/github/stripe/sync-engine/snapshots/2026-11-30-559fc8e/manifest.json).
 
 ## Evidence
 

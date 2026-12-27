@@ -36,7 +36,7 @@ Commit-qualified retained history for `stripe/stripe-apps`. Durable platform, sc
 - Pizzazz Loyalty moves the tier filter from a path segment to the `tier` query parameter, pins the example UI SDK to `9.4.0`, adds two TypeScript compiler options, removes the React types override, and replaces the example build script with upload.
 - No retained manifest-schema or mock-data changes. This is a default-branch transition, not a package release.
 - Compare future `main` snapshots against this exact commit. The August baseline remains available for historical comparisons.
-- Evidence: [November snapshot](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/manifest.json) and [exact comparison](../../../../tracking/github/repos/stripe/stripe-apps/comparisons/default-branch/9b14b71--696d0d9/comparison.md).
+- Evidence: [November snapshot](../../../../raw/github/stripe/stripe-apps/snapshots/2026-11-30-696d0d9/manifest.json), [exact comparison](../../../../tracking/github/repos/stripe/stripe-apps/comparisons/default-branch/9b14b71--696d0d9/comparison.md) and [comparison manifest](../../../../tracking/github/repos/stripe/stripe-apps/comparisons/default-branch/9b14b71--696d0d9/comparison.json).
 
 ## Evidence
 

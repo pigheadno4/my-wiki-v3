@@ -39,7 +39,7 @@ Commit-qualified retained history for `adyen/adyen-sdk-automation`. Durable gene
 - **PHP and CI:** PHP uses Generator `7.11.0`, `templates-v7`, nested small-service paths, and webhook handler generation. CI uses catalog exclusions and requests a deterministic reviewer only for a newly created SDK PR.
 - **Tooling and impact:** New PR notes and static SDK PR review workflows; tighter release-note grouping and verified documentation-link requirements. This is generation and review tooling, not a downstream SDK release. No generation, build, or hosted workflow was run.
 - **Updated sections:** Cumulative source, changelog, existing concept, Adyen company/index/log, and root log. No new source page.
-- **Evidence:** [Exact comparison](../../../../tracking/github/repos/adyen/adyen-sdk-automation/comparisons/default-branch/2f180b9--ae7e576/comparison.md) · [snapshot](../../../../raw/github/adyen/adyen-sdk-automation/snapshots/2026-11-30-ae7e576/manifest.json) · [same-SHA supplement](../../../../raw/github/adyen/adyen-sdk-automation/supplements/2026-11-30-ae7e576-98dc5336/manifest.json).
+- **Evidence:** [Exact comparison](../../../../tracking/github/repos/adyen/adyen-sdk-automation/comparisons/default-branch/2f180b9--ae7e576/comparison.md) · [Comparison manifest](../../../../tracking/github/repos/adyen/adyen-sdk-automation/comparisons/default-branch/2f180b9--ae7e576/comparison.json) · [snapshot](../../../../raw/github/adyen/adyen-sdk-automation/snapshots/2026-11-30-ae7e576/manifest.json) · [same-SHA supplement](../../../../raw/github/adyen/adyen-sdk-automation/supplements/2026-11-30-ae7e576-98dc5336/manifest.json).
 
 ## Evidence
 
