@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.14.0`
+
+Documented the dedicated SwiftUI Pay Later checkout button, request isolation and migration off CocoaPods in [[source-github-braintree-ios]]. See [[braintree-log]].
+
+## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.13.1`
+
+Recorded the released GraphQL correction and card BIN and Venmo response-format caveats in [[source-github-braintree-ios]]. See [[braintree-log]].
+
 ## [2026-12-26] ingest | Braintree PHP `braintree_php@6.40.1`
 
 Documented the integer ID fix and dispute messages in [[source-github-braintree-php]]. Compared PHP, Node.js and Ruby lookup rules in [[braintree-server-sdk]]. See [[braintree-log]].

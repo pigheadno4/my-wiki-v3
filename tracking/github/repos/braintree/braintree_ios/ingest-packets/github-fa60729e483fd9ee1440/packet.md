@@ -1,0 +1,214 @@
+# GitHub ingest packet
+
+- Repository: `braintree/braintree_ios`
+- Work item: `github-fa60729e483fd9ee1440`
+- Snapshot: `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/manifest.json`
+- Recommended mode: `full`
+- Review priority: `normal`
+
+## `braintree-ios`
+
+- Version: `7.13.1` -> `7.14.0`
+- Recommendation: `full` / `normal`
+- Unchanged retained files: `217`
+
+### Required reading
+
+- `raw/github/braintree/braintree_ios/releases/braintree-ios/7.14.0/2026-12-27/manifest.json`
+- `raw/github/braintree/braintree_ios/releases/braintree-ios/7.14.0/2026-12-27/release-notes.md`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/CHANGELOG.md`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Base/ContainmentViewController.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Features/IdealView.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Features/IdealViewController.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Demo/Application/Features/UIComponentsViewController.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Package.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/README.md`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeAmericanExpress/BTAmericanExpressClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeAmericanExpress/BTAmericanExpressRewardsBalance.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeApplePay/BTApplePayCardNonce.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeApplePay/BTApplePayClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeApplePay/BTConfiguration+ApplePay.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCard/BTAuthenticationInsight.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCard/BTCard.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCard/BTCardClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCard/BTCardNonce.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCard/BTThreeDSecureInfo.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCard/Models/CreditCardGraphQLBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCard/Models/CreditCardPOSTBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCore/Analytics/FPTIBatchData.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCore/BTCoreConstants.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeCore/Info.plist`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeDataCollector/BTDataCollector.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeLocalPayment/BTConfiguration+LocalPayment.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeLocalPayment/BTLocalPaymentClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeLocalPayment/BTLocalPaymentRequest.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeLocalPayment/BTLocalPaymentResult.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeLocalPayment/Models/LocalPaymentAccountsPOSTBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeLocalPayment/Models/LocalPaymentPOSTBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTConfiguration+PayPal.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTJSON+PayPal.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalAccountNonce.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalApprovalURLParser.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalCheckoutRequest.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalRequest.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalReturnURL.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/BTPayPalVaultRequest.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/Models/PayPalAccountPOSTEncodable.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/Models/PayPalCheckoutPOSTBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/Models/PayPalExperienceProfilePOSTBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPal/Models/PayPalVaultPOSTBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreePayPalMessaging/BTPayPalMessagingView.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitNonce.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitRequest.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeSEPADirectDebit/CreateMandateResult.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeSEPADirectDebit/Models/SEPADebitRequest.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeSEPADirectDebit/SEPADirectDebitAPI.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeShopperInsights/V1/BTEligiblePaymentMethods.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeShopperInsights/V1/BTShopperInsightsClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeShopperInsights/V2/BTCreateCustomerSessionAPI.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeShopperInsights/V2/BTCustomerRecommendationsAPI.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeShopperInsights/V2/BTShopperInsightsClientV2.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeShopperInsights/V2/BTUpdateCustomerSessionAPI.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeThreeDSecure/BTConfiguration+ThreeDSecure.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeThreeDSecure/BTThreeDSecureAuthenticateJWT.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeThreeDSecure/BTThreeDSecureClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeThreeDSecure/BTThreeDSecureLookup.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeThreeDSecure/BTThreeDSecureRequest.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeThreeDSecure/BTThreeDSecureResult.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeThreeDSecure/BTThreeDSecureV2Provider.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeThreeDSecure/Models/ThreeDSecureAuthenticateJWTPOSTBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PayPalButton.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PayPalPayLaterButton.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/PayPalPayLaterButtonColor.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/UIComponents+Bundle.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/UIComponentsAnalytics.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeUIComponents/VenmoButton.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeVenmo/BTConfiguration+Venmo.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeVenmo/BTVenmoAccountNonce.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeVenmo/BTVenmoAppSwitchRedirectURL.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeVenmo/BTVenmoAppSwitchReturnURL.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeVenmo/BTVenmoClient.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeVenmo/Models/VenmoCreatePaymentContextGraphQLBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/files/Sources/BraintreeVenmo/Models/VenmoQueryPaymentContextGraphQLBody.swift`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/manifest.json`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/files/Braintree.podspec`
+- `raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/manifest.json`
+- `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/comparison.json`
+- `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/comparison.md`
+- `tracking/github/repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/diff.patch`
+
+### Files absent from current snapshot
+
+Snapshot absence is not proof of upstream deletion. `not-listed` refers only to the supplied upstream change inventory.
+
+- `Braintree.podspec`: `upstream-deletion`; upstream: `deleted`
+
+### Upstream changes
+
+- `modified` `.github/workflows/build.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/release.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/security.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/swiftlint.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.github/workflows/tests.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `.gitignore`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `deleted` `Braintree.podspec`: `retained-evidence` (snapshot-file)
+- `modified` `Braintree.xcodeproj/project.pbxproj`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `Braintree.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `Braintree.xcworkspace/contents.xcworkspacedata`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `deleted` `Braintree.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `deleted` `Braintree.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `Demo/Application/Base/ContainmentViewController.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Demo/Application/Features/IdealView.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Demo/Application/Features/IdealViewController.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Demo/Application/Features/UIComponentsViewController.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Demo/Application/Supporting Files/Braintree-Demo-Info.plist`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `Demo/Demo.xcodeproj/project.pbxproj`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `Demo/UI Tests/Payment Button UI Tests/PayLaterButton_UITests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `Package.resolved`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `Package.swift`: `retained-evidence` (snapshot-file)
+- `deleted` `Podfile`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `deleted` `Podfile.lock`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `README.md`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeAmericanExpress/BTAmericanExpressClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeAmericanExpress/BTAmericanExpressRewardsBalance.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeApplePay/BTApplePayCardNonce.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeApplePay/BTApplePayClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeApplePay/BTConfiguration+ApplePay.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCard/BTAuthenticationInsight.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCard/BTCard.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCard/BTCardClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCard/BTCardNonce.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCard/BTThreeDSecureInfo.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCard/Models/CreditCardGraphQLBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCard/Models/CreditCardPOSTBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCore/Analytics/FPTIBatchData.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCore/BTCoreConstants.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeCore/Info.plist`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeDataCollector/BTDataCollector.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeLocalPayment/BTConfiguration+LocalPayment.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeLocalPayment/BTLocalPaymentClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeLocalPayment/BTLocalPaymentRequest.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeLocalPayment/BTLocalPaymentResult.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeLocalPayment/Models/LocalPaymentAccountsPOSTBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeLocalPayment/Models/LocalPaymentPOSTBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTConfiguration+PayPal.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTJSON+PayPal.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTPayPalAccountNonce.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTPayPalApprovalURLParser.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTPayPalCheckoutRequest.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTPayPalClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTPayPalRequest.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTPayPalReturnURL.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/BTPayPalVaultRequest.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/Models/PayPalAccountPOSTEncodable.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/Models/PayPalCheckoutPOSTBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/Models/PayPalExperienceProfilePOSTBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPal/Models/PayPalVaultPOSTBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreePayPalMessaging/BTPayPalMessagingView.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitNonce.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitRequest.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeSEPADirectDebit/CreateMandateResult.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeSEPADirectDebit/Models/SEPADebitRequest.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeSEPADirectDebit/SEPADirectDebitAPI.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeShopperInsights/V1/BTEligiblePaymentMethods.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeShopperInsights/V1/BTShopperInsightsClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeShopperInsights/V2/BTCreateCustomerSessionAPI.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeShopperInsights/V2/BTCustomerRecommendationsAPI.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeShopperInsights/V2/BTShopperInsightsClientV2.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeShopperInsights/V2/BTUpdateCustomerSessionAPI.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeThreeDSecure/BTConfiguration+ThreeDSecure.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeThreeDSecure/BTThreeDSecureAuthenticateJWT.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeThreeDSecure/BTThreeDSecureClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeThreeDSecure/BTThreeDSecureLookup.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeThreeDSecure/BTThreeDSecureRequest.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeThreeDSecure/BTThreeDSecureResult.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeThreeDSecure/BTThreeDSecureV2Provider.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeThreeDSecure/Models/ThreeDSecureAuthenticateJWTPOSTBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeUIComponents/PayPalButton.swift`: `retained-evidence` (snapshot-file)
+- `added` `Sources/BraintreeUIComponents/PayPalPayLaterButton.swift`: `retained-evidence` (snapshot-file)
+- `added` `Sources/BraintreeUIComponents/PayPalPayLaterButtonColor.swift`: `retained-evidence` (snapshot-file)
+- `added` `Sources/BraintreeUIComponents/Resources/Assets.xcassets/PayLaterLogoBlack.imageset/Contents.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `Sources/BraintreeUIComponents/Resources/Assets.xcassets/PayLaterLogoBlack.imageset/PayLaterLogoBlack.pdf`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `Sources/BraintreeUIComponents/Resources/Assets.xcassets/PayLaterLogoWhite.imageset/Contents.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `Sources/BraintreeUIComponents/Resources/Assets.xcassets/PayLaterLogoWhite.imageset/PayLaterLogoWhite.pdf`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `Sources/BraintreeUIComponents/UIComponents+Bundle.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeUIComponents/UIComponentsAnalytics.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeUIComponents/VenmoButton.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeVenmo/BTConfiguration+Venmo.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeVenmo/BTVenmoAccountNonce.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeVenmo/BTVenmoAppSwitchRedirectURL.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeVenmo/BTVenmoAppSwitchReturnURL.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeVenmo/BTVenmoClient.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeVenmo/Models/VenmoCreatePaymentContextGraphQLBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `Sources/BraintreeVenmo/Models/VenmoQueryPaymentContextGraphQLBody.swift`: `retained-evidence` (snapshot-file)
+- `modified` `UnitTests/BraintreeCoreTests/Helpers/BTMockOpenURLContext.h`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `UnitTests/BraintreePayPalTests/BTPayPalCheckoutRequest_Tests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `UnitTests/BraintreePayPalTests/BTPayPalClient_Tests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `UnitTests/BraintreeUIComponentsTests/PayPalButton_Tests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `UnitTests/BraintreeUIComponentsTests/PayPalPayLaterButton_Tests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `UnitTests/BraintreeUIComponentsTests/UIComponentsAnalytics_Tests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `UnitTests/BraintreeUIComponentsTests/VenmoButton_Tests.swift`: `intentional-policy-exclusion` (outside-capsule-policy)

@@ -11,6 +11,8 @@ Braintree iOS is a modular native SDK for accepting cards and alternative paymen
 
 ## Current Baseline
 
+For the latest retained release, see `7.14.0` below: iOS 15+, a dedicated Pay Later checkout button and no CocoaPods support. The earlier requirements are version-specific.
+
 The first retained baseline is `braintree-ios@7.9.0` at exact SHA `4e987ca19f03b65a0d303b4c3ec95e0c723be971`. It requires iOS 16+, Xcode 16.2+, and Swift 5.10+.
 
 The package exposes separate modules for Core, Card, Apple Pay, PayPal, Venmo, Local Payment, SEPA Direct Debit, 3D Secure, Data Collector, Shopper Insights, American Express, PayPal Messaging, and UIComponents. Source availability does not establish merchant configuration, buyer eligibility, or regional availability.
@@ -73,6 +75,24 @@ Its unreleased notes announce uppercase `YES`/`NO`/`UNKNOWN` for six `BTBinData`
 
 > [!warning] Contradiction
 > The new upstream notes announce uppercase BIN values, but unchanged `BTBinData` comments still list `Yes`/`No`/`Unknown`, and absent values still fall back to `"Unknown"`. Response strings pass through without local normalization; country parsing likewise does not convert three-letter codes. Audit case-sensitive comparisons and country-code expectations without assuming every value is uppercase or present. See the reciprocal warning in [[source-github-braintree-ios]] and the exact-ref entry in [[changelog-github-braintree-ios]].
+
+## `7.13.1` Released GraphQL Response Formats
+
+`braintree-ios@7.13.1` ships the header correction previously seen at `9cfa623`. For apps moving from 7.13.0, review case-sensitive checks on the six BIN flags and mappings for card issuance and Venmo billing or shipping countries. The release describes uppercase flags and two-letter country codes, not changes to Venmo authorization, vaulting or nonce creation. See [[source-github-braintree-ios]] and [[changelog-github-braintree-ios]].
+
+> [!warning] Contradiction
+> The 7.13.1 notes use `UNKNOWN`, but `BTBinData` still supplies `"Unknown"` when a flag is missing. Accept both when reading mixed-version data. Keep an absent country distinct from a valid two-letter value. The SDK passes through supplied country strings and does not convert legacy data.
+
+## `7.14.0` Pay Later Button and Package Migration
+
+`braintree-ios@7.14.0` adds a branded SwiftUI `PayPalPayLaterButton` in `BraintreeUIComponents`. The checkout request already supported Pay Later in 7.13.1. The new button launches checkout; `BTPayPalMessagingView` displays promotional messaging. Showing either does not establish buyer eligibility.
+
+Use two `BTPayPalCheckoutRequest` instances for two buttons on the same cart. The Pay Later initializer sets `offerPayLater = true` on the supplied object before a tap. An ordinary `PayPalButton` holding that same object would then send the flag too. Separate objects do not mean two orders. Tokenize only the buyer's chosen flow, then submit the resulting nonce to the merchant server once. A loading indicator clearing on foreground return is not a payment result.
+
+The Pay Later button takes a checkout request, not a standalone `BTPayPalVaultRequest`. It does not set `offerCredit` or request a billing agreement. Keep those decisions separate; no financing approval, vault creation or subsequent charge follows from rendering the button. See [[source-github-braintree-ios]] and [[changelog-github-braintree-ios]].
+
+> [!warning] Contradiction
+> The 7.14.0 README still lists CocoaPods and shows pod commands. Its specific migration notice identifies 7.13.1 as the final supported release, and the 7.14.0 tag removes the podspec. Use Swift Package Manager (preferred), Carthage or manual XCFramework integration for 7.14.0. Earlier pod instructions describe older versions.
 
 ## Prebuilt iOS Drop-in
 

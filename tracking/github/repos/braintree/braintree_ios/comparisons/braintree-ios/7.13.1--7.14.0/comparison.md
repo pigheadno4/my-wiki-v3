@@ -1,0 +1,167 @@
+# GitHub package comparison
+
+- Repository: `braintree/braintree_ios`
+- Package: `braintree-ios`
+- From: `7.13.1` (`ce6eb663d73baab33ade510cb166937fd35e7c26`)
+- To: `7.14.0` (`5833ee87e01a383b41f919da3f2c96b04f682b89`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `Braintree.podspec`
+- `CHANGELOG.md`
+- `Demo/Application/Base/ContainmentViewController.swift`
+- `Demo/Application/Features/IdealView.swift`
+- `Demo/Application/Features/IdealViewController.swift`
+- `Demo/Application/Features/UIComponentsViewController.swift`
+- `Package.swift`
+- `README.md`
+- `Sources/BraintreeAmericanExpress/BTAmericanExpressClient.swift`
+- `Sources/BraintreeAmericanExpress/BTAmericanExpressRewardsBalance.swift`
+- `Sources/BraintreeApplePay/BTApplePayCardNonce.swift`
+- `Sources/BraintreeApplePay/BTApplePayClient.swift`
+- `Sources/BraintreeApplePay/BTConfiguration+ApplePay.swift`
+- `Sources/BraintreeCard/BTAuthenticationInsight.swift`
+- `Sources/BraintreeCard/BTCard.swift`
+- `Sources/BraintreeCard/BTCardClient.swift`
+- `Sources/BraintreeCard/BTCardNonce.swift`
+- `Sources/BraintreeCard/BTThreeDSecureInfo.swift`
+- `Sources/BraintreeCard/Models/CreditCardGraphQLBody.swift`
+- `Sources/BraintreeCard/Models/CreditCardPOSTBody.swift`
+- `Sources/BraintreeCore/Analytics/FPTIBatchData.swift`
+- `Sources/BraintreeCore/BTCoreConstants.swift`
+- `Sources/BraintreeCore/Info.plist`
+- `Sources/BraintreeDataCollector/BTDataCollector.swift`
+- `Sources/BraintreeLocalPayment/BTConfiguration+LocalPayment.swift`
+- `Sources/BraintreeLocalPayment/BTLocalPaymentClient.swift`
+- `Sources/BraintreeLocalPayment/BTLocalPaymentRequest.swift`
+- `Sources/BraintreeLocalPayment/BTLocalPaymentResult.swift`
+- `Sources/BraintreeLocalPayment/Models/LocalPaymentAccountsPOSTBody.swift`
+- `Sources/BraintreeLocalPayment/Models/LocalPaymentPOSTBody.swift`
+- `Sources/BraintreePayPal/BTConfiguration+PayPal.swift`
+- `Sources/BraintreePayPal/BTJSON+PayPal.swift`
+- `Sources/BraintreePayPal/BTPayPalAccountNonce.swift`
+- `Sources/BraintreePayPal/BTPayPalApprovalURLParser.swift`
+- `Sources/BraintreePayPal/BTPayPalCheckoutRequest.swift`
+- `Sources/BraintreePayPal/BTPayPalClient.swift`
+- `Sources/BraintreePayPal/BTPayPalRequest.swift`
+- `Sources/BraintreePayPal/BTPayPalReturnURL.swift`
+- `Sources/BraintreePayPal/BTPayPalVaultRequest.swift`
+- `Sources/BraintreePayPal/Models/PayPalAccountPOSTEncodable.swift`
+- `Sources/BraintreePayPal/Models/PayPalCheckoutPOSTBody.swift`
+- `Sources/BraintreePayPal/Models/PayPalExperienceProfilePOSTBody.swift`
+- `Sources/BraintreePayPal/Models/PayPalVaultPOSTBody.swift`
+- `Sources/BraintreePayPalMessaging/BTPayPalMessagingView.swift`
+- `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitClient.swift`
+- `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitNonce.swift`
+- `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitRequest.swift`
+- `Sources/BraintreeSEPADirectDebit/CreateMandateResult.swift`
+- `Sources/BraintreeSEPADirectDebit/Models/SEPADebitRequest.swift`
+- `Sources/BraintreeSEPADirectDebit/SEPADirectDebitAPI.swift`
+- `Sources/BraintreeShopperInsights/V1/BTEligiblePaymentMethods.swift`
+- `Sources/BraintreeShopperInsights/V1/BTShopperInsightsClient.swift`
+- `Sources/BraintreeShopperInsights/V2/BTCreateCustomerSessionAPI.swift`
+- `Sources/BraintreeShopperInsights/V2/BTCustomerRecommendationsAPI.swift`
+- `Sources/BraintreeShopperInsights/V2/BTShopperInsightsClientV2.swift`
+- `Sources/BraintreeShopperInsights/V2/BTUpdateCustomerSessionAPI.swift`
+- `Sources/BraintreeThreeDSecure/BTConfiguration+ThreeDSecure.swift`
+- `Sources/BraintreeThreeDSecure/BTThreeDSecureAuthenticateJWT.swift`
+- `Sources/BraintreeThreeDSecure/BTThreeDSecureClient.swift`
+- `Sources/BraintreeThreeDSecure/BTThreeDSecureLookup.swift`
+- `Sources/BraintreeThreeDSecure/BTThreeDSecureRequest.swift`
+- `Sources/BraintreeThreeDSecure/BTThreeDSecureResult.swift`
+- `Sources/BraintreeThreeDSecure/BTThreeDSecureV2Provider.swift`
+- `Sources/BraintreeThreeDSecure/Models/ThreeDSecureAuthenticateJWTPOSTBody.swift`
+- `Sources/BraintreeUIComponents/PayPalButton.swift`
+- `Sources/BraintreeUIComponents/PayPalPayLaterButton.swift`
+- `Sources/BraintreeUIComponents/PayPalPayLaterButtonColor.swift`
+- `Sources/BraintreeUIComponents/UIComponents+Bundle.swift`
+- `Sources/BraintreeUIComponents/UIComponentsAnalytics.swift`
+- `Sources/BraintreeUIComponents/VenmoButton.swift`
+- `Sources/BraintreeVenmo/BTConfiguration+Venmo.swift`
+- `Sources/BraintreeVenmo/BTVenmoAccountNonce.swift`
+- `Sources/BraintreeVenmo/BTVenmoAppSwitchRedirectURL.swift`
+- `Sources/BraintreeVenmo/BTVenmoAppSwitchReturnURL.swift`
+- `Sources/BraintreeVenmo/BTVenmoClient.swift`
+- `Sources/BraintreeVenmo/Models/VenmoCreatePaymentContextGraphQLBody.swift`
+- `Sources/BraintreeVenmo/Models/VenmoQueryPaymentContextGraphQLBody.swift`
+
+## Upstream changes
+
+- `deleted`: `Braintree.podspec`
+- `modified`: `CHANGELOG.md`
+- `modified`: `Demo/Application/Base/ContainmentViewController.swift`
+- `modified`: `Demo/Application/Features/IdealView.swift`
+- `modified`: `Demo/Application/Features/IdealViewController.swift`
+- `modified`: `Demo/Application/Features/UIComponentsViewController.swift`
+- `modified`: `Package.swift`
+- `modified`: `README.md`
+- `modified`: `Sources/BraintreeAmericanExpress/BTAmericanExpressClient.swift`
+- `modified`: `Sources/BraintreeAmericanExpress/BTAmericanExpressRewardsBalance.swift`
+- `modified`: `Sources/BraintreeApplePay/BTApplePayCardNonce.swift`
+- `modified`: `Sources/BraintreeApplePay/BTApplePayClient.swift`
+- `modified`: `Sources/BraintreeApplePay/BTConfiguration+ApplePay.swift`
+- `modified`: `Sources/BraintreeCard/BTAuthenticationInsight.swift`
+- `modified`: `Sources/BraintreeCard/BTCard.swift`
+- `modified`: `Sources/BraintreeCard/BTCardClient.swift`
+- `modified`: `Sources/BraintreeCard/BTCardNonce.swift`
+- `modified`: `Sources/BraintreeCard/BTThreeDSecureInfo.swift`
+- `modified`: `Sources/BraintreeCard/Models/CreditCardGraphQLBody.swift`
+- `modified`: `Sources/BraintreeCard/Models/CreditCardPOSTBody.swift`
+- `modified`: `Sources/BraintreeCore/Analytics/FPTIBatchData.swift`
+- `modified`: `Sources/BraintreeCore/BTCoreConstants.swift`
+- `modified`: `Sources/BraintreeCore/Info.plist`
+- `modified`: `Sources/BraintreeDataCollector/BTDataCollector.swift`
+- `modified`: `Sources/BraintreeLocalPayment/BTConfiguration+LocalPayment.swift`
+- `modified`: `Sources/BraintreeLocalPayment/BTLocalPaymentClient.swift`
+- `modified`: `Sources/BraintreeLocalPayment/BTLocalPaymentRequest.swift`
+- `modified`: `Sources/BraintreeLocalPayment/BTLocalPaymentResult.swift`
+- `modified`: `Sources/BraintreeLocalPayment/Models/LocalPaymentAccountsPOSTBody.swift`
+- `modified`: `Sources/BraintreeLocalPayment/Models/LocalPaymentPOSTBody.swift`
+- `modified`: `Sources/BraintreePayPal/BTConfiguration+PayPal.swift`
+- `modified`: `Sources/BraintreePayPal/BTJSON+PayPal.swift`
+- `modified`: `Sources/BraintreePayPal/BTPayPalAccountNonce.swift`
+- `modified`: `Sources/BraintreePayPal/BTPayPalApprovalURLParser.swift`
+- `modified`: `Sources/BraintreePayPal/BTPayPalCheckoutRequest.swift`
+- `modified`: `Sources/BraintreePayPal/BTPayPalClient.swift`
+- `modified`: `Sources/BraintreePayPal/BTPayPalRequest.swift`
+- `modified`: `Sources/BraintreePayPal/BTPayPalReturnURL.swift`
+- `modified`: `Sources/BraintreePayPal/BTPayPalVaultRequest.swift`
+- `modified`: `Sources/BraintreePayPal/Models/PayPalAccountPOSTEncodable.swift`
+- `modified`: `Sources/BraintreePayPal/Models/PayPalCheckoutPOSTBody.swift`
+- `modified`: `Sources/BraintreePayPal/Models/PayPalExperienceProfilePOSTBody.swift`
+- `modified`: `Sources/BraintreePayPal/Models/PayPalVaultPOSTBody.swift`
+- `modified`: `Sources/BraintreePayPalMessaging/BTPayPalMessagingView.swift`
+- `modified`: `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitClient.swift`
+- `modified`: `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitNonce.swift`
+- `modified`: `Sources/BraintreeSEPADirectDebit/BTSEPADirectDebitRequest.swift`
+- `modified`: `Sources/BraintreeSEPADirectDebit/CreateMandateResult.swift`
+- `modified`: `Sources/BraintreeSEPADirectDebit/Models/SEPADebitRequest.swift`
+- `modified`: `Sources/BraintreeSEPADirectDebit/SEPADirectDebitAPI.swift`
+- `modified`: `Sources/BraintreeShopperInsights/V1/BTEligiblePaymentMethods.swift`
+- `modified`: `Sources/BraintreeShopperInsights/V1/BTShopperInsightsClient.swift`
+- `modified`: `Sources/BraintreeShopperInsights/V2/BTCreateCustomerSessionAPI.swift`
+- `modified`: `Sources/BraintreeShopperInsights/V2/BTCustomerRecommendationsAPI.swift`
+- `modified`: `Sources/BraintreeShopperInsights/V2/BTShopperInsightsClientV2.swift`
+- `modified`: `Sources/BraintreeShopperInsights/V2/BTUpdateCustomerSessionAPI.swift`
+- `modified`: `Sources/BraintreeThreeDSecure/BTConfiguration+ThreeDSecure.swift`
+- `modified`: `Sources/BraintreeThreeDSecure/BTThreeDSecureAuthenticateJWT.swift`
+- `modified`: `Sources/BraintreeThreeDSecure/BTThreeDSecureClient.swift`
+- `modified`: `Sources/BraintreeThreeDSecure/BTThreeDSecureLookup.swift`
+- `modified`: `Sources/BraintreeThreeDSecure/BTThreeDSecureRequest.swift`
+- `modified`: `Sources/BraintreeThreeDSecure/BTThreeDSecureResult.swift`
+- `modified`: `Sources/BraintreeThreeDSecure/BTThreeDSecureV2Provider.swift`
+- `modified`: `Sources/BraintreeThreeDSecure/Models/ThreeDSecureAuthenticateJWTPOSTBody.swift`
+- `modified`: `Sources/BraintreeUIComponents/PayPalButton.swift`
+- `added`: `Sources/BraintreeUIComponents/PayPalPayLaterButton.swift`
+- `added`: `Sources/BraintreeUIComponents/PayPalPayLaterButtonColor.swift`
+- `modified`: `Sources/BraintreeUIComponents/UIComponents+Bundle.swift`
+- `modified`: `Sources/BraintreeUIComponents/UIComponentsAnalytics.swift`
+- `modified`: `Sources/BraintreeUIComponents/VenmoButton.swift`
+- `modified`: `Sources/BraintreeVenmo/BTConfiguration+Venmo.swift`
+- `modified`: `Sources/BraintreeVenmo/BTVenmoAccountNonce.swift`
+- `modified`: `Sources/BraintreeVenmo/BTVenmoAppSwitchRedirectURL.swift`
+- `modified`: `Sources/BraintreeVenmo/BTVenmoAppSwitchReturnURL.swift`
+- `modified`: `Sources/BraintreeVenmo/BTVenmoClient.swift`
+- `modified`: `Sources/BraintreeVenmo/Models/VenmoCreatePaymentContextGraphQLBody.swift`
+- `modified`: `Sources/BraintreeVenmo/Models/VenmoQueryPaymentContextGraphQLBody.swift`

@@ -3381,6 +3381,31 @@
   Release: [manifest](../../raw/github/braintree/popup-bridge-android/releases/popup-bridge/5.3.0/2026-08-27/manifest.json)
   Comparison: Not applicable
 
+## `github-674c6ae8bd92565a15bb`
+
+- Repository: `braintree/braintree_ios`
+- SHA: `ce6eb663d73baab33ade510cb166937fd35e7c26`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree_ios/snapshots/2026-12-27-ce6eb66/manifest.json)
+- Packet: [review packet](repos/braintree/braintree_ios/ingest-packets/github-674c6ae8bd92565a15bb/packet.md)
+- Review priority: `high`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `braintree-ios@7.13.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/braintree/braintree_ios/releases/braintree-ios/7.13.1/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.0--7.13.1/comparison.json)
+
 ## `github-68fe35a7162ca6bf6502`
 
 - Repository: `paypal/paypal-messaging-components`
@@ -8623,6 +8648,31 @@
 - `adyen/module-payment@11.0.0` (recommended `full`)
   Release: [manifest](../../raw/github/adyen/adyen-magento2/releases/module-payment/11.0.0/2026-08-25/manifest.json)
   Comparison: Not applicable
+
+## `github-fa60729e483fd9ee1440`
+
+- Repository: `braintree/braintree_ios`
+- SHA: `5833ee87e01a383b41f919da3f2c96b04f682b89`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree_ios/snapshots/2026-12-27-5833ee8/manifest.json)
+- Packet: [review packet](repos/braintree/braintree_ios/ingest-packets/github-fa60729e483fd9ee1440/packet.md)
+- Review priority: `normal`
+- Required reading: `86` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `braintree-ios@7.14.0` (recommended `full`)
+  Release: [manifest](../../raw/github/braintree/braintree_ios/releases/braintree-ios/7.14.0/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.1--7.14.0/comparison.json)
 
 ## `github-faa7694d8e76907c4f02`
 

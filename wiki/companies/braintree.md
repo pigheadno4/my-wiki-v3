@@ -1014,7 +1014,11 @@ Most selections return a nonce for server processing. PayPal defaults to a vault
 
 ## iOS SDK Surface
 
-The separately ingested unreleased `default-branch@9cfa623` (2026-10-30) corrects the GraphQL version header to `2024-08-23`. Upstream notes announce uppercase BIN flags and two-letter card/Venmo address country codes, but unchanged parsing still defaults missing BIN flags to `"Unknown"` and does not normalize country strings. Review case/country assumptions; gateway behavior was not executed. The latest ingested package remains `braintree-ios@7.13.0`; all released history below remains unchanged. [[source-github-braintree-ios]] [[changelog-github-braintree-ios]] [[braintree-ios-sdk]]
+`braintree-ios@7.14.0` adds the SwiftUI `PayPalPayLaterButton` to BraintreeUIComponents. Use separate checkout request objects for standard PayPal and Pay Later because the new button changes the supplied object on initialization. The result is a nonce for server processing, not a charge or automatic vault. CocoaPods support ends with 7.13.1; prefer Swift Package Manager for 7.14.0. [[source-github-braintree-ios]] [[changelog-github-braintree-ios]] [[braintree-ios-sdk]]
+
+`braintree-ios@7.13.1` releases the GraphQL header correction first reviewed at `9cfa623`. The notes specify uppercase BIN flags and two-letter card issuance and Venmo address countries. Handle the parser's mixed-case `"Unknown"` fallback as well. PayPal and Venmo vaulting are unchanged. [[source-github-braintree-ios]] [[changelog-github-braintree-ios]] [[braintree-ios-sdk]]
+
+The separately ingested unreleased `default-branch@9cfa623` (2026-10-30) corrects the GraphQL version header to `2024-08-23`. Upstream notes announce uppercase BIN flags and two-letter card/Venmo address country codes, but unchanged parsing still defaults missing BIN flags to `"Unknown"` and does not normalize country strings. Review case/country assumptions; gateway behavior was not executed. At the time of that branch ingest, the latest ingested package was `braintree-ios@7.13.0`. [[source-github-braintree-ios]] [[changelog-github-braintree-ios]] [[braintree-ios-sdk]]
 
 `braintree-ios@7.12.0` announces Xcode 27/iOS 27 support and upgrades the PayPalMessages dependency to 2.0.0; its declared minimum remains iOS 16. Those are release/dependency statements, not local build or messaging eligibility proof. See [[source-github-braintree-ios]].
 
@@ -1091,7 +1095,9 @@ Repository evidence is not current enablement guidance. PayPal, Venmo, and Fastl
 - Latest ingested Android release: `braintree-android@5.33.0` at `04b82bbb1cb49e3a5ad44bac920704ba03c99317`
 - Latest retained Android Drop-in release: `drop-in@6.17.0` at `da8a702bb37e3a4567e5ba4dd8cbc2257acc37c7`
 - Latest ingested Android Drop-in documentation/build ref: `default-branch@55fc0bd` at `55fc0bd3a43299af800a5d94a71f8c9853069818` (2026-10-29); tooling-only delta, not a new package release; earlier 72c0586 history preserved
-- Latest ingested iOS release: `braintree-ios@7.13.0` at `020dfb7a7803ec3ce8b2df2a0f71e386a4bf84e3`
+- Latest ingested iOS release: `braintree-ios@7.14.0` at `5833ee87e01a383b41f919da3f2c96b04f682b89` (ingested 2026-12-27)
+- Previous iOS release: `braintree-ios@7.13.1` at `ce6eb663d73baab33ade510cb166937fd35e7c26` (ingested 2026-12-27)
+- Earlier iOS release: `braintree-ios@7.13.0` at `020dfb7a7803ec3ce8b2df2a0f71e386a4bf84e3`
 - Latest retained iOS Drop-in release: `BraintreeDropIn@9.14.0` at `d951d104ac960188824bda191be2f57c57351a31`
 - Latest ingested iOS Drop-in documentation ref: `default-branch@ae66bc6` at `ae66bc646250711940d72834caab3c377d485879` (2026-10-27); not a new package release
 - Latest retained iOS PopupBridge release: `PopupBridge@3.1.0` at `00256b4b8c58367287fe35a442a33cd7c010a94f`
