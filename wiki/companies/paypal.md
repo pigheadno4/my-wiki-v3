@@ -2,7 +2,7 @@
 title: "PayPal"
 type: company
 tags: [paypal, payment-gateway, checkout, venmo, javascript-sdk, orders-api, vault, recurring-payments, payouts, disputes, reporting, agentic-commerce]
-source_count: 177
+source_count: 179
 ---
 
 ## PayPal
@@ -12,6 +12,8 @@ PayPal is one of the world's largest online payment platforms, offering consumer
 ## Key Products
 
 Unreleased SDK assembly `811d1b3` changes only the SDK Client pin from `4.0.205` to `4.0.206` relative to `546918e`. Checkout Components stays at `5.0.442`. The tagged assembly remains `@paypal/sdk-release@5.0.588`; neither branch snapshot proves a hosted rollout. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
+
+The independent `@paypal/sdk-client@4.0.206` baseline explains how v5 can expose an existing v6 reference at `paypal.v6` and how script helpers distinguish user ID, SDK and client tokens. A decoded customer ID is not a stored payment credential. See [[source-github-paypal-sdk-client]], [[changelog-github-paypal-sdk-client]], [[paypal-checkout]] and [[paypal-vault]].
 
 Unreleased SDK assembly `main` at `546918e` pins Checkout Components `5.0.442` in its manifest. Tagged `@paypal/sdk-release@5.0.588` still pins `5.0.440`; the newer branch pin is not proof of shipment or rollout. See [[source-github-paypal-sdk-release]] and [[changelog-github-paypal-sdk-release]].
 
@@ -367,6 +369,8 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[changelog-github-paypal-checkout-components]] — package-qualified ledger through `5.0.442`, plus independently qualified unreleased `dcd6abf`, `f2c422a` and `4d94f89` checkpoints
 - [[source-github-paypal-sdk-release]] — `@paypal/sdk-release@5.0.569` baseline through `5.0.588`: Checkout pin `5.0.440`, Messaging pin `1.101.0` and preserved assembly history
 - [[changelog-github-paypal-sdk-release]] — package-qualified SDK release-assembly ledger
+- [[source-github-paypal-sdk-client]] - shared SDK bootstrap, token handling and child-window loader at `4.0.206`
+- [[changelog-github-paypal-sdk-client]] - independent SDK Client package history from `4.0.206`
 - [[source-github-paypal-messaging-components]] — released `1.101.0` plus unreleased history through `0fc759a`: APR disclosure and Spending Power card
 - [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints
 - [[source-github-react-paypal-js-v8]] — GitHub react-paypal-js v8 source: ScriptProvider internals, reducer state machine, Buttons lifecycle, CardFields architecture

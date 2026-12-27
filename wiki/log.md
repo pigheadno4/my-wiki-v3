@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-27] ingest | PayPal SDK Client `4.0.206`
+
+Recorded v5/v6 load order and returning-buyer token handling in the independent [[source-github-paypal-sdk-client]] baseline. See [[paypal-log]].
+
 ## [2026-12-27] ingest | PayPal SDK Release `811d1b3` (unreleased)
 
 The branch now pins SDK Client `4.0.206`; the tagged assembly remains `5.0.588`. See [[paypal-log]] and [[changelog-github-paypal-sdk-release]].

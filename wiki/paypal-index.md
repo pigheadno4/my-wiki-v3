@@ -93,6 +93,8 @@ Operations history: [[paypal-log]]
 - [[changelog-github-paypal-checkout-components]] — package-qualified ledger through `5.0.442`; unreleased `4d94f89` and earlier history remain separate (github-repo, updated 2026-12-19)
 - [[source-github-paypal-sdk-release]] — tagged `5.0.588` vs. unreleased `546918e` and `811d1b3`: Checkout and SDK Client pins (github-repo, updated 2026-12-27)
 - [[changelog-github-paypal-sdk-release]] — assembly history through `5.0.588` and two unreleased updates through `811d1b3` (github-repo, updated 2026-12-27)
+- [[source-github-paypal-sdk-client]] — `@paypal/sdk-client@4.0.206`: v5/v6 namespace handling, returning-buyer token matrix and child-window loader (github-repo, 2026-12-27)
+- [[changelog-github-paypal-sdk-client]] — independent SDK Client baseline at `v4.0.206`, with exact tag and evidence (github-repo, 2026-12-27)
 - [[source-github-paypal-messaging-components]] — released `1.101.0` and unreleased history through `0fc759a`: APR disclosure and Spending Power card (github-repo, updated 2026-12-13)
 - [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints through `0fc759a` (github-repo, updated 2026-12-13)
 - [[source-github-react-paypal-js-v8]] — GitHub react-paypal-js v8: ScriptProvider/reducer, Buttons lifecycle, CardFields provider+hooks (github-repo, 2026-04-13)
