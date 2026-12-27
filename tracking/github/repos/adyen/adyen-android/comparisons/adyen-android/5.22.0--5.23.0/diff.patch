@@ -1,0 +1,354 @@
+diff --git a/card/src/main/java/com/adyen/checkout/card/internal/ui/view/CardView.kt b/card/src/main/java/com/adyen/checkout/card/internal/ui/view/CardView.kt
+index 9627108..bd1997c 100644
+--- a/card/src/main/java/com/adyen/checkout/card/internal/ui/view/CardView.kt
++++ b/card/src/main/java/com/adyen/checkout/card/internal/ui/view/CardView.kt
+@@ -91,6 +91,8 @@ class CardView @JvmOverloads constructor(
+         val padding = resources.getDimension(UICoreR.dimen.standard_margin).toInt()
+         setPadding(padding, padding, padding, 0)
+ 
++        binding.recyclerViewCardList.isFocusable = false
++
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+             binding.editTextExpiryDate.setAutofillHints(AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_DATE)
+         }
+diff --git a/components-core/src/main/java/com/adyen/checkout/components/core/Configuration.kt b/components-core/src/main/java/com/adyen/checkout/components/core/Configuration.kt
+index 5eced22..c1ad55e 100644
+--- a/components-core/src/main/java/com/adyen/checkout/components/core/Configuration.kt
++++ b/components-core/src/main/java/com/adyen/checkout/components/core/Configuration.kt
+@@ -22,6 +22,9 @@ data class Configuration(
+     var koreanAuthenticationRequired: String? = null,
+     var clientId: String? = null,
+     var scopeId: String? = null,
++    var disclaimerMessage: String? = null,
++    var disclaimerLinkText: String? = null,
++    var disclaimerLink: String? = null,
+ ) : ModelObject() {
+ 
+     companion object {
+@@ -40,6 +43,11 @@ data class Configuration(
+         private const val CLIENT_ID = "clientId"
+         private const val SCOPE_ID = "scopeId"
+ 
++        // Disclaimer
++        private const val DISCLAIMER_MESSAGE = "disclaimerMessage"
++        private const val DISCLAIMER_LINK_TEXT = "disclaimerLinkText"
++        private const val DISCLAIMER_LINK = "disclaimerLink"
++
+         @JvmField
+         val SERIALIZER: Serializer<Configuration> = object : Serializer<Configuration> {
+             override fun serialize(modelObject: Configuration): JSONObject {
+@@ -51,6 +59,9 @@ data class Configuration(
+                         putOpt(KOREAN_AUTHENTICATION_REQUIRED, modelObject.koreanAuthenticationRequired)
+                         putOpt(CLIENT_ID, modelObject.clientId)
+                         putOpt(SCOPE_ID, modelObject.scopeId)
++                        putOpt(DISCLAIMER_MESSAGE, modelObject.disclaimerMessage)
++                        putOpt(DISCLAIMER_LINK_TEXT, modelObject.disclaimerLinkText)
++                        putOpt(DISCLAIMER_LINK, modelObject.disclaimerLink)
+                     }
+                 } catch (e: JSONException) {
+                     throw ModelSerializationException(PaymentMethod::class.java, e)
+@@ -65,6 +76,9 @@ data class Configuration(
+                     koreanAuthenticationRequired = jsonObject.getStringOrNull(KOREAN_AUTHENTICATION_REQUIRED),
+                     clientId = jsonObject.getStringOrNull(CLIENT_ID),
+                     scopeId = jsonObject.getStringOrNull(SCOPE_ID),
++                    disclaimerMessage = jsonObject.getStringOrNull(DISCLAIMER_MESSAGE),
++                    disclaimerLinkText = jsonObject.getStringOrNull(DISCLAIMER_LINK_TEXT),
++                    disclaimerLink = jsonObject.getStringOrNull(DISCLAIMER_LINK),
+                 )
+             }
+         }
+diff --git a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/ClickableSpanTouchListener.kt b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/ClickableSpanTouchListener.kt
+new file mode 100644
+index 0000000..0a28583
+--- /dev/null
++++ b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/ClickableSpanTouchListener.kt
+@@ -0,0 +1,41 @@
++/*
++ * Copyright (c) 2026 Adyen N.V.
++ *
++ * This file is open source and available under the MIT license. See the LICENSE file for more info.
++ *
++ * Created by ararat on 10/12/2026.
++ */
++
++package com.adyen.checkout.dropin.internal.ui
++
++import android.annotation.SuppressLint
++import android.text.Spanned
++import android.text.style.ClickableSpan
++import android.view.MotionEvent
++import android.view.View
++import android.widget.TextView
++
++internal object ClickableSpanTouchListener : View.OnTouchListener {
++
++    @SuppressLint("ClickableViewAccessibility")
++    override fun onTouch(view: View, event: MotionEvent): Boolean {
++        val span = (view as? TextView)?.findClickableSpan(event)
++        val action = event.actionMasked
++        if (span != null && action == MotionEvent.ACTION_UP) span.onClick(view)
++        return span != null && (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP)
++    }
++
++    private fun TextView.findClickableSpan(event: MotionEvent): ClickableSpan? {
++        val spanned = text as? Spanned
++        val layout = layout
++        if (spanned == null || layout == null) return null
++
++        val x = event.x - totalPaddingLeft + scrollX
++        val y = event.y.toInt() - totalPaddingTop + scrollY
++        val line = layout.getLineForVertical(y)
++        val isInsideLine = y in layout.getLineTop(line)..layout.getLineBottom(line) &&
++            x in layout.getLineLeft(line)..layout.getLineRight(line)
++        val offset = layout.getOffsetForHorizontal(line, x)
++        return spanned.getSpans(offset, offset, ClickableSpan::class.java).firstOrNull()?.takeIf { isInsideLine }
++    }
++}
+diff --git a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodAdapter.kt b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodAdapter.kt
+index fe60af6..2a1bfbd 100644
+--- a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodAdapter.kt
++++ b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodAdapter.kt
+@@ -8,23 +8,34 @@
+ 
+ package com.adyen.checkout.dropin.internal.ui
+ 
++import android.annotation.SuppressLint
++import android.content.Context
++import android.text.SpannableString
++import android.text.Spanned
++import android.text.style.URLSpan
+ import android.view.LayoutInflater
++import android.view.View
+ import android.view.ViewGroup
+ import androidx.appcompat.app.AlertDialog
++import androidx.core.net.toUri
++import androidx.core.view.ViewCompat
+ import androidx.core.view.isVisible
+ import androidx.recyclerview.widget.DiffUtil
+ import androidx.recyclerview.widget.ListAdapter
+ import androidx.recyclerview.widget.RecyclerView
+ import androidx.recyclerview.widget.RecyclerView.INVALID_TYPE
+ import com.adyen.checkout.components.core.internal.util.CurrencyUtils
++import com.adyen.checkout.core.AdyenLogLevel
+ import com.adyen.checkout.core.Environment
+ import com.adyen.checkout.core.exception.CheckoutException
++import com.adyen.checkout.core.internal.util.adyenLog
+ import com.adyen.checkout.dropin.R
+ import com.adyen.checkout.dropin.databinding.PaymentMethodsListHeaderBinding
+ import com.adyen.checkout.dropin.databinding.PaymentMethodsListItemBinding
+ import com.adyen.checkout.dropin.databinding.PaymentMethodsListNoteBinding
+ import com.adyen.checkout.dropin.databinding.RemovablePaymentMethodsListItemBinding
+ import com.adyen.checkout.dropin.internal.ui.model.GiftCardPaymentMethodModel
++import com.adyen.checkout.dropin.internal.ui.model.PaymentMethodDisclaimerModel
+ import com.adyen.checkout.dropin.internal.ui.model.PaymentMethodHeader
+ import com.adyen.checkout.dropin.internal.ui.model.PaymentMethodListItem
+ import com.adyen.checkout.dropin.internal.ui.model.PaymentMethodModel
+@@ -34,6 +45,7 @@ import com.adyen.checkout.dropin.internal.ui.model.mapToStoredPaymentMethodItem
+ import com.adyen.checkout.ui.core.internal.ui.loadLogo
+ import com.adyen.checkout.ui.core.internal.ui.view.AdyenSwipeToRevealLayout
+ import com.adyen.checkout.ui.core.internal.ui.view.LogoTextAdapter
++import com.adyen.checkout.ui.core.internal.util.CustomTabsLauncher
+ 
+ internal class PaymentMethodAdapter @JvmOverloads constructor(
+     private val onPaymentMethodSelectedCallback: OnPaymentMethodSelectedCallback? = null,
+@@ -184,12 +196,19 @@ internal class PaymentMethodAdapter @JvmOverloads constructor(
+         private val binding: PaymentMethodsListItemBinding,
+     ) : RecyclerView.ViewHolder(binding.root) {
+ 
++        private var disclaimerLinkActionId = View.NO_ID
++
++        @SuppressLint("ClickableViewAccessibility")
+         fun bind(
+             model: PaymentMethodModel,
+             onPaymentMethodSelectedCallback: OnPaymentMethodSelectedCallback?
+         ) = with(binding) {
+             textViewTitle.text = model.name
+             textViewDetail.isVisible = false
++            textViewDisclaimer.text = model.disclaimer?.let { createDisclaimerText(it) }
++            textViewDisclaimer.isVisible = model.disclaimer != null
++            textViewDisclaimer.setOnTouchListener(ClickableSpanTouchListener)
++            bindDisclaimerLinkAction(model.disclaimer)
+ 
+             imageViewLogo.borderEnabled = model.drawIconBorder
+             imageViewLogo.loadLogo(
+@@ -209,6 +228,33 @@ internal class PaymentMethodAdapter @JvmOverloads constructor(
+             adapter.submitList(model.brandList)
+         }
+ 
++        private fun createDisclaimerText(disclaimer: PaymentMethodDisclaimerModel): CharSequence {
++            val link = disclaimer.link ?: return disclaimer.text
++            val linkSpan = object : URLSpan(link.url) {
++                override fun onClick(widget: View) = openDisclaimerLink(widget.context, url)
++            }
++            return SpannableString(disclaimer.text).apply {
++                setSpan(linkSpan, link.start, link.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
++            }
++        }
++
++        private fun openDisclaimerLink(context: Context, url: String) {
++            val isLaunched = CustomTabsLauncher.launchCustomTab(context, url.toUri())
++            if (!isLaunched) {
++                adyenLog(AdyenLogLevel.ERROR) { "Couldn't open disclaimer link in custom tab" }
++            }
++        }
++
++        private fun bindDisclaimerLinkAction(disclaimer: PaymentMethodDisclaimerModel?) {
++            ViewCompat.removeAccessibilityAction(itemView, disclaimerLinkActionId)
++            val link = disclaimer?.link ?: return
++            val linkText = disclaimer.text.substring(link.start, link.end)
++            disclaimerLinkActionId = ViewCompat.addAccessibilityAction(itemView, linkText) { view, _ ->
++                openDisclaimerLink(view.context, link.url)
++                true
++            }
++        }
++
+         fun unbind() {
+             itemView.setOnClickListener(null)
+         }
+diff --git a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodsListViewModel.kt b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodsListViewModel.kt
+index 005353d..8638dce 100644
+--- a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodsListViewModel.kt
++++ b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodsListViewModel.kt
+@@ -37,6 +37,7 @@ import com.adyen.checkout.dropin.internal.ui.model.PaymentMethodNote
+ import com.adyen.checkout.dropin.internal.ui.model.StoredPaymentMethodModel
+ import com.adyen.checkout.dropin.internal.util.isStoredPaymentSupported
+ import com.adyen.checkout.dropin.internal.util.mapStoredModel
++import com.adyen.checkout.dropin.internal.util.mapToDisclaimerModel
+ import com.adyen.checkout.paybybankus.internal.ui.model.PayByBankUSBrandLogo
+ import com.adyen.checkout.ui.core.internal.ui.model.LogoTextItem
+ import com.adyen.checkout.ui.core.internal.ui.model.LogoTextItem.LogoItem
+@@ -249,6 +250,7 @@ internal class PaymentMethodsListViewModel(
+             } else {
+                 emptyList()
+             },
++            disclaimer = configuration?.mapToDisclaimerModel(),
+         )
+     }
+ 
+diff --git a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodDisclaimerModel.kt b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodDisclaimerModel.kt
+new file mode 100644
+index 0000000..58b1935
+--- /dev/null
++++ b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodDisclaimerModel.kt
+@@ -0,0 +1,20 @@
++/*
++ * Copyright (c) 2026 Adyen N.V.
++ *
++ * This file is open source and available under the MIT license. See the LICENSE file for more info.
++ *
++ * Created by ararat on 10/12/2026.
++ */
++
++package com.adyen.checkout.dropin.internal.ui.model
++
++internal data class PaymentMethodDisclaimerModel(
++    val text: String,
++    val link: Link?,
++) {
++    data class Link(
++        val url: String,
++        val start: Int,
++        val end: Int,
++    )
++}
+diff --git a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodModel.kt b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodModel.kt
+index cceaf7f..0651426 100644
+--- a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodModel.kt
++++ b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodModel.kt
+@@ -19,7 +19,8 @@ internal data class PaymentMethodModel(
+     val drawIconBorder: Boolean,
+     // We need the environment to load the logo
+     val environment: Environment,
+-    val brandList: List<LogoTextItem>
++    val brandList: List<LogoTextItem>,
++    val disclaimer: PaymentMethodDisclaimerModel? = null,
+ ) : PaymentMethodListItem {
+     override fun getViewType(): Int = PaymentMethodListItem.PAYMENT_METHOD
+ }
+diff --git a/drop-in/src/main/java/com/adyen/checkout/dropin/internal/util/PaymentMethodDisclaimerUtils.kt b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/util/PaymentMethodDisclaimerUtils.kt
+new file mode 100644
+index 0000000..bbfbde7
+--- /dev/null
++++ b/drop-in/src/main/java/com/adyen/checkout/dropin/internal/util/PaymentMethodDisclaimerUtils.kt
+@@ -0,0 +1,60 @@
++/*
++ * Copyright (c) 2026 Adyen N.V.
++ *
++ * This file is open source and available under the MIT license. See the LICENSE file for more info.
++ *
++ * Created by ararat on 10/12/2026.
++ */
++
++package com.adyen.checkout.dropin.internal.util
++
++import com.adyen.checkout.components.core.Configuration
++import com.adyen.checkout.core.AdyenLogLevel
++import com.adyen.checkout.core.internal.util.adyenLog
++import com.adyen.checkout.dropin.internal.ui.model.PaymentMethodDisclaimerModel
++import java.net.URI
++import java.net.URISyntaxException
++
++private const val LINK_PLACEHOLDER = "%{linkText}"
++private val WEB_SCHEMES = setOf("http", "https")
++
++internal fun Configuration.mapToDisclaimerModel(): PaymentMethodDisclaimerModel? {
++    val message = disclaimerMessage ?: return null
++    val linkText = disclaimerLinkText?.takeIf { it.isNotBlank() }
++    val placeholderStart = message.indexOf(LINK_PLACEHOLDER).takeIf { it != -1 }
++    val text = if (placeholderStart == null) {
++        message
++    } else {
++        message.replaceRange(placeholderStart, placeholderStart + LINK_PLACEHOLDER.length, linkText.orEmpty())
++    }
++
++    return if (text.isBlank()) {
++        null
++    } else {
++        PaymentMethodDisclaimerModel(
++            text = text,
++            link = mapToLink(placeholderStart, linkText, disclaimerLink),
++        )
++    }
++}
++
++private fun mapToLink(start: Int?, linkText: String?, url: String?): PaymentMethodDisclaimerModel.Link? {
++    if (start == null || linkText == null) return null
++    return if (url != null && isWebUrl(url)) {
++        PaymentMethodDisclaimerModel.Link(url = url, start = start, end = start + linkText.length)
++    } else {
++        adyenLog(AdyenLogLevel.WARN, "mapToDisclaimerModel") {
++            "Disclaimer link is missing or not an http(s) URL, showing the link text as plain text: $url"
++        }
++        null
++    }
++}
++
++private fun isWebUrl(url: String): Boolean {
++    val uri = try {
++        URI(url)
++    } catch (_: URISyntaxException) {
++        return false
++    }
++    return uri.scheme?.lowercase() in WEB_SCHEMES && !uri.host.isNullOrEmpty()
++}
+diff --git a/ui-core/src/main/java/com/adyen/checkout/ui/core/internal/ui/view/AddressFormInput.kt b/ui-core/src/main/java/com/adyen/checkout/ui/core/internal/ui/view/AddressFormInput.kt
+index d437181..06527ac 100644
+--- a/ui-core/src/main/java/com/adyen/checkout/ui/core/internal/ui/view/AddressFormInput.kt
++++ b/ui-core/src/main/java/com/adyen/checkout/ui/core/internal/ui/view/AddressFormInput.kt
+@@ -18,6 +18,7 @@ import android.widget.AutoCompleteTextView
+ import android.widget.LinearLayout
+ import android.widget.TextView
+ import androidx.autofill.HintConstants
++import androidx.core.view.ViewCompat
+ import com.adyen.checkout.components.core.internal.ui.model.Validation
+ import com.adyen.checkout.ui.core.R
+ import com.adyen.checkout.ui.core.internal.ui.AddressDelegate
+@@ -111,6 +112,8 @@ class AddressFormInput @JvmOverloads constructor(
+         orientation = VERTICAL
+         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+         LayoutInflater.from(context).inflate(R.layout.address_form_input, this, true)
++        ViewCompat.setImportantForAccessibility(this, ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_NO)
++        textViewHeader?.let { ViewCompat.setAccessibilityHeading(it, true) }
+ 
+         autoCompleteTextViewCountry?.apply {
+             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

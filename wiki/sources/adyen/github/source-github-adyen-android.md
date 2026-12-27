@@ -2,9 +2,15 @@
 title: "GitHub: Adyen/adyen-android"
 type: source
 date_ingested: 2026-08-01
-date_updated: 2026-11-07
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/manifest.json"
+  - "github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/manifest.json"
+  - "github/adyen/adyen-android/releases/adyen-android/5.23.0/2026-12-27/manifest.json"
+  - "github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/manifest.json"
+  - "github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-12-27/manifest.json"
+  - "github/adyen/adyen-android/releases/adyen-android/5.21.0/2026-12-27/manifest.json"
   - "github/adyen/adyen-android/snapshots/2026-11-07-73df655/manifest.json"
   - "github/adyen/adyen-android/snapshots/2026-11-07-405b582/manifest.json"
   - "github/adyen/adyen-android/supplements/2026-11-07-405b582-93095740/manifest.json"
@@ -18,7 +24,9 @@ tags: [adyen, android, kotlin, mobile-sdk, drop-in, components, sessions, jetpac
 
 Repository: <https://github.com/Adyen/adyen-android>
 
-Latest ingested package evidence is `adyen-android@5.22.0`, released 2026-10-30 and ingested 2026-11-07. The full additive sections below retain all `5.20.0` architecture and behavior plus the `5.21.0` release (2026-10-27, ingested 2026-11-07) as historical evidence rather than replacing them.
+Latest ingested release: `adyen-android@5.23.0` (2026-12-16; ingested 2026-12-27). See the 5.23.0 section for Drop-in disclaimers, accessibility and the `Configuration` binary compatibility change. The `5.21.0` and `5.22.0` notes revisions add release-build guidance without replacing their original releases.
+
+The previous release was `adyen-android@5.22.0`, released 2026-10-30 and ingested 2026-11-07. The full additive sections below retain all `5.20.0` architecture and behavior plus the `5.21.0` release (2026-10-27, ingested 2026-11-07) as historical evidence rather than replacing them.
 
 ## Evidence boundary
 
@@ -87,7 +95,7 @@ Card fields and generic sensitive fields are encrypted with an Adyen public key 
 
 ## Actions and delegated SDKs
 
-The action layer dispatches redirect, 3DS2 fingerprint and challenge, generic SDK, await, QR-code, and voucher actions. The 3DS2 adapter coordinates token validation, fingerprint submission, challenge results, and app-return handling while delegating its underlying runtime to `com.adyen.threeds:adyen-3ds2@2.2.27`.
+In `5.20.0`, the action layer dispatches redirect, 3DS2 fingerprint and challenge, generic SDK, await, QR-code, and voucher actions. The 3DS2 adapter coordinates token validation, fingerprint submission, challenge results, and app-return handling while delegating its underlying runtime to `com.adyen.threeds:adyen-3ds2@2.2.27`.
 
 Google Pay delegates to Google Play Services Wallet `19.4.0`, Cash App Pay to Pay Kit `2.5.0`, Twint to its Android SDK `8.0.0`, and WeChat Pay to Tencent's SDK `6.8.0`. Claims about those runtimes require their own evidence histories.
 
@@ -135,6 +143,12 @@ The supplemental Android library convention sets `com.adyen.checkout` group, com
 
 **Migration action:** test the consuming application's dependency/build compatibility, save-card choice through address lookup and redirect failure callbacks. Independently validate the delegated 3DS2 runtime if its internal changes matter. This ingest ran no Gradle build, Android/device, certificate-rejection or payment tests. Earlier `5.20.0` integration and runtime descriptions remain version-qualified history.
 
+### 5.21.0 notes revision: native 3DS2 in release builds
+
+The notes collected on 2026-12-27 add a warning to the same `405b582` release. The 2026-11-07 capture documented the repository's AGP upgrade. The new text separately advises app developers: older Android Gradle Plugin (AGP) versions bundle an R8 optimizer that can break native 3DS2 in release builds. Use AGP **9.4.1 or later**, or pin **R8 9.4.18 or later** in `android/settings.gradle`. Check the consuming app's resolved build tools and test native authentication in a release build, even if debug checkout works.
+
+This is a notes-only delta. All 1,199 retained files and the delegated `2.2.28` pin are unchanged. The note does not identify every affected toolchain combination or prescribe a new payments API, Gradle wrapper or JDK. See [[adyen-3ds2-android-sdk]] for the separately collected runtime baseline.
+
 ## `adyen-android@5.22.0` full additive findings
 
 From `5.21.0` to `5.22.0`, exact SHA `73df6558fa5868a2c14449ac2e0c6379fc349798`. Three of 1,199 retained files change; 1,196 remain hash-identical. This is an approved full security ingest with focused reading, not an assertion that the small changed-file count makes security impact bounded. All `5.20.0` and `5.21.0` knowledge above remains, and the five-file supplement stays attributed to its exact `5.21.0` SHA.
@@ -163,16 +177,109 @@ The shared `saveImageFromBitmap` helper no longer recycles every input bitmap. R
 
 **Migration action:** prioritize reviewing the upstream security release and the application's resolved dependency graph; regression-test image download/save, malformed URL, HTTP failure and cached-image reuse, including target device populations. No Gradle build, Android/device, certificate-rejection or payment test was run during ingestion. The earlier build-migration distinctions remain documented at `5.21.0`, not re-proven by a mismatched-SHA supplement.
 
+### 5.22.0 notes revision and comparison baseline
+
+The December 27 capture of `adyen-android@5.22.0` adds the native 3DS2 release-build warning at the unchanged `73df655` tag. Adyen advises **AGP 9.4.1+** or a separate **R8 9.4.18+** pin in `android/settings.gradle`. The rest of the November release text matches after normalizing line endings. This is not a second certificate fix, OkHttp update or change to the `2.2.28` 3DS2 dependency.
+
+For example, [[source-github-adyen-react-native]] records that `@adyen/react-native@2.14.0` pins Android `5.22.0`. The wrapper's AGP `8.9.1` minimum for AndroidX does not establish which R8 the final app uses. Verify the actual release toolchain and test the native flow. This guidance does not change the wrapper's own support matrix.
+
+**What was already present at this SHA:** five newly retained files document the pre-upgrade API and UI, not new features of the notes revision.
+
+- The public `components-core` API lists both the zero-argument and six-string constructors of `Configuration`, a six-argument `copy` and `component1` through `component6`. Its six nullable fields end at `scopeId`.
+- The standard Drop-in row has title and detail but no payment-method disclaimer view or corresponding Drop-in style. The card layout's dual-brand disclaimer is a separate control.
+- The shared `AdyenCheckout.Switch` style explicitly disables focus. The card-brand list has no `noHideDescendants` attribute in this layout. These are static resource observations, not device-test results.
+
+## `adyen-android@5.23.0` full additive findings
+
+This release changes **where shoppers see information about a payment method**. Drop-in now displays a message under an available method in the regular list when the server supplies it. Apps that build their own list receive the fields but own the presentation. The change does not enable a payment method, authorize a transaction or record acceptance of terms.
+
+### From the response to the payment method row
+
+1. The existing `PaymentMethod.configuration` deserializer delegates to `Configuration.SERIALIZER`. Three nullable strings now round-trip: `disclaimerMessage`, `disclaimerLinkText` and `disclaimerLink`.
+2. `PaymentMethodsListViewModel` filters by availability and maps the regular method's configuration into a disclaimer model. Stored methods follow a different mapping path. The patch does not add this binding to stored method rows or gift cards already on the order.
+3. The row adapter binds the resulting text below the method name. The new view starts hidden. Its style, `AdyenCheckout.DropIn.PaymentMethodDisclaimer`, defaults to 12sp with a 2dp top margin, secondary text color and primary link color. The pre-existing card brand selection notice is unrelated.
+
+For a **custom list**, the following table describes Drop-in's behavior to reproduce, not a requirement to use its internal classes. Only the first literal `%{linkText}` is substituted.
+
+| Response | Drop-in behavior |
+| --- | --- |
+| Message absent, or blank after substitution | Hide the disclaimer. |
+| Message has no placeholder | Display as plain text, even if link details exist. |
+| Placeholder but missing or blank label | Remove the first placeholder. Display any remaining nonblank message with no link. |
+| Nonblank label but missing, malformed, hostless or non-HTTP(S) URL | Keep the label in the message as plain text. |
+| Placeholder, nonblank label and HTTP(S) URI with a host | Make just the substituted range clickable. |
+
+Example: `Read %{linkText} before paying` with label `terms` yields `Read terms before paying`. A valid web URL makes only `terms` a link. Do not assume Android uses the same placeholder or URL rules as [[adyen-web-disclaimers]].
+
+The touch listener dispatches clicks on the link span separately from the row selection callback. The adapter removes the previous accessibility action when rebinding and adds one named for the current link label. Both routes call `CustomTabsLauncher`. If no activity can open the link, the launcher returns false and the adapter logs an error. This branch does not call the payment selection callback. No device behavior was tested.
+
+### Configuration compatibility
+
+The retained Kotlin source and the public JVM API listings agree. The nullable defaults allow existing Kotlin source to omit the new properties, but they do not retain the old JVM method descriptors.
+
+| `components-core.Configuration` | `5.22.0` | `5.23.0` |
+| --- | --- | --- |
+| No-argument constructor | Present | Present |
+| Parameterized constructor and `copy` | Six strings | Nine strings; the three disclaimer fields follow `scopeId` |
+| Kotlin default-argument helpers | Six string parameters | Nine; the old synthetic constructor and `copy$default` signatures are absent |
+| Destructuring accessors | `component1` through `component6` | First six unchanged, plus `component7` through `component9` |
+
+**Upgrade action:** align the resolved Adyen modules. Rebuild or upgrade separately compiled libraries that call the old constructor or copy methods; otherwise those call sites can fail with `NoSuchMethodError`. Review Java calls that pass all six arguments. The surviving zero-argument constructor is not the affected signature. This is a compatibility risk inferred from the API listings, not an observed failure in a merchant app.
+
+### Accessibility and 3DS2
+
+- The shared switch style removes `android:focusable=false` but keeps `focusableInTouchMode=false`. Adyen calls out hardware-keyboard navigation to the save-details switch. This is distinct from the `5.21.0` fix for restoring the shopper's choice after address lookup.
+- `CardView` makes the brand-logo list nonfocusable; the layout excludes that list and its descendants from accessibility traversal. `AddressFormInput` marks its header as a heading. Test keyboard navigation and TalkBack on the release build.
+- The release repeats the native 3DS2 warning: use AGP `9.4.1+` or pin R8 `9.4.18+` in `android/settings.gradle`. No change to the `3ds2` module or the `2.2.28` pin appears in this comparison. An SDK upgrade alone does not verify the consuming app's optimizer.
+
+### Evidence scope
+
+`5.22.0` (`73df655`) to `5.23.0` (`1e0cd139a868962fa74c2ea6997b8b3461cb3395`): 3 added, 6 modified and 1,193 hash-identical files in the 1,202-file snapshot. Of 18 upstream changes, the other nine are four XML files and one API listing covered by paired supplements, three tests and one release-note dependency list. The tests and release tooling are outside the retained implementation. The public signature changes explain the approved full ingest despite the automated delta recommendation. Focused reading covered changed code, affected prior code, both sets of supplemental evidence and release history; unchanged files and generated inventories were checked mechanically. No Android build, UI, binary-linkage or payment test was run.
+
 ## Related
 
 - [[changelog-github-adyen-android]] - package-qualified release ledger
 - [[adyen-android-sdk]] - native Android SDK concept
+- [[adyen-online-payments]] - platform-specific payment method display rules
 - [[source-github-adyen-ios]] - independently versioned native iOS SDK
 - [[source-github-adyen-web]] - independently versioned browser SDK
 - [[co-badged-cards]] - cross-provider network-choice concept
 - [[adyen]] - company and knowledge-status page
 
 ## Raw sources
+
+- `5.23.0` snapshot: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/manifest.json`. Release: `raw/github/adyen/adyen-android/releases/adyen-android/5.23.0/2026-12-27/manifest.json` and `raw/github/adyen/adyen-android/releases/adyen-android/5.23.0/2026-12-27/release-notes.md:1-17`.
+- `5.22.0` -> `5.23.0`: `tracking/github/repos/adyen/adyen-android/comparisons/adyen-android/5.22.0--5.23.0/comparison.json`, `tracking/github/repos/adyen/adyen-android/comparisons/adyen-android/5.22.0--5.23.0/comparison.md`, `tracking/github/repos/adyen/adyen-android/comparisons/adyen-android/5.22.0--5.23.0/diff.patch`.
+- `5.23.0` supplemental evidence: `raw/github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/manifest.json` via `tracking/github/repos/adyen/adyen-android/evidence-attachments/github-7913ec81d6b2fc506262/attachment.json`.
+  - Card brand list and storage switch: `raw/github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/files/card/src/main/res/layout/card_view.xml:69-80`
+  - Public Configuration signatures: `raw/github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/files/components-core/api/components-core.api:463-503`
+  - Drop-in method row: `raw/github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/files/drop-in/src/main/res/layout/payment_methods_list_item.xml:54-70`
+  - Drop-in styles: `raw/github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/files/drop-in/src/main/res/values/styles.xml:124-129`
+  - Shared switch style: `raw/github/adyen/adyen-android/supplements/2026-12-27-1e0cd13-d339c39e/files/ui-core/src/main/res/values/styles.xml:141-148`
+- `5.23.0` checkout implementation (compare the same existing paths in the `5.22.0` snapshot):
+  - Card brand focus: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/card/src/main/java/com/adyen/checkout/card/internal/ui/view/CardView.kt:94`
+  - Configuration and JSON mapping: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/components-core/src/main/java/com/adyen/checkout/components/core/Configuration.kt:18-82`
+  - Link touch handling: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/ClickableSpanTouchListener.kt:21-40`
+  - Regular row, link and accessibility actions: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodAdapter.kt:195-256`
+  - Availability and separate stored/regular mapping: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/PaymentMethodsListViewModel.kt:124-255`
+  - Disclaimer model: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodDisclaimerModel.kt:11-20`
+  - Payment method model: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/drop-in/src/main/java/com/adyen/checkout/dropin/internal/ui/model/PaymentMethodModel.kt:14-26`
+  - Substitution and URL handling: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/drop-in/src/main/java/com/adyen/checkout/dropin/internal/util/PaymentMethodDisclaimerUtils.kt:18-60`
+  - Address header: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/ui-core/src/main/java/com/adyen/checkout/ui/core/internal/ui/view/AddressFormInput.kt:115-116`
+  - Method configuration: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/components-core/src/main/java/com/adyen/checkout/components/core/PaymentMethod.kt:64-81`
+  - Custom Tab launch: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/ui-core/src/main/java/com/adyen/checkout/ui/core/internal/util/CustomTabsLauncher.kt:22-34`
+  - 3DS2 pin: `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/gradle/libs.versions.toml:45` and `raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/files/3ds2/build.gradle:33`
+
+- `5.22.0` revised release record: `raw/github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-12-27/manifest.json` and `raw/github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-12-27/release-notes.md:1-2`. The original release is linked below.
+- `5.22.0` dependency and configuration: `raw/github/adyen/adyen-android/snapshots/2026-11-07-73df655/files/3ds2/build.gradle:33` and `raw/github/adyen/adyen-android/snapshots/2026-11-07-73df655/files/components-core/src/main/java/com/adyen/checkout/components/core/Configuration.kt:17-25`.
+- `5.22.0` supplemental evidence: `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/manifest.json` via `tracking/github/repos/adyen/adyen-android/evidence-attachments/github-9019b5c45f3d0d1b0899/attachment.json`.
+  - Card brand list and storage switch: `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/files/card/src/main/res/layout/card_view.xml:69-79` and `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/files/card/src/main/res/layout/card_view.xml:221-225`
+  - Public Configuration signatures: `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/files/components-core/api/components-core.api:463-494`
+  - Drop-in method row: `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/files/drop-in/src/main/res/layout/payment_methods_list_item.xml:54-63`
+  - Drop-in styles: `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/files/drop-in/src/main/res/values/styles.xml:1-125`
+  - Shared switch style: `raw/github/adyen/adyen-android/supplements/2026-12-27-73df655-07c3a81a/files/ui-core/src/main/res/values/styles.xml:141-149`
+
+- `5.21.0` revised release record: `raw/github/adyen/adyen-android/releases/adyen-android/5.21.0/2026-12-27/manifest.json`; native 3DS2 warning: `raw/github/adyen/adyen-android/releases/adyen-android/5.21.0/2026-12-27/release-notes.md:1-2`. Compare the original 2026-11-07 notes below. Dependency: `raw/github/adyen/adyen-android/snapshots/2026-11-07-405b582/files/3ds2/build.gradle:33` and `raw/github/adyen/adyen-android/snapshots/2026-11-07-405b582/files/gradle/libs.versions.toml:45`.
 
 - `5.22.0` snapshot: `raw/github/adyen/adyen-android/snapshots/2026-11-07-73df655/manifest.json`
 - `5.22.0` release: `raw/github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-11-07/manifest.json` and `raw/github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-11-07/release-notes.md`

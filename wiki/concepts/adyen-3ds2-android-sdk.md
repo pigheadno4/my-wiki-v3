@@ -31,6 +31,10 @@ Challenge UI can be customized by theme or with `UiCustomization` for toolbar, s
 
 Release `2.2.27` documents a Data Safety Guide, compound-button text-color correction, `FLAG_ACTIVITY_NEW_TASK` for out-of-band issuer-app launch, and Bouncy Castle `1.84`. However, the exact tag does not contain the referenced `DATA_SAFETY_GUIDE.md`, and the README compatibility table stops at `2.2.26`. Those omissions prevent this snapshot from proving the guide's contents or an explicit Android-version row for `2.2.27`.
 
+### Parent checkout SDK build guidance
+
+The revised `adyen-android@5.21.0` and `5.22.0` notes warn about native 3DS2 in release builds. `5.23.0` repeats this warning without changing the adapter or its dependency pin. The parent SDK specifies AGP `9.4.1+` or an explicit R8 `9.4.18+` pin in `android/settings.gradle`. Its `2.2.28` dependency pin is distinct from this page's standalone `2.2.27` evidence. See [[adyen-android-sdk]] and [[source-github-adyen-android]]; this is not a new standalone SDK release.
+
 ## Related
 
 - [[source-github-adyen-3ds2-android]] - cumulative exact-SHA SDK evidence

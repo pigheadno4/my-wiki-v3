@@ -4119,6 +4119,32 @@
   Release: [manifest](../../raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.0.0/2026-10-26/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-terminal-android/comparisons/stripeterminal/5.8.2--6.0.0/comparison.json)
 
+## `github-7913ec81d6b2fc506262`
+
+- Repository: `adyen/adyen-android`
+- SHA: `1e0cd139a868962fa74c2ea6997b8b3461cb3395`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-android/snapshots/2026-12-27-1e0cd13/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-android/ingest-packets/github-7913ec81d6b2fc506262/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-android/evidence-attachments/github-7913ec81d6b2fc506262/attachment.json)
+- Review priority: `high`
+- Required reading: `25` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `adyen-android@5.23.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-android/releases/adyen-android/5.23.0/2026-12-27/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-android/comparisons/adyen-android/5.22.0--5.23.0/comparison.json)
+
 ## `github-79a6db1277f60762c57f`
 
 - Repository: `stripe/stripe-react-native`
@@ -4984,6 +5010,32 @@
   Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/10.3.0/2026-11-29/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/10.2.1--10.3.0/comparison.json)
 
+## `github-9019b5c45f3d0d1b0899`
+
+- Repository: `adyen/adyen-android`
+- SHA: `73df6558fa5868a2c14449ac2e0c6379fc349798`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `d9d1ce9bb82a33bf00a337f504ec394e83c42982014964854863c02eaa1abfaa`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-android/snapshots/2026-11-07-73df655/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-android/ingest-packets/github-9019b5c45f3d0d1b0899/packet.md)
+- Evidence attachment: [manifest](repos/adyen/adyen-android/evidence-attachments/github-9019b5c45f3d0d1b0899/attachment.json)
+- Review priority: `high`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `adyen-android@5.22.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-android/releases/adyen-android/5.22.0/2026-12-27/manifest.json)
+  Comparison: Not applicable
+
 ## `github-9124967f62dc0a34c4ec`
 
 - Repository: `stripe/stripe-terminal-ios`
@@ -5187,6 +5239,31 @@
 
 - `AdyenPOS@3.22.0` (recommended `full`)
   Release: [manifest](../../raw/github/adyen/adyen-pos-mobile-ios-test/releases/adyenpos/3.22.0/2026-10-30/manifest.json)
+  Comparison: Not applicable
+
+## `github-94daded33f2c7ef78833`
+
+- Repository: `adyen/adyen-android`
+- SHA: `405b582a7b2060aceac756eae7b6bd3757e0c084`
+- Collection date: `2026-12-27`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `f47ef1ce32bd834f8df4bafc2c23804dc83f634f4eed9e487a7feb6899fd4de6`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-android/snapshots/2026-11-07-405b582/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-android/ingest-packets/github-94daded33f2c7ef78833/packet.md)
+- Review priority: `high`
+- Required reading: `5` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `adyen-android@5.21.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-android/releases/adyen-android/5.21.0/2026-12-27/manifest.json)
   Comparison: Not applicable
 
 ## `github-9501544462f2ba134f6e`

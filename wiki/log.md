@@ -1,5 +1,17 @@
 # Wiki Log
 
+## [2026-12-27] ingest | Adyen Android `5.23.0`
+
+Added payment method disclaimer behavior, accessibility updates and the `Configuration` binary compatibility change. See [[adyen-log]] and [[changelog-github-adyen-android]].
+
+## [2026-12-27] ingest | Adyen Android `5.22.0` notes revision
+
+Recorded the 3DS2 build guidance, its relevance to the React Native wrapper and five baseline API and layout files. See [[adyen-log]] and [[changelog-github-adyen-android]].
+
+## [2026-12-27] ingest | Adyen Android `5.21.0` notes revision
+
+Recorded Adyen's native 3DS2 release-build warning without changing the SDK baseline. See [[adyen-log]] and [[changelog-github-adyen-android]].
+
 ## [2026-12-27] ingest | Adyen Web `6.51.0`
 
 Recorded payment method disclaimers, Click to Pay, the BECS mandate link and Pay button wrapping. See [[adyen-log]] and [[changelog-github-adyen-web]].

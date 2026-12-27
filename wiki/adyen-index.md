@@ -3437,8 +3437,8 @@ Operations history: [[adyen-log]]
 - [[changelog-github-adyen-web]] — release history `6.41.0` through `6.51.0`, including the 6.45.1 warning, 6.50.0 BECS introduction and 6.51.0 agreement link (github-repo, updated 2026-12-27)
 - [[source-github-adyen-ios]] — cumulative through `adyen-ios@5.27.0`: VoiceOver controls/format, guarded submission, scanner layout and corrected CocoaPods cutoff; all earlier implementation and dated notes preserved (github-repo, updated 2026-11-07)
 - [[changelog-github-adyen-ios]] — package-qualified Adyen iOS ledger through `5.27.0`, including the original/revised `5.26.0` distribution notes and full additive history (github-repo, updated 2026-11-07)
-- [[source-github-adyen-android]] — cumulative through `adyen-android@5.22.0`: security-note/OkHttp and image-loading changes; `5.21.0` checkout/build migration and all `5.20.0` native checkout history preserved (github-repo, 2026-11-07)
-- [[changelog-github-adyen-android]] — package-qualified Adyen Android release ledger, `5.20.0` -> `5.21.0` -> `5.22.0`, full additive history, exact build supplement and security evidence limits (github-repo, 2026-11-07)
+- [[source-github-adyen-android]] — through `adyen-android@5.23.0`: Drop-in disclaimer rules, Configuration compatibility, accessibility, 3DS2 build guidance and earlier checkout history (github-repo, 2026-12-27)
+- [[changelog-github-adyen-android]] — `5.20.0` through `5.23.0`, separate `5.21.0` and `5.22.0` notes revisions and paired API/UI supplements (github-repo, 2026-12-27)
 - [[source-github-adyen-react-native]] — cumulative full additive history through `@adyen/react-native@2.14.0`: Android support/toolchain migration, bounded AGP9/Expo fixes, iOS embedded-card appearance and native pins; peer-range/buildscript qualifications and all earlier history retained (github-repo, updated 2026-11-07)
 - [[changelog-github-adyen-react-native]] — package-qualified `2.12.0` -> `2.13.0` -> `2.14.0` ledger, full/delta modes, compatibility migration, demo-client boundaries and preserved note revisions (github-repo, updated 2026-11-07)
 - [[source-github-adyen-node-api-library]] — cumulative server history through `@adyen/api-library@32.2.0`: Session updates, model/multipart compatibility and HTTPS agent reuse; `32.0.0` preserved (github-repo, 2026-10-04)
@@ -3573,7 +3573,7 @@ Operations history: [[adyen-log]]
 - [[adyen-becs-direct-debit]] — Adyen Web Australian Direct Debit form, payment data and agreement display
 - [[adyen-card-encryption]] — Adyen Card Encryption
 - [[adyen-network-tokenization]] — Adyen Network Tokenization
-- [[adyen-online-payments]] — Adyen Online Payments
+- [[adyen-online-payments]] — Adyen Online Payments, including separate Android and Web payment method messaging rules
 - [[adyen-payment-capture]] — Adyen payment capture
 - [[adyen-payment-testing]] — Adyen Payment Testing
 - [[adyen-psd2-sca-and-3d-secure]] — Adyen PSD2 SCA and 3D Secure
@@ -3589,11 +3589,11 @@ Operations history: [[adyen-log]]
 - [[adyen-sdk-automation]] — OpenAPI-to-SDK generation, language-specific configuration, CI provenance, release-note validation, and separate generic release-action mechanics
 - [[adyen-php-api-library]] — PHP server SDK, Checkout API v71, recurring, tokenization, transport, and evidence boundaries
 - [[adyen-3ds2-ios-sdk]] — independently versioned Objective-C-oriented and Swift-native iOS 3DS2 transaction, challenge, lifecycle, security, privacy, and UI runtimes
-- [[adyen-3ds2-android-sdk]] — delegated Android 3DS2 transaction, challenge, lifecycle, security, and UI runtime
+- [[adyen-3ds2-android-sdk]] — standalone Android 3DS2 runtime, challenge flow and parent SDK build guidance
 - [[adyen-terminal-api]] — Nexo Terminal API message architecture, in-person flows, and Checkout/Management API boundaries
 - [[adyen-ios-sdk]] — native iOS architecture, integration modes, payment and server boundaries, and delegated dependencies
-- [[adyen-android-sdk]] — native Android architecture, integration modes, View and Compose surfaces, server boundaries, and delegated dependencies
-- [[adyen-react-native-sdk]] — React Native wrapper architecture, flows, platform setup, and native SDK boundaries
+- [[adyen-android-sdk]] — native checkout, payment method disclaimers, SDK compatibility, server responsibilities and native 3DS2 release-build checks
+- [[adyen-react-native-sdk]] — wrapper architecture, platform setup and the AndroidX versus native 3DS2 release-build checks
 - [[adyen-node-api-library]] — Node.js server SDK, Checkout API v72, Cloud Device, transport, and evidence boundaries
 
 ## Cross-cutting concepts
