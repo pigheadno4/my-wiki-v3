@@ -12,6 +12,14 @@ Recorded the released GraphQL correction and card BIN and Venmo response-format 
 
 Reviewed 65 November 7 Stripe captures. Added 61 sources, updated 0 existing sources with new evidence and kept 4 captures for navigation. See [[stripe-log]].
 
+## [2026-12-26] ingest | Braintree Android `braintree-android@5.35.0`
+
+Documented PayPal and Venmo return recovery, Pay Later buttons and tokenization timing in [[source-github-braintree-android]]. See [[braintree-log]].
+
+## [2026-12-26] ingest | Braintree Android `braintree-android@5.34.0`
+
+Documented Google Pay and 3DS result routing, the Google Pay attempt ID and Compose SEPA launcher in [[source-github-braintree-android]]. See [[braintree-log]].
+
 ## [2026-12-26] ingest | Stripe S48 documentation
 
 Reviewed 100 November 7 Stripe captures. Added 90 sources, updated 2 existing sources with new evidence and kept 8 captures for navigation. See [[stripe-log]].

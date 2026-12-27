@@ -1,0 +1,2121 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index ef5e8bc..0be68e9 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,22 @@
+ # Braintree Android SDK Release Notes
+ 
++## 5.35.0 (2026-11-10)
++
++* PayPal
++  * Add `PayPalLauncher(ActivityResultRegistry, String)` constructor with a `resultKey` parameter, allowing the Auth Tab result to be delivered after the Activity is recreated
++* Venmo
++  * Add `VenmoLauncher(ActivityResultRegistry, String)` constructor with a `resultKey` parameter, allowing the Auth Tab result to be delivered after the Activity is recreated
++* UIComponents
++    * Fix Compose `PayPalButton`, `PayLaterButton`, and `VenmoButton` not returning a result when the Activity is recreated while the browser is open
++    * Fix `VenmoButton` not re-enabling after failure in `createPaymentAuthRequest`, `venmoLauncher.launch()`, or when the hosting Activity is null
++    * Fix `PayPalButton` returning a cancel instead of a result when the Activity is recreated while the browser is open
++    * Fix XML `VenmoButton` returning a cancel instead of a result when the Activity is recreated while the browser is open
++    * Fix `PayPalButton` and compose `PayPalButton` stuck in loading on failed auth request
++    * Change `PayPalButton` to re-renable only after tokenization is complete
++    * Add `PayLaterButton` and compose support to generate a PayPal-PayLater branded button for launching the PayLater flow
++* BraintreeCore
++    * Update Browser Switch version to 3.7.0
++
+ ## 5.34.0 (2026-10-29)
+ 
+ * GooglePay
+diff --git a/DEPENDENCIES.md b/DEPENDENCIES.md
+index b477600..52f99b8 100644
+--- a/DEPENDENCIES.md
++++ b/DEPENDENCIES.md
+@@ -16,7 +16,7 @@ This document lists the runtime dependencies (both internal module dependencies
+ 
+ ## browser-switch Dependencies
+ 
+-`com.braintreepayments.api:browser-switch:3.5.1` is declared as a dependency of `BraintreeCore`. Its own runtime dependencies are:
++`com.braintreepayments.api:browser-switch:3.7.0` is declared as a dependency of `BraintreeCore`. Its own runtime dependencies are:
+ 
+ | Dependency | Version |
+ |---|---|
+@@ -31,7 +31,7 @@ This document lists the runtime dependencies (both internal module dependencies
+ | Dependency | Version |
+ |---|---|
+ | `:SharedUtils` | — |
+-| `com.braintreepayments.api:browser-switch` | 3.5.1 |
++| `com.braintreepayments.api:browser-switch` | 3.7.0 |
+ | `org.jetbrains.kotlinx:kotlinx-coroutines-core` | 1.7.1 |
+ | `androidx.appcompat:appcompat` | 1.6.0 |
+ | `androidx.work:work-runtime` | 2.8.1 |
+diff --git a/PayPal/src/main/java/com/braintreepayments/api/paypal/PayPalLauncher.kt b/PayPal/src/main/java/com/braintreepayments/api/paypal/PayPalLauncher.kt
+index 99e32e6..8493515 100644
+--- a/PayPal/src/main/java/com/braintreepayments/api/paypal/PayPalLauncher.kt
++++ b/PayPal/src/main/java/com/braintreepayments/api/paypal/PayPalLauncher.kt
+@@ -47,6 +47,20 @@ class PayPalLauncher internal constructor(
+         lazyAnalyticsClient = AnalyticsClient.lazyInstance
+     )
+ 
++    /**
++     * Used to launch the PayPal flow in a web browser and deliver results, using a custom result key. Use it in
++     * Compose flows where the Activity can be recreated while the browser is open, so the result can still be
++     * delivered to the new launcher. After the Activity is recreated, call [restorePendingRequest] before
++     * [handleReturnToApp].
++     * @param registry ActivityResultRegistry parameter. It will be passed to BrowserSwitchClient.
++     * @param resultKey a unique key identifying this launcher's Activity result. Must be unique per live launcher
++     * instance in the same Activity, and stable across process death.
++     */
++    constructor(registry: ActivityResultRegistry, resultKey: String) : this(
++        browserSwitchClient = BrowserSwitchClient(registry, resultKey),
++        lazyAnalyticsClient = AnalyticsClient.lazyInstance
++    )
++
+     @Throws(BrowserSwitchException::class)
+     fun restorePendingRequest(pendingRequestString: String) {
+         browserSwitchClient.restorePendingRequest(pendingRequestString)
+diff --git a/README.md b/README.md
+index 78613f7..5a11d3c 100644
+--- a/README.md
++++ b/README.md
+@@ -24,7 +24,7 @@ For an integration offering card payments, add the following dependency in your
+ 
+ ```groovy
+ dependencies {
+-    implementation 'com.braintreepayments.api:card:5.34.0'
++    implementation 'com.braintreepayments.api:card:5.35.0'
+ }
+ ```
+ 
+@@ -85,6 +85,8 @@ The Braintree Android SDK now allows merchants to draw and render both PayPal an
+ 
+ *Note:* Ensure you include the `UIComponents` module in your project to use this feature.
+ 
++### PayPal Button
++
+ If you would like to draw a PayPal branded button in your mobile app, you can do so like this:
+ 
+ ```xml
+@@ -108,7 +110,7 @@ class ExampleFragment : Fragment() {
+             appLinkReturnUrl = Uri.parse("https://merchant-app.com"),
+             deepLinkFallbackUrlScheme = "com.merchant.app.payments"
+         )
+-        payPalButton.updatePayPalRequest(PayPalRequest(...))
++        payPalButton.setPayPalRequest(PayPalRequest(...))
+         paypalButton.setLaunchCallback = { launchResult ->
+             when (launchResult) {
+                 is PayPalPendingRequest.Started-> {
+@@ -147,6 +149,8 @@ class ExampleFragment : Fragment() {
+ }
+ ```
+ 
++### Venmo Button
++
+ Similarly, if you would like to draw a Venmo branded button in your mobile app, you can do so like this:
+ 
+ ```xml
+@@ -209,6 +213,33 @@ class ExampleFragment : Fragment() {
+ }
+ ```
+ 
++### PayPal Pay Later Button
++
++If you would like to draw a PayPal Pay Later branded button in your mobile app, you can do so like this:
++
++```xml
++<com.braintreepayments.api.uicomponents.PayLaterButton
++    android:id="@+id/payLaterButton"
++    android:layout_width="wrap_content"
++    android:layout_height="wrap_content"
++    android:layout_gravity="center"
++    custom:paymentButtonColor="blue" />
++```
++
++`PayLaterButton` shares the same `initialize`, `setPayPalRequest`, `handleReturnToApp`, and `payPalLaunchCallback` API as `PayPalButton` above. The only difference is that `setPayPalRequest` sets `PayPalCheckoutRequest.shouldOfferPayLater` to `true` on your request before starting the PayPal Checkout flow:
++
++```kotlin
++payLaterButton.initialize(
++    activityResultCaller = this,
++    authorization = "[TOKENIZATION_KEY or CLIENT_TOKEN]",
++    appLinkReturnUrl = Uri.parse("https://merchant-app.com"),
++    deepLinkFallbackUrlScheme = "com.merchant.app.payments"
++)
++payLaterButton.setPayPalRequest(PayPalCheckoutRequest(...))
++```
++
++**Note:** PayPal Pay Later is only available with `PayPalCheckoutRequest`.
++
+ ### Compose support for Buttons
+ We now offer support for Jetpack Compose composable buttons.
+ Similar to the XML buttons, the Braintree Android SDK now allows merchants to draw and render both PayPal and Venmo 
+@@ -279,6 +310,39 @@ VenmoButton(
+ )
+ ```
+ 
++For PayPal Pay Later button, you should invoke the PayLaterButton composable like this:
++```kotlin
++private val payLaterTokenizeCallback = PayPalTokenizeCallback { payPalResult ->
++    when (payPalResult) {
++        is PayPalResult.Success -> {
++            handlePayPalResult(payPalResult.nonce)
++        }
++
++        is PayPalResult.Cancel -> {
++            handleError(Exception("User did not complete PayPal Pay Later payment flow"))
++        }
++
++        is PayPalResult.Failure -> {
++            handleError(payPalResult.error)
++        }
++    }
++    // clear intent data
++    intent.data = null
++}
++
++PayLaterButton(
++    style = PayLaterButtonColor.Blue, // or PayLaterButtonColor.Black / PayLaterButtonColor.White
++    payPalRequest = payPalCheckoutRequest,
++    authorization = authStringArg,
++    appLinkReturnUrl = "https://merchant-app.com".toUri(),
++    deepLinkFallbackUrlScheme = "com.merchant.app.payments",
++    paypalTokenizeCallback = payLaterTokenizeCallback
++)
++```
++
++**Note:** PayPal Pay Later is only available with `PayPalCheckoutRequest`. The composable sets
++`PayPalCheckoutRequest.shouldOfferPayLater` to `true` on your request when the button is clicked.
++
+ After you've received a result, clear out the `intent.data` by setting it to null.
+ 
+ ```kotlin
+diff --git a/UIComponents/build.gradle b/UIComponents/build.gradle
+index bc95535..86a49a2 100644
+--- a/UIComponents/build.gradle
++++ b/UIComponents/build.gradle
+@@ -76,6 +76,9 @@ dependencies {
+     testImplementation libs.coroutines.test
+     testImplementation libs.kotlin.test
+     testImplementation project(':TestUtils')
++    testImplementation composeBom
++    testImplementation libs.androidx.compose.ui.test.junit4
++    testImplementation libs.androidx.compose.ui.test.manifest
+     debugImplementation libs.androidx.ui.tooling
+     debugImplementation libs.androidx.compose.ui.test.manifest
+ 
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayLaterButton.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayLaterButton.kt
+new file mode 100644
+index 0000000..7390097
+--- /dev/null
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayLaterButton.kt
+@@ -0,0 +1,281 @@
++package com.braintreepayments.api.uicomponents
++
++import android.content.Context
++import android.content.Intent
++import android.graphics.Canvas
++import android.net.Uri
++import android.util.AttributeSet
++import androidx.activity.result.ActivityResultCaller
++import androidx.appcompat.widget.AppCompatButton
++import com.braintreepayments.api.BrowserSwitchException
++import com.braintreepayments.api.core.AnalyticsClient
++import com.braintreepayments.api.core.AnalyticsEventParams
++import com.braintreepayments.api.paypal.PayPalCheckoutRequest
++import com.braintreepayments.api.paypal.PayPalClient
++import com.braintreepayments.api.paypal.PayPalLauncher
++import com.braintreepayments.api.paypal.PayPalPaymentAuthRequest
++import com.braintreepayments.api.paypal.PayPalPaymentAuthResult
++import com.braintreepayments.api.paypal.PayPalPendingRequest
++import com.braintreepayments.api.paypal.PayPalResult
++import com.braintreepayments.api.paypal.PayPalTokenizeCallback
++import com.braintreepayments.api.uicomponents.PayLaterButtonColor.Companion.fromId
++import com.braintreepayments.api.uicomponents.UIComponentsAnalytics.UI_TYPE_XML_VIEW
++
++/**
++ * A customizable PayPal Pay Later branded button to initiate the PayPal Pay Later flow.
++ *
++ * This button provides a pre-styled PayPal Pay Later button with configurable colors and handles
++ * the complete PayPal payment flow, offering PayPal Pay Later to customers who qualify.
++ */
++class PayLaterButton @JvmOverloads constructor(
++    context: Context,
++    attrs: AttributeSet? = null,
++    defStyleAttr: Int = 0
++) : AppCompatButton(context, attrs, defStyleAttr) {
++
++    internal var currentStyle: PayLaterButtonColor = PayLaterButtonColor.Blue
++        private set
++    private val renderer = PaymentButtonRenderer(this, currentStyle.toStyle())
++
++    /**
++     * The PayPal client used to create payment auth requests and tokenize results.
++     * Must be initialized via [initialize] before use.
++     */
++    internal lateinit var payPalClient: PayPalClient
++    internal lateinit var payPalLauncher: PayPalLauncher
++
++    /**
++     * Callback invoked when the PayPal payment authentication request is launched.
++     *
++     * This callback is used to receive notifications about the launch status, such as
++     * [PayPalPendingRequest.Started] or [PayPalPendingRequest.Failure]. The pending request
++     * returned on success should be stored and passed to [handleReturnToApp] to complete the payment flow.
++     */
++    var payPalLaunchCallback: PayPalLaunchCallback? = null
++
++    init {
++        context.theme.obtainStyledAttributes(attrs, R.styleable.PayLaterButton, 0, 0).apply {
++            try {
++                currentStyle = fromId(getInt(R.styleable.PayLaterButton_paymentButtonColor, 0))
++            } finally {
++                recycle()
++            }
++        }
++        contentDescription = context.getString(R.string.pay_later_button_content_description)
++        renderer.setStyle(currentStyle.toStyle())
++        renderer.setup()
++    }
++
++    /**
++     * Initializes the PayPal Pay Later button with the required parameters needed to start the payment flow.
++     *
++     * Call this before setting a PayPal request or handling any payment flows.
++     *
++     * @param authorization             a Tokenization Key or Client Token used to authenticate
++     * @param appLinkReturnUrl          a [Uri] containing the Android App Link website associated with
++     * merchant's application to be used to return to merchant's app from the PayPal payment flows.
++     * @param deepLinkFallbackUrlScheme a return url scheme that will be used as a deep link fallback when returning to
++     * merchant's app via App Link is not available (buyer unchecks the "Open supported links" setting).
++     *
++     * The value must be a bare URL scheme, not a full URL. It must:
++     * - Contain only alphanumeric characters, hyphens (`-`), and periods (`.`)
++     * - Not include `://`
++     * - Not include a path, query string, or fragment (no `/`, `?`, or `#`)
++     * - Match the scheme declared in your `AndroidManifest.xml`
++     *
++     * Valid examples: `"com.merchant.app.payments"`, `"merchantapp"`, `"merchant-app.payments"`.
++     *
++     * Invalid examples: `"com.merchant.app.payments://"` (contains `://`),
++     * `"com.merchant.app.payments/callback"` (contains a path),
++     * `"com.merchant_app"` (underscore not allowed).
++     * @param activityResultCaller      an [ActivityResultCaller] (typically a Fragment or Activity) that will be used
++     * to register the ActivityResultLauncher for the PayPal browser switch flow.
++     */
++    fun initialize(
++        activityResultCaller: ActivityResultCaller,
++        authorization: String,
++        appLinkReturnUrl: Uri,
++        deepLinkFallbackUrlScheme: String? = null
++    ) {
++
++        payPalLauncher = PayPalLauncher(activityResultCaller)
++        payPalClient = PayPalClient(
++            context = context,
++            authorization = authorization,
++            appLinkReturnUrl = appLinkReturnUrl,
++            deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme
++        )
++
++        val analyticsClient = AnalyticsClient.lazyInstance.value
++        analyticsClient.sendEvent(
++            UIComponentsAnalytics.PAY_LATER_BUTTON_PRESENTED,
++            AnalyticsEventParams(uiType = UI_TYPE_XML_VIEW)
++        )
++    }
++
++    /**
++     * Sets the PayPal Checkout request configuration and wires up the click handler.
++     *
++     * PayPal Pay Later is only available with PayPal Checkout. The button sets
++     * [PayPalCheckoutRequest.shouldOfferPayLater] to `true` on the provided request.
++     *
++     * When the button is clicked, it creates a payment auth request and either
++     * launches the PayPal flow or notifies the callback of any failures.
++     *
++     * @param payPalRequest the PayPal Checkout request containing payment details and configuration
++     */
++    fun setPayPalRequest(payPalRequest: PayPalCheckoutRequest) {
++        payPalRequest.shouldOfferPayLater = true
++        setOnClickListener {
++            if (payPalLaunchCallback == null) {
++                throw(NullPointerException("PayPalLaunchCallback must be initialized first"))
++            }
++            renderer.showLoading()
++            payPalClient.createPaymentAuthRequest(
++                context = context,
++                payPalRequest = payPalRequest
++            ) { paymentAuthRequest: PayPalPaymentAuthRequest ->
++                when (paymentAuthRequest) {
++                    is PayPalPaymentAuthRequest.ReadyToLaunch -> {
++                        completePayPalFlow(paymentAuthRequest)
++                    }
++
++                    is PayPalPaymentAuthRequest.Failure -> {
++                        renderer.hideLoading()
++                        payPalLaunchCallback?.onPayPalPaymentAuthRequest(
++                            PayPalPendingRequest.Failure(paymentAuthRequest.error)
++                        )
++                    }
++                }
++            }
++        }
++    }
++
++    /**
++     * Completes the PayPal flow by launching the authentication and handling the result.
++     *
++     * Launches the PayPal authentication flow and notifies the [payPalLaunchCallback]
++     * with the launch result (started or failure).
++     *
++     * @param paymentAuthRequest the ready-to-launch payment authentication request
++     */
++    private fun completePayPalFlow(paymentAuthRequest: PayPalPaymentAuthRequest.ReadyToLaunch) {
++        getActivity()?.let { activity ->
++            val analyticsClient = AnalyticsClient.lazyInstance.value
++            analyticsClient.sendEvent(
++                UIComponentsAnalytics.PAY_LATER_BUTTON_SELECTED,
++                AnalyticsEventParams(uiType = UI_TYPE_XML_VIEW)
++            )
++            val payPalPendingRequest = payPalLauncher.launch(
++                activity = activity,
++                paymentAuthRequest = paymentAuthRequest
++            )
++            when (payPalPendingRequest) {
++                is PayPalPendingRequest.Started -> {
++                    payPalLaunchCallback?.onPayPalPaymentAuthRequest(
++                        PayPalPendingRequest.Started(payPalPendingRequest.pendingRequestString)
++                    )
++                }
++
++                is PayPalPendingRequest.Failure -> {
++                    renderer.hideLoading()
++                    payPalLaunchCallback?.onPayPalPaymentAuthRequest(
++                        PayPalPendingRequest.Failure(payPalPendingRequest.error)
++                    )
++                }
++            }
++        } ?: run {
++            renderer.hideLoading()
++            payPalLaunchCallback?.onPayPalPaymentAuthRequest(
++                PayPalPendingRequest.Failure(NullPointerException("Activity is null")))
++        }
++    }
++
++    /**
++     * Handles the return from the PayPal authentication flow and tokenizes the result.
++     *
++     * Call this method on [onResume] after the user completes the PayPal authentication and is returned to app.
++     *
++     * If the Activity used to launch the PayPal flow has is configured with
++     * android:launchMode="singleTop", this method should be invoked in the onNewIntent method of the Activity.
++     *
++     * This method:
++     * 1. Extracts the authentication result from the intent
++     * 2. Tokenizes the successful authentication
++     * 3. Returns the final PayPal result via the callback
++     *
++     * @param pendingRequest the [PayPalPendingRequest.Started] stored after successfully
++     * invoking [PayPalLauncher.launch]
++     * @param intent         the intent to return to merchant's application containing a deep link result
++     * from the PayPal browser flow
++     * @param callback       callback to receive the final PayPal result (success, cancel, or failure)
++     */
++    fun handleReturnToApp(
++        pendingRequest: PayPalPendingRequest.Started,
++        intent: Intent,
++        callback: PayPalTokenizeCallback
++    ) {
++        // The launcher only keeps the pending request in memory, so after the Activity is recreated
++        // while the browser is open it must be restored before the result can be completed.
++        try {
++            payPalLauncher.restorePendingRequest(pendingRequest.pendingRequestString)
++        } catch (e: BrowserSwitchException) {
++            renderer.hideLoading()
++            callback.onPayPalResult(PayPalResult.Failure(e))
++            return
++        }
++
++        val paymentAuthResult = payPalLauncher.handleReturnToApp(
++            pendingRequest = pendingRequest,
++            intent = intent,
++        )
++
++        when (paymentAuthResult) {
++            is PayPalPaymentAuthResult.Success -> {
++                payPalClient.tokenize(paymentAuthResult) { payPalResult ->
++                    renderer.hideLoading()
++                    callback.onPayPalResult(payPalResult)
++                }
++            }
++            is PayPalPaymentAuthResult.NoResult -> {
++                renderer.hideLoading()
++                callback.onPayPalResult(PayPalResult.Cancel)
++            }
++            is PayPalPaymentAuthResult.Failure -> {
++                renderer.hideLoading()
++                callback.onPayPalResult(PayPalResult.Failure(paymentAuthResult.error))
++            }
++        }
++    }
++
++    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
++        val (width, height) = renderer.onMeasure(widthMeasureSpec, heightMeasureSpec)
++        setMeasuredDimension(width, height)
++    }
++
++    override fun onDraw(canvas: Canvas) {
++        super.onDraw(canvas)
++        renderer.onDraw(canvas)
++    }
++
++    override fun setEnabled(enabled: Boolean) {
++        super.setEnabled(enabled)
++        renderer.updateAppearance()
++    }
++
++    override fun drawableStateChanged() {
++        super.drawableStateChanged()
++        renderer.updateAppearance()
++    }
++
++    /**
++     * Sets the color of the PayPal Pay Later button
++     *
++     * @property color Value representing the button color. Valid values are BLUE, BLACK, and WHITE
++     */
++    fun setButtonColor(color: PayLaterButtonColor) {
++        if (color == currentStyle) return
++        currentStyle = color
++        renderer.setStyle(color.toStyle())
++    }
++}
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayLaterButtonColor.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayLaterButtonColor.kt
+new file mode 100644
+index 0000000..fbda558
+--- /dev/null
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayLaterButtonColor.kt
+@@ -0,0 +1,36 @@
++package com.braintreepayments.api.uicomponents
++
++/**
++ * A representation of the different colors of PayPal Pay Later buttons
++ */
++sealed class PayLaterButtonColor(
++    val key: Int,
++    private val payPalButtonColor: PayPalButtonColor
++) {
++    internal abstract val logoId: Int
++
++    // Pay Later shares fill, border, focus and spinner styling with PayPal; only the wordmark differs.
++    internal fun toStyle(): PaymentButtonStyle =
++        payPalButtonColor.toStyle().copy(logoId = logoId)
++
++    object Blue : PayLaterButtonColor(key = 0, payPalButtonColor = PayPalButtonColor.Blue) {
++        override val logoId: Int get() = R.drawable.pay_later_logo_black
++    }
++
++    object Black : PayLaterButtonColor(key = 1, payPalButtonColor = PayPalButtonColor.Black) {
++        override val logoId: Int get() = R.drawable.pay_later_logo_white
++    }
++
++    object White : PayLaterButtonColor(key = 2, payPalButtonColor = PayPalButtonColor.White) {
++        override val logoId: Int get() = R.drawable.pay_later_logo_black
++    }
++
++    companion object {
++        internal fun fromId(id: Int): PayLaterButtonColor = when (id) {
++            0 -> Blue
++            1 -> Black
++            2 -> White
++            else -> Blue
++        }
++    }
++}
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayPalButton.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayPalButton.kt
+index d270f5c..0171a4f 100644
+--- a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayPalButton.kt
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PayPalButton.kt
+@@ -3,14 +3,11 @@ package com.braintreepayments.api.uicomponents
+ import android.content.Context
+ import android.content.Intent
+ import android.graphics.Canvas
+-import android.graphics.drawable.Drawable
+-import android.graphics.drawable.GradientDrawable
+-import android.graphics.drawable.LayerDrawable
+ import android.net.Uri
+ import android.util.AttributeSet
+ import androidx.activity.result.ActivityResultCaller
+ import androidx.appcompat.widget.AppCompatButton
+-import androidx.core.content.ContextCompat
++import com.braintreepayments.api.BrowserSwitchException
+ import com.braintreepayments.api.core.AnalyticsClient
+ import com.braintreepayments.api.core.AnalyticsEventParams
+ import com.braintreepayments.api.paypal.PayPalClient
+@@ -30,7 +27,6 @@ import com.braintreepayments.api.uicomponents.UIComponentsAnalytics.UI_TYPE_XML_
+  * This button provides a pre-styled PayPal button with configurable colors and handles
+  * the complete PayPal payment flow.
+  */
+-@Suppress("TooManyFunctions")
+ class PayPalButton @JvmOverloads constructor(
+     context: Context,
+     attrs: AttributeSet? = null,
+@@ -38,14 +34,7 @@ class PayPalButton @JvmOverloads constructor(
+ ) : AppCompatButton(context, attrs, defStyleAttr) {
+ 
+     private var currentStyle: PayPalButtonColor = PayPalButtonColor.Blue
+-    private val gradientDrawable = GradientDrawable()
+-    private val focusIndicatorDrawable = GradientDrawable()
+-    private var logo: Drawable? = null
+-
+-    private val ppLogoOffset = resources.getDimension(R.dimen.pp_logo_offset).toInt()
+-    private var logoOffset = ppLogoOffset
+-    private val desiredWidth = resources.getDimension(R.dimen.pay_button_width).toInt()
+-    private val desiredHeight = resources.getDimension(R.dimen.pay_button_height).toInt()
++    private val renderer = PaymentButtonRenderer(this, currentStyle.toStyle())
+ 
+     /**
+      * The PayPal client used to create payment auth requests and tokenize results.
+@@ -54,6 +43,18 @@ class PayPalButton @JvmOverloads constructor(
+     private lateinit var payPalClient: PayPalClient
+     private lateinit var payPalLauncher: PayPalLauncher
+ 
++    /**
++     * Internal constructor for testing with injected dependencies.
++     */
++    internal constructor(
++        context: Context,
++        payPalClient: PayPalClient,
++        payPalLauncher: PayPalLauncher
++    ) : this(context) {
++        this.payPalClient = payPalClient
++        this.payPalLauncher = payPalLauncher
++    }
++
+     /**
+      * Callback invoked when the PayPal payment authentication request is launched.
+      *
+@@ -71,9 +72,8 @@ class PayPalButton @JvmOverloads constructor(
+                 recycle()
+             }
+         }
+-        setupBackground()
+-        applyStyle()
+-        setMinimumSize()
++        renderer.setStyle(currentStyle.toStyle())
++        renderer.setup()
+     }
+ 
+     /**
+@@ -136,6 +136,7 @@ class PayPalButton @JvmOverloads constructor(
+             if (payPalLaunchCallback == null) {
+                 throw(NullPointerException("PayPalLaunchCallback must be initialized first"))
+             }
++            renderer.showLoading()
+             payPalClient.createPaymentAuthRequest(
+                 context = context,
+                 payPalRequest = payPalRequest
+@@ -146,14 +147,13 @@ class PayPalButton @JvmOverloads constructor(
+                     }
+ 
+                     is PayPalPaymentAuthRequest.Failure -> {
++                        renderer.hideLoading()
+                         payPalLaunchCallback?.onPayPalPaymentAuthRequest(
+                             PayPalPendingRequest.Failure(paymentAuthRequest.error)
+                         )
+                     }
+                 }
+             }
+-
+-            setButtonClicked()
+         }
+     }
+ 
+@@ -184,12 +184,14 @@ class PayPalButton @JvmOverloads constructor(
+                 }
+ 
+                 is PayPalPendingRequest.Failure -> {
++                    renderer.hideLoading()
+                     payPalLaunchCallback?.onPayPalPaymentAuthRequest(
+                         PayPalPendingRequest.Failure(payPalPendingRequest.error)
+                     )
+                 }
+             }
+         } ?: run {
++            renderer.hideLoading()
+             payPalLaunchCallback?.onPayPalPaymentAuthRequest(
+                 PayPalPendingRequest.Failure(NullPointerException("Activity is null")))
+         }
+@@ -219,6 +221,16 @@ class PayPalButton @JvmOverloads constructor(
+         intent: Intent,
+         callback: PayPalTokenizeCallback
+     ) {
++        // The launcher only keeps the pending request in memory, so after the Activity is recreated
++        // while the browser is open it must be restored before the result can be completed.
++        try {
++            payPalLauncher.restorePendingRequest(pendingRequest.pendingRequestString)
++        } catch (e: BrowserSwitchException) {
++            renderer.hideLoading()
++            callback.onPayPalResult(PayPalResult.Failure(e))
++            return
++        }
++
+         val paymentAuthResult = payPalLauncher.handleReturnToApp(
+             pendingRequest = pendingRequest,
+             intent = intent,
+@@ -227,130 +239,39 @@ class PayPalButton @JvmOverloads constructor(
+         when (paymentAuthResult) {
+             is PayPalPaymentAuthResult.Success -> {
+                 payPalClient.tokenize(paymentAuthResult) { payPalResult ->
++                    renderer.hideLoading()
+                     callback.onPayPalResult(payPalResult)
+                 }
+             }
+             is PayPalPaymentAuthResult.NoResult -> {
++                renderer.hideLoading()
+                 callback.onPayPalResult(PayPalResult.Cancel)
+             }
+             is PayPalPaymentAuthResult.Failure -> {
++                renderer.hideLoading()
+                 callback.onPayPalResult(PayPalResult.Failure(paymentAuthResult.error))
+             }
+         }
+-        setButtonReEnabled()
+-    }
+-
+-    private fun setButtonClicked() {
+-        this.isEnabled = false
+-        logo = ContextCompat.getDrawable(context, currentStyle.spinnerId)
+-        (logo as? android.graphics.drawable.Animatable)?.start()
+-        logoOffset = 0
+-        invalidate()
+-    }
+-
+-    private fun setButtonReEnabled() {
+-        this.isEnabled = true
+-        (logo as? android.graphics.drawable.Animatable)?.stop()
+-        logo = ContextCompat.getDrawable(context, currentStyle.logoId)
+-        logoOffset = ppLogoOffset
+-        invalidate()
+-    }
+-
+-    private fun setupBackground() {
+-        gradientDrawable.shape = GradientDrawable.RECTANGLE
+-        gradientDrawable.cornerRadius = resources.getDimension(R.dimen.pay_button_corner_radius)
+-        focusIndicatorDrawable.shape = GradientDrawable.RECTANGLE
+-        focusIndicatorDrawable.cornerRadius = resources.getDimension(R.dimen.pay_button_corner_radius)
+-        val layers = arrayOf(focusIndicatorDrawable, gradientDrawable)
+-        val layerDrawable = LayerDrawable(layers)
+-        val focusPadding = resources.getDimension(R.dimen.pay_button_focus_padding).toInt()
+-        layerDrawable.setLayerInset(1, focusPadding, focusPadding, focusPadding, focusPadding)
+-        background = layerDrawable
+-    }
+-
+-    private fun applyStyle() {
+-        updateButtonAppearance()
+-        gradientDrawable.setColor(ContextCompat.getColor(context, currentStyle.default.fill))
+-        val strokeWidth = resources.getDimension(R.dimen.pay_button_border).toInt()
+-        gradientDrawable.setStroke(strokeWidth, ContextCompat.getColor(context, currentStyle.default.border))
+-        logo = ContextCompat.getDrawable(context, currentStyle.logoId)
+-        invalidate()
+-    }
+-
+-    private fun updateButtonAppearance() {
+-        val strokeWidth = resources.getDimension(R.dimen.pay_button_border).toInt()
+-        val focusStrokeWidth = resources.getDimension(R.dimen.pay_button_focus_border).toInt()
+-
+-        when {
+-            isPressed -> {
+-                gradientDrawable.setColor(ContextCompat.getColor(context, currentStyle.pressed.fill))
+-                gradientDrawable.setStroke(strokeWidth, ContextCompat.getColor(context, currentStyle.pressed.border))
+-                focusIndicatorDrawable.setStroke(
+-                    strokeWidth,
+-                    ContextCompat.getColor(context, currentStyle.pressed.focusIndicator)
+-                )
+-            }
+-            isHovered -> {
+-                gradientDrawable.setColor(ContextCompat.getColor(context, currentStyle.hover.fill))
+-                gradientDrawable.setStroke(strokeWidth, ContextCompat.getColor(context, currentStyle.hover.border))
+-                focusIndicatorDrawable.setStroke(
+-                    focusStrokeWidth,
+-                    ContextCompat.getColor(context, currentStyle.hover.focusIndicator)
+-                )
+-            }
+-            isFocused -> {
+-                gradientDrawable.setColor(ContextCompat.getColor(context, currentStyle.focus.fill))
+-                gradientDrawable.setStroke(strokeWidth, ContextCompat.getColor(context, currentStyle.focus.border))
+-                focusIndicatorDrawable.setStroke(
+-                    focusStrokeWidth,
+-                    ContextCompat.getColor(context, currentStyle.focus.focusIndicator)
+-                )
+-            }
+-            else -> {
+-                gradientDrawable.setColor(ContextCompat.getColor(context, currentStyle.default.fill))
+-                gradientDrawable.setStroke(strokeWidth, ContextCompat.getColor(context, currentStyle.default.border))
+-                focusIndicatorDrawable.setStroke(
+-                    focusStrokeWidth,
+-                    ContextCompat.getColor(context, currentStyle.default.focusIndicator)
+-                )
+-            }
+-        }
+-    }
+-
+-    private fun setMinimumSize() {
+-        minimumHeight = desiredHeight
+-        val logoDrawable = logo ?: return
+-        val fullButtonFocusPadding = resources.getDimension(R.dimen.pay_button_focus_padding).toInt() * 2
+-        val logoBufferPadding = fullButtonFocusPadding
+-        minimumWidth = logoDrawable.intrinsicWidth + fullButtonFocusPadding + logoBufferPadding
+     }
+ 
+     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+-        val width = resolveSize(desiredWidth, widthMeasureSpec).coerceAtLeast(minimumWidth)
+-        val height = resolveSize(desiredHeight, heightMeasureSpec).coerceAtLeast(minimumHeight)
++        val (width, height) = renderer.onMeasure(widthMeasureSpec, heightMeasureSpec)
+         setMeasuredDimension(width, height)
+     }
+ 
+     override fun onDraw(canvas: Canvas) {
+         super.onDraw(canvas)
+-        logo?.let { logoDrawable ->
+-            val w = logoDrawable.intrinsicWidth
+-            val h = logoDrawable.intrinsicHeight
+-            val left = (width - w) / 2
+-            val top = (height - h) / 2 + logoOffset
+-            logoDrawable.setBounds(left, top, left + w, top + h)
+-            logoDrawable.draw(canvas)
+-        }
++        renderer.onDraw(canvas)
+     }
+ 
+     override fun setEnabled(enabled: Boolean) {
+         super.setEnabled(enabled)
+-        updateButtonAppearance()
++        renderer.updateAppearance()
+     }
+ 
+     override fun drawableStateChanged() {
+         super.drawableStateChanged()
+-        updateButtonAppearance()
++        renderer.updateAppearance()
+     }
+ 
+     /**
+@@ -359,9 +280,8 @@ class PayPalButton @JvmOverloads constructor(
+      * @property color Value representing the button color. Valid values are BLUE, BLACK, and WHITE
+      */
+     fun setButtonColor(color: PayPalButtonColor) {
+-        val style = color
+-        if (style == currentStyle) return
+-        currentStyle = style
+-        applyStyle()
++        if (color == currentStyle) return
++        currentStyle = color
++        renderer.setStyle(color.toStyle())
+     }
+ }
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PaymentButtonRenderer.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PaymentButtonRenderer.kt
+new file mode 100644
+index 0000000..06b3a00
+--- /dev/null
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PaymentButtonRenderer.kt
+@@ -0,0 +1,131 @@
++package com.braintreepayments.api.uicomponents
++
++import android.graphics.Canvas
++import android.graphics.drawable.Animatable
++import android.graphics.drawable.Drawable
++import android.graphics.drawable.GradientDrawable
++import android.graphics.drawable.LayerDrawable
++import android.view.View
++import androidx.core.content.ContextCompat
++
++/**
++ * Owns the drawing, sizing and loading-state behavior shared by the branded payment buttons.
++ *
++ * A button creates one renderer for itself, then forwards its view callbacks ([onMeasure], [onDraw],
++ * [updateAppearance]) to it. Buttons only supply a [PaymentButtonStyle]; they never touch the drawables.
++ */
++internal class PaymentButtonRenderer(
++    private val view: View,
++    initialStyle: PaymentButtonStyle
++) {
++
++    private val context = view.context
++    private val resources = view.resources
++
++    private val gradientDrawable = GradientDrawable()
++    private val focusIndicatorDrawable = GradientDrawable()
++    private var logo: Drawable? = null
++
++    private val defaultLogoOffset = resources.getDimension(R.dimen.pp_logo_offset).toInt()
++    private var logoOffset = defaultLogoOffset
++    private val desiredWidth = resources.getDimension(R.dimen.pay_button_width).toInt()
++    private val desiredHeight = resources.getDimension(R.dimen.pay_button_height).toInt()
++
++    var style: PaymentButtonStyle = initialStyle
++        private set
++
++    /**
++     * Installs the layered background on the view and applies the initial style and minimum size.
++     * Call once from the button's `init` block.
++     */
++    fun setup() {
++        val cornerRadius = resources.getDimension(R.dimen.pay_button_corner_radius)
++        gradientDrawable.shape = GradientDrawable.RECTANGLE
++        gradientDrawable.cornerRadius = cornerRadius
++        focusIndicatorDrawable.shape = GradientDrawable.RECTANGLE
++        focusIndicatorDrawable.cornerRadius = cornerRadius
++
++        val layerDrawable = LayerDrawable(arrayOf(focusIndicatorDrawable, gradientDrawable))
++        val focusPadding = resources.getDimension(R.dimen.pay_button_focus_padding).toInt()
++        layerDrawable.setLayerInset(1, focusPadding, focusPadding, focusPadding, focusPadding)
++        view.background = layerDrawable
++
++        applyStyle()
++        setMinimumSize()
++    }
++
++    /** Switches to [newStyle] and redraws. No-op if the style is unchanged. */
++    fun setStyle(newStyle: PaymentButtonStyle) {
++        if (newStyle == style) return
++        style = newStyle
++        applyStyle()
++    }
++
++    /** Swaps the logo for the spinner and shifts it to the center. Call when the flow launches. */
++    fun showLoading() {
++        view.isEnabled = false
++        logo = ContextCompat.getDrawable(context, style.spinnerId)
++        (logo as? Animatable)?.start()
++        logoOffset = 0
++        view.invalidate()
++    }
++
++    /** Re-enables the view and restores the logo. Call when the flow ends, successfully or not. */
++    fun hideLoading() {
++        view.isEnabled = true
++        (logo as? Animatable)?.stop()
++        logo = ContextCompat.getDrawable(context, style.logoId)
++        logoOffset = defaultLogoOffset
++        view.invalidate()
++    }
++
++    /** Recolors the fill, border and focus indicator for the view's current pressed/hovered/focused state. */
++    fun updateAppearance() {
++        val strokeWidth = resources.getDimension(R.dimen.pay_button_border).toInt()
++        val focusStrokeWidth = resources.getDimension(R.dimen.pay_button_focus_border).toInt()
++
++        val (colors, indicatorWidth) = when {
++            view.isPressed -> style.pressed to strokeWidth
++            view.isHovered -> style.hover to focusStrokeWidth
++            view.isFocused -> style.focus to focusStrokeWidth
++            else -> style.default to focusStrokeWidth
++        }
++
++        gradientDrawable.setColor(ContextCompat.getColor(context, colors.fill))
++        gradientDrawable.setStroke(strokeWidth, ContextCompat.getColor(context, colors.border))
++        focusIndicatorDrawable.setStroke(indicatorWidth, ContextCompat.getColor(context, colors.focusIndicator))
++    }
++
++    /** Returns the measured (width, height) to pass to `setMeasuredDimension`. */
++    fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int): Pair<Int, Int> {
++        val width = View.resolveSize(desiredWidth, widthMeasureSpec).coerceAtLeast(view.minimumWidth)
++        val height = View.resolveSize(desiredHeight, heightMeasureSpec).coerceAtLeast(view.minimumHeight)
++        return width to height
++    }
++
++    /** Draws the centered logo (or spinner). Call after `super.onDraw`. */
++    fun onDraw(canvas: Canvas) {
++        logo?.let { logoDrawable ->
++            val w = logoDrawable.intrinsicWidth
++            val h = logoDrawable.intrinsicHeight
++            val left = (view.width - w) / 2
++            val top = (view.height - h) / 2 + logoOffset
++            logoDrawable.setBounds(left, top, left + w, top + h)
++            logoDrawable.draw(canvas)
++        }
++    }
++
++    private fun applyStyle() {
++        updateAppearance()
++        logo = ContextCompat.getDrawable(context, style.logoId)
++        view.invalidate()
++    }
++
++    private fun setMinimumSize() {
++        view.minimumHeight = desiredHeight
++        val logoDrawable = logo ?: return
++        val fullButtonFocusPadding = resources.getDimension(R.dimen.pay_button_focus_padding).toInt() * 2
++        val logoBufferPadding = fullButtonFocusPadding
++        view.minimumWidth = logoDrawable.intrinsicWidth + fullButtonFocusPadding + logoBufferPadding
++    }
++}
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PaymentButtonStyle.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PaymentButtonStyle.kt
+new file mode 100644
+index 0000000..b25ecbb
+--- /dev/null
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/PaymentButtonStyle.kt
+@@ -0,0 +1,21 @@
++package com.braintreepayments.api.uicomponents
++
++internal data class PaymentButtonStyle(
++    val logoId: Int,
++    val spinnerId: Int,
++    val default: PayPalButtonColor.ButtonColors,
++    val hover: PayPalButtonColor.ButtonColors,
++    val focus: PayPalButtonColor.ButtonColors,
++    val focusHover: PayPalButtonColor.ButtonColors,
++    val pressed: PayPalButtonColor.ButtonColors
++)
++
++internal fun PayPalButtonColor.toStyle() = PaymentButtonStyle(
++    logoId = logoId,
++    spinnerId = spinnerId,
++    default = default,
++    hover = hover,
++    focus = focus,
++    focusHover = focusHover,
++    pressed = pressed
++)
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/UIComponentsAnalytics.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/UIComponentsAnalytics.kt
+index 73707c3..ddb2600 100644
+--- a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/UIComponentsAnalytics.kt
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/UIComponentsAnalytics.kt
+@@ -8,6 +8,9 @@ internal object UIComponentsAnalytics {
+     const val VENMO_BUTTON_PRESENTED = "ui-components:venmo-button:presented"
+     const val VENMO_BUTTON_SELECTED = "ui-components:venmo-button:selected"
+ 
++    const val PAY_LATER_BUTTON_PRESENTED = "ui-components:pay-later-button:presented"
++    const val PAY_LATER_BUTTON_SELECTED = "ui-components:pay-later-button:selected"
++
+     const val CARD_FIELDS_PRESENTED = "ui-components:card-fields:presented"
+     const val CARD_FIELDS_VALIDATED = "ui-components:card-fields:validated"
+ 
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/VenmoButton.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/VenmoButton.kt
+index 63d7bab..4f0c36b 100644
+--- a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/VenmoButton.kt
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/VenmoButton.kt
+@@ -11,6 +11,7 @@ import android.util.AttributeSet
+ import androidx.activity.result.ActivityResultCaller
+ import androidx.appcompat.widget.AppCompatButton
+ import androidx.core.content.ContextCompat
++import com.braintreepayments.api.BrowserSwitchException
+ import com.braintreepayments.api.core.AnalyticsClient
+ import com.braintreepayments.api.core.AnalyticsEventParams
+ import com.braintreepayments.api.uicomponents.VenmoButtonColor.Companion.fromId
+@@ -51,6 +52,18 @@ class VenmoButton @JvmOverloads constructor(
+     private lateinit var venmoClient: VenmoClient
+     private lateinit var venmoLauncher: VenmoLauncher
+ 
++    /**
++     * Internal constructor for testing with injected dependencies.
++     */
++    internal constructor(
++        context: Context,
++        venmoClient: VenmoClient,
++        venmoLauncher: VenmoLauncher
++    ) : this(context) {
++        this.venmoClient = venmoClient
++        this.venmoLauncher = venmoLauncher
++    }
++
+     /**
+      * Callback invoked when the Venmo payment authentication request is launched.
+      *
+@@ -142,6 +155,7 @@ class VenmoButton @JvmOverloads constructor(
+                         venmoLaunchCallback?.onVenmoPaymentAuthRequest(
+                             VenmoPendingRequest.Failure(venmoPaymentAuthRequest.error)
+                         )
++                        setButtonReEnabled()
+                     }
+                 }
+             }
+@@ -179,12 +193,14 @@ class VenmoButton @JvmOverloads constructor(
+                     venmoLaunchCallback?.onVenmoPaymentAuthRequest(
+                         VenmoPendingRequest.Failure(venmoPendingRequest.error)
+                     )
++                    setButtonReEnabled()
+                 }
+             }
+         } ?: run {
+             venmoLaunchCallback?.onVenmoPaymentAuthRequest(
+                 VenmoPendingRequest.Failure(NullPointerException("Activity is null"))
+             )
++            setButtonReEnabled()
+         }
+     }
+ 
+@@ -213,6 +229,16 @@ class VenmoButton @JvmOverloads constructor(
+         intent: Intent,
+         callback: VenmoTokenizeCallback
+     ) {
++        // The launcher only keeps the pending request in memory, so after the Activity is recreated
++        // while the browser is open it must be restored before the result can be completed.
++        try {
++            venmoLauncher.restorePendingRequest(pendingRequest.pendingRequestString)
++        } catch (e: BrowserSwitchException) {
++            callback.onVenmoResult(VenmoResult.Failure(e))
++            setButtonReEnabled()
++            return
++        }
++
+         val paymentAuthResult = venmoLauncher.handleReturnToApp(
+             pendingRequest = pendingRequest,
+             intent = intent
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayLaterButton.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayLaterButton.kt
+new file mode 100644
+index 0000000..8db51cc
+--- /dev/null
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayLaterButton.kt
+@@ -0,0 +1,93 @@
++package com.braintreepayments.api.uicomponents.compose
++
++import android.net.Uri
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.platform.LocalContext
++import com.braintreepayments.api.core.AnalyticsClient
++import com.braintreepayments.api.core.AnalyticsEventParams
++import com.braintreepayments.api.paypal.PayPalCheckoutRequest
++import com.braintreepayments.api.paypal.PayPalTokenizeCallback
++import com.braintreepayments.api.uicomponents.PayLaterButtonColor
++import com.braintreepayments.api.uicomponents.UIComponentsAnalytics
++import com.braintreepayments.api.uicomponents.UIComponentsAnalytics.UI_TYPE_COMPOSE
++
++/**
++ * A composable that displays a PayPal Pay Later branded button and handles the PayPal Pay Later flow.
++ *
++ * PayPal Pay Later is only available with PayPal Checkout. The button sets
++ * [PayPalCheckoutRequest.shouldOfferPayLater] to `true` on the provided request when it is clicked.
++ *
++ * @param style: A [PayLaterButtonColor] that determines the color of the button.
++ * @param payPalRequest: A [PayPalCheckoutRequest] that provides the parameters to tokenize a PayPal account.
++ * @param authorization: An authorization string to use for tokenization.
++ * @param appLinkReturnUrl: A [Uri] that sends back control to the host app after PayPal flow completes.
++ * @param deepLinkFallbackUrlScheme: Fallback scheme in case [appLinkReturnUrl] doesn't work.
++ *
++ * The value must be a bare URL scheme, not a full URL. It must:
++ * - Contain only alphanumeric characters, hyphens (`-`), and periods (`.`)
++ * - Not include `://`
++ * - Not include a path, query string, or fragment (no `/`, `?`, or `#`)
++ * - Match the scheme declared in your `AndroidManifest.xml`
++ *
++ * Valid examples: `"com.merchant.app.payments"`, `"merchantapp"`, `"merchant-app.payments"`.
++ *
++ * Invalid examples: `"com.merchant.app.payments://"` (contains `://`),
++ * `"com.merchant.app.payments/callback"` (contains a path),
++ * `"com.merchant_app"` (underscore not allowed).
++ * @param paypalTokenizeCallback: A [PayPalTokenizeCallback] that handles the result of the tokenization.
++ */
++@Composable
++fun PayLaterButton(
++    style: PayLaterButtonColor,
++    payPalRequest: PayPalCheckoutRequest,
++    authorization: String,
++    appLinkReturnUrl: Uri,
++    deepLinkFallbackUrlScheme: String,
++    pendingRequestRepository: PendingRequestRepository = PendingRequestRepository(LocalContext.current, "paylater"),
++    paypalTokenizeCallback: PayPalTokenizeCallback
++) {
++    var shouldLogButtonPresentment by rememberSaveable { mutableStateOf(true) }
++    val analyticsClient = remember { AnalyticsClient.lazyInstance }
++
++    PayPalButtonFlow(
++        payPalRequest = payPalRequest,
++        authorization = authorization,
++        appLinkReturnUrl = appLinkReturnUrl,
++        deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme,
++        pendingRequestRepository = pendingRequestRepository,
++        paypalTokenizeCallback = paypalTokenizeCallback,
++        onButtonSelected = {
++            payPalRequest.shouldOfferPayLater = true
++            logButtonSelected(analyticsClient.value)
++        }
++    ) { enabled, onClick ->
++        PayLaterButtonView(style = style, enabled = enabled, onClick = onClick)
++
++        LaunchedEffect(Unit) {
++            if (shouldLogButtonPresentment) {
++                shouldLogButtonPresentment = false
++                logButtonPresented(analyticsClient.value)
++            }
++        }
++    }
++}
++
++private fun logButtonPresented(analyticsClient: AnalyticsClient) {
++    analyticsClient.sendEvent(
++        UIComponentsAnalytics.PAY_LATER_BUTTON_PRESENTED,
++        AnalyticsEventParams(uiType = UI_TYPE_COMPOSE)
++    )
++}
++
++private fun logButtonSelected(analyticsClient: AnalyticsClient) {
++    analyticsClient.sendEvent(
++        UIComponentsAnalytics.PAY_LATER_BUTTON_SELECTED,
++        AnalyticsEventParams(uiType = UI_TYPE_COMPOSE)
++    )
++}
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayLaterButtonView.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayLaterButtonView.kt
+new file mode 100644
+index 0000000..8503ff9
+--- /dev/null
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayLaterButtonView.kt
+@@ -0,0 +1,184 @@
++package com.braintreepayments.api.uicomponents.compose
++
++import android.graphics.drawable.Drawable
++import androidx.compose.foundation.BorderStroke
++import androidx.compose.foundation.Image
++import androidx.compose.foundation.interaction.MutableInteractionSource
++import androidx.compose.foundation.interaction.collectIsFocusedAsState
++import androidx.compose.foundation.interaction.collectIsHoveredAsState
++import androidx.compose.foundation.interaction.collectIsPressedAsState
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.defaultMinSize
++import androidx.compose.foundation.layout.height
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.size
++import androidx.compose.foundation.layout.width
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material3.CircularProgressIndicator
++import androidx.compose.material3.Surface
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.remember
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.drawBehind
++import androidx.compose.ui.geometry.CornerRadius
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.drawscope.Stroke
++import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.res.colorResource
++import androidx.compose.ui.res.dimensionResource
++import androidx.compose.ui.res.stringResource
++import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.semantics.contentDescription
++import androidx.compose.ui.semantics.role
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.tooling.preview.Preview
++import androidx.compose.ui.unit.dp
++import androidx.core.content.ContextCompat
++import com.braintreepayments.api.uicomponents.PayLaterButtonColor
++import com.braintreepayments.api.uicomponents.PaymentButtonStyle
++import com.braintreepayments.api.uicomponents.R
++import com.google.accompanist.drawablepainter.rememberDrawablePainter
++
++/**
++ * A stateless PayPal Pay Later branded button.
++ *
++ * Use [PayLaterButton] to get the complete PayPal Pay Later flow. Use this composable directly only if you want
++ * to render the button and handle the flow yourself.
++ *
++ * @param style A [PayLaterButtonColor] that determines the color of the button.
++ * @param enabled When `false` the button is not clickable and displays a loading indicator.
++ * @param onClick Invoked when the button is clicked.
++ */
++@Composable
++fun PayLaterButtonView(style: PayLaterButtonColor, enabled: Boolean = true, onClick: () -> Unit) {
++    val context = LocalContext.current
++    val ppLogoOffset = dimensionResource(R.dimen.pp_logo_offset)
++    val desiredWidth = dimensionResource(R.dimen.pay_button_width)
++    val desiredHeight = dimensionResource(R.dimen.pay_button_height)
++    val minDesiredWidth = dimensionResource(R.dimen.pay_button_min_width)
++    val borderStroke = dimensionResource(R.dimen.pay_button_border)
++    val focusBorderWidth = dimensionResource(R.dimen.pay_button_focus_border)
++    val focusBorderPadding = dimensionResource(R.dimen.pay_button_focus_padding)
++    val buttonCornerRadius = dimensionResource(R.dimen.pay_button_corner_radius)
++    val buttonContentDescription = stringResource(R.string.pay_later_button_content_description)
++
++    val interactionSource = remember { MutableInteractionSource() }
++    val isPressed = interactionSource.collectIsPressedAsState()
++    val isHovered = interactionSource.collectIsHoveredAsState()
++    val isFocused = interactionSource.collectIsFocusedAsState()
++
++    // Pay Later shares its fill/border/focus styling with PayPal; only the wordmark differs.
++    val buttonStyle = remember(style) { style.toStyle() }
++
++    val containerColor = colorResource(fillColor(buttonStyle, isPressed.value, isHovered.value, isFocused.value))
++    val borderColor = colorResource(borderColor(buttonStyle, isPressed.value, isHovered.value, isFocused.value))
++    val focusColor = colorResource(focusColor(buttonStyle, isPressed.value, isHovered.value, isFocused.value))
++
++    Surface(
++        onClick = onClick,
++        modifier = Modifier
++            .semantics {
++                role = Role.Button
++                contentDescription = buttonContentDescription
++            }
++            .drawBehind {
++                drawRoundRect(
++                    focusColor,
++                    cornerRadius = CornerRadius(buttonCornerRadius.toPx()),
++                    style = Stroke(width = focusBorderWidth.toPx())
++                )
++            }
++            .padding(focusBorderPadding),
++        enabled = enabled,
++        shape = RoundedCornerShape(buttonCornerRadius),
++        color = containerColor,
++        border = BorderStroke(borderStroke, borderColor),
++        interactionSource = interactionSource
++    ) {
++        Row(
++            Modifier
++                .defaultMinSize(minWidth = minDesiredWidth)
++                .width(desiredWidth)
++                .height(desiredHeight),
++            horizontalArrangement = Arrangement.Center,
++            verticalAlignment = Alignment.CenterVertically,
++            content = {
++                val loading = !enabled
++                if (!loading) {
++                    val logo: Drawable? = ContextCompat.getDrawable(context, buttonStyle.logoId)
++                    Image(
++                        painter = rememberDrawablePainter(drawable = logo),
++                        modifier = Modifier.padding(top = ppLogoOffset),
++                        // The description lives on the button so it is announced once, for the whole control.
++                        contentDescription = null,
++                    )
++                } else {
++                    val color = when (style) {
++                        PayLaterButtonColor.Blue -> Color.Black
++                        PayLaterButtonColor.Black -> Color.White
++                        PayLaterButtonColor.White -> Color.Black
++                    }
++                    CircularProgressIndicator(
++                        modifier = Modifier.size(desiredHeight / 2),
++                        color = color,
++                        strokeWidth = 2.dp
++                    )
++                }
++            }
++        )
++    }
++}
++
++private fun fillColor(style: PaymentButtonStyle, isPressed: Boolean, isHovered: Boolean, isFocused: Boolean) = when {
++    isPressed -> style.pressed.fill
++    isHovered && isFocused -> style.focusHover.fill
++    isHovered -> style.hover.fill
++    isFocused -> style.focus.fill
++    else -> style.default.fill
++}
++
++private fun borderColor(style: PaymentButtonStyle, isPressed: Boolean, isHovered: Boolean, isFocused: Boolean) = when {
++    isPressed -> style.pressed.border
++    isHovered && isFocused -> style.focusHover.border
++    isHovered -> style.hover.border
++    isFocused -> style.focus.border
++    else -> style.default.border
++}
++
++private fun focusColor(style: PaymentButtonStyle, isPressed: Boolean, isHovered: Boolean, isFocused: Boolean) = when {
++    isPressed -> style.pressed.focusIndicator
++    isHovered && isFocused -> style.focusHover.focusIndicator
++    isHovered -> style.hover.focusIndicator
++    isFocused -> style.focus.focusIndicator
++    else -> style.default.focusIndicator
++}
++
++@Suppress("UnusedPrivateMember")
++@Preview(name = "Pay Later - Blue", showBackground = true)
++@Composable
++private fun PreviewPayLaterButtonBlue() {
++    PayLaterButtonView(style = PayLaterButtonColor.Blue) {}
++}
++
++@Suppress("UnusedPrivateMember")
++@Preview(name = "Pay Later - Black", showBackground = true)
++@Composable
++private fun PreviewPayLaterButtonBlack() {
++    PayLaterButtonView(style = PayLaterButtonColor.Black) {}
++}
++
++@Suppress("UnusedPrivateMember")
++@Preview(name = "Pay Later - White", showBackground = true)
++@Composable
++private fun PreviewPayLaterButtonWhite() {
++    PayLaterButtonView(style = PayLaterButtonColor.White) {}
++}
++
++@Suppress("UnusedPrivateMember")
++@Preview(name = "Pay Later - Loading", showBackground = true)
++@Composable
++private fun PreviewPayLaterButtonLoading() {
++    PayLaterButtonView(style = PayLaterButtonColor.Blue, enabled = false) {}
++}
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayPalButton.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayPalButton.kt
+index b5ca569..e8f1c92 100644
+--- a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayPalButton.kt
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayPalButton.kt
+@@ -1,35 +1,21 @@
+ package com.braintreepayments.api.uicomponents.compose
+ 
+-import android.app.Activity
+-import android.content.Intent
+ import android.net.Uri
+-import androidx.activity.ComponentActivity
+-import androidx.activity.compose.LocalActivityResultRegistryOwner
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
+-import androidx.compose.runtime.rememberCoroutineScope
+ import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.platform.LocalContext
+-import androidx.lifecycle.compose.LifecycleResumeEffect
+-import androidx.lifecycle.coroutineScope
+ import com.braintreepayments.api.core.AnalyticsClient
+ import com.braintreepayments.api.core.AnalyticsEventParams
+-import com.braintreepayments.api.paypal.PayPalClient
+-import com.braintreepayments.api.paypal.PayPalLauncher
+-import com.braintreepayments.api.paypal.PayPalPaymentAuthRequest
+-import com.braintreepayments.api.paypal.PayPalPaymentAuthResult
+-import com.braintreepayments.api.paypal.PayPalPendingRequest
+ import com.braintreepayments.api.paypal.PayPalRequest
+-import com.braintreepayments.api.paypal.PayPalResult
+ import com.braintreepayments.api.paypal.PayPalTokenizeCallback
+ import com.braintreepayments.api.uicomponents.PayPalButtonColor
+ import com.braintreepayments.api.uicomponents.UIComponentsAnalytics
+ import com.braintreepayments.api.uicomponents.UIComponentsAnalytics.UI_TYPE_COMPOSE
+-import kotlinx.coroutines.launch
+ 
+ /**
+  * A composable that displays a PayPal branded button.
+@@ -62,160 +48,26 @@ fun PayPalButton(
+     pendingRequestRepository: PendingRequestRepository = PendingRequestRepository(LocalContext.current, "paypal"),
+     paypalTokenizeCallback: PayPalTokenizeCallback
+ ) {
+-    val context = LocalContext.current
+-    val activity = context.findActivity()
+-    val coroutineScope = rememberCoroutineScope()
+-
+-    var enabled by remember { mutableStateOf(true) }
+-    var flowLaunched by remember { mutableStateOf(false) }
+     var shouldLogButtonPresentment by rememberSaveable { mutableStateOf(true) }
+-
+-    val registry = LocalActivityResultRegistryOwner.current?.activityResultRegistry
+-    if (registry == null) {
+-        paypalTokenizeCallback.onPayPalResult(
+-            PayPalResult.Failure(
+-                Exception(
+-                    "ActivityResultRegistry is null. ActivityResultRegistry cannot be null for this flow."
+-                )
+-            )
+-        )
+-        return
+-    }
+-
+-    val payPalLauncher = remember { PayPalLauncher(registry) }
+-    val payPalClient = remember {
+-        PayPalClient(
+-            context = context,
+-            authorization = authorization,
+-            appLinkReturnUrl = appLinkReturnUrl,
+-            deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme
+-        )
+-    }
+     val analyticsClient = remember { AnalyticsClient.lazyInstance.value }
+ 
+-    PayPalButtonView(style = style, enabled = enabled) {
+-        enabled = false
+-        logButtonSelected(analyticsClient)
+-        payPalClient.createPaymentAuthRequest(
+-            context = context,
+-            payPalRequest = payPalRequest
+-        ) { paymentAuthRequest: PayPalPaymentAuthRequest ->
+-            when (paymentAuthRequest) {
+-                is PayPalPaymentAuthRequest.ReadyToLaunch -> {
+-                    activity?.let {
+-                        coroutineScope.launch {
+-                            completePayPalFlow(
+-                                payPalLauncher,
+-                                pendingRequestRepository,
+-                                it,
+-                                paymentAuthRequest,
+-                                paypalTokenizeCallback
+-                            )
+-                            flowLaunched = true
+-                        }
+-                    } ?: run {
+-                        enabled = true
+-                        paypalTokenizeCallback.onPayPalResult(PayPalResult.Failure(Exception("Activity is null")))
+-                    }
+-                }
+-
+-                is PayPalPaymentAuthRequest.Failure -> {
+-                    paypalTokenizeCallback.onPayPalResult(PayPalResult.Failure(paymentAuthRequest.error))
+-                    enabled = true
+-                }
+-            }
+-        }
+-    }
+-
+-    LaunchedEffect(Unit) {
+-        if (shouldLogButtonPresentment) {
+-            shouldLogButtonPresentment = false
+-            logButtonPresented(analyticsClient)
+-        }
+-    }
+-
+-    LifecycleResumeEffect(Unit) {
+-        if (flowLaunched) {
+-            flowLaunched = false
+-            lifecycle.coroutineScope.launch {
+-                val pendingRequestStr = pendingRequestRepository.getPendingRequest()
+-
+-                activity?.intent?.let { intent ->
+-                    handleReturnToApp(payPalLauncher, payPalClient, pendingRequestStr, intent, paypalTokenizeCallback)
+-                    enabled = true
+-                    pendingRequestRepository.clearPendingRequest()
+-                } ?: run {
+-                    enabled = true
+-                    paypalTokenizeCallback.onPayPalResult(
+-                        PayPalResult.Failure(Exception("Activity or Intent is null. Unable to restore state."))
+-                    )
+-                }
+-            }
+-        }
+-
+-        onPauseOrDispose { lifecycle }
+-    }
+-}
+-
+-internal suspend fun completePayPalFlow(
+-    payPalLauncher: PayPalLauncher,
+-    pendingRequestRepository: PendingRequestRepository,
+-    activity: Activity,
+-    paymentAuthRequest: PayPalPaymentAuthRequest.ReadyToLaunch,
+-    paypalTokenizeCallback: PayPalTokenizeCallback
+-) {
+-    val componentActivity = activity as? ComponentActivity
+-        ?: run {
+-            paypalTokenizeCallback.onPayPalResult(
+-                PayPalResult.Failure(Exception("Parent activity is expected to be a ComponentActivity"))
+-            )
+-            return
+-        }
+-    val payPalPendingRequest = payPalLauncher.launch(
+-        activity = componentActivity,
+-        paymentAuthRequest = paymentAuthRequest
+-    )
+-    when (payPalPendingRequest) {
+-        is PayPalPendingRequest.Started -> {
+-            pendingRequestRepository.storePendingRequest(payPalPendingRequest.pendingRequestString)
+-        }
+-
+-        is PayPalPendingRequest.Failure -> {
+-            paypalTokenizeCallback.onPayPalResult(PayPalResult.Failure(payPalPendingRequest.error))
+-        }
+-    }
+-}
+-
+-private fun handleReturnToApp(
+-    payPalLauncher: PayPalLauncher,
+-    payPalClient: PayPalClient,
+-    pendingRequestString: String,
+-    intent: Intent,
+-    callback: PayPalTokenizeCallback
+-) {
+-    if (pendingRequestString.isEmpty()) {
+-        callback.onPayPalResult(PayPalResult.Failure(PendingRequestException()))
+-        return
+-    }
+-    val paymentAuthResult = payPalLauncher.handleReturnToApp(
+-        pendingRequest = PayPalPendingRequest.Started(pendingRequestString),
+-        intent = intent,
+-    )
+-
+-    when (paymentAuthResult) {
+-        is PayPalPaymentAuthResult.Success -> {
+-            payPalClient.tokenize(paymentAuthResult) { payPalResult ->
+-                callback.onPayPalResult(payPalResult)
++    PayPalButtonFlow(
++        payPalRequest = payPalRequest,
++        authorization = authorization,
++        appLinkReturnUrl = appLinkReturnUrl,
++        deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme,
++        pendingRequestRepository = pendingRequestRepository,
++        paypalTokenizeCallback = paypalTokenizeCallback,
++        onButtonSelected = { logButtonSelected(analyticsClient) }
++    ) { enabled, onClick ->
++        PayPalButtonView(style = style, enabled = enabled, onClick = onClick)
++
++        LaunchedEffect(Unit) {
++            if (shouldLogButtonPresentment) {
++                shouldLogButtonPresentment = false
++                logButtonPresented(analyticsClient)
+             }
+         }
+-
+-        is PayPalPaymentAuthResult.NoResult -> {
+-            callback.onPayPalResult(PayPalResult.Cancel)
+-        }
+-
+-        is PayPalPaymentAuthResult.Failure -> {
+-            callback.onPayPalResult(PayPalResult.Failure(paymentAuthResult.error))
+-        }
+     }
+ }
+ 
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayPalButtonFlow.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayPalButtonFlow.kt
+new file mode 100644
+index 0000000..6fa517d
+--- /dev/null
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/PayPalButtonFlow.kt
+@@ -0,0 +1,222 @@
++package com.braintreepayments.api.uicomponents.compose
++
++import android.app.Activity
++import android.content.Intent
++import android.net.Uri
++import androidx.activity.ComponentActivity
++import androidx.activity.compose.LocalActivityResultRegistryOwner
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.rememberCoroutineScope
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.platform.LocalContext
++import androidx.lifecycle.compose.LifecycleResumeEffect
++import androidx.lifecycle.coroutineScope
++import com.braintreepayments.api.BrowserSwitchException
++import com.braintreepayments.api.paypal.PayPalClient
++import com.braintreepayments.api.paypal.PayPalLauncher
++import com.braintreepayments.api.paypal.PayPalPaymentAuthRequest
++import com.braintreepayments.api.paypal.PayPalPaymentAuthResult
++import com.braintreepayments.api.paypal.PayPalPendingRequest
++import com.braintreepayments.api.paypal.PayPalRequest
++import com.braintreepayments.api.paypal.PayPalResult
++import com.braintreepayments.api.paypal.PayPalTokenizeCallback
++import kotlinx.coroutines.launch
++import java.util.UUID
++
++/**
++ * Hosts the PayPal browser-switch flow shared by the PayPal and PayPal Pay Later buttons: it creates the client and
++ * launcher, launches the flow when the button is clicked and completes it when the app is resumed.
++ *
++ * The button itself is supplied by the caller through [button], which receives whether it is enabled and the click
++ * handler it must invoke.
++ *
++ * @param onButtonSelected Invoked when the button is clicked, before the payment auth request is created.
++ * @param button The button to render.
++ */
++@Composable
++internal fun PayPalButtonFlow(
++    payPalRequest: PayPalRequest,
++    authorization: String,
++    appLinkReturnUrl: Uri,
++    deepLinkFallbackUrlScheme: String,
++    pendingRequestRepository: PendingRequestRepository,
++    paypalTokenizeCallback: PayPalTokenizeCallback,
++    onButtonSelected: () -> Unit = {},
++    button: @Composable (enabled: Boolean, onClick: () -> Unit) -> Unit
++) {
++    val context = LocalContext.current
++    val activity = context.findActivity()
++    val coroutineScope = rememberCoroutineScope()
++
++    var enabled by remember { mutableStateOf(true) }
++    var flowLaunched by rememberSaveable { mutableStateOf(false) }
++
++    val registry = LocalActivityResultRegistryOwner.current?.activityResultRegistry
++    if (registry == null) {
++        LaunchedEffect(Unit) {
++            paypalTokenizeCallback.onPayPalResult(
++                PayPalResult.Failure(
++                    Exception(
++                        "ActivityResultRegistry is null. ActivityResultRegistry cannot be null for this flow."
++                    )
++                )
++            )
++        }
++        return
++    }
++
++    // Saved across Activity recreation so the new launcher registers under the same key and receives the Auth Tab
++    // result the registry stored while the Activity was destroyed.
++    val launcherKey = rememberSaveable { "PayPalButtonFlow_${UUID.randomUUID()}" }
++    val payPalLauncher = remember { PayPalLauncher(registry, launcherKey) }
++    val payPalClient = remember {
++        PayPalClient(
++            context = context,
++            authorization = authorization,
++            appLinkReturnUrl = appLinkReturnUrl,
++            deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme
++        )
++    }
++
++    button(enabled) {
++        enabled = false
++        onButtonSelected()
++        payPalClient.createPaymentAuthRequest(
++            context = context,
++            payPalRequest = payPalRequest
++        ) { paymentAuthRequest: PayPalPaymentAuthRequest ->
++            when (paymentAuthRequest) {
++                is PayPalPaymentAuthRequest.ReadyToLaunch -> {
++                    activity?.let {
++                        coroutineScope.launch {
++                            val launched = completePayPalFlow(
++                                payPalLauncher,
++                                pendingRequestRepository,
++                                it,
++                                paymentAuthRequest,
++                                paypalTokenizeCallback
++                            )
++                            if (launched) {
++                                flowLaunched = true
++                            } else {
++                                enabled = true
++                            }
++                        }
++                    } ?: run {
++                        enabled = true
++                        paypalTokenizeCallback.onPayPalResult(PayPalResult.Failure(Exception("Activity is null")))
++                    }
++                }
++
++                is PayPalPaymentAuthRequest.Failure -> {
++                    paypalTokenizeCallback.onPayPalResult(PayPalResult.Failure(paymentAuthRequest.error))
++                    enabled = true
++                }
++            }
++        }
++    }
++
++    LifecycleResumeEffect(Unit) {
++        if (flowLaunched) {
++            flowLaunched = false
++            lifecycle.coroutineScope.launch {
++                val pendingRequestStr = pendingRequestRepository.getPendingRequest()
++
++                activity?.intent?.let { intent ->
++                    handleReturnToApp(payPalLauncher, payPalClient, pendingRequestStr, intent, paypalTokenizeCallback)
++                    enabled = true
++                    pendingRequestRepository.clearPendingRequest()
++                } ?: run {
++                    enabled = true
++                    paypalTokenizeCallback.onPayPalResult(
++                        PayPalResult.Failure(Exception("Activity or Intent is null. Unable to restore state."))
++                    )
++                }
++            }
++        }
++
++        onPauseOrDispose { lifecycle }
++    }
++}
++
++/**
++ * Launches the PayPal flow and stores the pending request.
++ *
++ * @return `true` if the flow was started, `false` if it failed to launch (the failure is reported to the callback).
++ */
++internal suspend fun completePayPalFlow(
++    payPalLauncher: PayPalLauncher,
++    pendingRequestRepository: PendingRequestRepository,
++    activity: Activity,
++    paymentAuthRequest: PayPalPaymentAuthRequest.ReadyToLaunch,
++    paypalTokenizeCallback: PayPalTokenizeCallback
++): Boolean {
++    val componentActivity = activity as? ComponentActivity
++        ?: run {
++            paypalTokenizeCallback.onPayPalResult(
++                PayPalResult.Failure(Exception("Parent activity is expected to be a ComponentActivity"))
++            )
++            return false
++        }
++    val payPalPendingRequest = payPalLauncher.launch(
++        activity = componentActivity,
++        paymentAuthRequest = paymentAuthRequest
++    )
++    return when (payPalPendingRequest) {
++        is PayPalPendingRequest.Started -> {
++            pendingRequestRepository.storePendingRequest(payPalPendingRequest.pendingRequestString)
++            true
++        }
++
++        is PayPalPendingRequest.Failure -> {
++            paypalTokenizeCallback.onPayPalResult(PayPalResult.Failure(payPalPendingRequest.error))
++            false
++        }
++    }
++}
++
++internal fun handleReturnToApp(
++    payPalLauncher: PayPalLauncher,
++    payPalClient: PayPalClient,
++    pendingRequestString: String,
++    intent: Intent,
++    callback: PayPalTokenizeCallback
++) {
++    if (pendingRequestString.isEmpty()) {
++        callback.onPayPalResult(PayPalResult.Failure(PendingRequestException()))
++        return
++    }
++    // The launcher only keeps the pending request in memory, so after the Activity is recreated
++    // while the browser is open it must be restored before the result can be completed.
++    try {
++        payPalLauncher.restorePendingRequest(pendingRequestString)
++    } catch (e: BrowserSwitchException) {
++        callback.onPayPalResult(PayPalResult.Failure(e))
++        return
++    }
++    val paymentAuthResult = payPalLauncher.handleReturnToApp(
++        pendingRequest = PayPalPendingRequest.Started(pendingRequestString),
++        intent = intent,
++    )
++
++    when (paymentAuthResult) {
++        is PayPalPaymentAuthResult.Success -> {
++            payPalClient.tokenize(paymentAuthResult) { payPalResult ->
++                callback.onPayPalResult(payPalResult)
++            }
++        }
++
++        is PayPalPaymentAuthResult.NoResult -> {
++            callback.onPayPalResult(PayPalResult.Cancel)
++        }
++
++        is PayPalPaymentAuthResult.Failure -> {
++            callback.onPayPalResult(PayPalResult.Failure(paymentAuthResult.error))
++        }
++    }
++}
+diff --git a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/VenmoButton.kt b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/VenmoButton.kt
+index 4e7c194..6657c13 100644
+--- a/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/VenmoButton.kt
++++ b/UIComponents/src/main/java/com/braintreepayments/api/uicomponents/compose/VenmoButton.kt
+@@ -1,10 +1,12 @@
+ package com.braintreepayments.api.uicomponents.compose
+ 
+ import android.app.Activity
++import android.content.Context
+ import android.content.Intent
+ import android.net.Uri
+ import androidx.activity.ComponentActivity
+ import androidx.activity.compose.LocalActivityResultRegistryOwner
++import androidx.activity.result.ActivityResultRegistry
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
+@@ -16,6 +18,7 @@ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.lifecycle.compose.LifecycleResumeEffect
+ import androidx.lifecycle.coroutineScope
++import com.braintreepayments.api.BrowserSwitchException
+ import com.braintreepayments.api.core.AnalyticsClient
+ import com.braintreepayments.api.core.AnalyticsEventParams
+ import com.braintreepayments.api.uicomponents.UIComponentsAnalytics
+@@ -31,6 +34,7 @@ import com.braintreepayments.api.venmo.VenmoResult
+ import com.braintreepayments.api.venmo.VenmoTokenizeCallback
+ import kotlin.text.isEmpty
+ import kotlinx.coroutines.launch
++import java.util.UUID
+ 
+ /**
+  * A composable that displays a Venmo branded button.
+@@ -62,13 +66,43 @@ fun VenmoButton(
+     deepLinkFallbackUrlScheme: String? = null,
+     pendingRequestRepository: PendingRequestRepository = PendingRequestRepository(LocalContext.current, "venmo"),
+     venmoTokenizeCallback: VenmoTokenizeCallback
++) {
++    val context = LocalContext.current
++    VenmoButtonContent(
++        style = style,
++        venmoRequest = venmoRequest,
++        pendingRequestRepository = pendingRequestRepository,
++        venmoTokenizeCallback = venmoTokenizeCallback,
++        launcherFactory = { registry, resultKey -> VenmoLauncher(registry, resultKey) },
++        clientFactory = {
++            VenmoClient(
++                context = it,
++                authorization = authorization,
++                appLinkReturnUrl = appLinkReturnUrl,
++                deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme
++            )
++        },
++        analyticsClientProvider = { AnalyticsClient.lazyInstance.value }
++    )
++}
++
++@Suppress("LongParameterList", "LongMethod")
++@Composable
++internal fun VenmoButtonContent(
++    style: VenmoButtonColor,
++    venmoRequest: VenmoRequest,
++    pendingRequestRepository: PendingRequestRepository,
++    venmoTokenizeCallback: VenmoTokenizeCallback,
++    launcherFactory: (ActivityResultRegistry, String) -> VenmoLauncher,
++    clientFactory: (Context) -> VenmoClient,
++    analyticsClientProvider: () -> AnalyticsClient
+ ) {
+     val context = LocalContext.current
+     val activity = context.findActivity()
+     val coroutineScope = rememberCoroutineScope()
+ 
+     var enabled by remember { mutableStateOf(true) }
+-    var flowLaunched by remember { mutableStateOf(false) }
++    var flowLaunched by rememberSaveable { mutableStateOf(false) }
+     var shouldLogButtonPresentment by rememberSaveable { mutableStateOf(true) }
+ 
+     val registry = LocalActivityResultRegistryOwner.current?.activityResultRegistry
+@@ -83,16 +117,12 @@ fun VenmoButton(
+         return
+     }
+ 
+-    val venmoLauncher = remember { VenmoLauncher(registry) }
+-    val venmoClient = remember {
+-        VenmoClient(
+-            context = context,
+-            authorization = authorization,
+-            appLinkReturnUrl = appLinkReturnUrl,
+-            deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme
+-        )
+-    }
+-    val analyticsClient = remember { AnalyticsClient.lazyInstance.value }
++    // Saved across Activity recreation so the new launcher registers under the same key and receives the Auth Tab
++    // result the registry stored while the Activity was destroyed.
++    val launcherKey = rememberSaveable { "VenmoButton_${UUID.randomUUID()}" }
++    val venmoLauncher = remember { launcherFactory(registry, launcherKey) }
++    val venmoClient = remember { clientFactory(context) }
++    val analyticsClient = remember { analyticsClientProvider() }
+ 
+     VenmoButtonView(style = style, enabled = enabled) {
+         enabled = false
+@@ -105,14 +135,18 @@ fun VenmoButton(
+                 is VenmoPaymentAuthRequest.ReadyToLaunch -> {
+                     activity?.let {
+                         coroutineScope.launch {
+-                            completeVenmoFlow(
++                            val started = completeVenmoFlow(
+                                 venmoLauncher,
+                                 pendingRequestRepository,
+                                 it,
+                                 paymentAuthRequest,
+                                 venmoTokenizeCallback
+                             )
+-                            flowLaunched = true
++                            if (started) {
++                                flowLaunched = true
++                            } else {
++                                enabled = true
++                            }
+                         }
+                     } ?: run {
+                         enabled = true
+@@ -164,25 +198,27 @@ private suspend fun completeVenmoFlow(
+     activity: Activity,
+     paymentAuthRequest: VenmoPaymentAuthRequest.ReadyToLaunch,
+     venmoTokenizeCallback: VenmoTokenizeCallback
+-) {
++): Boolean {
+     val componentActivity = activity as? ComponentActivity
+         ?: run {
+             venmoTokenizeCallback.onVenmoResult(
+                 VenmoResult.Failure(Exception("Parent activity is expected to be a ComponentActivity"))
+             )
+-            return
++            return false
+         }
+     val venmoPendingRequest = venmoLauncher.launch(
+         activity = componentActivity,
+         paymentAuthRequest = paymentAuthRequest
+     )
+-    when (venmoPendingRequest) {
++    return when (venmoPendingRequest) {
+         is VenmoPendingRequest.Started -> {
+             pendingRequestRepository.storePendingRequest(venmoPendingRequest.pendingRequestString)
++            true
+         }
+ 
+         is VenmoPendingRequest.Failure -> {
+             venmoTokenizeCallback.onVenmoResult(VenmoResult.Failure(venmoPendingRequest.error))
++            false
+         }
+     }
+ }
+@@ -198,6 +234,14 @@ private fun handleReturnToApp(
+         callback.onVenmoResult(VenmoResult.Failure(PendingRequestException()))
+         return
+     }
++    // The launcher only keeps the pending request in memory, so after the Activity is recreated
++    // while the browser is open it must be restored before the result can be completed.
++    try {
++        venmoLauncher.restorePendingRequest(pendingRequestString)
++    } catch (e: BrowserSwitchException) {
++        callback.onVenmoResult(VenmoResult.Failure(e))
++        return
++    }
+     val paymentAuthResult = venmoLauncher.handleReturnToApp(
+         pendingRequest = VenmoPendingRequest.Started(pendingRequestString),
+         intent = intent
+diff --git a/UIComponents/src/main/res/drawable/pay_later_logo_black.xml b/UIComponents/src/main/res/drawable/pay_later_logo_black.xml
+new file mode 100644
+index 0000000..5c74706
+--- /dev/null
++++ b/UIComponents/src/main/res/drawable/pay_later_logo_black.xml
+@@ -0,0 +1,32 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="155dp"
++    android:height="27dp"
++    android:viewportWidth="155"
++    android:viewportHeight="27">
++  <!-- Path data is copied verbatim from the Figma PPPL button export. The group moves the wordmark to the origin. -->
++  <group
++      android:translateX="-73"
++      android:translateY="-11.9">
++    <path
++        android:pathData="M150.43 11.9031V31.3963H146.016V11.9031H150.43Z"
++        android:fillColor="#000000"/>
++    <path
++        android:pathData="M144.387 18.4765V31.4235H140.462V30.3093C139.967 30.7937 139.4 31.1631 138.77 31.4235C138.137 31.6991 137.452 31.8384 136.717 31.8384C135.793 31.8384 134.938 31.6658 134.152 31.3206C133.365 30.9573 132.681 30.4667 132.099 29.846C131.517 29.2253 131.055 28.4986 130.713 27.672C130.389 26.8273 130.227 25.9189 130.227 24.953C130.227 23.9872 130.389 23.0879 130.713 22.2613C131.055 21.4165 131.517 20.6808 132.099 20.06C132.681 19.4393 133.365 18.9549 134.152 18.6097C134.938 18.2464 135.793 18.0647 136.717 18.0647C137.452 18.0647 138.137 18.204 138.77 18.4795C139.403 18.7399 139.967 19.1093 140.462 19.5938V18.4795H144.387V18.4765ZM137.431 27.9022C138.236 27.9022 138.893 27.6266 139.406 27.0725C139.937 26.5215 140.201 25.8129 140.201 24.95C140.201 24.0871 139.937 23.3786 139.406 22.8275C138.893 22.2764 138.233 21.9979 137.431 21.9979C136.63 21.9979 135.961 22.2734 135.43 22.8275C134.917 23.3786 134.659 24.0871 134.659 24.95C134.659 25.8129 134.917 26.5215 135.43 27.0725C135.961 27.6236 136.627 27.9022 137.431 27.9022Z"
++        android:fillColor="#000000"/>
++    <path
++        android:pathData="M123.933 11.9C125.098 11.9 126.088 12.0635 126.91 12.3905C127.732 12.7175 128.426 13.1747 128.99 13.7621C129.572 14.3677 130.025 15.0581 130.349 15.8332C130.673 16.6113 130.835 17.447 130.835 18.3463C130.835 19.2456 130.673 20.0813 130.349 20.8594C130.025 21.6376 129.572 22.3279 128.99 22.9305C128.426 23.5179 127.732 23.9751 126.91 24.3021C126.088 24.6291 125.098 24.7926 123.933 24.7926H121.803V31.4205H117.311V11.9H123.93H123.933ZM123.291 20.7807C123.891 20.7807 124.35 20.7201 124.678 20.599C125.02 20.4597 125.302 20.2871 125.524 20.0813C125.986 19.6483 126.217 19.07 126.217 18.3463C126.217 17.6226 125.986 17.0443 125.524 16.6113C125.302 16.4055 125.02 16.2389 124.678 16.1208C124.353 15.9816 123.891 15.9149 123.291 15.9149H121.803V20.7837H123.291V20.7807Z"
++        android:fillColor="#000000"/>
++    <path
++        android:pathData="M100.765 18.4765H105.641L108.951 24.6896H109.002L111.952 18.4765H116.468L106.793 38H102.301L106.715 29.0679L100.762 18.4765H100.765Z"
++        android:fillColor="#000000"/>
++    <path
++        android:pathData="M99.8913 18.4765V31.4235H95.9662V30.3093C95.4711 30.7937 94.9039 31.1631 94.2738 31.4235C93.6406 31.6991 92.9564 31.8384 92.2212 31.8384C91.297 31.8384 90.4417 31.6658 89.6555 31.3206C88.8693 30.9573 88.1851 30.4667 87.603 29.846C87.0208 29.2253 86.5587 28.4986 86.2166 27.672C85.8925 26.8273 85.7305 25.9189 85.7305 24.953C85.7305 23.9872 85.8925 23.0879 86.2166 22.2613C86.5587 21.4165 87.0208 20.6808 87.603 20.06C88.1851 19.4393 88.8693 18.9549 89.6555 18.6097C90.4417 18.2464 91.297 18.0647 92.2212 18.0647C92.9564 18.0647 93.6406 18.204 94.2738 18.4795C94.9069 18.7399 95.4711 19.1093 95.9662 19.5938V18.4795H99.8913V18.4765ZM92.9354 27.9022C93.7396 27.9022 94.3968 27.6266 94.9129 27.0725C95.4441 26.5215 95.7081 25.8129 95.7081 24.95C95.7081 24.0871 95.4441 23.3786 94.9129 22.8275C94.3998 22.2764 93.7396 21.9979 92.9354 21.9979C92.1312 21.9979 91.465 22.2734 90.9339 22.8275C90.4207 23.3786 90.1627 24.0871 90.1627 24.95C90.1627 25.8129 90.4207 26.5215 90.9339 27.0725C91.465 27.6236 92.1312 27.9022 92.9354 27.9022Z"
++        android:fillColor="#000000"/>
++    <path
++        android:pathData="M79.6198 11.9C80.7841 11.9 81.7743 12.0635 82.5966 12.3905C83.4188 12.7175 84.112 13.1747 84.6761 13.7621C85.2583 14.3677 85.7114 15.0581 86.0355 15.8332C86.3596 16.6113 86.5216 17.447 86.5216 18.3463C86.5216 19.2456 86.3596 20.0813 86.0355 20.8594C85.7114 21.6376 85.2583 22.3279 84.6761 22.9305C84.112 23.5179 83.4188 23.9751 82.5966 24.3021C81.7743 24.6291 80.7841 24.7926 79.6198 24.7926H77.4892V31.4205H73V11.9H79.6198ZM78.9806 20.7807C79.5808 20.7807 80.0399 20.7201 80.367 20.599C80.7091 20.4597 80.9911 20.2871 81.2132 20.0813C81.6753 19.6483 81.9064 19.07 81.9064 18.3463C81.9064 17.6226 81.6753 17.0443 81.2132 16.6113C80.9911 16.4055 80.7091 16.2389 80.367 16.1208C80.0429 15.9816 79.5808 15.9149 78.9806 15.9149H77.4922V20.7837H78.9806V20.7807Z"
++        android:fillColor="#000000"/>
++    <path
++        android:pathData="M158.692 28.64V15.068H162.094C163.606 15.068 164.596 15.5 165.316 16.238C166.036 16.94 166.468 17.948 166.468 19.082C166.468 20.198 166.036 21.206 165.316 21.926C164.596 22.646 163.606 23.078 162.094 23.078H160.618V28.64H158.692ZM160.618 21.278H161.914C162.904 21.278 163.444 21.044 163.84 20.63C164.218 20.252 164.47 19.694 164.47 19.082C164.47 18.452 164.218 17.894 163.84 17.516C163.444 17.102 162.904 16.886 161.914 16.886H160.618V21.278ZM170.606 28.856C168.14 28.856 166.25 26.84 166.25 24.32C166.25 21.8 168.14 19.784 170.606 19.784C171.686 19.784 172.64 20.18 173.36 20.864V20H175.106V28.64H173.36V27.776C172.64 28.46 171.686 28.856 170.606 28.856ZM170.804 27.092C172.316 27.092 173.468 25.904 173.468 24.32C173.468 22.736 172.316 21.548 170.804 21.548C169.31 21.548 168.158 22.736 168.158 24.32C168.158 25.904 169.31 27.092 170.804 27.092ZM176.988 33.212L179.994 27.254L175.944 20H178.014L180.966 25.346H180.984L183.612 20H185.592L178.968 33.212H176.988ZM190.3 28.64V15.068H192.226V26.822H196.366V28.64H190.3ZM201.036 28.856C198.57 28.856 196.68 26.84 196.68 24.32C196.68 21.8 198.57 19.784 201.036 19.784C202.116 19.784 203.07 20.18 203.79 20.864V20H205.536V28.64H203.79V27.776C203.07 28.46 202.116 28.856 201.036 28.856ZM201.234 27.092C202.746 27.092 203.898 25.904 203.898 24.32C203.898 22.736 202.746 21.548 201.234 21.548C199.74 21.548 198.588 22.736 198.588 24.32C198.588 25.904 199.74 27.092 201.234 27.092ZM208.423 28.64V21.638H206.839V20H208.423V16.706H210.259V20H212.113V21.638H210.259V28.64H208.423ZM216.903 28.856C214.383 28.856 212.475 26.858 212.475 24.338C212.475 21.746 214.275 19.784 216.687 19.784C219.099 19.784 220.881 21.746 220.881 24.32C220.881 24.536 220.863 24.77 220.845 24.986H214.347C214.527 26.228 215.589 27.128 216.921 27.128C217.929 27.128 218.775 26.606 219.207 25.814L220.719 26.696C219.945 28.01 218.559 28.856 216.903 28.856ZM214.347 23.492H218.991C218.883 22.304 217.965 21.44 216.705 21.44C215.427 21.44 214.473 22.304 214.347 23.492ZM222.427 28.64V20H224.173V21.098C224.245 20.99 224.335 20.9 224.425 20.81C224.983 20.252 225.775 19.91 226.675 19.91C226.873 19.91 227.053 19.928 227.251 19.946V21.692C227.053 21.674 226.873 21.656 226.657 21.656C225.937 21.656 225.343 21.908 224.929 22.34C224.515 22.754 224.263 23.312 224.263 24.32V28.64H222.427Z"
++        android:fillColor="#000000"/>
++  </group>
++</vector>
+diff --git a/UIComponents/src/main/res/drawable/pay_later_logo_white.xml b/UIComponents/src/main/res/drawable/pay_later_logo_white.xml
+new file mode 100644
+index 0000000..5805c29
+--- /dev/null
++++ b/UIComponents/src/main/res/drawable/pay_later_logo_white.xml
+@@ -0,0 +1,32 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="155dp"
++    android:height="27dp"
++    android:viewportWidth="155"
++    android:viewportHeight="27">
++  <!-- Path data is copied verbatim from the Figma PPPL button export. The group moves the wordmark to the origin. -->
++  <group
++      android:translateX="-73"
++      android:translateY="-11.9">
++    <path
++        android:pathData="M150.43 11.9031V31.3963H146.016V11.9031H150.43Z"
++        android:fillColor="#FFFFFF"/>
++    <path
++        android:pathData="M144.387 18.4765V31.4235H140.462V30.3093C139.967 30.7937 139.4 31.1631 138.77 31.4235C138.137 31.6991 137.452 31.8384 136.717 31.8384C135.793 31.8384 134.938 31.6658 134.152 31.3206C133.365 30.9573 132.681 30.4667 132.099 29.846C131.517 29.2253 131.055 28.4986 130.713 27.672C130.389 26.8273 130.227 25.9189 130.227 24.953C130.227 23.9872 130.389 23.0879 130.713 22.2613C131.055 21.4165 131.517 20.6808 132.099 20.06C132.681 19.4393 133.365 18.9549 134.152 18.6097C134.938 18.2464 135.793 18.0647 136.717 18.0647C137.452 18.0647 138.137 18.204 138.77 18.4795C139.403 18.7399 139.967 19.1093 140.462 19.5938V18.4795H144.387V18.4765ZM137.431 27.9022C138.236 27.9022 138.893 27.6266 139.406 27.0725C139.937 26.5215 140.201 25.8129 140.201 24.95C140.201 24.0871 139.937 23.3786 139.406 22.8275C138.893 22.2764 138.233 21.9979 137.431 21.9979C136.63 21.9979 135.961 22.2734 135.43 22.8275C134.917 23.3786 134.659 24.0871 134.659 24.95C134.659 25.8129 134.917 26.5215 135.43 27.0725C135.961 27.6236 136.627 27.9022 137.431 27.9022Z"
++        android:fillColor="#FFFFFF"/>
++    <path
++        android:pathData="M123.933 11.9C125.098 11.9 126.088 12.0635 126.91 12.3905C127.732 12.7175 128.426 13.1747 128.99 13.7621C129.572 14.3677 130.025 15.0581 130.349 15.8332C130.673 16.6113 130.835 17.447 130.835 18.3463C130.835 19.2456 130.673 20.0813 130.349 20.8594C130.025 21.6376 129.572 22.3279 128.99 22.9305C128.426 23.5179 127.732 23.9751 126.91 24.3021C126.088 24.6291 125.098 24.7926 123.933 24.7926H121.803V31.4205H117.311V11.9H123.93H123.933ZM123.291 20.7807C123.891 20.7807 124.35 20.7201 124.678 20.599C125.02 20.4597 125.302 20.2871 125.524 20.0813C125.986 19.6483 126.217 19.07 126.217 18.3463C126.217 17.6226 125.986 17.0443 125.524 16.6113C125.302 16.4055 125.02 16.2389 124.678 16.1208C124.353 15.9816 123.891 15.9149 123.291 15.9149H121.803V20.7837H123.291V20.7807Z"
++        android:fillColor="#FFFFFF"/>
++    <path
++        android:pathData="M100.765 18.4764H105.641L108.951 24.6896H109.002L111.952 18.4764H116.468L106.793 38H102.301L106.715 29.0678L100.762 18.4764H100.765Z"
++        android:fillColor="#FFFFFF"/>
++    <path
++        android:pathData="M99.8913 18.4765V31.4235H95.9662V30.3093C95.4711 30.7937 94.9039 31.1631 94.2738 31.4235C93.6406 31.6991 92.9564 31.8384 92.2212 31.8384C91.297 31.8384 90.4417 31.6658 89.6555 31.3206C88.8693 30.9573 88.1851 30.4667 87.603 29.846C87.0208 29.2253 86.5587 28.4986 86.2166 27.672C85.8925 26.8273 85.7305 25.9189 85.7305 24.953C85.7305 23.9872 85.8925 23.0879 86.2166 22.2613C86.5587 21.4165 87.0208 20.6808 87.603 20.06C88.1851 19.4393 88.8693 18.9549 89.6555 18.6097C90.4417 18.2464 91.297 18.0647 92.2212 18.0647C92.9564 18.0647 93.6406 18.204 94.2738 18.4795C94.9069 18.7399 95.4711 19.1093 95.9662 19.5938V18.4795H99.8913V18.4765ZM92.9354 27.9022C93.7396 27.9022 94.3968 27.6266 94.9129 27.0725C95.4441 26.5215 95.7081 25.8129 95.7081 24.95C95.7081 24.0871 95.4441 23.3786 94.9129 22.8275C94.3998 22.2764 93.7396 21.9979 92.9354 21.9979C92.1312 21.9979 91.465 22.2734 90.9339 22.8275C90.4207 23.3786 90.1627 24.0871 90.1627 24.95C90.1627 25.8129 90.4207 26.5215 90.9339 27.0725C91.465 27.6236 92.1312 27.9022 92.9354 27.9022Z"
++        android:fillColor="#FFFFFF"/>
++    <path
++        android:pathData="M79.6198 11.9C80.7841 11.9 81.7743 12.0635 82.5966 12.3905C83.4188 12.7175 84.112 13.1747 84.6761 13.7621C85.2583 14.3677 85.7114 15.0581 86.0355 15.8332C86.3596 16.6113 86.5216 17.447 86.5216 18.3463C86.5216 19.2456 86.3596 20.0813 86.0355 20.8594C85.7114 21.6376 85.2583 22.3279 84.6761 22.9305C84.112 23.5179 83.4188 23.9751 82.5966 24.3021C81.7743 24.6291 80.7841 24.7926 79.6198 24.7926H77.4892V31.4205H73V11.9H79.6198ZM78.9806 20.7807C79.5808 20.7807 80.0399 20.7201 80.367 20.599C80.7091 20.4597 80.9911 20.2871 81.2132 20.0813C81.6753 19.6483 81.9064 19.07 81.9064 18.3463C81.9064 17.6226 81.6753 17.0443 81.2132 16.6113C80.9911 16.4055 80.7091 16.2389 80.367 16.1208C80.0429 15.9816 79.5808 15.9149 78.9806 15.9149H77.4922V20.7837H78.9806V20.7807Z"
++        android:fillColor="#FFFFFF"/>
++    <path
++        android:pathData="M158.692 28.64V15.068H162.094C163.606 15.068 164.596 15.5 165.316 16.238C166.036 16.94 166.468 17.948 166.468 19.082C166.468 20.198 166.036 21.206 165.316 21.926C164.596 22.646 163.606 23.078 162.094 23.078H160.618V28.64H158.692ZM160.618 21.278H161.914C162.904 21.278 163.444 21.044 163.84 20.63C164.218 20.252 164.47 19.694 164.47 19.082C164.47 18.452 164.218 17.894 163.84 17.516C163.444 17.102 162.904 16.886 161.914 16.886H160.618V21.278ZM170.606 28.856C168.14 28.856 166.25 26.84 166.25 24.32C166.25 21.8 168.14 19.784 170.606 19.784C171.686 19.784 172.64 20.18 173.36 20.864V20H175.106V28.64H173.36V27.776C172.64 28.46 171.686 28.856 170.606 28.856ZM170.804 27.092C172.316 27.092 173.468 25.904 173.468 24.32C173.468 22.736 172.316 21.548 170.804 21.548C169.31 21.548 168.158 22.736 168.158 24.32C168.158 25.904 169.31 27.092 170.804 27.092ZM176.988 33.212L179.994 27.254L175.944 20H178.014L180.966 25.346H180.984L183.612 20H185.592L178.968 33.212H176.988ZM190.3 28.64V15.068H192.226V26.822H196.366V28.64H190.3ZM201.036 28.856C198.57 28.856 196.68 26.84 196.68 24.32C196.68 21.8 198.57 19.784 201.036 19.784C202.116 19.784 203.07 20.18 203.79 20.864V20H205.536V28.64H203.79V27.776C203.07 28.46 202.116 28.856 201.036 28.856ZM201.234 27.092C202.746 27.092 203.898 25.904 203.898 24.32C203.898 22.736 202.746 21.548 201.234 21.548C199.74 21.548 198.588 22.736 198.588 24.32C198.588 25.904 199.74 27.092 201.234 27.092ZM208.423 28.64V21.638H206.839V20H208.423V16.706H210.259V20H212.113V21.638H210.259V28.64H208.423ZM216.903 28.856C214.383 28.856 212.475 26.858 212.475 24.338C212.475 21.746 214.275 19.784 216.687 19.784C219.099 19.784 220.881 21.746 220.881 24.32C220.881 24.536 220.863 24.77 220.845 24.986H214.347C214.527 26.228 215.589 27.128 216.921 27.128C217.929 27.128 218.775 26.606 219.207 25.814L220.719 26.696C219.945 28.01 218.559 28.856 216.903 28.856ZM214.347 23.492H218.991C218.883 22.304 217.965 21.44 216.705 21.44C215.427 21.44 214.473 22.304 214.347 23.492ZM222.427 28.64V20H224.173V21.098C224.245 20.99 224.335 20.9 224.425 20.81C224.983 20.252 225.775 19.91 226.675 19.91C226.873 19.91 227.053 19.928 227.251 19.946V21.692C227.053 21.674 226.873 21.656 226.657 21.656C225.937 21.656 225.343 21.908 224.929 22.34C224.515 22.754 224.263 23.312 224.263 24.32V28.64H222.427Z"
++        android:fillColor="#FFFFFF"/>
++  </group>
++</vector>
+diff --git a/UIComponents/src/main/res/values/attrs.xml b/UIComponents/src/main/res/values/attrs.xml
+index f0bf591..9732ad1 100644
+--- a/UIComponents/src/main/res/values/attrs.xml
++++ b/UIComponents/src/main/res/values/attrs.xml
+@@ -12,4 +12,7 @@
+     <declare-styleable name="VenmoButton">
+         <attr name="paymentButtonColor" />
+     </declare-styleable>
++    <declare-styleable name="PayLaterButton">
++        <attr name="paymentButtonColor" />
++    </declare-styleable>
+ </resources>
+\ No newline at end of file
+diff --git a/UIComponents/src/main/res/values/strings_payment_buttons.xml b/UIComponents/src/main/res/values/strings_payment_buttons.xml
+new file mode 100644
+index 0000000..65df5d3
+--- /dev/null
++++ b/UIComponents/src/main/res/values/strings_payment_buttons.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="pay_later_button_content_description">PayPal Pay Later</string>
++</resources>
+diff --git a/Venmo/src/main/java/com/braintreepayments/api/venmo/VenmoLauncher.kt b/Venmo/src/main/java/com/braintreepayments/api/venmo/VenmoLauncher.kt
+index 789a9bd..1b2a149 100644
+--- a/Venmo/src/main/java/com/braintreepayments/api/venmo/VenmoLauncher.kt
++++ b/Venmo/src/main/java/com/braintreepayments/api/venmo/VenmoLauncher.kt
+@@ -43,6 +43,21 @@ class VenmoLauncher internal constructor(
+         lazyAnalyticsClient = AnalyticsClient.lazyInstance
+     )
+ 
++    /**
++     * Used to launch the Venmo flow in a web browser and deliver results, using a custom result key. Use it in
++     * Compose flows where the Activity can be recreated while the browser is open, so the result can still be
++     * delivered to the new launcher. After the Activity is recreated, call [restorePendingRequest] before
++     * [handleReturnToApp].
++     * @param registry ActivityResultRegistry parameter. It will be passed to BrowserSwitchClient.
++     * @param resultKey a unique key identifying this launcher's Activity result. Must be unique per live launcher
++     * instance in the same Activity, and stable across process death.
++     */
++    constructor(registry: ActivityResultRegistry, resultKey: String) : this(
++        browserSwitchClient = BrowserSwitchClient(registry, resultKey),
++        venmoRepository = VenmoRepository.instance,
++        lazyAnalyticsClient = AnalyticsClient.lazyInstance
++    )
++
+     @Throws(BrowserSwitchException::class)
+     fun restorePendingRequest(pendingRequestString: String) {
+         browserSwitchClient.restorePendingRequest(pendingRequestString)
+diff --git a/build.gradle b/build.gradle
+index 51c17bd..f78e2ed 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -48,13 +48,13 @@ allprojects {
+     }
+ }
+ 
+-version '5.34.0'
++version '5.35.0'
+ group 'com.braintreepayments'
+ ext {
+     compileSdkVersion = 37
+     minSdkVersion = 23
+     minSdkVersionPayPalMessaging = 23
+-    versionCode = 230
++    versionCode = 231
+     targetSdkVersion = 37
+     versionName = version
+ }
+diff --git a/v5_MIGRATION_GUIDE.md b/v5_MIGRATION_GUIDE.md
+index 91df90e..aa1ae74 100644
+--- a/v5_MIGRATION_GUIDE.md
++++ b/v5_MIGRATION_GUIDE.md
+@@ -40,7 +40,7 @@ are required.
+ 
+ ```diff
+ - implementation 'com.braintreepayments.api:card:4.x.x'
+-+ implementation 'com.braintreepayments.api:card:5.34.0'
+++ implementation 'com.braintreepayments.api:card:5.35.0'
+ ```
+ 
+ ## Braintree Client

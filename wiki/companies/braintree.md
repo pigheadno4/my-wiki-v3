@@ -992,6 +992,10 @@ The repository schedules Drop-in deprecation for 2026-09-01 and unsupported stat
 
 ## Android SDK Surface
 
+`braintree-android@5.35.0` adds Pay Later buttons and improves PayPal and Venmo return handling after Activity recreation. Pay Later modifies the checkout request, so use a separate request for ordinary PayPal. Button availability does not guarantee a nonce. Vaulting and server transaction requirements are unchanged. [[source-github-braintree-android]] [[changelog-github-braintree-android]] [[braintree-android-sdk]]
+
+`braintree-android@5.34.0` adds per-launcher result keys for Google Pay and 3DS, an optional Google Pay transaction attempt ID and a Compose-compatible SEPA launcher constructor. These changes affect callback routing and troubleshooting, not PayPal or Venmo vaulting. [[source-github-braintree-android]] [[changelog-github-braintree-android]] [[braintree-android-sdk]]
+
 `braintree-android@5.33.0` adds a Compose CardFields form and controller for card tokenization using the existing nonce/server model. Applications own the submit button, validity gating and duplicate-submit handling. Card fields including CVV use saveable state; masking and restoration code do not prove secure storage or field clearing. This is not Drop-in, 3DS or new wallet functionality. Older Android history remains preserved. [[source-github-braintree-android]] [[changelog-github-braintree-android]] [[braintree-android-sdk]]
 
 `braintree-android@5.32.0` adds checkout/session campaign ID inputs, beta Shopper Insights GraphQL-error propagation and optional recommendation expiry, a vaulted Venmo commonId fallback and a Compose-compatible Google Pay launcher constructor. Campaign inputs do not prove offer eligibility; expiry is not automatically enforced, and payerInfo can overwrite the Venmo ID fallback. Deep-link guidance is documentation-only. Earlier history and the Browser Switch discrepancy remain preserved. [[source-github-braintree-android]] [[changelog-github-braintree-android]] [[braintree-android-sdk]]
@@ -1092,7 +1096,9 @@ Repository evidence is not current enablement guidance. PayPal, Venmo, and Fastl
 - Latest retained UUID utility release: `@braintree/uuid@2.0.0` at `d134a2ca93d12705a76ff036baeba568016f9b13`
 - Latest retained input formatter ref: `default-branch@8dcc6ea` at `8dcc6ea9e6cea44eef2b02fbc3f7569a602fa089` (`package.json` 4.2.0)
 - Latest retained Drop-in release: `braintree-web-drop-in@1.47.0` at `ec1c7c533c2e878545f2b25505c56b7e22dc1c17`
-- Latest ingested Android release: `braintree-android@5.33.0` at `04b82bbb1cb49e3a5ad44bac920704ba03c99317`
+- Latest ingested Android release: `braintree-android@5.35.0` at `66a1d74238a5ab4b565b441e513ef9ba16bf38c7` (ingested 2026-12-26)
+- Previous Android release: `braintree-android@5.34.0` at `19dfe5726610a0366ae1a2ef1051f6700da61236` (ingested 2026-12-26)
+- Previous Android release: `braintree-android@5.33.0` at `04b82bbb1cb49e3a5ad44bac920704ba03c99317`
 - Latest retained Android Drop-in release: `drop-in@6.17.0` at `da8a702bb37e3a4567e5ba4dd8cbc2257acc37c7`
 - Latest ingested Android Drop-in documentation/build ref: `default-branch@55fc0bd` at `55fc0bd3a43299af800a5d94a71f8c9853069818` (2026-10-29); tooling-only delta, not a new package release; earlier 72c0586 history preserved
 - Latest ingested iOS release: `braintree-ios@7.14.0` at `5833ee87e01a383b41f919da3f2c96b04f682b89` (ingested 2026-12-27)

@@ -14,6 +14,14 @@ Focused full additive ingest `github-fa60729e483fd9ee1440` from 7.13.1 (`ce6eb66
 
 Focused delta `github-674c6ae8bd92565a15bb` from 7.13.0 (`020dfb7`) to 7.13.1 (`ce6eb66`). Verified both 292-file snapshots by hash and checked unchanged changelog history. Reviewed four changed files and affected prior code; 288 files were unchanged. Recorded the GraphQL header correction, card BIN and Venmo response formats and missing-field behavior in [[source-github-braintree-ios]], [[changelog-github-braintree-ios]] and [[braintree-ios-sdk]]. Preserved the separate `9cfa623` record. Updated company and index; 797 sources retained. No cross-company comparison, SDK build or payment execution.
 
+## [2026-12-26] ingest | Braintree Android `braintree-android@5.35.0`
+
+Focused delta `github-7014b5776bf67b659fcf` from 5.34.0 (`19dfe57`) to 5.35.0 (`66a1d74`). Verified the 398-file and 408-file snapshots by hash and checked unchanged changelog history. Reviewed changed files and affected prior code: 10 added, 14 modified, 384 unchanged. Recorded PayPal and Venmo recovery, Pay Later request mutation, tokenization timing, XML example mismatches and unchanged vaulting requirements in [[source-github-braintree-android]], [[changelog-github-braintree-android]] and [[braintree-android-sdk]]. Updated company and index; 797 sources retained. Tests and demo were outside the snapshot. No cross-company comparison or Android execution.
+
+## [2026-12-26] ingest | Braintree Android `braintree-android@5.34.0`
+
+Focused delta `github-2e5e9c24262949aa5835` from 5.33.0 (`04b82bb`) to 5.34.0 (`19dfe57`). Verified both 398-file snapshots and unchanged changelog history. Nine retained files changed. Recorded Google Pay and 3DS launcher keys, the registration timing conflict, Google Pay attempt ID and SEPA registry constructor in [[source-github-braintree-android]], [[changelog-github-braintree-android]] and [[braintree-android-sdk]]. Updated company and index; 797 sources retained. No PayPal or Venmo implementation change, cross-company comparison or Android execution.
+
 ## [2026-12-26] ingest | Braintree PHP `braintree_php@6.40.1`
 
 Focused delta `github-55fad8270260485344fa` from `6.40.0` (`b116668`) to `6.40.1` (`5b201c4`). PHP restores integer path IDs and retains them in dispute messages. Compared customer, payment-method and transaction ID checks across PHP, Node.js and Ruby in [[braintree-server-sdk]]. The PHP zero-value restrictions remain method-specific. Verified 452 PHP file identities and the unchanged changelog history. Four retained files changed; two upstream tests were outside the collection policy. Node and Ruby helper checks ran offline. PHP was reviewed from source, with no gateway calls. Updated [[source-github-braintree-php]], [[changelog-github-braintree-php]], company and index; 797 sources retained.
