@@ -1,0 +1,71 @@
+diff --git a/content/offers/DE/long_term.json b/content/offers/DE/long_term.json
+index b601f975..20835a09 100644
+--- a/content/offers/DE/long_term.json
++++ b/content/offers/DE/long_term.json
+@@ -42,7 +42,7 @@
+         "termsLabel": {
+             "offerPayment": "{formattedPeriodicPayment}/Monat",
+             "offerNumInstallments": "{total_payments} Raten",
+-            "eMoney": "E-Geld-Transaktionsbetrag",
++            "eMoney": "Nettokreditbetrag",
+             "totalInterest": "Zinsbetrag",
+             "total": "Gesamtbetrag"
+         }
+diff --git a/content/offers/DE/long_term_en.json b/content/offers/DE/long_term_en.json
+index 491b266c..31b1d967 100644
+--- a/content/offers/DE/long_term_en.json
++++ b/content/offers/DE/long_term_en.json
+@@ -42,7 +42,7 @@
+         "termsLabel": {
+             "offerPayment": "{formattedPeriodicPayment} / month",
+             "offerNumInstallments": "{total_payments} installments",
+-            "eMoney": "E-money transaction amount",
++            "eMoney": "Net Credit Amount",
+             "totalInterest": "Interest amount",
+             "total": "Total amount"
+         }
+diff --git a/src/components/modal/v2/lib/locale.js b/src/components/modal/v2/lib/locale.js
+index c3928fa7..67ea93da 100644
+--- a/src/components/modal/v2/lib/locale.js
++++ b/src/components/modal/v2/lib/locale.js
+@@ -72,3 +72,9 @@ export const getDisplayValue = (value, country, language) => {
+               language
+           );
+ };
++
++/**
++ * Returns the index just after the last digit or decimal separator in a displayed amount.
++ * Anything after this index is a currency suffix (e.g. " CAD" or " $ CA") that the user cannot edit.
++ */
++export const getAmountEndIndex = (value = '') => value.search(/[\d.,](?=[^\d.,]*$)/) + 1;
+diff --git a/src/components/modal/v2/parts/Calculator.jsx b/src/components/modal/v2/parts/Calculator.jsx
+index b1608b28..cf0cf127 100644
+--- a/src/components/modal/v2/parts/Calculator.jsx
++++ b/src/components/modal/v2/parts/Calculator.jsx
+@@ -8,6 +8,7 @@ import {
+     useXProps,
+     delocalize,
+     getDisplayValue,
++    getAmountEndIndex,
+     getComputedVariables,
+     currencyFormat
+ } from '../lib';
+@@ -145,6 +146,18 @@ const Calculator = ({
+             evt.target.select();
+         }
+ 
++        /**
++         * Currency suffixes (e.g. " CAD") are re-added on every input, so a Backspace with the cursor
++         * inside the suffix would be a no-op. Move the cursor to the end of the amount so it deletes a digit.
++         */
++        if (evt.key === 'Backspace') {
++            const { selectionStart, selectionEnd, value: inputValue } = evt.target;
++            const amountEnd = getAmountEndIndex(inputValue);
++            if (selectionStart === selectionEnd && selectionStart > amountEnd) {
++                evt.target.setSelectionRange(amountEnd, amountEnd);
++            }
++        }
++
+         // Blur the input on enter to close on-screen keyboards
+         if (
+             evt.code === 'Enter' ||

@@ -6,6 +6,10 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-27] ingest | PayPal Messaging Components `95a481d` (unreleased)
+
+Focused delta `github-778e7166ff88660a4341`, `develop` from `0fc759a` to `95a481d`. Read both German-market offer templates, `locale.js` and `Calculator.jsx` against the prior files; verified 723 unchanged files. Recorded the net credit amount labels and Backspace handling for currency suffixes in [[paypal-pay-later]], [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]]. Tagged `1.101.0`, prior checkpoints and source count unchanged.
+
 ## [2026-12-27] ingest | PayPal SDK Client `@paypal/sdk-client@4.0.206`
 
 Full independent baseline `github-d527760f862a53243c37`, tag `v4.0.206` at `b9b0c65`. Read all 42 assigned paths, verified 39 retained files and recorded the absent release notes. Added [[source-github-paypal-sdk-client]] and [[changelog-github-paypal-sdk-client]] (two new source pages, company count 177 to 179). Updated [[paypal-checkout]] and [[paypal-vault]] with conditional v6 aliasing, token precedence and customer-ID limits. Flagged the README/export casing mismatch. No prior SDK Client comparison, assembly history rewrite or deployment claim.

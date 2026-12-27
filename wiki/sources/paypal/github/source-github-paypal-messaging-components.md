@@ -2,9 +2,10 @@
 title: "GitHub: paypal/paypal-messaging-components"
 type: source
 date_ingested: 2026-08-29
-date_updated: 2026-12-13
+date_updated: 2026-12-27
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json"
   - "github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json"
   - "github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json"
@@ -33,6 +34,8 @@ Separately, the unreleased `develop` checkpoint `default-branch@b0a201e`, exact 
 The November 29 delta adds a second unreleased checkpoint, `default-branch@8ebcac2`, for message-refresh context, UK responsive rendering and modal logo markup. It does not replace the released `1.101.0` or prior unreleased evidence.
 
 The December 13 delta adds unreleased `default-branch@0fc759a` for per-offer APR disclosure, inline prequalification and authored US messaging copy. It does not change the release baseline.
+
+The December 27 delta adds `default-branch@95a481d` for German long-term offer labels and editing amounts with a currency suffix. This is unreleased `develop` evidence, separate from `@paypal/messaging-components@1.101.0`.
 
 Repository: <https://github.com/paypal/paypal-messaging-components>
 
@@ -411,6 +414,20 @@ Evidence: [snapshot](../../../../raw/github/paypal/paypal-messaging-components/s
 
 Evidence: [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json), [comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/8ebcac2--0fc759a/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/8ebcac2--0fc759a/diff.patch), [supplement](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json) and [attachment](../../../../tracking/github/repos/paypal/paypal-messaging-components/evidence-attachments/github-bb4141d93c0a45a40c0c/attachment.json).
 
+## Unreleased `default-branch@95a481d`: German Offer Labels And Calculator Editing
+
+**Boundary:** Two commits on `develop`, from `0fc759aae00e69952f6815d53ce47cc3f17495b8` to `95a481d9f5e99eca726867c6b9d0adac18d4c74e`. Focused delta `github-778e7166ff88660a4341` ingested 2026-12-27. Four retained files changed and 723 were unchanged, including `package.json` and `CHANGELOG.md`.
+
+**Germany:** In the `PAY_LATER_LONG_TERM` breakdown, only `content.termsLabel.eMoney` changes. The German label moves from `E-Geld-Transaktionsbetrag` to `Nettokreditbetrag`, and the English translation for Germany from `E-money transaction amount` to `Net Credit Amount`. Both templates retain their transaction amount, qualification, APR, threshold and installment fields. This is a label change, not a recalculation.
+
+**Calculator:** With a caret at the end of `$30 CAD` or `30 $ CA`, Backspace previously targeted a suffix character that the formatter put back. The new `getAmountEndIndex` returns the position after the last digit, dot or comma. On Backspace, if nothing is selected and the caret is beyond that position, the key handler moves it there before normal deletion. It does not move an in-number caret or a selected range. The helper is shared, not gated on country; the Canadian English and French formats from `1.98.0` illustrate the issue. No change to the numeric limit or offer calculation is present.
+
+**Grounding:** `content/offers/DE/long_term.json:45` reads `"eMoney": "Nettokreditbetrag"`; `long_term_en.json:45` reads `"eMoney": "Net Credit Amount"`. After the helper in `src/components/modal/v2/lib/locale.js:80` identifies the boundary, `src/components/modal/v2/parts/Calculator.jsx:156-157` checks `if (selectionStart === selectionEnd && selectionStart > amountEnd) {` and calls `evt.target.setSelectionRange(amountEnd, amountEnd);`.
+
+**Scope:** Reviewed both offer files and both implementation files against their prior versions. The [full upstream comparison](https://github.com/paypal/paypal-messaging-components/compare/0fc759aae00e69952f6815d53ce47cc3f17495b8...95a481d9f5e99eca726867c6b9d0adac18d4c74e) also includes 96 test screenshots and one unit test outside the retained paths. No merchant integration change, new package release, hosted rollout or runtime test result is established.
+
+Evidence: [snapshot](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/manifest.json), [comparison](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/0fc759a--95a481d/comparison.json), [patch](../../../../tracking/github/repos/paypal/paypal-messaging-components/comparisons/default-branch/0fc759a--95a481d/diff.patch).
+
 ## Version-Qualified Use
 
 Use this source and [[changelog-github-paypal-messaging-components]] for the `1.95.1` baseline and exact `1.96.0` through `1.101.0` changes. Earlier behavior remains version-qualified rather than overwritten by the newer release. Use official Pay Later documentation for current eligibility and product availability, [[source-github-paypal-js]] for loader and React contracts, and [[source-github-paypal-sdk-release]] for the version assembled into a particular combined SDK release.
@@ -425,6 +442,7 @@ Use this source and [[changelog-github-paypal-messaging-components]] for the `1.
 
 ## Raw Sources
 
+- Unreleased `95a481d`: [manifest](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/manifest.json), [German offer](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/files/content/offers/DE/long_term.json), [English offer for Germany](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/files/content/offers/DE/long_term_en.json), [locale.js](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/files/src/components/modal/v2/lib/locale.js), [Calculator.jsx](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-27-95a481d/files/src/components/modal/v2/parts/Calculator.jsx).
 - Unreleased `0fc759a`: [manifest](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/manifest.json), [LongTerm view](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/files/src/components/modal/v2/parts/views/LongTerm/Content.jsx), [generic prequalification content](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-12-13-0fc759a/files/content/messages/US/prequalification/generic.json).
 - Unreleased `0fc759a` supplement: [manifest](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/manifest.json), [card](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/files/src/components/modal/v2/parts/SpendingPowerCard.jsx), [stylesheet](../../../../raw/github/paypal/paypal-messaging-components/supplements/2026-12-13-0fc759a-e5f0d820/files/src/components/modal/v2/styles/components/_spending-power-card.scss).
 - Unreleased `8ebcac2`: [manifest](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/manifest.json), [Message.js](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/components/message/Message.js), [modal Icon.jsx](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/components/modal/v2/parts/Icon.jsx), [UK GPL layout](../../../../raw/github/paypal/paypal-messaging-components/snapshots/2026-11-29-8ebcac2/files/src/server/locale/GB/mutations/gpl.js).

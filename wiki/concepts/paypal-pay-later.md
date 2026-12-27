@@ -103,6 +103,8 @@ At unreleased `default-branch@8ebcac2` (delta ingested November 29, 2026), track
 
 At unreleased Messaging Components `default-branch@0fc759a` (delta ingested December 13, 2026), long-term mixed-rate offers can fall back to the zero- or nonzero-APR disclosure for each offer. A shared Spending Power card is used only in prequalification views outside checkout. Eight changed US Pay Monthly templates remove Oregon from the visible and screen-reader exclusion text; this is an unreleased copy change, not current eligibility guidance. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
 
+At unreleased Messaging Components `default-branch@95a481d` (December 27, 2026 ingest), Germany's long-term offer breakdown labels the same amount `Nettokreditbetrag` in German and `Net Credit Amount` in English. The calculator keeps the Canadian suffixes introduced in `1.98.0` but moves a lone caret out of the suffix on Backspace so the buyer can edit the number. Neither change alters financing calculations or qualification. See [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]].
+
 ### Native iOS Messages
 
 The independent `paypal-messages-ios@1.2.0` package renders Pay Later and PayPal Credit promotion in UIKit or through a SwiftUI wrapper. It accepts client ID, environment, amount, placement, preferred offer, buyer country, language/locale, and style context; PayPal's response can still select a generic message. Buyer-country override requires PayPal approval.
@@ -147,7 +149,7 @@ Pay Later offerings differ by country — Australia, France, Germany, Italy, Spa
 
 - [[source-paypal-pay-later]] — Pay Later by country (US, AU, CA, FR, DE): product tables, purchase ranges, eligibility, bilingual support (CA)
 - [[source-github-paypal-js]] — package-qualified React v10.1.2 Messages typing and v10.2.0 Braintree Messages hook behavior
-- [[source-github-paypal-messaging-components]] — web messaging through released `1.101.0` and separate unreleased checkpoints through `0fc759a`; earlier evidence preserved
+- [[source-github-paypal-messaging-components]] — web messaging through released `1.101.0` and separate unreleased checkpoints through `95a481d` (German labels and Canadian calculator editing)
 - [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints
 - [[source-github-paypal-messages-ios]] — native iOS Pay Later and PayPal Credit message configuration, rendering, modal, and lifecycle
 - [[source-github-paypal-messages-android]] — native Android message view, modal, callbacks, caching, analytics, availability warning, and `1.3.0` source risks
