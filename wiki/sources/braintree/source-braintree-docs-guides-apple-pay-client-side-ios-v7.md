@@ -11,6 +11,9 @@ tags: [braintree, apple-pay, ios, client-sdk, payment-method-nonce]
 
 ## Overview
 
+> [!warning] Contradiction in Drop-in lifecycle dates
+> The July 14, 2025 and July 14, 2026 dates in this September capture are historical Drop-in notices, not deadlines for the custom Apple Pay integration. The [[source-braintree-drop-in-setup-and-integration-ios-v7|Drop-in setup guide]] and [[source-github-braintree-ios-drop-in|iOS Drop-in README]] at `42749c1` give October 1, 2026 for deprecation and October 1, 2027 for unsupported status.
+
 This captured Braintree website guide documents a custom client-side Apple Pay integration for the Braintree iOS v7 SDK. After the Apple Pay certificate and Merchant ID are configured, the app coordinates PassKit and Braintree configuration, presents a `PKPaymentRequest`, tokenizes the authorized `PKPayment` with the Braintree SDK, and sends the returned payment method nonce to its server for transaction processing. This is versioned implementation guidance and a dated website snapshot, not evidence of current certificate status, merchant eligibility, or a successful payment. See [[braintree]] and [[braintree-apple-pay]].
 
 ## Key takeaways

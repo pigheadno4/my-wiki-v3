@@ -85,7 +85,14 @@ Website customization guidance warns against enabling Vault Manager for recurrin
 
 At this Drop-in baseline, PayPal defaults to vaulting, Venmo defaults to single use, and Venmo visibility requires remote enablement plus an available Venmo app switch. Saved-method retrieval and deletion require a customer-scoped client token. These statements must not be replaced with newer modular-SDK behavior without a compatible Drop-in release.
 
-### Drop-in Lifecycle at `default-branch@72c0586`
+### Drop-in v6 lifecycle at `default-branch@279ec67`
+
+Braintree deprecated Android Drop-in v6 on **October 1, 2026**. The notice ends SDK updates but allows one year of processing support. On **October 1, 2027** assistance ends and Braintree may suspend processing at any time. Migrate to the modular Braintree Android SDK before then. This README revision does not release `6.17.1` or change the `drop-in@6.17.0` dependency on Braintree Android 4.50.0. [[source-github-braintree-android-drop-in]] [[changelog-github-braintree-android-drop-in]]
+
+> [!warning] Contradiction
+> **Dates reconciled 2026-12-28.** The README notice and v6 table at `279ec67` replace the September dates and Inactive label at `72c0586` and `55fc0bd`. They agree with the [[source-braintree-drop-in-setup-and-integration-android-v5|setup guide]]. The July 2025/2026 dates in the older [[source-braintree-3d-secure-advanced-options-android-v5|3DS capture]] are historical, not evidence that payments stopped.
+
+### Historical Drop-in lifecycle at `default-branch@72c0586`
 
 The Android Drop-in repository's exact 2026-04-23 commit `72c05861a0e903e19bc9baca8bc0740b0b1ed57c`, collected and delta-ingested on 2026-10-20, adds a README notice scheduling deprecation for 2026-09-01 and unsupported status for 2027-09-01. The notice says updates stop at deprecation, processing support continues for one year, and processing can be suspended at any time once unsupported. It recommends migration to the separately versioned modular Braintree SDK. These are captured policy statements, not an observed payment outage or a tested replacement integration. [[source-github-braintree-android-drop-in]]
 
@@ -99,7 +106,7 @@ HEAD build metadata says `6.17.1-SNAPSHOT`, not a new stable release; the accept
 The later October 20, 2026 commit `55fc0bd3a43299af800a5d94a71f8c9853069818`, ingested October 29, changes only root/library Gradle tooling: Dokka becomes 1.9.20, both doc-plugin configurations declare jsoup 1.23.1/freemarker 2.3.35, two old publishing classpath entries disappear, and test-only JUnit becomes 4.13.2. Braintree Android remains pinned to 4.50.0, Android API levels remain 34/21/35, and project metadata remains 6.17.1-SNAPSHOT. This is not a new stable Drop-in release or a change to payment APIs/implementation. Dependency resolution and Android/device/payment behavior were not executed. [[source-github-braintree-android-drop-in]] [[changelog-github-braintree-android-drop-in]]
 
 > [!warning] Contradiction
-> This tooling commit follows the README's September 1, 2026 deprecation/no-updates date, yet leaves that notice unchanged. Preserve the source-specific discrepancy: maintenance alone does not establish renewed support, changed lifecycle dates or merchant payment availability. The same qualification is recorded in [[source-github-braintree-android-drop-in]].
+> October 20 tooling maintenance came after both the September 1, 2026 date in that commit's README and the corrected October 1, 2026 deprecation date at `279ec67`. The Gradle changes did not extend SDK support, release a new version or establish merchant payment availability. [[source-github-braintree-android-drop-in]]
 
 ## Version Boundary
 

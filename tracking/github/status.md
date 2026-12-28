@@ -3970,6 +3970,33 @@
   To SHA: `d1137d5daa3a3befdcf6c72e6a1e8144bf765ba2`
   Comparison: Not applicable
 
+## `github-722e18984d3a7d49d760`
+
+- Repository: `braintree/braintree-android-drop-in`
+- SHA: `279ec67375916b70444f2581c737b735c59f87eb`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-12-28-279ec67/manifest.json)
+- Packet: [review packet](repos/braintree/braintree-android-drop-in/ingest-packets/github-722e18984d3a7d49d760/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@279ec67` (recommended `delta`)
+  Ref: `main`
+  From SHA: `55fc0bd3a43299af800a5d94a71f8c9853069818`
+  To SHA: `279ec67375916b70444f2581c737b735c59f87eb`
+  Comparison: [manifest](repos/braintree/braintree-android-drop-in/comparisons/default-branch/55fc0bd--279ec67/comparison.json)
+
 ## `github-722f2ffc82b5d6e5375c`
 
 - Repository: `stripe/stripe-ios`
@@ -4787,6 +4814,33 @@
 - `@paypal/sdk-release@5.0.570` (recommended `delta`)
   Release: [manifest](../../raw/github/paypal/paypal-sdk-release/releases/sdk-release/5.0.570/2026-10-04/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-sdk-release/comparisons/sdk-release/5.0.569--5.0.570/comparison.json)
+
+## `github-8671e5eef7e460f90048`
+
+- Repository: `braintree/braintree-ios-drop-in`
+- SHA: `42749c18804ffb4cc1dd09f9ea838607582d67ed`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree-ios-drop-in/snapshots/2026-12-28-42749c1/manifest.json)
+- Packet: [review packet](repos/braintree/braintree-ios-drop-in/ingest-packets/github-8671e5eef7e460f90048/packet.md)
+- Review priority: `normal`
+- Required reading: `12` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@42749c1` (recommended `delta`)
+  Ref: `main`
+  From SHA: `ae66bc646250711940d72834caab3c377d485879`
+  To SHA: `42749c18804ffb4cc1dd09f9ea838607582d67ed`
+  Comparison: [manifest](repos/braintree/braintree-ios-drop-in/comparisons/default-branch/ae66bc6--42749c1/comparison.json)
 
 ## `github-86ab3cb682c630c93e87`
 

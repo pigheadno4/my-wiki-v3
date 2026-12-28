@@ -6,6 +6,14 @@ tags: [braintree, github-repository, operations]
 
 > Braintree-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-28] ingest | Android Drop-in `default-branch@279ec67`
+
+Focused delta `github-722e18984d3a7d49d760` from `55fc0bd`, after iOS. Reviewed both READMEs with credential values hidden, the comparison and cumulative source and changelog. Verified 330 file sizes, SHA-256 hashes and Git blob IDs. Only the README changed. The v6 table and notice now match the website: deprecated October 1, 2026 and unsupported October 1, 2027. Updated [[braintree-android-sdk]], [[source-github-braintree-android-drop-in]], [[changelog-github-braintree-android-drop-in]], the 3DS notice and the catalog. Preserved the July and September notices as history, the certificate guidance, the October tooling qualification and `drop-in@6.17.0`. No new release, source page or payment code change.
+
+## [2026-12-28] ingest | iOS Drop-in `default-branch@42749c1`
+
+Focused delta `github-8671e5eef7e460f90048` from `ae66bc6`. Read both READMEs, the comparison and cumulative source and changelog. Verified 406 file sizes, SHA-256 hashes and Git blob IDs; only the README changed. The v9 notice and table now agree with the setup guide on October 1, 2026 deprecation and October 1, 2027 unsupported status. Marked the earlier July and September dates historical and retained the stale Feedback warning. Updated [[braintree-ios-sdk]], [[source-github-braintree-ios-drop-in]], [[changelog-github-braintree-ios-drop-in]], the setup guide, the older Apple Pay notice and the catalog. No new release, source page or payment code change.
+
 ## [2026-12-28] ingest | Braintree GraphQL `default-branch@eb3aaef`
 
 Focused delta `github-81066c711a7e49f384cb` from `9f76e60` to `eb3aaef`. Reviewed all changed schema definitions, their prior versions, the comparison, three new changelog entries and cumulative wiki history. Verified all six snapshot files by hash and the unchanged changelog history byte-for-byte. Recorded Mastercard external-vault inputs, risk score factors and Account Updater status in [[source-github-graphql-api]] and [[changelog-github-graphql-api]]. Updated [[braintree-payment-platform]], [[braintree-fraud-protection-advanced]] and [[braintree-account-updater]]. The August and October snapshots remain available. This update did not add a new source page.

@@ -26,7 +26,7 @@ This captured Braintree setup-and-integration page is stored at an iOS v7 Drop-i
 ## Detail locators
 
 > [!warning] Contradiction
-> This 2026-09-16 website snapshot gives October 1, 2026/2027 lifecycle milestones. The separately ingested repository README at `default-branch@ae66bc6` (commit 2026-04-23, ingested 2026-10-27) gives September 1, 2026/2027 and retains stale Inactive/active-development wording. Keep both schedules attributed to their evidence; neither snapshot alone establishes current support or an automatic processing cutoff. See [[source-github-braintree-ios-drop-in]] for the reciprocal warning and preserved `9.14.0` baseline. This warning does not change the website raw or its original ingest date.
+> **Resolved 2026-12-28.** The [[source-github-braintree-ios-drop-in|iOS Drop-in README]] at `ae66bc6` (2026-04-23, ingested 2026-10-27) used September 1 in both years and labeled v9 Inactive. At `42749c1` the notice and v9 table now match this 2026-09-16 capture: deprecated October 1, 2026 and unsupported October 1, 2027. The stale active-development wording in Feedback does not extend support. The `9.14.0` implementation has not changed.
 
 - Dated deprecation, update cutoff, processing-support window, unsupported milestone, assistance cutoff, and possible suspension: `**IMPORTANT**`, lines 17-20.
 - Required migration to the Braintree iOS SDK: `**IMPORTANT**`, line 22.

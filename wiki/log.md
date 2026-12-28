@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-28] ingest | Braintree Android Drop-in `279ec67`
+
+Corrected the v6 lifecycle dates, retaining the `drop-in@6.17.0` baseline and earlier certificate and tooling history. See [[source-github-braintree-android-drop-in]] and [[braintree-log]].
+
+## [2026-12-28] ingest | Braintree iOS Drop-in `42749c1`
+
+Reconciled the October lifecycle dates with the website guides. Preserved `BraintreeDropIn@9.14.0` and the earlier September notice. See [[source-github-braintree-ios-drop-in]] and [[braintree-log]].
+
 ## [2026-12-28] ingest | GitHub braintree/graphql-api `default-branch@eb3aaef`
 
 Braintree added Mastercard external-vault inputs, risk score factors and a card Account Updater result. PayPal and Venmo operations did not change. See [[source-github-graphql-api]] and [[braintree-log]].

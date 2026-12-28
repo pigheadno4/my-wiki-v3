@@ -2,9 +2,10 @@
 title: "GitHub: braintree/braintree-ios-drop-in"
 type: source
 date_ingested: 2026-08-13
-date_updated: 2026-10-27
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree-ios-drop-in/snapshots/2026-12-28-42749c1/manifest.json"
   - "github/braintree/braintree-ios-drop-in/snapshots/2026-10-27-ae66bc6/manifest.json"
   - "github/braintree/braintree-ios-drop-in/snapshots/2026-08-13-d951d10/manifest.json"
 tags: [braintree, ios, mobile-sdk, drop-in, paypal, venmo, apple-pay, 3d-secure, github-repository]
@@ -15,6 +16,17 @@ tags: [braintree, ios, mobile-sdk, drop-in, paypal, venmo, apple-pay, 3d-secure,
 `BraintreeDropIn@9.14.0` is the first retained exact-SHA baseline for Braintree's prebuilt iOS payment-selection UI. It presents cards, PayPal, Venmo, and Apple Pay when the merchant configuration, device, and request permit them, and normally returns a payment-method nonce for merchant-server processing.
 
 Repository: <https://github.com/braintree/braintree-ios-drop-in>
+
+## iOS Drop-in v9 lifecycle: `default-branch@42749c1`
+
+The December 11, 2026 README marks v9 **Deprecated**. Braintree stopped SDK updates on **October 1, 2026** and supports processing for one year after deprecation. From **October 1, 2027** Drop-in is unsupported: Braintree developers and Support no longer assist with it, and processing may be suspended at any time. This is not a scheduled shutdown or a guarantee for individual transactions. Migrate to the modular [[source-github-braintree-ios|Braintree iOS SDK]] before that date.
+
+> [!warning] Contradiction
+> **Date conflict resolved 2026-12-28.** The notice and v9 table at `42749c1` replace the September dates and Inactive label at `ae66bc6`. They now agree with the [[source-braintree-drop-in-setup-and-integration-ios-v7|setup guide]]. The Feedback section still describes active development. That wording conflicts with the dated notice and does not extend SDK maintenance.
+
+Only `README.md` changed from `ae66bc6` to `42749c1`; all 202 other retained files are identical. This is an unreleased documentation change, not a new `BraintreeDropIn@9.14.0` build. It changes neither PayPal nor Venmo checkout, vaulting, tokenization or dependencies.
+
+**README evidence:** line 9, "as of October 1, 2026 and we will no longer make any updates to this SDK."; line 11, "Processing for unsupported SDKs can be suspended at any time."; line 13 links the migration target. The v9 row (line 239) says "Deprecated", whereas Feedback (line 260) says "in active development".
 
 ## Version and Dependency Boundary
 
@@ -75,6 +87,8 @@ Approved delta `github-fce4c89c9e41ed166c99`, from `d951d104ac960188824bda191be2
 
 ### Lifecycle and Migration Notice
 
+**Historical notice at `ae66bc6`.** The September schedule and disagreement below describe the 2026-10-27 ingest. See `42749c1` above for the corrected dates.
+
 - The exact-SHA README schedules deprecated status and no further SDK updates from September 1, 2026. It states processing remains supported for one year after that date.
 - Unsupported status is scheduled for September 1, 2027, with Braintree developer/support assistance ending and processing subject to suspension at any time. This is not proof that processing automatically stops on that date, or that any merchant transaction currently succeeds.
 - The stated migration target is the modular Braintree iOS SDK, not a new Drop-in release. This delta supplies no migration implementation and does not prove Drop-in compatibility with the separately versioned modular SDK.
@@ -82,6 +96,8 @@ Approved delta `github-fce4c89c9e41ed166c99`, from `d951d104ac960188824bda191be2
 
 > [!warning] Contradiction
 > The original `9.14.0` README lists v9 as Active with TBA dates; the later ref adds dated September 2026/2027 notices but still labels it Inactive and retains active-development prose. As of ingest, the September 2026 milestone has passed; stale labels do not extend the stated dates. Separately, [[source-braintree-drop-in-setup-and-integration-ios-v7]] preserves a 2026-09-16 website snapshot specifying October 1, 2026/2027 instead. The repository commit predates that website capture, but neither chronology nor this delta establishes which policy is currently authoritative. Preserve both source-specific schedules and reverify current provider guidance rather than silently selecting a date.
+>
+> **2026-12-28 clarification:** `42749c1` now agrees with the October dates. The July 14, 2025 and July 14, 2026 milestones in the [[source-braintree-docs-guides-apple-pay-client-side-ios-v7|September Apple Pay guide]] are also historical Drop-in notices, not deadlines for a custom Apple Pay integration.
 
 ### Evidence and Reading Limits
 
@@ -107,6 +123,7 @@ Under `raw/github/braintree/braintree-ios-drop-in/snapshots/2026-10-27-ae66bc6/f
 
 ## Raw Sources
 
+- `default-branch@42749c1` (collected 2026-12-28): [prior README](../../../../raw/github/braintree/braintree-ios-drop-in/snapshots/2026-10-27-ae66bc6/files/README.md), [updated README](../../../../raw/github/braintree/braintree-ios-drop-in/snapshots/2026-12-28-42749c1/files/README.md), [snapshot](../../../../raw/github/braintree/braintree-ios-drop-in/snapshots/2026-12-28-42749c1/manifest.json), [comparison](../../../../tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/ae66bc6--42749c1/comparison.json), [review](../../../../tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/ae66bc6--42749c1/comparison.md), [patch](../../../../tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/ae66bc6--42749c1/diff.patch).
 - Documentation-ref snapshot: [manifest](raw/github/braintree/braintree-ios-drop-in/snapshots/2026-10-27-ae66bc6/manifest.json)
 - Documentation-ref README: [exact raw](raw/github/braintree/braintree-ios-drop-in/snapshots/2026-10-27-ae66bc6/files/README.md)
 - Exact ref comparison: [manifest](tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/d951d10--ae66bc6/comparison.json), [review](tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/d951d10--ae66bc6/comparison.md), [patch](tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/d951d10--ae66bc6/diff.patch)

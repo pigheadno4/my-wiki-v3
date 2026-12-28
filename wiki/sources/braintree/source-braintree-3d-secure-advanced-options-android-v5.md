@@ -11,6 +11,9 @@ tags: [braintree, 3d-secure, android, sca, google-pay, liability-shift]
 
 ## Overview
 
+> [!warning] Contradiction in Drop-in lifecycle dates
+> The July 14, 2025 and July 14, 2026 dates in this September capture are historical Drop-in notices, not a payment cutoff for 3DS. The [[source-braintree-drop-in-setup-and-integration-android-v5|Drop-in setup guide]] and [[source-github-braintree-android-drop-in|Android Drop-in README]] at `279ec67` give October 1, 2026 for deprecation and October 1, 2027 for unsupported status.
+
 This collected Android v5-routed Braintree webpage describes advanced 3D Secure (3DS) options: interpreting liability information, verifying vaulted cards and eligible Google Pay cards, handling Brazilian combo-card account type, requesting SCA exemptions, and using data-only 3DS or Visa DAF. It is a dated webpage snapshot, not proof of current Android package support, merchant eligibility, account enablement, or a successful payment.
 
 ## Key takeaways

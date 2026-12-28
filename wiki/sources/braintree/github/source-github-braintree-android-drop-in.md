@@ -2,9 +2,10 @@
 title: "GitHub: braintree/braintree-android-drop-in"
 type: source
 date_ingested: 2026-08-13
-date_updated: 2026-10-29
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree-android-drop-in/snapshots/2026-12-28-279ec67/manifest.json"
   - "github/braintree/braintree-android-drop-in/snapshots/2026-10-29-55fc0bd/manifest.json"
   - "github/braintree/braintree-android-drop-in/snapshots/2026-10-20-72c0586/manifest.json"
   - "github/braintree/braintree-android-drop-in/snapshots/2026-08-13-da8a702/manifest.json"
@@ -17,9 +18,22 @@ tags: [braintree, android, mobile-sdk, drop-in, paypal, venmo, google-pay, cards
 
 Repository: <https://github.com/braintree/braintree-android-drop-in>
 
+## Android Drop-in v6 lifecycle: `default-branch@279ec67`
+
+The December 11, 2026 README marks v6 **Deprecated** as of **October 1, 2026**. Braintree ends SDK updates at deprecation but supports processing for one year. On **October 1, 2027** the SDK becomes unsupported: Braintree developers and Support stop assisting, and processing may be suspended at any time. That is not a scheduled payment shutdown. Migrate to the modular [[source-github-braintree-android|Braintree Android SDK]] before then.
+
+> [!warning] Contradiction
+> **Date conflict resolved 2026-12-28.** The dated notice and v6 table replace the Inactive label and September dates in `72c0586` and `55fc0bd`. They now match the [[source-braintree-drop-in-setup-and-integration-android-v5|setup guide]]. The [[source-braintree-3d-secure-advanced-options-android-v5|older 3DS notice]] with July 14, 2025/2026 dates remains historical. October 20 tooling maintenance still falls after the corrected deprecation date; it is not evidence of renewed SDK support.
+
+Only `README.md` changed since `55fc0bd`. The 5.x table row changed only in spacing. The March 30 certificate notice, `drop-in@6.17.0` dependency example and `6.17.1-SNAPSHOT` preview are unchanged. All 164 other retained files match, including Gradle metadata, the 4.50.0 module pin and payment code. No new release or change to PayPal, Venmo, vaulting, tokenization or 3DS.
+
+**README evidence:** line 6, "as of October 1, 2026 and we will no longer make any updates to this SDK."; line 8, "Processing for unsupported SDKs can be suspended at any time."; line 10 links the migration target. The v6 row (line 72) says "Deprecated". Lines 28 and 50 distinguish `6.17.0` from `6.17.1-SNAPSHOT`.
+
+### Earlier ref history as of 2026-10-29
+
 The later commit-qualified delta `default-branch@72c0586` is retained below for lifecycle notices and build metadata. It is not a new package release and does not replace the `drop-in@6.17.0` implementation baseline.
 
-The newest ingested ref is `default-branch@55fc0bd`, a build/documentation-tooling delta from 72c0586. It preserves both the stable 6.17.0 implementation baseline and all earlier lifecycle evidence; it is not a released 6.17.1 SDK.
+The October 29 ingest covered `default-branch@55fc0bd`, a build/documentation-tooling delta from 72c0586. It preserves both the stable 6.17.0 implementation baseline and all earlier lifecycle evidence; it is not a released 6.17.1 SDK.
 
 ## Version and Dependency Boundary
 
@@ -86,6 +100,8 @@ Approved delta ingest on 2026-10-20: release SHA `da8a702bb37e3a4567e5ba4dd8cbc2
 
 ### Lifecycle and Certificate Notices
 
+**Historical dates.** The September milestones below were still in the README at `55fc0bd`. The `279ec67` correction changes those milestones, not the certificate notice.
+
 The [pinned README](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-10-20-72c0586/files/README.md) adds deprecation on September 1, 2026 and unsupported status on September 1, 2027. It states that updates stop at deprecation, processing support continues for one year after that date, and processing for unsupported SDKs can be suspended at any time. Its recommendation is to migrate to the independently versioned [modular SDK source](source-github-braintree-android.md), not to assume Drop-in inherits modular v5 capabilities. These are policy statements captured at this commit, not a verified outage, guaranteed processing outcome, or a complete replacement-integration guide.
 
 > [!warning] Contradiction
@@ -135,6 +151,8 @@ Approved focused-reading delta ingested on 2026-10-29: `72c05861a0e903e19bc9baca
 
 > [!warning] Contradiction
 > This October 20 tooling maintenance follows the unchanged README's September 1, 2026 deprecation/no-updates notice. The commit does not revise that notice or its unsupported milestone. Preserve both records; do not infer renewed support, a new stable release or extended merchant processing guarantees. The same qualification appears in [[braintree-android-sdk]].
+>
+> **2026-12-28 clarification:** `279ec67` corrects the deprecation date to October 1, 2026. The October 20 commit still postdates it.
 
 ### Grounding Excerpts for the Tooling Delta
 
@@ -161,6 +179,7 @@ Both 165-file snapshots pass all 330 size/SHA-256/Git blob identity checks; exac
 
 ## Raw Sources
 
+- `default-branch@279ec67` (collected 2026-12-28): [prior README](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-10-29-55fc0bd/files/README.md), [updated README](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-12-28-279ec67/files/README.md), [snapshot](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-12-28-279ec67/manifest.json), [comparison](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/55fc0bd--279ec67/comparison.json), [review](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/55fc0bd--279ec67/comparison.md), [patch](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/55fc0bd--279ec67/diff.patch).
 - [Tooling snapshot manifest](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-10-29-55fc0bd/manifest.json)
 - [Root Gradle tooling](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-10-29-55fc0bd/files/build.gradle) and [library Gradle tooling](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-10-29-55fc0bd/files/Drop-In/build.gradle)
 - [Tooling comparison](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/72c0586--55fc0bd/comparison.json), [comparison notes](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/72c0586--55fc0bd/comparison.md) and [upstream patch](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/72c0586--55fc0bd/diff.patch)

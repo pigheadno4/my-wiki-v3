@@ -2,9 +2,10 @@
 title: "GitHub changelog: braintree/braintree-ios-drop-in"
 type: source
 date_ingested: 2026-08-13
-date_updated: 2026-10-27
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree-ios-drop-in/snapshots/2026-12-28-42749c1/manifest.json"
   - "github/braintree/braintree-ios-drop-in/snapshots/2026-10-27-ae66bc6/manifest.json"
   - "github/braintree/braintree-ios-drop-in/snapshots/2026-08-13-d951d10/manifest.json"
 tags: [braintree, ios, mobile-sdk, drop-in, changelog, github-repository]
@@ -13,6 +14,16 @@ tags: [braintree, ios, mobile-sdk, drop-in, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `braintree/braintree-ios-drop-in`. Cumulative implementation knowledge belongs in [[source-github-braintree-ios-drop-in]] and the linked immutable snapshots.
+
+## `default-branch@42749c1` Lifecycle correction (ingested 2026-12-28)
+
+Delta `github-8671e5eef7e460f90048`: `ae66bc646250711940d72834caab3c377d485879` -> `42749c18804ffb4cc1dd09f9ea838607582d67ed` (main, 2026-12-11). Unreleased README change. `BraintreeDropIn@9.14.0` remains the package baseline.
+
+- The notice and v9 table change Inactive to Deprecated and move the recorded milestones from September 1 to October 1 in both years. Updates ended October 1, 2026. After one year of processing support, assistance ends October 1, 2027 and processing may be suspended. Migrate to the modular iOS SDK before then.
+- The website date discrepancy recorded below is resolved. The Feedback section still says active development despite the notice. See [[source-github-braintree-ios-drop-in]] for the corrected lifecycle, historical notice and evidence.
+- Only the README changed. All 202 other files match; no implementation, payment API or dependency change.
+
+Evidence: [prior README](../../../../raw/github/braintree/braintree-ios-drop-in/snapshots/2026-10-27-ae66bc6/files/README.md), [updated README](../../../../raw/github/braintree/braintree-ios-drop-in/snapshots/2026-12-28-42749c1/files/README.md), [snapshot](../../../../raw/github/braintree/braintree-ios-drop-in/snapshots/2026-12-28-42749c1/manifest.json), [comparison](../../../../tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/ae66bc6--42749c1/comparison.json), [review](../../../../tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/ae66bc6--42749c1/comparison.md), [patch](../../../../tracking/github/repos/braintree/braintree-ios-drop-in/comparisons/default-branch/ae66bc6--42749c1/diff.patch).
 
 ## `default-branch@ae66bc6` Documentation Delta (ingested 2026-10-27)
 

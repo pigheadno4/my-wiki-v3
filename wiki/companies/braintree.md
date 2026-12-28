@@ -1010,6 +1010,13 @@ PayPal and Venmo are separate Braintree modules. Venmo can launch the Venmo app 
 
 ## Android Drop-in Surface
 
+The v6 Drop-in UI is **Deprecated**. SDK updates ended October 1, 2026. Processing is supported for one year; on October 1, 2027 assistance ends and processing may be suspended at any time. Migrate to the modular Android SDK before then. The December 11 README at `default-branch@279ec67` changes no payment code or dependencies. [[source-github-braintree-android-drop-in]] [[changelog-github-braintree-android-drop-in]]
+
+> [!warning] Contradiction
+> The October dates now agree with the [[source-braintree-drop-in-setup-and-integration-android-v5|setup guide]]. The September schedule and Inactive label below are historical. The October 20 tooling commit still postdates deprecation; it does not imply renewed maintenance of the released SDK.
+
+### Earlier Android Drop-in evidence
+
 The later `default-branch@55fc0bd` (2026-10-20; ingested 2026-10-29) changes only two Gradle files: Dokka/doc-tool dependencies, old publishing classpath entries and test-only JUnit. Payment implementation, Braintree 4.50.0 pin, API floors, 6.17.1-SNAPSHOT metadata and README lifecycle notice remain unchanged. This post-deprecation tooling maintenance does not establish a new stable release, renewed support or a tested payment change. The earlier lifecycle and release records below remain preserved. [[source-github-braintree-android-drop-in]] [[changelog-github-braintree-android-drop-in]]
 
 The later repository ref `default-branch@72c0586` (2026-04-23; ingested 2026-10-20) adds README notices scheduling deprecation for 2026-09-01, no further updates, and unsupported status for 2027-09-01, after which processing may be suspended. It recommends the independently versioned modular SDK. Its stale Inactive wording does not extend those dates. The certificate warning changes to March 30, 2026 for Drop-in 5.4.2 through 6.15.0, directing upgrades to 6.16.0+. HEAD's `6.17.1-SNAPSHOT` is development metadata, not a stable release or new payment implementation. The original baseline below and its 4.50.0 dependency boundary remain preserved. [[source-github-braintree-android-drop-in]] [[changelog-github-braintree-android-drop-in]] [[braintree-android-sdk]]
@@ -1040,7 +1047,10 @@ PayPal supports separate checkout and vault requests, including billing-agreemen
 
 ## iOS Drop-in Surface
 
-The later documentation ref `default-branch@ae66bc6` (commit 2026-04-23; ingested 2026-10-27) schedules September 1, 2026 deprecation/no updates and September 1, 2027 unsupported status, after which processing may be suspended, and directs migration to the modular Braintree iOS SDK. Only the retained README changed. Stale Inactive/active-development wording and the website guide's October milestones remain unresolved source-specific conflicts, not proof of current support or a payment cutoff. The `9.14.0` implementation/dependency baseline below remains intact. [[source-github-braintree-ios-drop-in]] [[changelog-github-braintree-ios-drop-in]] [[source-braintree-drop-in-setup-and-integration-ios-v7]]
+The v9 Drop-in UI is **Deprecated**. Updates ended October 1, 2026. Braintree supports processing for one year; on October 1, 2027 assistance ends and processing may be suspended at any time. Migrate to the modular iOS SDK before then. [[source-github-braintree-ios-drop-in]] [[changelog-github-braintree-ios-drop-in]]
+
+> [!warning] Contradiction
+> The README at `ae66bc6` (2026-04-23, ingested 2026-10-27) listed September 1 in both years and labeled v9 Inactive. The December 11 README at `42749c1` now agrees with the [[source-braintree-drop-in-setup-and-integration-ios-v7|website guide]] on the October dates. Its Feedback section still says active development, contrary to the dated notice. This documentation change leaves `9.14.0` intact.
 
 `BraintreeDropIn@9.14.0` provides a prebuilt UIKit payment-selection experience for cards, PayPal, Venmo, Apple Pay, saved methods, vault management, and card 3D Secure. It supports iOS 12+ and requires `braintree_ios` 5.27.0, so behavior from the independently retained `braintree-ios@7.9.0` modular SDK cannot be attributed to it.
 
@@ -1103,12 +1113,14 @@ Repository evidence is not current enablement guidance. PayPal, Venmo, and Fastl
 - Previous Android release: `braintree-android@5.34.0` at `19dfe5726610a0366ae1a2ef1051f6700da61236` (ingested 2026-12-26)
 - Previous Android release: `braintree-android@5.33.0` at `04b82bbb1cb49e3a5ad44bac920704ba03c99317`
 - Latest retained Android Drop-in release: `drop-in@6.17.0` at `da8a702bb37e3a4567e5ba4dd8cbc2257acc37c7`
-- Latest ingested Android Drop-in documentation/build ref: `default-branch@55fc0bd` at `55fc0bd3a43299af800a5d94a71f8c9853069818` (2026-10-29); tooling-only delta, not a new package release; earlier 72c0586 history preserved
+- Latest ingested Android Drop-in documentation ref: `default-branch@279ec67` at `279ec67375916b70444f2581c737b735c59f87eb` (2026-12-28); not a new package release
+- Previous Android Drop-in build ref: `default-branch@55fc0bd` at `55fc0bd3a43299af800a5d94a71f8c9853069818` (2026-10-29); tooling-only delta, not a new package release; earlier 72c0586 history preserved
 - Latest ingested iOS release: `braintree-ios@7.14.0` at `5833ee87e01a383b41f919da3f2c96b04f682b89` (ingested 2026-12-27)
 - Previous iOS release: `braintree-ios@7.13.1` at `ce6eb663d73baab33ade510cb166937fd35e7c26` (ingested 2026-12-27)
 - Earlier iOS release: `braintree-ios@7.13.0` at `020dfb7a7803ec3ce8b2df2a0f71e386a4bf84e3`
 - Latest retained iOS Drop-in release: `BraintreeDropIn@9.14.0` at `d951d104ac960188824bda191be2f57c57351a31`
-- Latest ingested iOS Drop-in documentation ref: `default-branch@ae66bc6` at `ae66bc646250711940d72834caab3c377d485879` (2026-10-27); not a new package release
+- Latest ingested iOS Drop-in documentation ref: `default-branch@42749c1` at `42749c18804ffb4cc1dd09f9ea838607582d67ed` (2026-12-28); not a new package release
+- Previous iOS Drop-in documentation ref: `default-branch@ae66bc6` at `ae66bc646250711940d72834caab3c377d485879` (2026-10-27)
 - Latest retained iOS PopupBridge release: `PopupBridge@3.1.0` at `00256b4b8c58367287fe35a442a33cd7c010a94f`
 - Latest retained Android PopupBridge release: `popup-bridge@5.3.0` at `f30654168b997ea1dd95ebc61901582ae00bebb0`
 - Latest retained mobile SDK tooling ref: `default-branch@a3b0ffe` at `a3b0ffe7931cde179f8b0dfdd5162979adf81683`
@@ -1138,11 +1150,11 @@ Repository evidence is not current enablement guidance. PayPal, Venmo, and Fastl
 - [[changelog-github-braintree-web-drop-in]] - package-qualified Drop-in release ledger
 - [[source-github-braintree-android]] - cumulative native Android implementation baseline
 - [[changelog-github-braintree-android]] - package-qualified Android release ledger
-- [[source-github-braintree-android-drop-in]] - cumulative prebuilt Android Drop-in implementation baseline
+- [[source-github-braintree-android-drop-in]] - 6.17.0 implementation, earlier tooling and 279ec67 correction to the October lifecycle dates
 - [[changelog-github-braintree-android-drop-in]] - package-qualified Android Drop-in release ledger
 - [[source-github-braintree-ios]] - cumulative native iOS implementation baseline
 - [[changelog-github-braintree-ios]] - package-qualified iOS release ledger
-- [[source-github-braintree-ios-drop-in]] - preserved 9.14.0 implementation plus ae66bc6 lifecycle/migration notice and source-specific date contradictions
+- [[source-github-braintree-ios-drop-in]] - 9.14.0 implementation, ae66bc6 notice and 42749c1 correction to the October lifecycle dates
 - [[changelog-github-braintree-ios-drop-in]] - package-qualified iOS Drop-in release and documentation-ref ledger
 - [[source-github-popup-bridge-ios]] - cumulative iOS WebView popup transport baseline
 - [[changelog-github-popup-bridge-ios]] - package-qualified iOS PopupBridge release ledger

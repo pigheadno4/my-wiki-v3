@@ -2,9 +2,10 @@
 title: "GitHub changelog: braintree/braintree-android-drop-in"
 type: source
 date_ingested: 2026-08-13
-date_updated: 2026-10-29
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree-android-drop-in/snapshots/2026-12-28-279ec67/manifest.json"
   - "github/braintree/braintree-android-drop-in/snapshots/2026-10-29-55fc0bd/manifest.json"
   - "github/braintree/braintree-android-drop-in/snapshots/2026-10-20-72c0586/manifest.json"
   - "github/braintree/braintree-android-drop-in/snapshots/2026-08-13-da8a702/manifest.json"
@@ -14,6 +15,16 @@ tags: [braintree, android, mobile-sdk, drop-in, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `braintree/braintree-android-drop-in`. Cumulative implementation knowledge belongs in [[source-github-braintree-android-drop-in]] and the linked immutable snapshots.
+
+## `default-branch@279ec67` Lifecycle correction (ingested 2026-12-28)
+
+Delta `github-722e18984d3a7d49d760`: `55fc0bd3a43299af800a5d94a71f8c9853069818` -> `279ec67375916b70444f2581c737b735c59f87eb` (main, 2026-12-11). Unreleased documentation change, not a new `drop-in@6.17.0` build or a stable `6.17.1`.
+
+- The README changes v6 from Inactive to Deprecated and both milestones from September 1 to October 1. SDK updates ended October 1, 2026. Processing support lasts one year. On October 1, 2027 assistance ends and processing may be suspended. Migrate to the modular Android SDK before then.
+- The website and README dates now agree. The October 20 tooling change still falls after deprecation and does not establish an extension. The 5.x row only changes formatting; certificate guidance and dependency examples remain intact.
+- All 164 non-README files match. No SDK, build or payment changes. See [[source-github-braintree-android-drop-in]] for lifecycle dates, the tooling clarification and older conflicting notices.
+
+Evidence: [prior README](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-10-29-55fc0bd/files/README.md), [updated README](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-12-28-279ec67/files/README.md), [snapshot](../../../../raw/github/braintree/braintree-android-drop-in/snapshots/2026-12-28-279ec67/manifest.json), [comparison](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/55fc0bd--279ec67/comparison.json), [review](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/55fc0bd--279ec67/comparison.md), [patch](../../../../tracking/github/repos/braintree/braintree-android-drop-in/comparisons/default-branch/55fc0bd--279ec67/diff.patch).
 
 ## `default-branch@55fc0bd` (2026-10-20; ingested 2026-10-29)
 
