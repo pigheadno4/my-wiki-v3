@@ -107,6 +107,14 @@ React Native `0.85.0` adds Onramp KYC/terms bridges and Celo typing, fixes overl
 
 React Native `0.85.1` declares iOS 15.0 and pins Stripe iOS 26.16.1 / Android 23.26.0. It fixes bridge promise settlement and scopes Messaging events per view. Express Checkout rendering is internal and Android-only; Expo web import compatibility is not web payment support. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
 
+React Native `0.86.0` raises the framework and Android requirements, pins Android 24.0.0 / iOS 27.0.0 and requires explicit deferred Intent modes with payment capture matching the backend. Private-preview Checkout Elements return at the package root with native express results and local logout. The Onramp build requires Xcode 26.4+. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+React Native `0.87.0` adds independent Crypto Onramp card filters for Link passthrough and Android Google Pay. The example uses a backend session after Link consent, not a new general-purpose saved-card API. Pins: Android 24.1.0 / iOS 27.0.0. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+React Native `0.88.0` exports the inline Connect notification banner, fixes Android payout onboarding for tokenless Financial Connections sessions and scopes Connect returns to the application ID. Remove duplicate scheme registration. Pins: Android 24.2.0 / iOS 27.1.0. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+React Native `0.88.1` preserves partial iOS billing addresses and corrects Apple Pay request handling for PaymentSheet and Embedded Payment Element. The nested-request fix is in the tagged source, not the notes. It also corrects iOS Connect scrolling and Android 3DS Next styling. Pins: Android 24.3.0 / iOS 27.2.0. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
 ### AI Developer and Token-Billing Tooling
 
 At the August `1953b6c` baseline, the `stripe/ai` repository supplies independently versioned LLM token-billing packages, a local bridge to Stripe's remote MCP server, TypeScript and Python agent toolkits, provider-specific agent skills/plugins, and integration benchmarks. At that SHA, token billing is private preview, the Stripe AI SDK proxy does not support tool calling, native token-meter delivery is fire-and-forget, and the agent toolkits require remote MCP availability.
@@ -285,8 +293,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[changelog-github-stripe-terminal-ios]] — package-qualified v5/v6 Terminal iOS history, previews and divergent-branch/runtime evidence limits
 - [[source-github-stripe-terminal-android]] — `stripeterminal@6.0.0` additive major: capture/consent/models/listeners/build migration; 5.8.0/5.8.1/5.8.2 retained
 - [[changelog-github-stripe-terminal-android]] — package-qualified v5/v6 Android Terminal history, UnionPay deltas, migration and runtime/evidence limits
-- [[source-github-stripe-react-native]] — cumulative SDK through v0.85.1, including iOS 15 migration, bridge settlement, Messaging, and internal Checkout
-- [[changelog-github-stripe-react-native]] — package-qualified release history through v0.85.1, including migrations, release attribution and implementation boundaries
+- [[source-github-stripe-react-native]] - cumulative SDK through v0.88.1: PaymentSheet, native Checkout Elements, Onramp, Connect and Apple Pay
+- [[changelog-github-stripe-react-native]] - package-qualified history through v0.88.1; native pins, migrations, wallet and saved-method boundaries
 - [[source-github-ai]] — exact-SHA Stripe AI evidence: hosted MCP, active skills/plugins, benchmarks, and historical packages
 - [[changelog-github-ai]] — August component baseline and November exact-SHA migration
 - [[source-github-stripe-cli]] — additive Stripe CLI history from `1.50.0` through `1.55.15`, including authentication, account grouping, request encoding and tooling evidence boundaries

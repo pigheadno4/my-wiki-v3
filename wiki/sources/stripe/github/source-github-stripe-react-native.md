@@ -2,9 +2,15 @@
 title: "GitHub: stripe/stripe-react-native"
 type: source
 date_ingested: 2026-05-13
-date_updated: 2026-11-29
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/manifest.json"
+  - "github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/manifest.json"
+  - "github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/manifest.json"
+  - "github/stripe/stripe-react-native/supplements/2026-12-28-1d9cc66-6e5e3e2a/manifest.json"
+  - "github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/manifest.json"
+  - "github/stripe/stripe-react-native/supplements/2026-12-28-5b0d41f-bf6f8da0/manifest.json"
   - "github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json"
   - "github/stripe/stripe-react-native/snapshots/2026-11-29-7d0ac62/manifest.json"
   - "github/stripe/stripe-react-native/supplements/2026-11-29-7d0ac62-e11dc93d/manifest.json"
@@ -29,11 +35,19 @@ tags: [stripe, react-native, mobile, sdk, payments, payment-sheet, embedded-paym
 
 ## Overview
 
-`stripe/stripe-react-native` publishes `@stripe/stripe-react-native`, Stripe's official React Native bridge to its native iOS and Android payment SDKs. This cumulative page preserves the legacy `0.65.1` manual capsule, the approved `0.72.0` baseline, and subsequent history through the `0.85.1` additive full ingest.
+`stripe/stripe-react-native` publishes `@stripe/stripe-react-native`, Stripe's official React Native bridge to its native iOS and Android payment SDKs. This cumulative page preserves the legacy `0.65.1` manual capsule, the approved `0.72.0` baseline, and subsequent history through `0.88.1`.
 
 Repository: <https://github.com/stripe/stripe-react-native>
 
 ## Evidence Boundary
+
+- `0.88.1` (`ed9d165`): delta with focused reading of changed implementation, prior context, notes and cumulative wiki history. Verified 20 assigned paths; 307 current / 307 prior files (0 added, 11 modified, 296 unchanged). Of 33 upstream changes, 11 retained and 22 excluded by policy. Inventories, unchanged content and duplicate diff checked mechanically. No native build or payment test.
+
+- `0.88.0` (`d46b115`): delta with focused reading of changed implementation, prior context, notes and cumulative wiki history. Verified 32 assigned paths; 307 current / 299 prior files (8 added, 15 modified, 284 unchanged). Of 45 upstream changes, 23 retained and 22 excluded by policy. Inventories, unchanged content and duplicate diff checked mechanically. No native build or payment test.
+
+- `0.87.0` (`1d9cc66`): delta with focused reading of changed implementation, prior context, notes, the exact-SHA `OnrampMappers.kt` supplement and cumulative wiki history. Verified 29 assigned paths; 299 current / 299 prior files (0 added, 17 modified, 282 unchanged). Of 106 upstream changes, 17 retained and 89 excluded by policy. Inventories, unchanged content and duplicate diff checked mechanically. No native build or payment test.
+
+- `0.86.0` (`5b0d41f`): approved additive full override with focused reading of changed implementation, prior context, notes, the exact-SHA `stripe_spm.rb` supplement and cumulative wiki history. Verified 311 assigned paths; 299 current / 278 prior files (21 added, 83 modified, 195 unchanged). Of 191 upstream changes, 104 retained and 87 excluded by policy. Inventories, unchanged content and duplicate diff checked mechanically. No native build or payment test.
 
 - `0.85.1` is an approved additive full ingest with focused reading: changed retained code, affected prior code, release notes and cumulative wiki history were reviewed; unchanged source, generated inventories, duplicated diff and older raw changelog were mechanically verified. The full assignment is 287 paths. Both exact-SHA snapshots contain 530 verified files in total (278 current and 252 prior); the current snapshot has 26 added, 50 modified and 202 unchanged paths. The comparison classifies all 127 upstream changes (76 retained, 51 policy exclusions). No native build, device or payment execution.
 - `0.85.0` uses approved focused delta reading of changed retained implementation, affected prior code, release notes, both Android Onramp supplements and cumulative wiki history. Current and prior snapshots contain 252 files each (4 added, 33 modified, 4 removed, 215 unchanged across the retained paths). Both inventories and the four supplemental Kotlin files passed size, SHA-256 and Git blob checks. Generated artifacts and unchanged raw changelog history were mechanically verified. This is not a whole-repository read, a native build or a device test.
@@ -101,7 +115,7 @@ Repository: <https://github.com/stripe/stripe-react-native>
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `@stripe/stripe-react-native` | `0.85.1` | `6e14c2f6294f4872f2ee9f2eb27bebc500f1ee06` | Additive full ingest with focused reading; all prior records and supplements retained |
+| `@stripe/stripe-react-native` | `0.88.1` | `ed9d165c1d08b59d376d0ea921c72e24d9b0d863` | Delta Ingest with focused reading; prior records and supplements retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
 
@@ -143,7 +157,9 @@ These client APIs consume client secrets and ephemeral configuration created by 
 
 ### Checkout Private Preview
 
-**Public boundary since 0.84.0:** the package root no longer exports the Checkout hook, creator or element views, and the types barrel no longer exports Checkout types. At 0.85.0 the internal naming changes and Express Checkout is a stub. At 0.85.1 internal Android rendering is added, but the public exports are not restored and iOS Express Checkout remains unsupported. The older-version implementation history is not a supported current root-import recipe. Ordinary Intent-based PaymentSheet is separate and remains exported.
+**From 0.86.0:** use the root Checkout Elements imports only with private-preview access. The new names, nullable handles, express callbacks and logout semantics are in the version record below.
+
+**Public boundary from 0.84.0 through 0.85.1:** the package root no longer exports the Checkout hook, creator or element views, and the types barrel no longer exports Checkout types. At 0.85.0 the internal naming changes and Express Checkout is a stub. At 0.85.1 internal Android rendering is added, but the public exports are not restored and iOS Express Checkout remains unsupported. The older-version implementation history is not a supported current root-import recipe. Ordinary Intent-based PaymentSheet is separate and remains exported.
 
 The Checkout private preview is separate from ordinary Intent-based PaymentSheet. At 0.78.0 imperative creation/session/mutations become partially bridged; 0.79.0 adds the reactive hook and server-update handshake. Payment presentation, confirmation and the embedded view remain unimplemented through 0.79.0. Platform-specific mutation gaps and earlier stubs remain version-qualified below; this is not a complete merchant-ready Checkout integration.
 
@@ -181,6 +197,8 @@ Connect integrations require an Account Session or equivalent server-created cli
 
 The exact `0.74.0` SHA also contains an experimental Connect notification banner that reports total and action-required notification counts, follows rendered web-content height, opens requirement tasks full-screen, and routes external links through native browser surfaces. It is marked `@experimental` and is not exported from the retained package root or `connect/Components` barrel. This is implementation evidence, not a supported public root-package API or proof of general availability.
 
+From `0.88.0` the supported import is `ConnectNotificationBanner` at the package root. See the version record for its inline contract and Android Connect migration.
+
 ### Crypto Onramp
 
 `useOnramp()` coordinates Link authentication, wallet registration and ownership verification, KYC and compliance identifiers, payment-method collection, crypto payment-token creation, and checkout. Collection can use card, bank account, or Platform Pay according to the selected method and platform parameters.
@@ -215,11 +233,11 @@ From 0.77.0, enable TurboModules/Fabric on Android, iOS and Expo. The older plat
 
 | Platform | Minimum |
 | --- | --- |
-| Android | API 23, `compileSdkVersion` 36, `targetSdkVersion` 36, Kotlin 2.x |
+| Android | From 0.86.0: API 24, `compileSdkVersion` >=37, target 36. Previously API 23, compile/target 36 and Kotlin 2.x. |
 | iOS | 15.0 as of 0.85.1, in both the wrapper README and podspec. The older 13.0 wrapper declaration never proved the pinned native SDK supported 13. |
-| Expo | Use `expo install @stripe/stripe-react-native`; each Expo SDK pins a compatible package version |
+| Expo | SDK >=58 from 0.86.0. Use `expo install @stripe/stripe-react-native` for the SDK-compatible package. |
 
-If an Android app cannot move to SDK 36, the migration guide directs it to pin a package release based on Stripe Android SDK 22.x or earlier. `CardForm` additionally requires a Material Components theme.
+The older SDK 36 migration advice concerns Stripe Android 23.x, not the new compile SDK 37 requirement. If an Android app cannot move to SDK 36, the migration guide directs it to pin a package release based on Stripe Android SDK 22.x or earlier. `CardForm` additionally requires a Material Components theme.
 
 Historically, 0.78.0 through 0.83.0 default native iOS dependency resolution to SPM on RN >=0.75 and require dynamic frameworks. The wrapper remains a development pod: still run `pod install`. Configure `use_frameworks! :linkage => :dynamic`, or Expo `expo-build-properties` with `ios.useFrameworks: 'dynamic'`. In those older releases RN <0.75 falls back to CocoaPods, and temporary opt-out uses `$StripeDisableSPM = true` or `disableSPM: true`; both fallback paths are deprecated. Their README directs Identity SDK co-users to opt out until Identity supports SPM. This is historical guidance, not a valid 0.84.0 workaround.
 
@@ -240,6 +258,44 @@ await initStripe({ publishableKey: 'pk_...', merchantIdentifier: 'merchant.com.a
 For digital goods and services sold inside the app, including subscriptions, in-game currency, premium content, and app unlocking, the repository directs developers to Apple or Google in-app purchase APIs. This Stripe SDK is for scenarios allowed under the applicable app-store rules.
 
 ## Version History
+
+### `@stripe/stripe-react-native@0.88.1` - Delta Ingest
+
+**iOS billing prefill:** Tag `v0.88.1`, SHA `ed9d165c1d08b59d376d0ea921c72e24d9b0d863`, released 2026-12-22 22:08:33 UTC. Native pins advance to Android 24.3.0 and iOS 27.2.0. PaymentSheet, Embedded Payment Element and CustomerSheet now cast the default billing address as `[String: Any]` and read each field individually. For example, a null line2 no longer drops the supplied city and postal code. Onramp's `presentKycInfoVerification` likewise accepts mixed address values before normalizing fields. These are input fixes, not new saved-method management, KYC approval or server vaulting support.
+
+**Apple Pay correction found in code, not the release notes:** in 0.88.0 the iOS handler checked for a nested request but passed the entire Apple Pay dictionary to the parser. In 0.88.1 commit `9fd44f4d` changes the shared handler to pass `applePayParams["request"]`. PaymentSheet and Embedded Payment Element both install it. For iOS 16+ the existing `applePay.request.type` selects Recurring, AutomaticReload or MultiMerchant. Keep the nested TypeScript shape. The shared multi-merchant mapper reads each `merchants[].amount` string, not `thresholdAmount`; the latter is still used for automatic reload. Standalone Platform Pay already passed the nested request. This patch does not create subscriptions, guarantee a merchant token or change off-session charging rules.
+
+**Interaction fixes:** iOS inline Connect observes the enclosing scroll gesture and cancels pending WebView touches when a pan begins. Dragging from a banner row should no longer launch its dialog. Android routes `threeDSecureParams.nextButton` styling to `NEXT` instead of `SELECT`. This is presentation, not a change in 3DS challenge policy.
+
+### `@stripe/stripe-react-native@0.88.0` - Delta Ingest
+
+**Connect embedded components:** Tag `v0.88.0`, SHA `d46b1151e030f6d1a45c8625a4fd030b53fdae7b`, released 2026-12-15 22:12:35 UTC. Native dependencies move to Android 24.2.0 and iOS 27.1.0. The package root now exports `ConnectNotificationBanner`. The implementation existed in 0.86.0 and 0.87.0, but the root import is new here. Embed connected-account onboarding requirements and risk interventions inline. Pass `collectionOptions` to scope requirements, use `onNotificationsChange({ total, actionRequired })` for counts and `onContentHeightChange({ height })` for layout in dp (zero for no content). These are account tasks, not buyer payment notifications. The adjacent `dashboardOnly.tsx` helpers explicitly disclaim support.
+
+**Android payout onboarding:** embedded Connect previously requested a bank-account token on both platforms. Android now calls `collectFinancialConnectionsAccounts` and returns the session's accounts even when no token was issued. Kotlin forwards `parsedToken` only when present. A missing session still errors, cancellation has a separate response, and iOS continues using `collectBankAccountToken`. This addresses the linked-account payout step resetting, not a saved payment method or a new tokenization guarantee.
+
+**Return routing:** remove duplicate app registration of the `stripe-connect` scheme. Android's manifest restricts the host to the application ID and the interceptor also checks the scheme and package name before storing the URL. The wrapper sends the native application ID to Connect, clears stale pending redirects and polls for the current Custom Tabs result. Leave other payment and authentication return URLs intact.
+
+**Presentation:** non-inline Connect components use a shared indicator positioned from native content insets, with a fallback timer and handoff to Connect.js. iOS file sharing uses the top presenter and returns failure for an unavailable or transitioning presenter. These changes are confined to Connect and presentation, not a new PaymentSheet integration.
+
+### `@stripe/stripe-react-native@0.87.0` - Delta Ingest
+
+**Onramp filters:** Tag `v0.87.0`, SHA `1d9cc66ac024bb33c418bcb779adf499aa0c1f2d`, released 2026-12-09 01:32:20 UTC. The changelog heading is December 8. Android advances to 24.1.0; iOS stays at 27.0.0. The new optional `useOnramp().configure` properties use the PaymentSheet card-brand type but do not change ordinary PaymentSheet defaults. `linkCardBrandAcceptance` applies to Link passthrough on iOS and Android. The supplemental Android `OnrampMappers.kt` also forwards `googlePayCardBrandAcceptance` independently; filtering is not the Google Pay enabling configuration. Samsung Pay keeps `samsungPay.allowedCardBrands` in configuration, Apple Pay keeps `applePay.supportedNetworks` in `collectPaymentMethod`. These are client-side controls, not server acceptance rules.
+
+**Mapping detail:** Android and iOS recognize visa, mastercard, amex and discover. Omission means all supported brands. For allowed/disallowed lists both drop unknown entries, but Android explicitly returns all when the resulting list is empty. iOS passes the compacted Link list to native code; do not extrapolate Android fallback or assume identical Checkout Session validation.
+
+**Demo versus SDK:** the Onramp example replaces password-based demo login and AsyncStorage with a Link AuthIntent, consent and backend exchange of flow token plus customer ID for a session token. Optional SSO uses Keychain and a fresh Link auth token client secret for returning users. The demo clears unusable credentials and prompts sign-in; logout clears storage before SDK logout. The backend session token is not the crypto payment token. This does not introduce a general saved-card API. The ordinary Apple Pay, Google Pay, SetupIntent, CustomerSheet, deferred and Embedded demos move to backend helpers. Missing Issuing card details hide the demo Add to Wallet button, not the payment button. iOS Connect inline sheets avoid counting the bottom safe area twice.
+
+### `@stripe/stripe-react-native@0.86.0` - Additive Full Ingest
+
+**Upgrade from 0.85.1:** Tag `v0.86.0`, SHA `5b0d41f0f443e14f821d5970700fa0065066b93c`, released 2026-12-02 17:18:02 UTC. React Native >=0.87 (was 0.75), Expo SDK >=58 for Expo apps, Android minSdk 24 / compileSdk >=37 and the new architecture are required. The iOS deployment target remains 15. Native pins jump from Android 23.26.0 / iOS 26.16.1 to 24.0.0 / 27.0.0. The mobile SDKs switch API versions from `2020-08-27` to `2026-09-30.endive`; this does not require changing the backend's API version. Remove the deprecated AddressSheet `googlePlacesApiKey` prop, not address autocomplete.
+
+**Deferred PaymentSheet and Embedded Payment Element:** use `intentConfiguration.mode.type`, no longer the presence of an amount, to select the Intent. For a payment specify amount in minor units, currencyCode and the now-required `captureMethod` matching the server's PaymentIntent (Automatic, AutomaticAsync or Manual). For future use specify `type: 'setup'` and `setupFutureUsage`; this is not a charge. This contract does not require direct client-secret integrations to adopt deferred creation. Mirror the server's fixed `payment_method_types` using `paymentMethodTypes`, or dynamic `allowedPaymentMethodTypes` / `excludedPaymentMethodTypes` for the corresponding server filters. Do not combine the fixed list with the dynamic filters. Do not treat type requirements as a guarantee of identical runtime validation.
+
+**Checkout Sessions (private preview):** the package root restores exports under `createCheckoutElements` and `useCheckoutElements`, with payment, currency selector and express views plus Checkout Elements types. Do not reuse the former `createCheckout` / `useCheckout` imports. Payment Element may be null if unconfigured. Express Checkout now reports wallet availability from the native session; mount its view only for a non-null handle. Apple Pay on iOS, Google Pay on Android and Link depend on configuration and eligibility. Payment Element has its own card brand filter, Apple Pay and Google Pay display options and Link's `walletButtonHidden`. In particular, hiding Apple Pay there does not disable it in Express Checkout; configure the latter separately and provide the merchant identifier.
+
+**Confirmation and returning customers:** JavaScript registers the express result listener by controller before creation and cleans up on failure/destruction. iOS now hosts an SDK-owned, single-mount express view. Android resolves a pending ordinary confirmation first; otherwise an express completion can reach `onResult`. Read completed/canceled/failed and the completed result's `paymentStatus`; do not double-confirm or infer paid funds from completion. Check the server before fulfillment. Show `localizedMessage` or a safe fallback, not the diagnostic message. `clearLocalCustomerData()` on logout clears persisted Checkout authentication, not a Customer's server-side methods. Clearing a selected option is a different operation. Promotion-code operations remain marked internal.
+
+**Build and Connect:** the supplemental Ruby helper selects the `Identity` Swift package trait for the Onramp subspec at pod install. Only Onramp builds need Xcode 26.4+ for that change. Keep dynamic SPM frameworks and the React Native post-install hook. Connect now scopes WebView messages and replies to the intended wrapper document, constrains navigation including popups, and routes external HTTPS, mail, phone and eligible CSV export links separately. The inline notification banner implementation returns, without a package-root export at this tag. The release heading and GitHub publication date differ; the timestamp above is the release record.
 
 ### `@stripe/stripe-react-native@0.85.1` - Additive Full Ingest
 
@@ -520,7 +576,7 @@ The May 2026 manual capsule established PaymentSheet, Platform Pay, CardField/Ca
 - On `0.73.0`, pass Link billing collection and appearance under `LinkController.Configuration`; do not assume those private-preview fields are enabled for every account.
 - For iOS deferred-intent PaymentSheet or Embedded Payment Element flows, place `captureMethod` inside `intentConfiguration.mode`.
 - On `0.74.0`, use Apple-documented `PKPaymentNetwork` raw values in `supportedNetworks` and test the resulting iOS sheet; do not expect `additionalEnabledNetworks` to remain additive when the restriction is supplied.
-- Do not build against the retained experimental Connect notification-banner implementation until it is exposed and documented as a supported public API.
+- Before `0.88.0`, do not build against internal notification-banner files. From `0.88.0` use the public Connect banner export and let the Android SDK register its own `stripe-connect` scheme.
 - Verify Expo, React Native, native SDK, Android SDK, and iOS deployment compatibility before upgrading.
 - Re-test both platforms when the React Native package changes because a patch can update delegated native SDKs without changing the JavaScript integration shape.
 - Confirm app-store payment policy for digital goods before choosing Stripe mobile payment APIs.
@@ -534,6 +590,55 @@ The May 2026 manual capsule established PaymentSheet, Platform Pay, CardField/Ca
 - History: [[changelog-github-stripe-react-native]]
 
 ## Raw Sources
+
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/manifest.json` - 0.88.1 source inventory
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.88.1/2026-12-28/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.88.0--0.88.1/comparison.json` - 0.88.0 to 0.88.1 comparison and adjacent diff
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/files/ios/StripeSdkImpl+PaymentSheet.swift` - Apple Pay handler and address mapping
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/files/ios/StripeSdkImpl+Embedded.swift` - shared handler and default billing details
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/files/ios/ApplePayUtils.swift` - request types and merchant token context amounts
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/files/ios/CustomerSheet/CustomerSheetUtils.swift` - CustomerSheet prefill
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/files/ios/StripeSdkImpl.swift` - Onramp KYC input
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/files/ios/ConnectInline/ConnectInlineSheetCoordinator.swift` - scroll gesture handling
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/files/android/src/main/java/com/reactnativestripesdk/utils/Mappers.kt` - 3DS Next button mapping
+
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/manifest.json` - 0.88.0 source inventory
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.88.0/2026-12-28/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.87.0--0.88.0/comparison.json` - 0.87.0 to 0.88.0 comparison and adjacent diff
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/files/src/index.tsx` - banner export
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/files/src/connect/EmbeddedComponent.tsx` - Financial Connections, return routing and loading
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/files/android/src/main/AndroidManifest.xml` - application-specific host
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/files/android/src/main/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivity.kt` - host and scheme checks
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/files/android/src/main/java/com/reactnativestripesdk/FinancialConnectionsSheetManager.kt` - optional token mapping
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/files/ios/StripeSdkImpl.swift` - presentation guard
+
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/manifest.json` - 0.87.0 source inventory
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.87.0/2026-12-28/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.86.0--0.87.0/comparison.json` - 0.86.0 to 0.87.0 comparison and adjacent diff
+- `tracking/github/repos/stripe/stripe-react-native/evidence-attachments/github-68faade022304b3b84ba/attachment.json` - work item attachment
+- `raw/github/stripe/stripe-react-native/supplements/2026-12-28-1d9cc66-6e5e3e2a/manifest.json` - exact-SHA supplemental inventory
+- `raw/github/stripe/stripe-react-native/supplements/2026-12-28-1d9cc66-6e5e3e2a/files/android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt` - supplemental implementation
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/src/types/Onramp.ts` - filter scopes
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/android/src/main/java/com/reactnativestripesdk/PaymentElementConfig.kt` - Android brand fallback
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/ios/Mappers.swift` - Link configuration
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/ios/StripeSdkImpl+PaymentSheet.swift` - shared brand conversion
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/example/src/screens/Onramp/CryptoOnrampFlow.tsx` - demo consent and return flow
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/ios/ConnectInline/ConnectInlineSheetViewController.swift` - safe-area handling
+
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/manifest.json` - 0.86.0 source inventory
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.86.0/2026-12-28/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.1--0.86.0/comparison.json` - 0.85.1 to 0.86.0 comparison and adjacent diff
+- `tracking/github/repos/stripe/stripe-react-native/evidence-attachments/github-3025e8ca3f885c27dd9d/attachment.json` - work item attachment
+- `raw/github/stripe/stripe-react-native/supplements/2026-12-28-5b0d41f-bf6f8da0/manifest.json` - exact-SHA supplemental inventory
+- `raw/github/stripe/stripe-react-native/supplements/2026-12-28-5b0d41f-bf6f8da0/files/stripe_spm.rb` - supplemental implementation
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/files/MIGRATING.md` - deferred modes and upgrade floors
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/files/src/types/PaymentSheet.ts` - capture and payment method filter types
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/files/src/index.tsx` - package exports
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/files/src/checkout/createCheckoutElements.ts` - express subscription and lifecycle
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/files/src/types/CheckoutElements.ts` - availability, display and logout contracts
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/files/ios/Checkout/NativeCheckoutControllerInstance.swift` - native confirmation and express events
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/files/android/src/main/java/com/reactnativestripesdk/checkout/NativeCheckoutControllerInstance.kt` - Android result routing
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/files/src/connect/EmbeddedComponent.tsx` - Connect WebView changes
 
 - `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json` - exact 0.85.1 source, including README/podspec and Android Gradle pins
 - `raw/github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/files/src/checkout/createCheckoutElements.ts` - Android-only Express Checkout guard, configuration and handle

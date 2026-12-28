@@ -1,0 +1,103 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-react-native`
+- Package: `@stripe/stripe-react-native`
+- From: `0.87.0` (`1d9cc66ac024bb33c418bcb779adf499aa0c1f2d`)
+- To: `0.88.0` (`d46b1151e030f6d1a45c8625a4fd030b53fdae7b`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `CHANGELOG.md`
+- `android/gradle.properties`
+- `android/src/main/AndroidManifest.xml`
+- `android/src/main/java/com/reactnativestripesdk/FinancialConnectionsSheetManager.kt`
+- `android/src/main/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivity.kt`
+- `android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt`
+- `android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt`
+- `android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetView.kt`
+- `android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetViewManager.kt`
+- `android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivityTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorManifestTest.kt`
+- `android/src/test/java/com/reactnativestripesdk/StripeSdkModuleConnectTest.kt`
+- `etc/stripe-react-native.api.md`
+- `example-stripe-connect/.gitignore`
+- `example-stripe-connect/README.md`
+- `example-stripe-connect/app.json`
+- `example-stripe-connect/ios/ci_scripts/Package.resolved`
+- `example-stripe-connect/ios/ci_scripts/ci_post_clone.sh`
+- `example-stripe-connect/package.json`
+- `example-stripe-connect/src/api/StripeConnectAPI.ts`
+- `example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx`
+- `example-stripe-connect/src/constants/index.ts`
+- `example-stripe-connect/yarn.lock`
+- `example/android/app/src/main/java/com/microsoft/reacttestapp/MainActivity.kt`
+- `example/android/build.gradle`
+- `example/ios/Podfile.lock`
+- `ios/NewArch/ConnectContentInsetComponentView.h`
+- `ios/NewArch/ConnectContentInsetComponentView.mm`
+- `ios/StripeSdkImpl.swift`
+- `package.json`
+- `scripts/run-maestro-tests`
+- `src/connect/Components.tsx`
+- `src/connect/ConnectLoadingIndicator.tsx`
+- `src/connect/EmbeddedComponent.tsx`
+- `src/connect/__tests__/Components.test.tsx`
+- `src/connect/__tests__/EmbeddedComponent.test.tsx`
+- `src/connect/__tests__/EmbeddedComponentInline.test.tsx`
+- `src/connect/__tests__/NotificationBanner.test.tsx`
+- `src/connect/dashboardOnly.tsx`
+- `src/connect/testUtils.ts`
+- `src/index.tsx`
+- `src/specs/NativeConnectContentInsetView.ts`
+- `src/specs/NativeConnectContentInsetView.web.ts`
+- `src/specs/NativeStripeSdkModule.ts`
+- `stripe-react-native.podspec`
+
+## Upstream changes
+
+- `modified`: `CHANGELOG.md`
+- `modified`: `android/gradle.properties`
+- `modified`: `android/src/main/AndroidManifest.xml`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/FinancialConnectionsSheetManager.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivity.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt`
+- `added`: `android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetView.kt`
+- `added`: `android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetViewManager.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivityTest.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorManifestTest.kt`
+- `added`: `android/src/test/java/com/reactnativestripesdk/StripeSdkModuleConnectTest.kt`
+- `modified`: `etc/stripe-react-native.api.md`
+- `modified`: `example-stripe-connect/.gitignore`
+- `modified`: `example-stripe-connect/README.md`
+- `modified`: `example-stripe-connect/app.json`
+- `added`: `example-stripe-connect/ios/ci_scripts/Package.resolved`
+- `added`: `example-stripe-connect/ios/ci_scripts/ci_post_clone.sh`
+- `modified`: `example-stripe-connect/package.json`
+- `modified`: `example-stripe-connect/src/api/StripeConnectAPI.ts`
+- `modified`: `example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx`
+- `modified`: `example-stripe-connect/src/constants/index.ts`
+- `modified`: `example-stripe-connect/yarn.lock`
+- `modified`: `example/android/app/src/main/java/com/microsoft/reacttestapp/MainActivity.kt`
+- `modified`: `example/android/build.gradle`
+- `modified`: `example/ios/Podfile.lock`
+- `added`: `ios/NewArch/ConnectContentInsetComponentView.h`
+- `added`: `ios/NewArch/ConnectContentInsetComponentView.mm`
+- `modified`: `ios/StripeSdkImpl.swift`
+- `modified`: `package.json`
+- `modified`: `scripts/run-maestro-tests`
+- `modified`: `src/connect/Components.tsx`
+- `added`: `src/connect/ConnectLoadingIndicator.tsx`
+- `modified`: `src/connect/EmbeddedComponent.tsx`
+- `modified`: `src/connect/__tests__/Components.test.tsx`
+- `modified`: `src/connect/__tests__/EmbeddedComponent.test.tsx`
+- `modified`: `src/connect/__tests__/EmbeddedComponentInline.test.tsx`
+- `modified`: `src/connect/__tests__/NotificationBanner.test.tsx`
+- `added`: `src/connect/dashboardOnly.tsx`
+- `modified`: `src/connect/testUtils.ts`
+- `modified`: `src/index.tsx`
+- `added`: `src/specs/NativeConnectContentInsetView.ts`
+- `added`: `src/specs/NativeConnectContentInsetView.web.ts`
+- `modified`: `src/specs/NativeStripeSdkModule.ts`
+- `modified`: `stripe-react-native.podspec`

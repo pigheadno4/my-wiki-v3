@@ -2,9 +2,15 @@
 title: "GitHub changelog: stripe/stripe-react-native"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-11-29
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/manifest.json"
+  - "github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/manifest.json"
+  - "github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/manifest.json"
+  - "github/stripe/stripe-react-native/supplements/2026-12-28-1d9cc66-6e5e3e2a/manifest.json"
+  - "github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/manifest.json"
+  - "github/stripe/stripe-react-native/supplements/2026-12-28-5b0d41f-bf6f8da0/manifest.json"
   - "github/stripe/stripe-react-native/snapshots/2026-11-29-6e14c2f/manifest.json"
   - "github/stripe/stripe-react-native/snapshots/2026-11-29-7d0ac62/manifest.json"
   - "github/stripe/stripe-react-native/supplements/2026-11-29-7d0ac62-e11dc93d/manifest.json"
@@ -30,6 +36,63 @@ tags: [stripe, react-native, mobile, sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-react-native`. Cumulative implementation knowledge belongs in [[source-github-stripe-react-native]] and the linked immutable evidence.
+
+## `@stripe/stripe-react-native@0.88.1` - Change Set `ed9d165`
+
+- From `@stripe/stripe-react-native@0.88.0`. Tag `v0.88.1`, SHA `ed9d165c1d08b59d376d0ea921c72e24d9b0d863`, released 2026-12-22 22:08:33 UTC. Approved delta ingest with focused reading.
+- **iOS:** retains valid partial default billing addresses in PaymentSheet, Embedded and CustomerSheet; accepts null address fields in Onramp verification. Scrolling an inline Connect component cancels pending touches.
+- **Additional code evidence:** the shared iOS handler now forwards `applePay.request` for the existing iOS 16+ request types. Use `merchants[].amount` for MultiMerchant, not the automatic reload threshold. Not listed in the release notes; no new backend vaulting contract.
+- **Android:** 3DS Next customization no longer targets Select. Native pins: Android 24.3.0 / iOS 27.2.0.
+- Updated the cumulative source, related concepts, Stripe company/index and logs. Preserved earlier releases and supplements. Source inspection only.
+
+Evidence:
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/manifest.json` - 0.88.1 source inventory
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.88.1/2026-12-28/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.88.0--0.88.1/comparison.json` - 0.88.0 to 0.88.1 comparison and adjacent diff
+
+## `@stripe/stripe-react-native@0.88.0` - Change Set `d46b115`
+
+- From `@stripe/stripe-react-native@0.87.0`. Tag `v0.88.0`, SHA `d46b1151e030f6d1a45c8625a4fd030b53fdae7b`, released 2026-12-15 22:12:35 UTC. Approved delta ingest with focused reading.
+- **New public export:** `ConnectNotificationBanner` for open connected-account tasks; distinguish the older internal banner from this root export. Native pins Android 24.2.0 / iOS 27.1.0.
+- **Android migration:** remove app-owned `stripe-connect` registration. SDK return handling is scoped to the app ID. Payout onboarding accepts Financial Connections sessions without a token, while iOS retains its token flow.
+- **Presentation:** inset-aware loading and iOS share-sheet fixes. Dashboard-only helpers are not merchant APIs.
+- Updated the cumulative source, related concepts, Stripe company/index and logs. Preserved earlier releases and supplements. Source inspection only.
+
+Evidence:
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/manifest.json` - 0.88.0 source inventory
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.88.0/2026-12-28/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.87.0--0.88.0/comparison.json` - 0.87.0 to 0.88.0 comparison and adjacent diff
+
+## `@stripe/stripe-react-native@0.87.0` - Change Set `1d9cc66`
+
+- From `@stripe/stripe-react-native@0.86.0`. Tag `v0.87.0`, SHA `1d9cc66ac024bb33c418bcb779adf499aa0c1f2d`, released 2026-12-09 01:32:20 UTC. Approved delta ingest with focused reading.
+- **Onramp:** optional Link passthrough filtering on both platforms, separate Android Google Pay filtering confirmed by the Kotlin supplement. Keep wallet settings independent; use recognized nonempty brand lists. Android 24.1.0 / iOS 27.0.0.
+- **Other changes:** example-only Link session exchange, Keychain sign-in and wallet/backend helper changes; iOS Connect inline safe-area sizing. No new PaymentSheet vaulting contract.
+- Updated the cumulative source, related concepts, Stripe company/index and logs. Preserved earlier releases and supplements. Source inspection only.
+
+Evidence:
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/manifest.json` - 0.87.0 source inventory
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.87.0/2026-12-28/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.86.0--0.87.0/comparison.json` - 0.86.0 to 0.87.0 comparison and adjacent diff
+- `tracking/github/repos/stripe/stripe-react-native/evidence-attachments/github-68faade022304b3b84ba/attachment.json` - work item attachment
+- `raw/github/stripe/stripe-react-native/supplements/2026-12-28-1d9cc66-6e5e3e2a/manifest.json` - exact-SHA supplemental inventory
+- `raw/github/stripe/stripe-react-native/supplements/2026-12-28-1d9cc66-6e5e3e2a/files/android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt` - supplemental implementation
+
+## `@stripe/stripe-react-native@0.86.0` - Change Set `5b0d41f`
+
+- From `@stripe/stripe-react-native@0.85.1`. Tag `v0.86.0`, SHA `5b0d41f0f443e14f821d5970700fa0065066b93c`, released 2026-12-02 17:18:02 UTC. Approved additive full ingest with focused reading.
+- **Build:** RN >=0.87, Expo SDK >=58, Android min 24 / compile >=37. Android 24.0.0 and iOS 27.0.0 move mobile API requests to `2026-09-30.endive`. The supplemental SPM helper enables Identity for Onramp (Xcode 26.4+).
+- **Migration:** deferred payment/setup modes require explicit types; payment capture and payment-method filters must agree with the server. Remove AddressSheet's obsolete Google Places key.
+- **Checkout:** private-preview Checkout Elements imports return, including express results on iOS and Android. Distinguish Payment Element wallet display from express eligibility and logout from detaching saved methods. Connect restricts external navigation, messages and responses.
+- Updated the cumulative source, related concepts, Stripe company/index and logs. Preserved earlier releases and supplements. Source inspection only.
+
+Evidence:
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/manifest.json` - 0.86.0 source inventory
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.86.0/2026-12-28/manifest.json` - release identity and adjacent `release-notes.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.1--0.86.0/comparison.json` - 0.85.1 to 0.86.0 comparison and adjacent diff
+- `tracking/github/repos/stripe/stripe-react-native/evidence-attachments/github-3025e8ca3f885c27dd9d/attachment.json` - work item attachment
+- `raw/github/stripe/stripe-react-native/supplements/2026-12-28-5b0d41f-bf6f8da0/manifest.json` - exact-SHA supplemental inventory
+- `raw/github/stripe/stripe-react-native/supplements/2026-12-28-5b0d41f-bf6f8da0/files/stripe_spm.rb` - supplemental implementation
 
 ## `@stripe/stripe-react-native@0.85.1` - Change Set `6e14c2f`
 

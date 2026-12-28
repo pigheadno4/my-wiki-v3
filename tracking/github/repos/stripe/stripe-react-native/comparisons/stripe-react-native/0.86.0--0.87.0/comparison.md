@@ -1,0 +1,237 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-react-native`
+- Package: `@stripe/stripe-react-native`
+- From: `0.86.0` (`5b0d41f0f443e14f821d5970700fa0065066b93c`)
+- To: `0.87.0` (`1d9cc66ac024bb33c418bcb779adf499aa0c1f2d`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `CHANGELOG.md`
+- `CONTRIBUTING.md`
+- `android/gradle.properties`
+- `android/src/main/java/com/reactnativestripesdk/PaymentElementConfig.kt`
+- `android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt`
+- `android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt`
+- `e2e-tests/android-only/checkout-express-checkout.yml`
+- `e2e-tests/android-only/financial-connections-session.yml`
+- `e2e-tests/android-only/financial-connections-token.yml`
+- `e2e-tests/android-only/grabpay.yml`
+- `e2e-tests/android-only/local-only/checkout-express-checkout.yml`
+- `e2e-tests/android-only/local-only/grabpay.yml`
+- `e2e-tests/checkout-confirmation.yml`
+- `e2e-tests/checkout-currency-selector.yml`
+- `e2e-tests/checkout-mutations.yml`
+- `e2e-tests/checkout-shipping-address.yml`
+- `e2e-tests/checkout.yml`
+- `e2e-tests/embedded-cpm.yml`
+- `e2e-tests/embedded-immediate-action.yml`
+- `e2e-tests/helpers/dismiss-link-verification.yml`
+- `e2e-tests/ios-only/checkout-apple-pay-disabled.yml`
+- `e2e-tests/ios-only/checkout-apple-pay-enabled.yml`
+- `e2e-tests/ios-only/checkout-apple-pay-express-only.yml`
+- `e2e-tests/ios-only/checkout-express-checkout.yml`
+- `e2e-tests/ios-only/embedded-immediate-action.yml`
+- `e2e-tests/ios-only/local-only/checkout-apple-pay-disabled.yml`
+- `e2e-tests/ios-only/local-only/checkout-apple-pay-enabled.yml`
+- `e2e-tests/ios-only/local-only/checkout-apple-pay-express-only.yml`
+- `e2e-tests/ios-only/local-only/checkout-express-checkout.yml`
+- `e2e-tests/ios-only/paymentsheet-canceled.yml`
+- `e2e-tests/ios-only/paymentsheet-customFlow-canceled.yml`
+- `e2e-tests/local-only/checkout-confirmation.yml`
+- `e2e-tests/local-only/checkout-currency-selector.yml`
+- `e2e-tests/local-only/checkout-mutations.yml`
+- `e2e-tests/local-only/checkout-shipping-address.yml`
+- `e2e-tests/local-only/checkout.yml`
+- `e2e-tests/payment-sheet-pmo-sfu.yml`
+- `e2e-tests/paymentsheet-basic.yml`
+- `e2e-tests/paymentsheet-cpm.yml`
+- `e2e-tests/paymentsheet-customFlow-decoupled.yml`
+- `e2e-tests/paymentsheet-customFlow.yml`
+- `e2e-tests/paymentsheet-decoupled.yml`
+- `etc/stripe-react-native.api.md`
+- `example-stripe-connect/API_DOCUMENTATION.md`
+- `example-stripe-connect/src/api/StripeConnectAPI.ts`
+- `example-stripe-connect/src/constants/index.ts`
+- `example-stripe-connect/src/contexts/SettingsContext.tsx`
+- `example-stripe-connect/src/screens/ConnectScreen.tsx`
+- `example-stripe-connect/src/screens/SettingsScreen.tsx`
+- `example/Gemfile`
+- `example/ios/Podfile.lock`
+- `example/package.json`
+- `example/src/App.tsx`
+- `example/src/Config.ts`
+- `example/src/api/backend.ts`
+- `example/src/api/onrampBackend.ts`
+- `example/src/helpers.ts`
+- `example/src/screens/ACHPaymentScreen.tsx`
+- `example/src/screens/ACHSetupScreen.tsx`
+- `example/src/screens/AffirmScreen.tsx`
+- `example/src/screens/AfterpayClearpayPaymentScreen.tsx`
+- `example/src/screens/AlipayPaymentScreen.tsx`
+- `example/src/screens/AlmaPaymentScreen.tsx`
+- `example/src/screens/ApplePayScreen.tsx`
+- `example/src/screens/AuBECSDebitPaymentScreen.tsx`
+- `example/src/screens/AuBECSDebitSetupPaymentScreen.tsx`
+- `example/src/screens/BancontactPaymentScreen.tsx`
+- `example/src/screens/BancontactSetupFuturePaymentScreen.tsx`
+- `example/src/screens/BilliePaymentScreen.tsx`
+- `example/src/screens/CVCReCollectionScreen.tsx`
+- `example/src/screens/CashAppScreen.tsx`
+- `example/src/screens/CollectBankAccountScreen.tsx`
+- `example/src/screens/ConnectScreen.tsx`
+- `example/src/screens/CustomerSheetScreen.tsx`
+- `example/src/screens/CustomerSheetScreenCustomerSession.tsx`
+- `example/src/screens/EPSPaymentScreen.tsx`
+- `example/src/screens/EmbeddedPaymentElementImmediateActionScreen.tsx`
+- `example/src/screens/EmbeddedPaymentElementScreen.tsx`
+- `example/src/screens/ExampleCustomerAdapter.ts`
+- `example/src/screens/GooglePayScreen.tsx`
+- `example/src/screens/GrabPayPaymentScreen.tsx`
+- `example/src/screens/HomeScreen.tsx`
+- `example/src/screens/IdealPaymentScreen.tsx`
+- `example/src/screens/IdealSetupFuturePaymentScreen.tsx`
+- `example/src/screens/KlarnaPaymentScreen.tsx`
+- `example/src/screens/MultibancoPaymentScreen.tsx`
+- `example/src/screens/MultilineWebhookPaymentScreen.tsx`
+- `example/src/screens/NoWebhookPaymentScreen.tsx`
+- `example/src/screens/Onramp/CryptoOnrampFlow.tsx`
+- `example/src/screens/Onramp/sections/LinkAuthenticationSection.tsx`
+- `example/src/screens/Onramp/sections/OnrampResponseStatusSection.tsx`
+- `example/src/screens/Onramp/sections/PhoneNumberUpdateSection.tsx`
+- `example/src/screens/OxxoPaymentScreen.tsx`
+- `example/src/screens/P24PaymentScreen.tsx`
+- `example/src/screens/PayByBankScreen.tsx`
+- `example/src/screens/PayPalScreen.tsx`
+- `example/src/screens/PaymentSheetDeferredIntentMultiStepScreen.tsx`
+- `example/src/screens/PaymentSheetDeferredIntentScreen.tsx`
+- `example/src/screens/PaymentSheetWithPmoSfuScreen.tsx`
+- `example/src/screens/PaymentSheetWithSetupIntent.tsx`
+- `example/src/screens/PaymentsUICompleteScreen.tsx`
+- `example/src/screens/PaymentsUICustomScreen.tsx`
+- `example/src/screens/RevolutPayScreen.tsx`
+- `example/src/screens/SepaPaymentScreen.tsx`
+- `example/src/screens/SepaSetupFuturePaymentScreen.tsx`
+- `example/src/screens/SetupFuturePaymentScreen.tsx`
+- `example/src/screens/TwintPaymentsScreen.tsx`
+- `example/src/screens/TwintSetupFuturePaymentScreen.tsx`
+- `example/src/screens/WebhookPaymentScreen.tsx`
+- `example/yarn.lock`
+- `ios/ConnectInline/ConnectInlineSheetViewController.swift`
+- `ios/Mappers.swift`
+- `ios/StripeSdkImpl+PaymentSheet.swift`
+- `ios/StripeSdkImpl.swift`
+- `ios/Tests/OnrampMappersTests.swift`
+- `package.json`
+- `src/hooks/useOnramp.tsx`
+- `src/types/Onramp.ts`
+
+## Upstream changes
+
+- `modified`: `CHANGELOG.md`
+- `modified`: `CONTRIBUTING.md`
+- `modified`: `android/gradle.properties`
+- `modified`: `android/src/main/java/com/reactnativestripesdk/PaymentElementConfig.kt`
+- `modified`: `android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt`
+- `modified`: `android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt`
+- `modified`: `e2e-tests/android-only/financial-connections-session.yml`
+- `modified`: `e2e-tests/android-only/financial-connections-token.yml`
+- `renamed`: `e2e-tests/android-only/checkout-express-checkout.yml` -> `e2e-tests/android-only/local-only/checkout-express-checkout.yml`
+- `renamed`: `e2e-tests/android-only/grabpay.yml` -> `e2e-tests/android-only/local-only/grabpay.yml`
+- `modified`: `e2e-tests/embedded-cpm.yml`
+- `added`: `e2e-tests/helpers/dismiss-link-verification.yml`
+- `renamed`: `e2e-tests/embedded-immediate-action.yml` -> `e2e-tests/ios-only/embedded-immediate-action.yml`
+- `renamed`: `e2e-tests/ios-only/checkout-apple-pay-disabled.yml` -> `e2e-tests/ios-only/local-only/checkout-apple-pay-disabled.yml`
+- `renamed`: `e2e-tests/ios-only/checkout-apple-pay-enabled.yml` -> `e2e-tests/ios-only/local-only/checkout-apple-pay-enabled.yml`
+- `renamed`: `e2e-tests/ios-only/checkout-apple-pay-express-only.yml` -> `e2e-tests/ios-only/local-only/checkout-apple-pay-express-only.yml`
+- `renamed`: `e2e-tests/ios-only/checkout-express-checkout.yml` -> `e2e-tests/ios-only/local-only/checkout-express-checkout.yml`
+- `modified`: `e2e-tests/ios-only/paymentsheet-canceled.yml`
+- `modified`: `e2e-tests/ios-only/paymentsheet-customFlow-canceled.yml`
+- `renamed`: `e2e-tests/checkout-confirmation.yml` -> `e2e-tests/local-only/checkout-confirmation.yml`
+- `renamed`: `e2e-tests/checkout-currency-selector.yml` -> `e2e-tests/local-only/checkout-currency-selector.yml`
+- `renamed`: `e2e-tests/checkout-mutations.yml` -> `e2e-tests/local-only/checkout-mutations.yml`
+- `renamed`: `e2e-tests/checkout-shipping-address.yml` -> `e2e-tests/local-only/checkout-shipping-address.yml`
+- `renamed`: `e2e-tests/checkout.yml` -> `e2e-tests/local-only/checkout.yml`
+- `modified`: `e2e-tests/payment-sheet-pmo-sfu.yml`
+- `modified`: `e2e-tests/paymentsheet-basic.yml`
+- `modified`: `e2e-tests/paymentsheet-cpm.yml`
+- `modified`: `e2e-tests/paymentsheet-customFlow-decoupled.yml`
+- `modified`: `e2e-tests/paymentsheet-customFlow.yml`
+- `modified`: `e2e-tests/paymentsheet-decoupled.yml`
+- `modified`: `etc/stripe-react-native.api.md`
+- `modified`: `example-stripe-connect/API_DOCUMENTATION.md`
+- `modified`: `example-stripe-connect/src/api/StripeConnectAPI.ts`
+- `modified`: `example-stripe-connect/src/constants/index.ts`
+- `modified`: `example-stripe-connect/src/contexts/SettingsContext.tsx`
+- `modified`: `example-stripe-connect/src/screens/ConnectScreen.tsx`
+- `modified`: `example-stripe-connect/src/screens/SettingsScreen.tsx`
+- `modified`: `example/Gemfile`
+- `modified`: `example/ios/Podfile.lock`
+- `modified`: `example/package.json`
+- `modified`: `example/src/App.tsx`
+- `modified`: `example/src/Config.ts`
+- `added`: `example/src/api/backend.ts`
+- `modified`: `example/src/api/onrampBackend.ts`
+- `modified`: `example/src/helpers.ts`
+- `modified`: `example/src/screens/ACHPaymentScreen.tsx`
+- `modified`: `example/src/screens/ACHSetupScreen.tsx`
+- `modified`: `example/src/screens/AffirmScreen.tsx`
+- `modified`: `example/src/screens/AfterpayClearpayPaymentScreen.tsx`
+- `modified`: `example/src/screens/AlipayPaymentScreen.tsx`
+- `modified`: `example/src/screens/AlmaPaymentScreen.tsx`
+- `modified`: `example/src/screens/ApplePayScreen.tsx`
+- `modified`: `example/src/screens/AuBECSDebitPaymentScreen.tsx`
+- `modified`: `example/src/screens/AuBECSDebitSetupPaymentScreen.tsx`
+- `modified`: `example/src/screens/BancontactPaymentScreen.tsx`
+- `modified`: `example/src/screens/BancontactSetupFuturePaymentScreen.tsx`
+- `modified`: `example/src/screens/BilliePaymentScreen.tsx`
+- `modified`: `example/src/screens/CVCReCollectionScreen.tsx`
+- `modified`: `example/src/screens/CashAppScreen.tsx`
+- `modified`: `example/src/screens/CollectBankAccountScreen.tsx`
+- `modified`: `example/src/screens/ConnectScreen.tsx`
+- `modified`: `example/src/screens/CustomerSheetScreen.tsx`
+- `modified`: `example/src/screens/CustomerSheetScreenCustomerSession.tsx`
+- `modified`: `example/src/screens/EPSPaymentScreen.tsx`
+- `modified`: `example/src/screens/EmbeddedPaymentElementImmediateActionScreen.tsx`
+- `modified`: `example/src/screens/EmbeddedPaymentElementScreen.tsx`
+- `modified`: `example/src/screens/ExampleCustomerAdapter.ts`
+- `modified`: `example/src/screens/GooglePayScreen.tsx`
+- `modified`: `example/src/screens/GrabPayPaymentScreen.tsx`
+- `modified`: `example/src/screens/HomeScreen.tsx`
+- `modified`: `example/src/screens/IdealPaymentScreen.tsx`
+- `modified`: `example/src/screens/IdealSetupFuturePaymentScreen.tsx`
+- `modified`: `example/src/screens/KlarnaPaymentScreen.tsx`
+- `modified`: `example/src/screens/MultibancoPaymentScreen.tsx`
+- `modified`: `example/src/screens/MultilineWebhookPaymentScreen.tsx`
+- `modified`: `example/src/screens/NoWebhookPaymentScreen.tsx`
+- `modified`: `example/src/screens/Onramp/CryptoOnrampFlow.tsx`
+- `modified`: `example/src/screens/Onramp/sections/LinkAuthenticationSection.tsx`
+- `modified`: `example/src/screens/Onramp/sections/OnrampResponseStatusSection.tsx`
+- `modified`: `example/src/screens/Onramp/sections/PhoneNumberUpdateSection.tsx`
+- `modified`: `example/src/screens/OxxoPaymentScreen.tsx`
+- `modified`: `example/src/screens/P24PaymentScreen.tsx`
+- `modified`: `example/src/screens/PayByBankScreen.tsx`
+- `modified`: `example/src/screens/PayPalScreen.tsx`
+- `modified`: `example/src/screens/PaymentSheetDeferredIntentMultiStepScreen.tsx`
+- `modified`: `example/src/screens/PaymentSheetDeferredIntentScreen.tsx`
+- `modified`: `example/src/screens/PaymentSheetWithPmoSfuScreen.tsx`
+- `modified`: `example/src/screens/PaymentSheetWithSetupIntent.tsx`
+- `modified`: `example/src/screens/PaymentsUICompleteScreen.tsx`
+- `modified`: `example/src/screens/PaymentsUICustomScreen.tsx`
+- `modified`: `example/src/screens/RevolutPayScreen.tsx`
+- `modified`: `example/src/screens/SepaPaymentScreen.tsx`
+- `modified`: `example/src/screens/SepaSetupFuturePaymentScreen.tsx`
+- `modified`: `example/src/screens/SetupFuturePaymentScreen.tsx`
+- `modified`: `example/src/screens/TwintPaymentsScreen.tsx`
+- `modified`: `example/src/screens/TwintSetupFuturePaymentScreen.tsx`
+- `modified`: `example/src/screens/WebhookPaymentScreen.tsx`
+- `modified`: `example/yarn.lock`
+- `modified`: `ios/ConnectInline/ConnectInlineSheetViewController.swift`
+- `modified`: `ios/Mappers.swift`
+- `modified`: `ios/StripeSdkImpl+PaymentSheet.swift`
+- `modified`: `ios/StripeSdkImpl.swift`
+- `modified`: `ios/Tests/OnrampMappersTests.swift`
+- `modified`: `package.json`
+- `modified`: `src/hooks/useOnramp.tsx`
+- `modified`: `src/types/Onramp.ts`

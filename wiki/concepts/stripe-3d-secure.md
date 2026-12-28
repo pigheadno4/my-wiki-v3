@@ -91,6 +91,8 @@ Check `three_d_secure.authentication_flow` on Charge/SetupAttempt for actual flo
 
 At `@stripe/stripe-react-native@0.85.1`, iOS forwards the supplied timeout in minutes to native authentication settings, and Android applies the `textField` customization to the native challenge UI. These are wrapper mapping fixes, not changes to when a bank issues a challenge or how liability shifts. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
 
+At `@stripe/stripe-react-native@0.88.1`, Android maps `threeDSecureParams.nextButton` to the native Next button rather than Select. Retest the two button styles separately. This changes challenge presentation, not authentication policy. See [[source-github-stripe-react-native]].
+
 ## Test Cards (Web)
 
 | Number | 3DS | Notes |

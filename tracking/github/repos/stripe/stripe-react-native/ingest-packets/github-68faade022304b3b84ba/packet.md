@@ -1,0 +1,149 @@
+# GitHub ingest packet
+
+- Repository: `stripe/stripe-react-native`
+- Work item: `github-68faade022304b3b84ba`
+- Snapshot: `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `high`
+
+## `@stripe/stripe-react-native`
+
+- Version: `0.86.0` -> `0.87.0`
+- Recommendation: `delta` / `high`
+- Unchanged retained files: `282`
+
+### Required reading
+
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.87.0/2026-12-28/manifest.json`
+- `raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.87.0/2026-12-28/release-notes.md`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/CHANGELOG.md`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/android/gradle.properties`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/android/src/main/java/com/reactnativestripesdk/PaymentElementConfig.kt`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/example/src/screens/ApplePayScreen.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/example/src/screens/CustomerSheetScreen.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/example/src/screens/EmbeddedPaymentElementScreen.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/example/src/screens/GooglePayScreen.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/example/src/screens/Onramp/CryptoOnrampFlow.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/example/src/screens/PaymentSheetDeferredIntentScreen.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/example/src/screens/PaymentSheetWithSetupIntent.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/ios/ConnectInline/ConnectInlineSheetViewController.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/ios/Mappers.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/ios/StripeSdkImpl+PaymentSheet.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/ios/StripeSdkImpl.swift`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/package.json`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/src/hooks/useOnramp.tsx`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/files/src/types/Onramp.ts`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/manifest.json`
+- `raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/manifest.json`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.86.0--0.87.0/comparison.json`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.86.0--0.87.0/comparison.md`
+- `tracking/github/repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.86.0--0.87.0/diff.patch`
+
+### Upstream changes
+
+- `modified` `CHANGELOG.md`: `retained-evidence` (snapshot-file)
+- `modified` `CONTRIBUTING.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `android/gradle.properties`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/main/java/com/reactnativestripesdk/PaymentElementConfig.kt`: `retained-evidence` (snapshot-file)
+- `modified` `android/src/onramp/java/com/reactnativestripesdk/OnrampMappers.kt`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `android/src/test/java/com/reactnativestripesdk/mappers/OnrampMappersTest.kt`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `e2e-tests/android-only/financial-connections-session.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/android-only/financial-connections-token.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/android-only/local-only/checkout-express-checkout.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/android-only/local-only/grabpay.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/embedded-cpm.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `e2e-tests/helpers/dismiss-link-verification.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/ios-only/embedded-immediate-action.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/ios-only/local-only/checkout-apple-pay-disabled.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/ios-only/local-only/checkout-apple-pay-enabled.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/ios-only/local-only/checkout-apple-pay-express-only.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/ios-only/local-only/checkout-express-checkout.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/ios-only/paymentsheet-canceled.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/ios-only/paymentsheet-customFlow-canceled.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/local-only/checkout-confirmation.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/local-only/checkout-currency-selector.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/local-only/checkout-mutations.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/local-only/checkout-shipping-address.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `renamed` `e2e-tests/local-only/checkout.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/payment-sheet-pmo-sfu.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/paymentsheet-basic.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/paymentsheet-cpm.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/paymentsheet-customFlow-decoupled.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/paymentsheet-customFlow.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `e2e-tests/paymentsheet-decoupled.yml`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `etc/stripe-react-native.api.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example-stripe-connect/API_DOCUMENTATION.md`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example-stripe-connect/src/api/StripeConnectAPI.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example-stripe-connect/src/constants/index.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example-stripe-connect/src/contexts/SettingsContext.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example-stripe-connect/src/screens/ConnectScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example-stripe-connect/src/screens/SettingsScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/Gemfile`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/ios/Podfile.lock`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/package.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/App.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/Config.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `example/src/api/backend.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/api/onrampBackend.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/helpers.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/ACHPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/ACHSetupScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/AffirmScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/AfterpayClearpayPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/AlipayPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/AlmaPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/ApplePayScreen.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/screens/AuBECSDebitPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/AuBECSDebitSetupPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/BancontactPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/BancontactSetupFuturePaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/BilliePaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/CVCReCollectionScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/CashAppScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/CollectBankAccountScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/ConnectScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/CustomerSheetScreen.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/screens/CustomerSheetScreenCustomerSession.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/EPSPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/EmbeddedPaymentElementImmediateActionScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/EmbeddedPaymentElementScreen.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/screens/ExampleCustomerAdapter.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/GooglePayScreen.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/screens/GrabPayPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/HomeScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/IdealPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/IdealSetupFuturePaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/KlarnaPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/MultibancoPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/MultilineWebhookPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/NoWebhookPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/Onramp/CryptoOnrampFlow.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/screens/Onramp/sections/LinkAuthenticationSection.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/Onramp/sections/OnrampResponseStatusSection.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/Onramp/sections/PhoneNumberUpdateSection.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/OxxoPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/P24PaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/PayByBankScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/PayPalScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/PaymentSheetDeferredIntentMultiStepScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/PaymentSheetDeferredIntentScreen.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/screens/PaymentSheetWithPmoSfuScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/PaymentSheetWithSetupIntent.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `example/src/screens/PaymentsUICompleteScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/PaymentsUICustomScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/RevolutPayScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/SepaPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/SepaSetupFuturePaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/SetupFuturePaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/TwintPaymentsScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/TwintSetupFuturePaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/src/screens/WebhookPaymentScreen.tsx`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `example/yarn.lock`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `ios/ConnectInline/ConnectInlineSheetViewController.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Mappers.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/StripeSdkImpl+PaymentSheet.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/StripeSdkImpl.swift`: `retained-evidence` (snapshot-file)
+- `modified` `ios/Tests/OnrampMappersTests.swift`: `intentional-policy-exclusion` (excluded-category:tests)
+- `modified` `package.json`: `retained-evidence` (snapshot-file)
+- `modified` `src/hooks/useOnramp.tsx`: `retained-evidence` (snapshot-file)
+- `modified` `src/types/Onramp.ts`: `retained-evidence` (snapshot-file)

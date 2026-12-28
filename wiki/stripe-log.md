@@ -6,6 +6,22 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-28] ingest | Stripe React Native `0.88.1`
+
+Delta ingest at `ed9d165` with focused reading. Recorded partial billing and KYC address handling, the Apple Pay request and merchant amount fixes found in code, Connect scroll handling and Android 3DS Next mapping. Prior history and source count preserved. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+## [2026-12-28] ingest | Stripe React Native `0.88.0`
+
+Delta ingest at `d46b115` with focused reading. Distinguished public banner export from earlier internal implementations; recorded Android session-based payout onboarding, app-specific return routing and presentation fixes. Prior history and source count preserved. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+## [2026-12-28] ingest | Stripe React Native `0.87.0`
+
+Delta ingest at `1d9cc66` with focused reading. Verified separate Link/Google Pay card filters in the Android mapper supplement, iOS Link behavior, demo session handling and Connect safe-area changes. Prior history and source count preserved. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+## [2026-12-28] ingest | Stripe React Native `0.86.0`
+
+Full additive ingest at `5b0d41f` with focused reading. Recorded deferred modes, the new native SDK requirements, private-preview Checkout Elements and Connect navigation, including the exact-SHA Onramp SPM helper. Prior history and source count preserved. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
 ## [2026-12-13] ingest | React Stripe.js `8.0.0`
 
 Full additive ingest with focused reading, `github-59106c85cb5563387aac`. Records the removed FinancialAccountDisclosure export and migration to TreasuryDisclosure. Checkout Form forwarding, peers and earlier evidence are unchanged. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].

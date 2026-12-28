@@ -9,15 +9,17 @@ tags: [stripe, react-native, mobile, sdk, payments, apple-pay, google-pay, payme
 
 `@stripe/stripe-react-native` is Stripe's official React Native SDK for building native payment UIs on iOS and Android. It wraps Stripe's native iOS/Android SDKs, provides PCI-compliant card collection (data goes directly to Stripe, not your server), automatic 3DS/SCA handling, and prebuilt UI components including PaymentSheet.
 
-Latest ingested version: **0.85.1**. The cumulative history preserves the legacy `0.65.1` manual capsule and the approved `0.72.0` full baseline.
+Latest ingested version: **0.88.1**. The cumulative history preserves the legacy `0.65.1` manual capsule and the approved `0.72.0` full baseline.
 
 ## Platform requirements
+
+From `0.86.0` use React Native >=0.87, the new architecture and Expo SDK >=58 for Expo apps. Keep iOS SPM with dynamic frameworks and the development pod. Only builds including [[stripe-crypto-onramp]] need Xcode >=26.4 for its Identity package trait.
 
 At `0.84.0`, React Native >=0.75 and the new architecture are required. Native Stripe iOS dependency resolution must use SPM with dynamic frameworks; remove the old `disableSPM: true` / `$StripeDisableSPM = true` opt-outs, which now error. The React Native wrapper remains a development pod, so `pod install` and `react_native_post_install` are still needed. Expo precompiled-module users additionally need Expo >=58.0.19 according to this release's migration guide; this is not a blanket minimum for every Expo app. Native pins: Android 23.25.1 / iOS 26.15.1. Historical fallback guidance below applies only to older versions.
 
 | Platform | Minimum |
 |---|---|
-| Android | API 23 (Android 6.0), `compileSdkVersion` 36, `targetSdkVersion` 36, Kotlin 2.x |
+| Android | From 0.86.0: API 24, `compileSdkVersion` >=37, target 36. Previously API 23 and compile 36. |
 | iOS | 15.0 or later at 0.85.1, per the wrapper README and podspec |
 | Expo | `expo install @stripe/stripe-react-native` (version-pinned per Expo SDK) |
 
@@ -106,6 +108,8 @@ The values are passed as Apple `PKPaymentNetwork` raw values. Invalid strings ar
 
 ## Connect implementation boundary
 
+From `0.88.0`, import `ConnectNotificationBanner` from the package root to show connected-account onboarding and risk tasks inline. `collectionOptions` controls which requirements to show; `onNotificationsChange` reports total and action-required counts and `onContentHeightChange` reports height in dp (zero when empty). This changes the export boundary, not the status of earlier builds. Do not use `dashboardOnly` wrappers as public APIs. See [[source-github-stripe-react-native]].
+
 The `0.74.0` snapshot contains an experimental `ConnectNotificationBanner` implementation that reports total and action-required notification counts, sizes itself to its web content, and can open full-screen requirement tasks. It is marked `@experimental` and is not exported by the retained package root or `connect/Components` barrel, so it is implementation evidence rather than a supported root-package integration surface.
 
 ## Key imperative functions
@@ -120,6 +124,26 @@ The `0.74.0` snapshot contains an experimental `ConnectNotificationBanner` imple
 - `canAddCardToWallet(params)` — check Apple/Google wallet eligibility
 
 ## Migration notes
+
+### 0.88.1 Apple Pay Request and Partial Address Fixes
+
+For iOS 16+, keep recurring, automatic-reload or multi-merchant settings under `applePay.request`. The shared PaymentSheet and Embedded Payment Element handler now passes the nested object instead of the entire Apple Pay configuration. Multi-merchant amounts use `merchants[].amount`; automatic reload still has a separate `thresholdAmount`. This fix is in the tagged code, not the release notes. The API shape was already defined. See [[stripe-wallets]].
+
+On iOS, one null billing address field no longer discards the rest of the default address in PaymentSheet, Embedded Payment Element or CustomerSheet. This is prefill, not a change to which saved methods are stored or selected. Onramp KYC accepts partial address input and scrolling a Connect banner no longer triggers a tap. On Android, `threeDSecureParams.nextButton` targets Next, not Select. Native pins: Android 24.3.0 and iOS 27.2.0. See [[stripe-3d-secure]], [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+### 0.88.0 Android Connect Returns and Payout Accounts
+
+Remove the app's own `stripe-connect` scheme registration. The SDK scopes the return to `stripe-connect://<applicationId>` and checks the package name in its interceptor. This is specific to Connect, not an instruction to remove unrelated payment return URLs. For payout onboarding Android now collects a Financial Connections session and forwards a bank-account token only when present. iOS keeps the token path. This is not checkout card tokenization. Pins: Android 24.2.0 and iOS 27.1.0. See [[changelog-github-stripe-react-native]].
+
+### 0.87.0 Onramp Card Filters
+
+The new [[stripe-crypto-onramp]] client filters are specific to Link passthrough (both platforms) and Google Pay (Android), not global PaymentSheet controls. Apple Pay and Samsung Pay retain their own options. The example's Link sign-in and Keychain-backed session changes are not a new CustomerSheet or saved-card API. Android advances to 24.1.0; iOS stays at 27.0.0. See [[changelog-github-stripe-react-native]].
+
+### 0.86.0 Deferred Intents and Checkout Elements
+
+For PaymentSheet or Embedded Payment Element using `intentConfiguration`, stop inferring the mode from an amount. Set `mode.type: 'payment'`, amount, currency and `mode.captureMethod` matching the backend PaymentIntent, or use `type: 'setup'` and `setupFutureUsage` to save for later. Match the backend's fixed `paymentMethodTypes` or its dynamic allow/exclude lists, never both strategies. A direct client secret does not need a new deferred configuration. Remove `AddressSheet.googlePlacesApiKey`; no replacement key is required.
+
+Native pins: Android 24.0.0 and iOS 27.0.0. The mobile SDKs move to Stripe API `2026-09-30.endive`; the server can retain its API version. The package re-exports native [[stripe-checkout]] Elements in **private preview**. Render only available elements, keep express results separate from normal confirmation, and use `clearLocalCustomerData()` on logout, not to detach a saved method. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
 
 ### 0.85.1 iOS Deployment Target and Bridge Fixes
 
@@ -241,5 +265,5 @@ The package root now exports `useCheckout`, `createCheckout` and `CheckoutPaymen
 
 ## Sources
 
-- [[source-github-stripe-react-native]] — cumulative GitHub source through v0.85.1, including iOS 15 migration, bridge settlement, Messaging and versioned Checkout preview boundaries
+- [[source-github-stripe-react-native]] - cumulative GitHub evidence through 0.88.1, including deferred payments, Checkout Elements, Connect and iOS Apple Pay request handling
 - [[changelog-github-stripe-react-native]] — package-qualified release history and migration impact

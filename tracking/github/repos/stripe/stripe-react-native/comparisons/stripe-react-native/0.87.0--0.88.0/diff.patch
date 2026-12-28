@@ -1,0 +1,3185 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index d97f2587..e3acda68 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,16 @@
+ # CHANGELOG
+ 
++## 0.88.0 - 2026-12-15
++
++**Features**
++
++* [Added] Connect: Added the `ConnectNotificationBanner` embedded component, which shows the connected account's open tasks, like onboarding requirements and risk interventions, inline in your own screen.
++
++**Fixes**
++
++* [Fixed] Android: Connect account onboarding now lists the bank accounts linked through Financial Connections. Previously the payout step reset with "We encountered an error while loading data." after the customer linked their accounts.
++* [Fixed] Android: Connect's deep-link handler now only handles `stripe-connect://` links addressed to your app's application ID, so it no longer appears in the "Open with" chooser for other apps' links. If your app registers the `stripe-connect` URL scheme itself, remove it.
++
+ ## 0.87.0 - 2026-12-08
+ 
+ **Features**
+diff --git a/android/gradle.properties b/android/gradle.properties
+index 69ed8d0b..94f25a2f 100644
+--- a/android/gradle.properties
++++ b/android/gradle.properties
+@@ -3,6 +3,6 @@ StripeSdk_compileSdkVersion=37
+ StripeSdk_targetSdkVersion=36
+ StripeSdk_minSdkVersion=24
+ # Keep StripeSdk_stripeVersion in sync with https://github.com/stripe/stripe-identity-react-native/blob/main/android/gradle.properties
+-StripeSdk_stripeVersion=24.1.0
++StripeSdk_stripeVersion=24.2.0
+ 
+ org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
+diff --git a/android/src/main/AndroidManifest.xml b/android/src/main/AndroidManifest.xml
+index 27cacf12..c3036430 100644
+--- a/android/src/main/AndroidManifest.xml
++++ b/android/src/main/AndroidManifest.xml
+@@ -10,7 +10,7 @@
+             android:excludeFromRecents="true"
+             android:noHistory="true" />
+ 
+-        <!-- Interceptor for stripe-connect:// deep links -->
++        <!-- Handles stripe-connect:// links addressed to this app's application ID -->
+         <activity
+             android:name=".StripeConnectDeepLinkInterceptorActivity"
+             android:theme="@android:style/Theme.Translucent.NoTitleBar"
+@@ -22,7 +22,7 @@
+                 <action android:name="android.intent.action.VIEW"/>
+                 <category android:name="android.intent.category.DEFAULT"/>
+                 <category android:name="android.intent.category.BROWSABLE"/>
+-                <data android:scheme="stripe-connect"/>
++                <data android:scheme="stripe-connect" android:host="${applicationId}" />
+             </intent-filter>
+         </activity>
+ 
+diff --git a/android/src/main/java/com/reactnativestripesdk/FinancialConnectionsSheetManager.kt b/android/src/main/java/com/reactnativestripesdk/FinancialConnectionsSheetManager.kt
+index 4c1ebe8b..57f2d985 100644
+--- a/android/src/main/java/com/reactnativestripesdk/FinancialConnectionsSheetManager.kt
++++ b/android/src/main/java/com/reactnativestripesdk/FinancialConnectionsSheetManager.kt
+@@ -111,11 +111,7 @@ class FinancialConnectionsSheetManager(
+       }
+ 
+       is FinancialConnectionsSheetResult.Completed -> {
+-        promise?.resolve(
+-          Arguments.createMap().also {
+-            it.putMap("session", mapFromSession(result.financialConnectionsSession))
+-          },
+-        )
++        promise?.resolve(createSessionResult(result.financialConnectionsSession))
+       }
+     }
+   }
+@@ -127,6 +123,13 @@ class FinancialConnectionsSheetManager(
+         it.putMap("token", mapFromToken(result.token))
+       }
+ 
++    private fun createSessionResult(financialConnectionsSession: FinancialConnectionsSession): WritableMap =
++      Arguments.createMap().also {
++        it.putMap("session", mapFromSession(financialConnectionsSession))
++        // Connect embedded components forward the token when the session has one.
++        financialConnectionsSession.parsedToken?.let { token -> it.putMap("token", mapFromToken(token)) }
++      }
++
+     private fun mapFromSession(financialConnectionsSession: FinancialConnectionsSession): WritableMap {
+       val session = Arguments.createMap()
+       session.putString("id", financialConnectionsSession.id)
+diff --git a/android/src/main/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivity.kt b/android/src/main/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivity.kt
+index 1baeda6b..85b18194 100644
+--- a/android/src/main/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivity.kt
++++ b/android/src/main/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivity.kt
+@@ -6,15 +6,16 @@ import android.os.Bundle
+ import android.util.Log
+ 
+ /**
+- * Transparent interceptor Activity that captures stripe-connect:// deep links
++ * Transparent Activity that captures stripe-connect:// deep links addressed to this app
+  * before they reach React Native's Linking module.
+  *
+  * This prevents Expo Router from receiving the URL and dismissing the current screen.
+  * The URL is stored in StripeSdkModule's internal storage and retrieved via polling.
+  *
+  * HOW IT WORKS:
+- * 1. Android launches this Activity when a stripe-connect:// URL is opened
+- * 2. onCreate() extracts the URL and stores it via StripeSdkModule.storeStripeConnectDeepLink()
++ * 1. Android launches this Activity when a stripe-connect://<applicationId> URL is opened
++ * 2. onCreate() stores the URL via StripeSdkModule.storeStripeConnectDeepLink() if its host
++ *    is this app's package name
+  * 3. Launches an Intent to bring the main app to the foreground
+  * 4. The Activity immediately finishes without showing any UI
+  * 5. JavaScript polls for URLs via NativeStripeSdk.pollAndClearPendingStripeConnectUrls()
+@@ -24,25 +25,29 @@ import android.util.Log
+  * - android:exported="true" - allows deep links from outside the app
+  * - android:launchMode="singleTask" - reuses existing instance if available
+  * - android:theme="@android:style/Theme.Translucent.NoTitleBar" - transparent UI
+- * - Intent filter for stripe-connect:// scheme
++ * - Intent filter for the stripe-connect scheme with the app's ${applicationId} as host
+  *
+  * USER IMPACT:
+  * - Zero configuration required by users
+- * - Works automatically for all package names
+  * - No MainActivity override needed
++ * - Apps must not register the stripe-connect scheme themselves
+  */
+ class StripeConnectDeepLinkInterceptorActivity : Activity() {
+   override fun onCreate(savedInstanceState: Bundle?) {
+     super.onCreate(savedInstanceState)
+ 
+     // Extract the deep link URL from the Intent
+-    val url = intent?.data?.toString()
++    val uri = intent?.data
+ 
+-    if (url != null && url.startsWith("stripe-connect://")) {
++    // The manifest filter already scopes links to this app, but explicit intents skip it.
++    if (
++      uri?.scheme == "stripe-connect" &&
++      uri.host.equals(applicationContext.packageName, ignoreCase = true)
++    ) {
+       // Store in SDK's internal storage (thread-safe)
+-      StripeSdkModule.storeStripeConnectDeepLink(url)
++      StripeSdkModule.storeStripeConnectDeepLink(uri.toString())
+     } else {
+-      Log.w(TAG, "Unexpected URL scheme in StripeConnectDeepLinkInterceptor: $url")
++      Log.w(TAG, "Ignoring link not addressed to this app")
+     }
+ 
+     // Bring the main app back to the foreground
+diff --git a/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt b/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt
+index 25ae617a..7a9bdd65 100644
+--- a/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt
++++ b/android/src/main/java/com/reactnativestripesdk/StripeSdkModule.kt
+@@ -222,6 +222,7 @@ class StripeSdkModule(
+               ).toString()
+           ),
+           "appVersion" to (packageInfo?.versionName ?: ""),
++          "applicationId" to reactApplicationContext.packageName,
+           "isNewArchitecture" to true,
+           "reactNativeVersion" to
+             with(ReactNativeVersion.VERSION) {
+@@ -1852,6 +1853,9 @@ class StripeSdkModule(
+     promise: Promise,
+   ) {
+     isAuthWebViewActive = true
++    // Discard URLs left over from before this session started.
++    retrieveAndClearPendingUrls()
++    synchronized(pendingUrlsLock) { pendingStripeConnectUrls.clear() }
+     val activity = getCurrentActivityOrResolveWithError(promise) ?: return
+ 
+     UiThreadUtil.runOnUiThread {
+@@ -1873,8 +1877,8 @@ class StripeSdkModule(
+         // Custom Tabs will be properly cleaned up when the user navigates back or the session completes.
+ 
+         // Note: Custom Tabs doesn't have built-in redirect handling like iOS ASWebAuthenticationSession.
+-        // The redirect will be handled via deep linking when the auth server redirects to stripe-connect://
+-        // The React Native Linking module will capture the deep link and pass it back to the JS layer.
++        // The redirect returns to this app via stripe-connect://<applicationId>, which
++        // StripeConnectDeepLinkInterceptorActivity stores for JS to poll.
+         customTabsIntent.launchUrl(activity, uri)
+ 
+         // Fallback: Reset after timeout if JavaScript doesn't call authWebViewDeepLinkHandled
+diff --git a/android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt b/android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt
+index ee03c5f3..d1cec816 100644
+--- a/android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt
++++ b/android/src/main/java/com/reactnativestripesdk/StripeSdkPackage.kt
+@@ -11,6 +11,7 @@ import com.reactnativestripesdk.addresssheet.AddressSheetViewManager
+ import com.reactnativestripesdk.checkout.CheckoutCurrencySelectorElementViewManager
+ import com.reactnativestripesdk.checkout.CheckoutExpressCheckoutElementViewManager
+ import com.reactnativestripesdk.checkout.CheckoutPaymentElementViewManager
++import com.reactnativestripesdk.connect.ConnectContentInsetViewManager
+ import com.reactnativestripesdk.connect.ConnectInlineHostManager
+ import com.reactnativestripesdk.pushprovisioning.AddToWalletButtonManager
+ 
+@@ -69,6 +70,7 @@ class StripeSdkPackage : BaseReactPackage() {
+       CheckoutExpressCheckoutElementViewManager(),
+       NavigationBarManager(),
+       ConnectInlineHostManager(),
++      ConnectContentInsetViewManager(),
+       PaymentMethodMessagingElementViewManager(),
+     )
+ 
+diff --git a/android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetView.kt b/android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetView.kt
+new file mode 100644
+index 00000000..bec327e6
+--- /dev/null
++++ b/android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetView.kt
+@@ -0,0 +1,72 @@
++package com.reactnativestripesdk.connect
++
++import android.annotation.SuppressLint
++import androidx.core.view.ViewCompat
++import androidx.core.view.WindowInsetsCompat
++import com.facebook.react.bridge.Arguments
++import com.facebook.react.bridge.WritableMap
++import com.facebook.react.uimanager.PixelUtil
++import com.facebook.react.uimanager.ThemedReactContext
++import com.facebook.react.uimanager.UIManagerHelper
++import com.facebook.react.uimanager.events.Event
++import com.facebook.react.views.view.ReactViewGroup
++
++/**
++ * Reports the top inset passed down to it, which the web view inside it gives the page as its top safe area.
++ */
++@SuppressLint("ViewConstructor")
++class ConnectContentInsetView(
++  private val reactContext: ThemedReactContext,
++) : ReactViewGroup(reactContext) {
++  private var appliedTop: Float? = null
++  private var reportedTop: Float? = null
++
++  init {
++    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
++      val top = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()).top
++      appliedTop = PixelUtil.toDIPFromPixel(top.toFloat())
++      reportContentInset()
++      ViewCompat.onApplyWindowInsets(view, insets)
++    }
++  }
++
++  override fun onAttachedToWindow() {
++    super.onAttachedToWindow()
++    ViewCompat.requestApplyInsets(this)
++  }
++
++  override fun onLayout(
++    changed: Boolean,
++    left: Int,
++    top: Int,
++    right: Int,
++    bottom: Int,
++  ) {
++    super.onLayout(changed, left, top, right, bottom)
++    reportContentInset()
++  }
++
++  private fun reportContentInset() {
++    val top = appliedTop ?: return
++    if (top == reportedTop) return
++    // Remembered only once sent, so a report made before React can receive it is retried.
++    val dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, id) ?: return
++    val payload = Arguments.createMap().apply { putDouble("top", top.toDouble()) }
++    dispatcher.dispatchEvent(ContentInsetChangeEvent(UIManagerHelper.getSurfaceId(reactContext), id, payload))
++    reportedTop = top
++  }
++
++  private class ContentInsetChangeEvent(
++    surfaceId: Int,
++    viewId: Int,
++    private val payload: WritableMap,
++  ) : Event<ContentInsetChangeEvent>(surfaceId, viewId) {
++    override fun getEventName() = EVENT_CONTENT_INSET_CHANGE
++
++    override fun getEventData(): WritableMap = payload
++  }
++
++  companion object {
++    const val EVENT_CONTENT_INSET_CHANGE = "onContentInsetChange"
++  }
++}
+diff --git a/android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetViewManager.kt b/android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetViewManager.kt
+new file mode 100644
+index 00000000..e0a54713
+--- /dev/null
++++ b/android/src/main/java/com/reactnativestripesdk/connect/ConnectContentInsetViewManager.kt
+@@ -0,0 +1,32 @@
++package com.reactnativestripesdk.connect
++
++import com.facebook.react.module.annotations.ReactModule
++import com.facebook.react.uimanager.ThemedReactContext
++import com.facebook.react.uimanager.ViewGroupManager
++import com.facebook.react.viewmanagers.StripeConnectContentInsetViewManagerDelegate
++import com.facebook.react.viewmanagers.StripeConnectContentInsetViewManagerInterface
++
++@ReactModule(name = ConnectContentInsetViewManager.REACT_CLASS)
++class ConnectContentInsetViewManager :
++  ViewGroupManager<ConnectContentInsetView>(),
++  StripeConnectContentInsetViewManagerInterface<ConnectContentInsetView> {
++  private val delegate = StripeConnectContentInsetViewManagerDelegate(this)
++
++  override fun getName() = REACT_CLASS
++
++  override fun getDelegate() = delegate
++
++  override fun createViewInstance(reactContext: ThemedReactContext) = ConnectContentInsetView(reactContext)
++
++  override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> =
++    (super.getExportedCustomDirectEventTypeConstants() ?: mutableMapOf()).apply {
++      put(
++        ConnectContentInsetView.EVENT_CONTENT_INSET_CHANGE,
++        mapOf("registrationName" to ConnectContentInsetView.EVENT_CONTENT_INSET_CHANGE),
++      )
++    }
++
++  companion object {
++    const val REACT_CLASS = "StripeConnectContentInsetView"
++  }
++}
+diff --git a/android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivityTest.kt b/android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivityTest.kt
+new file mode 100644
+index 00000000..eb22a1ff
+--- /dev/null
++++ b/android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorActivityTest.kt
+@@ -0,0 +1,106 @@
++package com.reactnativestripesdk
++
++import android.content.Intent
++import android.content.pm.ActivityInfo
++import android.content.pm.ResolveInfo
++import android.net.Uri
++import com.google.common.truth.Truth.assertThat
++import org.junit.Before
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.RuntimeEnvironment
++import org.robolectric.Shadows.shadowOf
++
++@RunWith(RobolectricTestRunner::class)
++class StripeConnectDeepLinkInterceptorActivityTest {
++  private val packageName = RuntimeEnvironment.getApplication().packageName
++
++  @Before
++  fun clearStoredUrls() {
++    StripeSdkModule.retrieveAndClearPendingUrls()
++  }
++
++  private fun launchWith(url: String) =
++    Robolectric
++      .buildActivity(
++        StripeConnectDeepLinkInterceptorActivity::class.java,
++        Intent(Intent.ACTION_VIEW, Uri.parse(url)),
++      ).create()
++
++  @Test
++  fun doesNotStoreUrlsForAnotherHost() {
++    launchWith("stripe-connect://other.app/x")
++    launchWith("stripe-connect:///x")
++
++    assertThat(StripeSdkModule.retrieveAndClearPendingUrls()).isEmpty()
++  }
++
++  @Test
++  fun doesNotStoreUrlsWithADifferentSchemeOrAnAmbiguousHost() {
++    launchWith("stripe-connect://$packageName@other.app/x")
++    launchWith("stripe-connect:$packageName")
++    launchWith("STRIPE-CONNECT://$packageName/x")
++    launchWith("stripe-connect://$packageName.other/x")
++    launchWith("https://$packageName/x")
++
++    assertThat(StripeSdkModule.retrieveAndClearPendingUrls()).isEmpty()
++  }
++
++  @Test
++  fun doesNotStoreAnythingWhenThereIsNoData() {
++    Robolectric
++      .buildActivity(
++        StripeConnectDeepLinkInterceptorActivity::class.java,
++        Intent(Intent.ACTION_VIEW),
++      ).create()
++
++    assertThat(StripeSdkModule.retrieveAndClearPendingUrls()).isEmpty()
++  }
++
++  // Pins current behavior: only the host is compared, so user info and port are accepted.
++  @Test
++  fun storesUrlsWithUserInfoOrAPortWhenTheHostMatches() {
++    val withUserInfo = "stripe-connect://other@$packageName/x"
++    val withPort = "stripe-connect://$packageName:1234/x"
++    launchWith(withUserInfo)
++    launchWith(withPort)
++
++    assertThat(StripeSdkModule.retrieveAndClearPendingUrls())
++      .containsExactly(withUserInfo, withPort)
++  }
++
++  @Test
++  fun storesUrlsForThisAppIgnoringCase() {
++    val upperCased = "stripe-connect://${packageName.uppercase()}"
++    launchWith("stripe-connect://$packageName/x")
++    launchWith(upperCased)
++
++    assertThat(StripeSdkModule.retrieveAndClearPendingUrls())
++      .containsExactly("stripe-connect://$packageName/x", upperCased)
++  }
++
++  @Test
++  fun finishesAndBringsTheAppForwardWithoutTheUrl() {
++    val application = RuntimeEnvironment.getApplication()
++    val launcherIntent =
++      Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName)
++    val launcher =
++      ResolveInfo().apply {
++        activityInfo =
++          ActivityInfo().apply {
++            this.packageName = this@StripeConnectDeepLinkInterceptorActivityTest.packageName
++            name = "$packageName.MainActivity"
++          }
++      }
++    shadowOf(application.packageManager).addResolveInfoForIntent(launcherIntent, launcher)
++
++    val controller = launchWith("stripe-connect://$packageName/x")
++
++    assertThat(controller.get().isFinishing).isTrue()
++    val launched = shadowOf(application).nextStartedActivity
++    assertThat(launched.component?.className).isEqualTo("$packageName.MainActivity")
++    assertThat(launched.data).isNull()
++  }
++}
+diff --git a/android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorManifestTest.kt b/android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorManifestTest.kt
+new file mode 100644
+index 00000000..85f50967
+--- /dev/null
++++ b/android/src/test/java/com/reactnativestripesdk/StripeConnectDeepLinkInterceptorManifestTest.kt
+@@ -0,0 +1,37 @@
++package com.reactnativestripesdk
++
++import android.content.Intent
++import android.net.Uri
++import com.google.common.truth.Truth.assertThat
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.RuntimeEnvironment
++
++@RunWith(RobolectricTestRunner::class)
++class StripeConnectDeepLinkInterceptorManifestTest {
++  private val context = RuntimeEnvironment.getApplication()
++
++  private fun resolvesToInterceptor(url: String): Boolean {
++    val intent =
++      Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
++    return context.packageManager
++      .queryIntentActivities(intent, 0)
++      .any { it.activityInfo.name == StripeConnectDeepLinkInterceptorActivity::class.java.name }
++  }
++
++  @Test
++  fun resolvesLinksAddressedToThisApp() {
++    assertThat(resolvesToInterceptor("stripe-connect://${context.packageName}")).isTrue()
++    assertThat(resolvesToInterceptor("stripe-connect://${context.packageName}/x")).isTrue()
++  }
++
++  @Test
++  fun doesNotResolveLinksAddressedToOtherApps() {
++    assertThat(resolvesToInterceptor("stripe-connect://other.app/x")).isFalse()
++    assertThat(resolvesToInterceptor("stripe-connect://")).isFalse()
++    assertThat(
++      resolvesToInterceptor("stripe-connect://connect.stripe.com/account/sg_eidentity/v5/import"),
++    ).isFalse()
++  }
++}
+diff --git a/android/src/test/java/com/reactnativestripesdk/StripeSdkModuleConnectTest.kt b/android/src/test/java/com/reactnativestripesdk/StripeSdkModuleConnectTest.kt
+new file mode 100644
+index 00000000..055a2520
+--- /dev/null
++++ b/android/src/test/java/com/reactnativestripesdk/StripeSdkModuleConnectTest.kt
+@@ -0,0 +1,69 @@
++package com.reactnativestripesdk
++
++import android.os.Looper
++import android.view.View
++import com.facebook.react.ReactActivity
++import com.facebook.react.bridge.BridgeReactContext
++import com.facebook.react.bridge.ReadableArray
++import com.google.common.truth.Truth.assertThat
++import org.junit.Before
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.RuntimeEnvironment
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.LooperMode
++import org.robolectric.util.ReflectionHelpers
++
++@RunWith(RobolectricTestRunner::class)
++@LooperMode(LooperMode.Mode.PAUSED)
++class StripeSdkModuleConnectTest {
++  private val context = BridgeReactContext(RuntimeEnvironment.getApplication())
++
++  @Before
++  fun clearStoredUrls() {
++    StripeSdkModule.retrieveAndClearPendingUrls()
++  }
++
++  @Test
++  fun systemInfoIncludesTheApplicationId() {
++    val module = StripeSdkModule(context)
++
++    @Suppress("UNCHECKED_CAST")
++    val systemInfo = module.constants!!["SYSTEM_INFO"] as Map<String, Any>
++
++    assertThat(systemInfo["applicationId"]).isEqualTo(context.packageName)
++  }
++
++  @Test
++  fun openingAnAuthenticatedWebViewDiscardsUrlsStoredBeforeButKeepsLaterOnes() {
++    val module = StripeSdkModule(context)
++    context.onHostResume(Robolectric.buildActivity(FakeReactActivity::class.java).get())
++    val oldUrl = "stripe-connect://${context.packageName}/old"
++    val newUrl = "stripe-connect://${context.packageName}/new"
++    StripeSdkModule.storeStripeConnectDeepLink(oldUrl)
++    module.storeStripeConnectDeepLink(oldUrl, FakePromise())
++
++    val opened = FakePromise()
++    module.openAuthenticatedWebView("id", "https://example.com", opened)
++    shadowOf(Looper.getMainLooper()).idle()
++    assertThat(opened.resolveCalls.takeItem().value).isNull()
++
++    val instanceUrls: List<String> = ReflectionHelpers.getField(module, "pendingStripeConnectUrls")
++    assertThat(instanceUrls).isEmpty()
++    StripeSdkModule.storeStripeConnectDeepLink(newUrl)
++    val polled = FakePromise()
++    module.pollAndClearPendingStripeConnectUrls(polled)
++    val urls = polled.resolveCalls.takeItem().value as ReadableArray
++    assertThat(urls.toArrayList()).containsExactly(newUrl)
++
++    context.onHostPause()
++    context.onHostDestroy()
++  }
++
++  private class FakeReactActivity : ReactActivity() {
++    // Not mounted; only needs to be the current activity.
++    override fun <T : View> findViewById(id: Int): T? = null
++  }
++}
+diff --git a/etc/stripe-react-native.api.md b/etc/stripe-react-native.api.md
+index 38abd1a8..7e50ef32 100644
+--- a/etc/stripe-react-native.api.md
++++ b/etc/stripe-react-native.api.md
+@@ -1655,6 +1655,18 @@ export function ConnectAccountOnboarding(input: {
+ // @public
+ export const ConnectComponentsProvider: (input: ConnectComponentsProviderProps) => JSX.Element;
+ 
++// @public
++export function ConnectNotificationBanner(input: {
++    collectionOptions?: CollectionOptions;
++    onNotificationsChange?: (input: {
++        total: number;
++        actionRequired: number;
++    }) => void;
++    onContentHeightChange?: (input: {
++        height: number;
++    }) => void;
++} & CommonComponentProps): React_2.JSX.Element;
++
+ // @public
+ export function ConnectPaymentDetails(input: {
+     payment: string;
+@@ -1681,6 +1693,7 @@ export const Constants: {
+         deviceType: string;
+         appName: string;
+         appVersion: string;
++        applicationId?: string;
+         isNewArchitecture: boolean;
+         reactNativeVersion: string;
+     };
+@@ -4936,9 +4949,9 @@ interface WeChatPayParams_2 {
+ // Warnings were encountered during analysis:
+ //
+ // src/components/CustomerSheet.tsx:383:27 - (ae-forgotten-export) The symbol "Component" needs to be exported by the entry point index.d.ts
+-// src/connect/Components.tsx:90:3 - (ae-forgotten-export) The symbol "StepChange" needs to be exported by the entry point index.d.ts
+-// src/connect/Components.tsx:94:3 - (ae-forgotten-export) The symbol "CollectionOptions" needs to be exported by the entry point index.d.ts
+-// src/connect/Components.tsx:274:3 - (ae-forgotten-export) The symbol "PaymentsListDefaultFilters" needs to be exported by the entry point index.d.ts
++// src/connect/Components.tsx:88:3 - (ae-forgotten-export) The symbol "StepChange" needs to be exported by the entry point index.d.ts
++// src/connect/Components.tsx:92:3 - (ae-forgotten-export) The symbol "CollectionOptions" needs to be exported by the entry point index.d.ts
++// src/connect/Components.tsx:243:3 - (ae-forgotten-export) The symbol "PaymentsListDefaultFilters" needs to be exported by the entry point index.d.ts
+ // src/connect/connectTypes.ts:208:3 - (ae-forgotten-export) The symbol "AppearanceOptions" needs to be exported by the entry point index.d.ts
+ // src/connect/connectTypes.ts:218:3 - (ae-forgotten-export) The symbol "CssFontSource" needs to be exported by the entry point index.d.ts
+ // src/connect/connectTypes.ts:218:3 - (ae-forgotten-export) The symbol "CustomFontSource" needs to be exported by the entry point index.d.ts
+diff --git a/example-stripe-connect/.gitignore b/example-stripe-connect/.gitignore
+index f0283c85..5c5f24c1 100644
+--- a/example-stripe-connect/.gitignore
++++ b/example-stripe-connect/.gitignore
+@@ -41,5 +41,6 @@ yarn-error.*
+ *.tsbuildinfo
+ 
+ # generated native folders
+-/ios
++/ios/*
++!/ios/ci_scripts/
+ /android
+diff --git a/example-stripe-connect/README.md b/example-stripe-connect/README.md
+index cb183fa9..1be54fa3 100644
+--- a/example-stripe-connect/README.md
++++ b/example-stripe-connect/README.md
+@@ -164,7 +164,7 @@ Choose from pre-configured demo accounts:
+ 
+ #### 3. API Server Settings
+ - **Backend URL** - Configure the API server endpoint
+-- **Default**: `https://stripe-connect-mobile-example-v1.stripedemos.com/`
++- **Default**: `https://stripe-mobile-example-ci-backends.vercelapp.stripe.dev/connect/`
+ - **Reset to default** - Restore default backend URL
+ 
+ ### Appearance Configuration
+@@ -222,7 +222,7 @@ Stack Navigator
+ ### Backend Integration
+ 
+ The app communicates with a remote backend server:
+-- **Default URL**: `https://stripe-connect-mobile-example-v1.stripedemos.com/`
++- **Default URL**: `https://stripe-mobile-example-ci-backends.vercelapp.stripe.dev/connect/`
+ - **Endpoints**:
+   - `GET /app_info` - Returns publishable key and available merchants
+   - `POST /account_session` - Creates account session for embedded components
+@@ -276,7 +276,7 @@ When the app launches for the first time (no saved settings):
+ - Account ID: From API response
+ 
+ **Backend Settings:**
+-- Backend URL: `https://stripe-connect-mobile-example-v1.stripedemos.com/`
++- Backend URL: `https://stripe-mobile-example-ci-backends.vercelapp.stripe.dev/connect/`
+ 
+ **Appearance Settings:**
+ - Selected Preset: Default (empty configuration)
+diff --git a/example-stripe-connect/app.json b/example-stripe-connect/app.json
+index 12cc9355..7648e2e2 100644
+--- a/example-stripe-connect/app.json
++++ b/example-stripe-connect/app.json
+@@ -7,7 +7,7 @@
+     "icon": "./assets/icon.png",
+     "userInterfaceStyle": "light",
+     "newArchEnabled": true,
+-    "scheme": "stripe-connect",
++    "scheme": "stripe-connect-example",
+     "splash": {
+       "image": "./assets/splash-icon.png",
+       "resizeMode": "contain",
+@@ -18,6 +18,9 @@
+       "bundleIdentifier": "com.stripe.StripeConnect-Example.rn",
+       "infoPlist": {
+         "NSCameraUsageDescription": "This app uses the camera to take a picture of your identity documents"
++      },
++      "config": {
++        "usesNonExemptEncryption": false
+       }
+     },
+     "android": {
+@@ -34,7 +37,15 @@
+       "favicon": "./assets/favicon.png"
+     },
+     "plugins": [
+-      "expo-asset"
++      "expo-asset",
++      [
++        "expo-build-properties",
++        {
++          "ios": {
++            "useFrameworks": "dynamic"
++          }
++        }
++      ]
+     ]
+   }
+ }
+diff --git a/example-stripe-connect/ios/ci_scripts/Package.resolved b/example-stripe-connect/ios/ci_scripts/Package.resolved
+new file mode 100644
+index 00000000..a66ee528
+--- /dev/null
++++ b/example-stripe-connect/ios/ci_scripts/Package.resolved
+@@ -0,0 +1,15 @@
++{
++  "originHash" : "f99d8b94579b2785102505488ffe0fc921aa4ee08862bf5ceecbd88e28c02db9",
++  "pins" : [
++    {
++      "identity" : "stripe-ios-spm",
++      "kind" : "remoteSourceControl",
++      "location" : "https://github.com/stripe/stripe-ios-spm.git",
++      "state" : {
++        "revision" : "99c3712681ea9710df768b627ff44c0bd5390f6a",
++        "version" : "27.0.0"
++      }
++    }
++  ],
++  "version" : 3
++}
+diff --git a/example-stripe-connect/ios/ci_scripts/ci_post_clone.sh b/example-stripe-connect/ios/ci_scripts/ci_post_clone.sh
+new file mode 100755
+index 00000000..5c3685c9
+--- /dev/null
++++ b/example-stripe-connect/ios/ci_scripts/ci_post_clone.sh
+@@ -0,0 +1,23 @@
++#!/bin/sh
++# Xcode Cloud runs this after cloning. The iOS project isn't committed, so generate it here.
++set -euo pipefail
++
++export HOMEBREW_NO_AUTO_UPDATE=1
++brew install node@22 cocoapods
++export PATH="$(brew --prefix node@22)/bin:$PATH"
++npm install -g yarn@1.22.22
++
++cd "$CI_PRIMARY_REPOSITORY_PATH"
++yarn install --frozen-lockfile
++
++cd example-stripe-connect
++yarn install --frozen-lockfile
++npx expo prebuild --platform ios --no-install
++# Prebuild replaces the whole ios folder, so bring these scripts back.
++git checkout -- ios/ci_scripts
++cd ios
++pod install
++
++# Xcode Cloud only builds Swift packages pinned in the workspace's Package.resolved.
++mkdir -p StripeConnectRN.xcworkspace/xcshareddata/swiftpm
++cp ci_scripts/Package.resolved StripeConnectRN.xcworkspace/xcshareddata/swiftpm/Package.resolved
+diff --git a/example-stripe-connect/package.json b/example-stripe-connect/package.json
+index 0b8df47a..f25b555d 100644
+--- a/example-stripe-connect/package.json
++++ b/example-stripe-connect/package.json
+@@ -19,6 +19,7 @@
+     "@tanstack/react-query": "^5.90.11",
+     "expo": "~54.0.25",
+     "expo-asset": "~12.0.12",
++    "expo-build-properties": "~1.0.10",
+     "expo-constants": "^18.0.10",
+     "expo-file-system": "~19.0.21",
+     "expo-linking": "^8.0.9",
+diff --git a/example-stripe-connect/src/api/StripeConnectAPI.ts b/example-stripe-connect/src/api/StripeConnectAPI.ts
+index 1149abd4..68773fb2 100644
+--- a/example-stripe-connect/src/api/StripeConnectAPI.ts
++++ b/example-stripe-connect/src/api/StripeConnectAPI.ts
+@@ -21,6 +21,13 @@ export interface AccountSessionResponse {
+   client_secret: string;
+ }
+ 
++export interface AccountRequirementsResponse {
++  disabled_reason: string | null;
++  currently_due: string[];
++  past_due: string[];
++  pending_verification: string[];
++}
++
+ export interface APIErrorResponse {
+   error: string;
+ }
+@@ -76,52 +83,10 @@ export class StripeConnectAPI {
+    * @param baseURL - Optional override for the base URL
+    */
+   async appInfo(baseURL?: string): Promise<AppInfoResponse> {
+-    const url = `${baseURL || this.baseURL}/app_info`;
+-
+-    try {
+-      const response = await fetch(url, {
+-        method: 'GET',
+-        headers: {
+-          'Content-Type': 'application/json',
+-        },
+-      });
+-
+-      if (!response.ok) {
+-        let errorResponse: APIErrorResponse;
+-        try {
+-          errorResponse = await response.json();
+-        } catch {
+-          errorResponse = {
+-            error: `HTTP ${response.status}: ${response.statusText}`,
+-          };
+-        }
+-        throw {
+-          type: 'responseError',
+-          response: errorResponse,
+-        } as ResponseError;
+-      }
+-
+-      return await response.json();
+-    } catch (error) {
+-      if ((error as APIError).type === 'responseError') {
+-        throw error;
+-      }
+-
+-      if (error instanceof TypeError) {
+-        throw {
+-          type: 'networkError',
+-          message: error.message,
+-          underlyingError: error,
+-        } as NetworkError;
+-      }
+-
+-      throw {
+-        type: 'unknown',
+-        message: error instanceof Error ? error.message : 'Unknown error',
+-        underlyingError:
+-          error instanceof Error ? error : new Error(String(error)),
+-      } as UnknownError;
+-    }
++    return this.request(`${baseURL || this.baseURL}/app_info`, {
++      method: 'GET',
++      headers: { 'Content-Type': 'application/json' },
++    });
+   }
+ 
+   /**
+@@ -135,7 +100,6 @@ export class StripeConnectAPI {
+     baseURL?: string,
+     requireStripeUserAuthentication?: boolean
+   ): Promise<AccountSessionResponse> {
+-    const url = `${baseURL || this.baseURL}/account_session`;
+     const headers: Record<string, string> = {
+       'Content-Type': 'application/json',
+     };
+@@ -144,17 +108,35 @@ export class StripeConnectAPI {
+       headers.account = merchantId;
+     }
+ 
++    return this.request(`${baseURL || this.baseURL}/account_session`, {
++      method: 'POST',
++      headers,
++      body: requireStripeUserAuthentication
++        ? JSON.stringify({
++            accountId: merchantId,
++            requireStripeUserAuthentication: true,
++          })
++        : undefined,
++    });
++  }
++
++  /**
++   * Get a merchant's live requirements, which the notification banner screen shows under the banner
++   * @param merchantId - The merchant ID to get requirements for
++   */
++  async accountRequirements(
++    merchantId: string
++  ): Promise<AccountRequirementsResponse> {
++    return this.request(`${this.baseURL}/account_requirements`, {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ accountId: merchantId }),
++    });
++  }
++
++  private async request<T>(url: string, init: RequestInit): Promise<T> {
+     try {
+-      const response = await fetch(url, {
+-        method: 'POST',
+-        headers,
+-        body: requireStripeUserAuthentication
+-          ? JSON.stringify({
+-              accountId: merchantId,
+-              requireStripeUserAuthentication: true,
+-            })
+-          : undefined,
+-      });
++      const response = await fetch(url, init);
+ 
+       if (!response.ok) {
+         let errorResponse: APIErrorResponse;
+diff --git a/example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx b/example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx
+index 3495b8d4..6e0b5ec1 100644
+--- a/example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx
++++ b/example-stripe-connect/src/connect/ConnectNotificationBannerView.tsx
+@@ -1,8 +1,9 @@
+-import React, { useMemo, useRef, useState } from 'react';
++import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import {
+   Alert,
+   Animated,
+   LayoutAnimation,
++  Pressable,
+   ScrollView,
+   StyleSheet,
+   Text,
+@@ -12,6 +13,10 @@ import { ConnectNotificationBanner } from '../../../src/connect/NotificationBann
+ import ConnectScreen from '../screens/ConnectScreen';
+ import { useSettings } from '../contexts/SettingsContext';
+ import { APPEARANCE_PRESETS } from '../constants/appearancePresets';
++import {
++  createAPIClient,
++  type AccountRequirementsResponse,
++} from '../api/StripeConnectAPI';
+ 
+ const ACTIVITIES = [
+   {
+@@ -42,10 +47,16 @@ export default function ConnectNotificationBannerView() {
+ /**
+  * A sample home screen with the notification banner above the app's own content, which is placeholder data.
+  * The screen takes its colors, font, and corner radius from the selected appearance, so the banner blends in.
++ * Debug details under the banner tell testers what it should show for the account.
+  */
+ function NotificationBannerContent() {
+   const [showBanner, setShowBanner] = useState(true);
+   const [hasBannerContent, setHasBannerContent] = useState(false);
++  const [bannerHeight, setBannerHeight] = useState(0);
++  const [notifications, setNotifications] = useState<{
++    total: number;
++    actionRequired: number;
++  } | null>(null);
+   const style = useSampleScreenStyle();
+   // Fades in as it expands
+   const bannerOpacity = useRef(new Animated.Value(0)).current;
+@@ -70,7 +81,9 @@ function NotificationBannerContent() {
+                 useNativeDriver: true,
+               }).start();
+               setHasBannerContent(height > 0);
++              setBannerHeight(height);
+             }}
++            onNotificationsChange={setNotifications}
+             onLoadError={() => {
+               setShowBanner(false);
+               Alert.alert('Error loading the notification banner');
+@@ -80,6 +93,11 @@ function NotificationBannerContent() {
+       )}
+       {/* No gap while the banner has nothing to show */}
+       <View style={hasBannerContent ? styles.bannerGap : undefined} />
++      <BannerDebugPanel
++        bannerHeight={bannerHeight}
++        notifications={notifications}
++      />
++      <PlaceholderDivider color={style.secondaryText.color} />
+       <View style={[styles.card, style.card]}>
+         <Text style={[styles.caption, style.secondaryText]}>
+           Available balance
+@@ -115,6 +133,165 @@ function NotificationBannerContent() {
+   );
+ }
+ 
++type RequirementsState =
++  | { status: 'loading' }
++  | { status: 'loaded'; requirements: AccountRequirementsResponse }
++  | { status: 'failed'; message: string };
++
++/** Tells testers what the banner should show for the account, and how tall it is. Tap to expand. */
++function BannerDebugPanel({
++  bannerHeight,
++  notifications,
++}: {
++  bannerHeight: number;
++  notifications: { total: number; actionRequired: number } | null;
++}) {
++  const { selectedMerchant, backendUrl } = useSettings();
++  const [state, setState] = useState<RequirementsState>({ status: 'loading' });
++  const [isExpanded, setIsExpanded] = useState(false);
++  const merchantId = selectedMerchant?.merchant_id;
++
++  useEffect(() => {
++    if (!merchantId) {
++      return;
++    }
++    let isCurrent = true;
++    setState({ status: 'loading' });
++    createAPIClient(backendUrl)
++      .accountRequirements(merchantId)
++      .then((requirements) => {
++        if (isCurrent) setState({ status: 'loaded', requirements });
++      })
++      .catch((error) => {
++        if (isCurrent) {
++          setState({
++            status: 'failed',
++            message: error?.message ?? 'Unknown error',
++          });
++        }
++      });
++    return () => {
++      isCurrent = false;
++    };
++  }, [merchantId, backendUrl]);
++
++  let expected = 'Loading…';
++  let requirementsText = 'Loading…';
++  let disabledReason: string | null = null;
++  if (state.status === 'loaded') {
++    const { requirements } = state;
++    expected = expectedBanner(requirements);
++    requirementsText = `${requirements.currently_due.length} due · ${requirements.past_due.length} past due · ${requirements.pending_verification.length} pending`;
++    disabledReason = requirements.disabled_reason;
++  } else if (state.status === 'failed') {
++    expected = 'Unknown';
++    requirementsText = `Couldn't load (${state.message})`;
++  }
++
++  return (
++    <View style={styles.debugPanel}>
++      <Pressable
++        accessibilityRole="button"
++        accessibilityLabel="Debug info"
++        onPress={() => {
++          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
++          setIsExpanded(!isExpanded);
++        }}
++        style={styles.debugHeader}
++      >
++        <Text style={styles.debugText}>🐞</Text>
++        <Text style={[styles.debugText, styles.debugTitle]}>Debug info</Text>
++        <Text
++          numberOfLines={1}
++          style={[
++            styles.debugText,
++            styles.debugSummary,
++            isExpanded && styles.hidden,
++          ]}
++        >
++          {expected}
++        </Text>
++        <Text style={[styles.debugText, isExpanded && styles.chevronExpanded]}>
++          ▾
++        </Text>
++      </Pressable>
++      {isExpanded && (
++        <View style={styles.debugDetails}>
++          <DebugRow title="Expected banner" value={expected} />
++          <DebugRow title="Requirements" value={requirementsText} />
++          {disabledReason && (
++            <DebugRow title="Disabled" value={disabledReason} />
++          )}
++          <DebugRow
++            title="Notifications"
++            value={
++              notifications
++                ? `${notifications.total} total · ${notifications.actionRequired} action required`
++                : 'Not reported yet'
++            }
++          />
++          <DebugRow
++            title="Banner height"
++            value={`${Math.round(bannerHeight)} pt`}
++          />
++        </View>
++      )}
++    </View>
++  );
++}
++
++function DebugRow({ title, value }: { title: string; value: string }) {
++  return (
++    <View style={styles.debugRow}>
++      <Text style={styles.debugText}>{title}</Text>
++      <Text style={[styles.debugText, styles.debugValue]}>{value}</Text>
++    </View>
++  );
++}
++
++/**
++ * What the notification banner should show, judging by the requirements. Risk interventions aren't
++ * requirements, so an account with only an intervention still expects no banner here.
++ */
++function expectedBanner(requirements: AccountRequirementsResponse): string {
++  const tasks = (count: number) => (count === 1 ? '1 task' : `${count} tasks`);
++  if (requirements.disabled_reason) {
++    return `Banner: account disabled (${requirements.disabled_reason})`;
++  }
++  if (requirements.past_due.length > 0) {
++    return `Banner: ${tasks(requirements.currently_due.length)}, ${requirements.past_due.length} past due`;
++  }
++  if (requirements.currently_due.length > 0) {
++    return `Banner: ${tasks(requirements.currently_due.length)}`;
++  }
++  if (requirements.pending_verification.length > 0) {
++    return 'Banner: information in review';
++  }
++  return 'No banner expected';
++}
++
++/** A dashed line with a caption, where the placeholder app content starts */
++function PlaceholderDivider({ color }: { color: string }) {
++  return (
++    <View style={styles.divider}>
++      <DashedLine color={color} />
++      <Text style={[styles.dividerCaption, { color }]}>
++        Placeholder app content below
++      </Text>
++      <DashedLine color={color} />
++    </View>
++  );
++}
++
++function DashedLine({ color }: { color: string }) {
++  // A dashed border only draws on all four sides, so clip it to its top edge
++  return (
++    <View style={styles.dashedLineClip}>
++      <View style={[styles.dashedLine, { borderColor: color }]} />
++    </View>
++  );
++}
++
+ /** The appearance values the placeholder content uses, with the same defaults as the components */
+ function useSampleScreenStyle() {
+   const { appearancePreset } = useSettings();
+@@ -146,6 +323,69 @@ const styles = StyleSheet.create({
+   bannerGap: {
+     height: 16,
+   },
++  debugPanel: {
++    backgroundColor: 'rgba(255, 204, 0, 0.12)',
++    borderColor: 'rgba(255, 204, 0, 0.45)',
++    borderWidth: 1,
++    borderRadius: 10,
++    padding: 12,
++  },
++  debugHeader: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    gap: 6,
++  },
++  debugText: {
++    fontSize: 13,
++    color: '#6B7380',
++  },
++  debugTitle: {
++    fontWeight: '600',
++  },
++  debugSummary: {
++    flex: 1,
++    marginLeft: 6,
++    textAlign: 'right',
++  },
++  hidden: {
++    opacity: 0,
++  },
++  chevronExpanded: {
++    transform: [{ rotate: '180deg' }],
++  },
++  debugDetails: {
++    marginTop: 10,
++    gap: 8,
++  },
++  debugRow: {
++    flexDirection: 'row',
++    gap: 12,
++  },
++  debugValue: {
++    flex: 1,
++    textAlign: 'right',
++    color: '#1A1F36',
++    fontWeight: '500',
++  },
++  divider: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    gap: 8,
++    marginVertical: 16,
++  },
++  dividerCaption: {
++    fontSize: 12,
++  },
++  dashedLineClip: {
++    flex: 1,
++    height: 1,
++    overflow: 'hidden',
++  },
++  dashedLine: {
++    height: 2,
++    borderWidth: 1,
++    borderStyle: 'dashed',
++  },
+   card: {
+     borderWidth: 1,
+     paddingHorizontal: 16,
+diff --git a/example-stripe-connect/src/constants/index.ts b/example-stripe-connect/src/constants/index.ts
+index 1c7ca6c9..9a3c4c7f 100644
+--- a/example-stripe-connect/src/constants/index.ts
++++ b/example-stripe-connect/src/constants/index.ts
+@@ -13,7 +13,7 @@ import type {
+ import { APPEARANCE_PRESETS } from './appearancePresets';
+ 
+ export const DEFAULT_BACKEND_URL =
+-  'https://stripe-connect-mobile-example-v1.stripedemos.com/';
++  'https://stripe-mobile-example-ci-backends.vercelapp.stripe.dev/connect/';
+ 
+ // Configuration objects for onboarding settings with labels
+ const FIELD_OPTIONS_CONFIG: Record<FieldOption | 'default', string> = {
+diff --git a/example-stripe-connect/yarn.lock b/example-stripe-connect/yarn.lock
+index 26670b7d..ac94cf54 100644
+--- a/example-stripe-connect/yarn.lock
++++ b/example-stripe-connect/yarn.lock
+@@ -1945,6 +1945,16 @@ agent-base@^7.1.2:
+   resolved "https://registry.yarnpkg.com/agent-base/-/agent-base-7.1.4.tgz#e3cd76d4c548ee895d3c3fd8dc1f6c5b9032e7a8"
+   integrity sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==
+ 
++ajv@^8.11.0:
++  version "8.20.0"
++  resolved "https://registry.yarnpkg.com/ajv/-/ajv-8.20.0.tgz#304b3636add88ba7d936760dd50ece006dea95f9"
++  integrity sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==
++  dependencies:
++    fast-deep-equal "^3.1.3"
++    fast-uri "^3.0.1"
++    json-schema-traverse "^1.0.0"
++    require-from-string "^2.0.2"
++
+ anser@^1.4.9:
+   version "1.4.10"
+   resolved "https://registry.yarnpkg.com/anser/-/anser-1.4.10.tgz#befa3eddf282684bd03b63dcda3927aef8c2e35b"
+@@ -2709,6 +2719,14 @@ expo-asset@~12.0.12:
+     "@expo/image-utils" "^0.8.8"
+     expo-constants "~18.0.12"
+ 
++expo-build-properties@~1.0.10:
++  version "1.0.10"
++  resolved "https://registry.yarnpkg.com/expo-build-properties/-/expo-build-properties-1.0.10.tgz#2c3fb4248f78828e952defa636635a653e3ad546"
++  integrity sha512-mFCZbrbrv0AP5RB151tAoRzwRJelqM7bCJzCkxpu+owOyH+p/rFC/q7H5q8B9EpVWj8etaIuszR+gKwohpmu1Q==
++  dependencies:
++    ajv "^8.11.0"
++    semver "^7.6.0"
++
+ expo-constants@^18.0.10, expo-constants@~18.0.10:
+   version "18.0.10"
+   resolved "https://registry.yarnpkg.com/expo-constants/-/expo-constants-18.0.10.tgz#92d4490d51193fc94bd40590453ce9cab4faf6fb"
+@@ -2863,6 +2881,11 @@ fast-json-stable-stringify@^2.1.0:
+   resolved "https://registry.yarnpkg.com/fast-json-stable-stringify/-/fast-json-stable-stringify-2.1.0.tgz#874bf69c6f404c2b5d99c481341399fd55892633"
+   integrity sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==
+ 
++fast-uri@^3.0.1:
++  version "3.1.9"
++  resolved "https://registry.yarnpkg.com/fast-uri/-/fast-uri-3.1.9.tgz#f1deba822b1d6ac79da2f860e872a63470cff203"
++  integrity sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==
++
+ fb-watchman@^2.0.0:
+   version "2.0.2"
+   resolved "https://registry.yarnpkg.com/fb-watchman/-/fb-watchman-2.0.2.tgz#e9524ee6b5c77e9e5001af0f85f3adbb8623255c"
+@@ -3346,6 +3369,11 @@ jsesc@^3.0.2, jsesc@~3.1.0:
+   resolved "https://registry.yarnpkg.com/jsesc/-/jsesc-3.1.0.tgz#74d335a234f67ed19907fdadfac7ccf9d409825d"
+   integrity sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA==
+ 
++json-schema-traverse@^1.0.0:
++  version "1.0.0"
++  resolved "https://registry.yarnpkg.com/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz#ae7bcb3656ab77a73ba5c49bf654f38e6b6860e2"
++  integrity sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==
++
+ json5@^2.2.3:
+   version "2.2.3"
+   resolved "https://registry.yarnpkg.com/json5/-/json5-2.2.3.tgz#78cd6f1a19bdc12b73db5ad0c61efd66c1e29283"
+diff --git a/example/android/app/src/main/java/com/microsoft/reacttestapp/MainActivity.kt b/example/android/app/src/main/java/com/microsoft/reacttestapp/MainActivity.kt
+index c8e66952..9289deea 100644
+--- a/example/android/app/src/main/java/com/microsoft/reacttestapp/MainActivity.kt
++++ b/example/android/app/src/main/java/com/microsoft/reacttestapp/MainActivity.kt
+@@ -1,36 +1,26 @@
+ package com.microsoft.reacttestapp
+ 
+ import android.content.Intent
+-import android.os.Bundle
+-import android.util.Log
+ 
+ /**
+- * Custom MainActivity that extends RNTA's base to handle deep links with singleTask.
++ * Custom MainActivity that extends RNTA's base to handle new intents delivered to the
++ * existing activity (launchMode=singleTask).
+  * This file shadows the one in node_modules/react-native-test-app.
+  */
+ class MainActivity : com.facebook.react.ReactActivity() {
+ 
+     companion object {
+-        private const val TAG = "MainActivity"
+         const val REQUEST_CODE_PERMISSIONS = 42
+     }
+ 
+     private val testApp: TestApp
+         get() = application as TestApp
+ 
+-    override fun onCreate(savedInstanceState: Bundle?) {
+-        super.onCreate(savedInstanceState)
+-        Log.d(TAG, "onCreate with intent: ${intent?.dataString}")
+-    }
+-
+     /**
+-     * CRITICAL: This method handles deep links when the app is already running.
+-     * With launchMode="singleTask", this is called instead of onCreate when
+-     * a deep link brings the app to foreground.
++     * Called instead of onCreate when a new intent is delivered to the running activity.
+      */
+     override fun onNewIntent(intent: Intent) {
+         super.onNewIntent(intent) // ReactActivity handles sending to Linking module
+-        Log.d(TAG, "onNewIntent with data: ${intent.dataString}")
+         setIntent(intent) // Update current intent
+     }
+ 
+diff --git a/example/android/build.gradle b/example/android/build.gradle
+index 42dae62d..856ef6bf 100644
+--- a/example/android/build.gradle
++++ b/example/android/build.gradle
+@@ -51,7 +51,7 @@ allprojects {
+     }
+ }
+ 
+-// Fix MainActivity launchMode and add deep link for stripe-connect
++// Patch the generated test app manifest: Samsung Pay package visibility and MainActivity launchMode
+ subprojects { subproject ->
+     subproject.afterEvaluate {
+         subproject.tasks.matching { task ->
+@@ -74,27 +74,15 @@ subprojects { subproject ->
+                         )
+                     }
+ 
+-                    // Add launchMode="singleTask"
++                    // singleTask closes the Custom Tab opened in the app's task when the app is brought back,
++                    // and matches the React Native template default.
+                     manifest = manifest.replace(
+                         '<activity android:name="com.microsoft.reacttestapp.MainActivity" android:exported="true">',
+                         '<activity android:name="com.microsoft.reacttestapp.MainActivity" android:exported="true" android:launchMode="singleTask">'
+                     )
+ 
+-                    // Add deep link intent filter for stripe-connect
+-                    def intentFilterXml = '''<intent-filter>
+-        <action android:name="android.intent.action.VIEW"></action>
+-        <category android:name="android.intent.category.DEFAULT"></category>
+-        <category android:name="android.intent.category.BROWSABLE"></category>
+-        <data android:scheme="stripe-connect"></data>
+-      </intent-filter>
+-      '''
+-                    manifest = manifest.replace(
+-                        '</intent-filter>\n    </activity>',
+-                        '</intent-filter>\n      ' + intentFilterXml + '</activity>'
+-                    )
+-
+                     manifestFile.text = manifest
+-                    println "✓ Updated MainActivity: launchMode=singleTask + stripe-connect deep link"
++                    println "✓ Updated generated manifest: Samsung Pay package visibility + MainActivity launchMode=singleTask"
+                 }
+             }
+         }
+diff --git a/example/ios/Podfile.lock b/example/ios/Podfile.lock
+index 120bc429..e8ff8c9f 100644
+--- a/example/ios/Podfile.lock
++++ b/example/ios/Podfile.lock
+@@ -1769,6 +1769,28 @@ PODS:
+     - ReactCommon/turbomodule/core
+     - ReactNativeDependencies
+     - Yoga
++  - RNKeychain (11.0.0):
++    - hermes-engine
++    - RCTRequired
++    - RCTTypeSafety
++    - React-bridging
++    - React-Core
++    - React-Core-prebuilt
++    - React-debug
++    - React-Fabric
++    - React-featureflags
++    - React-graphics
++    - React-ImageManager
++    - React-jsi
++    - React-NativeModulesApple
++    - React-RCTFabric
++    - React-renderercss
++    - React-rendererdebug
++    - React-utils
++    - ReactCodegen
++    - ReactCommon/turbomodule/core
++    - ReactNativeDependencies
++    - Yoga
+   - RNScreens (4.30.0):
+     - hermes-engine
+     - RCTRequired
+@@ -1818,7 +1840,7 @@ PODS:
+     - Yoga
+   - SocketRocket (0.7.1):
+     - ReactNativeDependencies
+-  - stripe-react-native (0.87.0):
++  - stripe-react-native (0.88.0):
+     - hermes-engine
+     - RCTRequired
+     - RCTTypeSafety
+@@ -1839,10 +1861,10 @@ PODS:
+     - ReactCodegen
+     - ReactCommon/turbomodule/core
+     - ReactNativeDependencies
+-    - stripe-react-native/Core (= 0.87.0)
+-    - stripe-react-native/NewArch (= 0.87.0)
++    - stripe-react-native/Core (= 0.88.0)
++    - stripe-react-native/NewArch (= 0.88.0)
+     - Yoga
+-  - stripe-react-native/Core (0.87.0):
++  - stripe-react-native/Core (0.88.0):
+     - hermes-engine
+     - RCTRequired
+     - RCTTypeSafety
+@@ -1864,7 +1886,7 @@ PODS:
+     - ReactCommon/turbomodule/core
+     - ReactNativeDependencies
+     - Yoga
+-  - stripe-react-native/NewArch (0.87.0):
++  - stripe-react-native/NewArch (0.88.0):
+     - hermes-engine
+     - RCTRequired
+     - RCTTypeSafety
+@@ -1886,7 +1908,7 @@ PODS:
+     - ReactCommon/turbomodule/core
+     - ReactNativeDependencies
+     - Yoga
+-  - stripe-react-native/Onramp (0.87.0):
++  - stripe-react-native/Onramp (0.88.0):
+     - hermes-engine
+     - RCTRequired
+     - RCTTypeSafety
+@@ -2004,6 +2026,7 @@ DEPENDENCIES:
+   - ReactTestApp-Resources (from `..`)
+   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
+   - "RNCPicker (from `../node_modules/@react-native-picker/picker`)"
++  - RNKeychain (from `../node_modules/react-native-keychain`)
+   - RNScreens (from `../node_modules/react-native-screens`)
+   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
+   - "stripe-react-native (from `../node_modules/@stripe/stripe-react-native`)"
+@@ -2192,6 +2215,8 @@ EXTERNAL SOURCES:
+     :path: "../node_modules/@react-native-async-storage/async-storage"
+   RNCPicker:
+     :path: "../node_modules/@react-native-picker/picker"
++  RNKeychain:
++    :path: "../node_modules/react-native-keychain"
+   RNScreens:
+     :path: "../node_modules/react-native-screens"
+   SocketRocket:
+@@ -2202,100 +2227,101 @@ EXTERNAL SOURCES:
+     :path: build/rncore-facades/Yoga
+ 
+ SPEC CHECKSUMS:
+-  boost: 8502bfdc46e2804408af2e163049ece181009af4
+-  DoubleConversion: 501a575c40c0b50c89685762dd3e415e6bb26fb0
+-  fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4
+-  FBLazyVector: e08a27053b503eeb756ea4bd75d570d2f2522a1b
+-  fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
+-  glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
++  boost: 2a9d6e1d9873337543f08d9dbc007b288f4e113b
++  DoubleConversion: e85e4faac763226bfd1cc4c6a98d8355149b27a5
++  fast_float: 908e5ee35999f3d91af4b962ac951acac591866c
++  FBLazyVector: 1f950f55bf9d0f1130874f80ff0932945b97e2a8
++  fmt: c7776a2a4b1d7ce88b809a1e4d1f7add0f2369df
++  glog: b4427c3119645da795ff09985ba9da909c940c96
+   hermes-engine: 63c5db7d529c36335fada6582fd293ae2a105d77
+-  RCT-Folly: 82921e585c0400eda46fac1068297aa9dfb035e4
+-  RCTDeprecation: 5cc865306ce4974b7a57ddbc575fd1f3fef41957
+-  RCTRequired: ea6f2c41f2670961ce9a48a4bf17a190dd53e493
++  RCT-Folly: d173e541eeb78cad5c81011c1bbf62d5b86b9778
++  RCTDeprecation: 1dce662386078170e119b89c1600db1b6e3d42f6
++  RCTRequired: b5a9168b680baa2cda4f6b4764d10b6e58368b25
+   RCTSwiftUI: 78ca6a66d8413ab78e24a133674b40b8c472144f
+-  RCTSwiftUIWrapper: d547076b3b5889f57e81c543ed5253b4e7bbdc63
++  RCTSwiftUIWrapper: 7ddb997cbba2447cdab73a65f6d019a30d47e352
+   RCTTypeSafety: 189f0320246cf5879b25268ad027c47f44df071c
+   React: 2de853bffdce9d79608a256892cadfdd42124fb1
+-  React-bridging: 38d151f07cbdf911cfb6722c61b6a571a101ff2c
++  React-bridging: f6a560fb300d3ed0530b141e98082b20705c33b1
+   React-callinvoker: 33c0c2c46a808f55ef5a2927fa373977a334ea3e
+-  React-Core: 48305724ff82e5922efc52bf8d0e713fbf84be5a
+-  React-Core-prebuilt: cd44efd12c9bfad37c194372a6d3a18a6a6d5c00
+-  React-CoreModules: a190415306d55fbe58fb3d8eb045c0e46c5c8437
+-  React-cxxreact: 2ed666fa84fbcda80286da0c2fd6ad8636c7e9d0
++  React-Core: a85e5b125475d5d744af9614165ddb0944b1f86d
++  React-Core-prebuilt: d02240839df49bdfe03148fae0a647aaf7288d53
++  React-CoreModules: 6bc28ab7a1b0450fe502b38b1ba6323db9f2a472
++  React-cxxreact: cc133718b2f46a384b4ffafda73c87e8de23eab2
+   React-cxxstableapi: 9729effdd0475c76a2e3191caa1c2b1da7f1fb49
+   React-debug: e574172d704d443f7e63df058119c568fe9e654e
+-  React-defaultsnativemodule: f444535282eae280e57c738304f3d87ff0a55c58
+-  React-domnativemodule: 8f2e26916b745ecfca2e60cd7b43ab9098bcb573
+-  React-Fabric: 94fcef13d6ec6407658bbdb35ec1aaa19d5d7e9c
+-  React-FabricComponents: 2d0cba6c397c07e8134679663795003d8faf82fe
+-  React-FabricImage: 12dfdb3f0428d2823ae2f824871338121b2f2680
+-  React-featureflags: ca8ef7bce79e5ec74e59f60a2283afbf089d1f13
+-  React-featureflagsnativemodule: ecdcd9222c522942ff71eb1052c51c572724e92e
+-  React-graphics: 6226ab82d32cd0b2b520eba94c254fc99b3fb28c
+-  React-hermes: f1043e16098d7e31cb55faa28494d9c3dec782f3
+-  React-idlecallbacksnativemodule: 48f55a007b961ca9da3504505eb028b08c517164
+-  React-ImageManager: 57892679dfe6a27700c31366db759daee14069bc
+-  React-intersectionobservernativemodule: a65f694f9bcc819cdff4dc83e16cfd99e3e3b8f1
+-  React-jserrorhandler: 25a50a032142b662a54d27602ecefe479bd7177c
+-  React-jsi: cd9cf66cfffee23062dbd4b7ceca27f6294adfc8
+-  React-jsiexecutor: 834be45f4c635f93cc5c0137f5db62d5297b7d7f
+-  React-jsinspector: 77883eea8b1e1cf8533065249d8abd83a159c1d3
+-  React-jsinspectorcdp: daefa3536553785e8ab9e272e6f315c07b2068d8
+-  React-jsinspectornetwork: a26b60816958690b735cb7d21d06b34ea3f9e329
+-  React-jsinspectortracing: a5bd1dc728f6f4e0ea24b6ee9938dc8fd0d5310c
+-  React-jsitooling: 5650af63ae50717cfdf3a797c45ee332d92b3e2c
+-  React-jsitracing: 889f7cd3a27abb74c9209f48dfaea7b2458b6e2f
+-  React-logger: 8ecf7242442a7e222a636d24ac9c56ea948fd455
+-  React-Mapbuffer: 8c1898265f1ac21bd7e3c9afca8440ba2adb8753
+-  React-microtasksnativemodule: 04833b425e5e7381ef5ab1b15be3f74c05632448
+-  React-mutationobservernativemodule: eac010f6dcd8fa461aa3d75db3a8f2ec6bcb8fbd
+-  react-native-safe-area-context: ffc410c82563bbd543724530896a52bce3a3cbd8
+-  react-native-webview: 536ae64a11703208850c306e9fa013ee87205767
+-  React-NativeModulesApple: adb1dd8361dff80e9f6652fb3fdbf033cfbe2a89
+-  React-networking: cd4507ec02cd4cbc432eed014ef5c49a874d8d43
++  React-defaultsnativemodule: df8c2fdf799212b695a0536d34b23d254444940d
++  React-domnativemodule: 4007a33672a79a7272b2a3e276775fb4c4abf283
++  React-Fabric: cab80f42b0522610ef397bc8d9c79b3a3ae2a994
++  React-FabricComponents: 6006ae67f0c2bfe13c1561e093d0011e67a30a32
++  React-FabricImage: 1bf3533224685241dd1cdefb54b46a984cc373b4
++  React-featureflags: b876f2a94f5e30c08fecf75b01411ac29710ac5a
++  React-featureflagsnativemodule: 087c98c1c7c79207bef7463a2ba114a91d58803c
++  React-graphics: 42a27e765e32f4522ceeada8a726ab797af0c0a1
++  React-hermes: d07a60a7b642f06c5dd65998998677074cd7e2d7
++  React-idlecallbacksnativemodule: 3bba1a0aaf4df0b37d450aeffce9ecd4b3d77d33
++  React-ImageManager: 2636ac7d4cb110cf9c0b76822d2842a45ea8d7db
++  React-intersectionobservernativemodule: a9b7b1f774e72b8889678ddc53539149d82a1cc6
++  React-jserrorhandler: bdd2970bf07fb736876f77638a67ab65a47bfcba
++  React-jsi: ef4818b4098ffe8ca8e2ff414615c8d5a3fde3bf
++  React-jsiexecutor: ae34be528c2c002e9e7e515889f020117c0dce23
++  React-jsinspector: 19216ee0b0586a65794bb0895c3a4e80fd6dd060
++  React-jsinspectorcdp: a7eded46c363dcd846dd98609ff2b13ea04c45ec
++  React-jsinspectornetwork: 7ccf59b4994c858fdc985dd5dd83117cf4d3f593
++  React-jsinspectortracing: 0315d0c185509f1aa068ca24f2d9bf12ff172c6e
++  React-jsitooling: 106604022e370a4d3bf10f8408403e09385a4bd3
++  React-jsitracing: 711713307993347ee8ce3a2a6697fb41735fd8b6
++  React-logger: 17fba47610dd5a3821fe2825b3c88fdbe9e07da4
++  React-Mapbuffer: 574f624316563103a8d12781d03f872f943bb89c
++  React-microtasksnativemodule: af29e7d34f2c6f6c035cfb5a6a27b8be6a3182c6
++  React-mutationobservernativemodule: d43fab416e6059dc34ca9f4c420d74c797ff1ccb
++  react-native-safe-area-context: 4f25a679caee400840cb0f9daf21df173dd2fe68
++  react-native-webview: 78217653851f507fae8c56efc04198ccd6917a62
++  React-NativeModulesApple: 885f4cd7626a1ffe20e0dcd23ef8528f415795d3
++  React-networking: a5e9c1939d8ee9146a34e53b571f479807c3d94e
+   React-oscompat: 3175a287dd7175d1a20fdce5048a4b9e11f4b915
+-  React-perflogger: 50bffa76f6e8d101e1e324d06cbbbf1fd9afcf06
+-  React-performancecdpmetrics: 9a763a7c7d378bce20588587dfd282fe63c66074
+-  React-performancetimeline: 26eee3d65722f124a1838b11f0cbe41a8e3109cc
++  React-perflogger: f42acd1aef5eda2157ac473b7e4f562b097eeffe
++  React-performancecdpmetrics: 34302094b2c3726c14ed6806e32d065621389ccc
++  React-performancetimeline: 7cb06bccba6dfc964be0c16138ab54dacc60893f
+   React-RCTActionSheet: eae121cc5c15015e5adf24fe863f2a31895a2411
+-  React-RCTAnimatedModuleProvider: 24721e9467537b981b1a4b96ebf384a9324c80c5
+-  React-RCTAnimation: 8d988bbf7585d660d79027933a3c4976a26a8496
+-  React-RCTAppDelegate: da272f46f8f23ce42ddf5eeeca740af5cd503a2c
+-  React-RCTBlob: e0b7c51bec9b327e34eebb356af5fb5504a401b7
+-  React-RCTFabric: 2d3c788f9cac0cf0be2f6db39d2df2e576a2a6d6
+-  React-RCTFBReactNativeSpec: 37b2407742f3a9202b694b0c68355fcad60faf14
+-  React-RCTImage: 5c0afa67274b21518491935a895d427c6530c7a6
+-  React-RCTLinking: bf7d1245f38e5df7432fad0c18caf4d171c2832c
+-  React-RCTNetwork: 0f1ca5f4182b133a62248983a100a202275937de
+-  React-RCTRuntime: 7adbf03a4ac5d66fc0953d4fbc7f93425662dc82
+-  React-RCTSettings: 7c7387e52b838cfeb49c8c8049223a72b2ebce88
+-  React-RCTText: 10d157fe52d742fcdec5adae67e161b530fc7a57
+-  React-RCTVibration: a19a6e696173d014e9228fa16b003f9afa1b14dc
++  React-RCTAnimatedModuleProvider: c66bdce02929e5c8e9b158256d59904943c09043
++  React-RCTAnimation: 1ed2b0d9e955b26896eefb7eed0e402e6801d1a2
++  React-RCTAppDelegate: 1f50b1d642a0152bd7f3d07ac0074cb40c8668a9
++  React-RCTBlob: 7e7aa3a79aa98fb9351a3eaf4bc405242b45ab5b
++  React-RCTFabric: d68fb0b8998151bf37bd06aaeb681af40b11348d
++  React-RCTFBReactNativeSpec: 459f8593fc3ebf4b2cea830f9088c47d9ed32b5b
++  React-RCTImage: ed521f108a7396a54421a512606138bb8abe2486
++  React-RCTLinking: de1c5bf6cdc0e369c9f48f661ff31b05ac98fda2
++  React-RCTNetwork: 320d4b1090631c7481c68a77f07f44f8d49dd7d2
++  React-RCTRuntime: 79cc5abf548209975237bcd97153cab0bbf818da
++  React-RCTSettings: f0538b65b944ae9b2858f7a871cd87ec1bd8a9f8
++  React-RCTText: 9e02a4520b1c8199bb376712d7df810a593ebea1
++  React-RCTVibration: 9d32bdf22b2cb00352aec28fa6a8138514771b4e
+   React-rendererconsistency: 0a8098bda4560b7b85be919e12c3ba4c4f80722e
+-  React-renderercss: 423e49798490d94a9d593dd7419179dc2277ebaf
+-  React-rendererdebug: 74a3264282b3e25cdc69aebdc88999dde35da458
+-  React-RuntimeApple: ada91f5f86f517bfd33da4c14cd128ef4fd315b2
+-  React-RuntimeCore: c915ab1da19acaf48e949c6f865992b60df0653f
+-  React-runtimeexecutor: 18f178b64782cfd841451c847467173981ea0cea
+-  React-RuntimeHermes: 8b9bf368c00c0af13b51a62add70b5075ceb08de
+-  React-runtimescheduler: e5a7a1d2661722c9e0fa7474a32eea9e1d95dbed
+-  React-timing: 3f3b97551e78c98bbf666710247658976b1844ba
+-  React-utils: 616958fbcdfc066df634c59d21948cd0f386a2d0
+-  React-viewtransitionnativemodule: 5170118f502bedac6bba2799bc3e8a5f73e94d38
+-  React-webperformancenativemodule: dda24c58337e22a47172749161b177bdc1733178
+-  ReactAppDependencyProvider: 3949ea6b2df0d96295128aae79f068cb6c5f81dc
+-  ReactCodegen: 40dc327d25761b85da0e2f23db686433e56aee42
+-  ReactCommon: 749169e12aa3461a3df3656a00e48dbe0456b2d6
++  React-renderercss: 70b6b1e24c4169fb16b65af9f9c816f881a9397d
++  React-rendererdebug: 6a10f8e37413df469e7ceec59514a388f086b029
++  React-RuntimeApple: d84e2a513e8306dc1b337cc80cadbbe7e1eb030d
++  React-RuntimeCore: 3cf30df5617b61a0191aef0406fe39a36d9b507f
++  React-runtimeexecutor: 1b3688b48f7aeb1fa3a841bc78f6b2d0d9484f79
++  React-RuntimeHermes: 7f37f8bb9dd75aa71032d7dbf0d5e2b61e87d443
++  React-runtimescheduler: 2fd242b90da3a95b4d07fd7ef640dffa7594724c
++  React-timing: 8b46a50a14e476c82754df7c99fe4cdf5a4da790
++  React-utils: abe885d5ac69bcf7e4ca45be2005906bb112ff66
++  React-viewtransitionnativemodule: 4efffc1f835b85ea2bdb1205baa07eeb4e0ebe83
++  React-webperformancenativemodule: 2caa33504c064a19f1a84721d431e5e4320dfead
++  ReactAppDependencyProvider: 531dee09fa5ac21ef8a236a0c4767c3b2f9db977
++  ReactCodegen: c757143d7382bae30f2b9a3a25fc4ef8c062e063
++  ReactCommon: 7d2d036b7250e66dce71d19f47160d4b31fbb92a
+   ReactNativeDependencies: 94c922c39e0e6150ee9ad05e2ca1946e0ef55783
+-  ReactNativeHost: e82ab0e79ac520f8621f931da920a367ec7cabcd
+-  ReactTestApp-DevSupport: 7f7f5ea85b50eaba4e7bfd68c2bbabd30a133aa9
++  ReactNativeHost: 58ae66c41ef7631ac7dcf45336bf55f07cb51c97
++  ReactTestApp-DevSupport: 560957f0ec266b037e21c110760243fb266fcd77
+   ReactTestApp-Resources: 49fb7249af8203b9c74fd85de8c6f5bbb77a41df
+-  RNCAsyncStorage: e1d7ae1d3c57e10a41c95346caf5ae4eb6ec87e0
+-  RNCPicker: 9cba90c2c940e048f38b4f9ccc6fef5faa4bc802
+-  RNScreens: 4bac14b997bcf160be0a967bfdae27956847f289
+-  SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
+-  stripe-react-native: a0a595e7d6228d042e4847870bfdd2d03d4d6981
+-  Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
++  RNCAsyncStorage: 4cc53ac24df9fcf45de3ae71061c74a0e914b0b5
++  RNCPicker: d163ed056a7da1c128b95356ce10d1ae01e35782
++  RNKeychain: 172e0057e43ca3432c0f053e0c28780911616143
++  RNScreens: 8969dc9894d3f62e794ea430cba00c44c96eb84d
++  SocketRocket: d57b1af80c029e12a75cd9b218287c67381e4593
++  stripe-react-native: bf744cdb2200e28a8c2a04a7c509cb252db0fccf
++  Yoga: 58b502c52b14ad3c4468805d461fc37d275c2a42
+ 
+ PODFILE CHECKSUM: 902b42ad7601f2072111721336750008637510fc
+ 
+diff --git a/ios/NewArch/ConnectContentInsetComponentView.h b/ios/NewArch/ConnectContentInsetComponentView.h
+new file mode 100644
+index 00000000..e24283b6
+--- /dev/null
++++ b/ios/NewArch/ConnectContentInsetComponentView.h
+@@ -0,0 +1,11 @@
++#import <UIKit/UIKit.h>
++#import <React/RCTViewComponentView.h>
++
++NS_ASSUME_NONNULL_BEGIN
++
++/// Reports how far the web view inside it moves its content down, or its own top safe area inset until there is one.
++@interface ConnectContentInsetComponentView : RCTViewComponentView
++
++@end
++
++NS_ASSUME_NONNULL_END
+diff --git a/ios/NewArch/ConnectContentInsetComponentView.mm b/ios/NewArch/ConnectContentInsetComponentView.mm
+new file mode 100644
+index 00000000..5ff18033
+--- /dev/null
++++ b/ios/NewArch/ConnectContentInsetComponentView.mm
+@@ -0,0 +1,134 @@
++#import "ConnectContentInsetComponentView.h"
++
++#import <react/renderer/components/rnstripe/ComponentDescriptors.h>
++#import <react/renderer/components/rnstripe/EventEmitters.h>
++#import <react/renderer/components/rnstripe/Props.h>
++#import <react/renderer/components/rnstripe/RCTComponentViewHelpers.h>
++
++#import <React/RCTFabricComponentsPlugins.h>
++#import <WebKit/WebKit.h>
++
++using namespace facebook::react;
++
++@interface ConnectContentInsetComponentView () <RCTStripeConnectContentInsetViewViewProtocol>
++@end
++
++@implementation ConnectContentInsetComponentView {
++  CGFloat _reportedTop;
++  BOOL _isReportScheduled;
++}
++
++// Needed because of this: https://github.com/facebook/react-native/pull/37274
+++ (void)load
++{
++  [super load];
++}
++
++- (instancetype)initWithFrame:(CGRect)frame
++{
++  if (self = [super initWithFrame:frame]) {
++    static const auto defaultProps = std::make_shared<const StripeConnectContentInsetViewProps>();
++    _props = defaultProps;
++    _reportedTop = -1;
++  }
++
++  return self;
++}
++
++- (void)safeAreaInsetsDidChange
++{
++  [super safeAreaInsetsDidChange];
++  [self reportContentInset];
++}
++
++- (void)layoutSubviews
++{
++  [super layoutSubviews];
++  [self reportContentInset];
++}
++
++- (void)didMoveToWindow
++{
++  [super didMoveToWindow];
++  [self reportContentInset];
++}
++
++- (void)updateEventEmitter:(const EventEmitter::Shared &)eventEmitter
++{
++  [super updateEventEmitter:eventEmitter];
++  // The first inset can arrive before React has an event emitter to send it with.
++  _reportedTop = -1;
++  [self reportContentInset];
++}
++
++- (void)prepareForRecycle
++{
++  [super prepareForRecycle];
++  _reportedTop = -1;
++}
++
++- (void)reportContentInset
++{
++  // A view that just moved into a window gets its view controller's safe area a moment later, so wait for it.
++  if (_isReportScheduled) {
++    return;
++  }
++  _isReportScheduled = YES;
++  __weak __typeof(self) weakSelf = self;
++  dispatch_async(dispatch_get_main_queue(), ^{
++    __typeof(self) strongSelf = weakSelf;
++    if (!strongSelf) {
++      return;
++    }
++    strongSelf->_isReportScheduled = NO;
++    [strongSelf sendContentInset];
++  });
++}
++
++- (void)sendContentInset
++{
++  // Outside a window the inset is always zero, which would put the spinner too high for a frame.
++  if (!_eventEmitter || !self.window) {
++    return;
++  }
++  // A web view that insets its scroll view moves the page down itself. Otherwise the page gets the safe area and
++  // lays itself out below it, which this view knows before the web view does.
++  WKWebView *webView = [self findWebViewIn:self];
++  CGFloat scrollInset = webView ? webView.scrollView.adjustedContentInset.top : 0;
++  CGFloat webViewTop = webView ? [webView convertPoint:CGPointZero toView:self].y : 0;
++  CGFloat top = scrollInset > 0 ? webViewTop + scrollInset : MAX(webViewTop, self.safeAreaInsets.top);
++  if (top == _reportedTop) {
++    return;
++  }
++  _reportedTop = top;
++  StripeConnectContentInsetViewEventEmitter::OnContentInsetChange event = {.top = top};
++  std::static_pointer_cast<const StripeConnectContentInsetViewEventEmitter>(_eventEmitter)
++      ->onContentInsetChange(std::move(event));
++}
++
++// The web view's own inset is what moves Connect.js's content, and can differ from this view's safe area.
++- (nullable WKWebView *)findWebViewIn:(UIView *)view
++{
++  for (UIView *subview in view.subviews) {
++    if ([subview isKindOfClass:WKWebView.class]) {
++      return (WKWebView *)subview;
++    }
++    WKWebView *webView = [self findWebViewIn:subview];
++    if (webView) {
++      return webView;
++    }
++  }
++  return nil;
++}
++
+++ (ComponentDescriptorProvider)componentDescriptorProvider
++{
++  return concreteComponentDescriptorProvider<StripeConnectContentInsetViewComponentDescriptor>();
++}
++
++@end
++
++Class<RCTComponentViewProtocol> StripeConnectContentInsetViewCls(void)
++{
++  return ConnectContentInsetComponentView.class;
++}
+diff --git a/ios/StripeSdkImpl.swift b/ios/StripeSdkImpl.swift
+index dbc7bcbf..77d5302b 100644
+--- a/ios/StripeSdkImpl.swift
++++ b/ios/StripeSdkImpl.swift
+@@ -2207,6 +2207,14 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
+             completion(false)
+             return
+         }
++        // The root can't present while a modal or inline sheet is open, so use the top-most view controller.
++        let presenter = findViewControllerPresenter(from: rootViewController)
++        // UIKit drops these presentations without calling back, which would leave the promise pending.
++        guard !presenter.isBeingDismissed, !presenter.isBeingPresented, presenter.viewIfLoaded?.window != nil else {
++            try? FileManager.default.removeItem(at: fileURL)
++            completion(false)
++            return
++        }
+ 
+         let activityVC = UIActivityViewController(
+             activityItems: [fileURL],
+@@ -2215,10 +2223,10 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
+ 
+         // iPad support
+         if let popover = activityVC.popoverPresentationController {
+-            popover.sourceView = rootViewController.view
++            popover.sourceView = presenter.view
+             popover.sourceRect = CGRect(
+-                x: rootViewController.view.bounds.midX,
+-                y: rootViewController.view.bounds.midY,
++                x: presenter.view.bounds.midX,
++                y: presenter.view.bounds.midY,
+                 width: 0,
+                 height: 0
+             )
+@@ -2231,7 +2239,7 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
+             completion(completed)
+         }
+ 
+-        rootViewController.present(activityVC, animated: true)
++        presenter.present(activityVC, animated: true)
+     }
+ 
+     public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+diff --git a/package.json b/package.json
+index 4fe34eb5..a3ff0ec9 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/stripe-react-native",
+-  "version": "0.87.0",
++  "version": "0.88.0",
+   "author": "Stripe",
+   "description": "Stripe SDK for React Native",
+   "main": "lib/commonjs/index",
+@@ -216,7 +216,8 @@
+         "CheckoutExpressCheckoutElementView": "CheckoutExpressCheckoutElementViewComponentView",
+         "NavigationBar": "NavigationBarComponentView",
+         "StripeContainer": "StripeContainerComponentView",
+-        "StripeConnectInlineHost": "ConnectInlineHostComponentView"
++        "StripeConnectInlineHost": "ConnectInlineHostComponentView",
++        "StripeConnectContentInsetView": "ConnectContentInsetComponentView"
+       }
+     },
+     "name": "rnstripe",
+diff --git a/scripts/run-maestro-tests b/scripts/run-maestro-tests
+index d0b80da3..169935c4 100644
+--- a/scripts/run-maestro-tests
++++ b/scripts/run-maestro-tests
+@@ -149,6 +149,12 @@ for file in $allTestFiles
+ do
+   testName=$(basename "${file%.*}")
+ 
++  # Temporarily disabled.
++  if [[ "$testName" == *"financial-connections"* ]]; then
++    echo "Skipping ${file} (temporarily disabled due to incident er-hill-net)"
++    continue
++  fi
++
+   # Shard filter: only run files where (idx % SHARD_COUNT) == SHARD_INDEX
+   if [ -n "$SHARD_COUNT" ]; then
+     mod=$(( idx % SHARD_COUNT ))
+diff --git a/src/connect/Components.tsx b/src/connect/Components.tsx
+index 09b50ef3..553b8596 100644
+--- a/src/connect/Components.tsx
++++ b/src/connect/Components.tsx
+@@ -1,6 +1,5 @@
+ import React, { useCallback, useMemo, useState } from 'react';
+ import {
+-  ActivityIndicator,
+   Modal,
+   Platform,
+   SafeAreaView,
+@@ -11,7 +10,6 @@ import {
+ } from 'react-native';
+ import type {
+   CollectionOptions,
+-  LoaderStart,
+   PaymentsListDefaultFilters,
+   StepChange,
+ } from './connectTypes';
+@@ -104,7 +102,6 @@ export function ConnectAccountOnboarding({
+     };
+ 
+   const [visible, setVisible] = useState(true);
+-  const [loading, setLoading] = useState(true);
+   const { appearance } = useConnectComponents();
+ 
+   // Extract colors from appearance
+@@ -112,10 +109,6 @@ export function ConnectAccountOnboarding({
+     return appearance?.variables?.colorBackground || '#FFFFFF';
+   }, [appearance]);
+ 
+-  const loadingIndicatorColor = useMemo(() => {
+-    return appearance?.variables?.colorSecondaryText || '#888888';
+-  }, [appearance]);
+-
+   const componentProps = useMemo(() => {
+     return {
+       setFullTermsOfServiceUrl: fullTermsOfServiceUrl,
+@@ -151,16 +144,6 @@ export function ConnectAccountOnboarding({
+     };
+   }, [onExitCallback, onStepChange, onAuthChallengeRequired]);
+ 
+-  const onLoaderStartCallback = useCallback(
+-    (event: LoaderStart) => {
+-      setLoading(false);
+-      if (onLoaderStart) {
+-        onLoaderStart(event);
+-      }
+-    },
+-    [onLoaderStart]
+-  );
+-
+   const { width, height } = useWindowDimensions();
+ 
+   const containerStyle = useMemo(
+@@ -178,17 +161,10 @@ export function ConnectAccountOnboarding({
+         onExitAction={onExitCallback}
+         style={containerStyle}
+       >
+-        {loading ? (
+-          <ActivityIndicator
+-            size="large"
+-            color={loadingIndicatorColor}
+-            style={styles.iosActivityIndicator}
+-          />
+-        ) : null}
+         <EmbeddedComponent
+           component="account-onboarding"
+           componentProps={componentProps}
+-          onLoaderStart={onLoaderStartCallback}
++          onLoaderStart={onLoaderStart}
+           onLoadError={onLoadError}
+           onPageDidLoad={onPageDidLoad}
+           callbacks={callbacks}
+@@ -220,17 +196,10 @@ export function ConnectAccountOnboarding({
+           />
+         </View>
+         <View style={styles.onboardingWrapper}>
+-          {loading ? (
+-            <ActivityIndicator
+-              size="large"
+-              color={loadingIndicatorColor}
+-              style={styles.activityIndicator}
+-            />
+-          ) : null}
+           <EmbeddedComponent
+             component="account-onboarding"
+             componentProps={componentProps}
+-            onLoaderStart={onLoaderStartCallback}
++            onLoaderStart={onLoaderStart}
+             onLoadError={onLoadError}
+             onPageDidLoad={onPageDidLoad}
+             callbacks={callbacks}
+@@ -387,20 +356,6 @@ const styles = StyleSheet.create({
+   flex1: {
+     flex: 1,
+   },
+-  activityIndicator: {
+-    zIndex: 1,
+-    position: 'absolute',
+-    left: 0,
+-    right: 0,
+-    top: 48,
+-  },
+-  iosActivityIndicator: {
+-    zIndex: 1,
+-    position: 'absolute',
+-    left: 0,
+-    right: 0,
+-    top: 160,
+-  },
+   onboardingWrapper: {
+     position: 'relative',
+     flex: 1,
+diff --git a/src/connect/ConnectLoadingIndicator.tsx b/src/connect/ConnectLoadingIndicator.tsx
+new file mode 100644
+index 00000000..80a858b1
+--- /dev/null
++++ b/src/connect/ConnectLoadingIndicator.tsx
+@@ -0,0 +1,130 @@
++import React, { useLayoutEffect, useMemo, useRef } from 'react';
++import { Animated, Easing, StyleSheet, View } from 'react-native';
++import type { StyleProp, ViewStyle } from 'react-native';
++
++const SIZE = 24;
++const RING_SIZE = 22;
++const STROKE_WIDTH = 1.7;
++const MILLIS_PER_ROTATION = 700;
++// The arc runs clockwise from START_DEGREES to END_DEGREES, measured clockwise from 3 o'clock.
++const START_DEGREES = -140.7;
++const END_DEGREES = 90;
++
++/**
++ * The spinner Connect.js shows while it loads, so the SDK's spinner hands off to it without a visible change.
++ * Like Connect.js, it starts at an angle taken from the current time, so a spinner that replaces another one
++ * continues the same motion.
++ */
++export function ConnectLoadingIndicator({
++  color,
++  hidden = false,
++  style,
++}: {
++  color: string;
++  /** Removes the spinner in the same frame Connect.js shows its own loading state */
++  hidden?: boolean;
++  style?: StyleProp<ViewStyle>;
++}) {
++  // In turns, so a value of 1.25 is a quarter turn past the starting point.
++  const rotation = useRef(new Animated.Value(0)).current;
++
++  const rotate = useMemo(
++    () =>
++      rotation.interpolate({
++        inputRange: [0, 2],
++        outputRange: ['0deg', '720deg'],
++      }),
++    [rotation]
++  );
++
++  useLayoutEffect(() => {
++    // Read the clock as the animation starts, not at render, so it doesn't trail Connect.js's spinner.
++    const startTurn = (Date.now() % MILLIS_PER_ROTATION) / MILLIS_PER_ROTATION;
++    rotation.setValue(startTurn);
++    const animation = Animated.loop(
++      Animated.timing(rotation, {
++        toValue: startTurn + 1,
++        duration: MILLIS_PER_ROTATION,
++        easing: Easing.linear,
++        useNativeDriver: true,
++      })
++    );
++    animation.start();
++    return () => animation.stop();
++  }, [rotation]);
++
++  if (hidden) return null;
++
++  const halfRing = { borderTopColor: color, borderRightColor: color };
++  return (
++    <View
++      accessibilityRole="progressbar"
++      pointerEvents="none"
++      style={[styles.container, style]}
++    >
++      <Animated.View style={[styles.spinner, { transform: [{ rotate }] }]}>
++        <View
++          style={[styles.halfRing, halfRing, rotated(START_DEGREES + 135)]}
++        />
++        <View style={[styles.halfRing, halfRing, rotated(END_DEGREES - 45)]} />
++        <View
++          style={[
++            styles.cap,
++            capPosition(START_DEGREES),
++            { backgroundColor: color },
++          ]}
++        />
++        <View
++          style={[
++            styles.cap,
++            capPosition(END_DEGREES),
++            { backgroundColor: color },
++          ]}
++        />
++      </Animated.View>
++    </View>
++  );
++}
++
++const rotated = (degrees: number) => ({
++  transform: [{ rotate: `${degrees}deg` }],
++});
++
++const capPosition = (degrees: number) => {
++  const radius = (RING_SIZE - STROKE_WIDTH) / 2;
++  const radians = (degrees * Math.PI) / 180;
++  return {
++    left: SIZE / 2 + radius * Math.cos(radians) - STROKE_WIDTH / 2,
++    top: SIZE / 2 + radius * Math.sin(radians) - STROKE_WIDTH / 2,
++  };
++};
++
++const styles = StyleSheet.create({
++  container: {
++    position: 'absolute',
++    left: 0,
++    right: 0,
++    alignItems: 'center',
++  },
++  spinner: {
++    width: SIZE,
++    height: SIZE,
++  },
++  // A ring with only its top and right borders drawn covers half a turn, from -135° to 45°.
++  halfRing: {
++    position: 'absolute',
++    left: (SIZE - RING_SIZE) / 2,
++    top: (SIZE - RING_SIZE) / 2,
++    width: RING_SIZE,
++    height: RING_SIZE,
++    borderRadius: RING_SIZE / 2,
++    borderWidth: STROKE_WIDTH,
++    borderColor: 'transparent',
++  },
++  cap: {
++    position: 'absolute',
++    width: STROKE_WIDTH,
++    height: STROKE_WIDTH,
++    borderRadius: STROKE_WIDTH / 2,
++  },
++});
+diff --git a/src/connect/EmbeddedComponent.tsx b/src/connect/EmbeddedComponent.tsx
+index 3dd7c720..b6288eb4 100644
+--- a/src/connect/EmbeddedComponent.tsx
++++ b/src/connect/EmbeddedComponent.tsx
+@@ -8,7 +8,6 @@ import React, {
+   type RefAttributes,
+ } from 'react';
+ import {
+-  ActivityIndicator,
+   AppState,
+   Linking,
+   Platform,
+@@ -28,6 +27,7 @@ import pjson from '../../package.json';
+ import NativeStripeSdk from '../specs/NativeStripeSdkModule';
+ import { addListener } from '../events';
+ import { useConnectComponents } from './ConnectComponentsProvider';
++import { ConnectLoadingIndicator } from './ConnectLoadingIndicator';
+ import type {
+   LoadError,
+   LoaderStart,
+@@ -41,6 +41,7 @@ import {
+   wrapperDocumentCondition,
+ } from './injectedObjectScript';
+ import { createBridgeToken, isRecord, unwrapBridgeMessage } from './bridgeAuth';
++import NativeConnectContentInsetView from '../specs/NativeConnectContentInsetView';
+ import NativeConnectInlineHost, {
+   Commands as ConnectInlineHostCommands,
+   type AttachEvent,
+@@ -110,7 +111,7 @@ const PRODUCTION_STRIPE_HOSTS = [
+   'verify.stripe.com',
+ ];
+ const DEVELOPMENT_STRIPE_HOSTS = DEVELOPMENT_MODE
+-  ? ['10.0.2.2:3001', 'localhost:3001']
++  ? ['10.0.2.2:3001', 'localhost:3001', '127.0.0.1:3001']
+   : [];
+ const ALLOWED_STRIPE_HOSTS = [
+   ...PRODUCTION_STRIPE_HOSTS,
+@@ -126,12 +127,18 @@ export interface CommonComponentProps {
+   style?: StyleProp<ViewStyle>;
+ }
+ 
++// Connect.js's loading state pads its spinner 48px below the top of its content.
++const LOADING_INDICATOR_BELOW_CONTENT = 48;
++// How long the spinner waits for the native view to report where the content starts. Android's dialog windows
++// get their insets a few hundred milliseconds after they open.
++const CONTENT_INSET_WAIT_MILLIS = 500;
++
+ const styles = StyleSheet.create({
++  fill: {
++    flex: 1,
++  },
+   loadingIndicatorContainer: {
+     position: 'absolute',
+-    flex: 1,
+-    justifyContent: 'center',
+-    alignItems: 'center',
+     height: '100%',
+     width: '100%',
+   },
+@@ -211,6 +218,9 @@ type EmbeddedComponentProps = CommonComponentProps & {
+   // Inline components size themselves to their content and open their dialogs in native sheets.
+   inline?: boolean;
+   onContentHeightChange?: (height: number) => void;
++
++  // Overrides where the SDK's loading spinner goes, which otherwise lines up with Connect.js's.
++  loadingIndicatorTop?: number;
+ };
+ 
+ type StripeConnectInitParamsInternal = StripeConnectInitParams & {
+@@ -290,17 +300,11 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+ 
+   // Android deep link polling mechanism (Android-only)
+   //
+-  // PROBLEM: On Android, completing auth in Custom Tabs causes a stripe-connect:// deep link
+-  // that gets broadcast to React Native's Linking module, which triggers Expo Router and
+-  // dismisses the current screen.
+-  //
+-  // SOLUTION: This polling mechanism intercepts the deep link before Expo Router receives it:
+-  // 1. MainActivity.onNewIntent() captures stripe-connect:// URLs and stores them
+-  // 2. This effect polls for pending URLs while auth is active
+-  // 3. URLs are processed directly and never broadcast to Expo Router
+-  // 4. Deduplication prevents the same URL from being processed twice
+-  //
+-  // This preserves the navigation stack and prevents unwanted screen dismissals.
++  // On Android, completing auth in Custom Tabs returns to the app via a
++  // stripe-connect://<applicationId> deep link. StripeConnectDeepLinkInterceptorActivity
++  // stores it natively, so it never reaches React Native's Linking module (and Expo Router).
++  // This effect polls for stored URLs while an auth session is pending, completes the
++  // session with the URL, and skips URLs it has already handled.
+   useEffect(() => {
+     if (Platform.OS !== 'android') return;
+ 
+@@ -425,8 +429,29 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+     style,
+     inline = false,
+     onContentHeightChange,
++    loadingIndicatorTop,
+   } = props;
+ 
++  const [hasLoaderStarted, setHasLoaderStarted] = useState(false);
++  const [hasPageFailedToLoad, setHasPageFailedToLoad] = useState(false);
++  const [contentInsetTop, setContentInsetTop] = useState<number>();
++  const [hasContentInsetWaitEnded, setHasContentInsetWaitEnded] =
++    useState(false);
++  useEffect(() => {
++    const timeout = setTimeout(
++      () => setHasContentInsetWaitEnded(true),
++      CONTENT_INSET_WAIT_MILLIS
++    );
++    return () => clearTimeout(timeout);
++  }, []);
++  const contentTop =
++    contentInsetTop ?? (hasContentInsetWaitEnded ? 0 : undefined);
++  const resolvedLoadingIndicatorTop =
++    loadingIndicatorTop ??
++    (contentTop === undefined
++      ? undefined
++      : contentTop + LOADING_INDICATOR_BELOW_CONTENT);
++
+   // Initialize component analytics client
+   const componentAnalytics = useMemo(
+     () =>
+@@ -450,6 +475,7 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+     platformIdOverride: overrides?.platformId,
+     apiKeyOverride: overrides?.apiKey,
+     livemodeOverride: overrides?.livemode,
++    mobileInline: inline || undefined,
+   };
+ 
+   const hash = Object.entries(hashParams)
+@@ -822,10 +848,22 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+           cleanup,
+         };
+ 
+-        const resultPromise: Promise<FinancialConnections.TokenResult> =
+-          NativeStripeSdk.collectBankAccountToken(clientSecret, {
+-            connectedAccountId: connectedAccountId ?? undefined,
+-          });
++        const params = { connectedAccountId: connectedAccountId ?? undefined };
++        // On Android, the token flow fails when the session has no bank
++        // account token, which is the case for sessions created by Connect.
++        // Use the session flow instead, as the native Android Connect SDK
++        // does. It still returns the session's token when there is one.
++        const resultPromise: Promise<
++          FinancialConnections.SessionResult & {
++            token?: FinancialConnections.BankAccountToken;
++          }
++        > =
++          Platform.OS === 'android'
++            ? NativeStripeSdk.collectFinancialConnectionsAccounts(
++                clientSecret,
++                params
++              )
++            : NativeStripeSdk.collectBankAccountToken(clientSecret, params);
+ 
+         resultPromise
+           .then((result) => {
+@@ -900,8 +938,10 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+         const { setter, value } = message.data;
+ 
+         if (setter === 'setOnLoaderStart') {
++          setHasLoaderStarted(true);
+           onLoaderStart?.(value as LoaderStart);
+         } else if (setter === 'setOnLoadError') {
++          setHasLoaderStarted(true);
+           onLoadError?.(value as LoadError);
+         } else {
+           // remove the 'set' prefix and lowercase the first letter
+@@ -1095,7 +1135,8 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+   );
+ 
+   const backgroundColor = appearance?.variables?.colorBackground || '#FFFFFF';
+-  const textColor = appearance?.variables?.colorText || '#000000';
++  const loadingIndicatorColor =
++    appearance?.variables?.colorSecondaryText || '#888888';
+ 
+   const mergedStyle = useMemo(
+     () => [{ backgroundColor }, style],
+@@ -1116,6 +1157,17 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+     [contentHeight]
+   );
+ 
++  // On Android the return link is addressed to the app's own package name.
++  const nativeApplicationId = useMemo(
++    () =>
++      Platform.OS === 'android'
++        ? NativeStripeSdk.getConstants().SYSTEM_INFO?.applicationId
++        : undefined,
++    []
++  );
++  const applicationId =
++    nativeApplicationId || overrides?.applicationId || undefined;
++
+   const injectedObject = useMemo(
+     () => ({
+       initParams: {
+@@ -1124,9 +1176,9 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+         fonts,
+       },
+       initComponentProps: componentProps,
+-      appInfo: { applicationId: overrides?.applicationId },
++      appInfo: { applicationId },
+     }),
+-    [appearance, locale, fonts, componentProps, overrides?.applicationId]
++    [appearance, locale, fonts, componentProps, applicationId]
+   );
+ 
+   const injectedObjectScript = useMemo(
+@@ -1140,6 +1192,37 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+     [injectedObject, bridgeToken, connectURL]
+   );
+ 
++  // Hidden until there is a position for it, which takes at most CONTENT_INSET_WAIT_MILLIS.
++  const loadingIndicator = (
++    <ConnectLoadingIndicator
++      color={loadingIndicatorColor}
++      hidden={
++        hasLoaderStarted ||
++        hasPageFailedToLoad ||
++        resolvedLoadingIndicatorTop === undefined
++      }
++      style={{ top: resolvedLoadingIndicatorTop }}
++    />
++  );
++  const onContentInsetChange = useCallback(
++    (event: { nativeEvent: { top: number } }) =>
++      setContentInsetTop(event.nativeEvent.top),
++    []
++  );
++
++  // The same container in both states, so the spinner isn't remounted when the web view arrives.
++  if (!inline && !WebViewComponent) {
++    return (
++      <NativeConnectContentInsetView
++        style={[styles.fill, { backgroundColor }]}
++        onContentInsetChange={onContentInsetChange}
++      >
++        {null}
++        {loadingIndicator}
++      </NativeConnectContentInsetView>
++    );
++  }
++
+   if (!WebViewComponent || !isInlineHostRegistered) return null;
+ 
+   const inlineWebViewProps: Partial<WebViewProps> = inline
+@@ -1156,12 +1239,15 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+       ref={ref}
+       style={inline ? inlineWebViewStyle : mergedStyle}
+       renderLoading={() => {
++        // The spinner above the web view keeps turning, so this only covers the page while it reloads.
+         return (
+-          <View style={[styles.loadingIndicatorContainer, { backgroundColor }]}>
+-            <ActivityIndicator color={textColor} />
+-          </View>
++          <View
++            style={[styles.loadingIndicatorContainer, { backgroundColor }]}
++          />
+         );
+       }}
++      // The web view shows its own error page, which the spinner shouldn't cover.
++      onError={() => setHasPageFailedToLoad(true)}
+       webviewDebuggingEnabled={DEVELOPMENT_MODE}
+       source={source}
+       userAgent={userAgent}
+@@ -1189,7 +1275,17 @@ export function EmbeddedComponent(props: EmbeddedComponentProps) {
+     />
+   );
+ 
+-  if (!inline) return webView;
++  if (!inline) {
++    return (
++      <NativeConnectContentInsetView
++        style={[styles.fill, { backgroundColor }]}
++        onContentInsetChange={onContentInsetChange}
++      >
++        {webView}
++        {loadingIndicator}
++      </NativeConnectContentInsetView>
++    );
++  }
+ 
+   return (
+     <NativeConnectInlineHost
+diff --git a/src/connect/__tests__/Components.test.tsx b/src/connect/__tests__/Components.test.tsx
+index 62c09488..7fd00e9d 100644
+--- a/src/connect/__tests__/Components.test.tsx
++++ b/src/connect/__tests__/Components.test.tsx
+@@ -116,7 +116,7 @@ describe('ConnectAccountOnboarding', () => {
+       expect(nativeView.props.visible).toBe(true);
+     });
+ 
+-    it('shows ActivityIndicator while loading', () => {
++    it('renders the native onboarding view while loading', () => {
+       const { queryByTestId } = renderComponent();
+ 
+       // Component should render without error
+diff --git a/src/connect/__tests__/EmbeddedComponent.test.tsx b/src/connect/__tests__/EmbeddedComponent.test.tsx
+index 8ff22f24..192a2895 100644
+--- a/src/connect/__tests__/EmbeddedComponent.test.tsx
++++ b/src/connect/__tests__/EmbeddedComponent.test.tsx
+@@ -1,5 +1,8 @@
+ // Mock dependencies BEFORE imports
+-import { mockCreateNativeStripeSdkMock } from '../testUtils';
++import {
++  mockCreateNativeStripeSdkMock,
++  mockNativeConstants,
++} from '../testUtils';
+ 
+ const mockInjectJavaScript = jest.fn();
+ const mockReload = jest.fn();
+@@ -48,22 +51,19 @@ jest.mock('../../specs/NativeStripeSdkModule', () =>
+     collectBankAccountToken: jest.fn(),
+     collectFinancialConnectionsAccounts: jest.fn(),
+     openAuthenticatedWebView: jest.fn(),
++    pollAndClearPendingStripeConnectUrls: jest.fn(),
++    authWebViewDeepLinkHandled: jest.fn(() => Promise.resolve()),
+     downloadAndShareFile: jest.fn(),
+   })
+ );
+ 
+ import React from 'react';
+ import { render, waitFor, act } from '@testing-library/react-native';
+-import {
+-  ActivityIndicator,
+-  AppState,
+-  Linking,
+-  Platform,
+-  StyleSheet,
+-} from 'react-native';
++import { AppState, Linking, Platform, StyleSheet } from 'react-native';
+ import 'react-native-webview';
+ import vm from 'vm';
+ import NativeStripeSdk from '../../specs/NativeStripeSdkModule';
++import { ConnectLoadingIndicator } from '../ConnectLoadingIndicator';
+ import {
+   EmbeddedComponent,
+   isAllowedStripeHost,
+@@ -196,26 +196,26 @@ describe('EmbeddedComponent', () => {
+         appearance: {
+           variables: {
+             colorBackground: '#AABBCC',
+-            colorText: '#112233',
++            colorSecondaryText: '#112233',
+           },
+         },
+       });
+ 
+       mockLoadWebView = true;
+-      renderComponent();
++      const { UNSAFE_getByType } = renderComponent();
+ 
+       await waitFor(() => {
+         expect(mockWebViewProps?.renderLoading).toEqual(expect.any(Function));
+       });
+ 
+       const loadingView = mockWebViewProps.renderLoading();
+-      const loadingIndicator = loadingView.props.children;
+ 
+       expect(StyleSheet.flatten(loadingView.props.style)).toMatchObject({
+         backgroundColor: '#AABBCC',
+       });
+-      expect(loadingIndicator.type).toBe(ActivityIndicator);
+-      expect(loadingIndicator.props.color).toBe('#112233');
++      expect(UNSAFE_getByType(ConnectLoadingIndicator).props.color).toBe(
++        '#112233'
++      );
+     });
+ 
+     it('uses fallback colors for the loading indicator', async () => {
+@@ -225,19 +225,80 @@ describe('EmbeddedComponent', () => {
+       });
+ 
+       mockLoadWebView = true;
+-      renderComponent();
++      const { UNSAFE_getByType } = renderComponent();
+ 
+       await waitFor(() => {
+         expect(mockWebViewProps?.renderLoading).toEqual(expect.any(Function));
+       });
+ 
+       const loadingView = mockWebViewProps.renderLoading();
+-      const loadingIndicator = loadingView.props.children;
+ 
+       expect(StyleSheet.flatten(loadingView.props.style)).toMatchObject({
+         backgroundColor: '#FFFFFF',
+       });
+-      expect(loadingIndicator.props.color).toBe('#000000');
++      expect(UNSAFE_getByType(ConnectLoadingIndicator).props.color).toBe(
++        '#888888'
++      );
++    });
++
++    it('shows the loading indicator until Connect.js starts its loader', async () => {
++      mockLoadWebView = true;
++      const { UNSAFE_getByType, UNSAFE_root } = renderComponent();
++      await waitFor(() => expect(webViewOnMessage).toBeDefined());
++      act(() => {
++        UNSAFE_root.findAll(
++          (node: any) => node.props.onContentInsetChange
++        )[0].props.onContentInsetChange({ nativeEvent: { top: 0 } });
++      });
++      expect(UNSAFE_getByType(ConnectLoadingIndicator).props.hidden).toBe(
++        false
++      );
++
++      await act(async () => {
++        sendBridgeMessage({
++          type: 'onSetterFunctionCalled',
++          data: { setter: 'setOnLoaderStart', value: {} },
++        });
++      });
++
++      await waitFor(() =>
++        expect(UNSAFE_getByType(ConnectLoadingIndicator).props.hidden).toBe(
++          true
++        )
++      );
++    });
++
++    it('places the loading indicator below the content inset', async () => {
++      mockLoadWebView = true;
++      const { UNSAFE_getByType, UNSAFE_root } = renderComponent();
++      await waitFor(() => expect(webViewOnMessage).toBeDefined());
++
++      act(() => {
++        UNSAFE_root.findAll(
++          (node: any) => node.props.onContentInsetChange
++        )[0].props.onContentInsetChange({
++          nativeEvent: { top: 62 },
++        });
++      });
++
++      const loadingIndicator = UNSAFE_getByType(ConnectLoadingIndicator);
++      expect(loadingIndicator.props.hidden).toBe(false);
++      expect(loadingIndicator.props.style).toEqual({ top: 110 });
++    });
++
++    it('shows the loading indicator without an inset when none arrives', async () => {
++      mockLoadWebView = true;
++      const { UNSAFE_getByType } = renderComponent();
++      await waitFor(() => expect(webViewOnMessage).toBeDefined());
++
++      await waitFor(() =>
++        expect(UNSAFE_getByType(ConnectLoadingIndicator).props.hidden).toBe(
++          false
++        )
++      );
++      expect(UNSAFE_getByType(ConnectLoadingIndicator).props.style).toEqual({
++        top: 48,
++      });
+     });
+ 
+     it('SDK version validation rejects invalid formats', () => {
+@@ -1223,6 +1284,91 @@ describe('EmbeddedComponent', () => {
+       });
+     });
+ 
++    // Makes the native module report the given application ID (or none).
++    const setNativeApplicationId = (applicationId: string | undefined) => {
++      (NativeStripeSdk.getConstants as jest.Mock).mockReturnValue({
++        ...mockNativeConstants,
++        SYSTEM_INFO: { ...mockNativeConstants.SYSTEM_INFO, applicationId },
++      });
++    };
++
++    afterEach(() => {
++      (NativeStripeSdk.getConstants as jest.Mock).mockReturnValue(
++        mockNativeConstants
++      );
++    });
++
++    const initWithOverrideApplicationId = (applicationId: string) => {
++      connectInstance = loadConnectAndInitialize({
++        ...mockInitParams,
++        overrides: { applicationId },
++      } as StripeConnectInitParams);
++    };
++
++    const injectedAppInfo = () =>
++      readInjectedObject(mockWebViewProps.injectedJavaScriptBeforeContentLoaded)
++        .appInfo;
++
++    it('injects the native application ID on android', async () => {
++      setNativeApplicationId('com.example.host');
++      await renderWithWebView('android', '13.13.0');
++
++      expect(injectedAppInfo()).toEqual({ applicationId: 'com.example.host' });
++    });
++
++    it('prefers the native application ID over the override on android', async () => {
++      setNativeApplicationId('com.example.host');
++      initWithOverrideApplicationId('com.example.other');
++      await renderWithWebView('android', '13.13.0');
++
++      expect(injectedAppInfo()).toEqual({ applicationId: 'com.example.host' });
++    });
++
++    it.each([[undefined], ['']])(
++      'falls back to the override on android when the native application ID is %p',
++      async (nativeId) => {
++        setNativeApplicationId(nativeId);
++        initWithOverrideApplicationId('com.example.other');
++        await renderWithWebView('android', '13.13.0');
++
++        expect(injectedAppInfo()).toEqual({
++          applicationId: 'com.example.other',
++        });
++      }
++    );
++
++    it.each([[undefined], ['']])(
++      'omits the application ID on android when the native one is %p and there is no override',
++      async (nativeId) => {
++        setNativeApplicationId(nativeId);
++        await renderWithWebView('android', '13.13.0');
++
++        expect(injectedAppInfo()).toEqual({});
++      }
++    );
++
++    it('keeps using the override and ignores the native ID on ios', async () => {
++      setNativeApplicationId('com.example.host');
++      initWithOverrideApplicationId('com.example.other');
++      await renderWithWebView('ios', '14.0.1');
++
++      expect(injectedAppInfo()).toEqual({ applicationId: 'com.example.other' });
++    });
++
++    it('omits the application ID on ios when there is no override', async () => {
++      setNativeApplicationId('com.example.host');
++      await renderWithWebView('ios', '14.0.1');
++
++      expect(injectedAppInfo()).toEqual({});
++    });
++
++    it('omits the application ID on android when getConstants has no SYSTEM_INFO', async () => {
++      (NativeStripeSdk.getConstants as jest.Mock).mockReturnValue({});
++      await renderWithWebView('android', '13.13.0');
++
++      expect(injectedAppInfo()).toEqual({});
++    });
++
+     it('passes the default font family in the script too', async () => {
+       await renderWithWebView('android', '13.13.0');
+ 
+@@ -1832,6 +1978,58 @@ describe('EmbeddedComponent', () => {
+       });
+     });
+ 
++    describe('on Android', () => {
++      const previousPlatform = Platform.OS;
++
++      beforeEach(() => {
++        Platform.OS = 'android' as any;
++      });
++
++      afterEach(() => {
++        Platform.OS = previousPlatform;
++      });
++
++      it('collects with the session flow and forwards its token', async () => {
++        const mockCollectBankAccountToken =
++          NativeStripeSdk.collectBankAccountToken as jest.Mock;
++        const mockCollectFinancialConnectionsAccounts =
++          NativeStripeSdk.collectFinancialConnectionsAccounts as jest.Mock;
++        mockCollectFinancialConnectionsAccounts.mockResolvedValue({
++          session: mockSession,
++          token: mockToken,
++        });
++
++        await openFinancialConnections();
++
++        expect(mockCollectFinancialConnectionsAccounts).toHaveBeenCalledWith(
++          'client_secret',
++          { connectedAccountId: 'connected_account' }
++        );
++        expect(mockCollectBankAccountToken).not.toHaveBeenCalled();
++        expect(getLastFinancialConnectionsResult()).toEqual({
++          id: 'request',
++          financialConnectionsSession: { accounts: [] },
++          token: expectedToken,
++          error: null,
++        });
++      });
++
++      it('forwards a session without a token', async () => {
++        (
++          NativeStripeSdk.collectFinancialConnectionsAccounts as jest.Mock
++        ).mockResolvedValue({ session: mockSession });
++
++        await openFinancialConnections();
++
++        expect(getLastFinancialConnectionsResult()).toEqual({
++          id: 'request',
++          financialConnectionsSession: { accounts: [] },
++          token: null,
++          error: null,
++        });
++      });
++    });
++
+     it('forwards a session-only result with a null token', async () => {
+       (NativeStripeSdk.collectBankAccountToken as jest.Mock).mockResolvedValue({
+         session: mockSession,
+@@ -2102,6 +2300,107 @@ describe('EmbeddedComponent', () => {
+     });
+   });
+ 
++  describe('Android authenticated web view return', () => {
++    const returnUrl = 'stripe-connect://com.example.app';
++    let previousPlatform: typeof Platform.OS;
++
++    beforeEach(() => {
++      jest.useFakeTimers();
++      previousPlatform = Platform.OS;
++      Platform.OS = 'android' as any;
++    });
++
++    afterEach(() => {
++      Platform.OS = previousPlatform;
++      jest.useRealTimers();
++    });
++
++    it('completes the pending auth with a polled URL, without using Linking', async () => {
++      (NativeStripeSdk.openAuthenticatedWebView as jest.Mock).mockResolvedValue(
++        undefined
++      );
++      (
++        NativeStripeSdk.pollAndClearPendingStripeConnectUrls as jest.Mock
++      ).mockResolvedValue([returnUrl]);
++      const openUrl = jest.spyOn(Linking, 'openURL');
++      const addLinkingListener = jest.spyOn(Linking, 'addEventListener');
++      mockLoadWebView = true;
++      renderComponent();
++      await waitFor(() => expect(webViewOnMessage).toBeDefined());
++
++      await act(async () => {
++        sendBridgeMessage({
++          type: 'openAuthenticatedWebView',
++          data: { id: 'auth_1', url: 'https://connect.stripe.com/start' },
++        });
++      });
++      await act(async () => {
++        jest.advanceTimersByTime(500);
++      });
++
++      const script =
++        mockInjectJavaScript.mock.calls[
++          mockInjectJavaScript.mock.calls.length - 1
++        ]?.[0];
++      expect(script).toContain('returnedFromAuthenticatedWebView');
++      expect(script).toContain(
++        JSON.stringify({ id: 'auth_1', url: returnUrl })
++      );
++      expect(NativeStripeSdk.authWebViewDeepLinkHandled).toHaveBeenCalledWith(
++        'auth_1'
++      );
++      expect(openUrl).not.toHaveBeenCalled();
++      expect(addLinkingListener).not.toHaveBeenCalled();
++    });
++
++    it('ignores a polled URL that is not a stripe-connect link and keeps the auth pending', async () => {
++      (NativeStripeSdk.openAuthenticatedWebView as jest.Mock).mockResolvedValue(
++        undefined
++      );
++      const poll =
++        NativeStripeSdk.pollAndClearPendingStripeConnectUrls as jest.Mock;
++      poll.mockResolvedValueOnce(['https://example.com/return']);
++      poll.mockResolvedValue([]);
++      mockLoadWebView = true;
++      renderComponent();
++      await waitFor(() => expect(webViewOnMessage).toBeDefined());
++      await act(async () => {
++        sendBridgeMessage({
++          type: 'openAuthenticatedWebView',
++          data: { id: 'auth_1', url: 'https://connect.stripe.com/start' },
++        });
++      });
++      mockInjectJavaScript.mockClear();
++
++      await act(async () => {
++        jest.advanceTimersByTime(500);
++      });
++      expect(poll).toHaveBeenCalledTimes(1);
++      expect(mockInjectJavaScript).not.toHaveBeenCalled();
++      expect(NativeStripeSdk.authWebViewDeepLinkHandled).not.toHaveBeenCalled();
++
++      poll.mockResolvedValueOnce([returnUrl]);
++      await act(async () => {
++        jest.advanceTimersByTime(500);
++      });
++      expect(mockInjectJavaScript).toHaveBeenCalledTimes(1);
++    });
++
++    it('does not poll when no auth is pending', async () => {
++      mockLoadWebView = true;
++      renderComponent();
++      await waitFor(() => expect(webViewOnMessage).toBeDefined());
++
++      await act(async () => {
++        jest.advanceTimersByTime(2000);
++      });
++
++      expect(
++        NativeStripeSdk.pollAndClearPendingStripeConnectUrls
++      ).not.toHaveBeenCalled();
++    });
++  });
++
+   describe('toStripeJsBankAccountToken', () => {
+     it('maps camelCase token to snake_case Stripe.js shape', () => {
+       const result = toStripeJsBankAccountToken({
+diff --git a/src/connect/__tests__/EmbeddedComponentInline.test.tsx b/src/connect/__tests__/EmbeddedComponentInline.test.tsx
+index b0913d01..39e9833d 100644
+--- a/src/connect/__tests__/EmbeddedComponentInline.test.tsx
++++ b/src/connect/__tests__/EmbeddedComponentInline.test.tsx
+@@ -188,6 +188,7 @@ describe('EmbeddedComponent inline', () => {
+     expect(mockWebViewProps.source.uri).toContain(
+       '#component=notification-banner'
+     );
++    expect(mockWebViewProps.source.uri).toContain('&mobileInline=true');
+   });
+ 
+   it('passes sheetChanged to the native host, dismissible unless it says otherwise', async () => {
+diff --git a/src/connect/__tests__/NotificationBanner.test.tsx b/src/connect/__tests__/NotificationBanner.test.tsx
+index 35ad8b06..4ffd3bab 100644
+--- a/src/connect/__tests__/NotificationBanner.test.tsx
++++ b/src/connect/__tests__/NotificationBanner.test.tsx
+@@ -10,10 +10,9 @@ jest.mock('../../specs/NativeOnrampSdkModule', () => ({
+ }));
+ 
+ describe('ConnectNotificationBanner', () => {
+-  it('is not exported from the package entry point while in preview', () => {
++  it('is exported from the package entry point', () => {
+     const packageExports = jest.requireActual('../../index');
+ 
+-    expect(typeof packageExports.ConnectPayouts).toBe('function');
+-    expect(packageExports).not.toHaveProperty('ConnectNotificationBanner');
++    expect(typeof packageExports.ConnectNotificationBanner).toBe('function');
+   });
+ });
+diff --git a/src/connect/dashboardOnly.tsx b/src/connect/dashboardOnly.tsx
+new file mode 100644
+index 00000000..b5f8aa2f
+--- /dev/null
++++ b/src/connect/dashboardOnly.tsx
+@@ -0,0 +1,268 @@
++// Not available for use. These APIs are unsupported and may change or be removed without notice.
++
++import React, { useCallback, useMemo } from 'react';
++import { loadConnectAndInitialize } from './ConnectComponentsProvider';
++import type {
++  CollectionOptions,
++  PaymentsListDefaultFilters,
++  StripeConnectInitParams,
++  StripeConnectInstance,
++} from './connectTypes';
++import { CommonComponentProps, EmbeddedComponent } from './EmbeddedComponent';
++
++/**
++ * Credentials for a first-party session. When set, Connect.js authenticates with
++ * the API key instead of a publishable key and account session client secret.
++ */
++export type ConnectCredentialOverrides = {
++  apiKey: string;
++  merchantId: string;
++  platformId: string;
++  livemode: boolean;
++  applicationId?: string;
++};
++
++export type LoadConnectAndInitializeWithOverridesParams = Omit<
++  StripeConnectInitParams,
++  'publishableKey' | 'fetchClientSecret'
++> & {
++  overrides: ConnectCredentialOverrides;
++  /**
++   * The connected account's publishable key. Needed for anything that loads
++   * Stripe.js, such as linking a bank account with Financial Connections.
++   */
++  publishableKey?: string;
++};
++
++/** Creates a Connect instance that authenticates with first-party credentials. */
++export function loadConnectAndInitializeWithOverrides({
++  overrides,
++  publishableKey = '',
++  ...initParams
++}: LoadConnectAndInitializeWithOverridesParams): StripeConnectInstance {
++  return loadConnectAndInitialize({
++    ...initParams,
++    publishableKey,
++    // Unused when overrides are set: Connect.js authenticates with the API key.
++    fetchClientSecret: () => Promise.resolve(''),
++    overrides,
++  } as StripeConnectInitParams);
++}
++
++export type InlineComponentProps = {
++  /**
++   * Renders the component inside your own screen, sized to its content, with its
++   * dialogs in native sheets. Defaults to a full-screen component.
++   */
++  inline?: boolean;
++  /**
++   * Callback when an inline component's content height changes, before the next
++   * layout pass, in dp. Not called unless `inline` is set.
++   */
++  onContentHeightChange?: ({ height }: { height: number }) => void;
++};
++
++function useContentHeightChange(
++  onContentHeightChange: InlineComponentProps['onContentHeightChange']
++) {
++  return useCallback(
++    (height: number) => onContentHeightChange?.({ height }),
++    [onContentHeightChange]
++  );
++}
++
++/**
++ * Displays payout information for the connected account.
++ *
++ * @category Connect
++ */
++export function ConnectPayouts({
++  inline,
++  onContentHeightChange,
++  onLoaderStart,
++  onLoadError,
++  onPageDidLoad,
++  style,
++}: InlineComponentProps & CommonComponentProps) {
++  const handleContentHeightChange = useContentHeightChange(
++    onContentHeightChange
++  );
++  return (
++    <EmbeddedComponent
++      component="payouts"
++      inline={inline}
++      onContentHeightChange={handleContentHeightChange}
++      onLoaderStart={onLoaderStart}
++      onLoadError={onLoadError}
++      onPageDidLoad={onPageDidLoad}
++      style={style}
++    />
++  );
++}
++
++/**
++ * Displays a list of payments for the connected account.
++ *
++ * @param props.defaultFilters - Optional filters applied when the list first loads
++ *
++ * @category Connect
++ */
++export function ConnectPayments({
++  defaultFilters,
++  inline,
++  onContentHeightChange,
++  onLoaderStart,
++  onLoadError,
++  onPageDidLoad,
++  style,
++}: {
++  defaultFilters?: PaymentsListDefaultFilters;
++} & InlineComponentProps &
++  CommonComponentProps) {
++  const componentProps = useMemo(
++    () => ({ setDefaultFilters: defaultFilters }),
++    [defaultFilters]
++  );
++  const handleContentHeightChange = useContentHeightChange(
++    onContentHeightChange
++  );
++  return (
++    <EmbeddedComponent
++      component="payments"
++      inline={inline}
++      componentProps={componentProps}
++      onContentHeightChange={handleContentHeightChange}
++      onLoaderStart={onLoaderStart}
++      onLoadError={onLoadError}
++      onPageDidLoad={onPageDidLoad}
++      style={style}
++    />
++  );
++}
++
++/**
++ * Shows the connected account's balance and lets the user pay out.
++ *
++ * @category Connect
++ */
++export function ConnectBalances({
++  inline,
++  onContentHeightChange,
++  onLoaderStart,
++  onLoadError,
++  onPageDidLoad,
++  style,
++}: InlineComponentProps & CommonComponentProps) {
++  const handleContentHeightChange = useContentHeightChange(
++    onContentHeightChange
++  );
++  return (
++    <EmbeddedComponent
++      component="balances"
++      inline={inline}
++      onContentHeightChange={handleContentHeightChange}
++      onLoaderStart={onLoaderStart}
++      onLoadError={onLoadError}
++      onPageDidLoad={onPageDidLoad}
++      style={style}
++    />
++  );
++}
++
++/**
++ * Lets the connected account view and update its account details.
++ *
++ * @param props.collectionOptions - Optional options for which requirements to collect
++ *
++ * @category Connect
++ */
++export function ConnectAccountManagement({
++  collectionOptions,
++  inline,
++  onContentHeightChange,
++  onLoaderStart,
++  onLoadError,
++  onPageDidLoad,
++  style,
++}: {
++  collectionOptions?: CollectionOptions;
++} & InlineComponentProps &
++  CommonComponentProps) {
++  const componentProps = useMemo(
++    () => ({ setCollectionOptions: collectionOptions }),
++    [collectionOptions]
++  );
++  const handleContentHeightChange = useContentHeightChange(
++    onContentHeightChange
++  );
++  return (
++    <EmbeddedComponent
++      component="account-management"
++      inline={inline}
++      componentProps={componentProps}
++      onContentHeightChange={handleContentHeightChange}
++      onLoaderStart={onLoaderStart}
++      onLoadError={onLoadError}
++      onPageDidLoad={onPageDidLoad}
++      style={style}
++    />
++  );
++}
++
++/**
++ * Charts the connected account's earnings over time.
++ *
++ * @category Connect
++ */
++export function ConnectEarningsChart({
++  inline,
++  onContentHeightChange,
++  onLoaderStart,
++  onLoadError,
++  onPageDidLoad,
++  style,
++}: InlineComponentProps & CommonComponentProps) {
++  const handleContentHeightChange = useContentHeightChange(
++    onContentHeightChange
++  );
++  return (
++    <EmbeddedComponent
++      component="earnings-chart"
++      inline={inline}
++      onContentHeightChange={handleContentHeightChange}
++      onLoaderStart={onLoaderStart}
++      onLoadError={onLoadError}
++      onPageDidLoad={onPageDidLoad}
++      style={style}
++    />
++  );
++}
++
++/**
++ * Lists the connected account's balance transactions.
++ *
++ * @category Connect
++ */
++export function ConnectTransactionsList({
++  inline,
++  onContentHeightChange,
++  onLoaderStart,
++  onLoadError,
++  onPageDidLoad,
++  style,
++}: InlineComponentProps & CommonComponentProps) {
++  const handleContentHeightChange = useContentHeightChange(
++    onContentHeightChange
++  );
++  return (
++    <EmbeddedComponent
++      component="transactions-list"
++      inline={inline}
++      onContentHeightChange={handleContentHeightChange}
++      onLoaderStart={onLoaderStart}
++      onLoadError={onLoadError}
++      onPageDidLoad={onPageDidLoad}
++      style={style}
++    />
++  );
++}
+diff --git a/src/connect/testUtils.ts b/src/connect/testUtils.ts
+index 25030494..7fd433fc 100644
+--- a/src/connect/testUtils.ts
++++ b/src/connect/testUtils.ts
+@@ -17,6 +17,7 @@ export const mockNativeConstants = {
+     deviceType: 'iPhone14,5',
+     appName: 'TestApp',
+     appVersion: '1.0.0',
++    applicationId: 'com.example.app',
+     isNewArchitecture: false,
+     reactNativeVersion: '0.81.5',
+   },
+diff --git a/src/index.tsx b/src/index.tsx
+index c717095d..7c2f321b 100644
+--- a/src/index.tsx
++++ b/src/index.tsx
+@@ -62,3 +62,4 @@ export type {
+   StripeConnectUpdateParams,
+ } from './connect/connectTypes';
+ export * from './connect/Components';
++export { ConnectNotificationBanner } from './connect/NotificationBanner';
+diff --git a/src/specs/NativeConnectContentInsetView.ts b/src/specs/NativeConnectContentInsetView.ts
+new file mode 100644
+index 00000000..7dbede2f
+--- /dev/null
++++ b/src/specs/NativeConnectContentInsetView.ts
+@@ -0,0 +1,20 @@
++import {
++  codegenNativeComponent,
++  type CodegenTypes,
++  type HostComponent,
++  type ViewProps,
++} from 'react-native';
++
++export type ContentInsetChangeEvent = Readonly<{
++  top: CodegenTypes.Double;
++}>;
++
++export interface NativeProps extends ViewProps {
++  onContentInsetChange?: CodegenTypes.DirectEventHandler<ContentInsetChangeEvent>;
++}
++
++type ComponentType = HostComponent<NativeProps>;
++
++export default codegenNativeComponent<NativeProps>(
++  'StripeConnectContentInsetView'
++) as ComponentType;
+diff --git a/src/specs/NativeConnectContentInsetView.web.ts b/src/specs/NativeConnectContentInsetView.web.ts
+new file mode 100644
+index 00000000..48ceaf41
+--- /dev/null
++++ b/src/specs/NativeConnectContentInsetView.web.ts
+@@ -0,0 +1,3 @@
++import { unsupportedComponent } from './webUnsupported';
++export type * from './NativeConnectContentInsetView';
++export default unsupportedComponent<any>('StripeConnectContentInsetView');
+diff --git a/src/specs/NativeStripeSdkModule.ts b/src/specs/NativeStripeSdkModule.ts
+index b4d59777..fe56239d 100644
+--- a/src/specs/NativeStripeSdkModule.ts
++++ b/src/specs/NativeStripeSdkModule.ts
+@@ -135,6 +135,7 @@ export interface Spec extends TurboModule {
+       deviceType: string;
+       appName: string;
+       appVersion: string;
++      applicationId?: string;
+       isNewArchitecture: boolean;
+       reactNativeVersion: string;
+     };
+diff --git a/stripe-react-native.podspec b/stripe-react-native.podspec
+index b7971bd1..72f20374 100644
+--- a/stripe-react-native.podspec
++++ b/stripe-react-native.podspec
+@@ -3,7 +3,7 @@ require_relative 'stripe_spm'
+ 
+ package = JSON.parse(File.read(File.join(__dir__, 'package.json')))
+ # Keep stripe_version in sync with https://github.com/stripe/stripe-identity-react-native/blob/main/stripe-identity-react-native.podspec
+-stripe_version = '27.0.0'
++stripe_version = '27.1.0'
+ 
+ if ENV['RCT_NEW_ARCH_ENABLED'] == '0'
+   raise 'stripe-react-native requires the React Native new architecture. Use RCT_NEW_ARCH_ENABLED=1 in your Podfile.'

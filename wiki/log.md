@@ -1,5 +1,21 @@
 # Wiki Log
 
+## [2026-12-28] ingest | Stripe React Native `0.88.1`
+
+Delta for Apple Pay request forwarding, partial iOS addresses, Connect and Android 3DS. See [[stripe-log]] and [[source-github-stripe-react-native]].
+
+## [2026-12-28] ingest | Stripe React Native `0.88.0`
+
+Delta for the Connect banner, Android payout accounts and return routing. See [[stripe-log]] and [[source-github-stripe-react-native]].
+
+## [2026-12-28] ingest | Stripe React Native `0.87.0`
+
+Delta for Onramp card filters and demo session handling, with the Android mapper supplement. See [[stripe-log]] and [[source-github-stripe-react-native]].
+
+## [2026-12-28] ingest | Stripe React Native `0.86.0`
+
+Full additive update for deferred Intents, native Checkout Elements and build requirements, including the Onramp supplement. See [[stripe-log]] and [[source-github-stripe-react-native]].
+
 ## [2026-12-28] ingest | Braintree Android Drop-in `279ec67`
 
 Corrected the v6 lifecycle dates, retaining the `drop-in@6.17.0` baseline and earlier certificate and tooling history. See [[source-github-braintree-android-drop-in]] and [[braintree-log]].

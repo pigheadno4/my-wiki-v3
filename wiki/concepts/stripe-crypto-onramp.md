@@ -109,6 +109,27 @@ The May 11, 2026 [[source-stripe-crypto-onramp|overview]] and [[source-stripe-cr
 
 **`performCheckout` last_error codes**: `action_required` (3DS — retry), `missing_kyc`, `missing_document_verification`, `charged_with_expired_quote`, `missing_consumer_wallet` (all retriable); `transaction_limit_reached`, `location_not_supported`, `transaction_failed` (terminal — do not retry).
 
+## React Native 0.88.1 iOS KYC Address
+
+`presentKycInfoVerification` accepts an address containing null fields. The bridge no longer requires every value to be a string before calling the per-field KYC mapper. This removes an input-format error, not a verification requirement. See [[source-github-stripe-react-native]].
+
+## React Native 0.87.0 Card Filters and Sign-In
+
+| Onramp payment path | Configure the restriction here |
+| --- | --- |
+| Link passthrough, iOS and Android | `configure({ ..., linkCardBrandAcceptance })` |
+| Google Pay, Android | `configure({ ..., googlePayCardBrandAcceptance })`, separate from enabling Google Pay |
+| Samsung Pay, Android | Existing `samsungPay.allowedCardBrands` in configuration |
+| Apple Pay, iOS | Existing `applePay.supportedNetworks` at `collectPaymentMethod` time |
+
+For example, `linkCardBrandAcceptance: { filter: PaymentSheet.CardBrandAcceptanceFilter.Allowed, brands: [PaymentSheet.CardBrandCategory.Visa] }` does not restrict Google Pay. The new filters are client-side only and default to all supported brands. Use nonempty, recognized lists: Android's mapper falls back to all if it cannot map any entry; Swift passes the compacted list to native code. Do not assume identical empty-list behavior or rely on these filters for server enforcement.
+
+In the retained demo, Link consent precedes exchange of a flow token and customer ID for a backend session. Optional seamless sign-in stores that session via Keychain and obtains a fresh Link authentication secret on return. This is example orchestration, not payment-method vaulting or a requirement to persist credentials. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
+
+## React Native 0.86.0 iOS Onramp Build
+
+The optional `stripe-react-native/Onramp` pod or Expo `includeOnramp` selects StripeCryptoOnramp in Stripe iOS 27.0.0. Use Xcode 26.4+ for this build. With `react_native_post_install`, the exact-tag `stripe_spm.rb` helper enables the Stripe package's `Identity` trait during `pod install` only when the Onramp subspec is present. This is a build dependency, not a new KYC flow or a requirement for every PaymentSheet app. See [[source-github-stripe-react-native]].
+
 ## React Native 0.85.0 Additional KYC and Terms
 
 After Link authentication, `useOnramp()` exposes `fulfillKycRequirements()` for additional documents and questionnaire answers, `presentTermsOfServiceIfNeeded()` for partner terms during onboarding, and `presentTermsAndConditionsIfNeeded()` for transaction terms before checkout. KYC returns `Submitted`, `PendingVerification`, or `NotRequired`; **submission does not mean verification has completed**. Terms return `Accepted` or `NotRequired`. Handle cancellation (`Canceled`) separately from failure; the demo's separate handlers do not automatically gate checkout.

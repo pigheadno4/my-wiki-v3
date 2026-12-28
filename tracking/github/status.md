@@ -918,6 +918,31 @@
   Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/6.10.0/2026-09-15/manifest.json)
   Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/6.9.0--6.10.0/comparison.json)
 
+## `github-22281513dca5d6dc60ce`
+
+- Repository: `stripe/stripe-react-native`
+- SHA: `d46b1151e030f6d1a45c8625a4fd030b53fdae7b`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-react-native/snapshots/2026-12-28-d46b115/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-react-native/ingest-packets/github-22281513dca5d6dc60ce/packet.md)
+- Review priority: `normal`
+- Required reading: `32` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-react-native@0.88.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.88.0/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.87.0--0.88.0/comparison.json)
+
 ## `github-223cdb72faeb178e640f`
 
 - Repository: `paypal/paypal-sdk-release`
@@ -1601,6 +1626,32 @@
 - `braintree-android@5.34.0` (recommended `delta`)
   Release: [manifest](../../raw/github/braintree/braintree_android/releases/braintree-android/5.34.0/2026-12-26/manifest.json)
   Comparison: [manifest](repos/braintree/braintree_android/comparisons/braintree-android/5.33.0--5.34.0/comparison.json)
+
+## `github-3025e8ca3f885c27dd9d`
+
+- Repository: `stripe/stripe-react-native`
+- SHA: `5b0d41f0f443e14f821d5970700fa0065066b93c`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-react-native/snapshots/2026-12-28-5b0d41f/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-react-native/ingest-packets/github-3025e8ca3f885c27dd9d/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-react-native/evidence-attachments/github-3025e8ca3f885c27dd9d/attachment.json)
+- Review priority: `high`
+- Required reading: `116` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-react-native@0.86.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.86.0/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.85.1--0.86.0/comparison.json)
 
 ## `github-30e591eb05618f8c9c5e`
 
@@ -3560,6 +3611,32 @@
 - `braintree-ios@7.13.1` (recommended `delta`)
   Release: [manifest](../../raw/github/braintree/braintree_ios/releases/braintree-ios/7.13.1/2026-12-27/manifest.json)
   Comparison: [manifest](repos/braintree/braintree_ios/comparisons/braintree-ios/7.13.0--7.13.1/comparison.json)
+
+## `github-68faade022304b3b84ba`
+
+- Repository: `stripe/stripe-react-native`
+- SHA: `1d9cc66ac024bb33c418bcb779adf499aa0c1f2d`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-react-native/snapshots/2026-12-28-1d9cc66/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-react-native/ingest-packets/github-68faade022304b3b84ba/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-react-native/evidence-attachments/github-68faade022304b3b84ba/attachment.json)
+- Review priority: `high`
+- Required reading: `29` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-react-native@0.87.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.87.0/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.86.0--0.87.0/comparison.json)
 
 ## `github-68fe35a7162ca6bf6502`
 
@@ -6259,6 +6336,31 @@
 - `@adyen/api-library@32.2.0` (recommended `delta`)
   Release: [manifest](../../raw/github/adyen/adyen-node-api-library/releases/api-library/32.2.0/2026-10-04/manifest.json)
   Comparison: [manifest](repos/adyen/adyen-node-api-library/comparisons/api-library/32.1.0--32.2.0/comparison.json)
+
+## `github-a302940e2134c8390d7b`
+
+- Repository: `stripe/stripe-react-native`
+- SHA: `ed9d165c1d08b59d376d0ea921c72e24d9b0d863`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-react-native/snapshots/2026-12-28-ed9d165/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-react-native/ingest-packets/github-a302940e2134c8390d7b/packet.md)
+- Review priority: `high`
+- Required reading: `20` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-react-native@0.88.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.88.1/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.88.0--0.88.1/comparison.json)
 
 ## `github-a3e31c47bd77ac327a7b`
 
