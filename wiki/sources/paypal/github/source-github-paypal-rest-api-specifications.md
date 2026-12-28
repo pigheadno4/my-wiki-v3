@@ -2,15 +2,20 @@
 title: "GitHub: paypal/paypal-rest-api-specifications"
 type: source
 date_ingested: 2026-04-16
-date_updated: 2026-08-11
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-rest-api-specifications/snapshots/2026-12-28-1d6f9b9/manifest.json"
   - "github/paypal/paypal-rest-api-specifications/snapshots/2026-08-11-90e8041/manifest.json"
   - "github-paypal-rest-api-specs.md"
 tags: [paypal, openapi, api-spec, orders, payments, payouts, subscriptions, disputes, invoicing, vault, webhooks, github-repository]
 ---
 
 ## Overview
+
+**Current API reference:** PayPal directs developers to the [Developer Portal](https://developer.paypal.com/api/rest/) for the latest REST specifications. The [December 10, 2026 update](https://github.com/paypal/paypal-rest-api-specifications/commit/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01) changed only the README. All 13 OpenAPI files still match the August snapshot.
+
+### Historical baseline
 
 `paypal/paypal-rest-api-specifications` is PayPal's machine-readable REST contract repository. The reviewed baseline is the 16-file, 3,415,255-byte capsule at exact commit `90e8041ffe02d80c452d2b476bedd59a8d219bdc`. It contains 13 OpenAPI specifications plus the repository README, license, and package metadata.
 
@@ -20,6 +25,14 @@ Repository: <https://github.com/paypal/paypal-rest-api-specifications>
 
 ## Evidence Boundary
 
+At `default-branch@1d6f9b9` (collected 2026-12-28), the [README](../../../../raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-12-28-1d6f9b9/files/README.md) warns that the repository can lag the portal by several versions. The guidance applies even when the repository's latest commit is recent.
+
+- **Current request or response:** Check the specific operation in the Developer Portal. For example, use Orders v2 for a checkout request and Payment Method Tokens v3 for a setup-token request. Do not infer that a field is unsupported today solely because it is missing from GitHub.
+- **Historical comparison:** Cite the exact Git SHA and schema version. From `90e8041` to `1d6f9b9`, Orders 2.32, Payments 2.12 and Payment Method Tokens 3.4 are byte-identical, including their Venmo definitions. This is not evidence of a change to vaulting with or without a purchase.
+- **SDK support and availability:** Check the relevant SDK version for client behavior. Check product guidance and account eligibility separately; neither a schema nor a sample proves live access.
+
+### Scope of the August baseline
+
 - The specifications are authoritative for retained endpoint paths, request and response shapes, required fields, enums, and declared API versions at exact SHA `90e8041`.
 - A schema branch, enum, or operation proves that it exists in this contract. It does not establish merchant enablement, buyer eligibility, regional availability, production rollout, or a client SDK surface.
 - Most files declare OpenAPI 3.0.3. Orders and Payments declare OpenAPI 3.0.4, correcting the legacy summary that described all 13 files as 3.0.3.
@@ -27,6 +40,12 @@ Repository: <https://github.com/paypal/paypal-rest-api-specifications>
 - Checkout-related domains are retained in detail below. Disputes, Invoicing, Payouts, Reporting, Partner Referrals, and the legacy Payment Experience API are summarized at a rough navigation level; use their exact raw specifications for field-level questions.
 
 ## Grounding Excerpts
+
+> "Files in this repo may lag behind by few versions"
+>
+> `raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-12-28-1d6f9b9/files/README.md:3` (2026-12-10)
+
+The following excerpts belong to the `90e8041` baseline.
 
 > "This repository contains the specification files for PayPal REST APIs."
 >
@@ -124,6 +143,8 @@ The repository includes Redocly preview/bundle commands, Redocly and Spectral li
 - History: [[changelog-github-paypal-rest-api-specifications]]
 
 ## Raw Sources
+
+- `default-branch@1d6f9b9`: [December snapshot](../../../../raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-12-28-1d6f9b9/manifest.json), [README](../../../../raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-12-28-1d6f9b9/files/README.md) (line 3) and [comparison manifest](../../../../tracking/github/repos/paypal/paypal-rest-api-specifications/comparisons/default-branch/90e8041--1d6f9b9/comparison.json) against `90e8041`.
 
 - `raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-08-11-90e8041/manifest.json` - 16-file exact-SHA capsule manifest.
 - `raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-08-11-90e8041/files/openapi/` - all 13 reviewed OpenAPI specifications.

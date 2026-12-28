@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-28] ingest | GitHub paypal/paypal-rest-api-specifications `default-branch@1d6f9b9`
+
+PayPal's README now points to the Developer Portal for current REST specifications. All 13 schemas match `90e8041`. See [[source-github-paypal-rest-api-specifications]] and [[paypal-log]].
+
 ## [2026-12-27] ingest | Adyen React Native `2.15.2`
 
 Adyen React Native 2.15.2 fixes the Android Advanced Drop-in spinner on RN 0.86+; late completion after hide remains possible. See [[adyen-log]] and [[adyen-react-native-sdk]].

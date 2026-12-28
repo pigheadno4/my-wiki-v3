@@ -159,6 +159,8 @@ Server-side API for order lifecycle management:
 
 The exact `paypal/paypal-rest-api-specifications` baseline at `90e8041` supplies the machine-readable contracts for 13 API families. Orders 2.32 and Payments 2.12 declare OpenAPI 3.0.4; the other retained files declare 3.0.3. Schema branches establish request/response contracts, not merchant enablement, geography, or buyer eligibility.
 
+For current REST specifications and reference docs, start with the [PayPal Developer Portal](https://developer.paypal.com/api/rest/). PayPal's [[source-github-paypal-rest-api-specifications#Evidence Boundary|December 10 README update]] warns that GitHub can lag by several versions. Commit `1d6f9b9` changed the guidance, not the 13 specifications.
+
 ### PayPal Server SDK
 
 Official server-side SDKs wrapping the REST API. Available for Node.js (`@paypal/paypal-server-sdk`), Java, PHP, Python, Ruby, and .Net.
@@ -463,8 +465,8 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[source-paypal-login-with-paypal]] — Log in with PayPal: OAuth flow, 8h token expiry, payer ID scope for payouts, app review required (webpage, 2026-04-16)
 - [[source-github-postman-collections]] — cumulative GitHub Postman evidence: 204 Checkout, Public API, and Partner requests plus helper scripts at exact commit `7f7240a`
 - [[changelog-github-postman-collections]] — commit-qualified Postman collection history and workspace-sync boundary
-- [[source-github-paypal-rest-api-specifications]] — cumulative exact-SHA REST contract evidence for 13 API families, including detailed Orders, Payments, Vault, Subscriptions, Webhooks, and Tracking coverage (github-repo, updated 2026-08-11)
-- [[changelog-github-paypal-rest-api-specifications]] — commit-qualified REST specification baseline and future delta ledger
+- [[source-github-paypal-rest-api-specifications]] — cumulative exact-SHA REST contract evidence for 13 API families, including detailed Orders, Payments, Vault, Subscriptions, Webhooks, and Tracking coverage; use the Developer Portal for current specs (github-repo, updated 2026-12-28)
+- [[changelog-github-paypal-rest-api-specifications]] — REST API baseline `90e8041` and README-only update `1d6f9b9` explaining why GitHub may lag
 - [[source-github-paypal-sdk-logos]] — GitHub paypal-sdk-logos: cumulative `2.3.3` generated SVG and `2.3.7` public-source evidence, inline/external rendering, versioned CDN, colors, rebrand badges, and branding boundary (github-repo, updated 2026-08-09)
 - [[changelog-github-paypal-sdk-logos]] — Commit-qualified SDK Logos history: `2.3.3` through `2.3.7`, generated-CDN releases, and whitespace refinements (github-repo, 2026-08-09)
 - [[source-github-paypal-typescript-server-sdk]] — cumulative TypeScript Server SDK `2.3.0` baseline plus reviewed `2.4.0` delta: five controllers, OAuth client, processing instruction, configuration, retries, and payment-source models (github-repo, updated 2026-08-10)

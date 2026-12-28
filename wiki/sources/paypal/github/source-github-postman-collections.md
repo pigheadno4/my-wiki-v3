@@ -18,7 +18,7 @@ Repository: <https://github.com/paypal/postman-collections>
 
 - This repository is a backup of collections published in PayPal's Postman workspace. PayPal recommends forking the workspace; a direct JSON import falls out of sync and does not receive updates.
 - Request bodies, scripts, and stored responses are exact-commit example evidence. They do not prove current endpoint behavior, merchant eligibility, regional availability, account enablement, or product access.
-- [[source-github-paypal-rest-api-specifications]] remains the machine-readable API-contract authority. SDK repositories remain implementation authorities for their own package versions. Current product documentation and real API responses remain authoritative for current integration decisions.
+- [[source-github-paypal-rest-api-specifications#Evidence Boundary|GitHub specifications]] establish the machine-readable contract at a pinned commit. For current contracts use the [PayPal Developer Portal](https://developer.paypal.com/api/rest/), since GitHub may lag. SDK repositories document their own package versions. Check current product documentation and actual API responses for integration decisions.
 - The helper library automates Postman testing. It is not a merchant production SDK, credential store, or production orchestration layer.
 - Managed Account examples are explicitly limited release. Their presence must not be interpreted as general availability.
 
@@ -85,7 +85,7 @@ Keep client IDs and secrets in a private environment. The collection's variable 
 - [[paypal-vault]] - saved-payment and returning-buyer flows
 - [[paypal-subscriptions]] - create, activate, and revise lifecycle
 - [[paypal-payment-links]] - Payment Resources API boundary
-- [[source-github-paypal-rest-api-specifications]] - API-contract authority
+- [[source-github-paypal-rest-api-specifications]] - historical API contracts by commit
 - [[paypal]] - company and knowledge-status page
 
 ## Raw Sources

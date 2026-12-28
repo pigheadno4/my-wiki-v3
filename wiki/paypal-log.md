@@ -6,6 +6,12 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-28] ingest | paypal/paypal-rest-api-specifications `default-branch@1d6f9b9`
+
+- Delta `github-0556afcfe650aa6a444a` from `90e8041` to `1d6f9b9` on `main`. Read both READMEs, the comparison and cumulative history. Verified both manifests and all retained files by hash. Only the README changed; all 13 OpenAPI specifications are unchanged.
+- PayPal directs readers to the [Developer Portal](https://developer.paypal.com/api/rest/) for current REST contracts. Use [[source-github-paypal-rest-api-specifications]] for historical schemas and [[changelog-github-paypal-rest-api-specifications]] for the exact comparison. No API or SDK release is implied.
+- Updated [[paypal-checkout]], [[paypal-vault]] and the company and catalog entries. Qualified the links in [[source-github-postman-collections]] and [[source-paypal-rest-api-get-started]] without changing their ingest dates. PayPal source count unchanged.
+
 ## [2026-12-27] ingest | PayPal Messaging Components `95a481d` (unreleased)
 
 Focused delta `github-778e7166ff88660a4341`, `develop` from `0fc759a` to `95a481d`. Read both German-market offer templates, `locale.js` and `Calculator.jsx` against the prior files; verified 723 unchanged files. Recorded the net credit amount labels and Backspace handling for currency suffixes in [[paypal-pay-later]], [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]]. Tagged `1.101.0`, prior checkpoints and source count unchanged.

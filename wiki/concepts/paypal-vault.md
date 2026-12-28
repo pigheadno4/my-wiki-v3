@@ -144,6 +144,8 @@ Its generated model surface includes PayPal, Venmo, Apple Pay, card, bank, and t
 
 Payment Method Tokens 3.4 defines create/list/get/delete payment tokens and create/get setup tokens. Its payment-source union includes card, PayPal, Venmo, and Apple Pay; wallet `usage_pattern` belongs to this Vault contract. Orders 2.32 separately uses `stored_credential.payment_type` for subsequent card charges. These schemas confirm contract shape, not rollout or merchant eligibility. See [[source-github-paypal-rest-api-specifications]].
 
+For current vaulting fields, check the [PayPal Developer Portal](https://developer.paypal.com/api/rest/) for the specific operation: Orders v2 for saving during checkout, Payment Method Tokens v3 for setup and token exchange. The [[source-github-paypal-rest-api-specifications#Evidence Boundary|December 10 README update]] warns that GitHub can lag. An unchanged Venmo schema does not settle which flows a seller can use.
+
 ## Eligibility
 
 - US buyers and merchants only (for recurring payments module)

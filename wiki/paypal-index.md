@@ -34,8 +34,8 @@ Operations history: [[paypal-log]]
 - [[changelog-github-paypal-ios-sdk-demo-app]] — commit-qualified demo baseline, README/code gaps, and Universal Link verification boundary
 - [[source-github-paypal-typescript-server-sdk]] — cumulative `@paypal/paypal-server-sdk` evidence through `2.5.0`: lifecycle typing, distinct frequency models, and preserved `2.3.0`/`2.4.0` history (github-repo, updated 2026-09-21)
 - [[changelog-github-paypal-typescript-server-sdk]] — package-qualified server SDK ledger preserving `2.3.0`, `2.4.0`, and `2.5.0`
-- [[source-github-paypal-rest-api-specifications]] — cumulative exact-SHA contracts for 13 PayPal REST API families, with detailed checkout-domain coverage (github-repo, updated 2026-08-11)
-- [[changelog-github-paypal-rest-api-specifications]] — commit-qualified REST specification baseline and future delta ledger
+- [[source-github-paypal-rest-api-specifications]] — cumulative exact-SHA contracts for 13 PayPal REST API families, with detailed checkout-domain coverage; use the Developer Portal for current specs (github-repo, updated 2026-12-28)
+- [[changelog-github-paypal-rest-api-specifications]] — REST API baseline `90e8041` and README-only update `1d6f9b9` explaining why GitHub may lag
 - [[source-github-paypal-js-v6]] — historical GitHub SDK v6 + React v9 review; provider, hooks, Card Fields, and corrected explicit eligibility boundary (github-repo, corrected 2026-07-23)
 - [[source-npm-react-paypal-js-v9]] — @paypal/react-paypal-js v9.1.1: SDK v6 React wrapper, PayPalProvider, hooks, SSR, v8→v9 migration (npm, 2026-04-17)
 - [[source-paypal-donate-sdk]] — PayPal Donate SDK: pop-up overlay, hosted_button_id vs business param, onComplete callback (webpage, 2026-04-17)

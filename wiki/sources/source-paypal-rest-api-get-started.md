@@ -54,7 +54,7 @@ Foundational guide for PayPal REST API access — how to obtain credentials, exc
 - **Token lifetime**: `expires_in: 31668` seconds (~8.8 hours); request a new one when expired
 - **Business account required** to go live or test outside the US
 - **Sandbox**: 2 default accounts per developer account (personal buyer + business seller); login at `sandbox.paypal.com/signin/`
-- **OpenAPI specs**: `github.com/paypal/paypal-rest-api-specifications`
+- **OpenAPI specs**: The 2025 getting-started guide links to `github.com/paypal/paypal-rest-api-specifications`. For current files and reference docs, use the [PayPal Developer Portal](https://developer.paypal.com/api/rest/). See [[source-github-paypal-rest-api-specifications#Evidence Boundary|PayPal's December 2026 guidance]] on when GitHub may lag.
 
 ## OAuth Token Request
 

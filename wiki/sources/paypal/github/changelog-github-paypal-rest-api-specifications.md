@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal/paypal-rest-api-specifications"
 type: source
 date_ingested: 2026-08-11
-date_updated: 2026-08-11
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/paypal/paypal-rest-api-specifications/snapshots/2026-12-28-1d6f9b9/manifest.json"
   - "github/paypal/paypal-rest-api-specifications/snapshots/2026-08-11-90e8041/manifest.json"
 tags: [paypal, openapi, api-spec, changelog, github-repository]
 ---
@@ -36,3 +37,11 @@ The accepted 2026-08-11 capsule contains 16 files totaling 3,415,255 bytes: 13 O
 - `raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-08-11-90e8041/files/README.md`
 - `raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-08-11-90e8041/files/openapi/`
 - `raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-08-11-90e8041/files/package.json`
+
+## `default-branch@1d6f9b9` - REST reference guidance (2026-12-10)
+
+- **Transition:** `main` from `90e8041ffe02d80c452d2b476bedd59a8d219bdc` to `1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01`. Documentation-only delta ingested 2026-12-28. This is a commit, not a package release.
+- **Change:** The README now directs developers to the [PayPal Developer Portal](https://developer.paypal.com/api/rest/) for current API specifications and reference documentation. GitHub files may lag by several versions.
+- **Impact:** Only `README.md` changed. The other 15 retained files match the baseline, including all 13 OpenAPI specifications (115 operations). No Orders v2, Payments v2, Payment Method Tokens v3 or Venmo schema changed. The commit requires no API migration and does not establish live merchant eligibility.
+- **Wiki:** Updated [[source-github-paypal-rest-api-specifications#Evidence Boundary|source guidance]], [[paypal-checkout]] and [[paypal-vault]]. Use the portal for current fields and the pinned snapshots for historical comparisons.
+- **Evidence:** [August snapshot](../../../../raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-08-11-90e8041/manifest.json), [December snapshot](../../../../raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-12-28-1d6f9b9/manifest.json), [README](../../../../raw/github/paypal/paypal-rest-api-specifications/snapshots/2026-12-28-1d6f9b9/files/README.md) (line 3), [comparison manifest](../../../../tracking/github/repos/paypal/paypal-rest-api-specifications/comparisons/default-branch/90e8041--1d6f9b9/comparison.json) and [README diff](../../../../tracking/github/repos/paypal/paypal-rest-api-specifications/comparisons/default-branch/90e8041--1d6f9b9/diff.patch).
