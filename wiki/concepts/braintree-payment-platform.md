@@ -23,6 +23,12 @@ Braintree's collected Get Paid guide starts after a transaction has settled. It 
 
 PayPal transactions follow a separate collected funding route: by default PayPal funds them to the merchant's PayPal Business Account balance, after which the merchant can withdraw manually or have PayPal configure Settlement Withdrawal. The article says that feature sends the previous day's transactions to the bank within 2-3 business days and exposes a daily report for each withdrawal; this snapshot-scoped route is not evidence that an individual transaction funded or that a deposit arrived. [[source-braintree-payment-methods-paypal-funding-reconciliation]]
 
+## Mastercard cards in an external vault: GraphQL `eb3aaef`
+
+The original Mastercard transaction link ID identifies a related transaction, not a payment method. At `eb3aaef`, `vaultCreditCard` accepts it as `input.externalVault.mastercardTransactionLinkId` for a card already stored externally. For a later merchant-initiated `authorizeCreditCard` or `chargeCreditCard`, use `input.options.externalVault.previousMastercardTransactionLinkId` with `status: VAULTED`. Braintree recommends pairing the link ID with `verifyingNetworkTransactionId`. Both are separate from the required `paymentMethodId`. [[source-github-graphql-api]]
+
+Omit both prior IDs on the first transaction (`WILL_VAULT`) and when the buyer directly initiates a charge on an externally stored card. Do not use the transaction's external-vault options for Braintree multi-use methods. No new Venmo or PayPal tokenization flow follows from these card inputs. See [[changelog-github-graphql-api]] for the separate risk and Account Updater changes.
+
 ## Exact-commit GraphQL contract update: `9f76e60`
 
 The independently versioned `braintree/graphql-api` contract at `9f76e60580da00f6740a20692d0b5ea2f313d93e` (2026-10-20; ingested 2026-10-23) replaces merchant-account search `id: SearchValueInput` with `merchantAccountId: SearchTextValueInput`, documented as the merchant-account ID/token. This changes both the field name and filter type; it is not merely a label change. Text search permits exact, not-equal, prefix, suffix, contains and list criteria. It does not establish a new account, authorization or merchant eligibility. [[source-github-graphql-api]]

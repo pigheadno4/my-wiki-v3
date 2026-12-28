@@ -2,9 +2,10 @@
 title: "GitHub: braintree/graphql-api"
 type: source
 date_ingested: 2026-08-11
-date_updated: 2026-10-23
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/manifest.json"
   - "github/braintree/graphql-api/snapshots/2026-10-23-9f76e60/manifest.json"
   - "github/braintree/graphql-api/snapshots/2026-08-11-3a89f42/manifest.json"
 tags: [braintree, graphql, api-specification, checkout, paypal, venmo, vault, subscriptions, three-d-secure, github-repository]
@@ -15,6 +16,8 @@ tags: [braintree, graphql, api-specification, checkout, paypal, venmo, vault, su
 `braintree/graphql-api` is Braintree's public GraphQL schema and schema-change history. The retained baseline is default branch `master` at exact commit `3a89f427466a0a978dbfcfd953913f4e76c3264a`, committed on 2026-08-04. Its immutable capsule contains `schema.graphql`, `CHANGELOG.md`, and `README.md`.
 
 Repository: <https://github.com/braintree/graphql-api>
+
+Latest ingested delta: `default-branch@eb3aaef` (`eb3aaef7bb37e8cc60ba99818e8b468111282d56`, committed 2026-11-10, ingested 2026-12-28). The three changes since `9f76e60` add Mastercard external-vault inputs, a risk score breakdown and an Account Updater result. The root queries and mutations are unchanged.
 
 Latest ingested full baseline: `default-branch@9f76e60`, exact SHA `9f76e60580da00f6740a20692d0b5ea2f313d93e`, committed 2026-10-20 and ingested 2026-10-23. The original `3a89f42` baseline and all its findings remain below; changes are qualified separately in the new full-ingest section. This is a schema commit, not a semantic SDK release.
 
@@ -200,12 +203,67 @@ Boleto/Samsung Pay enum entries and `VenmoPaymentContext.userName` gain formal `
 
 Keep the `3a89f42` contract for older queries, including its shipping booleans and non-null subscription response field. For new integrations targeting `9f76e60`, use this section and [[changelog-github-graphql-api]], not the older baseline alone. The repository schema does not prove the exact schema deployed to a particular account/environment or the availability of a separately versioned SDK binding. Broader domains remain inventory-level unless their exact definitions were read for the query.
 
+## Delta: `default-branch@eb3aaef`
+
+The comparison on `master` runs from `9f76e60580da00f6740a20692d0b5ea2f313d93e` to `eb3aaef7bb37e8cc60ba99818e8b468111282d56`. The dates below are schema changelog dates, not deployment dates. Existing requests do not need new fields. The diff does not change PayPal checkout, Venmo contexts or vaulting, client tokens, tokenization, 3DS or subscription inputs.
+
+### October 27: Mastercard transaction links for external vaults
+
+The authorization and verification processor responses already exposed `mastercardTransactionLinkId` at `9f76e60`. What changed is where callers can **send** the ID of the first transaction after which the card was stored externally. It links transactions. It is neither a payment token nor a substitute for the required `paymentMethodId`.
+
+| GraphQL operation | Input and conditions |
+| --- | --- |
+| `vaultCreditCard` | For a card already stored externally, `input.externalVault.mastercardTransactionLinkId` accepts the original ID. Braintree recommends including `verifyingNetworkTransactionId` alongside it. The mutation still takes a single-use card payment-method ID. |
+| `authorizeCreditCard` or `chargeCreditCard`, first transaction with `status: WILL_VAULT` | Set the status under `input.options.externalVault`. Omit both prior IDs. Retain the resulting Mastercard link ID and network transaction ID when available for subsequent use. |
+| Same operations, `status: VAULTED` | If the buyer directly initiates the charge, omit both IDs. For a later merchant-initiated transaction, `input.options.externalVault.previousMastercardTransactionLinkId` accepts the original link ID. When sending it, also send `verifyingNetworkTransactionId`. |
+
+The transaction options require a status and apply to an external vault only. Do not use them for Braintree multi-use methods or single-use methods that will not be stored externally. The two ID fields are nullable strings, not mandatory fields for every charge. For separately versioned SDK parameter names and validation, see [[braintree-server-sdk]].
+
+### November 3: score factors versus decision reasons
+
+`RiskData.reasonDetails: [ReasonDetail!]` adds a nullable list of non-null factors. Each factor can have a nullable `code: String`, `weight: Float` and `rank: Int`. Use the explicit rank, not array order. Weights are proportions from 0 to 1 and their sum should not exceed 1. The existing `decisionReasons: [String!]` still describes the provider's approve/decline decision; only its description changed. Neither a factor nor its weight is an authorization result.
+
+### November 10: Account Updater on the card snapshot
+
+`CreditCardTransactionDetails.accountUpdaterDetails` and its `status` are both nullable. `UPDATED_EXPIRY` and `UPDATED_NUMBER` distinguish the two types of updates. `CLOSED` means the card account was closed. `CALL_CUSTOMER` and `CALL_ISSUER` distinguish whom to contact. A missing result does not establish that no change occurred. This is a transaction-level observation, not an update request, a retry instruction or confirmation of payment success.
+
+This selection illustrates the response paths at `eb3aaef`. It requires a transaction query or mutation returning a transaction. The inline fragment selects the credit-card member of the `PaymentMethodSnapshot` union.
+
+```graphql
+fragment CardTransactionSignals on Transaction {
+  processorAuthorizationResponse { mastercardTransactionLinkId }
+  riskData {
+    decisionReasons
+    reasonDetails { code rank weight }
+  }
+  paymentMethodSnapshot {
+    ... on CreditCardTransactionDetails {
+      networkTransactionId
+      accountUpdaterDetails { status }
+    }
+  }
+}
+```
+
+### Grounding excerpts at `eb3aaef`
+
+From `raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/files/schema.graphql`:
+
+- Line 14355, transaction input: `previousMastercardTransactionLinkId: String`
+- Line 16241, vault input: `mastercardTransactionLinkId: String`
+- Line 11493, risk output: `reasonDetails: [ReasonDetail!]`
+- Line 9424, factor ordering: `rank: Int`
+- Line 2841, card snapshot: `accountUpdaterDetails: AccountUpdaterDetails`
+
 ## Other API Inventory
 
 The schema also contains customer and merchant records, disputes and evidence, fraud evaluation, Apple Pay domain management, local payments, ACH and SEPA, in-store locations and readers, reporting, OAuth client-secret management, package tracking, exchange-rate quotes, and onboarding-related objects. These domains are searchable inventory; field-level guidance should return to the exact raw schema or trigger a deeper recollection.
 
 ## Related
 
+- [[braintree-payment-platform]] - externally stored cards versus Braintree payment methods
+- [[braintree-fraud-protection-advanced]] - risk scores versus gateway actions
+- [[braintree-account-updater]] - issuer participation, reporting and retry boundaries
 - [[changelog-github-graphql-api]] - commit-qualified schema history
 - [[braintree]] - company and knowledge-status page
 - [[source-github-braintree-node]] - Node.js gateway implementation
@@ -217,6 +275,9 @@ The schema also contains customer and merchant records, disputes and evidence, f
 
 ## Raw Sources
 
+- [eb3aaef snapshot manifest](../../../../raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/manifest.json) and [schema](../../../../raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/files/schema.graphql) - changed definitions and affected prior definitions read in full; unchanged content verified mechanically
+- [[raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/files/CHANGELOG|Three new changelog entries]] and [[raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/files/README|Repository scope]]
+- [9f76e60 to eb3aaef comparison](../../../../tracking/github/repos/braintree/graphql-api/comparisons/default-branch/9f76e60--eb3aaef/comparison.json) and [patch](../../../../tracking/github/repos/braintree/graphql-api/comparisons/default-branch/9f76e60--eb3aaef/diff.patch)
 - [9f76e60 snapshot manifest](../../../../raw/github/braintree/graphql-api/snapshots/2026-10-23-9f76e60/manifest.json)
 - [Exact schema](../../../../raw/github/braintree/graphql-api/snapshots/2026-10-23-9f76e60/files/schema.graphql) - changed definitions read under the explicit focused-reading exception, unchanged sections verified mechanically
 - [[raw/github/braintree/graphql-api/snapshots/2026-10-23-9f76e60/files/CHANGELOG|New changelog]] - six new milestones; older history verified byte-for-byte

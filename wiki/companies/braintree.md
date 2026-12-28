@@ -910,6 +910,8 @@ The collected Marketplace overviews and recurring-billing overview state incompa
 
 ## GraphQL API Contract
 
+Latest ingested delta: `default-branch@eb3aaef` (committed 2026-11-10, ingested 2026-12-28). Mastercard link IDs can now be supplied for externally stored cards, separately from payment tokens. The schema also exposes scored risk factors and a nullable Account Updater result on the card transaction snapshot. The comparison adds no PayPal or Venmo checkout, vaulting or tokenization operation. See [[source-github-graphql-api]] for the request conditions and response fragment, and [[changelog-github-graphql-api]] for the three dated changes.
+
 Latest ingested schema baseline: `default-branch@9f76e60`, exact SHA `9f76e60580da00f6740a20692d0b5ea2f313d93e`, committed 2026-10-20 and ingested 2026-10-23. Approved additive full review with focused reading preserves the prior `3a89f42` history. The new contract removes the two PayPal shipping booleans in favor of `shippingPreference`, replaces merchant-account search `id` with a token-oriented text filter, and makes the subscription response's payment-method ID nullable while creation still requires it. It adds 3DS device/status fields, qualified refund-surcharge attribution, transaction customer names and OAuth-scope descriptions. Schema additions and dated deprecation prose do not prove client-SDK support, merchant eligibility, a new enforcement date or payment success. [[source-github-graphql-api]] [[changelog-github-graphql-api]]
 
 The `braintree/graphql-api` baseline at exact commit `3a89f42` exposes the GraphQL contract for transaction authorization, charge, capture, partial capture, refunds and voids; client tokens, tokenization and vaulting; PayPal one-time payments and billing agreements; Venmo payment contexts; 3D Secure; and recurring billing plans and subscriptions.
@@ -1085,7 +1087,8 @@ Repository evidence is not current enablement guidance. PayPal, Venmo, and Fastl
 - Ingested website-document sources: 185 (Braintree C01–C23; raw snapshots collected 2026-09-16)
 - Ingested cumulative GitHub repository sources: 17
 - Ingested package releases: 15
-- Latest retained GraphQL API ref: `default-branch@3a89f42` at `3a89f427466a0a978dbfcfd953913f4e76c3264a`
+- Latest retained GraphQL API ref: `default-branch@eb3aaef` at `eb3aaef7bb37e8cc60ba99818e8b468111282d56` (delta from `9f76e60`, ingested 2026-12-28)
+- Original GraphQL API baseline: `default-branch@3a89f42` at `3a89f427466a0a978dbfcfd953913f4e76c3264a`
 - Latest ingested Braintree Node release: `braintree@3.41.1` at `5a28ddb21445e36e4b5dc5bae8d6115a23553d37` (ingested 2026-12-26)
 - Previous Braintree Node release: `braintree@3.41.0` at `5d24276b0a8345735c657c45af13b93af40e945d` (ingested 2026-10-30; all earlier history preserved)
 - Latest ingested Braintree PHP release: `braintree_php@6.40.1` at `5b201c452ece50dc96c2125f76843a5a76ef6022` (ingested 2026-12-26)

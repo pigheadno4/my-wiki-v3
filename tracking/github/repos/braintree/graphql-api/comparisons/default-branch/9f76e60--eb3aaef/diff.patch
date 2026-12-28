@@ -1,0 +1,147 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 14f66ca..cd72f62 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,3 +1,26 @@
++# 11-10-2026
++* Add new types:
++    * `AccountUpdaterDetails`
++* Add new enums:
++    * `AccountUpdaterStatus`
++* Add new enum values:
++    * `CALL_CUSTOMER`, `CALL_ISSUER`, `CLOSED`, `UPDATED_EXPIRY`, `UPDATED_NUMBER` to `AccountUpdaterStatus`
++* Add new fields:
++    * `accountUpdaterDetails` to `CreditCardTransactionDetails`
++    * `status` to `AccountUpdaterDetails`
++
++# 11-03-2026
++* Add new types:
++    * `ReasonDetail`
++* Add new fields:
++    * `code`, `rank`, `weight` to `ReasonDetail`
++    * `reasonDetails` to `RiskData`
++
++# 10-27-2026
++* Add new fields:
++    * `mastercardTransactionLinkId` to `VaultCreditCardExternalVaultOptionsInput`
++    * `previousMastercardTransactionLinkId` to `TransactionExternalVaultOptionsInput`
++
+ # 10-20-2026
+ * Add new enum values:
+     * `SKIPPED_DUE_TO_SMART_AUTHENTICATION` to `ThreeDSecureAuthenticationStatus`
+diff --git a/schema.graphql b/schema.graphql
+index 233ebbc..0080291 100644
+--- a/schema.graphql
++++ b/schema.graphql
+@@ -78,6 +78,30 @@ enum AccountInformationInquiry {
+   SEND_DATA
+ }
+ 
++"""The result of an account updater evaluation for a transaction."""
++type AccountUpdaterDetails {
++  """The account updater outcome reported for the transaction."""
++  status: AccountUpdaterStatus
++}
++
++"""The account updater outcome for a transaction."""
++enum AccountUpdaterStatus {
++  """The account updater response requires contacting the customer."""
++  CALL_CUSTOMER
++
++  """The account updater response requires contacting the card issuer."""
++  CALL_ISSUER
++
++  """The card account was closed."""
++  CLOSED
++
++  """The card expiration date was updated."""
++  UPDATED_EXPIRY
++
++  """The card number was updated."""
++  UPDATED_NUMBER
++}
++
+ """
+ A NACHA standard entry class (SEC) code, which designates how an ACH transaction was authorized.
+ """
+@@ -2812,6 +2836,9 @@ type CreditCardTransactionDetails {
+   only returned for payment methods such as prepaid cards.
+   """
+   accountBalance: MonetaryAmount
++
++  """Details about an account updater outcome for this transaction."""
++  accountUpdaterDetails: AccountUpdaterDetails
+ }
+ 
+ """
+@@ -9382,6 +9409,21 @@ enum ReaderStatus {
+   ONLINE
+ }
+ 
++"""Detailed breakdown for how a single reason contributes to the score."""
++type ReasonDetail {
++  """Code identifying one of the reasons for the decision."""
++  code: String
++
++  """
++  Relative contribution of this reason to the overall score, as a proportion
++  between 0 and 1. The sum of all weights for a given score should not be more than 1.
++  """
++  weight: Float
++
++  """The explicit rank of this reason, independent of array order."""
++  rank: Int
++}
++
+ """
+ Represents a user's subscription record, containing billing status, pricing
+ details, and lifecycle timing within a specific merchant account.
+@@ -11442,9 +11484,14 @@ type RiskData {
+   """The risk decision on whether the transaction should be permitted."""
+   decision: RiskDecision
+ 
+-  """The reasons for the decision from the fraud service provider."""
++  """
++  The reasons for the approve/decline decision from the fraud service provider.
++  """
+   decisionReasons: [String!]
+ 
++  """Detailed breakdown for each factor contributing to the risk score."""
++  reasonDetails: [ReasonDetail!]
++
+   """
+   Whether data associated with the customer's device was captured and used in the decision process.
+   """
+@@ -14295,6 +14342,17 @@ input TransactionExternalVaultOptionsInput {
+   `VAULTED`, but the customer is directly initiating the charge, do not pass this value.
+   """
+   verifyingNetworkTransactionId: String
++
++  """
++  The mastercard transaction link ID of the first _transaction_ after which this
++  payment method was stored in the external vault. If the `status` is
++  `WILL_VAULT`, do not pass this value; the mastercard transaction link ID of
++  the resulting transaction can be passed in this field for _subsequent_
++  transactions. If the `status` is `VAULTED`, but the customer is directly
++  initiating the charge, do not pass this value. If you pass this field, also
++  pass `verifyingNetworkTransactionId` for better authorization rates.
++  """
++  previousMastercardTransactionLinkId: String
+ }
+ 
+ """
+@@ -16173,6 +16231,14 @@ input VaultCreditCardExternalVaultOptionsInput {
+   stored in the external vault.
+   """
+   verifyingNetworkTransactionId: String
++
++  """
++  For use if this credit card is stored in an external vault. The mastercard
++  transaction link ID of the first _transaction_ after which this credit card
++  was stored in the external vault. It is recommended to pass
++  `verifyingNetworkTransactionId` along with this field.
++  """
++  mastercardTransactionLinkId: String
+ }
+ 
+ """

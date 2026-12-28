@@ -26,7 +26,7 @@ Generated: `2026-12-28`
 | braintree | `braintree/braintree-web-drop-in` | tier1 | semver-tags / npm-tracked-source-v1 | weekly | 2026-11-15 | ingested | 2026-11-22 | `collect-baseline` |
 | braintree | `braintree/braintree_android` | tier1 | semver-tags / tagged-tree-v1 | weekly | 2026-12-26 | ingested | 2027-01-02 | `wait` |
 | braintree | `braintree/braintree_ios` | tier1 | semver-tags / tagged-tree-v1 | weekly | 2026-12-27 | ingested | 2027-01-03 | `wait` |
-| braintree | `braintree/graphql-api` | tier1 | commit / commit-tree-v1 | monthly | 2026-10-23 | ingested | 2026-11-23 | `collect-baseline` |
+| braintree | `braintree/graphql-api` | tier1 | commit / commit-tree-v1 | monthly | 2026-12-28 | ingested | 2027-01-28 | `wait` |
 | braintree | `braintree/braintree_node` | tier2 | semver-tags / npm-tracked-source-v1 | monthly | 2026-12-26 | ingested | 2027-01-26 | `wait` |
 | braintree | `braintree/braintree_php` | tier2 | semver-tags / tagged-tree-v1 | monthly | 2026-12-26 | ingested | 2027-01-26 | `wait` |
 | braintree | `braintree/braintree_ruby` | tier2 | semver-tags / tagged-tree-v1 | monthly | 2026-12-26 | ingested | 2027-01-26 | `wait` |

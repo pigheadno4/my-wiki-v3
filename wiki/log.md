@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-28] ingest | GitHub braintree/graphql-api `default-branch@eb3aaef`
+
+Braintree added Mastercard external-vault inputs, risk score factors and a card Account Updater result. PayPal and Venmo operations did not change. See [[source-github-graphql-api]] and [[braintree-log]].
+
 ## [2026-12-28] ingest | GitHub paypal/paypal-rest-api-specifications `default-branch@1d6f9b9`
 
 PayPal's README now points to the Developer Portal for current REST specifications. All 13 schemas match `90e8041`. See [[source-github-paypal-rest-api-specifications]] and [[paypal-log]].

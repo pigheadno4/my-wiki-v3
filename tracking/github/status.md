@@ -4507,6 +4507,33 @@
   To SHA: `2f180b958babc6bbd6f0b6b73d7e4c6feefe256e`
   Comparison: Not applicable
 
+## `github-81066c711a7e49f384cb`
+
+- Repository: `braintree/graphql-api`
+- SHA: `eb3aaef7bb37e8cc60ba99818e8b468111282d56`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/manifest.json)
+- Packet: [review packet](repos/braintree/graphql-api/ingest-packets/github-81066c711a7e49f384cb/packet.md)
+- Review priority: `normal`
+- Required reading: `13` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@eb3aaef` (recommended `delta`)
+  Ref: `master`
+  From SHA: `9f76e60580da00f6740a20692d0b5ea2f313d93e`
+  To SHA: `eb3aaef7bb37e8cc60ba99818e8b468111282d56`
+  Comparison: [manifest](repos/braintree/graphql-api/comparisons/default-branch/9f76e60--eb3aaef/comparison.json)
+
 ## `github-82cea027945f7df14795`
 
 - Repository: `stripe/stripe-js`

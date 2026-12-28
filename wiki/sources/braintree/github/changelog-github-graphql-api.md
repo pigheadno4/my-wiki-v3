@@ -2,9 +2,10 @@
 title: "GitHub changelog: braintree/graphql-api"
 type: source
 date_ingested: 2026-08-11
-date_updated: 2026-10-23
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/manifest.json"
   - "github/braintree/graphql-api/snapshots/2026-10-23-9f76e60/manifest.json"
   - "github/braintree/graphql-api/snapshots/2026-08-11-3a89f42/manifest.json"
 tags: [braintree, graphql, api-specification, changelog, github-repository]
@@ -13,6 +14,28 @@ tags: [braintree, graphql, api-specification, changelog, github-repository]
 ## Overview
 
 Commit-qualified schema history for `braintree/graphql-api`. Cumulative API-contract knowledge belongs in [[source-github-graphql-api]] and the linked immutable snapshot.
+
+## `default-branch@eb3aaef` (2026-11-10)
+
+| Ref | From | To | Ingest mode |
+| --- | --- | --- | --- |
+| `master` | `9f76e60580da00f6740a20692d0b5ea2f313d93e` | `eb3aaef7bb37e8cc60ba99818e8b468111282d56` | Delta, focused reading |
+
+**Ingested:** 2026-12-28. One commit comparison covers three changelog entries since `default-branch@9f76e60`. No SDK release or production deployment is implied.
+
+| Changelog date | Change | Integration impact |
+| --- | --- | --- |
+| 2026-10-27 | External vaults: `VaultCreditCardExternalVaultOptionsInput.mastercardTransactionLinkId` and `TransactionExternalVaultOptionsInput.previousMastercardTransactionLinkId` | These are optional inputs for Mastercard transaction linkage. The processor response IDs already existed. Omit both prior IDs on `WILL_VAULT` and buyer-initiated `VAULTED` charges. For later merchant-initiated charges, pair the original link ID with `verifyingNetworkTransactionId`. Neither replaces a payment method. |
+| 2026-11-03 | `RiskData.reasonDetails` returns score factors with `code`, `rank` and `weight` | Read rank explicitly, not by list position. Keep the existing `decisionReasons` for approve/decline reasons. Its type did not change. |
+| 2026-11-10 | `CreditCardTransactionDetails.accountUpdaterDetails.status` | Select the nullable card snapshot result for updated expiry or number, closure, or customer/issuer contact. Do not translate missing data into an unchanged card or a successful transaction. |
+
+**Migration:** No required input, removal or root operation change. Existing PayPal, Venmo, vault-token and 3DS flows are unchanged in this comparison. Clients opting into the new fields should validate selections against their target schema. See [[source-github-graphql-api]] for the external-vault conditions, response fragment and status values.
+
+**Evidence:** Verified both three-file snapshots. The schema and changelog changed; README is identical. The old changelog is an exact suffix after 23 new lines. Read all changed definitions and their prior counterparts, new entries, comparison and cumulative wiki history. Checked unchanged content and inventories mechanically. No live request was made.
+
+- [Snapshot manifest](../../../../raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/manifest.json) and [schema](../../../../raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/files/schema.graphql)
+- [[raw/github/braintree/graphql-api/snapshots/2026-12-28-eb3aaef/files/CHANGELOG|Three dated changes]]
+- [Comparison](../../../../tracking/github/repos/braintree/graphql-api/comparisons/default-branch/9f76e60--eb3aaef/comparison.json) and [patch](../../../../tracking/github/repos/braintree/graphql-api/comparisons/default-branch/9f76e60--eb3aaef/diff.patch)
 
 ## `default-branch@9f76e60` (2026-10-20)
 
