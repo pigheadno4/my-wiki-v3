@@ -2,9 +2,14 @@
 title: "GitHub changelog: stripe/stripe-ios"
 type: source
 date_ingested: 2026-07-31
-date_updated: 2026-12-06
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/manifest.json"
+  - "github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/manifest.json"
+  - "github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/manifest.json"
+  - "github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/manifest.json"
+  - "github/stripe/stripe-ios/supplements/2026-12-28-e1508a3-aa0e823b/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-11-24-4de377e/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-11-24-186341f/manifest.json"
@@ -36,6 +41,47 @@ tags: [stripe, ios, swift, mobile, sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-ios`. Durable architecture and integration knowledge belongs in [[source-github-stripe-ios]] and the linked immutable evidence.
+
+## `stripe-ios@27.2.0` - Change Set `3f36f1f`
+
+| Package | From | To | Release date | SHA | Ingest mode |
+| --- | --- | --- | --- | --- | --- |
+| `stripe-ios` | `stripe-ios@27.1.0` | `stripe-ios@27.2.0` | 2026-12-19 UTC | `3f36f1fda52abf9534bfbd2b87dc1e17bba42e96` | Delta, approved focused reading |
+
+PaymentSheet now honors opt-in merchant billing defaults for Link details in both the parameter and passthrough paths. A confirmation phone and populated Link name take priority. An address must be a compatible, more complete replacement except for the country-only case. The payment-specific overrides do not rewrite the customer's Link record.
+
+A separate experiment offers saved Link cards on the Embedded card form, outside preview Checkout Elements. A verified default can be selected directly; otherwise the customer can use a cards-only wallet. Selection can return `.canceled` to the form's confirm completion without canceling a payment. Check the selected option and confirm separately. Test the opt-in both ways, conflicting addresses, existing verification codes and dismissal before payment.
+
+Also recorded pre-layout height notification preservation, Checkout product-usage analytics and announced Connect scrolling and Identity fixes. The cumulative changelog adds GoPay and preview `Hashable` notes under `27.1.0` retrospectively. Three files added, ten changed, 293 unchanged plus three supplements. No direct retained Apple Pay change.
+
+- Updated knowledge: [[source-github-stripe-ios]], [[stripe-ios-sdk]] and [[stripe-link]].
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.2.0/2026-12-28/manifest.json` - release identity and publication
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.2.0/2026-12-28/release-notes.md` - published notes
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/manifest.json` - retained 27.2.0 source
+- `tracking/github/repos/stripe/stripe-ios/comparisons/stripe-ios/27.1.0--27.2.0/comparison.json` - exact 27.1.0 to 27.2.0 comparison
+- `tracking/github/repos/stripe/stripe-ios/evidence-attachments/github-00bfd64e16226ad646ae/attachment.json` - linked 27.2.0 supplement inventory
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/manifest.json` - 3 exact-SHA files for 27.2.0
+
+## `stripe-ios@27.1.0` - Change Set `90e5ebe`
+
+| Package | From | To | Release date | SHA | Ingest mode |
+| --- | --- | --- | --- | --- | --- |
+| `stripe-ios` | `stripe-ios@27.0.0` | `stripe-ios@27.1.0` | 2026-12-14 UTC | `90e5ebedfd352b80d65a106b7b3309cf97ac659c` | Full additive, approved focused reading |
+
+The release makes the Connect notification banner public and relabels ShopeePay. The dimmed bank-account screen fix and improved native 3DS2 challenge-response validation are announced, not device-tested. The changed examples use a different playground backend contract, not a new production requirement.
+
+The Embedded Link verification controller is wired up but internal and off by default. The separate preselection treatment excludes complete PaymentSheet. In preview Checkout, enabled Apple Pay or eligible saved methods can block preselection. Native Link waits for applicable billing-tax updates, and Apple Pay extends tax restoration to more unsuccessful exits. A timeout is not a failed payment. No new vaulting contract was identified.
+
+Upgrade checks: retain the 27.0.0 migration, test existing customers with and without saved methods, confirm that changing the wallet address updates the total, and reconcile pending payments before retrying. This full additive ingest overrides the packet's delta recommendation: five added, 26 changed, 272 unchanged, plus six current supplements and one prior Apple Pay comparison file.
+
+- Updated knowledge: [[source-github-stripe-ios]], [[stripe-ios-sdk]] and [[stripe-link]].
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.1.0/2026-12-28/manifest.json` - release identity and publication
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.1.0/2026-12-28/release-notes.md` - published notes
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/manifest.json` - retained 27.1.0 source
+- `tracking/github/repos/stripe/stripe-ios/comparisons/stripe-ios/27.0.0--27.1.0/comparison.json` - exact 27.0.0 to 27.1.0 comparison
+- `tracking/github/repos/stripe/stripe-ios/evidence-attachments/github-8e463d36a64e58ac26a0/attachment.json` - linked 27.1.0 supplement inventory
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/manifest.json` - 6 exact-SHA files for 27.1.0
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-e1508a3-aa0e823b/manifest.json` - 27.0.0 comparison only, outside the original snapshot
 
 ## `stripe-ios@27.0.0` - Change Set `e1508a3`
 

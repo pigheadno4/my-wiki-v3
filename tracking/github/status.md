@@ -1,5 +1,31 @@
 # GitHub repository ingest status
 
+## `github-00bfd64e16226ad646ae`
+
+- Repository: `stripe/stripe-ios`
+- SHA: `3f36f1fda52abf9534bfbd2b87dc1e17bba42e96`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-ios/ingest-packets/github-00bfd64e16226ad646ae/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-ios/evidence-attachments/github-00bfd64e16226ad646ae/attachment.json)
+- Review priority: `high`
+- Required reading: `27` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-ios@27.2.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-ios/releases/stripe-ios/27.2.0/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-ios/comparisons/stripe-ios/27.1.0--27.2.0/comparison.json)
+
 ## `github-01b194e7c644e7ff1f60`
 
 - Repository: `adyen/adyen-react-native`
@@ -5247,6 +5273,32 @@
 - `@adyen/adyen-web@6.49.0` (recommended `delta`)
   Release: [manifest](../../raw/github/adyen/adyen-web/releases/adyen-web/6.49.0/2026-12-05/manifest.json)
   Comparison: [manifest](repos/adyen/adyen-web/comparisons/adyen-web/6.48.1--6.49.0/comparison.json)
+
+## `github-8e463d36a64e58ac26a0`
+
+- Repository: `stripe/stripe-ios`
+- SHA: `90e5ebedfd352b80d65a106b7b3309cf97ac659c`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-ios/ingest-packets/github-8e463d36a64e58ac26a0/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-ios/evidence-attachments/github-8e463d36a64e58ac26a0/attachment.json)
+- Review priority: `high`
+- Required reading: `48` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-ios@27.1.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-ios/releases/stripe-ios/27.1.0/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-ios/comparisons/stripe-ios/27.0.0--27.1.0/comparison.json)
 
 ## `github-8eee50d578a32111fa93`
 

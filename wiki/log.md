@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-28] ingest | Stripe iOS `27.2.0`
+
+Delta covering opt-in Link billing defaults and the distinction between selecting a saved card and paying. Three exact-SHA supplements included. See [[stripe-log]] and [[source-github-stripe-ios]].
+
+## [2026-12-28] ingest | Stripe iOS `27.1.0`
+
+Full additive ingest covering native Link verification, preview Checkout wallet totals and Apple Pay cleanup with seven exact-SHA supplemental files. See [[stripe-log]] and [[source-github-stripe-ios]].
+
 ## [2026-12-28] ingest | Stripe React Native `0.88.1`
 
 Delta for Apple Pay request forwarding, partial iOS addresses, Connect and Android 3DS. See [[stripe-log]] and [[source-github-stripe-react-native]].

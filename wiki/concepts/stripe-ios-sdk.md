@@ -220,6 +220,22 @@ The native SDK now sends Stripe API version `2026-09-30.endive`; the server can 
 
 The retained loader no longer falls back to a reduced payment-method list in some failed Elements Session loads. The Checkout Sessions-powered Mobile Checkout Elements controller is private-preview SPI, separate from ordinary PaymentSheet; Stripe balance is also private preview and requires a CustomerSession in the sheet configuration. Neither preview availability nor successful settlement follows from retained callers. SwiftPM users of StripeIdentity or alpha StripeCryptoOnramp must enable the `Identity` trait. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
 
+### Version-qualified `27.1.0` additive baseline
+
+**Returning customers.** Embedded Payment Element can coordinate inline SMS verification for an eligible [[stripe-link]] user, but `allowsLinkInlineVerification` is internal SPI and defaults to `false`. The inline path excludes merchant-saved methods. Link preselection is a separate experiment for FlowController and Embedded; ordinary complete PaymentSheet is excluded. A verified account, a selected wallet detail and a confirmed payment are three different states.
+
+**Preview Mobile Checkout Elements.** During native Link checkout the payable total can follow billing-based automatic tax changes. Apple Pay now waits for outstanding shipping/billing work before attempting to restore the prior tax region on additional unsuccessful exits. Neither changes standalone `STPApplePayContext` or creates a new save option. Recheck the server-side session after an interrupted wallet payment.
+
+**Other changes.** Connect's notification banner becomes public, and ShopeePay is labeled "ShopeePay / SPayLater". The bank-account dimming fix and improved native 3DS2 challenge-response validation are release-note findings. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]] for the exact implementation and limits.
+
+### Version-qualified `27.2.0` delta
+
+**Billing details on Link payments.** The existing `billingDetailsCollectionConfiguration.attachDefaultsToPaymentMethod` switch still defaults to `false`. When enabled, the native Link confirmation paths now fill missing name and phone and can supply a compatible, more complete address for this payment. A confirmation phone wins. These fields do not update the customer's stored Link details. This is different from prefilling a form or saving a method for a merchant.
+
+**Returning customers.** An experiment can offer "Choose a saved card" on Embedded's card form outside Mobile Checkout Elements. Selecting a Link card does not charge it. Even with `formSheetAction = .confirm`, this path can report `.canceled` to close the form with a selected card. Inspect the current selection and let the customer confirm in the merchant app. Do not interpret that form result as cancellation of an existing Intent.
+
+The Embedded view also preserves the initial height notification across updates before first layout. Stripe reports a Connect inline scroll fix and Identity capture and sound changes. See [[stripe-link]], [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
 ## Apple Pay
 
 `STPApplePayContext` creates a Stripe PaymentMethod from a `PKPayment`, asks the delegate for confirmation details, and reports completion. It supports UIKit, SwiftUI-compatible presentation, async delegate methods, request customization, shipping and coupon changes, and explicit dismissal.
@@ -262,6 +278,8 @@ The alpha `CryptoOnrampCoordinator` supports Link account discovery and authenti
 
 | Version | Important boundary |
 | --- | --- |
+| `27.2.0` | Opt-in Link billing defaults fixed; experimental saved-card selection in the Embedded card form; Connect and Identity fixes |
+| `27.1.0` | Internal Embedded Link verification; experiment-gated preselection; preview Checkout wallet total and tax handling; public Connect banner |
 | `27.0.0` | Endive client API pin; explicit deferred capture method; main-actor sheet APIs; private-preview Mobile Checkout Elements; Identity trait required for Identity/CryptoOnramp |
 | `26.16.1` | Card-entry copy announcement; Checkout Apple Pay/shipping and Link customer routing; 3DS package dependency |
 | `26.16.0` | Checkout Session polling/state and SPI changes; Link return URL preview and native auth announcements; Swift tools 6.1 and Identity trait |

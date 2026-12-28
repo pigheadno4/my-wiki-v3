@@ -131,6 +131,18 @@ Stripe's iOS release notes announce native Link email OTP/MFA and a fix for inte
 
 At `26.16.1`, `PaymentSheet.resetCustomer()` delegates to the shared Link account context rather than clearing defaults directly. Instant Bank Payments passes a customer provider into Elements Session requests when looking up the Link brand. These retained callers do not establish the exact state cleared, what customer data is sent, or a change to bank collection or payment confirmation. See [[source-github-stripe-ios]].
 
+### iOS `27.1.0` Embedded verification and selection
+
+The card-form prompt described by the mobile guide is distinct from the new inline verification controller. Its internal switch defaults off. For a registered native Link account requiring verification, the inline SMS path needs an eligible first step, a visible Link entry, no prior code and no merchant-saved methods. The ten-minute per-email guard throttles automatic sends, not code validity. Accessibility, keyboard space or a later challenge can move verification to a dialog. A verified customer can still need the wallet for CVC, billing data or consent.
+
+Link preselection is a separate experiment, not the default for every returning customer. In the preview Checkout loader, Apple Pay availability, eligible saved methods or an existing selection can prevent that override. In this version `walletButtonHidden` can still allow an existing Link user's row; `never` suppresses it. See [[stripe-ios-sdk]], [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
+### iOS `27.2.0` Saved cards and billing defaults
+
+The Embedded card form can offer "Choose a saved card" to a returning customer in the treatment group. This is separate from inline SMS and initial Link preselection. It excludes preview Checkout Elements and requires native Link card support. A tap can reuse an existing verification attempt. The prompt selects a usable Link card or opens a cards-only wallet. In this path a `.canceled` form callback can accompany a valid selection; the merchant still needs to confirm payment.
+
+With `attachDefaultsToPaymentMethod` enabled, Link's billing name and any confirmation phone take priority over merchant defaults. A default address can replace the whole Link address if it preserves all populated fields and adds information. A country-only Link address can instead yield to a default country plus another field, even if the country differs. This affects this payment's PaymentMethod, not the saved Link record. See [[stripe-ios-sdk]], [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
 ### Android `23.19.0` Wallet Entry Contract
 
 `PaymentSheet.LinkConfiguration.Display.WalletButtonHidden` remains Link-enabled but now documents showing its button/row for a detected existing Link user and hiding it otherwise, with automatic verification and inline sign-up retained. In the earlier 23.16.0 through retained 23.18.0 evidence, the documented button/row was hidden regardless; both histories remain version-qualified in [[source-github-stripe-android]] and [[changelog-github-stripe-android]]. This is native Android source evidence, not a change to the web integration paths above. Detection/rendering code and device verification are outside the capsule. `Never` remains distinct from hiding a wallet entry.

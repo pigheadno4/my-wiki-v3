@@ -97,6 +97,10 @@ The `26.16.1` iOS delta goes beyond the announced card-entry heading: retained C
 
 The `27.0.0` iOS additive baseline moves the SDK to the Endive API without requiring a server API bump, requires explicit deferred capture mode and main-actor sheet access, changes some load failure paths, and declares Mobile Checkout Elements private preview. SwiftPM users of Identity or CryptoOnramp must enable the Identity trait. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]] for the migration and earlier versions.
 
+The `27.1.0` iOS additive baseline distinguishes an internal, default-off Embedded Link verification flow from experiment-based preselection. Preview Checkout updates native Link totals and extends Apple Pay tax restoration on unsuccessful exits. Connect's notification banner becomes public. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
+The `27.2.0` iOS delta fixes opt-in billing defaults on Link payments without modifying saved Link details. A separate Embedded card-form experiment can select a saved Link card and return control to the merchant for confirmation. It is not a new vaulting flow. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
 The separate SwiftPM mirror baseline, `stripe-ios-spm@26.16.1`, records tools version 6.1, Swift 5 language mode, iOS 15, and the package products and dependency graph. Its manifest matches the same-version main SDK manifest; the mirror baseline does not duplicate native SDK behavior. See [[source-github-stripe-ios-spm]] and [[changelog-github-stripe-ios-spm]].
 
 React Native `0.83.0` adds opt-in private-preview Checkout shipping-address UI and incompatible preview type changes, plus Connect initialization serialization repair and Android keyless-autocomplete deprecation guidance. Presentation resolves before selection/dismissal; native pins are Android 23.24.0/iOS 26.15.0. Ordinary PaymentSheet remains separate and earlier history is preserved in [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
@@ -285,8 +289,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[source-github-stripe-postman]] — Stripe API Postman collection: 107 endpoint groups, 4 versioned collections in public workspace, fork/import setup, 2024-04-15 changelog
 - [[source-github-stripe-android]] — cumulative Android SDK through v24.0.0: toolchain and PaymentSheet migration, private previews, and the tagged request-header discrepancy
 - [[changelog-github-stripe-android]] — package-qualified Android history through v24.0.0; all v23 and earlier evidence retained
-- [[source-github-stripe-ios]] — cumulative SDK through v26.16.1: Checkout confirmation, Apple Pay and shipping, native Link, SwiftPM and historical CocoaPods migration
-- [[changelog-github-stripe-ios]] — package-qualified iOS history through v26.16.1; migration, compatibility, release announcements and preserved historical attribution
+- [[source-github-stripe-ios]] — cumulative SDK through v27.2.0: Link billing and selection, preview wallet totals and Apple Pay, v27 migration and prior releases
+- [[changelog-github-stripe-ios]] — package-qualified iOS history through v27.2.0; integration impact, migration and exact release evidence
 - [[source-github-stripe-ios-spm]] — SwiftPM distribution and toolchain contract at 26.16.1
 - [[changelog-github-stripe-ios-spm]] — package-qualified SwiftPM mirror ledger
 - [[source-github-stripe-terminal-ios]] — `StripeTerminal@6.0.0` additive major: SPM, iOS 16, capture/consent/model/delegate migration; v5.8.0/5.8.1 retained

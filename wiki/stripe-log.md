@@ -6,6 +6,14 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-28] ingest | Stripe iOS `27.2.0`
+
+Delta ingest at `3f36f1f` with focused reading and three exact-SHA supplements. Recorded the per-payment Link billing fallback, experimental Embedded card selection and form result, Connect and Identity release notes and retrospective `27.1.0` attribution. Earlier history and source count preserved. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
+## [2026-12-28] ingest | Stripe iOS `27.1.0`
+
+Full additive ingest at `90e5ebe` with focused reading. Recorded Embedded Link verification and preselection limits, native Link totals, Apple Pay tax restoration and the public Connect banner. Six current supplemental files and the matching `27.0.0` Apple Pay source support the comparison. Earlier history and source count preserved. See [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
+
 ## [2026-12-28] ingest | Stripe React Native `0.88.1`
 
 Delta ingest at `ed9d165` with focused reading. Recorded partial billing and KYC address handling, the Apple Pay request and merchant amount fixes found in code, Connect scroll handling and Android 3DS Next mapping. Prior history and source count preserved. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].

@@ -1,0 +1,1152 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 43b4698..c7459f6 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -3,13 +3,27 @@ PATCH
+ 
+ ## X.Y.Z - changes pending release
+ 
++## 27.2.0 2026-12-19
++### StripeConnect
++* [Fixed] Fixed an issue where scrolling a screen could open a dialog from an inline component, such as the notification banner, when the scroll started on one of its buttons or rows.
++
++### PaymentSheet
++* [Fixed] Fixed an issue where default billing details weren't attached to Link payment methods when `attachDefaultsToPaymentMethod` is enabled.
++
++### Identity
++* [Added] Document capture in StripeIdentity now shows a "Having trouble?" link that lets users switch between automatic and manual capture, or upload a photo of their ID.
++* [Changed] Compressed the StripeIdentity selfie confirmation sound. This makes the bundled resources about 260 KB smaller.
++* [Fixed] Fixed an issue where the selfie capture confirmation sound could cause the app to hang. ([#7737](https://github.com/stripe/stripe-ios/issues/7737))
++
+ ## 27.1.0 2026-12-14
+ ### StripeConnect
+ * [Changed] `NotificationBannerViewController`, `NotificationBannerViewControllerDelegate`, and `EmbeddedComponentManager.createNotificationBannerViewController(collectionOptions:)` are now part of the public API and no longer require `@_spi(PrivatePreviewConnect)` to access.
+ 
+ ### PaymentSheet
+ * [Changed] Updated the ShopeePay icon and display name to "ShopeePay / SPayLater".
++* [Changed] Updated the GoPay icon to the latest branding.
+ * [Fixed] Fixed an issue that could leave the screen dimmed when a customer tried to add a bank account with no available funding sources.
++* [Added] In Mobile Checkout Elements (private preview), `CheckoutElementsController.Session` and `CheckoutElementsController.Session.PaymentOptionDisplayData` now conform to `Hashable`, so you can use them with SwiftUI APIs such as `.onChange(of:)` and `.task(id:)`.
+ 
+ ### Payments
+ * [Fixed] Improved validation of challenge responses in the native 3D Secure 2 flow.
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController.swift
+index f4f03d6..b73c1db 100644
+--- a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController.swift
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController.swift
+@@ -106,6 +106,8 @@ public final class CheckoutElementsController: ObservableObject {
+         // TODO(MOBILESDK-5054): Own the analytics session in the surface's analytics helper and pass it to other consumers
+         // instead of using a singleton.
+         AnalyticsHelper.shared.generateSessionID()
++        // Register the Checkout SDK before logging init.started, so it and every later event report checkout_elements in product_usage.
++        STPAnalyticsClient.sharedClient.addClass(toProductUsageIfNecessary: CheckoutElementsController.self)
+         let clientSecret = configuration.clientSecret
+         let analyticsHelper = CheckoutElementsControllerAnalyticsHelper(
+             apiClient: configuration.apiClient,
+@@ -255,6 +257,8 @@ public final class CheckoutElementsController: ObservableObject {
+     /// This will ensure that any persisted authentication state in CheckoutElementsController
+     /// is also cleared during logout.
+     nonisolated public static func clearLocalCustomerData() {
++        // Merchants can call this before initializing CheckoutElementsController, so register the Checkout SDK here too.
++        STPAnalyticsClient.sharedClient.addClass(toProductUsageIfNecessary: CheckoutElementsController.self)
+         STPAnalyticsClient.sharedClient.log(
+             analytic: PaymentSheetAnalytic(event: .checkoutElementsClearLocalCustomerData, additionalParams: [:])
+         )
+@@ -674,3 +678,11 @@ extension CheckoutElementsController {
+         return true
+     }
+ }
++
++// MARK: - STPAnalyticsProtocol
++/// :nodoc:
++@_spi(InternalOnlyAPI) extension CheckoutElementsController: STPAnalyticsProtocol {
++
++    /// The Checkout SDK's product_usage token, shared with Android.
++    @_spi(InternalOnlyAPI) public nonisolated static let stp_analyticsIdentifier: String = "checkout_elements"
++}
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedFormViewController.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedFormViewController.swift
+index 4f6417d..cc97252 100644
+--- a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedFormViewController.swift
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedFormViewController.swift
+@@ -43,6 +43,9 @@ import UIKit
+     /// This method is called when a payment option that can be confirmed later has been provided.
+     /// - Parameter embeddedFormViewController: The view controller requesting to close.
+     func embeddedFormViewControllerDidContinue(_ embeddedFormViewController: EmbeddedFormViewController)
++
++    /// Informs the delegate that the customer tapped the Link prompt at the top of the card form to pay with a payment method saved to Link.
++    func embeddedFormViewControllerDidTapLinkStepUp(_ embeddedFormViewController: EmbeddedFormViewController)
+ }
+ 
+ class EmbeddedFormViewController: UIViewController {
+@@ -81,7 +84,7 @@ class EmbeddedFormViewController: UIViewController {
+         return paymentMethodFormViewController.paymentOption
+     }
+ 
+-    private let paymentMethodType: PaymentSheet.PaymentMethodType
++    let paymentMethodType: PaymentSheet.PaymentMethodType
+     private let configuration: EmbeddedPaymentElement.Configuration
+     private let customerProvider: CustomerProvider
+     private let intent: Intent
+@@ -145,7 +148,7 @@ class EmbeddedFormViewController: UIViewController {
+     private lazy var paymentMethodFormViewController: PaymentMethodFormViewController = {
+         let previousCustomerInput = paymentOptionToRestoreOnCancellation?.formConfirmParamsForCancellationRestoration
+ 
+-        let headerView = FormHeaderView(
++        let formHeaderView = FormHeaderView(
+             paymentMethodType: paymentMethodType,
+             // Special case: use "New Card" instead of "Card" if the displayed saved PM is a card
+             shouldUseNewCardHeader: shouldUseNewCardNewCardHeader,
+@@ -153,6 +156,14 @@ class EmbeddedFormViewController: UIViewController {
+             currency: intent.currency,
+             incentive: elementsSession.incentive?.takeIfAppliesTo(paymentMethodType)
+         )
++        // The card form can show the Link prompt below its title.
++        let headerView: UIView
++        if paymentMethodType == .stripe(.card) {
++            cardHeaderStackView.addArrangedSubview(formHeaderView)
++            headerView = cardHeaderStackView
++        } else {
++            headerView = formHeaderView
++        }
+ 
+         return PaymentMethodFormViewController(
+             type: paymentMethodType,
+@@ -172,6 +183,15 @@ class EmbeddedFormViewController: UIViewController {
+         )
+     }()
+ 
++    /// The card form's title, followed by the Link prompt if it's shown.
++    private let cardHeaderStackView: UIStackView = {
++        let stackView = UIStackView()
++        stackView.axis = .vertical
++        stackView.spacing = 24
++        return stackView
++    }()
++    private(set) var linkStepUpView: EmbeddedLinkCardFormStepUpView?
++
+     private lazy var mandateView = SimpleMandateTextView(theme: configuration.appearance.asElementsTheme)
+     private lazy var errorLabel = ElementsUI.makeErrorLabel(theme: configuration.appearance.asElementsTheme)
+     private let stackView: UIStackView = UIStackView()
+@@ -464,6 +484,39 @@ class EmbeddedFormViewController: UIViewController {
+     }
+ }
+ 
++// MARK: - Link prompt
++extension EmbeddedFormViewController {
++    /// Shows the Link prompt below the card form's title for `email`, or hides it if `email` is nil.
++    func setLinkStepUp(email: String?, linkBrand: LinkBrand) {
++        guard paymentMethodType == .stripe(.card), email != linkStepUpView?.email else { return }
++        linkStepUpView?.removeFromSuperview()
++        linkStepUpView = nil
++        guard let email else { return }
++        let linkStepUpView = EmbeddedLinkCardFormStepUpView(
++            email: email,
++            linkBrand: linkBrand,
++            appearance: configuration.appearance
++        ) { [weak self] in
++            guard let self, self.isUserInteractionEnabled else { return }
++            self.delegate?.embeddedFormViewControllerDidTapLinkStepUp(self)
++        }
++        cardHeaderStackView.addArrangedSubview(linkStepUpView)
++        self.linkStepUpView = linkStepUpView
++    }
++
++    /// Shows a spinner on the Link prompt, and keeps the customer from using the form, while their Link cards load.
++    func setLinkStepUpLoading(_ isLoading: Bool) {
++        linkStepUpView?.setPromptState(isLoading ? .loading : .idle, animated: false)
++        isUserInteractionEnabled = !isLoading
++    }
++
++    /// Shows the Link card that was picked on the Link prompt, just before the form closes.
++    func showLinkStepUpSelection(_ paymentDetails: ConsumerPaymentDetails) {
++        linkStepUpView?.setPromptState(.selected(label: paymentDetails.paymentSheetLabel, sublabel: paymentDetails.paymentSheetSublabel), animated: true)
++        isUserInteractionEnabled = false
++    }
++}
++
+ // MARK: - BottomSheetContentViewController
+ extension EmbeddedFormViewController: BottomSheetContentViewController {
+     var allowsDragToDismiss: Bool {
+@@ -471,7 +524,8 @@ extension EmbeddedFormViewController: BottomSheetContentViewController {
+     }
+ 
+     func didTapOrSwipeToDismiss() {
+-        guard !isPaymentInFlight else {
++        // While the Link prompt loads or shows the picked card, the form is about to close with that card selected.
++        guard !isPaymentInFlight, linkStepUpView.map({ $0.promptState == .idle }) ?? true else {
+            return
+         }
+         didCancel()
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+CardFormLinkStepUp.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+CardFormLinkStepUp.swift
+new file mode 100644
+index 0000000..8fc1074
+--- /dev/null
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+CardFormLinkStepUp.swift
+@@ -0,0 +1,207 @@
++//
++//  EmbeddedPaymentElement+CardFormLinkStepUp.swift
++//  StripePaymentSheet
++//
++
++@_spi(InternalOnlyAPI) import StripeCore
++@_spi(InternalOnlyAPI) import StripePayments
++import UIKit
++
++/// The Link prompt at the top of the card form, which offers a returning Link customer the cards they saved to Link.
++extension EmbeddedPaymentElement {
++    /// Shows the Link prompt on `formViewController`, about to be presented, if the customer is eligible and in the experiment's treatment.
++    /// Logs exposure to the experiment the first time an eligible customer opens the card form.
++    func updateCardFormLinkStepUp(for formViewController: EmbeddedFormViewController) {
++        let linkAccount = LinkAccountContext.shared.account
++        let linkBrand = configuration.resolvedLinkBrand(elementsSession: elementsSession, linkAccount: linkAccount)
++        // Checkout Elements doesn't offer Link from inline entry points yet.
++        guard checkout == nil, !hasConfirmedIntent,
++              let eligibleLinkAccount = EmbeddedLinkCardFormStepUpEligibility.eligibleLinkAccount(
++                for: formViewController.paymentMethodType,
++                elementsSession: elementsSession,
++                configuration: configuration,
++                linkAccount: linkAccount
++              ) else {
++            formViewController.setLinkStepUp(email: nil, linkBrand: linkBrand)
++            return
++        }
++        let experiment = EmbeddedLinkCardFormStepUpExperiment(
++            elementsSession: elementsSession,
++            dimensions: cardFormLinkStepUpExperimentDimensions(linkAccount: eligibleLinkAccount)
++        )
++        // Playground overrides aren't real assignments.
++        if let experiment, !didLogCardFormLinkStepUpExposure, PaymentSheet.LinkFeatureFlags.embeddedCardFormStepUpGroupOverride == nil {
++            didLogCardFormLinkStepUpExposure = true
++            analyticsHelper.experimentAnalyticsHelper.logExposure(experiment: experiment)
++        }
++        let showsPrompt = EmbeddedLinkCardFormStepUpExperiment.showsPrompt(for: experiment)
++        formViewController.setLinkStepUp(email: showsPrompt ? eligibleLinkAccount.email : nil, linkBrand: linkBrand)
++    }
++
++    private func cardFormLinkStepUpExperimentDimensions(linkAccount: PaymentSheetLinkAccount) -> [String: String] {
++        var dimensions = Self.linkInlineVerificationExperimentDimensions(configuration: configuration, loadResult: loadResult, coordinator: nil)
++        dimensions["link_login_state"] = linkAccount.sessionState == .verified ? "verified" : "requires_verification"
++        // Whether the customer already saw inline verification on the Link row, which the prompt may follow.
++        dimensions["inline_verification_shown"] = placesLinkFirst.description
++        return dimensions
++    }
++
++    /// Asks the customer to verify if they need to, then closes the card form with their default Link card selected on the Link-only row.
++    /// Opens the Link wallet to pick a card instead if that card can't be used without it. Otherwise the customer is back on the card form.
++    func presentLinkFromCardForm(_ formViewController: EmbeddedFormViewController) {
++        guard cardFormLinkPreselectionTask == nil else { return }
++        guard let linkAccount = LinkAccountContext.shared.account, linkAccount.isRegistered else {
++            updateCardFormLinkStepUp(for: formViewController)
++            return
++        }
++        let requiresVerification = linkAccount.sessionState != .verified
++        analyticsHelper.linkAnalytics.logEmbeddedCardFormStepUpTapped(requiresVerification: requiresVerification)
++        // Blocks a second tap until the dialog is up and, after that, until the form is back or closed.
++        formViewController.isUserInteractionEnabled = false
++        guard requiresVerification else {
++            preselectDefaultLinkCard(from: formViewController)
++            return
++        }
++        // The inline verification may already have sent a code. Verifying with it keeps that code working, where a new verification would send another one.
++        if let linkInlineAuth, linkInlineAuth.linkAccount === linkAccount,
++           linkInlineAuth.verifyFromCardForm(
++            presentingViewController: formViewController,
++            onResult: { [weak self] result in
++                guard case .completed = result else { return }
++                self?.startLoadingDefaultLinkCard()
++            },
++            completion: { [weak self, weak formViewController] result in
++                self?.cardFormLinkVerificationDidFinish(result, formViewController: formViewController)
++            }
++           ) {
++            return
++        }
++        let verificationController = LinkVerificationController(
++            mode: .inlineLogin,
++            linkAccount: linkAccount,
++            brand: configuration.resolvedLinkBrand(elementsSession: elementsSession, linkAccount: linkAccount),
++            configuration: configuration,
++            analyticsHelper: analyticsHelper.linkAnalytics
++        )
++        verificationController.present(from: formViewController, onResult: { [weak self] result in
++            guard let self, case .completed = result else { return }
++            // Verifying changes the account in place, which LinkAccountContext doesn't announce.
++            self.linkInlineAuth?.linkAccountMayHaveBeenVerifiedElsewhere()
++            // Starts loading the card while the dialog closes, so the prompt rarely needs to show a spinner.
++            self.startLoadingDefaultLinkCard()
++        }) { [weak self, weak formViewController] result in
++            self?.cardFormLinkVerificationDidFinish(result, formViewController: formViewController)
++        }
++    }
++
++    /// Continues once the Link dialog opened from the card form has dismissed.
++    private func cardFormLinkVerificationDidFinish(_ result: LinkVerificationResult, formViewController: EmbeddedFormViewController?) {
++        guard let formViewController else {
++            clearCardFormLinkPreselection()
++            return
++        }
++        switch result {
++        case .completed:
++            embeddedPaymentMethodsView.updateLinkRow(for: LinkAccountContext.shared.account, animated: false)
++            preselectDefaultLinkCard(from: formViewController)
++        case .canceled, .failed, .switchAccount:
++            formViewController.isUserInteractionEnabled = true
++            // Hides the prompt if the customer is no longer eligible, e.g. after logging out.
++            updateCardFormLinkStepUp(for: formViewController)
++        }
++    }
++
++    /// Starts loading the card the Link wallet would select first, usually the customer's default, if it isn't loading already.
++    private func startLoadingDefaultLinkCard() {
++        guard cardFormLinkPreselectionTask == nil,
++              let linkAccount = LinkAccountContext.shared.account, linkAccount.sessionState == .verified else {
++            return
++        }
++        cardFormLinkPreselectionResult = nil
++        cardFormLinkPreselectionAccount = linkAccount
++        cardFormLinkPreselectionTask = Task { @MainActor [weak self] in
++            guard let self else { return .failure(.loadFailed) }
++            // The prompt offers saved cards, like the Link wallet it opens otherwise.
++            let result = await self.loadDefaultLinkConfirmOption(linkAccount: linkAccount, supportedPaymentMethodTypes: [.card])
++            self.cardFormLinkPreselectionResult = result
++            return result
++        }
++    }
++
++    /// Selects the default Link card once it's loaded, showing a spinner on the prompt until then.
++    private func preselectDefaultLinkCard(from formViewController: EmbeddedFormViewController) {
++        startLoadingDefaultLinkCard()
++        guard let linkAccount = cardFormLinkPreselectionAccount, let task = cardFormLinkPreselectionTask else {
++            formViewController.isUserInteractionEnabled = true
++            updateCardFormLinkStepUp(for: formViewController)
++            return
++        }
++        if let result = cardFormLinkPreselectionResult {
++            clearCardFormLinkPreselection()
++            finishPreselectingDefaultLinkCard(result, linkAccount: linkAccount, from: formViewController)
++            return
++        }
++        formViewController.setLinkStepUpLoading(true)
++        Task { @MainActor [weak self, weak formViewController] in
++            let result = await task.value
++            guard let self else { return }
++            self.clearCardFormLinkPreselection()
++            guard let formViewController else { return }
++            self.finishPreselectingDefaultLinkCard(result, linkAccount: linkAccount, from: formViewController)
++        }
++    }
++
++    private func clearCardFormLinkPreselection() {
++        cardFormLinkPreselectionTask = nil
++        cardFormLinkPreselectionResult = nil
++        cardFormLinkPreselectionAccount = nil
++    }
++
++    func finishPreselectingDefaultLinkCard(
++        _ result: Result<PaymentSheet.LinkConfirmOption, LinkPreselectionFallbackReason>,
++        linkAccount: PaymentSheetLinkAccount,
++        from formViewController: EmbeddedFormViewController
++    ) {
++        formViewController.setLinkStepUpLoading(false)
++        // Drop the result if the account changed, or the selection changed some other way, e.g. the merchant cleared it.
++        // The customer can't close the form themselves while it loads.
++        guard !hasConfirmedIntent,
++              LinkAccountContext.shared.account === linkAccount,
++              linkAccount.sessionState == .verified,
++              selectedFormViewController === formViewController else {
++            updateCardFormLinkStepUp(for: formViewController)
++            return
++        }
++        switch result {
++        case .success(let confirmOption):
++            if case .withPaymentDetails(_, _, let paymentDetails, _, _) = confirmOption {
++                analyticsHelper.linkAnalytics.logEmbeddedCardFormStepUpPreselected(paymentDetailsType: paymentDetails.type.rawValue)
++                preselectedLinkPaymentDetailsID = paymentDetails.stripeID
++                // Shows the customer which card was picked before the form closes.
++                formViewController.showLinkStepUpSelection(paymentDetails)
++            }
++            // Shows the Link-only row while the card form still covers the list, so the form closes onto it rather than the list changing after.
++            selectLink(with: confirmOption, completesImmediateRowSelection: false)
++            // Keeps the form from changing while it closes.
++            formViewController.isUserInteractionEnabled = false
++            DispatchQueue.main.asyncAfter(deadline: .now() + cardFormLinkSelectionDisplayDuration) { [weak self, weak formViewController] in
++                guard let self, let formViewController else { return }
++                self.closeCardFormAfterSelectingLink(formViewController)
++            }
++        case .failure(let reason):
++            analyticsHelper.linkAnalytics.logEmbeddedCardFormStepUpPreselectionFellBack(reason: reason.rawValue)
++            formViewController.isUserInteractionEnabled = false
++            presentLinkWallet(revertsSelectionOnClose: false, source: .cardForm, from: formViewController)
++        }
++    }
++
++    private func closeCardFormAfterSelectingLink(_ formViewController: EmbeddedFormViewController) {
++        formViewController.dismiss(animated: true) {
++            self.completeImmediateRowSelectionIfNeeded()
++            // The customer pays back in the merchant's app, as after closing the form.
++            if case let .confirm(completion) = self.configuration.formSheetAction {
++                completion(.canceled)
++            }
++        }
++    }
++}
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+Internal.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+Internal.swift
+index ddc041e..1e436ab 100644
+--- a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+Internal.swift
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+Internal.swift
+@@ -243,6 +243,7 @@ extension EmbeddedPaymentElement: EmbeddedPaymentMethodsViewDelegate {
+             return
+         }
+         // Present the current selection's form VC
++        updateCardFormLinkStepUp(for: selectedFormViewController)
+         delegate?.embeddedPaymentElementWillPresent(embeddedPaymentElement: self)
+         let bottomSheet = bottomSheetController(with: selectedFormViewController)
+         stpAssert(selectedFormViewController.delegate != nil)
+@@ -258,7 +259,7 @@ extension EmbeddedPaymentElement: EmbeddedPaymentMethodsViewDelegate {
+                 switch configuration.formSheetAction {
+                 case .continue:
+                     // The bank account picked in the wallet replaces the list with the Link-only row. Closing the wallet undoes the tap.
+-                    presentLinkWallet(revertsSelectionOnClose: true, opensFromBankRow: true)
++                    presentLinkWallet(revertsSelectionOnClose: true, source: .bankRow)
+                 case .confirm(let completion):
+                     // The wallet pays with the bank account the customer picks, the same way the bank form sheet pays.
+                     payInLinkWallet(opensFromBankRow: true, completion: completion)
+@@ -714,6 +715,10 @@ extension EmbeddedPaymentElement: EmbeddedFormViewControllerDelegate {
+         }
+     }
+ 
++    func embeddedFormViewControllerDidTapLinkStepUp(_ embeddedFormViewController: EmbeddedFormViewController) {
++        presentLinkFromCardForm(embeddedFormViewController)
++    }
++
+     func embeddedFormViewControllerDidContinue(_ embeddedFormViewController: EmbeddedFormViewController) {
+         embeddedFormViewController.capturePaymentOptionForCancellationRestoration()
+ 
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+LinkInlineAuth.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+LinkInlineAuth.swift
+index 531b4f1..441c775 100644
+--- a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+LinkInlineAuth.swift
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+LinkInlineAuth.swift
+@@ -83,7 +83,7 @@ extension EmbeddedPaymentElement {
+     static func linkInlineVerificationExperimentDimensions(
+         configuration: Configuration,
+         loadResult: PaymentSheetLoader.LoadResult,
+-        coordinator: LinkAuthFlowCoordinator
++        coordinator: LinkAuthFlowCoordinator?
+     ) -> [String: String] {
+         let paymentMethodTypes = loadResult.paymentMethodTypes.map(\.identifier)
+         let isApplePayEnabled = PaymentSheet.isApplePayEnabled(elementsSession: loadResult.elementsSession, configuration: configuration)
+@@ -101,16 +101,19 @@ extension EmbeddedPaymentElement {
+         case .default: "default"
+         case .immediateAction: "immediate_action"
+         }
+-        return [
++        var dimensions = [
+             "displayed_payment_method_types": paymentMethodTypes.joined(separator: ","),
+             "displayed_payment_method_types_including_wallets": (paymentMethodTypes + (isApplePayEnabled ? ["apple_pay"] : []) + ["link"]).joined(separator: ","),
+             "has_saved_payment_method": (!loadResult.savedPaymentMethods.isEmpty).description,
+             "embedded_row_style": rowStyle,
+             "embedded_form_sheet_action": formSheetAction,
+             "embedded_row_selection_behavior": rowSelectionBehavior,
+-            "link_verification_methods": coordinator.actions.contains(.email) ? "sms_email" : "sms",
+             "large_text_size": UITraitCollection.current.preferredContentSizeCategory.isAccessibilityCategory.description,
+         ]
++        if let coordinator {
++            dimensions["link_verification_methods"] = coordinator.actions.contains(.email) ? "sms_email" : "sms"
++        }
++        return dimensions
+     }
+ 
+     // MARK: - Link wallet
+@@ -168,7 +171,8 @@ extension EmbeddedPaymentElement {
+     }
+ 
+     /// The context the Link wallet would use to pick payment details, for deciding what to pay with without opening it.
+-    func makeLinkContext(linkAccount: PaymentSheetLinkAccount?) -> PayWithLinkViewController.Context {
++    /// - Parameter supportedPaymentMethodTypes: The Link payment method types to pick from, or nil for every type the session supports.
++    func makeLinkContext(linkAccount: PaymentSheetLinkAccount?, supportedPaymentMethodTypes: [LinkPaymentMethodType]? = nil) -> PayWithLinkViewController.Context {
+         PayWithLinkViewController.Context(
+             intent: intent,
+             elementsSession: elementsSession,
+@@ -180,6 +184,7 @@ extension EmbeddedPaymentElement {
+             launchedFromFlowController: true,
+             initiallySelectedPaymentDetailsID: nil,
+             callToAction: .continue,
++            supportedPaymentMethodTypes: supportedPaymentMethodTypes,
+             analyticsHelper: analyticsHelper
+         )
+     }
+@@ -199,18 +204,37 @@ extension EmbeddedPaymentElement {
+         return combined
+     }
+ 
++    /// What opened the Link wallet.
++    enum LinkWalletSource {
++        /// The Link row, or its "Change" button.
++        case linkRow
++        /// The Bank row, which then only shows bank accounts.
++        case bankRow
++        /// The Link prompt at the top of the card form, which then only shows cards. The wallet hides the card form while it's open.
++        case cardForm
++    }
++
+     /// Opens the Link wallet so the customer can pick a payment method, then selects the Link row with it.
+     /// - Parameters:
+     ///   - revertsSelectionOnClose: Whether closing the wallet without picking anything restores the previously selected row.
+-    ///   - opensFromBankRow: Whether the Bank row opened the wallet, which then only shows bank accounts.
+-    func presentLinkWallet(revertsSelectionOnClose: Bool, opensFromBankRow: Bool = false) {
+-        guard let presenter = linkInlineAuthPresentingViewController() else {
++    ///   - source: What opened the wallet.
++    ///   - presenter: The view controller to open the wallet from. Defaults to the element's presenting view controller, if it isn't presenting anything.
++    func presentLinkWallet(revertsSelectionOnClose: Bool, source: LinkWalletSource = .linkRow, from presenter: UIViewController? = nil) {
++        guard let presenter = presenter ?? linkInlineAuthPresentingViewController() else {
+             if revertsSelectionOnClose {
+                 restoreSelectionBeforeLink()
+             }
+             return
+         }
+-        delegate?.embeddedPaymentElementWillPresent(embeddedPaymentElement: self)
++        // The card form's sheet was already announced when it was presented.
++        if source != .cardForm {
++            delegate?.embeddedPaymentElementWillPresent(embeddedPaymentElement: self)
++        }
++        let supportedPaymentMethodTypes: [LinkPaymentMethodType]? = switch source {
++        case .linkRow: nil
++        case .bankRow: [.bankAccount]
++        case .cardForm: [.card]
++        }
+         presenter.presentNativeLink(
+             selectedPaymentDetailsID: linkConfirmOption.flatMap { PaymentOption.link(option: $0).currentLinkPaymentMethod },
+             configuration: configuration,
+@@ -219,51 +243,67 @@ extension EmbeddedPaymentElement {
+             intent: intent,
+             elementsSession: elementsSession,
+             analyticsHelper: analyticsHelper,
+-            supportedPaymentMethodTypes: opensFromBankRow ? [.bankAccount] : nil
++            supportedPaymentMethodTypes: supportedPaymentMethodTypes
+         ) { [weak self] confirmOption, shouldReturnToPaymentSheet, _ in
+             guard let self else { return }
+             self.linkWalletDidFinish(
+                 with: confirmOption,
+                 shouldReturnToPaymentSheet: shouldReturnToPaymentSheet,
+                 revertsSelectionOnClose: revertsSelectionOnClose,
+-                opensFromBankRow: opensFromBankRow
++                source: source
+             )
+         }
+     }
+ 
+     /// - Parameters:
+     ///   - shouldReturnToPaymentSheet: Whether the customer chose to pay another way, rather than closing the wallet.
+-    ///   - opensFromBankRow: Whether the Bank row opened the wallet, rather than the Link row.
++    ///   - source: What opened the wallet.
+     func linkWalletDidFinish(
+         with confirmOption: PaymentSheet.LinkConfirmOption?,
+         shouldReturnToPaymentSheet: Bool = false,
+         revertsSelectionOnClose: Bool,
+-        opensFromBankRow: Bool = false
++        source: LinkWalletSource = .linkRow
+     ) {
+         // A customer who verified in the wallet sees the regular Link row from now on, rather than the inline verification card.
+         linkInlineAuth?.linkAccountMayHaveBeenVerifiedElsewhere()
+         guard let confirmOption else {
++            if source == .cardForm {
++                // The wallet puts the card form back, as the customer left it.
++                selectedFormViewController?.isUserInteractionEnabled = true
++                analyticsHelper.linkAnalytics.logEmbeddedCardFormStepUpWalletClosed()
++                return
++            }
+             if shouldReturnToPaymentSheet, showsOnlyLink {
+                 analyticsHelper.linkAnalytics.logEmbeddedInlineAuthPaidAnotherWay()
+                 payAnotherWay()
+                 return
+             }
+-            if !opensFromBankRow {
++            if source == .linkRow {
+                 analyticsHelper.linkAnalytics.logEmbeddedInlineAuthWalletClosed()
+             }
+             // Undo the tap that opened the wallet, if that row is still selected.
+             let selection = embeddedPaymentMethodsView.selectedRowButton?.type
+-            if revertsSelectionOnClose, opensFromBankRow ? isBankRowOpeningLinkWallet(selection) : selection == .link {
++            if revertsSelectionOnClose, source == .bankRow ? isBankRowOpeningLinkWallet(selection) : selection == .link {
+                 restoreSelectionBeforeLink()
+             }
+             return
+         }
+-        if !opensFromBankRow {
++        switch source {
++        case .linkRow:
+             analyticsHelper.linkAnalytics.logEmbeddedInlineAuthWalletSelected()
++        case .bankRow:
++            break
++        case .cardForm:
++            analyticsHelper.linkAnalytics.logEmbeddedCardFormStepUpWalletSelected()
+         }
+         // The wallet showed its mandate and records its bank data-sharing consent itself.
+         preselectedLinkPaymentDetailsID = nil
+         selectLink(with: confirmOption)
++        if source == .cardForm, case .confirm(let completion) = configuration.formSheetAction {
++            // The wallet's button says Continue, so its card is selected rather than paid, like a card the prompt selects without
++            // the wallet. The customer pays back in the merchant's app, as after closing the form.
++            completion(.canceled)
++        }
+     }
+ 
+     /// Shows every payment method again, with none selected, so the customer can pick something other than Link.
+@@ -276,7 +316,8 @@ extension EmbeddedPaymentElement {
+     }
+ 
+     /// Selects the Link row to pay with `confirmOption`. With payment details, Link becomes the only row.
+-    private func selectLink(with confirmOption: PaymentSheet.LinkConfirmOption) {
++    /// - Parameter completesImmediateRowSelection: Whether to tell the merchant a row was picked, with `rowSelectionBehavior = .immediateAction`.
++    func selectLink(with confirmOption: PaymentSheet.LinkConfirmOption, completesImmediateRowSelection: Bool = true) {
+         // `.wallet` means the wallet couldn't hand back payment details, so Link pays through the wallet at confirm time.
+         if case .wallet = confirmOption {
+             linkConfirmOption = nil
+@@ -294,7 +335,9 @@ extension EmbeddedPaymentElement {
+         updateChangeButtonAndSublabelState(for: .link)
+         persistDefaultPaymentMethodSelection(.link)
+         informDelegateIfPaymentOptionUpdated()
+-        completeImmediateRowSelectionIfNeeded()
++        if completesImmediateRowSelection {
++            completeImmediateRowSelectionIfNeeded()
++        }
+     }
+ 
+     private func restoreSelectionBeforeLink() {
+@@ -337,8 +380,14 @@ extension EmbeddedPaymentElement {
+         }
+     }
+ 
+-    private func loadDefaultLinkConfirmOption(linkAccount: PaymentSheetLinkAccount) async -> Result<PaymentSheet.LinkConfirmOption, LinkPreselectionFallbackReason> {
+-        let supportedTypes = makeLinkContext(linkAccount: linkAccount).getSupportedPaymentDetailsTypes(linkAccount: linkAccount)
++    /// Loads the customer's Link payment details and picks the ones the Link wallet would select first, if they can be used without opening it.
++    /// - Parameter supportedPaymentMethodTypes: The Link payment method types to pick from, or nil for every type the session supports.
++    func loadDefaultLinkConfirmOption(
++        linkAccount: PaymentSheetLinkAccount,
++        supportedPaymentMethodTypes: [LinkPaymentMethodType]? = nil
++    ) async -> Result<PaymentSheet.LinkConfirmOption, LinkPreselectionFallbackReason> {
++        let supportedTypes = makeLinkContext(linkAccount: linkAccount, supportedPaymentMethodTypes: supportedPaymentMethodTypes)
++            .getSupportedPaymentDetailsTypes(linkAccount: linkAccount)
+         guard !supportedTypes.isEmpty else { return .failure(.noSupportedTypes) }
+         // Like the Link wallet, which also fetches the shipping address when it's opened to pick payment details.
+         let shippingAddressTask = Task {
+@@ -353,16 +402,22 @@ extension EmbeddedPaymentElement {
+         }
+         let shippingAddresses = await shippingAddressTask.value?.shippingAddresses
+         let shippingAddress = shippingAddresses?.first { $0.isDefault ?? false } ?? shippingAddresses?.first
+-        return await defaultLinkConfirmOption(in: paymentDetails, linkAccount: linkAccount, shippingAddress: shippingAddress)
++        return await defaultLinkConfirmOption(
++            in: paymentDetails,
++            linkAccount: linkAccount,
++            shippingAddress: shippingAddress,
++            supportedPaymentMethodTypes: supportedPaymentMethodTypes
++        )
+     }
+ 
+     /// Picks the payment details the Link wallet would select first, if they can be used without opening it.
+     func defaultLinkConfirmOption(
+         in paymentDetails: [ConsumerPaymentDetails],
+         linkAccount: PaymentSheetLinkAccount,
+-        shippingAddress: ShippingAddressesResponse.ShippingAddress?
++        shippingAddress: ShippingAddressesResponse.ShippingAddress?,
++        supportedPaymentMethodTypes: [LinkPaymentMethodType]? = nil
+     ) async -> Result<PaymentSheet.LinkConfirmOption, LinkPreselectionFallbackReason> {
+-        let context = makeLinkContext(linkAccount: linkAccount)
++        let context = makeLinkContext(linkAccount: linkAccount, supportedPaymentMethodTypes: supportedPaymentMethodTypes)
+         let viewModel = PayWithLinkViewController.WalletViewModel(linkAccount: linkAccount, context: context, paymentMethods: paymentDetails)
+         guard let selectedPaymentDetails = viewModel.selectedPaymentMethod else { return .failure(.noPaymentDetails) }
+         guard viewModel.selectedPaymentMethodIsSupported else { return .failure(.unsupported) }
+@@ -436,21 +491,36 @@ extension EmbeddedPaymentElement {
+     /// With `formSheetAction = .confirm`, a customer who verifies inline, or taps the Bank row, pays in the Link wallet, the same way a form sheet pays.
+     /// - Parameter opensFromBankRow: Whether the Bank row opened the wallet, which then only shows bank accounts. If the customer doesn't pay, the tap is undone.
+     func payInLinkWallet(opensFromBankRow: Bool = false, completion: @escaping (PaymentSheetResult) -> Void) {
+-        guard let presenter = linkInlineAuthPresentingViewController() else {
++        guard linkInlineAuthPresentingViewController() != nil else {
+             if opensFromBankRow {
+                 restoreSelectionBeforeLink()
+             }
+             return
+         }
+         delegate?.embeddedPaymentElementWillPresent(embeddedPaymentElement: self)
++        let brand = configuration.resolvedLinkBrand(elementsSession: elementsSession, linkAccount: LinkAccountContext.shared.account)
++        let paymentOption: PaymentOption = .link(option: .wallet(brand: brand, supportedPaymentMethodTypes: opensFromBankRow ? [.bankAccount] : nil))
++        confirmFromLinkWallet(paymentOption: paymentOption) { [weak self] result in
++            guard let self else {
++                completion(result)
++                return
++            }
++            self.linkWalletDidFinishPaying(with: result, opensFromBankRow: opensFromBankRow, completion: completion)
++        }
++    }
++
++    /// Confirms `paymentOption` on the merchant's behalf with `formSheetAction = .confirm`, after the Link wallet took the place of a form sheet.
++    func confirmFromLinkWallet(paymentOption: PaymentOption, completion: @escaping (PaymentSheetResult) -> Void) {
++        guard let presenter = linkInlineAuthPresentingViewController() else {
++            completion(.canceled)
++            return
++        }
+         Task { @MainActor [weak self] in
+             guard let self else { return }
+             _ = await self.latestUpdateTask?.value
+             let authContext = PaymentSheetAuthenticationContextViewController(presentingViewController: presenter, appearance: self.configuration.appearance)
+-            let brand = self.configuration.resolvedLinkBrand(elementsSession: self.elementsSession, linkAccount: LinkAccountContext.shared.account)
+-            let paymentOption: PaymentOption = .link(option: .wallet(brand: brand, supportedPaymentMethodTypes: opensFromBankRow ? [.bankAccount] : nil))
+             let result = await self._confirm(paymentOption: paymentOption, authContext: authContext).result
+-            self.linkWalletDidFinishPaying(with: result, opensFromBankRow: opensFromBankRow, completion: completion)
++            completion(result)
+         }
+     }
+ 
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement.swift
+index 39f90fa..1954986 100644
+--- a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement.swift
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement.swift
+@@ -509,6 +509,17 @@ public final class EmbeddedPaymentElement {
+     internal var showsOnlyLink = false
+     /// Whether the customer chose to pay another way than Link, so updates don't select their default, Link, while nothing is selected.
+     internal var didPayAnotherWay = false
++    /// Whether this element logged exposure to the card form's Link prompt experiment, which it does once.
++    internal var didLogCardFormLinkStepUpExposure = false
++    /// Loads the customer's default Link card after they tap the card form's Link prompt.
++    /// It starts as soon as they're verified, while the verification dialog is still closing.
++    internal var cardFormLinkPreselectionTask: Task<Result<PaymentSheet.LinkConfirmOption, LinkPreselectionFallbackReason>, Never>?
++    /// How long the card form's Link prompt shows the picked card before the form closes.
++    internal var cardFormLinkSelectionDisplayDuration: TimeInterval = 0.6
++    /// The Link account `cardFormLinkPreselectionTask` loads the card for.
++    internal var cardFormLinkPreselectionAccount: PaymentSheetLinkAccount?
++    /// The result of `cardFormLinkPreselectionTask`, once it finished.
++    internal var cardFormLinkPreselectionResult: Result<PaymentSheet.LinkConfirmOption, LinkPreselectionFallbackReason>?
+     var notifiesDelegateOnInitialHeight: Bool {
+         get {
+             return embeddedPaymentMethodsView.notifiesDelegateOnInitialHeight
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElementContainerView.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElementContainerView.swift
+index 40bd2ae..90e6a0d 100644
+--- a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElementContainerView.swift
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElementContainerView.swift
+@@ -52,6 +52,9 @@ class EmbeddedPaymentElementContainerView: UIView {
+     func updateEmbeddedPaymentMethodsView(_ embeddedPaymentMethodsView: EmbeddedPaymentMethodsView) {
+         guard frame.size != .zero else {
+             // A zero frame means we haven't been laid out yet. Simply replace the old view to avoid laying out before the view is ready and breaking constraints.
++            // Unlike the animated swap below, this doesn't tell the delegate about the new height, so the new view takes over the
++            // old view's initial height notification. Otherwise, an update before the first layout would drop that notification.
++            embeddedPaymentMethodsView.notifiesDelegateOnInitialHeight = contentView.notifiesDelegateOnInitialHeight
+             contentView.removeFromSuperview()
+             contentView = embeddedPaymentMethodsView
+             setContentView(embeddedPaymentMethodsView)
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkCardFormStepUpEligibility.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkCardFormStepUpEligibility.swift
+new file mode 100644
+index 0000000..65572cf
+--- /dev/null
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkCardFormStepUpEligibility.swift
+@@ -0,0 +1,36 @@
++//
++//  EmbeddedLinkCardFormStepUpEligibility.swift
++//  StripePaymentSheet
++//
++
++@_spi(InternalOnlyAPI) import StripePayments
++
++/// Decides whether Embedded's card form can offer a returning Link customer their saved Link payment methods.
++enum EmbeddedLinkCardFormStepUpEligibility {
++    /// Returns the returning customer's Link account if the card form for `paymentMethodType` can show the Link prompt.
++    @MainActor
++    static func eligibleLinkAccount(
++        for paymentMethodType: PaymentSheet.PaymentMethodType,
++        elementsSession: STPElementsSession,
++        configuration: EmbeddedPaymentElement.Configuration,
++        linkAccount: PaymentSheetLinkAccount?
++    ) -> PaymentSheetLinkAccount? {
++        guard paymentMethodType == .stripe(.card) else { return nil }
++        // The prompt offers saved cards, which Link can't use if the session only takes other funding sources, like bank accounts.
++        guard elementsSession.supportsLinkCard else { return nil }
++        guard PaymentSheet.shouldShowLinkButton(elementsSession: elementsSession, configuration: configuration) else { return nil }
++        // Only returning customers found by the lookup, whether they still need to verify or already did.
++        guard let linkAccount, linkAccount.isRegistered,
++              linkAccount.sessionState == .requiresVerification || linkAccount.sessionState == .verified else {
++            return nil
++        }
++        // The prompt opens the native Link wallet, which can only handle Link credentials in attested apps.
++        guard linkAccount.useMobileEndpoints, deviceCanUseNativeLink(elementsSession: elementsSession, configuration: configuration) else {
++            return nil
++        }
++        guard linkAccount.currentSession?.mobileFallbackWebviewParams?.webviewRequirementType != .required else {
++            return nil
++        }
++        return linkAccount
++    }
++}
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkCardFormStepUpView.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkCardFormStepUpView.swift
+new file mode 100644
+index 0000000..fb88ab3
+--- /dev/null
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkCardFormStepUpView.swift
+@@ -0,0 +1,170 @@
++//
++//  EmbeddedLinkCardFormStepUpView.swift
++//  StripePaymentSheet
++//
++
++@_spi(InternalOnlyAPI) import StripeCore
++@_spi(InternalOnlyAPI) import StripeUICore
++import UIKit
++
++/// A button at the top of Embedded's card form that offers a returning Link customer their saved Link payment methods, instead of typing in a card.
++final class EmbeddedLinkCardFormStepUpView: UIControl {
++    let email: String
++    private let appearance: PaymentSheet.Appearance
++    private let didTap: () -> Void
++
++    private let titleLabel = UILabel()
++    private let emailLabel = UILabel()
++    private let logoView: UIImageView
++    private let chevronView = UIImageView()
++    private let checkmarkView = UIImageView()
++    private let loadingIndicator: ActivityIndicator
++    private let linkBrandName: String
++
++    enum PromptState: Equatable {
++        /// Offers the customer's saved Link cards.
++        case idle
++        /// Shows a spinner in place of the chevron while the customer's Link cards load.
++        case loading
++        /// Shows the Link card that was picked, with a checkmark, just before the card form closes.
++        case selected(label: String, sublabel: String?)
++    }
++
++    private(set) var promptState: PromptState = .idle
++
++    func setPromptState(_ state: PromptState, animated: Bool) {
++        guard state != promptState else { return }
++        promptState = state
++        let update = { [self] in
++            switch state {
++            case .idle, .loading:
++                titleLabel.text = Self.title
++                emailLabel.text = email
++            case .selected(let label, let sublabel):
++                titleLabel.text = label
++                emailLabel.text = sublabel ?? email
++            }
++            chevronView.isHidden = state != .idle
++            loadingIndicator.isHidden = state != .loading
++            checkmarkView.isHidden = !(state.isSelected)
++            accessibilityLabel = [titleLabel.text, linkBrandName, emailLabel.text].compactMap { $0 }.joined(separator: ", ")
++        }
++        if state == .loading {
++            loadingIndicator.startAnimating()
++        } else {
++            loadingIndicator.stopAnimating()
++        }
++        if animated {
++            UIView.transition(with: self, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction], animations: update)
++        } else {
++            update()
++        }
++    }
++
++    init(email: String, linkBrand: LinkBrand, appearance: PaymentSheet.Appearance, didTap: @escaping () -> Void) {
++        self.email = email
++        self.appearance = appearance
++        self.didTap = didTap
++        self.logoView = UIImageView(image: linkBrand.paymentSheetLogoImage)
++        self.loadingIndicator = ActivityIndicator(size: .medium)
++        self.linkBrandName = linkBrand.accessibilityDisplayName
++        super.init(frame: .zero)
++
++        titleLabel.text = Self.title
++        titleLabel.font = appearance.scaledFont(for: appearance.font.base.medium, style: .callout, maximumPointSize: 30)
++        titleLabel.textColor = appearance.colors.componentText
++        titleLabel.adjustsFontForContentSizeCategory = true
++        titleLabel.numberOfLines = 0
++
++        emailLabel.text = email
++        emailLabel.font = appearance.scaledFont(for: appearance.font.base.regular, style: .subheadline, maximumPointSize: 25)
++        emailLabel.textColor = appearance.colors.textSecondary
++        emailLabel.adjustsFontForContentSizeCategory = true
++        // Keep the domain visible for long emails.
++        emailLabel.lineBreakMode = .byTruncatingMiddle
++
++        logoView.contentMode = .scaleAspectFit
++        let logoSize = linkBrand.paymentSheetLogoImage.size
++        let logoAspectRatio = logoSize.height > 0 ? logoSize.width / logoSize.height : 1
++        NSLayoutConstraint.activate([
++            logoView.heightAnchor.constraint(equalToConstant: titleLabel.font.lineHeight * 0.9),
++            logoView.widthAnchor.constraint(equalTo: logoView.heightAnchor, multiplier: logoAspectRatio),
++        ])
++
++        chevronView.image = Image.icon_chevron_right.makeImage(template: true).imageFlippedForRightToLeftLayoutDirection()
++        chevronView.tintColor = appearance.colors.componentText
++        chevronView.contentMode = .scaleAspectFit
++
++        loadingIndicator.tintColor = appearance.colors.primary
++        loadingIndicator.isHidden = true
++
++        checkmarkView.image = Image.icon_checkmark.makeImage(template: true)
++        checkmarkView.tintColor = appearance.colors.primary
++        checkmarkView.contentMode = .scaleAspectFit
++        checkmarkView.isHidden = true
++
++        let textStack = UIStackView(arrangedSubviews: [titleLabel, emailLabel])
++        textStack.axis = .vertical
++        textStack.spacing = 2
++
++        let content = UIStackView(arrangedSubviews: [textStack, logoView, chevronView, loadingIndicator, checkmarkView])
++        content.alignment = .center
++        content.spacing = 12
++        content.setCustomSpacing(10, after: logoView)
++        content.isUserInteractionEnabled = false
++        [logoView, chevronView, loadingIndicator, checkmarkView].forEach {
++            $0.setContentHuggingPriority(.required, for: .horizontal)
++            $0.setContentCompressionResistancePriority(.required, for: .horizontal)
++        }
++        addAndPinSubview(content, directionalLayoutMargins: .init(top: 14, leading: 16, bottom: 14, trailing: 16))
++
++        backgroundColor = appearance.colors.componentBackground
++        layer.borderWidth = appearance.borderWidth
++        applyCornerRadius(appearance: appearance.asElementsTheme)
++        updateBorderColor()
++
++        isAccessibilityElement = true
++        accessibilityTraits = .button
++        accessibilityLabel = [Self.title, linkBrand.accessibilityDisplayName, email].joined(separator: ", ")
++        accessibilityIdentifier = "embedded_link_card_form_step_up"
++
++        addTarget(self, action: #selector(handleTap), for: .touchUpInside)
++    }
++
++    required init?(coder: NSCoder) {
++        fatalError("init(coder:) has not been implemented")
++    }
++
++    static var title: String {
++        STPLocalizedString(
++            "Choose a saved card",
++            "Title of a button at the top of the card form that opens the customer's Link account to pay with a card they saved there."
++        )
++    }
++
++    override var isHighlighted: Bool {
++        didSet {
++            alpha = isHighlighted ? 0.5 : 1
++        }
++    }
++
++    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
++        super.traitCollectionDidChange(previousTraitCollection)
++        updateBorderColor()
++    }
++
++    private func updateBorderColor() {
++        layer.borderColor = appearance.colors.componentBorder.resolvedColor(with: traitCollection).cgColor
++    }
++
++    @objc private func handleTap() {
++        didTap()
++    }
++}
++
++private extension EmbeddedLinkCardFormStepUpView.PromptState {
++    var isSelected: Bool {
++        if case .selected = self { return true }
++        return false
++    }
++}
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineAuthController.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineAuthController.swift
+index 1c6b185..d42ceb6 100644
+--- a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineAuthController.swift
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineAuthController.swift
+@@ -59,6 +59,11 @@ final class EmbeddedLinkInlineAuthController {
+         }
+     }
+ 
++    private struct CardFormVerification {
++        let onResult: (LinkVerificationResult) -> Void
++        let completion: (LinkVerificationResult) -> Void
++    }
++
+     enum Phase: Equatable {
+         /// The card is showing, or would be outside the experiment's control groups.
+         case expanded
+@@ -89,6 +94,8 @@ final class EmbeddedLinkInlineAuthController {
+     /// Set once a code challenge has started, to tell a failed first send apart from later errors.
+     private var didStartCodeChallenge = false
+     private var confirmVerificationContinuation: CheckedContinuation<ConfirmVerificationResult, Never>?
++    /// The card form's Link prompt, while the dialog it opened is showing.
++    private var cardFormVerification: CardFormVerification?
+     private var keyboardAvoider: EmbeddedKeyboardAvoider?
+     /// Digits typed so far, carried into a rebuilt card while the field hasn't been cleared since.
+     private var enteredCode: (code: String, inputRevision: Int, invalidCodeRevision: Int)?
+@@ -153,6 +160,32 @@ final class EmbeddedLinkInlineAuthController {
+         }
+     }
+ 
++    /// Whether the card form's Link prompt should verify with this attempt, because the attempt may already have sent a code.
++    /// Starting another verification would send a second code, and the first one would stop working.
++    var verifiesFromCardForm: Bool {
++        phase != .finished && dialog == nil && coordinator.hasStarted && linkAccount.sessionState == .requiresVerification
++    }
++
++    /// Verifies in the Link dialog, presented from the card form, with this attempt's code.
++    /// - Parameters:
++    ///   - onResult: Called with the result as soon as it's known, before the dialog starts dismissing.
++    ///   - completion: Called once the dialog has dismissed. The result is `.canceled` when the customer closed the dialog,
++    ///     which keeps the attempt alive, or when the attempt ended for another reason.
++    /// - Returns: False if the dialog can't be shown. Neither closure is called then.
++    func verifyFromCardForm(
++        presentingViewController: UIViewController,
++        onResult: @escaping (LinkVerificationResult) -> Void,
++        completion: @escaping (LinkVerificationResult) -> Void
++    ) -> Bool {
++        guard verifiesFromCardForm else { return false }
++        cardFormVerification = CardFormVerification(onResult: onResult, completion: completion)
++        guard presentDialog(reason: "card_form", from: presentingViewController) else {
++            cardFormVerification = nil
++            return false
++        }
++        return true
++    }
++
+     /// A new card for a rebuilt list, or nil when the card isn't showing.
+     func makeCardView(appearance: PaymentSheet.Appearance) -> EmbeddedLinkInlineVerificationView? {
+         guard isShowingCard else { return nil }
+@@ -227,7 +260,9 @@ final class EmbeddedLinkInlineAuthController {
+         coordinator.invalidate()
+         if let dialog {
+             self.dialog = nil
+-            dialog.detach { _ in }
++            let cardFormVerification = self.cardFormVerification
++            self.cardFormVerification = nil
++            dialog.detach { _ in cardFormVerification?.completion(.canceled) }
+         }
+         resumeConfirmVerification(.canceled)
+         if wasShowingCard {
+@@ -311,10 +346,15 @@ final class EmbeddedLinkInlineAuthController {
+ 
+     // MARK: - Dialog
+ 
+-    /// - Parameter reason: Why the dialog is shown instead of the card, for analytics.
++    /// - Parameters:
++    ///   - reason: Why the dialog is shown instead of the card, for analytics.
++    ///   - presentingViewController: Something already presented over the element, like the card form, to present from instead of the host's view controller.
+     @discardableResult
+-    private func presentDialog(reason: String) -> Bool {
+-        guard dialog == nil, phase != .finished, let presenter = host?.linkInlineAuthPresentingViewController() else { return false }
++    private func presentDialog(reason: String, from presentingViewController: UIViewController? = nil) -> Bool {
++        guard dialog == nil, phase != .finished,
++              let presenter = presentingViewController ?? host?.linkInlineAuthPresentingViewController() else {
++            return false
++        }
+         endInlineEntry()
+         linkAnalyticsHelper.logEmbeddedInlineAuthDialogShown(reason: reason)
+         let dialog = LinkVerificationController(
+@@ -326,14 +366,20 @@ final class EmbeddedLinkInlineAuthController {
+         )
+         self.dialog = dialog
+         coordinator.analyticsSurface = .embeddedDialog
+-        host?.linkInlineAuthWillPresent()
++        if presentingViewController == nil {
++            // Presenting over something that's already up, like the card form, doesn't change what the merchant presented.
++            host?.linkInlineAuthWillPresent()
++        }
+         dialog.presentAttached(from: presenter) { [weak self] outcome in
+             guard let self, self.dialog === dialog else { return }
+             self.dialog = nil
+             self.coordinator.analyticsSurface = .embeddedInline
++            let cardFormVerification = self.cardFormVerification
++            self.cardFormVerification = nil
+             switch outcome {
+             case .finished(let result):
+-                self.handleFinish(result)
++                self.handleFinish(result, fromCardForm: cardFormVerification != nil)
++                cardFormVerification?.completion(result)
+             case .detached:
+                 self.render()
+                 self.resumeConfirmVerification(.canceled)
+@@ -341,6 +387,7 @@ final class EmbeddedLinkInlineAuthController {
+                 if self.isShowingCard, self.coordinator.screen != .otp {
+                     self.dismiss()
+                 }
++                cardFormVerification?.completion(.canceled)
+             }
+         }
+         return true
+@@ -388,6 +435,7 @@ final class EmbeddedLinkInlineAuthController {
+ 
+     private func coordinatorDidFinish(_ result: LinkVerificationResult) {
+         if let dialog {
++            cardFormVerification?.onResult(result)
+             // The dialog dismisses first, then reports the result.
+             dialog.coordinatorDidFinish(result)
+         } else {
+@@ -403,13 +451,19 @@ final class EmbeddedLinkInlineAuthController {
+         }
+     }
+ 
+-    private func handleFinish(_ result: LinkVerificationResult) {
++    /// - Parameter fromCardForm: Whether the card form's Link prompt opened the dialog. After verifying, the card form selects
++    ///   a card itself, so the host only replaces the card with the Link row.
++    private func handleFinish(_ result: LinkVerificationResult, fromCardForm: Bool = false) {
+         guard phase != .finished else { return }
+         let wasShowingCard = isShowingCard
+         finish()
+         switch result {
+         case .completed:
+-            host?.linkInlineAuthDidVerify(fromCard: wasShowingCard)
++            if !fromCardForm {
++                host?.linkInlineAuthDidVerify(fromCard: wasShowingCard)
++            } else if wasShowingCard {
++                host?.linkInlineAuthDidCollapse()
++            }
+             resumeConfirmVerification(.verified)
+         case .switchAccount:
+             if wasShowingCard {
+diff --git a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+API.swift b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+API.swift
+index 1e4073a..3dda1a9 100644
+--- a/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+API.swift
++++ b/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+API.swift
+@@ -694,16 +694,18 @@ extension PaymentSheet {
+                 IntentConfirmParams.CheckboxState,
+                 STPPaymentMethodAllowRedisplay?
+             ) -> Void = { linkAccount, paymentDetails, cvc, billingPhoneNumber, saveForFutureUseCheckboxState, allowRedisplay in
++                let attachedBillingDetails = LinkAttachedBillingDetails(paymentDetails: paymentDetails, configuration: configuration)
+                 guard let paymentMethodParams = linkAccount.makePaymentMethodParams(
+                     from: paymentDetails,
+                     cvc: cvc,
+-                    billingPhoneNumber: billingPhoneNumber,
++                    billingPhoneNumber: billingPhoneNumber ?? attachedBillingDetails?.phone,
+                     allowRedisplay: allowRedisplay
+                 ) else {
+                     let error = PaymentSheetError.payingWithoutValidLinkSession
+                     completion(.failed(error: error), nil)
+                     return
+                 }
++                attachedBillingDetails?.apply(to: paymentMethodParams)
+ 
+                 confirmWithPaymentMethodParams(paymentMethodParams, linkAccount, saveForFutureUseCheckboxState)
+             }
+@@ -847,12 +849,15 @@ extension PaymentSheet {
+             )
+ 
+             if elementsSession.linkPassthroughModeEnabled {
++                let attachedBillingDetails = LinkAttachedBillingDetails(paymentDetails: paymentDetails, configuration: configuration)
+                 linkAccount.sharePaymentDetails(
+                     id: paymentDetails.stripeID,
+                     cvc: paymentDetails.cvc,
+                     allowRedisplay: allowRedisplay,
+                     expectedPaymentMethodType: paymentDetails.expectedPaymentMethodTypeForPassthroughMode(elementsSession),
+-                    billingPhoneNumber: confirmationExtras?.billingPhoneNumber,
++                    billingPhoneNumber: confirmationExtras?.billingPhoneNumber ?? attachedBillingDetails?.phone,
++                    billingName: attachedBillingDetails?.name,
++                    billingAddress: attachedBillingDetails?.address.map { STPPaymentMethodAddress(address: $0) },
+                     clientAttributionMetadata: clientAttributionMetadata
+                 ) { result in
+                     switch result {
+diff --git a/VERSION b/VERSION
+index da6eeca..5a7deb2 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-27.1.0
+\ No newline at end of file
++27.2.0
+\ No newline at end of file

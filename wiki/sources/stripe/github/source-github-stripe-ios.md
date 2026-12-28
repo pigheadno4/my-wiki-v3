@@ -2,9 +2,14 @@
 title: "GitHub: stripe/stripe-ios"
 type: source
 date_ingested: 2026-05-13
-date_updated: 2026-12-06
+date_updated: 2026-12-28
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/manifest.json"
+  - "github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/manifest.json"
+  - "github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/manifest.json"
+  - "github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/manifest.json"
+  - "github/stripe/stripe-ios/supplements/2026-12-28-e1508a3-aa0e823b/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-11-24-4de377e/manifest.json"
   - "github/stripe/stripe-ios/snapshots/2026-11-24-186341f/manifest.json"
@@ -42,6 +47,10 @@ Repository: <https://github.com/stripe/stripe-ios>
 The approved `stripe-ios@26.5.0` delta at `a1ea788163dee511239e2cfefe27cad576f045d3` adds the version-qualified findings below without replacing the `26.4.1` baseline or legacy knowledge.
 
 ## Evidence Boundary
+
+- The `27.2.0` delta at `3f36f1fda52abf9534bfbd2b87dc1e17bba42e96` uses approved focused reading of changes against `27.1.0`, affected prior code, published notes, cumulative wiki history and three exact-SHA supplements. Three retained files were added, ten modified, none removed and 293 unchanged. Verified both snapshot inventories, hashes, Git blobs and the exact retained diff. The comparison classified 229 upstream changes, 13 retained by the snapshot policy. The three separate supplements do not expand the standing policy. No build, device payment or experiment rollout was tested.
+
+- The `27.1.0` full additive ingest at `90e5ebedfd352b80d65a106b7b3309cf97ac659c` uses approved focused reading. The user selected full mode over the packet's delta recommendation. Of 303 retained files, five were added, 26 modified and 272 unchanged from `27.0.0`. Reviewed changed code, affected prior source, changelog changes, release notes and all six attached files plus the prior Apple Pay implementation separately. Verified inventories, unchanged evidence and comparison against Git. This is a selected capsule, not all 8,980 upstream paths changed. No device, live experiment, bank, 3DS or payment execution.
 
 - The `27.0.0` full additive ingest uses approved focused reading: current changed source, affected v26 code and the v27 migration sections, with mechanical verification of unchanged evidence and generated inventories. The exact comparison is against `26.16.1`: 43 shared files changed, seven files newly retained, nine retained paths deleted upstream, and 248 unchanged retained files. Both snapshots passed size, SHA-256 and Git blob verification. The packet covers a selected capsule, not the entire upstream tree. No device build or payment execution was performed.
 - The `26.16.1` delta uses approved focused reading of all 19 changed retained files (changed sections for cumulative raw changelog), affected 26.16.0 code and both cumulative wiki pages. The packet assigns 28 paths; 281 unchanged files and generated evidence were verified mechanically. Both 300-file snapshots passed size, SHA-256 and Git blob checks. The packet classifies 19 retained and 446 policy-excluded changes. Link context, wallet, serializer, card-entry rendering and 3DS internals are not established by retained callers. No build, device or payment execution.
@@ -109,7 +118,7 @@ The approved `stripe-ios@26.5.0` delta at `a1ea788163dee511239e2cfefe27cad576f04
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `stripe-ios` | `27.0.0` | `e1508a3a028e3c7e1eb30e21f911355b128a34a8` | Approved full additive ingest with focused reading; v26 and earlier history retained |
+| `stripe-ios` | `27.2.0` | `3f36f1fda52abf9534bfbd2b87dc1e17bba42e96` | Approved delta ingest with focused reading; 27.1.0 and earlier history retained |
 
 This table reports wiki ingest progress, not the latest release published upstream.
 
@@ -893,6 +902,113 @@ The `Package.swift` trait description broadens from 3D face capture to enabling 
 >
 > `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/Package.swift:63`
 
+## `stripe-ios@27.1.0` Additive Baseline
+
+Published 2026-12-14 UTC. The comparison starts at `27.0.0` (`e1508a3a028e3c7e1eb30e21f911355b128a34a8`). The earlier major-version migration still applies. Separate public API changes, internal PaymentSheet behavior and private-preview Checkout Sessions behavior when deciding what to adopt.
+
+### Returning Link customers in PaymentSheet
+
+- **Inline verification.** `27.0.0` already had eligibility and UI code. `27.1.0` connects the Embedded Payment Element to a verification controller, visibility monitoring and keyboard handling. This is not a public merchant switch: `allowsLinkInlineVerification` is internal SPI and defaults off. An eligible native Link account must need verification, offer SMS first, not require web authentication and have no existing OTP in the initial path. Link must be shown and the merchant's saved-method list empty. Presentation and attestation checks precede the automatic send. Initialization alone does not send a code.
+- **Continuity.** A single owner can run inline verification. The ten-minute per-email cooldown limits automatic sends across instances, not OTP validity. Dismissing suppresses another prompt in that session. Updates can preserve a pending challenge. VoiceOver, a required dialog, subsequent challenges or insufficient keyboard space can move the flow into a dialog. The control prevents competing confirmation while verification is active. A canceled dialog is not successful verification.
+- **Selection after verification.** Only the matching verified account can supply a default detail. Unsupported details, required CVC, expiry or billing collection and outstanding mandate presentation can require the wallet. The element can narrow to a Link row after selection. Choosing another way restores the alternatives without immediately reselecting Link. Late results must still match the active selection. A Link wallet detail is not a newly attached Customer payment method.
+- **Bank funding and FlowController.** When native bank funding is allowed and Link is shown, the bank row can open a bank-only Link wallet. Continuing selects a method; confirming takes the wallet payment path. Cancellation can restore the previous choice. Mandate acceptance is distinct from the payment result. FlowController can prompt an eligible unverified returning user on presentation when no other method has been chosen or Link is unresolved. It respects earlier dismissal and wallet-button presentation. Removal of an internal modal-suppression setting does not remove MFA.
+
+### Link visibility is different from preselection
+
+The `27.1.0` availability helper corroborates the `26.11.0` documentation: `walletButtonHidden` can still show an entry for a recognized existing user, unlike `never`. That does not select Link. `ocs_mobile_preselect_link` requires the treatment, an eligible visible Link option and an initial load. The regular loader targets FlowController and Embedded, not complete PaymentSheet, and protects existing defaults and last-used Link handling. The preview Checkout loader separately suppresses this override when the session already has a choice, Apple Pay is enabled, filtered saved methods exist or Link was last used. These are guards on a particular experiment, not a universal wallet priority rule.
+
+### Wallet totals and cancellation in Mobile Checkout Elements
+
+This is the `CheckoutSessionPreview` controller, not ordinary PaymentSheet or standalone `STPApplePayContext`.
+
+1. **Native Link:** for eligible billing-based automatic tax, the wallet can update the Checkout Session while open. The updater orders changes, joins matching address requests and waits before confirmation so the current total can be used. Stale attempts cannot supply a later result. Cancellation waits for pending changes before attempting to restore the initial tax region. A billing sync failure in the FlowController path can return to payment options with the selection retained. Do not assume every Link error rolls back the session.
+2. **Apple Pay:** comparing both exact `CheckoutApplePayContext.swift` files, earlier pre-confirmation cancellation already attempted restoration. The newer code extends cleanup to errors and unsuccessful exits after a pending cancellation or timeout. It waits for outstanding shipping and billing tasks before trying to restore the original tax region. A pending timeout is not proof that confirmation stopped. A successful payment does not take the rollback path. Restoration is best effort; reconcile the server's session and payment result. The retained confirmation still passes `savePaymentMethod: nil`. No new Apple Pay vaulting or CustomerSheet API is established.
+
+### Public API, examples and evidence limits
+
+- Connect's notification banner controller, delegate and factory no longer require `PrivatePreviewConnect`. The retained manager corroborates the public factory. `STPPaymentMethodEnums` changes the label to "ShopeePay / SPayLater", not a new payment-method identifier. Stripe also announces a new icon, the no-funding-source bank-account dimming fix and better native 3DS2 challenge-response validation. The latter fixes are release-note evidence, not reproduced outcomes.
+- The UIKit and SwiftUI examples now use `/playground/checkout` with a new customer, EUR 973 minor units and Link enabled. They read `customerId`, `customerEphemeralKeySecret` and `intentClientSecret` instead of `customer`, `ephemeralKey` and `paymentIntent`. The Embedded example delegates totals, keys and confirmation with a save choice to `ExampleDeferredCheckoutBackend`. Its implementation is outside this capsule. This example server contract does not mandate a production API migration.
+- The cumulative changelog also adds a retrospective `26.16.1` Identity note on `media_pipe_available` reporting during verification-session load and face upload. This is a clarification of earlier history, not a new `27.1.0` payment feature.
+
+### Grounding excerpts
+
+> `@_spi(InternalOnlyAPI) public var allowsLinkInlineVerification: Bool = false`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElementConfiguration.swift:206`
+
+> `static let autoSendCooldown: TimeInterval = 10 * 60`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineAuthRegistry.swift:13`
+
+> `guard savedPaymentMethods.isEmpty else {`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineVerificationEligibility.swift:75`
+
+> `await self.restoreInitialTaxRegionAfterPendingUpdates()`
+>
+> `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutApplePayContext.swift:667`
+
+> `await linkTotalUpdater.waitUntilIdle()`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController+Confirm+Link.swift:55`
+
+## `stripe-ios@27.2.0` Integration Delta
+
+Published 2026-12-19 UTC, relative to `27.1.0` (`90e5ebedfd352b80d65a106b7b3309cf97ac659c`). Distinguish the published billing fix from the experiment visible in the source.
+
+### PaymentSheet: applying billing defaults to Link details
+
+The public setting `billingDetailsCollectionConfiguration.attachDefaultsToPaymentMethod` already existed and remains `false` by default. In `27.1.0`, confirming a saved Link detail passed the confirmation phone but did not apply the new fallback logic. With this opt-in enabled, `27.2.0` uses `LinkAttachedBillingDetails` for the PaymentMethod for this payment. It does not edit the customer's stored Link details.
+
+| Data | Precedence in the retained confirmation code |
+| --- | --- |
+| Name | Keep a populated Link billing name. Otherwise use a nonblank default. |
+| Phone | Use the supplied confirmation phone first. If absent, use a nonblank merchant default. |
+| Address | The default must contain every populated Link field with matching values and add at least one field. Compare trimmed values case-insensitively. Replace the address as a whole, never merge two conflicting addresses. |
+| Country only | A Link country can come from the device region. If it is the only field, a default country plus another address field may replace it even when the countries differ. |
+
+For example, a Link postal code that conflicts with the merchant's default prevents that address replacement. It need not prevent an independent phone fallback. No additional email rule is introduced by this helper.
+
+- **PaymentMethod parameters:** `PaymentSheet+API.swift` supplies the phone when building parameters, then applies any selected name and address before confirmation.
+- **Passthrough:** the saved-detail branch forwards the overrides to `sharePaymentDetails`. The SDK's internal `consumers/payment_details/share` call can carry `billing_phone`, `billing_name` and a nonempty `billing_address`. This is not a new merchant-facing endpoint. The Link web-controller result already holding a PaymentMethod takes a different branch.
+- **Persistence:** the saved-detail path still uses a hidden save-to-merchant checkbox and computes redisplay separately. This fix does not itself vault a new method, change consent, or update a Link profile. Form prefill is a separate concern.
+
+### Embedded card form: "Choose a saved card"
+
+1. **Display:** this prompt is separate from `27.1.0` inline SMS verification and initial preselection. It appears below the card form title only for a qualifying, unconfirmed Embedded flow outside Checkout Elements. It requires card funding, visible Link, a registered account that is verified or requires verification, mobile endpoints, native eligibility and no required web fallback. The `ocs_mobile_embedded_link_card_form_step_up` experiment shows it in treatment, not control, control-test or unassigned sessions. Playground overrides are not evidence of live exposure. The card-form eligibility check does not repeat the inline SMS rule requiring an empty merchant-saved list.
+2. **Verify:** a tap by a verified user starts card lookup. Otherwise the dialog can reuse an active attempt for the same account so a new code does not invalidate the original one. Without a reusable attempt it starts verification. Cancellation, failure or account switching returns control to the form and rechecks eligibility.
+3. **Select:** the SDK loads the card the wallet would choose first, normally the default. It rejects stale account, confirmation or form state. Missing or unsupported details, loading failures, extra CVC, expiry, billing or mandate requirements can lead to a card-only Link wallet. Closing without a selection restores the form. The bank row still restricts funding to bank accounts; the normal Link row uses session-supported types.
+4. **Confirm separately:** the direct path briefly displays the selected card before closing onto the Link row. The fallback wallet uses Continue. Both paths can return `.canceled` to `formSheetAction = .confirm` even after selecting a card, because neither paid from the card form. Re-read the element's selection and allow confirmation in the merchant checkout. Do not infer Intent cancellation or fulfillment from that result. This differs from confirmation in the bank-row wallet.
+
+### Other changes and historical attribution
+
+- A replacement before first layout now inherits the Embedded view's initial height notification. The preview Checkout controller registers the `checkout_elements` product-usage identifier before initialization analytics and when clearing local customer data. This is not a change to the data cleared.
+- Stripe reports that scrolling from a Connect inline button or row no longer opens its dialog accidentally. Identity adds a document-capture help path for manual, automatic or upload options and addresses a selfie sound hang while reducing resources by about 260 KB. These are release-note findings.
+- The `27.2.0` cumulative changelog adds GoPay branding and preview Checkout `Session` / `Session.PaymentOptionDisplayData` `Hashable` notes **under 27.1.0**, absent from that earlier release record. Treat them as retrospective attribution, not new `27.2.0` announcements or a verified first shipping tag. The session type implementation is outside the retained evidence.
+- No direct Apple Pay or CustomerSheet change appears among the 13 retained changes. The `27.1.0` tax-restoration evidence remains version-qualified; this is not a whole-tree assertion.
+
+### Grounding excerpts
+
+> `billingPhoneNumber: confirmationExtras?.billingPhoneNumber ?? attachedBillingDetails?.phone,`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+API.swift:858`
+
+> `return addsField ? defaultAddress : nil`
+>
+> `raw/github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/files/StripePaymentSheet/StripePaymentSheet/Source/Internal/Link/Utils/LinkAttachedBillingDetails.swift:86`
+
+> `parameters["billing_name"] = billingName`
+>
+> `raw/github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/files/StripePaymentSheet/StripePaymentSheet/Source/Internal/API Bindings/Link/STPAPIClient+Link.swift:465`
+
+> `group == .treatment`
+>
+> `raw/github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/files/StripePaymentSheet/StripePaymentSheet/Source/Analytics/Experiments/EmbeddedLinkCardFormStepUpExperiment.swift:21`
+
+> `completion(.canceled)`
+>
+> `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+CardFormLinkStepUp.swift:203`
+
 ## Completion and Delayed Methods
 
 `PaymentSheetResult` returns `completed`, `canceled`, or `failed`. `completed` is the end of the SDK interaction, not settlement proof. The source explicitly directs merchants to transition to a generic receipt and fulfill only after receiving a successful Stripe payment event.
@@ -951,6 +1067,14 @@ The alpha `CryptoOnrampCoordinator` covers Link account discovery and authentica
 Version 26 raises the deployment target from iOS 13 to iOS 15. Version 25 broadly adopts async APIs and strict-concurrency annotations, makes Customer Sessions and Confirmation Tokens generally available, renames several payment APIs, and removes deprecated Source-era behaviors. Applications crossing either major version must follow `MIGRATING.md` and regression-test payment completion, redirects, 3DS, delayed methods, saved methods, Apple Pay, and Swift concurrency.
 
 ## Version History
+
+### `stripe-ios@27.2.0`
+
+Delta at `3f36f1f`: opt-in Link billing fallback for this payment, experimental Embedded saved-card selection, form completion semantics and release-noted Connect and Identity fixes. The previous baseline and older releases remain intact.
+
+### `stripe-ios@27.1.0`
+
+Full additive ingest at `90e5ebe`: internal Embedded Link verification, conditional preselection, preview wallet total and tax handling, public Connect notification banner and release-noted bank/3DS2 fixes. See [[changelog-github-stripe-ios]] for upgrade impact.
 
 ### `stripe-ios@27.0.0`
 
@@ -1037,6 +1161,7 @@ The May 2026 manual capsule established the modular SDK, PaymentSheet, FlowContr
 
 - Company: [[stripe]]
 - Concept: [[stripe-ios-sdk]]
+- Returning customers: [[stripe-link]]
 - Alpha Onramp: [[stripe-crypto-onramp]]
 - Native counterpart: [[source-github-stripe-android]]
 - React Native bridge: [[source-github-stripe-react-native]]
@@ -1044,6 +1169,51 @@ The May 2026 manual capsule established the modular SDK, PaymentSheet, FlowContr
 - History: [[changelog-github-stripe-ios]]
 
 ## Raw Sources
+
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.2.0/2026-12-28/manifest.json` - release identity and publication
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.2.0/2026-12-28/release-notes.md` - published notes
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/manifest.json` - retained 27.2.0 source
+- `tracking/github/repos/stripe/stripe-ios/comparisons/stripe-ios/27.1.0--27.2.0/comparison.json` - exact 27.1.0 to 27.2.0 comparison
+- `tracking/github/repos/stripe/stripe-ios/evidence-attachments/github-00bfd64e16226ad646ae/attachment.json` - linked 27.2.0 supplement inventory
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/manifest.json` - 3 exact-SHA files for 27.2.0
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/CHANGELOG.md` - published and retrospective notes
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetConfiguration.swift` - existing billing opt-in and default
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+API.swift` - Link confirmation paths
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkCardFormStepUpEligibility.swift` - returning-customer eligibility
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkCardFormStepUpView.swift` - card prompt UI and accessibility
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+CardFormLinkStepUp.swift` - card selection, fallback and form result
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+LinkInlineAuth.swift` - wallet filtering and handoff
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineAuthController.swift` - same-attempt verification
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElementContainerView.swift` - initial height callback
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-3f36f1f/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController.swift` - Checkout attribution
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/files/StripePaymentSheet/StripePaymentSheet/Source/Analytics/Experiments/EmbeddedLinkCardFormStepUpExperiment.swift` - 27.2.0 supplement
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/files/StripePaymentSheet/StripePaymentSheet/Source/Internal/API Bindings/Link/STPAPIClient+Link.swift` - 27.2.0 supplement
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-3f36f1f-2f9a7adf/files/StripePaymentSheet/StripePaymentSheet/Source/Internal/Link/Utils/LinkAttachedBillingDetails.swift` - 27.2.0 supplement
+
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.1.0/2026-12-28/manifest.json` - release identity and publication
+- `raw/github/stripe/stripe-ios/releases/stripe-ios/27.1.0/2026-12-28/release-notes.md` - published notes
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/manifest.json` - retained 27.1.0 source
+- `tracking/github/repos/stripe/stripe-ios/comparisons/stripe-ios/27.0.0--27.1.0/comparison.json` - exact 27.0.0 to 27.1.0 comparison
+- `tracking/github/repos/stripe/stripe-ios/evidence-attachments/github-8e463d36a64e58ac26a0/attachment.json` - linked 27.1.0 supplement inventory
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/manifest.json` - 6 exact-SHA files for 27.1.0
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-e1508a3-aa0e823b/manifest.json` - 27.0.0 comparison only, outside the original snapshot
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/CHANGELOG.md` - release and retrospective Identity notes
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripeConnect/StripeConnect/Source/EmbeddedComponentManager.swift` - Connect banner factory
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/EmbeddedPaymentElement+LinkInlineAuth.swift` - Embedded inline verification
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Embedded/LinkInline/EmbeddedLinkInlineAuthController.swift` - verification state and presentation
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetFlowController.swift` - FlowController selection and authentication
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheetLoader.swift` - regular loader preselection
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsController+Confirm+Link.swift` - native Link checkout confirmation
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/StripePayments/StripePayments/Source/API Bindings/Models/PaymentMethods/STPPaymentMethodEnums.swift` - payment-method display name
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/Example/PaymentSheet Example/PaymentSheet Example/ExampleCheckoutViewController.swift` - playground contract
+- `raw/github/stripe/stripe-ios/snapshots/2026-12-28-90e5ebe/files/Example/PaymentSheet Example/PaymentSheet Example/ExampleEmbeddedElementCheckoutViewController.swift` - deferred Embedded checkout example
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/files/StripePaymentSheet/StripePaymentSheet/Source/Analytics/Experiments/PreselectLinkExperiment.swift` - 27.1.0 supplement
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/files/StripePaymentSheet/StripePaymentSheet/Source/Internal/Link/Utils/LinkTotalUpdater.swift` - 27.1.0 supplement
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutApplePayContext.swift` - 27.1.0 supplement
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutElementsControllerLoader.swift` - 27.1.0 supplement
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutSessionWalletUpdater.swift` - 27.1.0 supplement
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-90e5ebe-72aa7cf3/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/PaymentSheet+PaymentMethodAvailability.swift` - 27.1.0 supplement
+- `raw/github/stripe/stripe-ios/supplements/2026-12-28-e1508a3-aa0e823b/files/StripePaymentSheet/StripePaymentSheet/Source/PaymentSheet/Checkout/CheckoutApplePayContext.swift` - 27.0.0 Apple Pay behavior before this change
 
 - `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/manifest.json` - exact-SHA 27.0.0 capsule
 - `raw/github/stripe/stripe-ios/snapshots/2026-12-06-e1508a3/files/MIGRATING.md` - integration migration and Identity trait instructions
