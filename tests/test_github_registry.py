@@ -1843,6 +1843,7 @@ class RegistryTests(unittest.TestCase):
                 "Example/Example/Info.plist",
                 "Example/Example/PaymentViewController.swift",
                 "Example/Example/ReaderDiscoveryViewController.swift",
+                "Example/Example/URLSession+StripeJSON.swift",
                 "LICENSE",
                 "Package.swift",
                 "README.md",
@@ -1859,8 +1860,13 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("PublicHeaders", repo.ingest_required_paths)
         self.assertNotIn("Example/Podfile", capsule.include_paths)
         self.assertNotIn("Example/Podfile.lock", capsule.include_paths)
+        self.assertNotIn("Example/Example/DataRequest+StripeJSON.swift", capsule.include_paths)
         self.assertIn(
             "c9f5b38c2f72d20733535b2ba321b96373a5af2152cbfbd0e7ab582154263f64",
+            capsule.historical_policy_hashes,
+        )
+        self.assertIn(
+            "bbc6bc8996c4ac23143d99f63ef63576ac726ae170650f364e536d1c959283a6",
             capsule.historical_policy_hashes,
         )
         self.assertIn(

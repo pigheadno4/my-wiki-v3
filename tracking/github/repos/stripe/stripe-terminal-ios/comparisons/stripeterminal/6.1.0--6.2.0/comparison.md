@@ -1,0 +1,143 @@
+# GitHub package comparison
+
+- Repository: `stripe/stripe-terminal-ios`
+- Package: `StripeTerminal`
+- From: `6.1.0` (`c57f118320e1ff8724b1f735c1828e226e715d79`)
+- To: `6.2.0` (`b9a4b74cd0b1f72a8baed6e4705360c869987d90`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `CHANGELOG.md`
+- `Example/Example/PaymentViewController.swift`
+- `Example/Example/StartPaymentViewController.swift`
+- `Package.swift`
+- `PublicHeaders/SCPAadeData.h`
+- `PublicHeaders/SCPAddress.h`
+- `PublicHeaders/SCPAffirmDetails.m`
+- `PublicHeaders/SCPAlipayPlusDetails.h`
+- `PublicHeaders/SCPAmountDetails.h`
+- `PublicHeaders/SCPAmountDetailsError.h`
+- `PublicHeaders/SCPAmountDetailsParameters.h`
+- `PublicHeaders/SCPApiError.h`
+- `PublicHeaders/SCPBluetoothReaderDelegate.h`
+- `PublicHeaders/SCPCardBrand.h`
+- `PublicHeaders/SCPCardFundingType.h`
+- `PublicHeaders/SCPCardholderMessage.h`
+- `PublicHeaders/SCPCollectConfiguration.h`
+- `PublicHeaders/SCPConfirmConfiguration.h`
+- `PublicHeaders/SCPConfirmPaymentIntentConfiguration.h`
+- `PublicHeaders/SCPDeclinedLineItems.h`
+- `PublicHeaders/SCPDevelopmentHeader.h`
+- `PublicHeaders/SCPErrors.h`
+- `PublicHeaders/SCPFleetData.h`
+- `PublicHeaders/SCPFleetDataParameters.h`
+- `PublicHeaders/SCPJSONDecodable.h`
+- `PublicHeaders/SCPLineItem.h`
+- `PublicHeaders/SCPLineItemParameters.h`
+- `PublicHeaders/SCPLocalMobileConnectionConfiguration.h`
+- `PublicHeaders/SCPLocalMobileDiscoveryConfiguration.h`
+- `PublicHeaders/SCPLocalMobileReaderDelegate.h`
+- `PublicHeaders/SCPPaymentDetails.h`
+- `PublicHeaders/SCPPaymentDetailsParameters.h`
+- `PublicHeaders/SCPPaymentIntent.h`
+- `PublicHeaders/SCPPaymentIntentHookInputTax.h`
+- `PublicHeaders/SCPPaymentIntentHookInputTaxParameters.h`
+- `PublicHeaders/SCPPaymentIntentHookInputs.h`
+- `PublicHeaders/SCPPaymentIntentHookInputsParameters.h`
+- `PublicHeaders/SCPPaymentIntentHooks.h`
+- `PublicHeaders/SCPPaymentIntentHooksParameters.h`
+- `PublicHeaders/SCPPaymentIntentParameters.h`
+- `PublicHeaders/SCPPaymentMethod.h`
+- `PublicHeaders/SCPPaymentMethodDetails.h`
+- `PublicHeaders/SCPPaymentMethodType.h`
+- `PublicHeaders/SCPProcessPaymentError.h`
+- `PublicHeaders/SCPProcessRefundError.h`
+- `PublicHeaders/SCPReadMethod.h`
+- `PublicHeaders/SCPReadReusableCardParameters.h`
+- `PublicHeaders/SCPReader.h`
+- `PublicHeaders/SCPReaderDisplayDelegate.h`
+- `PublicHeaders/SCPReaderSoftwareUpdateDelegate.h`
+- `PublicHeaders/SCPReceiptDetails.h`
+- `PublicHeaders/SCPReconnectionDelegate.h`
+- `PublicHeaders/SCPRefundConfiguration.h`
+- `PublicHeaders/SCPRefundParameters.h`
+- `PublicHeaders/SCPSetupIntentConfiguration.h`
+- `PublicHeaders/SCPSimulateReaderUpdate.h`
+- `PublicHeaders/SCPSimulatorConfiguration.h`
+- `PublicHeaders/SCPSurcharge.h`
+- `PublicHeaders/SCPSurchargeConfiguration.h`
+- `PublicHeaders/SCPTerminal+OfflineMode.h`
+- `PublicHeaders/SCPTerminal.h`
+- `PublicHeaders/SCPUsbReaderDelegate.h`
+- `PublicHeaders/StripeTerminal.h`
+- `README.md`
+- `SUPPORT.md`
+
+## Upstream changes
+
+- `modified`: `CHANGELOG.md`
+- `modified`: `Example/Example/PaymentViewController.swift`
+- `modified`: `Example/Example/StartPaymentViewController.swift`
+- `modified`: `Package.swift`
+- `modified`: `PublicHeaders/SCPAadeData.h`
+- `modified`: `PublicHeaders/SCPAddress.h`
+- `deleted`: `PublicHeaders/SCPAffirmDetails.m`
+- `added`: `PublicHeaders/SCPAlipayPlusDetails.h`
+- `modified`: `PublicHeaders/SCPAmountDetails.h`
+- `added`: `PublicHeaders/SCPAmountDetailsError.h`
+- `added`: `PublicHeaders/SCPAmountDetailsParameters.h`
+- `modified`: `PublicHeaders/SCPApiError.h`
+- `deleted`: `PublicHeaders/SCPBluetoothReaderDelegate.h`
+- `deleted`: `PublicHeaders/SCPCardBrand.h`
+- `deleted`: `PublicHeaders/SCPCardFundingType.h`
+- `added`: `PublicHeaders/SCPCardholderMessage.h`
+- `deleted`: `PublicHeaders/SCPCollectConfiguration.h`
+- `deleted`: `PublicHeaders/SCPConfirmConfiguration.h`
+- `modified`: `PublicHeaders/SCPConfirmPaymentIntentConfiguration.h`
+- `added`: `PublicHeaders/SCPDeclinedLineItems.h`
+- `deleted`: `PublicHeaders/SCPDevelopmentHeader.h`
+- `modified`: `PublicHeaders/SCPErrors.h`
+- `added`: `PublicHeaders/SCPFleetData.h`
+- `added`: `PublicHeaders/SCPFleetDataParameters.h`
+- `deleted`: `PublicHeaders/SCPJSONDecodable.h`
+- `added`: `PublicHeaders/SCPLineItem.h`
+- `added`: `PublicHeaders/SCPLineItemParameters.h`
+- `deleted`: `PublicHeaders/SCPLocalMobileConnectionConfiguration.h`
+- `deleted`: `PublicHeaders/SCPLocalMobileDiscoveryConfiguration.h`
+- `deleted`: `PublicHeaders/SCPLocalMobileReaderDelegate.h`
+- `added`: `PublicHeaders/SCPPaymentDetails.h`
+- `added`: `PublicHeaders/SCPPaymentDetailsParameters.h`
+- `modified`: `PublicHeaders/SCPPaymentIntent.h`
+- `added`: `PublicHeaders/SCPPaymentIntentHookInputTax.h`
+- `added`: `PublicHeaders/SCPPaymentIntentHookInputTaxParameters.h`
+- `added`: `PublicHeaders/SCPPaymentIntentHookInputs.h`
+- `added`: `PublicHeaders/SCPPaymentIntentHookInputsParameters.h`
+- `added`: `PublicHeaders/SCPPaymentIntentHooks.h`
+- `added`: `PublicHeaders/SCPPaymentIntentHooksParameters.h`
+- `modified`: `PublicHeaders/SCPPaymentIntentParameters.h`
+- `modified`: `PublicHeaders/SCPPaymentMethod.h`
+- `modified`: `PublicHeaders/SCPPaymentMethodDetails.h`
+- `modified`: `PublicHeaders/SCPPaymentMethodType.h`
+- `deleted`: `PublicHeaders/SCPProcessPaymentError.h`
+- `deleted`: `PublicHeaders/SCPProcessRefundError.h`
+- `deleted`: `PublicHeaders/SCPReadMethod.h`
+- `deleted`: `PublicHeaders/SCPReadReusableCardParameters.h`
+- `modified`: `PublicHeaders/SCPReader.h`
+- `deleted`: `PublicHeaders/SCPReaderDisplayDelegate.h`
+- `deleted`: `PublicHeaders/SCPReaderSoftwareUpdateDelegate.h`
+- `modified`: `PublicHeaders/SCPReceiptDetails.h`
+- `deleted`: `PublicHeaders/SCPReconnectionDelegate.h`
+- `deleted`: `PublicHeaders/SCPRefundConfiguration.h`
+- `deleted`: `PublicHeaders/SCPRefundParameters.h`
+- `deleted`: `PublicHeaders/SCPSetupIntentConfiguration.h`
+- `deleted`: `PublicHeaders/SCPSimulateReaderUpdate.h`
+- `modified`: `PublicHeaders/SCPSimulatorConfiguration.h`
+- `deleted`: `PublicHeaders/SCPSurcharge.h`
+- `modified`: `PublicHeaders/SCPSurchargeConfiguration.h`
+- `deleted`: `PublicHeaders/SCPTerminal+OfflineMode.h`
+- `modified`: `PublicHeaders/SCPTerminal.h`
+- `deleted`: `PublicHeaders/SCPUsbReaderDelegate.h`
+- `modified`: `PublicHeaders/StripeTerminal.h`
+- `modified`: `README.md`
+- `modified`: `SUPPORT.md`

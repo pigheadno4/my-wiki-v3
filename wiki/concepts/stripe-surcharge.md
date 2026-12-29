@@ -54,6 +54,12 @@ Cannot change after setting.
 - ✓ Incremental Authorization (can only decrease surcharge at capture)
 - ✗ Autocapture with partial authorizations
 
+## Terminal iOS 6.2.0 preview
+
+This reader flow is separate from the web examples above. Use `consent`, `setConsent:` and `setSurcharge:` instead of the deprecated names. Omit the configuration for no surcharge: building one with a missing or zero amount now fails. The collection `surchargeNotice` limit is **94 characters**; the consent builder's `notice` limit is **220**. Exceeding either returns `SCPErrorInvalidRequiredParameter`.
+
+Enable `updatePaymentIntent` at collection for a collection notice or a confirmation surcharge. With a positive amount and consent enabled, simulated readers can accept, decline or time out. This tests the response, not account or reader eligibility. See [[source-github-stripe-terminal-ios]].
+
 ## Sources
 
 - [[source-stripe-surcharge]] — availability table, enforce_validation, API examples, refund rules, compatibility, migration from private preview

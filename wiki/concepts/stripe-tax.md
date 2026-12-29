@@ -85,6 +85,10 @@ await stripe.tax.transactions.createReversal({
 
 Supports: IP-based initial estimate, quantity-based exemptions (e.g. NY clothing), EU inclusive pricing, ship-from address (beta for Illinois-origin rules).
 
+### Terminal iOS 6.2.0 tax hook
+
+For online creation, pass a persisted Tax Calculation ID from the backend, not a preview ID, and supply the amount including tax. The hook associates the calculation; it neither computes tax nor changes the amount. If linking fails, PaymentIntent creation fails. See [[source-github-stripe-terminal-ios]].
+
 ## Checkout Sessions: Display Tax Amounts
 
 ```js

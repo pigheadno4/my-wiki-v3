@@ -2,9 +2,11 @@
 title: "GitHub changelog: stripe/stripe-terminal-ios"
 type: source
 date_ingested: 2026-08-31
-date_updated: 2026-10-25
+date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/manifest.json"
+  - "github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/manifest.json"
   - "github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/manifest.json"
   - "github/stripe/stripe-terminal-ios/snapshots/2026-10-25-00cd46d/manifest.json"
   - "github/stripe/stripe-terminal-ios/snapshots/2026-08-31-c027d6d/manifest.json"
@@ -14,6 +16,33 @@ tags: [stripe, terminal, ios, swift, sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-terminal-ios`. Durable architecture and integration knowledge belongs in [[source-github-stripe-terminal-ios]]; this page records package-qualified changes and migration impact.
+
+## StripeTerminal@6.2.0 (2026-12-07)
+
+`StripeTerminal@6.1.0` -> `StripeTerminal@6.2.0`, full additive ingest 2026-12-29 at `b9a4b74cd0b1f72a8baed6e4705360c869987d90`. Focused reading: 17 additions, 23 modifications, 25 removals, 195 unchanged. Retained all earlier release sections and the separate 6.0.0 notes revision.
+
+- **Checkout:** create with up to 200 items; read up to 10 inline, then check `hasMore`. The demo can retrieve an existing Intent by client secret. The tax hook links an existing calculation; it does not compute the amount.
+- **Preview migration:** adopt `consent`, `setConsent:` and `setSurcharge:`. Omit zero surcharges. Test the 94-character collection and 220-character consent limits, plus simulated acceptance, decline and timeout. Smart-reader Alipay+ and money services are gated.
+- **Recovery:** regression-test reader switches and disconnects, overlapping cancellations and refunds, disabled tips and unknown SetupIntent outcomes. On Tap to Pay test iOS 18+ PIN entry, retry with a changed amount and reconnect during offline forwarding. Check for a stored payment before repeating a sale.
+- **Updated sections:** [[source-github-stripe-terminal-ios#Create or retrieve before collection]], [[source-github-stripe-terminal-ios#Surcharge preview migration]], [[source-github-stripe-terminal-ios#Reader, refund and offline recovery]] and [[stripe-terminal]]. The v6 support schedule lists an October 2029 hard block. No device or binary tests.
+
+**Evidence:** [6.2.0 snapshot](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/manifest.json), [release](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.2.0/2026-12-29/manifest.json), [notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.2.0/2026-12-29/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.1.0--6.2.0/comparison.json), [patch](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.1.0--6.2.0/diff.patch), [CHANGELOG.md](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/CHANGELOG.md), [SUPPORT.md](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/SUPPORT.md), [StartPaymentViewController.swift](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/Example/Example/StartPaymentViewController.swift), [PaymentViewController.swift](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/Example/Example/PaymentViewController.swift), [SCPAmountDetailsParameters.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPAmountDetailsParameters.h), [SCPSurchargeConfiguration.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPSurchargeConfiguration.h).
+
+## StripeTerminal@6.1.0 (2026-11-30)
+
+`StripeTerminal@6.0.0` -> `StripeTerminal@6.1.0`, full additive ingest 2026-12-29 at `c57f118320e1ff8724b1f735c1828e226e715d79`. Focused comparison: 1 added, 13 changed, 1 removed, 229 unchanged. The collection now follows the example's URLSession helper; the public headers differ only in SDK version.
+
+- Offline tests: simulated Tap to Pay with an iOS 16.7 reader minimum; simulated smart-reader forwarding fixed. The physical-only documentation conflict is recorded in [[stripe-terminal]] and the offline guide. Private preview remains distinct from test support.
+- The example rejects unknown reader types and demonstrates online post-capture linked refunds behind a build flag. Keep the in-person path for methods requiring it. Update sample networking assumptions, not the merchant's capture policy.
+- The new history line for `setupFutureUsage` / `allowRedisplay` belongs to **6.0.0**, not 6.1.0. See [[stripe-terminal-save-payment-details]] and [[stripe-terminal-refunds]]. No binary or device tests.
+
+**Evidence:** [6.1.0 snapshot](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/manifest.json), [release](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.1.0/2026-12-29/manifest.json), [notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.1.0/2026-12-29/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.0.0--6.1.0/comparison.json), [patch](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.0.0--6.1.0/diff.patch), [cumulative notes](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/CHANGELOG.md), [payment example](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/Example/Example/PaymentViewController.swift). See [[source-github-stripe-terminal-ios]] for API and example links.
+
+## StripeTerminal@6.0.0 notes revision (collected 2026-12-29)
+
+`StripeTerminal@6.0.0` -> `StripeTerminal@6.0.0`, delta at `79cfb3225553a7a5cceb8325f1c1f9087f792128`. One appended fix (line 75) now explicitly covers offline Tap to Pay destination charges using `onBehalfOf`. The original cross-branch comparison below could not establish this. Both branches document the fix; no new release, API migration or binary verification follows. Updated [[source-github-stripe-terminal-ios#Offline destination charges on both branches]] and [[stripe-terminal]]. No code comparison: identical SHA and 243 retained files.
+
+**Evidence:** [October notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-10-25/release-notes.md), [revised release record](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-12-29/manifest.json), [revised notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-12-29/release-notes.md), [unchanged snapshot](raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/manifest.json).
 
 ## `StripeTerminal@6.0.0` - Change Set `79cfb32` (2026-10-07)
 

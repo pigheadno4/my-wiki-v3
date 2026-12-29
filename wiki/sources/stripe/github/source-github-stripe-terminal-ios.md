@@ -2,9 +2,11 @@
 title: "GitHub: stripe/stripe-terminal-ios"
 type: source
 date_ingested: 2026-08-31
-date_updated: 2026-10-25
+date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/manifest.json"
+  - "github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/manifest.json"
   - "github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/manifest.json"
   - "github/stripe/stripe-terminal-ios/snapshots/2026-10-25-00cd46d/manifest.json"
   - "github/stripe/stripe-terminal-ios/snapshots/2026-08-31-c027d6d/manifest.json"
@@ -22,7 +24,7 @@ Repository: <https://github.com/stripe/stripe-terminal-ios>
 ## Evidence Boundary
 
 - Stripe states that the SDK implementation is proprietary and closed source. The retained public headers are authoritative for the exposed API contract, while the example application demonstrates integration patterns rather than internal runtime behavior.
-- The v5 capsule retains 235 files: 169 public API files, 60 example files, build metadata, documentation, license, and release history. The v6 capsule retains 243 files. Tests, generated binaries, assets, CI, and unrelated tooling are excluded.
+- The v5 capsule retains 235 files: 169 public API files, 60 example files, build metadata, documentation, license, and release history. The 6.0.0 and 6.1.0 capsules retain 243 files each; 6.2.0 retains 235. Tests, generated binaries, assets, CI, and unrelated tooling are excluded.
 - API presence does not prove merchant eligibility, country or currency availability, preview access, reader firmware compatibility, or account configuration.
 - Several retained surfaces are preview-gated or conditionally compiled, including surcharging, MOTO, collect-data, Tap to Pay offline mode, and USB support.
 - An SDK completion does not independently prove capture or settlement. Manual-capture integrations must synchronously notify their backend to capture, and fulfillment should follow server-side payment state.
@@ -31,7 +33,7 @@ Repository: <https://github.com/stripe/stripe-terminal-ios>
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `StripeTerminal` v6 | `6.0.0` | `79cfb3225553a7a5cceb8325f1c1f9087f792128` | Approved additive full ingest; v5 history preserved |
+| `StripeTerminal` v6 | `6.2.0` | `b9a4b74cd0b1f72a8baed6e4705360c869987d90` | Full additive; v5, 6.0.0 and 6.1.0 history preserved |
 | `StripeTerminal` v5 | `5.8.1` | `00cd46de3ad9a7847c5d8ccb30abcf311a1e26e0` | Approved delta; 5.8.0 baseline preserved |
 
 This table reports wiki ingest progress, not the latest release published upstream.
@@ -172,6 +174,12 @@ The maintenance tip 5.8.1 and major tip 6.0.0 diverge from common baseline 5.8.0
 
 The v6 snapshot contains ten added, 56 modified, two removed and 177 unchanged retained files relative to 5.8.1. Under the user's focused-reading exception, changed headers/examples, affected prior code, release notes, both branch comparisons and cumulative wiki history were read; unchanged raw, historical changelog sections and generated inventories were mechanically verified. The historical changelog suffix beginning at 5.8.0 is identical across all three snapshots. No SDK build, simulator, physical reader, payment or settlement verification was performed.
 
+### Offline destination charges on both branches
+
+The 2026-12-29 revision of the 6.0.0 notes resolves the October uncertainty above. Stripe now reports the fix on **both 5.8.1 and 6.0.0**: losing merchant creation parameters on offline PaymentIntents could cause Tap to Pay on iPhone collection to fail on destination charges using `onBehalfOf`. The note changes the documented scope, not the tag, SDK calls or live offline eligibility. Keep the connected-account context when testing offline collection through forwarding and reconcile the resulting Intent on the server.
+
+The October text is unchanged through line 74. The only addition (line 75) reports that "offline PaymentIntents dropped merchant-supplied creation parameters", matching the failure identified in the 5.8.1 notes (line 3). All 243 retained files still belong to the October snapshot; no binary behavior was tested.
+
 ### Distribution and Compatibility
 
 - iOS 16 is the deployment minimum. The binary is built using Xcode 27/Swift 6.4, but the notes require Xcode 16+/Swift 6+ for integrators; a module-interface compiler flag avoids requiring the newer module-selector syntax.
@@ -229,15 +237,95 @@ Paths are under `raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cf
 - `PublicHeaders/SCPReaderPaymentInteractionDelegate.h:22`: "The provided delegate must be retained by your application until the reader disconnects."
 - `PublicHeaders/SCPTerminal.h:774-775`: "The connected reader is used to authenticate the request, but this method does" / "not display reader UI or ask the cardholder to present a payment method."
 
+## StripeTerminal@6.1.0 (2026-11-30)
+
+Full additive ingest on 2026-12-29 at `c57f118320e1ff8724b1f735c1828e226e715d79` from `StripeTerminal@6.0.0`. The reviewed example path changed from `DataRequest+StripeJSON.swift` to `URLSession+StripeJSON.swift`. Of 243 retained files, 229 are identical, 13 modified and one new; one old file was removed. The only retained public header change is the version constant, not a new public refund API. The Swift package still targets iOS 16.
+
+### Offline testing and forwarding
+
+- The notes (lines 4, 8) add offline testing "with simulated Tap to Pay readers" and enforce the "same iOS 16.7 minimum" as physical iPhones for that reader. The separate fix on line 11 addresses **simulated smart readers** failing to forward queued payments. Test collection and subsequent forwarding independently; neither is proof of capture.
+- Under **6.0.0**, the 6.1.0 changelog (line 96) adds that "`allowRedisplay` was not propagated" for offline payments with `setupFutureUsage`. The missing value prevented a reusable `generated_card` from being created on forwarding. The example sets future usage on creation and redisplay on collection. This is not the `onBehalfOf` correction or a new 6.1.0 SetupIntent feature. Verify the resulting saved method on the server.
+
+> [!warning] Contradiction
+> The December 29 version of [Stripe’s offline testing guide](https://docs.stripe.com/terminal/features/operate-offline/test-offline) still excludes simulated Tap to Pay offline use and its simulation setting (line 20). The versioned 6.1.0 release explicitly supports the simulated reader but does not specify how to trigger every failure. Verify that path on the pinned build. Real offline Tap to Pay remains private preview; do not generalize to Android or production eligibility.
+
+### Linked refund example
+
+The example exposes "Refund after payment" under `SCP_LINKED_REFUNDS_TESTING`, off by default. It uses `refundAfterPayment ? .requireOnline : offlineBehavior` (StartPaymentViewController.swift:100) and forces skip-capture off. After combined processing or split collection/confirmation, `if let linkedRefundOptions, paymentWasCaptured` (PaymentViewController.swift:154) requires either `.succeeded` or successful backend capture of a `.requiresCapture` Intent.
+
+The controller builds `ConfirmRefundParameters` from the original ID and nonempty client secret, optionally supplying amount, reason, metadata, Connect refund flags and instructions email. A blank amount requests the remaining refundable amount. The connected reader authenticates the preview `confirmRefund` request without collecting the card. The demo distinguishes pending from success and logs any attached Refund on error. Reconcile unknown outcomes before retrying; use `processRefund` when card presentation is required.
+
+### Reader and transport changes
+
+- Discovery selection rejects `.unknown` device types with an unsupported-reader alert before checking location or connecting. This is sample behavior, not a new SDK device type or a rule for a reader with unknown **network status**.
+- The example replaces Alamofire with `URLSession`, initializes the backend URL once and converts payment method types to API strings. Its helper encodes nested form keys and repeated array entries, handles structured and non-JSON errors, and accepts an empty successful capture response. These endpoints belong to the demo backend; the payment screen still creates the Intent through the SDK. The Bluetooth background mode moved in the plist but remains enabled.
+
+## StripeTerminal@6.2.0 (2026-12-07)
+
+Full additive ingest on 2026-12-29 at `b9a4b74cd0b1f72a8baed6e4705360c869987d90`, compared with `6.1.0` (`c57f118`). Focused review of changed headers, the example and affected prior code; 17 added, 23 modified, 25 removed and 195 unchanged retained files. The removed files (24 headers and an Affirm implementation file) were not imported by the prior umbrella header. Their absence alone does not establish a customer-facing payment method removal. The Swift importer now uses a different initialization selector internally; the Swift calls remain `Terminal.initWithTokenProvider`.
+
+### Create or retrieve before collection
+
+The demo now gives the cashier two paths into the same payment flow:
+
+- **Create locally:** build the amount, currency, capture method, optional future usage, Connect destination and optional item data. The example applies its offline creation limits here. For a post-authorization receipt tip it requests manual capture.
+- **Use a backend-created Intent:** supply its **client secret**, not the Intent ID. The example checks the input shape, then calls `Terminal.shared.retrievePaymentIntent(clientSecret: clientSecret)` (PaymentViewController.swift:229). It skips the creation builder, uses the existing amount and capture policy, and sets the example's receipt tip to zero. Retrieval was already available in 6.1.0.
+
+Both paths support combined `processPaymentIntent` or separate collection and confirmation. For `requiresCapture`, the example requests backend capture unless skipped; an offline payment awaiting upload is not an online capture. A receipt-only build path can request a declined charge by `latestChargeId` when the expanded charge is missing. Neither that helper nor the internal fleet/EV editor is demonstrated as a complete standalone build in the retained public example.
+
+### Payment data and response limits
+
+- The sample builds two quantity-one items with `LineItemParametersBuilder(productName:unitCost:quantity:)`, splitting the amount into half and the remainder. Pass `AmountDetailsParametersBuilder().addLineItems(items)` through `setAmountDetailsParameters`. This persists payment data, not a cart display command. Do not duplicate item-level tax or discount at order level.
+- “The API supports at most 200 line items.” (SCPAmountDetailsParameters.h:32.) Omitted or true `enforceArithmeticValidation` rejects arithmetic mismatches with HTTP 400. False permits the request but exposes `amountDetails.error`; invalid card item data does not reach the networks.
+- “The API returns up to ten inline items.” (SCPLineItem.h:240.) For an expanded page on creation or retrieval, inspect `amountDetails.lineItems?.data` and `hasMore`. Fetch remaining items on the backend; do not treat the inline array as the complete sale. Offline IDs can be absent until forwarding.
+- The online-only Stripe Tax hook links a persisted backend calculation ID, not a preview ID. Supply the final tax-inclusive amount. “This field does not calculate tax or change the payment amount.” (SCPPaymentIntentHookInputTaxParameters.h:26.) Failure to associate it fails creation.
+
+### Surcharge preview migration
+
+Use `consent`, `setConsent:` and `setSurcharge:` instead of `surchargeConsent`, `setSurchargeConsent:` and `setSurchargeConfiguration:`. The old names are deprecated. The following validations are **breaking even when the old names still compile**:
+
+| Stage | Rule in 6.2.0 |
+| --- | --- |
+| Build surcharge | Missing or zero amount fails. Omit the configuration if there is no surcharge. |
+| Collect | `surchargeNotice` accepts at most 94 characters. |
+| Build consent | The separate consent `notice` accepts at most 220 characters. |
+
+Those failures use `SCPErrorInvalidRequiredParameter` (1920). Enable `updatePaymentIntent` during collection for the notice (1951) or a later surcharge amount (1954). Check reader support; do not combine with offline payments or dynamic currency conversion. With consent enabled and a positive amount, `simulatedSurchargeConsentResult` accepts by default or can decline or time out without displaying a consent screen. Simulation does not establish preview access.
+
+### Reader, refund and offline recovery
+
+- Stripe reports that stale cancellation handles, cancellations on another reader and late or failed refund confirmations no longer clear a different transaction. After a smart-reader switch, input/data collection, cancellation and surcharge consent display no longer fail with the reported certificate error.
+- Disconnect fixes cover a hanging Bluetooth `connectReader`, stale collected PaymentIntents and SetupIntents, and false success while choosing a non-card method. Mobile-reader retries with tipping disabled no longer reuse an earlier tip.
+- For a SetupIntent confirmation timeout with no updated Intent, retry with the original; with `requiresConfirmation`, retry using the returned Intent. `requiresAction` can require cardholder authentication. See SCPTerminal.h:744-755. The release fixes retry after an unknown network outcome.
+- Tap to Pay fixes cover iOS 18+ PIN presentation, collecting a stale amount after cancellation during offline preparation, staying offline after connectivity returns, and reporting failure despite storing a payment during reconnect. **Reconcile the original payment before initiating another sale.** Startup cleanup concerns old, never-confirmed Intents that failed to forward, not all queued payments.
+
+### Payment methods, receipts and support
+
+- Alipay+ on smart readers is **private preview**. Money services is a separate preview: `setMoneyServices:` carries account-funding or debt-repayment details. The example also models French meal vouchers via benefit data. Fleet and EV fields are present in the headers; inspect `declinedLineItems.productCodes` for items declined by a local fleet restriction or the issuer, not just the aggregate error. The editable example is gated by `SCP_INTERNAL_TEST_APP`.
+- Honor cardholder-message destinations for the POS, cardholder receipt and merchant receipt; an empty destination list suppresses display. For AADE use `providerSignature` and `providerSignatureData` instead of deprecated `mark` and `markData`. The nullable `aadeTerminalId` is documented as `{deviceType}_{readerId}` using the reader's Stripe ID, not its serial number.
+- The package still targets iOS 16+. The example uses `Example/Example.xcodeproj`. At this tag v6 is active (patch support through October 2028, hard block October 2029); v5 is in maintenance (October 2027 / October 2028). Tap to Pay may require earlier upgrades. These are dated support targets, not evidence that v7 has shipped. No proprietary binary, reader or payment was exercised.
+
 ## Related
 
 - Company: [[stripe]]
 - Concept: [[stripe-terminal]]
 - Affected concepts: [[stripe-terminal-save-payment-details]], [[stripe-terminal-refunds]], [[stripe-terminal-tipping]], [[stripe-terminal-incremental-authorizations]], [[stripe-terminal-extended-authorizations]]
+- Reader inputs and payment data: [[stripe-terminal-collect-inputs]], [[stripe-payment-intents]], [[stripe-payment-line-items]], [[stripe-surcharge]], [[stripe-tax]]
 - General iOS payments SDK: [[source-github-stripe-ios]]
 - History: [[changelog-github-stripe-terminal-ios]]
 
 ## Raw Sources
+
+- [6.2.0 snapshot](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/manifest.json), [release](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.2.0/2026-12-29/manifest.json), [notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.2.0/2026-12-29/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.1.0--6.2.0/comparison.json), [patch](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.1.0--6.2.0/diff.patch).
+- 6.2.0 integration and lifecycle: [CHANGELOG.md](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/CHANGELOG.md), [SUPPORT.md](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/SUPPORT.md), [Package.swift](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/Package.swift), [README.md](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/README.md), [StartPaymentViewController.swift](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/Example/Example/StartPaymentViewController.swift), [PaymentViewController.swift](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/Example/Example/PaymentViewController.swift).
+- Intent and line items: [SCPTerminal.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPTerminal.h), [SCPPaymentIntentParameters.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPPaymentIntentParameters.h), [SCPAmountDetailsParameters.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPAmountDetailsParameters.h), [SCPLineItemParameters.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPLineItemParameters.h), [SCPAmountDetails.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPAmountDetails.h), [SCPAmountDetailsError.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPAmountDetailsError.h), [SCPLineItem.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPLineItem.h), [SCPPaymentIntentHookInputTaxParameters.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPPaymentIntentHookInputTaxParameters.h).
+- Surcharge validation: [SCPSurchargeConfiguration.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPSurchargeConfiguration.h), [SCPCollectPaymentIntentConfiguration.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPCollectPaymentIntentConfiguration.h), [SCPConfirmPaymentIntentConfiguration.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPConfirmPaymentIntentConfiguration.h), [SCPSimulatorConfiguration.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPSimulatorConfiguration.h), [SCPErrors.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPErrors.h).
+- Payment details and receipts: [SCPAlipayPlusDetails.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPAlipayPlusDetails.h), [SCPPaymentMethodType.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPPaymentMethodType.h), [SCPPaymentDetailsParameters.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPPaymentDetailsParameters.h), [SCPApiError.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPApiError.h), [SCPDeclinedLineItems.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPDeclinedLineItems.h), [SCPReceiptDetails.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPReceiptDetails.h), [SCPCardholderMessage.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPCardholderMessage.h), [SCPAadeData.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPAadeData.h), [SCPReader.h](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/files/PublicHeaders/SCPReader.h).
+
+- [6.1.0 snapshot](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/manifest.json), [release](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.1.0/2026-12-29/manifest.json), [notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.1.0/2026-12-29/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.0.0--6.1.0/comparison.json), [patch](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.0.0--6.1.0/diff.patch).
+- 6.1.0 implementation evidence: [changelog](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/CHANGELOG.md), [package](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/Package.swift), [Terminal contract](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/PublicHeaders/SCPTerminal.h), [StartPaymentViewController](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/Example/Example/StartPaymentViewController.swift), [PaymentViewController](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/Example/Example/PaymentViewController.swift), [RefundViewController](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/Example/Example/RefundViewController.swift), [ReaderDiscoveryViewController](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/Example/Example/ReaderDiscoveryViewController.swift), [APIClient](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/Example/Example/APIClient.swift), [URLSession+StripeJSON](raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/files/Example/Example/URLSession+StripeJSON.swift).
+
+- 6.0.0 notes delta: [October notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-10-25/release-notes.md), [revised release record](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-12-29/manifest.json), [revised notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-12-29/release-notes.md), [unchanged snapshot](raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/manifest.json).
 
 - [6.0.0 snapshot](raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/manifest.json), [release](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-10-25/manifest.json), [notes](raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-10-25/release-notes.md), [common-baseline comparison](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/5.8.0--6.0.0/comparison.json), and [cross-branch endpoint comparison](tracking/github/repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/5.8.1--6.0.0/comparison.json).
 - [v6 cumulative changelog](raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/files/CHANGELOG.md), [README](raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/files/README.md), [package](raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/files/Package.swift), and [support policy](raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/files/SUPPORT.md).

@@ -80,6 +80,12 @@ The in-person transaction charges the card and requests a reusable payment metho
 
 In v6, `SetupIntent.paymentMethod` is the expanded PaymentMethod object (formerly `paymentMethodExpanded`), while `paymentMethodId` supplies the ID formerly returned by `paymentMethod`. For save-after-payment retrieval, `PaymentIntent.latestCharge`/`latestChargeId` replace `charges`. PaymentMethod card-present instrument details are now distinct from transaction details on a Charge; do not assume instrument details contain `generatedCard` or receipt fields. These SDK migrations do not remove the existing generated-card, customer-attachment or CNP reuse boundaries. Earlier v5 guidance remains historical. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]].
 
+**Offline save after payment (iOS):** the 6.1.0 cumulative changelog adds a correction under **6.0.0**. When an offline PaymentIntent used `setupFutureUsage`, failure to propagate `allowRedisplay` could prevent creation of the reusable `generated_card` on forwarding. Verify the forwarded payment's resulting card and customer attachment before reuse. This is separate from the SetupIntent initializer change and from the offline destination-charge fix. See [[source-github-stripe-terminal-ios#Offline testing and forwarding]].
+
+## iOS 6.2.0 SetupIntent recovery
+
+Stripe fixed a blocked confirmation retry after an unknown network outcome. If the error carries no updated SetupIntent, retry confirmation with the original one; for `requiresConfirmation` use the returned Intent. Handle `requiresAction` separately. Reader disconnects no longer leave the collected SetupIntent active. See [[source-github-stripe-terminal-ios]].
+
 ## Android SDK 6.0.0 Consent and Models
 
 `stripeterminal@6.0.0` moves `allowRedisplay` into the required `CollectSetupIntentConfiguration`: construct the builder with a consent-appropriate value, then pass `config` to collection or `collectConfig` to processing. The Java/Kotlin demos use `AllowRedisplay.ALWAYS`; they do not collect or prove customer consent. `PaymentIntent.latestCharge`/`latestChargeId` replace `getCharges()`. The release separates `PaymentMethod.CardPresent` instrument data from `Charge.CardPresent` transaction data, makes instrument expiry nullable, and renames SetupAttempt detail types. Do not substitute iOS property names for Android model contracts.

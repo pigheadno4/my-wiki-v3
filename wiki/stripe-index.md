@@ -648,8 +648,8 @@ Operations history: [[stripe-log]]
 - [[source-github-stripe-ios-spm]] — SwiftPM mirror 26.16.1: package products, Swift tools 6.1, Swift 5 language mode and iOS 15 (github-repo, 2026-11-30)
 - [[changelog-github-stripe-ios-spm]] — mirror packaging release history starting at 26.16.1 (github-repo, 2026-11-30)
 - [[stripe-ios-sdk]] — Stripe iOS SDK through v27.2.0: checkout, sheet migration, Link, Apple Pay, specialized modules and preview boundaries
-- [[source-github-stripe-terminal-ios]] — `StripeTerminal@6.0.0` additive full major: SPM/iOS 16, capture/consent/models/delegates; 5.8.0/5.8.1 preserved (github-repo, updated 2026-10-25)
-- [[changelog-github-stripe-terminal-ios]] — package-qualified v5/v6 history, previews, capture contradiction and divergent-branch/runtime limits (github-repo, updated 2026-10-25)
+- [[source-github-stripe-terminal-ios]] — `StripeTerminal@6.2.0`: line items, existing Intents, surcharge preview, reader recovery and v5/v6 history (github-repo, updated 2026-12-29)
+- [[changelog-github-stripe-terminal-ios]] — Terminal iOS through 6.2.0: revised 6.0.0 notes, 6.1.0 offline testing conflict and 6.2.0 migration (github-repo, updated 2026-12-29)
 - [[source-github-stripe-terminal-android]] — `stripeterminal@6.0.0` additive full: capture/consent/models/listeners and Android build migration; all v5 history retained (github-repo, updated 2026-10-26)
 - [[changelog-github-stripe-terminal-android]] — package-qualified v5/v6 Android Terminal history, UnionPay deltas and qualified migration findings (github-repo, updated 2026-10-26)
 - [[source-github-stripe-react-native]] - cumulative SDK through v0.88.1: PaymentSheet, native Checkout Elements, Onramp, Connect and Apple Pay (github-repo, updated 2026-12-28)

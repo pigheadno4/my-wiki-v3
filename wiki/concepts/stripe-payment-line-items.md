@@ -22,6 +22,12 @@ Fields passed via `amount_details` and `payment_details` on `stripe.paymentInten
 
 Line items are **not returned by default** — expand with `amount_details.line_items`.
 
+## Terminal iOS 6.2.0
+
+When creating a [[stripe-terminal]] PaymentIntent, pass up to **200** items through `AmountDetailsParametersBuilder.addLineItems` and `setAmountDetailsParameters`. Do not repeat tax or discount at both item and order level. Arithmetic errors normally return HTTP 400. With `enforceArithmeticValidation = false`, inspect `amountDetails.error` instead; invalid item data does not go to card networks.
+
+Creation or retrieval can return an expanded `amountDetails.lineItems` page with **at most 10** inline items in `data`. If `hasMore` is true, fetch the rest on the backend. An offline item's ID can be absent until forwarding. See [[source-github-stripe-terminal-ios]].
+
 ## L2/L3 Interchange Program
 
 Card networks (Visa, Mastercard, AmEx) offer reduced interchange rates when sufficient order data is passed:

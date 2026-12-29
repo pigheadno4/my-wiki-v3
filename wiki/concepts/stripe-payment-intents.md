@@ -107,6 +107,10 @@ stripe.paymentIntents.create({
 });
 ```
 
+### Reuse a Terminal PaymentIntent on iOS
+
+The [[stripe-terminal]] 6.2.0 example accepts the client secret for a backend-created Intent, calls `retrievePaymentIntent(clientSecret:)` and uses that Intent's amount and capture method. It skips local creation and proceeds to processing or separate collection and confirmation. This is a new example path, not a new retrieval API. See [[source-github-stripe-terminal-ios]].
+
 ## Save Payment Method
 
 ```js

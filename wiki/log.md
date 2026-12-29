@@ -1,5 +1,17 @@
 # Wiki Log
 
+## [2026-12-29] ingest | Stripe Terminal iOS 6.2.0
+
+Full additive: line items, existing PaymentIntents, surcharge validation and reader recovery. See [[stripe-log]] and [[source-github-stripe-terminal-ios]].
+
+## [2026-12-29] ingest | Stripe Terminal iOS 6.1.0
+
+Full additive: offline simulation, reader handling and linked refunds. The offline guide conflict is version-qualified. See [[stripe-log]] and [[source-github-stripe-terminal-ios]].
+
+## [2026-12-29] ingest | Stripe Terminal iOS 6.0.0 notes revision
+
+Notes-only delta: Stripe confirms the offline Tap to Pay destination-charge fix on both 5.8.1 and 6.0.0 at unchanged tags. See [[stripe-log]] and [[source-github-stripe-terminal-ios]].
+
 ## [2026-12-29] ingest | React Stripe.js `default-branch@9bc4341` (unreleased)
 
 Full additive ingest with focused reading: [[source-github-react-stripe-js#Checkout Form demo at 9bc4341|Checkout Form example and access guidance]]. Stable release remains `8.0.1`. See [[stripe-log]].

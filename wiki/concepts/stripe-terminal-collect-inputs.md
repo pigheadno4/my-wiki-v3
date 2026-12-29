@@ -31,6 +31,10 @@ The 2026-05-01 Stripe Terminal guide lists Stripe Reader S700/S710 and BBPOS Wis
 - iOS: requires SDK 4.4.0+; Android: requires SDK 4.3.0+
 - The 2026-05-01 guide documents offline input collection on a capable smart reader for iOS, Android, and React Native.
 
+## Switching smart readers on iOS
+
+In 6.2.0 Stripe fixed invalid server certificate errors after disconnecting one smart reader and connecting another. This affected `collectInputs`, `cancelCollectInputs`, `collectData`, `cancelCollectData` and `displaySurchargeConsent`. See [[source-github-stripe-terminal-ios]].
+
 ## Customization
 
 Each input supports:

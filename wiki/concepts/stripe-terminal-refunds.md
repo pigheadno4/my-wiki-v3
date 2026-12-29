@@ -61,6 +61,14 @@ For in-person refunds, use `processRefund` with renamed `ProcessRefundParameters
 
 A separate **private-preview** `confirmRefund(parameters)` creates a full or partial refund without presenting a card or reader UI, but **still requires a connected reader to authenticate**. It takes the PaymentIntent ID and client secret; omitting amount refunds the entire remaining refundable amount. If it returns an error without a Refund, reconcile with the backend before creating another refund. This preview does not remove Interac's in-person requirement. `Refund.stripeId` is nullable, and `requiresAction`, `canceled` and `nextAction` must be handled rather than equating a returned object with completed reimbursement. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]].
 
+### iOS 6.1.0 linked-refund example
+
+The example's `SCP_LINKED_REFUNDS_TESTING` switch forces online creation and disables skipping capture. It starts the linked refund only for a succeeded Intent or after backend capture succeeds. The original Intent's ID and nonempty client secret feed `ConfirmRefundParametersBuilder`; the example accepts an optional positive amount in minor units, reason, paired metadata, transfer/application-fee flags and instructions email. It distinguishes pending from success and logs any Refund attached to an error. This demonstrates the existing preview API, not a new automatic-refund default or an alternative to required card presentation. See [[source-github-stripe-terminal-ios#Linked refund example]].
+
+## iOS 6.2.0 concurrent sales
+
+Stripe fixed a failed or late refund confirmation clearing a different active transaction. Keep the refund result tied to its original payment; this fix does not broaden access to the linked-refund preview. See [[source-github-stripe-terminal-ios]].
+
 ## Android SDK 6.0.0 Boundaries
 
 For `stripeterminal@6.0.0`, use `ProcessRefundParameters` (including `ByChargeId`/`ByPaymentIntentId`) with `processRefund` for in-person collection. The deprecated split collect/confirm API is removed. The separate new private-preview `confirmRefund(parameters, callback)` does not collect a payment method; a successful callback may still return `requires_action`, so inspect `nextAction`. An error without an attached Refund can mean an unknown outcome: reconcile with the backend before creating another refund. Refund IDs are nullable, and Interac's in-person rule remains. Android's retained evidence here does not establish every preview parameter or the iOS-specific authentication contract.

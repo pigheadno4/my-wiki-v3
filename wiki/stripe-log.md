@@ -6,6 +6,18 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-29] ingest | Stripe Terminal iOS 6.2.0
+
+Full additive `6.1.0` -> `6.2.0` at `b9a4b74` with focused reading. Verified 235 retained files and reviewed the changes to headers and examples. Added line-item limits, retrieval by client secret, preview surcharge validation, reader and offline recovery, and the v6 support schedule. Retained the 6.0.0 notes revision, 6.1.0 testing discrepancy and all prior releases. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]].
+
+## [2026-12-29] ingest | Stripe Terminal iOS 6.1.0
+
+Full additive `6.0.0` -> `6.1.0` at `c57f118` with focused reading. Verified 243 files, including the new URLSession helper. Recorded the iOS 16.7 simulator requirement, simulated smart-reader forwarding, unknown reader selection, linked refunds, the 6.0.0 offline card-saving correction and the physical-only guide conflict. Preserved earlier entries. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]].
+
+## [2026-12-29] ingest | Stripe Terminal iOS 6.0.0 notes revision
+
+Delta at `79cfb32`: one new release-note bullet confirms the offline `onBehalfOf` destination-charge fix on both branches. Reused all 243 October files and retained the original notes, branch comparisons and binary evidence limit. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]].
+
 ## [2026-12-29] ingest | React Stripe.js `default-branch@9bc4341` (unreleased)
 
 Full additive ingest with focused reading from `ab956d5` to `9bc4341`. Only the [[source-github-react-stripe-js#Checkout Form demo at 9bc4341|Checkout Form example]] changed: it drops the loader beta flag and client-secret logging. Recorded the [[stripe-checkout#React Checkout Form demo at 9bc4341 (unreleased)|compact layout access restriction]] separately from React types. Stable `8.0.1` and all earlier history retained in [[changelog-github-react-stripe-js]].

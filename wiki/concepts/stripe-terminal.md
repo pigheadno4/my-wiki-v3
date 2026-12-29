@@ -52,7 +52,7 @@ The April 2026 landing page lists five paths. The November 2026 capture adds Str
 | SDK | Platform | Version | Notes |
 | --- | --- | --- | --- |
 | JavaScript SDK v1 | Web / browser-based POS | v1 | Load from `js.stripe.com` only; Chrome 142+ needs local network permission; same-network + local DNS required |
-| iOS SDK | Native iOS | 6.0.0 full ingest; 5.8.0/5.8.1 history retained | v6 iOS 16+; SPM updates; explicit `Terminal.initWithTokenProvider`; location mandatory |
+| iOS SDK | Native iOS | 6.2.0; earlier v5/v6 history retained | iOS 16+ package; simulated Tap to Pay iOS 16.7+; SPM, `Terminal.initWithTokenProvider` and location |
 | Android SDK | Native Android | 6.0.0 additive full; v5 history retained | API 26+; compile SDK 35+ per v6 note; lifecycle delegate; matched Tap to Pay artifacts |
 | React Native SDK | Cross-platform mobile | latest (public preview) | `requestNeededAndroidPermissions` helper; Android 12+ needs `exported=true` |
 
@@ -114,6 +114,23 @@ The additive `StripeTerminal@6.0.0` ingest preserves both v5 releases. Version 6
 > The v6 creation header and release notes specify automatic-async capture by default, but `SCPTerminal.h` retains an unqualified comment saying successful confirmation only authorizes and requires synchronous backend capture. Apply that comment to a manual-capture flow, not every v6 payment; choose the capture method explicitly and inspect state. The same evidence conflict is recorded in [[source-github-stripe-terminal-ios]].
 
 The v5 maintenance tip and v6 tip diverge from their common 5.8.0 baseline. Do not infer that the proprietary v6 binary includes or excludes the 5.8.1 offline fix from version ordering or changelog absence. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]] for both comparisons and migration detail.
+
+**6.0.0 notes revision (collected 2026-12-29):** Stripe now explicitly attributes the same offline destination-charge fix to iOS 6.0.0: dropped creation parameters could break Tap to Pay collection with `onBehalfOf`. This resolves the version attribution from the release notes, not from the branch order. The tag did not change and this is not a new API or a change in offline eligibility. See [[source-github-stripe-terminal-ios#Offline destination charges on both branches]].
+
+### iOS 6.1.0 offline testing and reader selection
+
+Stripe reports that simulated smart readers now forward offline payments correctly. For Tap to Pay on iPhone, the **simulated reader** enforces iOS 16.7, like the physical device. That is not a package-wide deployment increase. The demo blocks a reader with device type `.unknown` before connection. Its linked-refund test requires an online payment and capture; see [[stripe-terminal-refunds]]. For the separately backfilled 6.0.0 saving fix, see [[stripe-terminal-save-payment-details]].
+
+> [!warning] Contradiction
+> [Stripe’s offline testing guide](https://docs.stripe.com/terminal/features/operate-offline/test-offline) (December 29, line 20) says offline Tap to Pay requires a physical iPhone. [[source-github-stripe-terminal-ios#Offline testing and forwarding]] explicitly records simulated Tap to Pay offline support in **6.1.0**. Verify the pinned SDK and simulation method in a sandbox; the release does not specify the exact toggle. Live offline Tap to Pay remains private preview. Neither statement establishes Android support.
+
+### iOS 6.2.0 checkout and recovery
+
+The example can now retrieve a backend-created PaymentIntent by client secret instead of creating another one. Creation supports [[stripe-payment-line-items]]; the reader cart is still a separate display. The [[stripe-surcharge]] preview adds stricter validation and simulated consent. Alipay+ on smart readers is **private preview**.
+
+Stripe reports fixes for cancellations and late refunds affecting another sale, reader disconnects during selection or collection, and Bluetooth connection attempts that never completed. Tap to Pay fixes cover iOS 18+ PIN timing, retries with a changed amount and offline recovery. Reconcile the original Intent before retrying a reported failure during reconnect: the payment may already be queued for forwarding.
+
+The 6.2.0 support table lists v6 patch support through October 2028 and a hard block in October 2029. Tap to Pay may require earlier upgrades. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]].
 
 ## Key Features
 
@@ -311,7 +328,7 @@ Terminal **requires local currency** for all in-person transactions. Readers aut
 | SDK | Example repo |
 | --- | --- |
 | JavaScript | `github.com/stripe/stripe-terminal-js-demo` |
-| iOS | `github.com/stripe/stripe-terminal-ios` (Example/Example.xcworkspace) |
+| iOS | `github.com/stripe/stripe-terminal-ios` (v5: `Example/Example.xcworkspace`; 6.2.0: `Example/Example.xcodeproj`) |
 | Android | `github.com/stripe/stripe-terminal-android` (Example project) |
 | React Native | `github.com/stripe/stripe-terminal-react-native` (Expo) |
 
@@ -510,8 +527,8 @@ Terminal shares the same Dashboard and payment infrastructure as Stripe's online
 - [[source-stripe-terminal-mobile-readers]] — May and November 2026 market lists, hardware-specific routes, SDK connectivity, and update and reboot behavior.
 - [[source-github-stripe-terminal-android]] — exact `stripeterminal@5.8.0` Android SDK baseline: permissions, lifecycle, reader connection, payments, SetupIntents, refunds, offline forwarding, Tap to Pay, updates, and support policy
 - [[changelog-github-stripe-terminal-android]] — package-qualified Android Terminal history: v5 migration boundary, `5.6.0` offline migration risk, and exact `5.8.0` permission, buzzer, printing, Keystore, update, and PIN changes
-- [[source-github-stripe-terminal-ios]] — exact `StripeTerminal@5.8.0` iOS SDK baseline: initialization, reader lifecycle, payments, SetupIntents, offline mode, Tap to Pay, QR methods, updates, and support policy
-- [[changelog-github-stripe-terminal-ios]] — package-qualified iOS Terminal history: v5 migration boundary, accumulated v5 milestones, and exact 5.8.0 changes
+- [[source-github-stripe-terminal-ios]] — Terminal iOS 5.8.0 baseline, 5.8.1 maintenance, 6.0.0 migration and revised Tap to Pay destination-charge evidence; 6.1.0 offline tests and 6.2.0 checkout and recovery
+- [[changelog-github-stripe-terminal-ios]] — Terminal iOS release history, branch comparisons and dated release-note revisions
 - [[source-stripe-terminal-overview]] — April and November 2026 Terminal landing pages. November adds the sixth integration path, Stripe’s no-code Preview.
 - [[source-stripe-terminal-how-it-works]] — Architecture (4 components), connection types, encryption tiers (E2EE vs P2PE), fleet management, integration scope
 - [[source-stripe-terminal-global-availability]] — 23 GA countries, 15 preview countries, payment method × reader matrix, Maestro sunset

@@ -740,6 +740,31 @@
   To SHA: `3a1c5cb0599aba9d5c4a0f3427ac462c887ce685`
   Comparison: [manifest](repos/adyen/release-automation-action/comparisons/default-branch/9675ced--3a1c5cb/comparison.json)
 
+## `github-135497d448948bd1044d`
+
+- Repository: `stripe/stripe-terminal-ios`
+- SHA: `79cfb3225553a7a5cceb8325f1c1f9087f792128`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `aace49832f2a9b4d9bea195e3b7c4fa3c471e8650ff1a8e91cf433923d7eba68`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-terminal-ios/snapshots/2026-10-25-79cfb32/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-terminal-ios/ingest-packets/github-135497d448948bd1044d/packet.md)
+- Review priority: `high`
+- Required reading: `5` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `StripeTerminal@6.0.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-12-29/manifest.json)
+  Comparison: Not applicable
+
 ## `github-16166784785e0ab99eae`
 
 - Repository: `braintree/braintree-web`
@@ -2597,6 +2622,31 @@
   From SHA: `baseline`
   To SHA: `e9c8ae99ae5365f91f8e5372ae2d9d2dc7a427e0`
   Comparison: Not applicable
+
+## `github-48c6e661df78f4eea617`
+
+- Repository: `stripe/stripe-terminal-ios`
+- SHA: `c57f118320e1ff8724b1f735c1828e226e715d79`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-c57f118/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-terminal-ios/ingest-packets/github-48c6e661df78f4eea617/packet.md)
+- Review priority: `high`
+- Required reading: `19` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `StripeTerminal@6.1.0` (recommended `full`)
+  Release: [manifest](../../raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.1.0/2026-12-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.0.0--6.1.0/comparison.json)
 
 ## `github-48dde1a31454955bf4fc`
 
@@ -4894,6 +4944,31 @@
 - `@paypal/paypal-js@8.4.2` (recommended `full`)
   Release: [manifest](../../raw/github/paypal/paypal-js/releases/paypal-js/8.4.2/2026-07-22/manifest.json)
   Comparison: Not applicable
+
+## `github-84435e788fd514c4a360`
+
+- Repository: `stripe/stripe-terminal-ios`
+- SHA: `b9a4b74cd0b1f72a8baed6e4705360c869987d90`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-terminal-ios/snapshots/2026-12-29-b9a4b74/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-terminal-ios/ingest-packets/github-84435e788fd514c4a360/packet.md)
+- Review priority: `high`
+- Required reading: `73` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `StripeTerminal@6.2.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.2.0/2026-12-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-terminal-ios/comparisons/stripeterminal/6.1.0--6.2.0/comparison.json)
 
 ## `github-849ba0a66c8ae04ad9da`
 
