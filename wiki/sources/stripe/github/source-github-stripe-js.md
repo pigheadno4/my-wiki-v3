@@ -2,9 +2,10 @@
 title: "GitHub: stripe/stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-12-13
+date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json"
@@ -27,6 +28,8 @@ tags: [stripe, stripe-js, javascript, typescript, elements, checkout, github-rep
 `stripe/stripe-js` publishes `@stripe/stripe-js`, the CommonJS and ES module loader plus TypeScript declarations for Stripe.js. This cumulative page preserves the approved `@stripe/stripe-js@8.11.0` baseline, the full major-version transition to `@stripe/stripe-js@9.12.1`, and approved declaration deltas through `9.16.0` at commit `e03ec565455178cd2b236f6b495ddc952397c3f0`.
 
 The initial v10 additive full baseline is `10.0.0` at `857e6cd8e0f308e0f685fa1d3eb9c7e5fcb5b784`, following `9.17.0` at `ad7bd52fd1d38edd60968874b1c9546c0134c798`. The `10.1.0` delta at `3de39c594529799c58d589e9260559db1249a173` fixes shared script-load concurrency and extends appearance/WeChat typing. The subsequent `10.2.0` additive full ingest records a Payment Element type migration and Checkout Elements name actions; all earlier sections remain retained.
+
+In `10.5.1`, TypeScript callers can inspect failures when updating an Elements group. A wrapper that directly returns the SDK promise as `Promise<void>` needs a change. See [[source-github-stripe-js#Elements update migration in 10.5.1|the migration example]].
 
 Repository: <https://github.com/stripe/stripe-js>
 
@@ -125,7 +128,7 @@ Repository: <https://github.com/stripe/stripe-js>
 
 | Package | Latest ingested release | Stripe.js train | Evidence status |
 | --- | --- | --- | --- |
-| `@stripe/stripe-js` | `10.5.0` | `endive` | Full additive ingest with focused reading; earlier history retained |
+| `@stripe/stripe-js` | `10.5.1` | `endive` | Full additive ingest with focused reading; earlier history retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
 
@@ -234,6 +237,8 @@ These are cumulative v8-to-v9 contract findings. They are not all changes introd
 #### Elements Changes
 
 `StripeElements.update()` now returns `Promise<void>`, allowing callers to await propagation across rendered Elements. The group adds Contact Details and beta Terms Element creation and lookup, while retaining the beta Currency Selector Element.
+
+This is the v9 declaration. For the later return type and event payload, see [[source-github-stripe-js#Elements update migration in 10.5.1|10.5.1]].
 
 The Payment Element adds:
 
@@ -523,6 +528,44 @@ Grounding in the [exact snapshot](../../../../raw/github/stripe/stripe-js/snapsh
 
 **Evidence scope:** Focused reading covered changed declarations, affected prior contracts, release notes and the comparison. Both 80-file inventories were verified, with 77 unchanged paths. The third retained change is the manifest version bump only. Two type-test changes are present in the comparison but excluded from the snapshot and were not run. The loader remains on Endive; no hosted-runtime, eligibility, payment, or React-wrapper change is established. Earlier history remains intact.
 
+### `@stripe/stripe-js@10.5.1` - Typed Elements update failures
+
+Released 2026-12-15 UTC. Full additive ingest on 2026-12-29 from `10.5.0` (`22f93ecbb0b7eeb5dbed20d9436b89bc7f259f22`) to `10.5.1` (`9a18803c967cecd4ad260733aeb33cedba21220c`), item `github-662521b26bc5923f0f51`. The full-mode override reflects a verified TypeScript incompatibility in a patch release.
+
+#### Elements update migration in 10.5.1
+
+| Ordinary Elements group | 10.5.0 | 10.5.1 |
+| --- | --- | --- |
+| `await elements.update(options)` | No typed result | `StripeElementsUpdateResult`: an empty object on success, or an `error` on failure |
+| `elements.on('update-end', handler)` | Callback takes no argument | Callback receives `StripeElementsUpdateEndEvent` with optional `error` |
+
+Choose one way to handle completion. A resolved promise alone does not establish a successful update. Both paths expose the same optional [StripeError](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/stripe.d.ts#L1555): `type` is required, `code` and `message` are optional, and there is no top-level `status`. By contrast, [fetchUpdates()](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L85) refreshes the associated PaymentIntent or SetupIntent and still permits `error.status`. Neither operation confirms a payment.
+
+For an amount change, a wrapper can forward the new result type to its caller, or keep `Promise<void>` by handling the result itself. In this example the wrapper throws on a reported error; the caller should catch it and stop checkout until the amount is reconciled.
+
+```ts
+import type {StripeElements} from '@stripe/stripe-js';
+
+async function applyAmount(elements: StripeElements, amount: number): Promise<void> {
+  const {error} = await elements.update({amount});
+  if (error) throw new Error(error.message ?? 'Could not update checkout');
+}
+```
+
+**Compatibility check:** With TypeScript 5.9.3 in strict mode, a function declared `Promise<void>` that directly returned `elements.update({amount})` compiled against the previous declarations and failed with TS2322 against 10.5.1. Awaiting without reading the result and using a no-argument listener still compiled, but neither checks the error. The wrapper pattern above and reading `event.error` compiled against 10.5.1. These were local checks against retained declarations, not upstream tests, browser runs or payments.
+
+**Scope:** The group update options are unchanged, including [amount](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L1033) and [customerSessionClientSecret](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L1110). The patch does not change individual Payment Element updates, Checkout Elements or Form actions, Link, saved-method handling, Apple Pay or Google Pay declarations. The Endive loader is unchanged. This establishes a package typing change, not a new hosted-runtime rollout. See [[stripe-elements]].
+
+**Grounding** in `types/stripe-js/elements-group.d.ts`:
+
+- `update(options: StripeElementsUpdateOptions): Promise<void>;` ([10.5.0:60](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/stripe-js/elements-group.d.ts#L60))
+- `error?: StripeError;` ([10.5.1:52](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L52))
+- `): Promise<StripeElementsUpdateResult>;` ([10.5.1:70](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L70))
+- `handler: (event: StripeElementsUpdateEndEvent) => void` ([10.5.1:78](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L78))
+- `fetchUpdates(): Promise<{error?: {message: string; status?: string}}>;` ([10.5.1:85](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L85))
+
+**Evidence:** Focused reading covered the changed files, affected prior code, release notes, comparison and cumulative history. The two 80-file inventories were verified by hash. Only the group declaration and the package version changed in the snapshot. The patch includes two type-test files and a registry login hint in the publishing script outside the retained files. No later default-branch changes are included.
+
 ## Compatibility and Operational Notes
 
 - Stripe.js must be loaded from `js.stripe.com` for the documented PCI boundary.
@@ -545,6 +588,8 @@ Grounding in the [exact snapshot](../../../../raw/github/stripe/stripe-js/snapsh
 
 ## Raw Sources
 
+- [10.5.1 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json), [release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.1/2026-12-29/manifest.json), [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.1/2026-12-29/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.5.0--10.5.1/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.5.0--10.5.1/diff.patch).
+- [10.5.0 group contract](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/stripe-js/elements-group.d.ts#L51), [10.5.1 group contract](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L51), [10.5.1 package manifest](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/package.json).
 - [10.5.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json), [release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/manifest.json), [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/diff.patch).
 - 10.5.0 declarations: [card wallet](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/api/payment-methods.d.ts#L310), [Checkout Form options](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/stripe-js/checkout.d.ts#L543).
 - [10.4.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json)

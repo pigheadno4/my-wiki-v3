@@ -2,9 +2,10 @@
 title: "GitHub changelog: stripe/stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-12-13
+date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json"
@@ -25,6 +26,15 @@ tags: [stripe, stripe-js, javascript, typescript, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-js`. Cumulative implementation knowledge belongs in [[source-github-stripe-js]] and the linked immutable snapshots.
+
+## `@stripe/stripe-js@10.5.1` - Change Set `9a18803` (2026-12-15 UTC)
+
+Full additive ingest with focused reading on 2026-12-29, from `@stripe/stripe-js@10.5.0` (`22f93ecbb0b7eeb5dbed20d9436b89bc7f259f22`) to `@stripe/stripe-js@10.5.1` (`9a18803c967cecd4ad260733aeb33cedba21220c`), item `github-662521b26bc5923f0f51`.
+
+- **Change:** The [old group update contract](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/stripe-js/elements-group.d.ts#L60) returned `Promise<void>`. The [new declaration](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L51) returns `Promise<StripeElementsUpdateResult>` and adds `StripeElementsUpdateEndEvent` to the `update-end` callback. Both expose an optional `StripeError`.
+- **Migration:** Directly returning the SDK promise from a `Promise<void>` wrapper now fails a strict TypeScript check (TS2322). Forward the result or await it and handle `error`. Do not read `error.status` as on `fetchUpdates()`. See [[source-github-stripe-js#Elements update migration in 10.5.1|the tested wrapper pattern]] and [[stripe-elements]].
+- **Scope:** Two retained changes (declaration and version), 78 unchanged files. The two type tests and publishing-script hints are comparison-only. No loader, Checkout Sessions, Link, wallet or saved-method contract changed. The full override records the source incompatibility; no hosted runtime or payment was exercised.
+- **Evidence:** [10.5.1 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json), [release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.1/2026-12-29/manifest.json), [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.1/2026-12-29/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.5.0--10.5.1/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.5.0--10.5.1/diff.patch).
 
 ## `@stripe/stripe-js@10.5.0` - Change Set `22f93ec` (2026-12-01 UTC)
 

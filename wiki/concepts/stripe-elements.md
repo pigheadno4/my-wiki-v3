@@ -71,7 +71,7 @@ import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-
 
 ## Stripe.js Loader Boundary
 
-The `@stripe/stripe-js` npm package is a loader and TypeScript declaration package, not a bundled copy of the Stripe.js runtime. The retained history now covers `@stripe/stripe-js@8.11.0`, the full transition to `@stripe/stripe-js@9.12.1`, and approved deltas through `9.16.0`:
+The `@stripe/stripe-js` npm package is a loader and TypeScript declaration package, not a bundled copy of the Stripe.js runtime. The retained history starts at `@stripe/stripe-js@8.11.0`, includes the transition to `@stripe/stripe-js@9.12.1` and the deltas through `9.16.0`, and continues through `10.5.1`:
 
 - Stripe.js must load from `https://js.stripe.com`; the runtime cannot be bundled or self-hosted.
 - The v8 package targets `clover`; v9 targets `dahlia`. Package versions pin declaration trains but do not prove runtime feature availability.
@@ -104,6 +104,12 @@ The 10.0.0 loader adds one automatic script-load retry, not a payment-confirmati
 > The 10.1.0 README now correctly maps v10 to Endive, but its manual script example still points to Dahlia. The recognized-existing-script behavior and warning-only test-key mismatch remain. The table correction does not fix that snippet. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
 
 See [[source-github-stripe-js]] for package-qualified v8, v9 and v10 implementation evidence.
+
+### Stripe.js 10.5.1 Elements update results
+
+For an ordinary Elements group, `@stripe/stripe-js@10.5.0` typed `elements.update(options)` as `Promise<void>`. In `10.5.1` it returns `Promise<StripeElementsUpdateResult>`. A successful update resolves to `{}`. On failure, check `result.error` before continuing with a changed amount. Alternatively, inspect `event.error` in the `update-end` listener. Merely awaiting completion does not check for a reported failure.
+
+The optional error is a `StripeError`, not an Intent status. The separate `elements.fetchUpdates()` refreshes an associated Intent and has its own error shape. Neither operation confirms a payment. The change does not apply to `paymentElement.update()` or Checkout Sessions SDK actions. For the typed wrapper migration, see [[source-github-stripe-js#Elements update migration in 10.5.1|Stripe.js 10.5.1]] and [[changelog-github-stripe-js]].
 
 ## Card Element (Legacy)
 

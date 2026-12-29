@@ -487,8 +487,8 @@ Operations history: [[stripe-log]]
 - [[source-github-react-stripe-js]] — `@stripe/react-stripe-js` history through v8.0.0: TreasuryDisclosure migration, unchanged Checkout Form forwarding and earlier release history (github-repo, updated 2026-12-13)
 - [[changelog-github-react-stripe-js]] — package-qualified `stripe/react-stripe-js` history through v8.0.0 with migration and exact-source evidence (github-repo, updated 2026-12-13)
 - [[stripe-financial-account-disclosures]] — React TreasuryDisclosure contract, error/lifecycle limits and eligibility boundary
-- [[source-github-stripe-js]] — cumulative `@stripe/stripe-js` through v10.5.0: typed card wallets, Checkout Form amount summary, and preserved Endive loader and earlier declaration history (github-repo, updated 2026-12-13)
-- [[changelog-github-stripe-js]] — package-qualified `stripe/stripe-js` history through v10.5.0 with migration and exact evidence boundaries (github-repo, updated 2026-12-13)
+- [[source-github-stripe-js]] — cumulative `@stripe/stripe-js` through v10.5.1: Elements update errors, typed card wallets, Checkout Form amount summary and Endive loader history (github-repo, updated 2026-12-29)
+- [[changelog-github-stripe-js]] — package-qualified `stripe/stripe-js` history through v10.5.1, including the `Promise<void>` wrapper migration and exact release evidence (github-repo, updated 2026-12-29)
 - [[source-stripe-declines-overview]] — Stripe's May 9 and November 7, 2026 guides distinguish issuer or payment-provider declines, Stripe-blocked payments, and invalid API calls. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-card-declines]] — The May 9 and November 7, 2026 [[stripe]] guide captures explain card-issuer declines, their network and Stripe advice fields, retry guidance, and on-session versus off-session handling. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-decline-codes]] — This is Stripe's decline-code reference for card and local payment method (LPM) failures, captured on May 9 and November 7, 2026. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
@@ -768,7 +768,7 @@ Operations history: [[stripe-log]]
 - [[stripe-stablecoin-payments]] — Stripe Stablecoin Payments — reviewed source routes and dated qualifications (S02, 2026-11-09)
 - [[stripe-installments]] — Stripe: Installments; reviewed source routes and dated qualifications (S03, 2026-11-15).
 - [[stripe-usage-based-billing]] — Usage-Based Billing (Stripe) — reviewed source routes and dated qualifications (S02, 2026-11-09)
-- [[stripe-elements]] — Stripe Elements; reviewed source routes and dated qualifications (S03, 2026-11-15).
+- [[stripe-elements]] — Stripe Elements; reviewed source routes and dated qualifications (S03, 2026-11-15). Includes the Stripe.js 10.5.1 migration for `elements.update()` and `update-end`.
 - [[source-stripe-subscriptions-paypal]] — Stripe's May 2026 PayPal subscription guide describes two paths: Stripe-hosted Checkout and a Direct API flow using a SetupIntent and PayPal billing agreement. (S01 reviewed update, 2026-11-08; dated source qualifications apply.)
 
 ### November 2026 Stripe documentation

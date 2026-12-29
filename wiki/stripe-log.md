@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-29] ingest | Stripe.js `10.5.1`
+
+Full additive ingest of `@stripe/stripe-js@10.5.1` at `9a18803` with focused reading. Directly returning `elements.update()` from a `Promise<void>` wrapper now fails a strict TypeScript check (TS2322). Documented how to handle the optional error on the result or `update-end` event. Of 80 retained files, 78 were unchanged; the declaration and package version changed. No hosted runtime or payment was tested. All earlier history is preserved. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
 ## [2026-12-29] ingest | Stripe Android `24.3.0`
 
 Focused delta at `954f10e` with 12 exact-SHA supplements. Compared Link billing defaults with iOS 27.2.0 and distinguished Android wallet preselection from the iOS saved-card prompt. Recorded selection order, Google Pay handling, debug-only alternate launcher, preview item discounts, conditional PayPay routing and generated API changes. Earlier Android releases and the source count remain intact. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].

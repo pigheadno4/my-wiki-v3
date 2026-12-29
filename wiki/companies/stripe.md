@@ -243,6 +243,10 @@ The beta browser Pricing SDK adds typed currency selection, localized price look
 
 The beta Payment Element `fieldchange` declaration exposes field state and nested validation errors, not raw values or payment success. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
 
+### Stripe.js 10.5.1 Elements update errors
+
+When an integration changes the displayed amount with `elements.update()`, check the returned `error` or the `update-end` event before continuing. The new result type can break wrappers that directly return the SDK promise as `Promise<void>`. This is a TypeScript change for ordinary [[stripe-elements]], not a change to Checkout Sessions or payment confirmation. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
 ### Stripe.js 10.5.0 Card wallet types and Checkout Form amount summary
 
 Narrows `PaymentMethod.Card.wallet` to a typed nullable object and adds `features.amountSummary.expanded` for Checkout Form creation. The Endive loader remains unchanged; the declarations do not establish hosted rollout. See [[source-github-stripe-js]], [[changelog-github-stripe-js]], [[stripe-wallets]] and [[stripe-checkout]].
@@ -287,7 +291,7 @@ React binding update: `@stripe/react-stripe-js@6.11.0` improves Checkout initial
 
 The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` for Financial Accounts, with unchanged checkout code and dependencies. Returned-error callbacks do not cover rejected promises, and the wrapper lacks post-await unmount/race guards. This is not eligibility or compliance proof. See [[stripe-financial-account-disclosures]] and [[source-github-react-stripe-js]].
 
-- [[source-github-stripe-js]] — cumulative `stripe/stripe-js` v8.11.0 through v10.1.0: Endive full baseline, loader concurrency fix, versioned Elements/Checkout/payment contracts and historical evidence
+- [[source-github-stripe-js]] — cumulative `stripe/stripe-js` v8.11.0 through v10.5.1: Elements update errors and migration, Endive loader, typed card wallets and Checkout Form options
 - [[changelog-github-stripe-js]] — package-qualified Stripe JS release history
 - [[source-metronome-integrations-tax-integrations-stripe-tax]] — Stripe Tax on Metronome-created Stripe invoices, including customer and product mapping
 - [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-manual-payment-gated-commits]] — Stripe product mapping, invoice voiding, and retry boundary for a Metronome-gated commit

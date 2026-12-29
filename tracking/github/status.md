@@ -3539,6 +3539,31 @@
   Release: [manifest](../../raw/github/braintree/braintree_ios/releases/braintree-ios/7.12.0/2026-10-04/manifest.json)
   Comparison: [manifest](repos/braintree/braintree_ios/comparisons/braintree-ios/7.11.0--7.12.0/comparison.json)
 
+## `github-662521b26bc5923f0f51`
+
+- Repository: `stripe/stripe-js`
+- SHA: `9a18803c967cecd4ad260733aeb33cedba21220c`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-js/ingest-packets/github-662521b26bc5923f0f51/packet.md)
+- Review priority: `normal`
+- Required reading: `11` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/stripe-js@10.5.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.1/2026-12-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-js/comparisons/stripe-js/10.5.0--10.5.1/comparison.json)
+
 ## `github-66903af97b56083e7bcc`
 
 - Repository: `braintree/braintree_ios`

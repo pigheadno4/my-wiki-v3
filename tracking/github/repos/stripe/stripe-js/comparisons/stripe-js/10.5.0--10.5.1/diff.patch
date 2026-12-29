@@ -1,0 +1,136 @@
+diff --git a/package.json b/package.json
+index 75393ef..e1ab90a 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@stripe/stripe-js",
+-  "version": "10.5.0",
++  "version": "10.5.1",
+   "description": "Stripe.js loading utility",
+   "repository": "github:stripe/stripe-js",
+   "main": "lib/index.js",
+diff --git a/scripts/publish b/scripts/publish
+index a1a12c3..1f9fa33 100755
+--- a/scripts/publish
++++ b/scripts/publish
+@@ -24,14 +24,14 @@ verify_prerequisites() {
+   # Check npm login status
+   if ! npm whoami --registry "$NPM_REGISTRY" &> /dev/null; then
+     echo "Error! You are not logged in to npm."
+-    echo "Please run 'npm login' and try again."
++    echo "Please run 'npm login --registry $NPM_REGISTRY' and try again."
+     exit 1
+   fi
+   
+   # Check yarn login status
+   if ! yarn login --silent --registry "$NPM_REGISTRY" &> /dev/null; then
+     echo "Error! You are not logged in to yarn."
+-    echo "Please run 'yarn login' and try again."
++    echo "Please run 'yarn login --registry $NPM_REGISTRY' and try again."
+     exit 1
+   fi
+   
+diff --git a/tests/types/src/invalid.ts b/tests/types/src/invalid.ts
+index a225939..ce0205f 100644
+--- a/tests/types/src/invalid.ts
++++ b/tests/types/src/invalid.ts
+@@ -90,6 +90,14 @@ stripe.elements({mode: 'payment', adaptivePricing: true});
+ // @ts-expect-error: Type 'string' is not assignable to type 'boolean | undefined'
+ stripe.elements({mode: 'payment', adaptivePricing: {allowed: 'no'}});
+ 
++const updateElements = async () => {
++  const {error} = await elements.update({amount: 1099});
++  if (error) {
++    // @ts-expect-error: StripeError does not expose an intent status
++    const status = error.status;
++  }
++};
++
+ elements.update({
+   // @ts-expect-error: `clientSecret` is not updatable
+   clientSecret: 'pk_foo_secret_bar',
+diff --git a/tests/types/src/valid.ts b/tests/types/src/valid.ts
+index 735891d..cb437e0 100644
+--- a/tests/types/src/valid.ts
++++ b/tests/types/src/valid.ts
+@@ -8,6 +8,8 @@ import {
+   loadStripe,
+   Stripe,
+   StripeElements,
++  StripeElementsUpdateResult,
++  StripeElementsUpdateEndEvent,
+   StripeElementStyle,
+   CssFontSource,
+   StripeCardElement,
+@@ -327,6 +329,25 @@ elements.update({
+ 
+ elements.on('update-end', () => {});
+ 
++const updateElements = async () => {
++  const result = await elements.update({amount: 1099});
++  const updateResult: StripeElementsUpdateResult = result;
++  if (result.error) {
++    const type: StripeError['type'] = result.error.type;
++    const code: string | undefined = result.error.code;
++    const message: string | undefined = result.error.message;
++  }
++};
++
++elements.on('update-end', (event) => {
++  const updateEndEvent: StripeElementsUpdateEndEvent = event;
++  if (event.error) {
++    const type: StripeError['type'] = event.error.type;
++    const code: string | undefined = event.error.code;
++    const message: string | undefined = event.error.message;
++  }
++});
++
+ const fetchUpdates = async () => {
+   const {error} = await elements.fetchUpdates();
+ };
+diff --git a/types/stripe-js/elements-group.d.ts b/types/stripe-js/elements-group.d.ts
+index 08792fa..22c2dc7 100644
+--- a/types/stripe-js/elements-group.d.ts
++++ b/types/stripe-js/elements-group.d.ts
+@@ -48,21 +48,35 @@ import {
+ } from './elements';
+ import {StripeError} from './stripe';
+ 
++export interface StripeElementsUpdateResult {
++  error?: StripeError;
++}
++
++export interface StripeElementsUpdateEndEvent {
++  error?: StripeError;
++}
++
+ export interface StripeElements {
+   /**
+    * Updates the options that `Elements` was initialized with.
+    * Updates are shallowly merged into the existing configuration.
+    *
+-   * Returns a `Promise` that resolves when the update has been applied to all
+-   * rendered Elements. You can also listen for the `update-end` event as an
+-   * alternative to awaiting the `Promise`.
++   * Returns a `Promise` that resolves with an empty object on success, or with
++   * an `error` property when an update fails. You can also listen for the
++   * `update-end` event as an alternative to awaiting the `Promise`.
+    */
+-  update(options: StripeElementsUpdateOptions): Promise<void>;
++  update(
++    options: StripeElementsUpdateOptions
++  ): Promise<StripeElementsUpdateResult>;
+ 
+   /**
+    * Triggered when the call to elements.update() is complete.
++   * The event includes an optional `error` property when an update fails.
+    */
+-  on(eventType: 'update-end', handler: () => void): void;
++  on(
++    eventType: 'update-end',
++    handler: (event: StripeElementsUpdateEndEvent) => void
++  ): void;
+ 
+   /**
+    * Fetches updates from the associated PaymentIntent or SetupIntent on an existing

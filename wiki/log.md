@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-29] ingest | Stripe.js `10.5.1`
+
+Recorded the typed Elements update result and migration for wrappers returning `Promise<void>`. See [[stripe-log]] and [[source-github-stripe-js]].
+
 ## [2026-12-29] ingest | Stripe Android `24.3.0`
 
 Delta comparing Link billing and selection with iOS 27.2.0, plus wallet confirmation and per-item discounts. See [[stripe-log]] and [[source-github-stripe-android]].
