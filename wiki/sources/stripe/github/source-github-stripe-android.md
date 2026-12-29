@@ -2,9 +2,15 @@
 title: "GitHub: stripe/stripe-android"
 type: source
 date_ingested: 2026-05-13
-date_updated: 2026-12-06
+date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-android/snapshots/2026-12-28-954f10e/manifest.json"
+  - "github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/manifest.json"
+  - "github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/manifest.json"
+  - "github/stripe/stripe-android/supplements/2026-12-28-9a5ba9f-c8c2af97/manifest.json"
+  - "github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/manifest.json"
+  - "github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-12-06-6046498/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-11-24-e65b11a/manifest.json"
   - "github/stripe/stripe-android/snapshots/2026-11-24-ecd20c3/manifest.json"
@@ -34,6 +40,12 @@ tags: [stripe, android, kotlin, mobile, sdk, payments, payment-sheet, embedded-p
 Repository: <https://github.com/stripe/stripe-android>
 
 ## Evidence Boundary
+
+- `24.3.0` focused delta from `24.2.0`: 14 modified and 45 unchanged retained files, 12 exact-SHA supplements. Reviewed changed source, affected prior code and signatures, examples, comparison and 12 supplemental files. Used the exact cached tags for additional prior context; the prior supplemental paths are not new raw captures. Checked snapshot and attachment hashes, generated inventories and unchanged history mechanically. No SDK build, device or payment test.
+
+- `24.2.0` focused delta from `24.1.0`: 12 modified and 47 unchanged retained files, 3 exact-SHA supplements. Reviewed affected code, prior branches, API and release changes, the comparison and all three supplemental files. Checked snapshot and attachment hashes, generated inventories and unchanged history mechanically. No SDK build, device or payment test.
+
+- `24.1.0` focused delta from `24.0.0`: 10 modified and 49 unchanged retained files, 5 exact-SHA supplements. Reviewed the changed implementation and API sections, prior context, release notes, comparison and five complete supplements. Checked snapshot and attachment hashes, generated inventories and unchanged history mechanically. No SDK build, device or payment test.
 
 - The `24.0.0` additive baseline uses approved focused reading of migration guidance, changed implementation and public declarations, with mechanical verification of both manifests and unchanged evidence. Relative to `23.26.0`, 21 retained files changed, seven were newly retained, and 31 were unchanged. The separately inspected request-header files are exact-tag upstream references, not files retained in the packet. No SDK build, HTTP trace, device test, or payment execution was performed.
 - The `23.26.0` focused delta verifies both 52-file snapshots (9 modified, 43 unchanged) and the packet/comparison hashes. Reviewed changed authored code, affected prior source, API declaration blocks and release/patch content; checked unchanged inventory and raw history mechanically. The raw changelog retains all 4,931 older lines and inserts 11. The packet classifies 9 retained and 424 excluded upstream changes. No SDK build, device or payment testing.
@@ -84,9 +96,116 @@ Repository: <https://github.com/stripe/stripe-android>
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `stripe-android` | `24.0.0` | `6046498c7a6699251e1f56201146d0c1b3805751` | Approved full additive ingest with focused reading; all v23 and earlier history retained |
+| `stripe-android` | `24.3.0` | `954f10eb1691d215bd041f0a0e4e8f2a45b05024` | Focused delta with 12 supplemental files; all earlier releases retained |
 
 This table reports wiki ingest progress, not the latest release published upstream.
+
+## `stripe-android@24.3.0` Integration Delta
+
+### Link billing defaults: what reaches confirmation
+
+With `billingDetailsCollectionConfiguration.attachDefaultsToPaymentMethod` (default `false`) enabled, the SDK can now attach merchant defaults when confirming from saved Link details. Ordinary form prefill and the 24.1.0 fix for an intentionally cleared field are separate. The confirmed PaymentMethod receives the fallback values; the buyer's stored Link record is not rewritten.
+
+| Field | Rule in the reviewed Android and iOS 27.2.0 paths |
+| --- | --- |
+| Name | Preserve a populated Link name. Otherwise use a nonblank merchant default. |
+| Phone | Use a supplied confirmation phone before the default phone. |
+| Address | Replace as a whole only if the default matches every populated field and adds at least one. Trim and compare case-insensitively. Do not mix conflicting addresses. |
+| Country only | If Link holds only a country, a default country plus another field can replace it even when the countries differ. The original may have come from the device region. |
+
+For example, if the Link postal code differs from the merchant's postal code, the SDK retains the Link address but can still use a missing phone default. The helper adds no email fallback.
+
+**Two confirmation paths:** the handler either builds Link PaymentMethod parameters or passes the selected overrides through `sharePaymentDetails`, including nonempty address fields and a separate phone parameter. An already-created PaymentMethod follows a different branch. The handler also checks the total before confirming and stops for review if it changes. On success without the Link attestation endpoints, it attempts logout asynchronously; logout failure does not reverse the success result. None of this is a new merchant vaulting operation.
+
+### Selecting Link versus selecting a saved card
+
+1. The loader checks the customer's default payment method when that feature is enabled; otherwise it considers the remembered selection. A remembered Link-origin method no longer attached to the customer can lead back to Link.
+2. Fallback order is the first merchant-saved method, then ready Google Pay if wallet buttons are not external, then the existing Link experiment. A remembered Link choice can therefore precede Google Pay.
+3. The experiment selects the **wallet**, not a specific saved card. It excludes complete PaymentSheet, external wallet buttons, nonautomatic Link display and sessions eligible for the separate inline verification experiment. Only treatment returns a Link selection. This is context, not a new 24.3.0 selection feature.
+
+**iOS comparison:** [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]] document a separate 27.2.0 Embedded card-form experiment, "Choose a saved card", which can return a selection for subsequent confirmation. The reviewed Android factories disable their inline list, and the reviewed Android code shows no equivalent card-form prompt. This does not rule out picking a card in the Android Link wallet. See [[stripe-link]].
+
+### PaymentSheet and Google Pay
+
+In the Embedded options sheet, wallet taps are ignored while processing or editing. `Continue` stores a selection and advances; `Confirm` starts a confirmation attempt. Eligible Google Pay can appear in the header for a confirming sheet or a direct form, and otherwise as an option. The ordinary complete and custom samples still use `presentWithPaymentIntent` and separate FlowController selection and `confirm()` respectively. The sample edits concern Compose status messages.
+
+The PaymentSheet result reader now checks an Embedded result before falling back to the 24.2.0 reader. Confirmed, cancelled and error results map to completed, canceled and failed. A selection-only or manage-close result in this **confirmation** contract is unexpected, reported and mapped to failure. The alternate launcher uses `paymentSheetUsesSheetActivity`; its flag is false in non-debug builds. Do not assume a production-wide UI change or treat a returned selection as payment success.
+
+### Checkout, compatibility and release notes
+
+- Private-preview [[stripe-checkout]] exposes a one-time item's `amountDetails.discount`. Subtotal precedes discounts and exclusive tax. The promotion-code call stays library-restricted; an optional passive check runs during the mutation and the backend decides acceptance.
+- Stripe announces last-field keyboard scrolling, a verification-code overflow crash fix and Identity capture help with switching or upload. **PayPay**, distinct from Google Pay, is announced to open the app on Android 11+ with PayPay installed and the default SDK return URL; otherwise the browser handles the redirect. Routing and those UI fixes were not exercised. See [[stripe-wallets]].
+- Compiled inventories drop generated Compose and preview entries and two menu overrides on `PaymentAuthWebViewActivity`. Check direct dependencies on these symbols or transitive UI libraries. PaymentSheet drops view-binding configuration and several UI/tooling dependencies. These changes do not show removal of authentication, card verification or saved methods. The 24.2.0 bank-search note moves within the older changelog section; it is not a second fix.
+
+**Grounding excerpts**
+
+- `if (linkHasOnlyCountry && defaultHasCountryAndMore) {` ([LinkAttachedBillingDetails.kt:73](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/link/utils/LinkAttachedBillingDetails.kt#L73))
+- `billingPhone = billingPhone ?: attachedBillingDetails?.phone,` ([DefaultLinkConfirmationHandler.kt:217](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/link/confirmation/DefaultLinkConfirmationHandler.kt#L217))
+- `?: preselectLinkExperiment.getSelection(` ([PaymentElementLoader.kt:833](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/state/PaymentElementLoader.kt#L833))
+- `if (mode == EventReporter.Mode.Complete) return null` ([PreselectLinkExperiment.kt:32](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/common/analytics/experiment/PreselectLinkExperiment.kt#L32))
+- `is EmbeddedActivityResult.Confirmed -> PaymentSheetResult.Completed()` ([PaymentSheetContract.kt:92](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt#L92))
+
+## `stripe-android@24.2.0` Integration Delta
+
+### PaymentSheet and Google Pay after activity restoration
+
+AndroidX can save an undeliverable result and replay it after recreating the host. Without the right extras class loader, reading a Stripe `Parcelable` can throw `BadParcelableException`. Instead of the old direct read, the shared result helper sets the expected class's loader and uses `IntentCompat.getParcelableExtra`. This targets that restoration problem, not every possible parsing failure. It is internal and does not require an app to call the helper.
+
+| Result path | What a missing or null result now returns |
+| --- | --- |
+| PaymentSheet | `PaymentSheetResult.Failed`; the failure fallback already existed |
+| Google Pay Intent confirmation | `GooglePayLauncher.Result.Failed` with an illegal-state error |
+| Google Pay PaymentMethod collection | `GooglePayPaymentMethodLauncher.Result.Failed` with `INTERNAL_ERROR` |
+
+Identity and card scanning also use the helper. The notes name PaymentLauncher and CustomerSheet failure callbacks; their parsers are not in this evidence. A missing result is not buyer cancellation, a new authorization attempt or proof that the original payment failed. Test host recreation while the wallet is open and reconcile the existing Intent on the backend before retrying.
+
+### Connect, bank verification and UI
+
+- Stripe announces general availability of the Connect notification banner for open connected-account tasks. The manager's `createNotificationBannerView` loses its preview annotation, not its arguments. The notes also name props and listener types. The React Native export has its own timeline in [[source-github-stripe-react-native]].
+- Financial Connections announces manual entry after empty or failed institution searches. Enabled sessions can verify manually entered US accounts in-flow by entering two instant microdeposit amounts. The compiled screens alone do not establish eligibility, timing or payment settlement. See [[stripe-ach-direct-debit]].
+- The Embedded intrinsic-height crash fix, GoPay icon and Rescan card label are announced. A generated inline Link verification class does not establish a live saved-card selector. The preview discount model now documents an empty label without a coupon name or promotion code. Turbine is added for instrumentation tests, not runtime.
+
+**Historical note:** The new cumulative changelog inserts `onramp_not_configured` under 24.1.0. The earlier notes lack it. Preserve that attribution separately from this release's payment fixes; no retained Onramp implementation changed here. See [[stripe-crypto-onramp]].
+
+**Grounding excerpts**
+
+- `setExtrasClassLoader(clazz.classLoader)` ([IntentUtils.kt:19](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-9a5ba9f-c8c2af97/files/stripe-core/src/main/java/com/stripe/android/core/utils/IntentUtils.kt#L19))
+- `GooglePayLauncher.Result::class.java` ([GooglePayLauncherContract.kt:28](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-9a5ba9f-c8c2af97/files/payments-core/src/main/java/com/stripe/android/googlepaylauncher/GooglePayLauncherContract.kt#L28))
+- `GooglePayPaymentMethodLauncher.INTERNAL_ERROR` ([GooglePayPaymentMethodLauncherContractV2.kt:36](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-9a5ba9f-c8c2af97/files/payments-core/src/main/java/com/stripe/android/googlepaylauncher/GooglePayPaymentMethodLauncherContractV2.kt#L36))
+- `val paymentResult = intent?.getParcelableResultExtra(EXTRA_RESULT, Result::class.java)?.paymentSheetResult` ([PaymentSheetContract.kt:29](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt#L29))
+- `fun createNotificationBannerView(` ([EmbeddedComponentManager.kt:127](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/connect/src/main/java/com/stripe/android/connect/EmbeddedComponentManager.kt#L127))
+
+## `stripe-android@24.1.0` Integration Delta
+
+### Returning customers and billing
+
+Call `PaymentSheet.resetCustomer(context)` when a customer logs out. In addition to clearing the Link store, this advances a reset generation. On the next configuration, FlowController checks it **before** deciding that an identical request can be skipped. When stale state is discarded, it clears any Link selection and requires a successful reload. It requests remote logout only on the reset path, with a discarded account and prior Link configuration, and does not wait for it. A routine customer change clears local Link state without logging out remotely. Regression-test logout followed by an identical request and switching between two customer IDs. See [[stripe-link]].
+
+With `attachDefaultsToPaymentMethod` enabled, blanking a visible field no longer silently reattaches the prefill. The filter fills only missing keys after excluding hidden fields. A cleared required field remains incomplete. This is form validation, not a rule for filling missing values on a saved Link card.
+
+### Google Pay in private-preview Mobile Checkout Elements
+
+1. The launcher requests a full billing address for explicit full collection, or automatic collection when tax requires it. This is not a blanket change to every Google Pay launch.
+2. Initialization clears the previous expected amount. Shipping and payment-method changes can update the shipping and billing tax regions respectively. The callback stores a total only on a successful mapping with a non-null price.
+3. A completed Google Pay method result advances to confirmation. The Checkout Session uses the last successful amount override or its own amount if absent. Valid final wallet shipping overrides the earlier controller shipping. Required next actions and session completion remain separate from wallet success.
+4. The same interceptor can receive a **new** card with an ID from Link inline sign-up. It preserves the merchant save choice only when the session offers saving and the Intent is a PaymentIntent. A genuinely saved method has no new choice. This is not automatic vaulting.
+
+The preview controller clears its prior state before loading a different successfully parsed secret, even if that load later fails. A changed editable email clears the held Link account before reload. The serialized mutation path rejects completed sessions. Check the result of `configure`: the controller now has `@CheckResult`; the release notes also name Embedded Payment Element and LinkController. See [[stripe-checkout]].
+
+### API changes and dated history
+
+`CustomerSheet.IntentConfiguration.Builder` adds allowed and excluded payment-method type lists. PaymentSheet already had those setters in 24.0.0. Its new guidance is to mirror the corresponding server Intent lists and leave unset parameters unset. The release also announces text-field autofill for address dropdowns and new ShopeePay / SPayLater branding. Generated Compose accessor changes do not document new integration calls.
+
+> [!warning] Contradiction
+> The 24.1.0 changelog places public Onramp KYC under 24.0.0. The earlier presenter still had the library restriction; 24.1.0 removes it, adds `fulfillKycRequirements()` to the public inventory and exposes the KYC callback and five result types. See [[stripe-crypto-onramp]]. The separate retrospective entries for Checkout Elements and PaymentSheet lists agree with 24.0.0 evidence. Two older CustomerSession documentation links also changed.
+
+**Grounding excerpts**
+
+- `CustomerResetGeneration(context).advance()` ([PaymentSheet.kt:4991](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheet.kt#L4991))
+- `// A routine customer change never logs out remotely. Only an explicit reset does.` ([FlowControllerConfigurationHandler.kt:162](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/flowcontroller/FlowControllerConfigurationHandler.kt#L162))
+- `if (entry.key !in processedFieldsMap && !entry.value.isNullOrBlank()) {` ([CompleteFormFieldValueFilter.kt:52](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/forms/CompleteFormFieldValueFilter.kt#L52))
+- `expectedAmountOverride = onPaymentDataChangedCallback?.onComplete(),` ([GooglePayConfirmationDefinition.kt:133](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/confirmation/gpay/GooglePayConfirmationDefinition.kt#L133))
+- `savePaymentMethod = savePaymentMethod.takeIf { intent is PaymentIntent },` ([CheckoutSessionConfirmationInterceptor.kt:100](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/confirmation/intent/CheckoutSessionConfirmationInterceptor.kt#L100))
 
 ## `stripe-android@24.0.0` Additive Baseline
 
@@ -780,6 +899,18 @@ The v23 migration raises the Android and SDK floors. The v22 migration removes l
 
 ## Version History
 
+### `stripe-android@24.3.0`
+
+Published 2026-12-19 UTC. Opt-in Link billing defaults match iOS 27.2.0 in the reviewed confirmation paths. Saved-card selection, wallet confirmation and per-item discount reporting are distinct. See [[changelog-github-stripe-android]].
+
+### `stripe-android@24.2.0`
+
+Published 2026-12-14 UTC. PaymentSheet and Google Pay handle restored result extras; Connect's banner leaves preview and Financial Connections announces instant microdeposit verification. See [[changelog-github-stripe-android]].
+
+### `stripe-android@24.1.0`
+
+Published 2026-12-08 UTC. FlowController invalidates stale Link state, visible fields respect clearing, and private-preview Google Pay confirmation can use the recalculated total. See [[changelog-github-stripe-android]].
+
 ### `stripe-android@24.0.0`
 
 Full additive major baseline: Android toolchain floor, PaymentSheet breaking changes, private-preview Checkout Session UI, and the source-versus-notes API-version discrepancy. See [[changelog-github-stripe-android]].
@@ -868,6 +999,18 @@ The May 2026 manual capsule established PaymentSheet, FlowController, CustomerSh
 - History: [[changelog-github-stripe-android]]
 
 ## Raw Sources
+
+- `stripe-android@24.3.0`: [snapshot](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/manifest.json), [release](../../../../raw/github/stripe/stripe-android/releases/stripe-android/24.3.0/2026-12-28/manifest.json), [notes](../../../../raw/github/stripe/stripe-android/releases/stripe-android/24.3.0/2026-12-28/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-android/comparisons/stripe-android/24.2.0--24.3.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/stripe-android/comparisons/stripe-android/24.2.0--24.3.0/diff.patch), [supplement](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/manifest.json), [attachment](../../../../tracking/github/repos/stripe/stripe-android/evidence-attachments/github-68fbdfd791271580a225/attachment.json).
+- Tagged files: [PaymentSheet.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheet.kt), [PaymentSheetContract.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt), [CheckoutElementsController.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt), [CompleteFlowActivity.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/complete_flow/CompleteFlowActivity.kt), [CustomFlowActivity.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/custom_flow/CustomFlowActivity.kt), [paymentsheet.api](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/paymentsheet/api/paymentsheet.api), [payments-core.api](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/payments-core/api/payments-core.api), [identity.api](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/identity/api/identity.api), [build.gradle](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/paymentsheet/build.gradle), [CHANGELOG.md](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/files/CHANGELOG.md).
+- Supplemental files: [PreselectLinkExperiment.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/common/analytics/experiment/PreselectLinkExperiment.kt), [DefaultLinkConfirmationHandler.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/link/confirmation/DefaultLinkConfirmationHandler.kt), [LinkApiRepository.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/link/repositories/LinkApiRepository.kt), [LinkAttachedBillingDetails.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/link/utils/LinkAttachedBillingDetails.kt), [LinkPassthroughConfirmationDefinition.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/confirmation/link/LinkPassthroughConfirmationDefinition.kt), [EmbeddedPaymentMethodVerticalLayoutInteractorFactory.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/embedded/content/EmbeddedPaymentMethodVerticalLayoutInteractorFactory.kt), [InitialPaymentOptionsScreenFactory.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/embedded/sheet/InitialPaymentOptionsScreenFactory.kt), [PaymentOptionsWalletsInteractor.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/embedded/sheet/PaymentOptionsWalletsInteractor.kt), [SheetSubmitter.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/embedded/sheet/SheetSubmitter.kt), [DefaultPaymentSheetLauncher.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/DefaultPaymentSheetLauncher.kt), [PaymentElementLoader.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/state/PaymentElementLoader.kt), [FeatureFlags.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-954f10e-b45c0544/files/stripe-core/src/main/java/com/stripe/android/core/utils/FeatureFlags.kt).
+
+- `stripe-android@24.2.0`: [snapshot](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/manifest.json), [release](../../../../raw/github/stripe/stripe-android/releases/stripe-android/24.2.0/2026-12-28/manifest.json), [notes](../../../../raw/github/stripe/stripe-android/releases/stripe-android/24.2.0/2026-12-28/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-android/comparisons/stripe-android/24.1.0--24.2.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/stripe-android/comparisons/stripe-android/24.1.0--24.2.0/diff.patch), [supplement](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-9a5ba9f-c8c2af97/manifest.json), [attachment](../../../../tracking/github/repos/stripe/stripe-android/evidence-attachments/github-efcd38bf296aa6d84380/attachment.json).
+- Tagged files: [PaymentSheetContract.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt), [IdentityVerificationSheet.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/identity/src/main/java/com/stripe/android/identity/IdentityVerificationSheet.kt), [CardScanSheet.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/stripecardscan/src/main/java/com/stripe/android/stripecardscan/cardscan/CardScanSheet.kt), [EmbeddedComponentManager.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/connect/src/main/java/com/stripe/android/connect/EmbeddedComponentManager.kt), [financial-connections.api](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/financial-connections/api/financial-connections.api), [paymentsheet.api](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/paymentsheet/api/paymentsheet.api), [CheckoutElementsController.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt), [CHANGELOG.md](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/files/CHANGELOG.md).
+- Supplemental files: [GooglePayLauncherContract.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-9a5ba9f-c8c2af97/files/payments-core/src/main/java/com/stripe/android/googlepaylauncher/GooglePayLauncherContract.kt), [GooglePayPaymentMethodLauncherContractV2.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-9a5ba9f-c8c2af97/files/payments-core/src/main/java/com/stripe/android/googlepaylauncher/GooglePayPaymentMethodLauncherContractV2.kt), [IntentUtils.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-9a5ba9f-c8c2af97/files/stripe-core/src/main/java/com/stripe/android/core/utils/IntentUtils.kt).
+
+- `stripe-android@24.1.0`: [snapshot](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/manifest.json), [release](../../../../raw/github/stripe/stripe-android/releases/stripe-android/24.1.0/2026-12-28/manifest.json), [notes](../../../../raw/github/stripe/stripe-android/releases/stripe-android/24.1.0/2026-12-28/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-android/comparisons/stripe-android/24.0.0--24.1.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/stripe-android/comparisons/stripe-android/24.0.0--24.1.0/diff.patch), [supplement](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/manifest.json), [attachment](../../../../tracking/github/repos/stripe/stripe-android/evidence-attachments/github-190f151c40123261c97a/attachment.json).
+- Tagged files: [PaymentSheet.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheet.kt), [CheckoutElementsController.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/files/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt), [paymentsheet.api](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/files/paymentsheet/api/paymentsheet.api), [OnrampCoordinator.kt](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/files/crypto-onramp/src/main/java/com/stripe/android/crypto/onramp/OnrampCoordinator.kt), [crypto-onramp.api](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/files/crypto-onramp/api/crypto-onramp.api), [CHANGELOG.md](../../../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/files/CHANGELOG.md).
+- Supplemental files: [CheckoutGooglePayPaymentDataUpdateCallback.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutGooglePayPaymentDataUpdateCallback.kt), [GooglePayConfirmationDefinition.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/confirmation/gpay/GooglePayConfirmationDefinition.kt), [CheckoutSessionConfirmationInterceptor.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/paymentelement/confirmation/intent/CheckoutSessionConfirmationInterceptor.kt), [FlowControllerConfigurationHandler.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/flowcontroller/FlowControllerConfigurationHandler.kt), [CompleteFormFieldValueFilter.kt](../../../../raw/github/stripe/stripe-android/supplements/2026-12-28-4ce684e-51e10eab/files/paymentsheet/src/main/java/com/stripe/android/paymentsheet/forms/CompleteFormFieldValueFilter.kt).
 
 - `raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/manifest.json` - exact-SHA 24.0.0 capsule
 - `raw/github/stripe/stripe-android/snapshots/2026-12-06-6046498/files/MIGRATING.md` - tagged migration guide

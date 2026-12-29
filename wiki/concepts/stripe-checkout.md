@@ -219,6 +219,18 @@ PHP `stripe-php@21.3.0` exposes `payment_method_options.card.restrictions.fundin
 
 `stripe@22.6.0` adds `payment_method_options.card.restrictions.funding_types_blocked` to Checkout Session create parameters and response typing, with documented values `credit`, `debit` and `prepaid`. Its generated `permissions.update_shipping_details` comments now limit that setting to `ui_mode=elements`, reinforcing the version boundary on the historical Embedded Checkout guidance above. SDK declaration availability does not establish merchant eligibility or hosted runtime rollout. Source: [[source-github-stripe-node]].
 
+## Android 24.1.0 Google Pay and automatic tax
+
+In private-preview Mobile Checkout Elements, a successful Google Pay address update can return a new total. Confirmation uses that total when present and otherwise the Checkout Session amount. A completed wallet step supplies a payment method, not proof of payment. A new card returned with an ID during Link sign-up can retain the buyer's save choice only when the session offers saving and the Intent is a PaymentIntent. See [[source-github-stripe-android]].
+
+## Android 24.2.0 Discount labels
+
+In private-preview Checkout Elements, `DiscountAmount.displayName` can be empty when there is neither a coupon name nor a promotion code. Display the amount even when the label is blank. The tagged change clarifies documentation, not discount calculation. See [[source-github-stripe-android]].
+
+## Android 24.3.0 One-time item discounts
+
+The private-preview order summary now exposes `OneTimePrice.Item.AmountDetails.discount` per item. Its subtotal is before discounts and exclusive tax. This is distinct from the aggregate discount label and does not make the restricted promotion-code method a public merchant API. See [[source-github-stripe-android]].
+
 ## React Native 0.86.0 Checkout Elements
 
 The root again exports the **private-preview** Checkout Sessions integration, now as `createCheckoutElements` / `useCheckoutElements` and SDK-owned views. Configuration and eligibility determine the handles: check for null before rendering. The native Express Checkout Element now supports results on both platforms for eligible wallets (Apple Pay on iOS, Google Pay on Android, Link). Hiding a wallet in Payment Element is separate from configuring Express Checkout. Use the express `onResult` callback for its flow, not a second confirmation. Check payment status on the server before fulfillment. `clearLocalCustomerData()` clears persisted Checkout authentication on logout, not saved payment methods. This does not establish web parity or general availability. See [[source-github-stripe-react-native]] and [[stripe-react-native-sdk]].

@@ -290,6 +290,8 @@ MB WAY serves **customers in Portugal** with EUR presentment and can use interna
 
 **Refunds**: full and partial, 365-day window, instant.
 
+**Android SDK `24.3.0`:** Stripe announces a PayPay app redirect on Android 11 and later when PayPay is installed and the SDK's default return URL is used. Otherwise expect the browser fallback on those versions. This is a routing change, not Google Pay or a change in recurring-payment support. See [[source-github-stripe-android]].
+
 **Charge limits**: min 50 JPY, max 1,000,000 JPY.
 
 **Product support**: Payment Links, Checkout (not subscription/setup mode), Elements (not Express Checkout Element).

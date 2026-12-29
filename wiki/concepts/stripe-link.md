@@ -147,6 +147,16 @@ With `attachDefaultsToPaymentMethod` enabled, Link's billing name and any confir
 
 `PaymentSheet.LinkConfiguration.Display.WalletButtonHidden` remains Link-enabled but now documents showing its button/row for a detected existing Link user and hiding it otherwise, with automatic verification and inline sign-up retained. In the earlier 23.16.0 through retained 23.18.0 evidence, the documented button/row was hidden regardless; both histories remain version-qualified in [[source-github-stripe-android]] and [[changelog-github-stripe-android]]. This is native Android source evidence, not a change to the web integration paths above. Detection/rendering code and device verification are outside the capsule. `Never` remains distinct from hiding a wallet entry.
 
+### Android `24.1.0` Customer isolation
+
+Calling `PaymentSheet.resetCustomer(context)` on app logout invalidates Link state held by an existing FlowController. The next configuration clears a stale Link selection and reloads; a prior account and configuration also allow a best-effort remote logout. Merely switching customer IDs discards the local state without remote logout. A Link inline sign-up returning a new card ID can still carry an explicit merchant save choice in an eligible Checkout Session. A saved ID alone does not establish consent. See [[source-github-stripe-android]].
+
+### Android `24.3.0` compared with iOS `27.2.0`
+
+Both SDKs can fill gaps when confirming with saved Link details if `attachDefaultsToPaymentMethod` is enabled. A Link name and an explicit confirmation phone win. A fuller default address must preserve populated values unless Link only has a country, which may be device-derived. A conflicting postal code blocks address replacement but does not block an independent phone fallback. These are per-payment values, not edits to a stored card.
+
+Android's existing preselection experiment offers **Link**, not a particular Link card, after the ordinary choices have been exhausted. No equivalent to the iOS card-form experiment above was found in the reviewed Android paths. This does not mean the Android wallet cannot contain saved cards. See [[source-github-stripe-android]] and [[source-github-stripe-ios]].
+
 ## Card Element for Existing Link Integrations
 
 The November Web Elements overview still lists Link saving and autofill with Card Element. Stripe’s May and November 2026 dedicated guides no longer recommend Card Element for Web Elements. May names Link Authentication Element, which the May 27 Dahlia changelog renames to Contact Details Element while documenting both Web Elements creation aliases. The November guide recommends Contact Details Element, Express Checkout Element or Payment Element.

@@ -767,6 +767,32 @@
   Release: [manifest](../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.442/2026-12-12/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.441--5.0.442/comparison.json)
 
+## `github-190f151c40123261c97a`
+
+- Repository: `stripe/stripe-android`
+- SHA: `4ce684ed0db97ff638b9f3c80a5bba3c0bbded66`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-android/snapshots/2026-12-28-4ce684e/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-android/ingest-packets/github-190f151c40123261c97a/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-android/evidence-attachments/github-190f151c40123261c97a/attachment.json)
+- Review priority: `high`
+- Required reading: `26` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-android@24.1.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-android/releases/stripe-android/24.1.0/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-android/comparisons/stripe-android/24.0.0--24.1.0/comparison.json)
+
 ## `github-1a16bda9bfe31d157849`
 
 - Repository: `stripe/stripe-react-native`
@@ -3663,6 +3689,32 @@
 - `@stripe/stripe-react-native@0.87.0` (recommended `delta`)
   Release: [manifest](../../raw/github/stripe/stripe-react-native/releases/stripe-react-native/0.87.0/2026-12-28/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-react-native/comparisons/stripe-react-native/0.86.0--0.87.0/comparison.json)
+
+## `github-68fbdfd791271580a225`
+
+- Repository: `stripe/stripe-android`
+- SHA: `954f10eb1691d215bd041f0a0e4e8f2a45b05024`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-android/snapshots/2026-12-28-954f10e/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-android/ingest-packets/github-68fbdfd791271580a225/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-android/evidence-attachments/github-68fbdfd791271580a225/attachment.json)
+- Review priority: `high`
+- Required reading: `37` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-android@24.3.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-android/releases/stripe-android/24.3.0/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-android/comparisons/stripe-android/24.2.0--24.3.0/comparison.json)
 
 ## `github-68fe35a7162ca6bf6502`
 
@@ -9171,6 +9223,32 @@
 - `@stripe/react-stripe-js@6.12.0` (recommended `delta`)
   Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/6.12.0/2026-09-27/manifest.json)
   Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/6.11.0--6.12.0/comparison.json)
+
+## `github-efcd38bf296aa6d84380`
+
+- Repository: `stripe/stripe-android`
+- SHA: `9a5ba9fba30c9e0bbadbb92656faa95b896e6f68`
+- Collection date: `2026-12-28`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-android/snapshots/2026-12-28-9a5ba9f/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-android/ingest-packets/github-efcd38bf296aa6d84380/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-android/evidence-attachments/github-efcd38bf296aa6d84380/attachment.json)
+- Review priority: `high`
+- Required reading: `26` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripe-android@24.2.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-android/releases/stripe-android/24.2.0/2026-12-28/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-android/comparisons/stripe-android/24.1.0--24.2.0/comparison.json)
 
 ## `github-efe5a0543a98bd570d9c`
 

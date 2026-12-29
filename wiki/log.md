@@ -1,5 +1,17 @@
 # Wiki Log
 
+## [2026-12-29] ingest | Stripe Android `24.3.0`
+
+Delta comparing Link billing and selection with iOS 27.2.0, plus wallet confirmation and per-item discounts. See [[stripe-log]] and [[source-github-stripe-android]].
+
+## [2026-12-29] ingest | Stripe Android `24.2.0`
+
+Delta on activity restoration, Google Pay and PaymentSheet result handling, and the public Connect banner. See [[stripe-log]] and [[source-github-stripe-android]].
+
+## [2026-12-29] ingest | Stripe Android `24.1.0`
+
+Delta covering Link reset, cleared billing fields and recalculated Google Pay totals in preview Checkout Elements. See [[stripe-log]] and [[source-github-stripe-android]].
+
 ## [2026-12-28] ingest | Stripe iOS `27.2.0`
 
 Delta covering opt-in Link billing defaults and the distinction between selecting a saved card and paying. Three exact-SHA supplements included. See [[stripe-log]] and [[source-github-stripe-ios]].

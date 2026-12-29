@@ -233,6 +233,29 @@ Stripe Android v24 requires Android 7.0 (API 24), compile and target SDK 37, and
 
 The tagged default request-header path uses `2026-10-28.endive`, unlike the release notes' `2026-09-30.endive` statement. This is a client-side source result, not a network trace or a recommendation to change the server's API version. Mobile Checkout Elements and Stripe balance are private previews; ordinary PaymentSheet completion still does not prove settlement. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].
 
+## `24.1.0` Customer changes and wallet totals
+
+Call `PaymentSheet.resetCustomer(context)` at logout. On its next configuration, even with the same request, FlowController discards stale Link state before it can reuse the request. Changing the customer alone does not request a remote logout. With billing defaults enabled, clearing a visible required field now keeps the form incomplete. A hidden or absent field can still receive its default.
+
+Match PaymentSheet's method lists to the corresponding server Intent parameters. CustomerSheet separately adds allowed and excluded type lists. In private-preview [[stripe-checkout]] Elements, Google Pay can now pass the updated tax-inclusive total to session confirmation. Check configuration results and confirm the payment separately. See [[source-github-stripe-android]].
+
+> [!warning] Contradiction
+> The newer changelog dates public Onramp KYC to `24.0.0`; the retained Android declarations expose it in `24.1.0`. The module is still experimental. See [[stripe-crypto-onramp]].
+
+## `24.2.0` Restored results
+
+When Android replays a result after host restoration, the SDK now sets the extras class loader before reading Stripe objects. PaymentSheet and both Google Pay contracts return a failure for a missing result. This protects result delivery, not payment execution. Reconcile the existing Intent before retrying. Test restoration after launching both the direct confirmation and PaymentMethod-only flows.
+
+The Connect notification banner leaves private preview. Financial Connections announces in-flow verification for eligible manually entered US accounts, distinct from the delayed [[stripe-ach-direct-debit]] path. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].
+
+## `24.3.0` Link and PaymentSheet
+
+**Billing.** With `attachDefaultsToPaymentMethod` enabled, a payment made from saved [[stripe-link]] details can use missing name or phone defaults and a compatible, more complete address. This affects the PaymentMethod for this payment only. It does not update the Link profile. The opt-in is off by default.
+
+**Returning buyers.** Restoring a previous selection and experimental preselection can both choose Link as a wallet. Neither identifies a particular saved card. The reviewed Android paths do not establish the separate iOS 27.2.0 Embedded card-form prompt. In an options sheet, Continue can return a selection while Confirm starts a payment attempt. The alternate launcher for complete PaymentSheet is debug-gated, not a production migration.
+
+**Checkout.** Preview order summaries expose a per-item discount. Separately, Stripe announces PayPay app redirects on Android 11+ with the app installed and the SDK default return URL. See [[stripe-checkout]], [[stripe-wallets]], [[source-github-stripe-android]] and [[changelog-github-stripe-android]].
+
 ## Related
 
 - Source: [[source-github-stripe-android]]

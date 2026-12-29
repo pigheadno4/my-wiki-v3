@@ -1,0 +1,744 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index be1ba6c..22c0c0d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -3,14 +3,27 @@
+ NEXT_VERSION_BUMP: PATCH
+ ## XX.XX.XX - 20XX-XX-XX
+ 
++## 24.3.0 - 2026-12-19
++
++### Mobile Checkout Elements (private preview)
++* [ADDED] `discount` to `CheckoutElementsController.Session.OrderSummaryItem.OneTimePrice.Item.AmountDetails`, the discount amount applied to each order summary item.
++
++### PaymentSheet
++* [Changed] When the last text field of a form is focused, the sheet now scrolls so the primary button isn't hidden behind the keyboard.
++* [FIXED] Fixed a crash when entering more digits than the remaining verification-code fields could hold.
++* [FIXED] Fixed an issue where default billing details weren't attached to Link payment methods when `attachDefaultsToPaymentMethod` is enabled.
++
++### Identity
++* [ADDED] Document capture in Stripe Identity now shows a "Having trouble?" link that lets users switch between automatic and manual capture, or upload a photo of their ID.
++
++### Payments
++* [CHANGED] On Android 11 and later, PayPay redirects now open in the PayPay app when it is installed and the SDK's default return URL is used, falling back to the browser otherwise.
++
+ ## 24.2.0 - 2026-12-14
+ 
+ ### Connect
+ * [CHANGED] The notification banner embedded component is now generally available. Removed the `@PrivatePreviewConnectSDK` annotations from `EmbeddedComponentManager.createNotificationBannerView`, `NotificationBannerProps`, and `NotificationBannerListener`.
+ 
+-### Financial Connections
+-* [FIXED] Fixed an issue where the institution picker did not offer manual bank account entry when a search returned no results or failed.
+-
+ ### PaymentSheet
+ * [FIXED] Fixed a crash that could occur in `EmbeddedPaymentElement` when its parent measured its intrinsic height.
+ * [Changed] Updated the GoPay icon to the latest branding.
+@@ -18,6 +31,7 @@ NEXT_VERSION_BUMP: PATCH
+ 
+ ### Financial Connections
+ * [ADDED] Support for instant micro-deposit verification of manually entered US bank accounts. When enabled for a session, customers can verify their bank account without leaving the flow by entering the amounts of two micro-deposits sent over instant rails.
++* [FIXED] Fixed an issue where the institution picker did not offer manual bank account entry when a search returned no results or failed.
+ 
+ ### Payments
+ * [FIXED] Fixed a crash when a result from a Stripe screen, such as `PaymentLauncher`, `PaymentSheet`, or `CustomerSheet`, is delivered after the host activity is restored from saved state. If a `PaymentLauncher` or `CustomerSheet` result still cannot be read, the callback now receives a failure.
+diff --git a/README.md b/README.md
+index 1fcd063..cf83da3 100644
+--- a/README.md
++++ b/README.md
+@@ -66,7 +66,7 @@ Add `stripe-android` to your `build.gradle` dependencies.
+ 
+ ```
+ dependencies {
+-    implementation 'com.stripe:stripe-android:24.2.0'
++    implementation 'com.stripe:stripe-android:24.3.0'
+ }
+ ```
+ 
+diff --git a/VERSION b/VERSION
+index 5003ba8..e9a9b45 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-24.2.0
++24.3.0
+diff --git a/dependencies.gradle b/dependencies.gradle
+index 05f1c89..527cf31 100644
+--- a/dependencies.gradle
++++ b/dependencies.gradle
+@@ -101,7 +101,6 @@ ext.configs = [
+ 
+ ext.libs = [
+         accompanist                         : [
+-                systemUiController   : "com.google.accompanist:accompanist-systemuicontroller:${versions.accompanist}",
+                 materialThemeAdapter : "com.google.accompanist:accompanist-themeadapter-material:${versions.accompanist}",
+         ],
+         alipay                              : "com.alipay.sdk:alipaysdk-android:${versions.alipay}",
+diff --git a/gradle.properties b/gradle.properties
+index 4bc5af5..15d1d7b 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -25,4 +25,4 @@ org.gradle.configuration-cache=true
+ org.gradle.configuration-cache.problems=warn
+ 
+ # Update StripeSdkVersion.VERSION_NAME when publishing a new release
+-VERSION_NAME=24.2.0
++VERSION_NAME=24.3.0
+diff --git a/identity/api/identity.api b/identity/api/identity.api
+index 03c9a00..df39c05 100644
+--- a/identity/api/identity.api
++++ b/identity/api/identity.api
+@@ -75,40 +75,11 @@ public final class com/stripe/android/identity/navigation/NavControllerExtKt {
+ 	public static final field NAV_CONTROLLER_TAG Ljava/lang/String;
+ }
+ 
+-public final class com/stripe/android/identity/ui/ComposableSingletons$BottomSheetKt {
+-	public static final field INSTANCE Lcom/stripe/android/identity/ui/ComposableSingletons$BottomSheetKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-642111401$identity_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/identity/ui/ComposableSingletons$ConsentLinesKt {
+-	public static final field INSTANCE Lcom/stripe/android/identity/ui/ComposableSingletons$ConsentLinesKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1182844547$identity_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/identity/ui/ComposableSingletons$ConsentScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/identity/ui/ComposableSingletons$ConsentScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$1578963058$identity_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/identity/ui/ComposableSingletons$ConsentWelcomeHeaderKt {
+-	public static final field INSTANCE Lcom/stripe/android/identity/ui/ComposableSingletons$ConsentWelcomeHeaderKt;
+-	public fun <init> ()V
+-	public final fun getLambda$1416929192$identity_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/identity/ui/ComposableSingletons$DocWarmupScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/identity/ui/ComposableSingletons$DocWarmupScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1663912014$identity_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+ public final class com/stripe/android/identity/ui/ComposableSingletons$DocumentScanScreenKt {
+ 	public static final field INSTANCE Lcom/stripe/android/identity/ui/ComposableSingletons$DocumentScanScreenKt;
+ 	public fun <init> ()V
+ 	public final fun getLambda$-1092792954$identity_release ()Lkotlin/jvm/functions/Function2;
++	public final fun getLambda$-388964503$identity_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$1467661199$identity_release ()Lkotlin/jvm/functions/Function2;
+ }
+ 
+diff --git a/identity/build.gradle b/identity/build.gradle
+index ba4bdc9..7f7cc4d 100644
+--- a/identity/build.gradle
++++ b/identity/build.gradle
+@@ -28,7 +28,6 @@ dependencies {
+     implementation libs.compose.navigation
+     implementation libs.compose.runtime
+     implementation libs.compose.viewModels
+-    implementation libs.compose.uiToolingPreview
+     implementation libs.dagger
+     implementation libs.kotlin.coroutines
+     implementation libs.kotlin.serialization
+@@ -53,6 +52,7 @@ dependencies {
+     testImplementation testLibs.mockito.kotlin
+     testImplementation testLibs.robolectric
+     testImplementation testLibs.truth
++    testImplementation testLibs.turbine
+ }
+ 
+ android {
+diff --git a/payments-core/api/payments-core.api b/payments-core/api/payments-core.api
+index c6ec846..07359ed 100644
+--- a/payments-core/api/payments-core.api
++++ b/payments-core/api/payments-core.api
+@@ -4474,8 +4474,6 @@ public final class com/stripe/android/view/ExpiryDateEditText : com/stripe/andro
+ public final class com/stripe/android/view/PaymentAuthWebViewActivity : androidx/appcompat/app/AppCompatActivity {
+ 	public static final field $stable I
+ 	public fun <init> ()V
+-	public fun onCreateOptionsMenu (Landroid/view/Menu;)Z
+-	public fun onOptionsItemSelected (Landroid/view/MenuItem;)Z
+ }
+ 
+ public final class com/stripe/android/view/PaymentUtils {
+diff --git a/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/complete_flow/CompleteFlowActivity.kt b/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/complete_flow/CompleteFlowActivity.kt
+index 609cdf3..b14c981 100644
+--- a/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/complete_flow/CompleteFlowActivity.kt
++++ b/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/complete_flow/CompleteFlowActivity.kt
+@@ -1,6 +1,5 @@
+ package com.stripe.android.paymentsheet.example.samples.ui.paymentsheet.complete_flow
+ 
+-import android.graphics.Color
+ import android.os.Bundle
+ import androidx.activity.compose.setContent
+ import androidx.activity.viewModels
+@@ -11,25 +10,23 @@ import androidx.compose.foundation.layout.asPaddingValues
+ import androidx.compose.foundation.layout.only
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.systemBars
++import androidx.compose.material.SnackbarHostState
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.collectAsState
+ import androidx.compose.runtime.getValue
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.rememberCoroutineScope
+ import androidx.compose.ui.Modifier
+-import com.google.android.material.snackbar.Snackbar
+ import com.stripe.android.paymentsheet.PaymentSheet
+ import com.stripe.android.paymentsheet.example.samples.ui.shared.BuyButton
+ import com.stripe.android.paymentsheet.example.samples.ui.shared.CompletedPaymentAlertDialog
+ import com.stripe.android.paymentsheet.example.samples.ui.shared.PaymentSheetExampleTheme
+ import com.stripe.android.paymentsheet.example.samples.ui.shared.Receipt
++import com.stripe.android.paymentsheet.example.samples.ui.shared.StatusSnackbarHost
++import kotlinx.coroutines.launch
+ 
+ internal class CompleteFlowActivity : AppCompatActivity() {
+ 
+-    private val snackbar by lazy {
+-        Snackbar.make(findViewById(android.R.id.content), "", Snackbar.LENGTH_SHORT)
+-            .setBackgroundTint(Color.BLACK)
+-            .setTextColor(Color.WHITE)
+-    }
+-
+     private val viewModel by viewModels<CompleteFlowViewModel>()
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+@@ -42,6 +39,8 @@ internal class CompleteFlowActivity : AppCompatActivity() {
+ 
+             PaymentSheetExampleTheme {
+                 val uiState by viewModel.state.collectAsState()
++                val snackbarHostState = remember { SnackbarHostState() }
++                val coroutineScope = rememberCoroutineScope()
+ 
+                 uiState.paymentInfo?.let { paymentInfo ->
+                     LaunchedEffect(paymentInfo) {
+@@ -56,7 +55,8 @@ internal class CompleteFlowActivity : AppCompatActivity() {
+                         )
+                     } else {
+                         LaunchedEffect(status) {
+-                            snackbar.setText(status).show()
++                            // Launched separately so the snackbar stays visible after the status is cleared.
++                            coroutineScope.launch { snackbarHostState.showSnackbar(status) }
+                             viewModel.statusDisplayed()
+                         }
+                     }
+@@ -77,6 +77,8 @@ internal class CompleteFlowActivity : AppCompatActivity() {
+                         onClick = viewModel::checkout,
+                     )
+                 }
++
++                StatusSnackbarHost(hostState = snackbarHostState)
+             }
+         }
+     }
+diff --git a/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/custom_flow/CustomFlowActivity.kt b/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/custom_flow/CustomFlowActivity.kt
+index e1702d5..e90816e 100644
+--- a/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/custom_flow/CustomFlowActivity.kt
++++ b/paymentsheet-example/src/main/java/com/stripe/android/paymentsheet/example/samples/ui/paymentsheet/custom_flow/CustomFlowActivity.kt
+@@ -1,6 +1,5 @@
+ package com.stripe.android.paymentsheet.example.samples.ui.paymentsheet.custom_flow
+ 
+-import android.graphics.Color
+ import android.os.Bundle
+ import androidx.activity.compose.setContent
+ import androidx.activity.viewModels
+@@ -12,14 +11,15 @@ import androidx.compose.foundation.layout.asPaddingValues
+ import androidx.compose.foundation.layout.only
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.systemBars
++import androidx.compose.material.SnackbarHostState
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.collectAsState
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.remember
++import androidx.compose.runtime.rememberCoroutineScope
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalContext
+-import com.google.android.material.snackbar.Snackbar
+ import com.stripe.android.paymentsheet.PaymentSheet
+ import com.stripe.android.paymentsheet.example.R
+ import com.stripe.android.paymentsheet.example.samples.ui.shared.BuyButton
+@@ -28,15 +28,11 @@ import com.stripe.android.paymentsheet.example.samples.ui.shared.ErrorScreen
+ import com.stripe.android.paymentsheet.example.samples.ui.shared.PaymentMethodSelector
+ import com.stripe.android.paymentsheet.example.samples.ui.shared.PaymentSheetExampleTheme
+ import com.stripe.android.paymentsheet.example.samples.ui.shared.Receipt
++import com.stripe.android.paymentsheet.example.samples.ui.shared.StatusSnackbarHost
++import kotlinx.coroutines.launch
+ 
+ internal class CustomFlowActivity : AppCompatActivity() {
+ 
+-    private val snackbar by lazy {
+-        Snackbar.make(findViewById(android.R.id.content), "", Snackbar.LENGTH_SHORT)
+-            .setBackgroundTint(Color.BLACK)
+-            .setTextColor(Color.WHITE)
+-    }
+-
+     private val viewModel by viewModels<CustomFlowViewModel>()
+ 
+     @SuppressWarnings("LongMethod")
+@@ -51,6 +47,8 @@ internal class CustomFlowActivity : AppCompatActivity() {
+ 
+             PaymentSheetExampleTheme {
+                 val uiState by viewModel.state.collectAsState()
++                val snackbarHostState = remember { SnackbarHostState() }
++                val coroutineScope = rememberCoroutineScope()
+                 val paymentMethodLabel = determinePaymentMethodLabel(uiState)
+ 
+                 uiState.paymentInfo?.let { paymentInfo ->
+@@ -66,7 +64,8 @@ internal class CustomFlowActivity : AppCompatActivity() {
+                         )
+                     } else {
+                         LaunchedEffect(status) {
+-                            snackbar.setText(status).show()
++                            // Launched separately so the snackbar stays visible after the status is cleared.
++                            coroutineScope.launch { snackbarHostState.showSnackbar(status) }
+                             viewModel.statusDisplayed()
+                         }
+                     }
+@@ -103,6 +102,8 @@ internal class CustomFlowActivity : AppCompatActivity() {
+                         }
+                     }
+                 }
++
++                StatusSnackbarHost(hostState = snackbarHostState)
+             }
+         }
+     }
+diff --git a/paymentsheet/api/paymentsheet.api b/paymentsheet/api/paymentsheet.api
+index d0b4613..f6ea57b 100644
+--- a/paymentsheet/api/paymentsheet.api
++++ b/paymentsheet/api/paymentsheet.api
+@@ -209,6 +209,7 @@ public final class com/stripe/android/checkout/CheckoutElementsController$Sessio
+ public final class com/stripe/android/checkout/CheckoutElementsController$Session$OrderSummaryItem$OneTimePrice$Item$AmountDetails {
+ 	public static final field $stable I
+ 	public fun equals (Ljava/lang/Object;)Z
++	public final fun getDiscount ()Lcom/stripe/android/checkout/CheckoutElementsController$Session$Amount;
+ 	public final fun getSubtotal ()Lcom/stripe/android/checkout/CheckoutElementsController$Session$Amount;
+ 	public final fun getTaxAmounts ()Ljava/util/List;
+ 	public final fun getTaxExclusive ()Lcom/stripe/android/checkout/CheckoutElementsController$Session$Amount;
+@@ -1436,127 +1437,24 @@ public final class com/stripe/android/link/onramp/ui/ComposableSingletons$Onramp
+ 	public final fun getLambda$-1308679633$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ }
+ 
+-public final class com/stripe/android/link/ui/ComposableSingletons$ErrorTextKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/ComposableSingletons$ErrorTextKt;
+-	public fun <init> ()V
+-	public final fun getLambda$851973599$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/ComposableSingletons$LinkAppBarKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/ComposableSingletons$LinkAppBarKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1787374957$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-184689997$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$741088751$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$957945807$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+ public final class com/stripe/android/link/ui/ComposableSingletons$LinkContentKt {
+ 	public static final field INSTANCE Lcom/stripe/android/link/ui/ComposableSingletons$LinkContentKt;
+ 	public fun <init> ()V
+ 	public final fun getLambda$-1779530385$paymentsheet_release ()Lkotlin/jvm/functions/Function4;
+ }
+ 
+-public final class com/stripe/android/link/ui/ComposableSingletons$LinkLoadingScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/ComposableSingletons$LinkLoadingScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1801501102$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-350180993$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/ComposableSingletons$LinkSpinnerKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/ComposableSingletons$LinkSpinnerKt;
+-	public fun <init> ()V
+-	public final fun getLambda$1627442911$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/ComposableSingletons$LinkTermsKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/ComposableSingletons$LinkTermsKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-146480353$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-1583971741$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-789569505$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$620731363$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+ public final class com/stripe/android/link/ui/ComposableSingletons$PrimaryButtonKt {
+ 	public static final field INSTANCE Lcom/stripe/android/link/ui/ComposableSingletons$PrimaryButtonKt;
+ 	public fun <init> ()V
+-	public final fun getLambda$1725442810$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ 	public final fun getLambda$936997220$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ }
+ 
+-public final class com/stripe/android/link/ui/ComposableSingletons$SecondaryButtonKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/ComposableSingletons$SecondaryButtonKt;
+-	public fun <init> ()V
+-	public final fun getLambda$1093093247$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/inline/ComposableSingletons$LinkInlineSignupKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/inline/ComposableSingletons$LinkInlineSignupKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-2000398395$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-218964709$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-549453615$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1855839629$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$924369751$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/inline/ComposableSingletons$LinkOptionalInlineSignupKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/inline/ComposableSingletons$LinkOptionalInlineSignupKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1793392299$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-293016919$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-90794131$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1031560905$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1749904785$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1832128909$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/nofundingsources/ComposableSingletons$NoFundingSourcesScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/nofundingsources/ComposableSingletons$NoFundingSourcesScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1616419435$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$913975993$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/oauth/ComposableSingletons$OAuthConsentScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/oauth/ComposableSingletons$OAuthConsentScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1038068000$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-491362140$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/signup/ComposableSingletons$SignUpScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/signup/ComposableSingletons$SignUpScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-463730935$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-780417639$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/updatecard/ComposableSingletons$UpdateCardScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/updatecard/ComposableSingletons$UpdateCardScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-349044966$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$-852519330$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+ public final class com/stripe/android/link/ui/verification/ComposableSingletons$VerificationBodyKt {
+ 	public static final field INSTANCE Lcom/stripe/android/link/ui/verification/ComposableSingletons$VerificationBodyKt;
+ 	public fun <init> ()V
+ 	public final fun getLambda$-1576354462$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$-2092495767$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$-2137421743$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+-	public final fun getLambda$-391428647$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1594811933$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1814127193$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/verification/ComposableSingletons$VerificationDialogKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/verification/ComposableSingletons$VerificationDialogKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-755570406$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$2046956246$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ }
+ 
+ public final class com/stripe/android/link/ui/verification/ComposableSingletons$VerificationSandboxBannerKt {
+@@ -1565,20 +1463,6 @@ public final class com/stripe/android/link/ui/verification/ComposableSingletons$
+ 	public final fun getLambda$-1297658576$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ }
+ 
+-public final class com/stripe/android/link/ui/verification/ComposableSingletons$VerificationScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/link/ui/verification/ComposableSingletons$VerificationScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$1060885898$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/link/ui/verification/VerificationDialogKt {
+-	public static final fun VerificationDialogPreview (Landroidx/compose/runtime/Composer;I)V
+-}
+-
+-public final class com/stripe/android/link/ui/verification/VerificationScreenKt {
+-	public static final fun VerificationPreview (Landroidx/compose/runtime/Composer;I)V
+-}
+-
+ public final class com/stripe/android/link/ui/wallet/ComposableSingletons$IconKt {
+ 	public static final field INSTANCE Lcom/stripe/android/link/ui/wallet/ComposableSingletons$IconKt;
+ 	public fun <init> ()V
+@@ -3262,31 +3146,22 @@ public final class com/stripe/android/paymentsheet/paymentdatacollection/ach/Com
+ 	public final fun getLambda$1951545572$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ }
+ 
+-public final class com/stripe/android/paymentsheet/paymentdatacollection/bacs/ComposableSingletons$BacsMandateConfirmationFormKt {
+-	public static final field INSTANCE Lcom/stripe/android/paymentsheet/paymentdatacollection/bacs/ComposableSingletons$BacsMandateConfirmationFormKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-374230487$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/paymentsheet/paymentdatacollection/cvcrecollection/ComposableSingletons$CvcRecollectionScreenKt {
+-	public static final field INSTANCE Lcom/stripe/android/paymentsheet/paymentdatacollection/cvcrecollection/ComposableSingletons$CvcRecollectionScreenKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1739181525$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+ public final class com/stripe/android/paymentsheet/paymentdatacollection/polling/ComposableSingletons$PollingScreenKt {
+ 	public static final field INSTANCE Lcom/stripe/android/paymentsheet/paymentdatacollection/polling/ComposableSingletons$PollingScreenKt;
+ 	public fun <init> ()V
+-	public final fun getLambda$-1411110753$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ 	public final fun getLambda$-1743939445$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$-2126683352$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+-	public final fun getLambda$-845696550$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$110635542$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1927524451$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ 	public final fun getLambda$662623310$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ 	public final fun getLambda$792710640$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ }
+ 
++public final class com/stripe/android/paymentsheet/paymentdatacollection/polling/ComposableSingletons$QrCodeWebViewKt {
++	public static final field INSTANCE Lcom/stripe/android/paymentsheet/paymentdatacollection/polling/ComposableSingletons$QrCodeWebViewKt;
++	public fun <init> ()V
++	public final fun getLambda$-161460199$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
++	public final fun getLambda$1861444652$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
++}
++
+ public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$CardArtImageKt {
+ 	public static final field INSTANCE Lcom/stripe/android/paymentsheet/ui/ComposableSingletons$CardArtImageKt;
+ 	public fun <init> ()V
+@@ -3295,12 +3170,6 @@ public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$CardA
+ 	public final fun getLambda$1950496891$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+ }
+ 
+-public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$DefaultPaymentMethodLabelKt {
+-	public static final field INSTANCE Lcom/stripe/android/paymentsheet/ui/ComposableSingletons$DefaultPaymentMethodLabelKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-2033318068$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+ public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$PaymentMethodIconKt {
+ 	public static final field INSTANCE Lcom/stripe/android/paymentsheet/ui/ComposableSingletons$PaymentMethodIconKt;
+ 	public fun <init> ()V
+@@ -3313,28 +3182,6 @@ public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$Payme
+ 	public final fun getLambda$2125430138$paymentsheet_release ()Lkotlin/jvm/functions/Function4;
+ }
+ 
+-public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$PaymentSheetTopBarKt {
+-	public static final field INSTANCE Lcom/stripe/android/paymentsheet/ui/ComposableSingletons$PaymentSheetTopBarKt;
+-	public fun <init> ()V
+-	public final fun getLambda$1159340481$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$SavedPaymentMethodTabKt {
+-	public static final field INSTANCE Lcom/stripe/android/paymentsheet/ui/ComposableSingletons$SavedPaymentMethodTabKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-684400427$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$2089981125$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$258508796$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+-public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$SavedPaymentMethodTabLayoutUIKt {
+-	public static final field INSTANCE Lcom/stripe/android/paymentsheet/ui/ComposableSingletons$SavedPaymentMethodTabLayoutUIKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-641270447$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1720021032$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$1765042335$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-}
+-
+ public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$SepaMandateActivityKt {
+ 	public static final field INSTANCE Lcom/stripe/android/paymentsheet/ui/ComposableSingletons$SepaMandateActivityKt;
+ 	public fun <init> ()V
+@@ -3342,16 +3189,6 @@ public final class com/stripe/android/paymentsheet/ui/ComposableSingletons$SepaM
+ 	public final fun getLambda$72907088$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+ }
+ 
+-public final class com/stripe/android/paymentsheet/verticalmode/ComposableSingletons$PaymentMethodRowButtonKt {
+-	public static final field INSTANCE Lcom/stripe/android/paymentsheet/verticalmode/ComposableSingletons$PaymentMethodRowButtonKt;
+-	public fun <init> ()V
+-	public final fun getLambda$-1179981339$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+-	public final fun getLambda$-1970087443$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+-	public final fun getLambda$-228724754$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+-	public final fun getLambda$1616606426$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
+-	public final fun getLambda$521290230$paymentsheet_release ()Lkotlin/jvm/functions/Function3;
+-}
+-
+ public final class com/stripe/android/paymentsheet/verticalmode/ComposableSingletons$SavedPaymentMethodConfirmUIKt {
+ 	public static final field INSTANCE Lcom/stripe/android/paymentsheet/verticalmode/ComposableSingletons$SavedPaymentMethodConfirmUIKt;
+ 	public fun <init> ()V
+diff --git a/paymentsheet/build.gradle b/paymentsheet/build.gradle
+index 565c32d..acc2050 100644
+--- a/paymentsheet/build.gradle
++++ b/paymentsheet/build.gradle
+@@ -38,23 +38,17 @@ dependencies {
+ 
+     // Compose
+     api libs.compose.ui
+-    implementation libs.compose.uiViewBinding
+     implementation libs.compose.foundation
+     implementation libs.compose.material
+     implementation libs.compose.activity
+     implementation libs.compose.navigation
+-    implementation libs.accompanist.systemUiController
+ 
+     // Terminal
+     compileOnly libs.terminal.core
+ 
+     // Other
+     implementation libs.playServicesWallet
+-    implementation libs.material
+ 
+-    // Tooling support (Previews, etc.)
+-    implementation libs.compose.uiToolingPreview
+-    debugImplementation libs.compose.uiTooling
+     debugImplementation libs.compose.uiTestManifest
+ 
+     testImplementation project(':checkout-testing')
+@@ -138,7 +132,6 @@ android {
+ 
+     buildFeatures {
+         compose = true
+-        viewBinding true
+         buildConfig = true
+     }
+ 
+diff --git a/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt b/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt
+index 6574de1..3fdf866 100644
+--- a/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt
++++ b/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt
+@@ -30,6 +30,7 @@ import com.stripe.android.elements.ExpressCheckoutElement
+ import com.stripe.android.elements.PaymentElement
+ import com.stripe.android.elements.ShippingAddressElement
+ import com.stripe.android.elements.ece.ExpressButtonType
++import com.stripe.android.hcaptcha.HCaptchaService
+ import com.stripe.android.link.LinkAccountUpdate
+ import com.stripe.android.link.account.DefaultLinkStore
+ import com.stripe.android.link.account.LinkAccountHolder
+@@ -84,6 +85,8 @@ class CheckoutElementsController @Inject internal constructor(
+     private val errorReporter: ErrorReporter,
+     private val checkoutStateLoader: CheckoutStateLoader,
+     private val linkAccountHolder: LinkAccountHolder,
++    private val hCaptchaService: HCaptchaService,
++    private val application: Application,
+     private val stateHolder: CheckoutElementsControllerStateHolder,
+     private val sheetStateHolder: SheetStateHolder,
+     private val operationCoordinator: CheckoutOperationCoordinator,
+@@ -196,6 +199,8 @@ class CheckoutElementsController @Inject internal constructor(
+     /**
+      * Applies a promotion code to the checkout session.
+      *
++     * When the session requires it, a passive fraud-prevention check runs first, with no UI.
++     *
+      * @param promotionCode The promotion code to apply. Leading/trailing whitespace is trimmed.
+      */
+     // applyPromotionCode won't live on this class long term, and is not ready to be exposed.
+@@ -203,9 +208,17 @@ class CheckoutElementsController @Inject internal constructor(
+     suspend fun applyPromotionCode(
+         promotionCode: String,
+     ): OperationResult = withCheckoutState {
++        val passiveCaptchaParams = checkoutSessionResponse.elementsSession?.passiveCaptchaParams
+         checkoutSessionRepository.applyPromotionCode(
+             checkoutSessionResponse = checkoutSessionResponse,
+             promotionCode = promotionCode.trim(),
++            // Minted under the mutation lock so the params come from the latest committed state and
++            // the token does not sit waiting behind queued mutations.
++            passiveCaptchaToken = passiveCaptchaParams?.let {
++                val result = hCaptchaService.mintUncached(application, it.siteKey, it.rqData)
++                // A failed or timed-out challenge still applies without a token; the backend decides.
++                (result as? HCaptchaService.Result.Success)?.token
++            },
+         )
+     }.toOperationResult()
+ 
+@@ -1032,13 +1045,17 @@ class CheckoutElementsController @Inject internal constructor(
+                          */
+                         val total: Amount,
+                         /**
+-                         * The subtotal amount for the Price before exclusive tax.
++                         * The subtotal amount for the Price before discounts and exclusive tax.
+                          */
+                         val subtotal: Amount,
+                         /**
+                          * The tax amounts applied to the Price, or `null` when no tax was applied.
+                          */
+                         val taxAmounts: List<TaxAmount>?,
++                        /**
++                         * The discount amount applied to the Price.
++                         */
++                        val discount: Amount,
+                         /**
+                          * The tax amount included in the Price.
+                          */
+diff --git a/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt b/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt
+index cc9f1b6..67b536b 100644
+--- a/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt
++++ b/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt
+@@ -7,14 +7,23 @@ import androidx.activity.result.contract.ActivityResultContract
+ import androidx.annotation.ColorInt
+ import androidx.annotation.VisibleForTesting
+ import androidx.core.os.bundleOf
++import com.stripe.android.core.exception.StripeException
+ import com.stripe.android.core.utils.getParcelableResultExtra
++import com.stripe.android.paymentelement.embedded.EmbeddedActivityResult
++import com.stripe.android.payments.core.analytics.ErrorReporter
+ import com.stripe.android.paymentsheet.state.PaymentElementLoader
+ import com.stripe.android.view.ActivityStarter
+ import kotlinx.parcelize.Parcelize
+ 
+-internal class PaymentSheetContract :
++internal class PaymentSheetContract(
++    private val errorReporterProvider: () -> ErrorReporter,
++) :
+     ActivityResultContract<PaymentSheetContract.Args, PaymentSheetResult>() {
+ 
++    constructor(context: Context) : this(
++        errorReporterProvider = paymentSheetErrorReporterProvider(context),
++    )
++
+     override fun createIntent(
+         context: Context,
+         input: Args
+@@ -26,6 +35,12 @@ internal class PaymentSheetContract :
+         resultCode: Int,
+         intent: Intent?
+     ): PaymentSheetResult {
++        val sheetResult = intent?.getParcelableResultExtra(
++            EmbeddedActivityResult.EXTRA_RESULT,
++            EmbeddedActivityResult::class.java,
++        )
++        if (sheetResult != null) return sheetResult.toPaymentSheetResult(errorReporterProvider)
++
+         val paymentResult = intent?.getParcelableResultExtra(EXTRA_RESULT, Result::class.java)?.paymentSheetResult
+         return paymentResult ?: PaymentSheetResult.Failed(
+             IllegalArgumentException("Failed to retrieve a PaymentSheetResult.")
+@@ -69,3 +84,31 @@ internal class PaymentSheetContract :
+             "com.stripe.android.paymentsheet.PaymentSheetContract.extra_result"
+     }
+ }
++
++internal fun EmbeddedActivityResult.toPaymentSheetResult(
++    errorReporterProvider: () -> ErrorReporter,
++): PaymentSheetResult {
++    return when (this) {
++        is EmbeddedActivityResult.Confirmed -> PaymentSheetResult.Completed()
++        is EmbeddedActivityResult.Cancelled -> PaymentSheetResult.Canceled()
++        is EmbeddedActivityResult.Error -> PaymentSheetResult.Failed(error)
++        is EmbeddedActivityResult.SelectionReturned,
++        is EmbeddedActivityResult.ManageClosed -> {
++            val error = IllegalStateException(
++                "Unexpected PaymentSheet sheet activity result: ${this::class.java.simpleName}."
++            )
++            errorReporterProvider().report(
++                errorEvent = ErrorReporter.UnexpectedErrorEvent.PAYMENT_SHEET_UNEXPECTED_SHEET_ACTIVITY_RESULT,
++                stripeException = StripeException.create(error),
++            )
++            PaymentSheetResult.Failed(error)
++        }
++    }
++}
++
++internal fun paymentSheetErrorReporterProvider(context: Context): () -> ErrorReporter {
++    val applicationContext = context.applicationContext
++    return {
++        ErrorReporter.createFallbackInstance(applicationContext, productUsage = setOf("PaymentSheet"))
++    }
++}

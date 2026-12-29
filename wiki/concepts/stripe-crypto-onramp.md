@@ -230,6 +230,17 @@ The compiled `PaymentMethodDisplayData` surface adds `getCardFunding(): CardFund
 
 The experimental coordinator now documents calling `configure()` successfully before `createPresenter(activity)`. Unlike the older retained caller, presenter creation no longer calls `callbackStore.restore()`; `Builder.build()` still updates the store with the configured callbacks. This establishes changed ordering at the caller, not whether callbacks are restored elsewhere or how they behave on host recreation. See [[source-github-stripe-android]].
 
+### Android `24.1.0` Outstanding requirements
+
+The experimental presenter exposes `fulfillKycRequirements()` and `OnrampCallbacks.kycCallback`. Handle `Submitted`, `PendingVerification`, `NotRequired`, `Cancelled` and `Failed` separately. Submission is not verified identity or payment success. The React Native hook has its own release history.
+
+> [!warning] Contradiction
+> The `24.1.0` changelog lists public KYC under `24.0.0`, but the retained `24.0.0` presenter is still library-restricted. The annotation disappears and the callback and result types enter the retained public API in `24.1.0`. See [[source-github-stripe-android]] and [[changelog-github-stripe-android]].
+
+### Android `24.2.0` retrospective configuration note
+
+The updated changelog assigns `onramp_not_configured` to `24.1.0` for requests made before `configure`. That release's original notes do not list it. Configure successfully before creating the presenter; the later note does not prove the first runtime version of this error. See [[source-github-stripe-android]].
+
 ## iOS `26.13.0` Alpha Delta
 
 This version-qualified native alpha flow is distinct from the older web/headless setup sequence above. `CryptoOnrampCoordinator.collectPaymentMethod(type:from:)` can present Apple Pay before Link authentication: its platform-client resolver now forwards an optional crypto customer ID instead of rejecting an absent one. Card/bank collection still checks verified Link state, and `createCryptoPaymentToken()` still requires a crypto customer ID. Collection creates a payment source; it does not perform checkout or prove payment success.

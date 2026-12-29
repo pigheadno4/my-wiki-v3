@@ -32,6 +32,8 @@ Custom Payment Intents forms must display mandate terms before confirmation. Nac
 - **Financial Connections** (instant): customer logs into bank
 - **Microdeposits** (delayed): 10-day window to verify; reverts to new payment method if not completed
 
+**Android Financial Connections, `24.2.0`:** The SDK release notes describe a separate, session-enabled verification option for manually entered US accounts: enter the two instant microdeposit amounts without leaving the flow. This is account verification, not instant ACH settlement or a change to the delayed verification window above. See [[source-github-stripe-android]].
+
 ## Financial Connections Pre-Collected Consent (Stripe.js 9.17.0)
 
 `@stripe/stripe-js@9.17.0` adds optional `preCollectedConsent` to `collectBankAccountForPayment`, `collectBankAccountForSetup`, `collectFinancialConnectionsAccounts`, and `collectBankAccountToken`. Its required fields are `consent` (the server-returned Financial Connections consent object ID) and `collectedAt` (Unix seconds when the customer affirmatively accepted the complete consent text).

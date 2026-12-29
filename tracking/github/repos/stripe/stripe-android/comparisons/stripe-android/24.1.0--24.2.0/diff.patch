@@ -1,0 +1,241 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 81262b0..be1ba6c 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -3,6 +3,25 @@
+ NEXT_VERSION_BUMP: PATCH
+ ## XX.XX.XX - 20XX-XX-XX
+ 
++## 24.2.0 - 2026-12-14
++
++### Connect
++* [CHANGED] The notification banner embedded component is now generally available. Removed the `@PrivatePreviewConnectSDK` annotations from `EmbeddedComponentManager.createNotificationBannerView`, `NotificationBannerProps`, and `NotificationBannerListener`.
++
++### Financial Connections
++* [FIXED] Fixed an issue where the institution picker did not offer manual bank account entry when a search returned no results or failed.
++
++### PaymentSheet
++* [FIXED] Fixed a crash that could occur in `EmbeddedPaymentElement` when its parent measured its intrinsic height.
++* [Changed] Updated the GoPay icon to the latest branding.
++* [Changed] The card form shows “Rescan card” after a successful card scan.
++
++### Financial Connections
++* [ADDED] Support for instant micro-deposit verification of manually entered US bank accounts. When enabled for a session, customers can verify their bank account without leaving the flow by entering the amounts of two micro-deposits sent over instant rails.
++
++### Payments
++* [FIXED] Fixed a crash when a result from a Stripe screen, such as `PaymentLauncher`, `PaymentSheet`, or `CustomerSheet`, is delivered after the host activity is restored from saved state. If a `PaymentLauncher` or `CustomerSheet` result still cannot be read, the callback now receives a failure.
++
+ ## 24.1.0 - 2026-12-07
+ 
+ ### Mobile Checkout Elements (private preview)
+@@ -16,6 +35,9 @@ NEXT_VERSION_BUMP: PATCH
+ * [Changed] Updated the ShopeePay icon and display name to "ShopeePay / SPayLater".
+ * [FIXED] Fixed an issue where `PaymentSheet.FlowController` could keep a previous customer's Link sign-in and Link payment option when it was configured after `PaymentSheet.resetCustomer()` was called or for a different customer.
+ 
++### Crypto Onramp
++* [ADDED] Crypto Onramp requests made before `configure` fail with a `StripeCryptoOnrampError` with code `onramp_not_configured`.
++
+ ## 24.0.0 - 2026-11-30
+ 
+ ### All SDKs
+diff --git a/README.md b/README.md
+index e38a806..1fcd063 100644
+--- a/README.md
++++ b/README.md
+@@ -66,7 +66,7 @@ Add `stripe-android` to your `build.gradle` dependencies.
+ 
+ ```
+ dependencies {
+-    implementation 'com.stripe:stripe-android:24.1.0'
++    implementation 'com.stripe:stripe-android:24.2.0'
+ }
+ ```
+ 
+diff --git a/VERSION b/VERSION
+index 7c974b0..5003ba8 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-24.1.0
++24.2.0
+diff --git a/connect/src/main/java/com/stripe/android/connect/EmbeddedComponentManager.kt b/connect/src/main/java/com/stripe/android/connect/EmbeddedComponentManager.kt
+index 1ae2d1d..ca35042 100644
+--- a/connect/src/main/java/com/stripe/android/connect/EmbeddedComponentManager.kt
++++ b/connect/src/main/java/com/stripe/android/connect/EmbeddedComponentManager.kt
+@@ -124,7 +124,6 @@ class EmbeddedComponentManager @JvmOverloads constructor(
+      * @param props Optional [NotificationBannerProps] to use for configuring the view.
+      * @param cacheKey Key to use for caching the internal WebView within an Activity across configuration changes.
+      */
+-    @PrivatePreviewConnectSDK
+     fun createNotificationBannerView(
+         context: Context,
+         listener: NotificationBannerListener? = null,
+diff --git a/financial-connections/api/financial-connections.api b/financial-connections/api/financial-connections.api
+index 8bec230..bb4824a 100644
+--- a/financial-connections/api/financial-connections.api
++++ b/financial-connections/api/financial-connections.api
+@@ -256,6 +256,19 @@ public final class com/stripe/android/financialconnections/features/manualentry/
+ 	public final fun getLambda$-1128705666$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ }
+ 
++public final class com/stripe/android/financialconnections/features/manualentry/instantmicrodeposits/ComposableSingletons$ManualEntryHavingTroubleSheetKt {
++	public static final field INSTANCE Lcom/stripe/android/financialconnections/features/manualentry/instantmicrodeposits/ComposableSingletons$ManualEntryHavingTroubleSheetKt;
++	public fun <init> ()V
++	public final fun getLambda$-1737227523$financial_connections_release ()Lkotlin/jvm/functions/Function2;
++	public final fun getLambda$712850959$financial_connections_release ()Lkotlin/jvm/functions/Function2;
++}
++
++public final class com/stripe/android/financialconnections/features/manualentry/instantmicrodeposits/ComposableSingletons$ManualEntrySendingMicrodepositScreenKt {
++	public static final field INSTANCE Lcom/stripe/android/financialconnections/features/manualentry/instantmicrodeposits/ComposableSingletons$ManualEntrySendingMicrodepositScreenKt;
++	public fun <init> ()V
++	public final fun getLambda$684568047$financial_connections_release ()Lkotlin/jvm/functions/Function2;
++}
++
+ public final class com/stripe/android/financialconnections/features/networkinglinkloginwarmup/ComposableSingletons$NetworkingLinkLoginWarmupScreenKt {
+ 	public static final field INSTANCE Lcom/stripe/android/financialconnections/features/networkinglinkloginwarmup/ComposableSingletons$NetworkingLinkLoginWarmupScreenKt;
+ 	public fun <init> ()V
+@@ -374,6 +387,7 @@ public final class com/stripe/android/financialconnections/navigation/Composable
+ 	public final fun getLambda$-1040114807$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$-1053306213$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$-1533051144$financial_connections_release ()Lkotlin/jvm/functions/Function3;
++	public final fun getLambda$-1648515166$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$-1823417641$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$-247343796$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$-258743460$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+@@ -387,15 +401,19 @@ public final class com/stripe/android/financialconnections/navigation/Composable
+ 	public final fun getLambda$1079878273$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$1233481887$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$1251583312$financial_connections_release ()Lkotlin/jvm/functions/Function3;
++	public final fun getLambda$1292850698$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$1350225286$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$1516541222$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$1566466455$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$1575816320$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$1970641677$financial_connections_release ()Lkotlin/jvm/functions/Function3;
++	public final fun getLambda$2050496439$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$256068251$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$528080184$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$554929450$financial_connections_release ()Lkotlin/jvm/functions/Function3;
++	public final fun getLambda$584604025$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ 	public final fun getLambda$633501636$financial_connections_release ()Lkotlin/jvm/functions/Function3;
++	public final fun getLambda$640631326$financial_connections_release ()Lkotlin/jvm/functions/Function3;
+ }
+ 
+ public final class com/stripe/android/financialconnections/navigation/bottomsheet/ComposableSingletons$BottomSheetNavigationKt {
+diff --git a/gradle.properties b/gradle.properties
+index dbd901d..4bc5af5 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -25,4 +25,4 @@ org.gradle.configuration-cache=true
+ org.gradle.configuration-cache.problems=warn
+ 
+ # Update StripeSdkVersion.VERSION_NAME when publishing a new release
+-VERSION_NAME=24.1.0
++VERSION_NAME=24.2.0
+diff --git a/identity/src/main/java/com/stripe/android/identity/IdentityVerificationSheet.kt b/identity/src/main/java/com/stripe/android/identity/IdentityVerificationSheet.kt
+index ea08355..d6b0213 100644
+--- a/identity/src/main/java/com/stripe/android/identity/IdentityVerificationSheet.kt
++++ b/identity/src/main/java/com/stripe/android/identity/IdentityVerificationSheet.kt
+@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.core.os.bundleOf
+ import androidx.fragment.app.Fragment
++import com.stripe.android.core.utils.getParcelableResultExtra
+ import kotlinx.parcelize.Parcelize
+ 
+ interface IdentityVerificationSheet {
+@@ -122,7 +123,7 @@ interface IdentityVerificationSheet {
+             internal const val EXTRA = "extra_args"
+ 
+             fun fromIntent(intent: Intent?): VerificationFlowResult {
+-                return intent?.getParcelableExtra(EXTRA)
++                return intent?.getParcelableResultExtra(EXTRA, VerificationFlowResult::class.java)
+                     ?: Failed(IllegalStateException("Failed to get VerificationFlowResult from Intent"))
+             }
+         }
+diff --git a/payments-core/build.gradle b/payments-core/build.gradle
+index 321bc4b..9853750 100644
+--- a/payments-core/build.gradle
++++ b/payments-core/build.gradle
+@@ -81,6 +81,7 @@ dependencies {
+     androidTestImplementation testLibs.kotlin.coroutines
+     androidTestImplementation testLibs.kotlin.junit
+     androidTestImplementation testLibs.truth
++    androidTestImplementation testLibs.turbine
+ 
+     androidTestUtil testLibs.testOrchestrator
+ }
+diff --git a/paymentsheet/api/paymentsheet.api b/paymentsheet/api/paymentsheet.api
+index 7670e02..d0b4613 100644
+--- a/paymentsheet/api/paymentsheet.api
++++ b/paymentsheet/api/paymentsheet.api
+@@ -1890,6 +1890,12 @@ public abstract interface class com/stripe/android/paymentelement/WalletButtonsV
+ 	public abstract fun onWalletButtonClick (Ljava/lang/String;)Z
+ }
+ 
++public final class com/stripe/android/paymentelement/embedded/linkinline/ComposableSingletons$EmbeddedLinkInlineVerificationCardKt {
++	public static final field INSTANCE Lcom/stripe/android/paymentelement/embedded/linkinline/ComposableSingletons$EmbeddedLinkInlineVerificationCardKt;
++	public fun <init> ()V
++	public final fun getLambda$-1916443898$paymentsheet_release ()Lkotlin/jvm/functions/Function2;
++}
++
+ public final class com/stripe/android/paymentsheet/BuildConfig {
+ 	public static final field BUILD_TYPE Ljava/lang/String;
+ 	public static final field DEBUG Z
+diff --git a/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt b/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt
+index a972dae..6574de1 100644
+--- a/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt
++++ b/paymentsheet/src/main/java/com/stripe/android/checkout/CheckoutElementsController.kt
+@@ -828,7 +828,8 @@ class CheckoutElementsController @Inject internal constructor(
+              */
+             val minorUnitsAmount: Long,
+             /**
+-             * The display name of the discount.
++             * The display name of the discount. Empty when the discount has neither a coupon name nor a
++             * promotion code.
+              */
+             val displayName: String,
+             /**
+diff --git a/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt b/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt
+index aaac17a..cc9f1b6 100644
+--- a/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt
++++ b/paymentsheet/src/main/java/com/stripe/android/paymentsheet/PaymentSheetContract.kt
+@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContract
+ import androidx.annotation.ColorInt
+ import androidx.annotation.VisibleForTesting
+ import androidx.core.os.bundleOf
++import com.stripe.android.core.utils.getParcelableResultExtra
+ import com.stripe.android.paymentsheet.state.PaymentElementLoader
+ import com.stripe.android.view.ActivityStarter
+ import kotlinx.parcelize.Parcelize
+@@ -25,8 +26,7 @@ internal class PaymentSheetContract :
+         resultCode: Int,
+         intent: Intent?
+     ): PaymentSheetResult {
+-        @Suppress("DEPRECATION")
+-        val paymentResult = intent?.getParcelableExtra<Result>(EXTRA_RESULT)?.paymentSheetResult
++        val paymentResult = intent?.getParcelableResultExtra(EXTRA_RESULT, Result::class.java)?.paymentSheetResult
+         return paymentResult ?: PaymentSheetResult.Failed(
+             IllegalArgumentException("Failed to retrieve a PaymentSheetResult.")
+         )
+diff --git a/stripecardscan/src/main/java/com/stripe/android/stripecardscan/cardscan/CardScanSheet.kt b/stripecardscan/src/main/java/com/stripe/android/stripecardscan/cardscan/CardScanSheet.kt
+index 06c87b0..87cdb80 100644
+--- a/stripecardscan/src/main/java/com/stripe/android/stripecardscan/cardscan/CardScanSheet.kt
++++ b/stripecardscan/src/main/java/com/stripe/android/stripecardscan/cardscan/CardScanSheet.kt
+@@ -11,6 +11,7 @@ import androidx.annotation.RestrictTo
+ import androidx.fragment.app.Fragment
+ import com.google.android.gms.common.ConnectionResult
+ import com.google.android.gms.common.GoogleApiAvailability
++import com.stripe.android.core.utils.getParcelableResultExtra
+ import com.stripe.android.stripecardscan.cardscan.exception.UnknownScanException
+ import com.stripe.android.stripecardscan.payment.card.ScannedCard
+ import com.stripe.android.stripecardscan.scanui.CancellationReason
+@@ -119,7 +120,7 @@ class CardScanSheet private constructor() {
+                 .putExtra(INTENT_PARAM_REQUEST, input)
+ 
+         private fun parseResult(intent: Intent?): CardScanSheetResult =
+-            intent?.getParcelableExtra(INTENT_PARAM_RESULT)
++            intent?.getParcelableResultExtra(INTENT_PARAM_RESULT, CardScanSheetResult::class.java)
+                 ?: CardScanSheetResult.Failed(
+                     UnknownScanException("No data in the result intent")
+                 )
