@@ -114,6 +114,10 @@ Stripe fixed mobile-reader retries carrying over a previous tip when tipping was
 
 For `stripeterminal@6.0.0`, explicitly set `CaptureMethod.Manual` for on-receipt tipping: the client creation builder now defaults to `AutomaticAsync`. Do not copy the Java event example's unconditional capture call into an automatic-capture flow. Retain existing eligibility/overcapture checks and inspect payment state before backend capture. See [[source-github-stripe-terminal-android]] and [[changelog-github-stripe-terminal-android]].
 
+## Android 6.1.0 WisePad 3 fix
+
+With tipping enabled, starting `collectPaymentMethod` while the previous sale's card remained inserted could crash the reader. Stripe reports this fixed in 6.1.0. Test two consecutive sales with delayed card removal. This is separate from the iOS retry issue and does not change manual capture requirements for receipt tips. See [[source-github-stripe-terminal-android]].
+
 ## Constraints
 
 - **One method per PaymentIntent**: once on-reader tipping is applied to a `PaymentIntent`, on-receipt tipping cannot be used on the same `PaymentIntent`

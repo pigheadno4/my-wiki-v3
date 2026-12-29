@@ -111,6 +111,10 @@ stripe.paymentIntents.create({
 
 The [[stripe-terminal]] 6.2.0 example accepts the client secret for a backend-created Intent, calls `retrievePaymentIntent(clientSecret:)` and uses that Intent's amount and capture method. It skips local creation and proceeds to processing or separate collection and confirmation. This is a new example path, not a new retrieval API. See [[source-github-stripe-terminal-ios]].
 
+### Terminal Android 6.2.0 payment data
+
+Pass `AmountDetailsParameters` at creation and inspect `amountDetails.lineItems` on the created or retrieved Intent. The inline list can be incomplete; see [[stripe-payment-line-items]]. The Android model now documents nullable `hooks` and `paymentDetails`. These declarations alone do not establish which account features are enabled. See [[source-github-stripe-terminal-android#PaymentIntent items and error handling]].
+
 ## Save Payment Method
 
 ```js

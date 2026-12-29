@@ -2,9 +2,11 @@
 title: "GitHub: stripe/stripe-terminal-android"
 type: source
 date_ingested: 2026-08-31
-date_updated: 2026-10-26
+date_updated: 2026-12-30
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/manifest.json"
+  - "github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/manifest.json"
   - "github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/manifest.json"
   - "github/stripe/stripe-terminal-android/snapshots/2026-10-26-abb16f5/manifest.json"
   - "github/stripe/stripe-terminal-android/snapshots/2026-10-26-846d401/manifest.json"
@@ -23,7 +25,7 @@ Repository: <https://github.com/stripe/stripe-terminal-android>
 ## Evidence Boundary
 
 - Stripe states that the SDK implementation is proprietary and closed source. The retained generated API documentation defines the public contract, while the example applications show integration patterns rather than internal runtime behavior.
-- The initial v5 capsule retains 447 files and assigned 88 evidence paths. The v6 capsule retains 450 files; its approved full assignment expands to 94 paths. Tests and proprietary implementation source are not evidence here. The focused-reading exception is documented per release below.
+- The initial v5 capsule retains 447 files and assigned 88 evidence paths. The 6.0.0 capsule retains 450 files; its approved full assignment expands to 94 paths. Tests and proprietary implementation source are not evidence here. The focused-reading exception is documented per release below.
 - API presence does not prove merchant eligibility, country or currency availability, preview access, device certification, reader firmware compatibility, or account configuration.
 - SDK callbacks do not independently prove capture, settlement, or fulfillment. Manual-capture integrations must notify their backend to capture and reconcile authoritative server-side state.
 
@@ -31,7 +33,7 @@ Repository: <https://github.com/stripe/stripe-terminal-android>
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `com.stripe:stripeterminal` v6 | `6.0.0` | `0829be9e77842bc12a6ba56d64fd152b53506025` | Approved additive full; all v5 history preserved |
+| `com.stripe:stripeterminal` v6 | `6.2.0` | `523074fa8dd5108c074054331800e9396ab1b156` | Full additive, including five API supplements; 6.1.0 and earlier history preserved |
 | `com.stripe:stripeterminal` v5 | `5.8.2` | `abb16f502cbe0fcc82f673c246c86c883a5c2fdc` | Approved delta; 5.8.0/5.8.1 preserved |
 
 This table reports wiki ingest progress, not the latest release published upstream.
@@ -235,15 +237,86 @@ Under `raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/fi
 - `docs/external/com.stripe.stripeterminal.external.callable/-tap-to-pay-reader-listener/on-update-requirements-available.html:76`: "It does not install an update, change the reader connection state, or block payment acceptance."
 - `Example/javaapp/src/main/java/com/stripe/example/javaapp/fragment/event/EventFragment.java:142`: `ApiClient.capturePaymentIntent(paymentIntentId);` (inside successful callback, without a capture-state guard).
 
+## stripeterminal@6.1.0 (2026-12-01)
+
+Delta from `6.0.0` at `0829be9` to `v6.1.0` at `2258aaa89a69686fc3f4429dc8ac4687147d3547`, ingested 2026-12-29. Focused review covered 65 assigned paths including two supplemental API documents. Of 450 retained files, 105 are unchanged; 340 differ only in the displayed SDK version. The remaining five are the changelog, README, two example builds and shared Gradle settings. The fix is reported by Stripe, not reproduced against a binary or device.
+
+### WisePad 3 and example upgrades
+
+- The release fixes a WisePad 3 crash when the next `collectPaymentMethod` starts with tipping enabled and a card still “inserted from the previous transaction” (CHANGELOG.md:11-12). Test a second sale before removing the first card. This is not a change to tip calculation, capture mode or payment eligibility.
+- Align the reader SDK or the Tap to Pay and core dependencies at 6.1.0. The Kotlin app also aligns `stripeterminal-ktx`. The example's Android Kotlin plugin changes from 1.9.25 to 2.3.0 (Example/settings.gradle.kts:18); this is not the Kotlin dependency version from the 6.0.0 SDK notes or a new device minimum.
+- The same cumulative changelog adds JCB in Japan for Tap to Pay on Android **under 5.8.0** (lines 105, 139). Do not date that support to 6.1.0 or interpret the country mention as exclusive. Removing empty 6.0.0 headings is not a feature removal.
+
+### Line-item models before the release announcement
+
+Both supplemental pages identify themselves as 6.1.0. `AmountDetailsParameters.lineItemsParametersList` documents “at most 200 line items” (line 126). Arithmetic validation is enforced by default. Setting `enforceArithmeticValidation` to false surfaces errors through `AmountDetails.error` and withholds invalid item data from card networks.
+
+`LineItemList.data` returns “up to ten inline items” (line 111). When `hasMore` is true, request the rest on the backend; the SDK does not paginate this list. The tagged API models document the contract, but the 6.1.0 release note only identifies the reader crash fix. These pages alone do not establish production processing in 6.1.0.
+
+## stripeterminal@6.2.0 (2026-12-11)
+
+Full additive ingest on 2026-12-30 from `6.1.0` (`2258aaa`) to `v6.2.0` (`523074fa8dd5108c074054331800e9396ab1b156`). Focused reading covered the effective 100-path assignment, including five exact-SHA supplements. Of 453 retained files, 3 were added, 346 modified and 104 unchanged. Of the 349 differences, 332 are SDK version labels only. The other changes span six authored files and eleven API pages. These are public contracts, sample code and Stripe's reported fixes; no proprietary runtime, transaction or reader was tested.
+
+### Reader events and Bluetooth discovery
+
+- `InternetReaderListener` now extends `ReaderListenable`. For smart readers, implement `onReportReaderEvent` for `CARD_INSERTED` and `CARD_REMOVED`. Stripe specifies "reader software version `2.48` or later" (CHANGELOG.md:22). No initial event is sent for an empty slot. A restored connection reports only a change made while disconnected. A slot event is not authorization, and silence does not prove the slot is empty.
+- Both examples distinguish coarse location for SDK reporting from Bluetooth scanning (DiscoveryFragment.java:240-254; DiscoveryFragment.kt:200-214). They additionally request `ACCESS_FINE_LOCATION` for scans on Android 11 or earlier, or `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT` on Android 12+. Neither checked-in app manifest declares fine location. Inspect the **merged** manifest and test discovery on both OS families; the source alone does not prove a runtime failure.
+- The README still targets API 26+. Use `stripeterminal:6.2.0` or the matching `stripeterminal-taptopay` and `stripeterminal-core` pair. The Kotlin example matches `stripeterminal-ktx`. Both examples add JUnit 4.13.2 for tests only. The Android support table still ends at v5; do not infer a v6 hard-block date from it.
+
+### PaymentIntent items and error handling
+
+- Stripe now explicitly documents `AmountDetailsParameters` at creation and `PaymentIntent.amountDetails.lineItems` on creation or retrieval (CHANGELOG.md:11-12). The two 6.1.0 model pages above predate this announcement. The 6.2.0 supplements confirm up to 200 submitted items and up to 10 inline in `LineItemList.data`. If `hasMore`, fetch additional pages on the backend. This data is separate from the reader's cart display.
+- An arithmetic error fails with HTTP 400 if `enforceArithmeticValidation` is omitted or true. With false, inspect the response for errors even on success. Invalid card item data is not sent to networks. This is distinct from `ApiError.declinedLineItems`, which can identify items affected by a local fleet restriction or issuer decline.
+- The public PaymentIntent model adds nullable `hooks` (persisted configuration supplied via `PaymentIntentHooksParameters`) and `paymentDetails`. The `@EncodeDefault` annotation on `paymentMethodTypes` does not by itself establish new method support. For Greek AADE, the reader reference now documents `{deviceType}_{readerId}` for the provider signature rather than the prior serial-number formula. The identifier is null if an input is unavailable.
+- If a Stripe API response lacks a message, `TerminalException.errorMessage` now includes the HTTP status and request ID. Keep branching on the error code and `apiError`, which do not change. After an earlier setup attempt, `cancelSetupIntent` no longer reports a decoding failure for an already successful cancellation.
+
+### Surcharge consent on readers and Tap to Pay
+
+Build `SurchargeConfiguration` only for a positive amount. With `ConfirmPaymentIntentConfiguration.surcharge` and `SurchargeConsentCollection.ENABLED`, a supported simulated reader without a consent screen reads `SimulatorConfiguration.simulatedSurchargeConsentResult` when confirmation runs. Exercise acceptance, decline and timeout on simulated S700, WisePOS E and WisePad 3 readers.
+
+"Simulated Tap to Pay ignores it and shows the consent screen." (simulated-surcharge-consent-result.html:76.) Test the notice at collection and the separate sliding consent screen at confirmation. Canceling `confirmPaymentIntent` now dismisses it. Smart-reader consent timeouts now return `CARD_READ_TIMED_OUT`, not `CANCELED`. Other reader errors such as `CARD_REMOVED` retain their codes instead of becoming `UNEXPECTED_SDK_ERROR`.
+
+### Refunds and private previews
+
+- `Terminal.confirmRefund(parameters, callback)` extends to **Apps on Devices**. The 6.0.0 preview already covered mobile readers, Tap to Pay and Internet readers. Build `ConfirmRefundParameters.Builder(paymentIntentId, clientSecret)` for the original payment. Optional inputs include amount in minor units, reason, metadata, instructions email and Connect-only `refundApplicationFee` and `reverseTransfer`.
+- This flow does not recollect a payment method. Wait for the callback, check `Refund.status` for `requires_action` and display `nextAction` instructions. On failure without a Refund, reconcile the unknown outcome on the backend before retrying. Use `processRefund` when in-person presentation is required, for example Interac Debit.
+- Alipay+ and money services are separate **private previews**. The latter covers account funding and debt repayment with sender and beneficiary details at Intent creation. Verify access before enabling any preview.
+
+### Android and iOS at 6.2.0
+
+Compare with [[source-github-stripe-terminal-ios#StripeTerminal@6.2.0 (2026-12-07)]] and [[changelog-github-stripe-terminal-ios]]. These are version-specific changes, not a claim that the other SDK lacks a feature.
+
+| Area | Android 6.2.0 | iOS 6.2.0 |
+| --- | --- | --- |
+| Reader connectivity | Card-slot events on smart readers with software 2.48+; sample Bluetooth permission changes. | Fixes hung Bluetooth connections, reader-switch failures and stale state after disconnection. |
+| Offline payments | No new offline path. The Kotlin forwarding listener emits a capture candidate only for `REQUIRES_CAPTURE` with no upload pending. | Tap to Pay fixes address stale amounts after cancellation, reconnect and failures reported despite local storage. Reconcile before creating another sale. |
+| Refunds | No-recollection preview expands to Apps on Devices. | Late or failed refund confirmations no longer clear another active transaction. The existing linked refund still needs reader authentication. |
+| Line items | Creation and retrieval documented; 200 submitted, 10 inline, backend pagination. | Same limits. The demo also retrieves a backend-created Intent by client secret. |
+| Surcharge | Simulated Tap to Pay requires UI interaction; supported simulated hardware can use a preset. | Preset responses without a consent screen; migrate to `consent` and `setSurcharge:`. The 94-character collection and 220-character consent limits are iOS evidence, not established here for Android. |
+
+**Offline eligibility:** [[source-stripe-terminal-select-reader]] distinguishes physical readers from phone-only Tap to Pay. Stripe's [offline guide](https://docs.stripe.com/terminal/features/operate-offline/overview?reader-type=tap-to-pay) (checked 2026-12-29) excludes Tap to Pay on Android and limits iPhone offline use to US private preview. A simulator setting is not live eligibility.
+
+> [!warning] Contradiction
+> The 6.2.0 tag dates 6.1.0 to November 30 (CHANGELOG.md:45). The 6.1.0 tag and GitHub release record give December 1. Retain December 1 as the publication date and keep the WisePad 3 fix under 6.1.0. See [[changelog-github-stripe-terminal-android]].
+
 ## Related
 
 - Company: [[stripe]]
 - Concept: [[stripe-terminal]]
-- Affected concepts: [[stripe-terminal-save-payment-details]], [[stripe-terminal-refunds]], [[stripe-terminal-tipping]], [[stripe-terminal-incremental-authorizations]], [[stripe-terminal-extended-authorizations]]
+- Affected concepts: [[stripe-terminal-save-payment-details]], [[stripe-terminal-refunds]], [[stripe-terminal-tipping]], [[stripe-terminal-incremental-authorizations]], [[stripe-terminal-extended-authorizations]], [[stripe-payment-line-items]], [[stripe-terminal-apps-on-devices]], [[stripe-surcharge]], [[stripe-payment-intents]]
 - iOS counterpart: [[source-github-stripe-terminal-ios]]
 - History: [[changelog-github-stripe-terminal-android]]
 
 ## Raw Sources
+
+- [6.2.0 snapshot](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/manifest.json), [release](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.2.0/2026-12-29/manifest.json), [release notes](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.2.0/2026-12-29/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.1.0--6.2.0/comparison.json), [patch](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.1.0--6.2.0/diff.patch), [tagged changelog](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/CHANGELOG.md).
+- [6.2.0 evidence attachment](tracking/github/repos/stripe/stripe-terminal-android/evidence-attachments/github-9917fa74b745f26768f1/attachment.json), [supplement manifest](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/manifest.json), [AmountDetailsParameters](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-amount-details-parameters/index.html), [ConfirmRefundParameters](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-confirm-refund-parameters/index.html), [LineItemList](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-line-item-list/index.html), [Simulated consent](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-simulator-configuration/simulated-surcharge-consent-result.html), [SurchargeConfiguration.Builder](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-surcharge-configuration/-builder/index.html).
+- 6.2.0 builds and reader setup: [README](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/README.md), [Gradle settings](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/settings.gradle.kts), [Java example build](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/javaapp/build.gradle.kts), [Kotlin example build](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/kotlinapp/build.gradle.kts), [Java discovery](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/javaapp/src/main/java/com/stripe/example/javaapp/fragment/discovery/DiscoveryFragment.java), [Java manifest](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/javaapp/src/main/AndroidManifest.xml), [Kotlin discovery](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/kotlinapp/src/main/java/com/stripe/example/fragment/discovery/DiscoveryFragment.kt), [Kotlin manifest](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/kotlinapp/src/main/AndroidManifest.xml), [Kotlin offline forwarding](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/kotlinapp/src/main/java/com/stripe/example/TerminalOfflineListener.kt), [support schedule](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/SUPPORT.md).
+- 6.2.0 API contracts: [InternetReaderListener](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/external/com.stripe.stripeterminal.external.callable/-internet-reader-listener/index.html), [PaymentIntent](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/external/com.stripe.stripeterminal.external.models/-payment-intent/index.html), [hooks](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/external/com.stripe.stripeterminal.external.models/-payment-intent/hooks.html), [payment details](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/external/com.stripe.stripeterminal.external.models/-payment-intent/payment-details.html), [payment method types](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/external/com.stripe.stripeterminal.external.models/-payment-intent/payment-method-types.html), [declined items](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/external/com.stripe.stripeterminal.external.api/-api-error/declined-line-items.html), [AADE ID](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/external/com.stripe.stripeterminal.external.models/-reader/aade-terminal-id.html), [confirmRefund](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/core/com.stripe.stripeterminal/-terminal/confirm-refund.html), [processRefund](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/core/com.stripe.stripeterminal/-terminal/process-refund.html), [cancelSetupIntent](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/docs/core/com.stripe.stripeterminal/-terminal/cancel-setup-intent.html).
+
+- [6.1.0 snapshot](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/manifest.json), [release](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.1.0/2026-12-29/manifest.json), [release notes](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.1.0/2026-12-29/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.0.0--6.1.0/comparison.json), [patch](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.0.0--6.1.0/diff.patch), [tagged changelog](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/CHANGELOG.md).
+- 6.1.0 build and integration: [README](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/README.md), [Gradle settings](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/Example/settings.gradle.kts), [Java example build](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/Example/javaapp/build.gradle.kts), [Kotlin example build](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/Example/kotlinapp/build.gradle.kts).
+- [6.1.0 evidence attachment](tracking/github/repos/stripe/stripe-terminal-android/evidence-attachments/github-3c601720cdeb41ecdc25/attachment.json), [supplement manifest](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-2258aaa-d4c6dc51/manifest.json), [AmountDetailsParameters](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-2258aaa-d4c6dc51/files/docs/external/com.stripe.stripeterminal.external.models/-amount-details-parameters/index.html), [LineItemList](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-2258aaa-d4c6dc51/files/docs/external/com.stripe.stripeterminal.external.models/-line-item-list/index.html).
 
 - [6.0.0 snapshot](raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/manifest.json), [release](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.0.0/2026-10-26/manifest.json), [release body](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.0.0/2026-10-26/release-notes.md), [exact changelog](raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/files/CHANGELOG.md), and [5.8.2 to 6.0.0 comparison](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/5.8.2--6.0.0/comparison.json).
 - [v6 README](raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/files/README.md), [build requirements](raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/files/Example/build.gradle.kts), [Java event example](raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/files/Example/javaapp/src/main/java/com/stripe/example/javaapp/fragment/event/EventFragment.java), [Kotlin event example](raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/files/Example/kotlinapp/src/main/java/com/stripe/example/fragment/event/EventFragment.kt), [Kotlin processing](raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/files/Example/kotlinapp/src/main/java/com/stripe/example/viewmodel/EventViewModel.kt), and [Kotlin in-memory ledger](raw/github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/files/Example/kotlinapp/src/main/java/com/stripe/example/TerminalRepository.kt).

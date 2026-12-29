@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-30] ingest | Stripe Terminal Android 6.2.0
+
+Full additive: five supplements, reader and checkout changes, and comparison with iOS 6.2.0. See [[stripe-log]] and [[source-github-stripe-terminal-android]].
+
+## [2026-12-29] ingest | Stripe Terminal Android 6.1.0
+
+Delta: WisePad 3 tipping fix and two supplemental API references. See [[stripe-log]] and [[source-github-stripe-terminal-android]].
+
 ## [2026-12-29] ingest | Stripe Terminal iOS 6.2.0
 
 Full additive: line items, existing PaymentIntents, surcharge validation and reader recovery. See [[stripe-log]] and [[source-github-stripe-terminal-ios]].

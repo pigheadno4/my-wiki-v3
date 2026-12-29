@@ -92,6 +92,10 @@ Stripe fixed a blocked confirmation retry after an unknown network outcome. If t
 
 The v6 cumulative changelog also clarifies an older Tap to Pay `generated_card` bug affecting 5.4.0–5.6.0, fixed in 5.7.0. These retrospective notes are not a new v6 fix and do not change the existing CNP/customer-attachment boundaries. See [[source-github-stripe-terminal-android]] and [[changelog-github-stripe-terminal-android]].
 
+## Android 6.2.0 cancellation after a setup attempt
+
+A previous attempt, such as a declined confirmation, could make `cancelSetupIntent` report `STRIPE_API_RESPONSE_DECODING_ERROR` even though Stripe had canceled the SetupIntent. Android 6.2.0 fixes that false failure. On affected versions, check the existing Intent's status before retrying. This is different from the iOS confirmation retry fix and does not change saving consent. See [[source-github-stripe-terminal-android]].
+
 ## Charging a Saved PaymentMethod
 
 - Set `off_session: true` when charging outside the checkout flow — causes PaymentIntent to error if customer authentication is required

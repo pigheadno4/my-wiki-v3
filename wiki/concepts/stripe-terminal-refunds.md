@@ -75,6 +75,12 @@ For `stripeterminal@6.0.0`, use `ProcessRefundParameters` (including `ByChargeId
 
 Reader-originated `CANCELED_BY_READER` differs from SDK `CANCELED`; neither an operation-cancel callback nor the v6 automatic-async default proves a PaymentIntent is still cancelable before capture. Inspect its state. See [[source-github-stripe-terminal-android]] and [[changelog-github-stripe-terminal-android]].
 
+## Android 6.2.0 Apps on Devices
+
+The private-preview `confirmRefund` now extends to [[stripe-terminal-apps-on-devices]]. This is the existing no-recollection flow, not a replacement for `processRefund` when the card must be presented. Start with `ConfirmRefundParameters.Builder(paymentIntentId, clientSecret)` for the original payment. Optional inputs include amount in minor units, reason, metadata, instructions email and Connect-only fee refund or transfer reversal.
+
+Check the returned Refund for `requires_action` and `nextAction`. Wait for the callback; if it fails without a Refund, check the backend before trying again. The iOS 6.2.0 fix above concerns late results affecting another transaction, not this Android expansion. See [[source-github-stripe-terminal-android#Refunds and private previews]].
+
 ## Reconciliation
 
 Stripe recommends reconciling payments daily on your backend to catch unintended authorizations and uncollected funds.

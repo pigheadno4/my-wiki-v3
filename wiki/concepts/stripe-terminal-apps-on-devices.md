@@ -77,6 +77,10 @@ Call `TerminalApplicationDelegate.onCreate(this)` in `Application.onCreate()`.
 
 **Discovery**: `AppsOnDevicesDiscoveryConfiguration` (Android) / `discoveryMethod: 'appsOnDevices'` (React Native). Discovered list contains exactly one reader.
 
+### Android 6.2.0 linked refunds
+
+With separate **private-preview** access, `Terminal.confirmRefund` now accepts the original PaymentIntent ID and client secret through `ConfirmRefundParameters` without collecting another payment method. Check the result for further customer action. Apps on Devices enablement alone does not establish access or React Native support. See [[stripe-terminal-refunds]] and [[source-github-stripe-terminal-android]].
+
 ## Transition Animations
 
 When a payment starts, the Stripe Reader app takes the foreground. Custom transition animations require reader software 2.42 or later per the 2026-11-07 guide. On Android, configure the transition via `appTransitionAnimation` in `AppsOnDevicesConnectionConfiguration`.

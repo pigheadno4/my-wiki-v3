@@ -2,9 +2,11 @@
 title: "GitHub changelog: stripe/stripe-terminal-android"
 type: source
 date_ingested: 2026-08-31
-date_updated: 2026-10-26
+date_updated: 2026-12-30
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/manifest.json"
+  - "github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/manifest.json"
   - "github/stripe/stripe-terminal-android/snapshots/2026-10-26-0829be9/manifest.json"
   - "github/stripe/stripe-terminal-android/snapshots/2026-10-26-abb16f5/manifest.json"
   - "github/stripe/stripe-terminal-android/snapshots/2026-10-26-846d401/manifest.json"
@@ -15,6 +17,35 @@ tags: [stripe, terminal, android, kotlin, java, sdk, changelog, github-repositor
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-terminal-android`. Durable architecture and integration knowledge belongs in [[source-github-stripe-terminal-android]]; this page records package-qualified changes and migration impact.
+
+## stripeterminal@6.2.0 (2026-12-11)
+
+`stripeterminal@6.1.0` (`2258aaa`) -> `stripeterminal@6.2.0` (`523074fa8dd5108c074054331800e9396ab1b156`), full additive ingest 2026-12-30 with focused reading and five supplements. 3 added, 346 modified (332 version-only), 104 unchanged.
+
+- **Reader integration:** test Bluetooth permissions on both sides of Android 12. Gate smart-reader card-slot events on software 2.48+. Do not treat card removal as proof of payment.
+- **Checkout:** line-item creation and retrieval are explicit in this release. Test arithmetic errors, 200-item input, 10-item inline responses and backend pagination. Check fleet declines separately. The AADE reference uses reader ID rather than serial number.
+- **Consent:** exercise simulated reader responses and the Android Tap to Pay screen separately. Handle `CARD_READ_TIMED_OUT` and reader-specific errors, and verify that cancellation closes the screen.
+- **Recovery and access:** previous setup attempts no longer cause false cancellation failures. Empty API messages now include status and request ID. Apps on Devices linked refunds, Alipay+ and money services require private-preview access. Reconcile an unknown refund result before retrying.
+- **Updated sections:** [[source-github-stripe-terminal-android#Reader events and Bluetooth discovery]], [[source-github-stripe-terminal-android#PaymentIntent items and error handling]], [[source-github-stripe-terminal-android#Android and iOS at 6.2.0]], [[stripe-terminal-refunds]] and [[stripe-surcharge]]. No new Android Tap to Pay offline support.
+
+> [!warning] Contradiction
+> The 6.2.0 changelog labels the previous release November 30. The tagged 6.1.0 changelog and GitHub publication record below agree on December 1; keep the original entry. See [[source-github-stripe-terminal-android#stripeterminal@6.2.0 (2026-12-11)]].
+
+**Evidence:** [6.2.0 snapshot](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/manifest.json), [release](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.2.0/2026-12-29/manifest.json), [release notes](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.2.0/2026-12-29/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.1.0--6.2.0/comparison.json), [patch](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.1.0--6.2.0/diff.patch), [tagged changelog](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/CHANGELOG.md), [README](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/README.md), [Gradle settings](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/settings.gradle.kts), [Java example build](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/javaapp/build.gradle.kts), [Kotlin example build](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/files/Example/kotlinapp/build.gradle.kts).
+
+**Supplements:** [6.2.0 evidence attachment](tracking/github/repos/stripe/stripe-terminal-android/evidence-attachments/github-9917fa74b745f26768f1/attachment.json), [supplement manifest](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/manifest.json), [AmountDetailsParameters](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-amount-details-parameters/index.html), [ConfirmRefundParameters](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-confirm-refund-parameters/index.html), [LineItemList](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-line-item-list/index.html), [Simulated consent](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-simulator-configuration/simulated-surcharge-consent-result.html), [SurchargeConfiguration.Builder](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-523074f-df137f27/files/docs/external/com.stripe.stripeterminal.external.models/-surcharge-configuration/-builder/index.html).
+
+## stripeterminal@6.1.0 (2026-12-01)
+
+`stripeterminal@6.0.0` -> `stripeterminal@6.1.0` (`2258aaa89a69686fc3f4429dc8ac4687147d3547`), delta ingested 2026-12-29 with two supplements. 345 modified files, including 340 version-only API pages; 105 unchanged.
+
+- Stripe fixed a WisePad 3 crash on a subsequent collection with tipping enabled and the previous card still inserted. Test consecutive sales. The examples move to 6.1.0 and the Kotlin Android plugin to 2.3.0.
+- The tagged models describe submitting 200 items, returning 10 inline and paging via the backend. Do not infer runtime availability solely from generated types. A historical Japan JCB note belongs to 5.8.0.
+- Updated [[source-github-stripe-terminal-android#WisePad 3 and example upgrades]], [[stripe-terminal-tipping]] and [[stripe-payment-line-items]]. Earlier versions remain intact.
+
+**Evidence:** [6.1.0 snapshot](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/manifest.json), [release](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.1.0/2026-12-29/manifest.json), [release notes](raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.1.0/2026-12-29/release-notes.md), [comparison](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.0.0--6.1.0/comparison.json), [patch](tracking/github/repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.0.0--6.1.0/diff.patch), [tagged changelog](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/CHANGELOG.md), [README](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/README.md), [Gradle settings](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/Example/settings.gradle.kts), [Java example build](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/Example/javaapp/build.gradle.kts), [Kotlin example build](raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/files/Example/kotlinapp/build.gradle.kts).
+
+**Supplements:** [6.1.0 evidence attachment](tracking/github/repos/stripe/stripe-terminal-android/evidence-attachments/github-3c601720cdeb41ecdc25/attachment.json), [supplement manifest](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-2258aaa-d4c6dc51/manifest.json), [AmountDetailsParameters](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-2258aaa-d4c6dc51/files/docs/external/com.stripe.stripeterminal.external.models/-amount-details-parameters/index.html), [LineItemList](raw/github/stripe/stripe-terminal-android/supplements/2026-12-29-2258aaa-d4c6dc51/files/docs/external/com.stripe.stripeterminal.external.models/-line-item-list/index.html).
 
 ## `stripeterminal@6.0.0` - Change Set `0829be9` (2026-10-07)
 

@@ -60,6 +60,12 @@ This reader flow is separate from the web examples above. Use `consent`, `setCon
 
 Enable `updatePaymentIntent` at collection for a collection notice or a confirmation surcharge. With a positive amount and consent enabled, simulated readers can accept, decline or time out. This tests the response, not account or reader eligibility. See [[source-github-stripe-terminal-ios]].
 
+## Terminal Android 6.2.0 consent
+
+`SurchargeConfiguration.Builder(amount)` requires a positive amount. With `SurchargeConsentCollection.ENABLED`, a supported simulated reader that does not display consent reads `SimulatorConfiguration.simulatedSurchargeConsentResult` **at confirmation**. Exercise acceptance, decline and timeout with simulated S700, WisePOS E and WisePad 3 readers.
+
+Simulated Tap to Pay on Android ignores this preset. It shows `surchargeNotice` during collection and the consent screen at confirmation. Canceling confirmation now closes the screen. On smart readers, handle `CARD_READ_TIMED_OUT` separately from `CANCELED` and preserve reader errors such as `CARD_REMOVED`. The iOS notice limits above are not established for Android by these files. See [[source-github-stripe-terminal-android#Surcharge consent on readers and Tap to Pay]].
+
 ## Sources
 
 - [[source-stripe-surcharge]] — availability table, enforce_validation, API examples, refund rules, compatibility, migration from private preview

@@ -53,7 +53,7 @@ The April 2026 landing page lists five paths. The November 2026 capture adds Str
 | --- | --- | --- | --- |
 | JavaScript SDK v1 | Web / browser-based POS | v1 | Load from `js.stripe.com` only; Chrome 142+ needs local network permission; same-network + local DNS required |
 | iOS SDK | Native iOS | 6.2.0; earlier v5/v6 history retained | iOS 16+ package; simulated Tap to Pay iOS 16.7+; SPM, `Terminal.initWithTokenProvider` and location |
-| Android SDK | Native Android | 6.0.0 additive full; v5 history retained | API 26+; compile SDK 35+ per v6 note; lifecycle delegate; matched Tap to Pay artifacts |
+| Android SDK | Native Android | 6.2.0; earlier v5/v6 history retained | API 26+; compile SDK 35+ per v6 note; lifecycle delegate; matched Tap to Pay artifacts |
 | React Native SDK | Cross-platform mobile | latest (public preview) | `requestNeededAndroidPermissions` helper; Android 12+ needs `exported=true` |
 
 A server-driven API is also available for any backend regardless of platform.
@@ -96,6 +96,21 @@ The SDK implementation is proprietary. Generated API docs and open Java/Kotlin e
 > The Android v6 release says the client builder defaults to automatic-async capture, but retained `confirmPaymentIntent` docs still unconditionally describe authorization followed by mandatory backend capture, and the PaymentIntent capture-property text lists only automatic/manual. Treat the old description as manual-flow guidance, not the complete v6 default contract. Select capture explicitly and reconcile status; [[source-github-stripe-terminal-android]] records the reciprocal warning and exact evidence.
 
 The v6 raw changelog retrospectively identifies 5.4.0–5.6.0 as affected by missing `generated_card`, fixed in 5.7.0; this is historical clarification, not a new v6 fix. No iOS-only MSI/Swish or SPM policy is inferred for Android. See [[source-github-stripe-terminal-android]] and [[changelog-github-stripe-terminal-android]].
+
+### Android 6.1.0 reader fix
+
+Stripe fixed a WisePad 3 crash when `collectPaymentMethod` starts with tipping enabled and the previous card still inserted. Test back-to-back sales in that state; this does not change tipping eligibility or the capture default. See [[stripe-terminal-tipping]].
+
+The tagged API reference already describes [[stripe-payment-line-items]]; declarations alone do not prove live processing. The changelog also backfills JCB for Tap to Pay on Android in Japan under **5.8.0**, not as a 6.1.0 launch. See [[source-github-stripe-terminal-android]].
+
+### Android 6.2.0 checkout and readers
+
+- The Java and Kotlin examples still use coarse location for SDK reporting. Bluetooth scans additionally request fine location through Android 11, or `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT` on Android 12+. Check the merged manifest: neither app's own manifest lists fine location.
+- `InternetReaderListener.onReportReaderEvent` reports card insertion/removal on smart reader software **2.48+**. An empty slot at connection emits nothing. Reconnection only reports a change while disconnected. These are slot events, not payment results.
+- Stripe now documents creating and reading [[stripe-payment-line-items]] on a PaymentIntent. The [[stripe-terminal-apps-on-devices]] refund extension, Alipay+ and money services are **private previews**. See [[stripe-terminal-refunds]] and [[stripe-terminal-save-payment-details]] for separate refund and cancellation changes.
+- For [[stripe-surcharge]] simulation, Tap to Pay shows the consent screen instead of using the simulated reader preset. There is no new Android offline mode in these releases. For the separate iPhone Tap to Pay offline preview, see [[source-github-stripe-terminal-ios#Offline testing and forwarding]].
+
+For the comparison with iOS 6.2.0, see [[source-github-stripe-terminal-android#Android and iOS at 6.2.0]] and [[source-github-stripe-terminal-ios#StripeTerminal@6.2.0 (2026-12-07)]].
 
 ### iOS 5.8.1 offline maintenance update
 
@@ -525,8 +540,8 @@ Terminal shares the same Dashboard and payment infrastructure as Stripe's online
 ## Sources
 
 - [[source-stripe-terminal-mobile-readers]] — May and November 2026 market lists, hardware-specific routes, SDK connectivity, and update and reboot behavior.
-- [[source-github-stripe-terminal-android]] — exact `stripeterminal@5.8.0` Android SDK baseline: permissions, lifecycle, reader connection, payments, SetupIntents, refunds, offline forwarding, Tap to Pay, updates, and support policy
-- [[changelog-github-stripe-terminal-android]] — package-qualified Android Terminal history: v5 migration boundary, `5.6.0` offline migration risk, and exact `5.8.0` permission, buzzer, printing, Keystore, update, and PIN changes
+- [[source-github-stripe-terminal-android]] — exact `stripeterminal@5.8.0` Android SDK baseline: permissions, lifecycle, reader connection, payments, SetupIntents, refunds, offline forwarding, Tap to Pay, updates, and support policy; v6 migration and 6.1.0 WisePad 3 fix, 6.2.0 reader events, refunds, line items and consent simulation
+- [[changelog-github-stripe-terminal-android]] — package-qualified Android Terminal history: v5 migration boundary, `5.6.0` offline migration risk, and exact `5.8.0` permission, buzzer, printing, Keystore, update, and PIN changes; 5.8.1/5.8.2 and v6 through 6.2.0
 - [[source-github-stripe-terminal-ios]] — Terminal iOS 5.8.0 baseline, 5.8.1 maintenance, 6.0.0 migration and revised Tap to Pay destination-charge evidence; 6.1.0 offline tests and 6.2.0 checkout and recovery
 - [[changelog-github-stripe-terminal-ios]] — Terminal iOS release history, branch comparisons and dated release-note revisions
 - [[source-stripe-terminal-overview]] — April and November 2026 Terminal landing pages. November adds the sixth integration path, Stripe’s no-code Preview.

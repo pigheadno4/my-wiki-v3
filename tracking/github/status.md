@@ -2188,6 +2188,32 @@
   Release: [manifest](../../raw/github/adyen/adyen-web/releases/adyen-web/6.47.0/2026-10-19/manifest.json)
   Comparison: [manifest](repos/adyen/adyen-web/comparisons/adyen-web/6.46.0--6.47.0/comparison.json)
 
+## `github-3c601720cdeb41ecdc25`
+
+- Repository: `stripe/stripe-terminal-android`
+- SHA: `2258aaa89a69686fc3f4429dc8ac4687147d3547`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-2258aaa/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-terminal-android/ingest-packets/github-3c601720cdeb41ecdc25/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-terminal-android/evidence-attachments/github-3c601720cdeb41ecdc25/attachment.json)
+- Review priority: `normal`
+- Required reading: `65` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripeterminal@6.1.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.1.0/2026-12-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.0.0--6.1.0/comparison.json)
+
 ## `github-3cac131e2c4858125856`
 
 - Repository: `stripe/stripe-cli`
@@ -6078,6 +6104,32 @@
 - `@paypal/react-paypal-js@10.1.1` (recommended `delta`)
   Release: [manifest](../../raw/github/paypal/paypal-js/releases/react-paypal-js/10.1.1/2026-07-22/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-js/comparisons/react-paypal-js/10.1.0--10.1.1/comparison.json)
+
+## `github-9917fa74b745f26768f1`
+
+- Repository: `stripe/stripe-terminal-android`
+- SHA: `523074fa8dd5108c074054331800e9396ab1b156`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-terminal-android/snapshots/2026-12-29-523074f/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-terminal-android/ingest-packets/github-9917fa74b745f26768f1/packet.md)
+- Evidence attachment: [manifest](repos/stripe/stripe-terminal-android/evidence-attachments/github-9917fa74b745f26768f1/attachment.json)
+- Review priority: `normal`
+- Required reading: `69` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `stripeterminal@6.2.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.2.0/2026-12-29/manifest.json)
+  Comparison: [manifest](repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.1.0--6.2.0/comparison.json)
 
 ## `github-9a387d85474ea0fe16cd`
 

@@ -6,6 +6,14 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-30] ingest | Stripe Terminal Android 6.2.0
+
+Full additive `6.1.0` -> `6.2.0` at `523074f` with focused reading. Verified 453 retained files and five supplements. Recorded reader events and Bluetooth discovery, PaymentIntent items, Apps on Devices refunds, surcharge consent and cancellation recovery. Compared with iOS 6.2.0, flagged the conflicting date for 6.1.0 and retained all earlier history. See [[source-github-stripe-terminal-android]] and [[changelog-github-stripe-terminal-android]].
+
+## [2026-12-29] ingest | Stripe Terminal Android 6.1.0
+
+Delta `6.0.0` -> `6.1.0` at `2258aaa` with focused reading. Verified 450 retained files and both supplements. Recorded the WisePad 3 tipping crash fix, Kotlin example plugin change, earlier line-item declarations and the 5.8.0 Japan JCB clarification. Preserved the v5 and 6.0.0 sections. See [[source-github-stripe-terminal-android]] and [[changelog-github-stripe-terminal-android]].
+
 ## [2026-12-29] ingest | Stripe Terminal iOS 6.2.0
 
 Full additive `6.1.0` -> `6.2.0` at `b9a4b74` with focused reading. Verified 235 retained files and reviewed the changes to headers and examples. Added line-item limits, retrieval by client secret, preview surcharge validation, reader and offline recovery, and the v6 support schedule. Retained the 6.0.0 notes revision, 6.1.0 testing discrepancy and all prior releases. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]].

@@ -1,0 +1,1 @@
+See the [CHANGELOG](https://github.com/stripe/stripe-terminal-android/blob/master/CHANGELOG.md#620---2026-12-11) for details on this release.

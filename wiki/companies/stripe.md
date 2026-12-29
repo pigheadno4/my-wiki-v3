@@ -81,6 +81,10 @@ Terminal iOS `6.1.0` adds simulated offline Tap to Pay on iOS 16.7+ and fixes si
 
 Terminal iOS `6.2.0` adds [[stripe-payment-line-items]] and demonstrates reusing an existing PaymentIntent by client secret. It fixes overlapping reader operations and Tap to Pay offline retries. Preview users should check the new [[stripe-surcharge]] limits. Alipay+ on smart readers is private preview. See [[source-github-stripe-terminal-ios]].
 
+Terminal Android `6.1.0` fixes a WisePad 3 crash during back-to-back sales with tipping enabled. Its API reference already contains line-item models; the release does not announce payment processing with them. See [[source-github-stripe-terminal-android]].
+
+Terminal Android `6.2.0` documents PaymentIntent line items and smart-reader card-slot events (reader software 2.48+). The linked-refund preview now includes Apps on Devices. Simulated Tap to Pay on Android shows the surcharge consent screen instead of using a preset. Unlike iOS, this release adds no Tap to Pay offline recovery changes. See [[source-github-stripe-terminal-android#Android and iOS at 6.2.0]].
+
 The `stripe-ios@26.6.0` additive baseline adds MB WAY/Bizum PaymentSheet support, private-preview Link error propagation, and alpha wallet deletion. Expanded native Checkout SPI evidence exposes unfinished confirmation-result mapping and wallet/UI actions; it is not a production integration recommendation. Older native SDK history remains in [[source-github-stripe-ios]] and [[changelog-github-stripe-ios]].
 
 The `26.7.0` delta adds PaymentSheet's Financial Connections Lite dependency (manual/Carthage embedding required), Link button hiding without disabling Link, autocomplete flag changes and typed Vipps support. Eligibility remains unverified; its outer Checkout code is excluded, so the unfinished finding above remains specific to 26.6.0.
@@ -321,8 +325,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[changelog-github-stripe-ios-spm]] — package-qualified SwiftPM mirror ledger
 - [[source-github-stripe-terminal-ios]] — Terminal iOS through 6.2.0: checkout, line items, reader recovery, offline testing and linked refunds; earlier v5/v6 history retained
 - [[changelog-github-stripe-terminal-ios]] — package-qualified Terminal iOS history through 6.2.0, previews and divergent-branch/runtime evidence limits
-- [[source-github-stripe-terminal-android]] — `stripeterminal@6.0.0` additive major: capture/consent/models/listeners/build migration; 5.8.0/5.8.1/5.8.2 retained
-- [[changelog-github-stripe-terminal-android]] — package-qualified v5/v6 Android Terminal history, UnionPay deltas, migration and runtime/evidence limits
+- [[source-github-stripe-terminal-android]] — Terminal Android through 6.2.0: v5 history, v6 migration, WisePad 3 fix, line items, reader events, refunds and surcharge consent
+- [[changelog-github-stripe-terminal-android]] — package-qualified Android Terminal history through 6.2.0, UnionPay deltas, migration and runtime/evidence limits
 - [[source-github-stripe-react-native]] - cumulative SDK through v0.88.1: PaymentSheet, native Checkout Elements, Onramp, Connect and Apple Pay
 - [[changelog-github-stripe-react-native]] - package-qualified history through v0.88.1; native pins, migrations, wallet and saved-method boundaries
 - [[source-github-ai]] — exact-SHA Stripe AI evidence: hosted MCP, active skills/plugins, benchmarks, and historical packages

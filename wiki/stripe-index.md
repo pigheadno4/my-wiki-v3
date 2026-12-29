@@ -650,8 +650,8 @@ Operations history: [[stripe-log]]
 - [[stripe-ios-sdk]] — Stripe iOS SDK through v27.2.0: checkout, sheet migration, Link, Apple Pay, specialized modules and preview boundaries
 - [[source-github-stripe-terminal-ios]] — `StripeTerminal@6.2.0`: line items, existing Intents, surcharge preview, reader recovery and v5/v6 history (github-repo, updated 2026-12-29)
 - [[changelog-github-stripe-terminal-ios]] — Terminal iOS through 6.2.0: revised 6.0.0 notes, 6.1.0 offline testing conflict and 6.2.0 migration (github-repo, updated 2026-12-29)
-- [[source-github-stripe-terminal-android]] — `stripeterminal@6.0.0` additive full: capture/consent/models/listeners and Android build migration; all v5 history retained (github-repo, updated 2026-10-26)
-- [[changelog-github-stripe-terminal-android]] — package-qualified v5/v6 Android Terminal history, UnionPay deltas and qualified migration findings (github-repo, updated 2026-10-26)
+- [[source-github-stripe-terminal-android]] — `stripeterminal@6.2.0`: smart-reader events, line items, Apps on Devices refunds, surcharge consent and comparison with iOS (github-repo, updated 2026-12-30)
+- [[changelog-github-stripe-terminal-android]] — Android Terminal through 6.2.0: reader changes, WisePad 3, v6 migration, UnionPay and earlier JCB evidence (github-repo, updated 2026-12-30)
 - [[source-github-stripe-react-native]] - cumulative SDK through v0.88.1: PaymentSheet, native Checkout Elements, Onramp, Connect and Apple Pay (github-repo, updated 2026-12-28)
 - [[changelog-github-stripe-react-native]] - package-qualified history through v0.88.1; native pins, migrations, wallet and saved-method boundaries (github-repo, updated 2026-12-28)
 - [[stripe-react-native-sdk]] - Stripe React Native SDK, platform requirements and versioned migrations (updated 2026-12-28)

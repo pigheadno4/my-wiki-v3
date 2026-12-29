@@ -28,6 +28,16 @@ When creating a [[stripe-terminal]] PaymentIntent, pass up to **200** items thro
 
 Creation or retrieval can return an expanded `amountDetails.lineItems` page with **at most 10** inline items in `data`. If `hasMore` is true, fetch the rest on the backend. An offline item's ID can be absent until forwarding. See [[source-github-stripe-terminal-ios]].
 
+## Terminal Android 6.1.0 declarations
+
+The tagged `AmountDetailsParameters` and `LineItemList` references already describe 200 submitted items, up to 10 returned inline and backend pagination when `hasMore` is true. The 6.1.0 release itself describes a reader fix. Treat these declarations as API evidence, not proof of end-to-end availability in that version. See [[source-github-stripe-terminal-android]].
+
+## Terminal Android 6.2.0
+
+Stripe explicitly documents creation with `AmountDetailsParameters` and reading `PaymentIntent.amountDetails.lineItems` after creation or retrieval. The Android and iOS 6.2.0 limits match: **200** items submitted, at most **10** inline in `data`. If `hasMore` is true, fetch the rest on the backend. This is payment data, not the reader display cart.
+
+An arithmetic mismatch returns HTTP 400 by default. With `enforceArithmeticValidation = false`, inspect the response for errors even when the request succeeds. Invalid card item data is withheld from the networks. A fleet or issuer decline can separately set `ApiError.declinedLineItems`. See [[source-github-stripe-terminal-android#PaymentIntent items and error handling]].
+
 ## L2/L3 Interchange Program
 
 Card networks (Visa, Mastercard, AmEx) offer reduced interchange rates when sufficient order data is passed:
