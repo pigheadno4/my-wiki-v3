@@ -2,9 +2,11 @@
 title: "GitHub changelog: stripe/react-stripe-js"
 type: source
 date_ingested: 2026-07-30
-date_updated: 2026-12-13
+date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/manifest.json"
+  - "github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/manifest.json"
@@ -23,6 +25,22 @@ tags: [stripe, react, stripe-js, elements, checkout, changelog, github-repositor
 ## Overview
 
 Chronological release synthesis for `stripe/react-stripe-js`. Cumulative implementation knowledge belongs in [[source-github-react-stripe-js]] and the linked immutable evidence.
+
+## Unreleased `default-branch@9bc4341` (2026-12-22 UTC)
+
+Full additive ingest with focused reading on 2026-12-29, `@stripe/react-stripe-js@8.0.1` (`ab956d5fc5c12ede0e754120ac703b27727e8c35`) to `default-branch@9bc4341` (`9bc4341eff30239ad2161f3cf8e1f0d719b2f63d`) on `master`, item `github-0c59ef15267bbb35433b`.
+
+- **Change:** The [old Checkout Form demo](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/13-Checkout-Form.tsx#L57) requested `custom_checkout_habanero_1`. The [new demo](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.tsx#L55) calls `loadStripe(pk)` and no longer logs the Stripe promise and client secret. No other file changed.
+- **Impact:** The package stays at [8.0.1](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/package.json#L3). No wrapper, peer or confirmation change and no package migration. The example does not grant compact layout access. See [[source-github-react-stripe-js#Checkout Form demo at 9bc4341|the demo and beta-access distinction]].
+- **Evidence:** [8.0.1 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/manifest.json), [9bc4341 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/manifest.json), [comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/comparison.json), [summary](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/comparison.md) and [exact patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/diff.patch).
+
+## `@stripe/react-stripe-js@8.0.1` - Change Set `ab956d5` (2026-12-15 UTC)
+
+Delta ingest with focused reading on 2026-12-29, `@stripe/react-stripe-js@8.0.0` (`47045c6cec0672cd00d5ab5b519657ccd6ed5453`) to `@stripe/react-stripe-js@8.0.1` (`ab956d5fc5c12ede0e754120ac703b27727e8c35`), item `github-0fa801af42d093ba5cac`.
+
+- **Change:** The [version](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/package.json#L3) advances and [publishing login hints](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/diff.patch#L22) now specify the npm registry for npm and Yarn. The other 64 retained files match `8.0.0`. No dependency, export, React component or example changed.
+- **Impact:** No merchant migration from `8.0.0`. The [Stripe.js peer floor](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/package.json#L152) stays at `10.3.0`. The optional Form amount summary requires newer declarations; see [[source-github-react-stripe-js#Checkout Form compatibility in 8.0.1|the version checks]].
+- **Evidence:** [8.0.0 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json), [8.0.1 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/manifest.json), [release identity](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.1/2026-12-29/manifest.json), [release notes](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.1/2026-12-29/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/comparison.json), [summary](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/comparison.md) and [exact patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/diff.patch).
 
 ## `@stripe/react-stripe-js@8.0.0` - Change Set `47045c6` (2026-12-03 UTC)
 

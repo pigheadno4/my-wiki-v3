@@ -1,5 +1,13 @@
 # Wiki Log
 
+## [2026-12-29] ingest | React Stripe.js `default-branch@9bc4341` (unreleased)
+
+Full additive ingest with focused reading: [[source-github-react-stripe-js#Checkout Form demo at 9bc4341|Checkout Form example and access guidance]]. Stable release remains `8.0.1`. See [[stripe-log]].
+
+## [2026-12-29] ingest | React Stripe.js `8.0.1`
+
+Focused delta at `ab956d5`: publishing instructions only, no merchant migration. See [[source-github-react-stripe-js]] and [[stripe-log]].
+
 ## [2026-12-29] ingest | Stripe.js `default-branch@d733afe` (unreleased)
 
 Full additive ingest with focused reading: [[source-github-stripe-js|Payment Request shipping status and Checkout Form access]]. Preserved stable `10.5.1` and earlier history. See [[changelog-github-stripe-js]] and [[stripe-log]].

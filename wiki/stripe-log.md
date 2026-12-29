@@ -6,6 +6,14 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-29] ingest | React Stripe.js `default-branch@9bc4341` (unreleased)
+
+Full additive ingest with focused reading from `ab956d5` to `9bc4341`. Only the [[source-github-react-stripe-js#Checkout Form demo at 9bc4341|Checkout Form example]] changed: it drops the loader beta flag and client-secret logging. Recorded the [[stripe-checkout#React Checkout Form demo at 9bc4341 (unreleased)|compact layout access restriction]] separately from React types. Stable `8.0.1` and all earlier history retained in [[changelog-github-react-stripe-js]].
+
+## [2026-12-29] ingest | React Stripe.js `8.0.1`
+
+Focused delta from `8.0.0` to `@stripe/react-stripe-js@8.0.1` (`ab956d5`). The release corrects registry login hints for maintainers. Only the package version changed in the 65 retained files. Recorded strict TypeScript checks for Checkout Form options against Stripe.js `10.3.0` through `10.5.1`. All earlier history retained. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
+
 ## [2026-12-29] ingest | Stripe.js `default-branch@d733afe` (unreleased)
 
 Full additive ingest with focused reading, `9a18803` to `d733afe`. Read all three changed declarations, checked the 77 unchanged files by hash and tested the shipping callback example against `10.5.1`, `e1d9b28` and `d733afe`. Documented required Payment Request status, the address-only error and conflicting Checkout Form beta comments. No hosted checkout was exercised. Stable `10.5.1` and all prior history remain intact. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].

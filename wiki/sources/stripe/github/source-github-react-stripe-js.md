@@ -2,9 +2,11 @@
 title: "GitHub: stripe/react-stripe-js"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-12-13
+date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/manifest.json"
+  - "github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-11-29-d6670a2/manifest.json"
   - "github/stripe/react-stripe-js/snapshots/2026-11-29-ee4edbc/manifest.json"
@@ -27,6 +29,8 @@ tags: [stripe, react, stripe-js, elements, checkout, typescript, github-reposito
 The `7.0.1` delta fixes Embedded Checkout wrapper attribution. The `7.1.0` full additive ingest records the Stripe.js 10.3.0 peer minimum, beta `/pricing` subpath, and beta Payment Element field event binding without replacing earlier knowledge.
 
 The `8.0.0` full additive ingest records removal of the old Financial Accounts disclosure wrapper and migration to the existing `TreasuryDisclosure` export. All earlier history remains available below.
+
+`8.0.1` corrects publishing instructions only. For Checkout Form options, check the installed Stripe.js version as well as the React wrapper. See [[source-github-react-stripe-js#Checkout Form compatibility in 8.0.1|the compatibility checks]].
 
 Repository: <https://github.com/stripe/react-stripe-js>
 
@@ -71,9 +75,11 @@ Repository: <https://github.com/stripe/react-stripe-js>
 
 | Package | Latest ingested release | Exact SHA | Evidence status |
 | --- | --- | --- | --- |
-| `@stripe/react-stripe-js` | `8.0.0` | `47045c6cec0672cd00d5ab5b519657ccd6ed5453` | Full additive ingest with focused reading; v7 and earlier history retained |
+| `@stripe/react-stripe-js` | `8.0.1` | `ab956d5fc5c12ede0e754120ac703b27727e8c35` | Delta with focused reading; 8.0.0 and earlier history retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
+
+**Unreleased:** [[source-github-react-stripe-js#Checkout Form demo at 9bc4341|The Checkout Form demo at 9bc4341]] changes how the example loads Stripe.js. The latest ingested package release remains `8.0.1`.
 
 ## Package Shape and Compatibility
 
@@ -118,6 +124,8 @@ The provider can apply later `elementsOptions.appearance` and `elementsOptions.f
 
 ### Checkout Form
 
+The beta label below reflects the earlier SDK documentation. For the distinction between the current example and compact layout access, see [[stripe-checkout#React Checkout Form demo at 9bc4341 (unreleased)|Checkout Form access]].
+
 `CheckoutFormProvider` calls the beta `stripe.initCheckoutFormSdk(options)`. `useCheckoutForm()` returns the narrower Form action surface, reflecting fields and actions owned by the form UI. Appearance and fonts are top-level options for this provider.
 
 `useCheckout()` is retained as an Elements-shaped backward-compatibility alias, deprecated since `6.3.0`. Its comment planned removal in v7, but the retained 7.0.0 implementation and `/checkout` export still exist. Provider-specific code should use `useCheckoutElements()` or `useCheckoutForm()`. The runtime rejects calling a provider-specific hook under the wrong provider.
@@ -147,6 +155,39 @@ Billing and shipping wrappers inject their fixed address mode. Unsupported Eleme
 Standard and Checkout providers also allow a `null` Stripe value for server rendering. This is an initialization allowance, not permission to swap between populated Stripe instances later.
 
 ## Version History
+
+### Checkout Form demo at 9bc4341
+
+Unreleased commit dated 2026-12-22 UTC. Full additive ingest with focused reading on 2026-12-29, `@stripe/react-stripe-js@8.0.1` (`ab956d5fc5c12ede0e754120ac703b27727e8c35`) to `default-branch@9bc4341` (`9bc4341eff30239ad2161f3cf8e1f0d719b2f63d`) on `master`, item `github-0c59ef15267bbb35433b`.
+
+Only `examples/hooks/13-Checkout-Form.tsx` changed upstream. The [released example](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/13-Checkout-Form.tsx#L57) requested a beta at initialization. The [branch example](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.tsx#L55) uses ordinary initialization and removes the [console log of the Stripe promise and Session client secret](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/13-Checkout-Form.tsx#L75).
+
+```diff
+- loadStripe(pk, {betas: ['custom_checkout_habanero_1']})
++ loadStripe(pk)
+```
+
+The other 64 retained files match by hash. The [package version](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/package.json#L3) is still `8.0.1`. No export, peer dependency, component or confirmation API changed. No package migration is required.
+
+- **Setup:** [CheckoutFormProvider](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.tsx#L113) receives the Stripe promise, the Checkout Session client secret and appearance. It [initializes the Form SDK](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/checkout/components/CheckoutFormProvider.tsx#L83). The [form](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.tsx#L32) passes `layout` through its own options to [createForm()](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/components/createElementComponent.tsx#L144). The demo [starts in expanded mode](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.tsx#L51).
+- **Confirmation:** [The handler](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.tsx#L26) calls `checkoutState.checkout.confirm({formConfirmEvent: event})` only when the hook reports `success`. That means the [checkout actions loaded](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/checkout/components/CheckoutFormProvider.tsx#L87), not that payment succeeded. The demo does not await the call or catch confirmation exceptions.
+
+> [!warning] Contradiction
+> The unchanged [CheckoutFormProps comment](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/types/index.ts#L327) still says beta access is required. [Stripe's React quickstart](https://docs.stripe.com/checkout/form/quickstart) uses plain initialization for the embedded form. It describes `expanded` as single-step and `compact` as a multi-step private preview available by request. Omitting `layout` lets Stripe choose. Neither the [demo selector](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.tsx#L36) nor TypeScript acceptance grants access. See the separate [[source-github-stripe-js#Checkout Form access at d733afe|Stripe.js evidence]] and [[stripe-checkout#React Checkout Form demo at 9bc4341 (unreleased)|integration guidance]].
+
+### `@stripe/react-stripe-js@8.0.1` - Publishing instructions
+
+Released 2026-12-15 UTC. Delta ingest with focused reading on 2026-12-29, `@stripe/react-stripe-js@8.0.0` (`47045c6cec0672cd00d5ab5b519657ccd6ed5453`) to `@stripe/react-stripe-js@8.0.1` (`ab956d5fc5c12ede0e754120ac703b27727e8c35`), item `github-0fa801af42d093ba5cac`.
+
+The [release note](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.1/2026-12-29/release-notes.md#L4) identifies the registry login hints. The [patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/diff.patch#L22) adds `--registry $NPM_REGISTRY` to the npm and Yarn instructions shown to maintainers after a failed login check. The checks already targeted that registry. This changes neither merchant authentication nor the checkout flow. No application migration from `8.0.0` is needed.
+
+The only difference between the [old](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/files/package.json#L3) and [new package manifests](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/package.json#L3) is the version. The other 64 retained files match by hash, including the checkout demos and the wrapper source. The publishing script is available as a diff, not as a standalone retained file.
+
+#### Checkout Form compatibility in 8.0.1
+
+The [peer ranges](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/package.json#L151) remain `@stripe/stripe-js >=10.3.0 <11.0.0` and React and React DOM `>=16.8.0 <20.0.0`. [CheckoutFormProps](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/types/index.ts#L334) uses `StripeCheckoutFormOptions` from Stripe.js. The [React factory](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/components/createElementComponent.tsx#L144) forwards these options to `createForm()`. The amount summary option therefore depends on the installed Stripe.js types, not a new React export.
+
+With React Stripe.js `8.0.1` and strict TypeScript 5.9.3, both `layout` values and `confirm({formConfirmEvent: event})` compiled against Stripe.js `10.3.0`, `10.4.0`, `10.5.0` and `10.5.1`. Adding `features.amountSummary.expanded: 'always'` failed with TS2353 on the first two and passed on the last two. These are type checks, not hosted checkout or account-access tests. See [[source-github-stripe-js]] and [[stripe-checkout#Stripe.js 10.5.0 Checkout Form Amount Summary|the amount summary setting]].
 
 ### `@stripe/react-stripe-js@8.0.0` - TreasuryDisclosure Migration
 
@@ -438,6 +479,10 @@ The `6.8.0` baseline preserves these responsibilities while adding later public 
 - History: [[changelog-github-react-stripe-js]]
 
 ## Raw Sources
+
+- Unreleased `default-branch@9bc4341`: [8.0.1 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/manifest.json), [9bc4341 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/manifest.json), [comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/comparison.json), [summary](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/comparison.md) and [exact patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/diff.patch).
+
+- [8.0.0 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json), [8.0.1 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/manifest.json), [release identity](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.1/2026-12-29/manifest.json), [release notes](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.1/2026-12-29/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/comparison.json), [summary](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/comparison.md) and [exact patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/diff.patch).
 
 - [8.0.0 snapshot](../../../../raw/github/stripe/react-stripe-js/snapshots/2026-12-13-47045c6/manifest.json), [release identity](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.0/2026-12-13/manifest.json), [release notes](../../../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.0/2026-12-13/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.1.0--8.0.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/react-stripe-js/comparisons/react-stripe-js/7.1.0--8.0.0/diff.patch).
 

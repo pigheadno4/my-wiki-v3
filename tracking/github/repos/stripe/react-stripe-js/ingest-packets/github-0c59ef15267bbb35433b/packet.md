@@ -1,0 +1,164 @@
+# GitHub ingest packet
+
+- Repository: `stripe/react-stripe-js`
+- Work item: `github-0c59ef15267bbb35433b`
+- Snapshot: `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/manifest.json`
+- Recommended mode: `full`
+- Review priority: `high`
+
+- Ref: `default-branch@9bc4341` (`master`)
+- Transition: `ab956d5fc5c12ede0e754120ac703b27727e8c35` -> `9bc4341eff30239ad2161f3cf8e1f0d719b2f63d`
+- Author date: `2026-12-22T11:55:01-05:00`
+- Commit date: `2026-12-22T11:55:01-05:00`
+
+## Required reading
+
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/LICENSE`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/README.md`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/.eslintrc.yml`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/class-components/0-Card-Minimal.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/class-components/0-Card-Minimal.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/class-components/1-Card-Detailed.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/class-components/1-Card-Detailed.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/class-components/2-Split-Card.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/class-components/2-Split-Card.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/class-components/4-IBAN.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/class-components/4-IBAN.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/0-Card-Minimal.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/0-Card-Minimal.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/1-Card-Detailed.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/1-Card-Detailed.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/11-Custom-Checkout.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/11-Custom-Checkout.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/12-Embedded-Checkout.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/12-Embedded-Checkout.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/13-Checkout-Form.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/14-Issuing-Elements.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/2-Split-Card.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/2-Split-Card.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/4-IBAN.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/4-IBAN.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/9-Payment-Element.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/hooks/9-Payment-Element.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/styles/2-Card-Detailed.css`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/styles/common.css`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/util.d.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/examples/util.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/package.json`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/checkout/components/CheckoutContext.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/checkout/components/CheckoutElementsProvider.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/checkout/components/CheckoutFormProvider.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/checkout/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/checkout/types/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/components/Elements.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/components/EmbeddedCheckout.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/components/EmbeddedCheckoutProvider.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/components/IssuingDisclosure.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/components/TreasuryDisclosure.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/components/createElementComponent.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/components/useStripe.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/env.d.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/pricing/PricingContext.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/pricing/PricingProvider.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/pricing/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/pricing/normalizeError.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/pricing/useCurrencySelection.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/pricing/usePricingToken.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/pricing/useRequestOnChange.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/pricing/useResolvedPrice.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/types/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/createDeferred.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/extractAllowedOptionsUpdates.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/guards.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/isEqual.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/isServer.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/parseStripeProp.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/registerWithStripeJs.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/useAttachEvent.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/files/src/utils/usePrevious.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/manifest.json`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/LICENSE`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/README.md`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/.eslintrc.yml`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/class-components/0-Card-Minimal.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/class-components/0-Card-Minimal.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/class-components/1-Card-Detailed.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/class-components/1-Card-Detailed.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/class-components/2-Split-Card.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/class-components/2-Split-Card.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/class-components/4-IBAN.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/class-components/4-IBAN.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/0-Card-Minimal.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/0-Card-Minimal.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/1-Card-Detailed.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/1-Card-Detailed.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/11-Custom-Checkout.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/11-Custom-Checkout.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/12-Embedded-Checkout.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/12-Embedded-Checkout.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/13-Checkout-Form.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/13-Checkout-Form.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/14-Issuing-Elements.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/2-Split-Card.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/2-Split-Card.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/4-IBAN.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/4-IBAN.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/9-Payment-Element.stories.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/hooks/9-Payment-Element.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/styles/2-Card-Detailed.css`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/styles/common.css`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/util.d.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/examples/util.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/package.json`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/checkout/components/CheckoutContext.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/checkout/components/CheckoutElementsProvider.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/checkout/components/CheckoutFormProvider.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/checkout/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/checkout/types/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/components/Elements.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/components/EmbeddedCheckout.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/components/EmbeddedCheckoutProvider.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/components/IssuingDisclosure.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/components/TreasuryDisclosure.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/components/createElementComponent.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/components/useStripe.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/env.d.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/pricing/PricingContext.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/pricing/PricingProvider.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/pricing/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/pricing/normalizeError.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/pricing/useCurrencySelection.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/pricing/usePricingToken.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/pricing/useRequestOnChange.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/pricing/useResolvedPrice.tsx`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/types/index.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/createDeferred.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/extractAllowedOptionsUpdates.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/guards.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/isEqual.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/isServer.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/parseStripeProp.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/registerWithStripeJs.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/useAttachEvent.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/files/src/utils/usePrevious.ts`
+- `raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/manifest.json`
+- `tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/comparison.json`
+- `tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/comparison.md`
+- `tracking/github/repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/diff.patch`
+- `wiki/companies/stripe.md`
+- `wiki/log.md`
+- `wiki/sources/stripe/github/changelog-github-react-stripe-js.md`
+- `wiki/sources/stripe/github/source-github-react-stripe-js.md`
+- `wiki/stripe-index.md`
+- `wiki/stripe-log.md`
+
+## Selected changes
+
+- `modified` `examples/hooks/13-Checkout-Form.tsx`
+
+## Excluded changes
+
+- None

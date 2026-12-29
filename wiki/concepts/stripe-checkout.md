@@ -126,6 +126,17 @@ The React wrapper now requires Stripe JS `>=10.0.0 <11.0.0`, with React/React DO
 
 The `/checkout` `PaymentElement` inherits the beta `onFieldChange` prop, but the separate `CheckoutForm` does not gain that prop. The beta `PricingProvider` and hooks are in the distinct `/pricing` subpath, not a new Checkout provider in `/checkout`. `@stripe/react-stripe-js@7.1.0` requires Stripe.js `>=10.3.0 <11.0.0`. See [[source-github-react-stripe-js]] and [[stripe-pricing-sdk]].
 
+### React Stripe.js 8.0.1 Checkout Form compatibility
+
+The `8.0.1` patch changes publishing instructions, not the React checkout API. Pass `layout` and `features.amountSummary.expanded` to `CheckoutForm` through its `options` prop. The installed Stripe.js declarations determine which options TypeScript accepts. Layout and confirmation compiled with `10.3.0` and `10.4.0`, but adding the amount summary required `10.5.0` or `10.5.1` in the tested releases. This display setting does not change the amount charged. See [[source-github-react-stripe-js#Checkout Form compatibility in 8.0.1|the compatibility checks]].
+
+### React Checkout Form demo at 9bc4341 (unreleased)
+
+The [[source-github-react-stripe-js#Checkout Form demo at 9bc4341|React demo on master]] now calls `loadStripe(pk)` without the beta flag shown in the `8.0.1` example. Use `CheckoutFormProvider` for the Checkout Session client secret and pass `layout` to `CheckoutForm` itself. The demo starts with `expanded`. This change does not affect `EmbeddedCheckoutProvider`.
+
+> [!warning] Contradiction
+> The React `CheckoutFormProps` comment still says beta access is required. [Stripe's quickstart](https://docs.stripe.com/checkout/form/quickstart) uses plain initialization and distinguishes single-step `expanded` from multi-step `compact`, which requires private preview access. The demo's layout selector does not establish merchant eligibility. See also the separate [[source-github-stripe-js#Checkout Form access at d733afe|Stripe.js declarations]].
+
 ## Checkout Sessions vs Payment Intents (for Elements)
 
 Both integrate with Elements + Appearance API. **Use Checkout Sessions for most integrations** — it handles the same payment flows as Payment Intents with significantly less code.

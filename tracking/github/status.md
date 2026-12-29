@@ -431,6 +431,33 @@
   Release: [manifest](../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.429/2026-09-01/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.428--5.0.429/comparison.json)
 
+## `github-0c59ef15267bbb35433b`
+
+- Repository: `stripe/react-stripe-js`
+- SHA: `9bc4341eff30239ad2161f3cf8e1f0d719b2f63d`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-9bc4341/manifest.json)
+- Packet: [review packet](repos/stripe/react-stripe-js/ingest-packets/github-0c59ef15267bbb35433b/packet.md)
+- Review priority: `high`
+- Required reading: `141` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@9bc4341` (recommended `full`)
+  Ref: `master`
+  From SHA: `ab956d5fc5c12ede0e754120ac703b27727e8c35`
+  To SHA: `9bc4341eff30239ad2161f3cf8e1f0d719b2f63d`
+  Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/comparison.json)
+
 ## `github-0d48eb279179bbd22a39`
 
 - Repository: `stripe/stripe-react-native`
@@ -531,6 +558,31 @@
 - `adyen-ios@5.25.1` (recommended `full`)
   Release: [manifest](../../raw/github/adyen/adyen-ios/releases/adyen-ios/5.25.1/2026-08-01/manifest.json)
   Comparison: Not applicable
+
+## `github-0fa801af42d093ba5cac`
+
+- Repository: `stripe/react-stripe-js`
+- SHA: `ab956d5fc5c12ede0e754120ac703b27727e8c35`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/react-stripe-js/snapshots/2026-12-29-ab956d5/manifest.json)
+- Packet: [review packet](repos/stripe/react-stripe-js/ingest-packets/github-0fa801af42d093ba5cac/packet.md)
+- Review priority: `normal`
+- Required reading: `10` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@stripe/react-stripe-js@8.0.1` (recommended `delta`)
+  Release: [manifest](../../raw/github/stripe/react-stripe-js/releases/react-stripe-js/8.0.1/2026-12-29/manifest.json)
+  Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/react-stripe-js/8.0.0--8.0.1/comparison.json)
 
 ## `github-0ff215c1739732ae4751`
 

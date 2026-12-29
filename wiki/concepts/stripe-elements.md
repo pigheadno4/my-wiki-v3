@@ -169,8 +169,11 @@ const error = await actions.confirm();
 - `CheckoutElementsProvider` → wraps app; `clientSecret` from Checkout Session; `stripe` prop immutable
 - `useCheckoutElements()` returns loading, error, or success. The success state supplies `checkout`, which the example uses to call `checkout.confirm()` after handling loading and error. See [[source-stripe-react-stripejs]].
 - `useCheckout()` has been deprecated since v6.3.0; its historical planned v7 removal did not occur in the retained 7.0.0 source. Prefer the provider-specific hook; see the contradiction below.
-- `CheckoutFormProvider` + `useCheckoutForm()` expose the narrower beta Checkout Form SDK, while `CheckoutElementsProvider` + `useCheckoutElements()` expose the Elements SDK
+- `CheckoutFormProvider` + `useCheckoutForm()` expose the narrower Checkout Form SDK, while `CheckoutElementsProvider` + `useCheckoutElements()` expose the Elements SDK.
 - Checkout exports include Billing Address, Shipping Address, Currency Selector, Payment, Express Checkout, Tax ID, Contact Details, Checkout Form, and beta-gated Terms components
+
+> [!warning] Contradiction
+> The React props still describe Checkout Form as beta, but the [[source-github-react-stripe-js#Checkout Form demo at 9bc4341|unreleased demo]] no longer passes a beta flag. The [[stripe-checkout#React Checkout Form demo at 9bc4341 (unreleased)|compact layout still requires access]].
 
 ### Advanced path (from `@stripe/react-stripe-js`)
 
@@ -182,6 +185,8 @@ const error = await actions.confirm();
 - The retained `@stripe/react-stripe-js@7.0.0` root exports separately bind `ContactDetailsElement` to `contactDetails` and `LinkAuthenticationElement` to `linkAuthentication`. See [[source-github-react-stripe-js]].
 
 ### Retained React package baseline
+
+`@stripe/react-stripe-js@8.0.1` keeps the `8.0.0` exports and peers: Stripe.js `>=10.3.0 <11.0.0` and React and React DOM `>=16.8.0 <20.0.0`. Meeting the minimum does not provide every later Stripe.js option. See [[source-github-react-stripe-js#Checkout Form compatibility in 8.0.1|the Checkout Form example]].
 
 `@stripe/react-stripe-js@7.1.0` adds the beta `onFieldChange` prop to both the root and `/checkout` Payment Element wrappers. The shared factory subscribes to Stripe.js `fieldchange` and detaches on cleanup. The payload is Stripe.js field state, not raw field values or payment outcome. The wrapper requires `@stripe/stripe-js >=10.3.0 <11.0.0`; React and React DOM peers are unchanged. See [[source-github-react-stripe-js]].
 
