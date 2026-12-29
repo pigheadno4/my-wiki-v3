@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-29] ingest | Stripe.js `default-branch@d733afe` (unreleased)
+
+Full additive ingest with focused reading, `9a18803` to `d733afe`. Read all three changed declarations, checked the 77 unchanged files by hash and tested the shipping callback example against `10.5.1`, `e1d9b28` and `d733afe`. Documented required Payment Request status, the address-only error and conflicting Checkout Form beta comments. No hosted checkout was exercised. Stable `10.5.1` and all prior history remain intact. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
 ## [2026-12-29] ingest | Stripe.js `10.5.1`
 
 Full additive ingest of `@stripe/stripe-js@10.5.1` at `9a18803` with focused reading. Directly returning `elements.update()` from a `Promise<void>` wrapper now fails a strict TypeScript check (TS2322). Documented how to handle the optional error on the result or `update-end` event. Of 80 retained files, 78 were unchanged; the declaration and package version changed. No hosted runtime or payment was tested. All earlier history is preserved. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].

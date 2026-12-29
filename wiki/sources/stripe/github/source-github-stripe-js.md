@@ -5,6 +5,7 @@ date_ingested: 2026-07-30
 date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-js/snapshots/2026-12-29-d733afe/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
@@ -131,6 +132,8 @@ Repository: <https://github.com/stripe/stripe-js>
 | `@stripe/stripe-js` | `10.5.1` | `endive` | Full additive ingest with focused reading; earlier history retained |
 
 This table reports wiki ingest progress, not the latest version published upstream.
+
+`10.5.1` remains the latest stable release in this wiki. Separately, [[source-github-stripe-js#Unreleased Stripe.js update at d733afe|default-branch@d733afe]] tightens the Payment Request shipping types and revises Checkout Form access guidance.
 
 ## Responsibility and Package Shape
 
@@ -566,6 +569,44 @@ async function applyAmount(elements: StripeElements, amount: number): Promise<vo
 
 **Evidence:** Focused reading covered the changed files, affected prior code, release notes, comparison and cumulative history. The two 80-file inventories were verified by hash. Only the group declaration and the package version changed in the snapshot. The patch includes two type-test files and a registry login hint in the publishing script outside the retained files. No later default-branch changes are included.
 
+## Unreleased Stripe.js update at d733afe
+
+Full additive ingest with focused reading on 2026-12-29, item `github-3649e1a54695454cf64c`. Two commits on `master` take the stable `@stripe/stripe-js@10.5.1` snapshot (`9a18803c967cecd4ad260733aeb33cedba21220c`) to `default-branch@d733afe` (`d733afeec4590c8cb82f63e09b208b561a1ac42e`). The [package version](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/package.json#L3) still reads `10.5.1`. This is not a new package release or a change to the released types.
+
+### Payment Request shipping at d733afe
+
+[e1d9b28](https://github.com/stripe/stripe-js/commit/e1d9b2806e3c413447b7f9dd670980498aaadeef) (2026-12-16) makes one field required. In [10.5.1](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/payment-request.d.ts#L500) it was `status?: PaymentRequestUpdateDetailsStatus;`. At [d733afe](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L500) it is `status: PaymentRequestUpdateDetailsStatus;`. Both [address](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L464) and [option](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L529) callbacks pass these details to `event.updateWith()`. Totals, line items and shipping options remain optional.
+
+When subscribed, respond within 30 seconds for each event. Use `'success'` to accept the change or `'fail'` to reject it. The shared union also allows `'invalid_shipping_address'` in either callback at compile time, but the [declaration](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L489) says "Can only be used in a `shippingaddresschange` handler." See [UpdateDetails](https://docs.stripe.com/js/appendix/update_details) and the [address](https://docs.stripe.com/js/payment_request/events/on_shipping_address_change) and [option](https://docs.stripe.com/js/payment_request/events/on_shipping_option_change) callback deadlines.
+
+For example, given server-quoted cart totals in minor units keyed by the available shipping option IDs for the current address:
+
+```ts
+import type {PaymentRequest} from '@stripe/stripe-js';
+
+function bindShipping(request: PaymentRequest, totals: ReadonlyMap<string, number>) {
+  request.on('shippingoptionchange', event => {
+    const amount = totals.get(event.shippingOption.id);
+    if (amount === undefined) {
+      event.updateWith({status: 'fail'});
+      return;
+    }
+    event.updateWith({status: 'success', total: {label: 'Total', amount}});
+  });
+}
+```
+
+Strict TypeScript 5.9.3 accepted omitted status in both handlers on `10.5.1` and rejected both with TS2345 from `e1d9b28` onward. A shipping decision does not confirm a payment. The change does not affect `paymentRequest.update()` while the sheet is hidden, [[stripe-elements|Elements group updates]] or [[stripe-express-checkout-element|Express Checkout's shipping callbacks]].
+
+### Checkout Form access at d733afe
+
+[d733afe](https://github.com/stripe/stripe-js/commit/d733afeec4590c8cb82f63e09b208b561a1ac42e) (2026-12-22) changes comments only. For `ui_mode: "form"`, [the initializer](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/stripe.d.ts#L1324) drops the [10.5.1 beta notice](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/stripe.d.ts#L1327) and links to Checkout Form documentation. The [layout union](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/checkout.d.ts#L493) remains optional and unchanged, but the [new comment](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/checkout.d.ts#L493) says "'compact' layout requires beta access." The [quickstart](https://docs.stripe.com/checkout/form/quickstart) describes `expanded` as single-step and `compact` as multi-step. This is separate from [[stripe-checkout#Stripe.js 10.5.0 Checkout Form Amount Summary|amount summary expansion]].
+
+> [!warning] Contradiction
+> The commit title refers to general availability, yet the [SDK interface and methods](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/checkout.d.ts#L957) still mark `StripeCheckoutFormSdk`, `createForm()` and `getForm()` as requiring beta access. The signature remains `createForm(options?: StripeCheckoutFormOptions): StripeCheckoutForm;`. Both layouts type-check, but the declarations cannot establish account access. Confirm eligibility for `compact` with Stripe. See [[stripe-checkout#Checkout Form access at d733afe (unreleased)|Checkout Form access]].
+
+Only three of 80 retained files changed. The other 77 match by hash. The two upstream type-test changes are outside the retained snapshot. There is no loader, Link, saved-method or wallet API change in this comparison. No React wrapper, hosted runtime or live payment was tested.
+
 ## Compatibility and Operational Notes
 
 - Stripe.js must be loaded from `js.stripe.com` for the documented PCI boundary.
@@ -588,6 +629,7 @@ async function applyAmount(elements: StripeElements, amount: number): Promise<vo
 
 ## Raw Sources
 
+- Unreleased `default-branch@d733afe`: [10.5.1 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json), [d733afe snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/manifest.json), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/default-branch/9a18803--d733afe/comparison.json), [summary](../../../../tracking/github/repos/stripe/stripe-js/comparisons/default-branch/9a18803--d733afe/comparison.md) and [exact patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/default-branch/9a18803--d733afe/diff.patch).
 - [10.5.1 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json), [release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.1/2026-12-29/manifest.json), [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.1/2026-12-29/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.5.0--10.5.1/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.5.0--10.5.1/diff.patch).
 - [10.5.0 group contract](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/stripe-js/elements-group.d.ts#L51), [10.5.1 group contract](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L51), [10.5.1 package manifest](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/package.json).
 - [10.5.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json), [release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/manifest.json), [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/diff.patch).

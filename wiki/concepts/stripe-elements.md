@@ -111,6 +111,12 @@ For an ordinary Elements group, `@stripe/stripe-js@10.5.0` typed `elements.updat
 
 The optional error is a `StripeError`, not an Intent status. The separate `elements.fetchUpdates()` refreshes an associated Intent and has its own error shape. Neither operation confirms a payment. The change does not apply to `paymentElement.update()` or Checkout Sessions SDK actions. For the typed wrapper migration, see [[source-github-stripe-js#Elements update migration in 10.5.1|Stripe.js 10.5.1]] and [[changelog-github-stripe-js]].
 
+### Payment Request shipping at d733afe (unreleased)
+
+For `stripe.paymentRequest()`, the unreleased declarations now require `status` in `event.updateWith(...)` for both `shippingaddresschange` and `shippingoptionchange`. In `10.5.1` the field was optional. Report `'success'` to accept a change or `'fail'` to refuse it. Reserve `'invalid_shipping_address'` for the address event. The status describes a shipping decision, not a payment result.
+
+This does not change `elements.update()`, the separate `paymentRequest.update()` or [[stripe-express-checkout-element]] events. See [[source-github-stripe-js#Payment Request shipping at d733afe|the typed migration]] and [the browser status rules](https://docs.stripe.com/js/appendix/update_details).
+
 ## Card Element (Legacy)
 
 > **Card Element is legacy** — maintenance only, no new features. Stripe strongly recommends migrating to Payment Element. Same integration effort; adds wallets, bank debits, BNPL, 100+ local PMs. See [[source-stripe-payment-element-vs-card-element]] for full comparison.

@@ -78,6 +78,13 @@ These are response/display contracts for merchant-built summaries, not a pricing
 
 The Checkout Form SDK's `createForm()` accepts `features.amountSummary.expanded` in `@stripe/stripe-js@10.5.0`. By the declaration, `'auto'` (default) starts collapsed when there is expandable content and lets the buyer toggle it; `'always'` keeps it open. This is a Form creation option, not an API for setting the Session amount, and does not establish hosted rollout or a React-wrapper change. See [[source-github-stripe-js]].
 
+## Checkout Form access at d733afe (unreleased)
+
+At `default-branch@d733afe`, Stripe.js still accepts `layout: 'expanded'` (single step) or `'compact'` (multiple steps) in `createForm()`. The new comment explicitly requires beta access for `compact`, consistent with the [request-only preview in the quickstart](https://docs.stripe.com/checkout/form/quickstart). Layout chooses the form flow. The separate `features.amountSummary.expanded` option controls the amount breakdown.
+
+> [!warning] Contradiction
+> Compared with `10.5.1`, `initCheckoutFormSdk()` loses its general beta warning, but `StripeCheckoutFormSdk`, `createForm()` and `getForm()` still carry beta notices at the same SHA. The signatures did not change. Verify access before selecting `compact`; successful compilation does not establish account eligibility. See [[source-github-stripe-js#Checkout Form access at d733afe|the declaration comparison]].
+
 ## React Stripe.js v6.8 Binding
 
 `@stripe/react-stripe-js@6.8.0` binds the v9 Checkout contracts into two provider-specific React surfaces:

@@ -1957,6 +1957,33 @@
   Release: [manifest](../../raw/github/stripe/stripe-android/releases/stripe-android/23.25.1/2026-10-27/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-android/comparisons/stripe-android/23.25.0--23.25.1/comparison.json)
 
+## `github-3649e1a54695454cf64c`
+
+- Repository: `stripe/stripe-js`
+- SHA: `d733afeec4590c8cb82f63e09b208b561a1ac42e`
+- Collection date: `2026-12-29`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/manifest.json)
+- Packet: [review packet](repos/stripe/stripe-js/ingest-packets/github-3649e1a54695454cf64c/packet.md)
+- Review priority: `high`
+- Required reading: `171` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@d733afe` (recommended `full`)
+  Ref: `master`
+  From SHA: `9a18803c967cecd4ad260733aeb33cedba21220c`
+  To SHA: `d733afeec4590c8cb82f63e09b208b561a1ac42e`
+  Comparison: [manifest](repos/stripe/stripe-js/comparisons/default-branch/9a18803--d733afe/comparison.json)
+
 ## `github-384f85d0453f6adcaf0f`
 
 - Repository: `stripe/stripe-react-native`

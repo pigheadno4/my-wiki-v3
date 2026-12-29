@@ -5,6 +5,7 @@ date_ingested: 2026-07-30
 date_updated: 2026-12-29
 original_format: github-repo
 raw_files:
+  - "github/stripe/stripe-js/snapshots/2026-12-29-d733afe/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
@@ -26,6 +27,14 @@ tags: [stripe, stripe-js, javascript, typescript, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `stripe/stripe-js`. Cumulative implementation knowledge belongs in [[source-github-stripe-js]] and the linked immutable snapshots.
+
+## Unreleased `default-branch@d733afe` (2026-12-22 UTC)
+
+Full additive ingest with focused reading on 2026-12-29, item `github-3649e1a54695454cf64c`. From `@stripe/stripe-js@10.5.1` (`9a18803c967cecd4ad260733aeb33cedba21220c`) to `master` (`d733afeec4590c8cb82f63e09b208b561a1ac42e`). This records two commits, not a new release. The latest stable entry remains `10.5.1`.
+
+- **2026-12-16, [e1d9b28](https://github.com/stripe/stripe-js/commit/e1d9b2806e3c413447b7f9dd670980498aaadeef):** [PaymentRequestUpdateDetails.status](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L500) is required. Supply `'success'` or `'fail'` in both shipping callbacks; `'invalid_shipping_address'` is address-only. Omitting status now fails strict TypeScript checks (TS2345). See [[source-github-stripe-js#Payment Request shipping at d733afe|the migration example]].
+- **2026-12-22, [d733afe](https://github.com/stripe/stripe-js/commit/d733afeec4590c8cb82f63e09b208b561a1ac42e):** [initCheckoutFormSdk](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/stripe.d.ts#L1324) drops its beta notice. [Compact layout](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/checkout.d.ts#L493) explicitly requires beta access. Other Form SDK beta notices remain. No signature changed. See [[source-github-stripe-js#Checkout Form access at d733afe|the conflicting access guidance]] before choosing a layout.
+- **Evidence:** Three changed declarations, 77 unchanged retained files. [10.5.1 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json), [d733afe snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/manifest.json), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/default-branch/9a18803--d733afe/comparison.json), [summary](../../../../tracking/github/repos/stripe/stripe-js/comparisons/default-branch/9a18803--d733afe/comparison.md) and [exact patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/default-branch/9a18803--d733afe/diff.patch). No new release record or hosted runtime verification.
 
 ## `@stripe/stripe-js@10.5.1` - Change Set `9a18803` (2026-12-15 UTC)
 

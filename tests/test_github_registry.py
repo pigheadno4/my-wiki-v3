@@ -2068,7 +2068,11 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(160, capsule.max_capsule_files)
         self.assertEqual(2000000, capsule.max_capsule_utf8_bytes)
         self.assertEqual(200, capsule.max_packet_files)
-        self.assertEqual(2500000, capsule.max_packet_utf8_bytes)
+        self.assertEqual(3500000, capsule.max_packet_utf8_bytes)
+        self.assertIn(
+            "30ea778a7d4f0246685e879cbf459e33747bb52b615b23f9b95becc4653e3530",
+            capsule.historical_policy_hashes,
+        )
 
     def test_react_stripe_js_uses_the_root_npm_public_source_profile(self):
         repos = load_registry(ROOT / "tracking/github/repo-registry.toml")

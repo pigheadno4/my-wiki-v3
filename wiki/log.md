@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-29] ingest | Stripe.js `default-branch@d733afe` (unreleased)
+
+Full additive ingest with focused reading: [[source-github-stripe-js|Payment Request shipping status and Checkout Form access]]. Preserved stable `10.5.1` and earlier history. See [[changelog-github-stripe-js]] and [[stripe-log]].
+
 ## [2026-12-29] ingest | Stripe.js `10.5.1`
 
 Recorded the typed Elements update result and migration for wrappers returning `Promise<void>`. See [[stripe-log]] and [[source-github-stripe-js]].
