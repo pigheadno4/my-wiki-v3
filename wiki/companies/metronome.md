@@ -154,8 +154,9 @@ The subscription guides use both `entitlement` and `entitled`, and one lifecycle
 
 - Latest Node SDK ingest: `@metronome/sdk@3.11.0`, SHA `5e8d4ac4659f9378f2341e4e18f89274908523ed`, full additive with focused reading on 2026-10-31; all `3.10.0` history retained. Includes cursor traversal, quantity balances, lifecycle controls and additional source-level migration cautions. [[source-github-metronome-node]] [[changelog-github-metronome-node]]
 
-- Latest Metronome AI repository ingest: `default-branch@0519b4b`, SHA `0519b4b79908312e9dbfe64c5e4451fefc9aa30d`, full additive with focused reading on 2026-10-31; August baseline retained. Nine skills now include group-key design and token-billing orchestration, with sync provenance, contract/collection safeguards and explicit unresolved example conflicts. This is instruction evidence, not API runtime verification. [[source-github-ai]] [[changelog-github-ai]]
-- Repository update only: total source_count remains 232; no new source identity or website promotion.
+- Metronome AI supplement (2026-12-30): the testing guide and blank scorecard at `59193aa` explain how to check the August PLG billing scenarios against sandbox objects and draft invoices. These are acceptance criteria, not run results or a newer upstream revision. [[source-github-ai]] [[changelog-github-ai]]
+- Latest ingested Metronome AI revision: `default-branch@0519b4b`, SHA `0519b4b79908312e9dbfe64c5e4451fefc9aa30d`, full additive with focused reading on 2026-10-31; August baseline retained. Nine skills now include group-key design and token-billing orchestration, with sync provenance, contract/collection safeguards and explicit unresolved example conflicts. This is instruction evidence, not API runtime verification. [[source-github-ai]] [[changelog-github-ai]]
+- October 31 checkpoint: the repository update retained the then-current source count of 232. The December supplement also adds no new source identity.
 - Collected documentation pages: 226
 - Official documentation source summaries: 226
 - Raw snapshots without source summaries: 60
@@ -288,7 +289,7 @@ The subscription guides use both `entitlement` and `entitled`, and one lifecycle
 - [[source-metronome-guides-reporting-insights-gtm-reporting-get-commit-and-usage-analytics]] - commit pacing and burn analysis with export-grain and deduplication cautions
 - [[source-metronome-guides-pricing-packaging-billing-model-guides-model-hierarchical-customer-relationships]] - parent-child contracts, shared commits, consolidated invoicing, reporting, and hierarchy limits
 
-- [[source-github-ai]] - cumulative Metronome agent workflows, including group-key/token-billing skills at 0519b4b and preserved August integration/catalog/CSM/migration history
+- [[source-github-ai]] - cumulative Metronome agent workflows, including group-key/token-billing skills at 0519b4b and preserved August integration/catalog/CSM/migration history; historical PLG evaluation guide and scorecard at `59193aa`
 - [[changelog-github-ai]] - commit-qualified Metronome AI skills history
 - [[source-github-metronome-node]] - exact `@metronome/sdk@3.11.0` additive update, breaking pagination, quantity balances and lifecycle controls; preserved `3.10.0` runtime/API history
 - [[changelog-github-metronome-node]] - package-qualified Node SDK release history and upgrade ledger

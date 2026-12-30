@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] ingest | Metronome AI evaluation supplement at `59193aa`
+
+Added the historical PLG billing testing guide and scorecard to [[source-github-ai]]. The October revision `0519b4b` remains current in the wiki. See [[metronome-log]].
+
 ## [2026-12-30] ingest | Adyen Node `@adyen/api-library@32.3.0`
 
 Full additive: provisional Sessions, payment methods, tax-token differences from REST and webhook/Terminal migration. Earlier releases preserved; later branch commits excluded. See [[adyen-log]] and [[source-github-adyen-node-api-library]].

@@ -150,8 +150,8 @@ Operational evidence:
 - [[source-metronome-guides-reporting-insights-gtm-reporting-get-commit-and-usage-analytics]] - commit pacing and burn analysis with export-grain and deduplication cautions
 - [[source-metronome-guides-pricing-packaging-billing-model-guides-model-hierarchical-customer-relationships]] - parent-child contracts, shared commits, consolidated invoicing, reporting, and hierarchy limits
 
-- [[source-github-ai]] - nine Metronome AI skills at 0519b4b: group-key design, token billing, contract/collection safeguards and preserved August baseline (updated 2026-10-31)
-- [[changelog-github-ai]] - 59193aa to 0519b4b full-additive history, corrections and unresolved conflicts; August baseline retained
+- [[source-github-ai]] - nine Metronome AI skills at 0519b4b: group-key design, token billing, contract/collection safeguards; August baseline preserved with PLG testing guide and scorecard at `59193aa` (supplement 2026-12-30)
+- [[changelog-github-ai]] - 59193aa to 0519b4b full-additive history, corrections and unresolved conflicts; August baseline retained; December 30 supplement documents August evaluation criteria
 - [[source-github-metronome-node]] - `@metronome/sdk@3.11.0`: breaking contract pagination, quantity balances, pricing units, lifecycle controls and preserved `3.10.0` baseline (updated 2026-10-31)
 - [[changelog-github-metronome-node]] - `3.10.0` to `3.11.0` full-additive Node SDK history, migration and source-level Stripe type changes
 - [[source-github-terraform-provider-metronome]] - experimental `0.1.0-alpha.3` provider configuration and empty resource/data-source surface
@@ -278,10 +278,10 @@ Operational evidence:
 
 ## Concepts
 
-- [[metronome-usage-based-billing]] — pay as you go, enterprise commitments, subscriptions with usage, and prepaid credits
+- [[metronome-usage-based-billing]] — pay as you go, enterprise commitments, subscriptions with usage, and prepaid credits; historical PLG invoice checks
 - [[metronome-token-billing]] — private-preview managed LLM token-cost-plus-markup workflow
 - [[metronome-invoicing]] — native Stripe, marketplace, and ERP invoicing paths
-- [[metronome-integrations]] — external-system integration boundaries, Anrok and Avalara credential configuration, and workflows
+- [[metronome-integrations]] — external-system integration boundaries, Anrok and Avalara credential configuration, and workflows; billing agent evaluation
 - [[metronome-credits-and-commits]] — prepaid/postpaid commit listing and ledger/balance interpretation, legacy grant listing and editing conflicts, combined customer net balance, credit edits and credit/commit end-date shortening, discounts, access and invoice schedules, usage targeting, and rollover
 - [[metronome-event-ingestion]] — usage-event fields, limits, idempotency, design choices, and matching boundary
 - [[metronome-billable-metrics]] — filters, aggregation operations, contextual grouping, and creation-time behavior

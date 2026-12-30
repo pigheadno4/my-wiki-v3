@@ -2,9 +2,10 @@
 title: "GitHub changelog: Metronome-Industries/ai"
 type: source
 date_ingested: 2026-08-15
-date_updated: 2026-10-31
+date_updated: 2026-12-30
 original_format: github-repo
 raw_files:
+  - "github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/manifest.json"
   - "github/metronome/ai/snapshots/2026-10-30-0519b4b/manifest.json"
   - "github/metronome/ai/snapshots/2026-08-15-59193aa/manifest.json"
 tags: [metronome, ai, agent-skills, stripe-migration, changelog, github-repository]
@@ -13,6 +14,14 @@ tags: [metronome, ai, agent-skills, stripe-migration, changelog, github-reposito
 ## Overview
 
 Commit-qualified retained history for `Metronome-Industries/ai`. Cumulative workflow knowledge belongs in [[source-github-ai]]; this page records exact default-branch transitions without fabricating a repository semantic version.
+
+## 2026-12-30: historical supplement to `default-branch@59193aa`
+
+- **Scope:** Two additional files at the August baseline SHA `59193aabd9c43cca32f320d6f68f5d63d04034d4`. No branch movement or new release. The latest ingested revision is still `default-branch@0519b4b`. Both earlier ingest records and snapshots are unchanged.
+- **What this adds:** The testing guide and blank scorecard explain how a human evaluates the `metronome-plg-billing` agent in a sandbox. They separate workflow and error checks from configured objects and, when applicable, draft invoice reconciliation. The guide recommends reviewing three to five runs and retesting failures.
+- **How to read the examples:** The $54 invoice, the shared price increase with one protected override and the $0.75 storage addition are expected outcomes. Neither document supplies completed results. Do not attribute them to the October Token Billing skill.
+- **Updated:** The historical evaluation section in [[source-github-ai]], with links to all three August scenarios. No separate `ai-eval` source or policy change.
+- **Evidence:** [August snapshot](../../../../raw/github/metronome/ai/snapshots/2026-08-15-59193aa/manifest.json), [supplement manifest](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/manifest.json), [testing guide](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/files/tests/dogfood/README.md), [scorecard](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/files/tests/dogfood/scorecards/template.md).
 
 ## Full Additive Update: `default-branch@0519b4b` (2026-10-29)
 

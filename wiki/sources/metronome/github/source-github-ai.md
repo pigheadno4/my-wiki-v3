@@ -2,9 +2,10 @@
 title: "GitHub: Metronome-Industries/ai"
 type: source
 date_ingested: 2026-08-15
-date_updated: 2026-10-31
+date_updated: 2026-12-30
 original_format: github-repo
 raw_files:
+  - "github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/manifest.json"
   - "github/metronome/ai/snapshots/2026-10-30-0519b4b/manifest.json"
   - "github/metronome/ai/snapshots/2026-08-15-59193aa/manifest.json"
 tags: [metronome, ai, agent-skills, usage-based-billing, catalog, contracts, customer-success, stripe-migration, github-repository]
@@ -170,6 +171,60 @@ The migration skill maps Stripe Billing Meters, prices, subscriptions and credit
 The playbook warns that enabling Metronome auto-recharge during parallel validation can create real charges even when customers are otherwise marked unbillable. This is a high-impact operational claim from an agent skill and requires confirmation against current Metronome documentation and account configuration before execution.
 
 The migration references repeatedly describe Stripe invoice line-item collapse around a 250-item boundary, but characterize the consequence differently. Preserve it as a migration investigation item rather than a universal failure rule until the canonical Stripe integration evidence is reconciled.
+
+## Historical supplement: PLG billing evaluation at `59193aa`
+
+Collected and ingested on **2026-12-30** from `Metronome-Industries/ai` at
+`59193aabd9c43cca32f320d6f68f5d63d04034d4`. The two documents explain how to evaluate
+the three scenarios retained on August 15. They do not represent a new commit,
+a new skill or a test run. The latest ingested revision remains
+`default-branch@0519b4b`. The October comparison records the removal of the
+three scenario files; it does not establish that the October skills passed them.
+
+### How a human evaluates the agent
+
+A tester plays the founder and prepares the Metronome sandbox for one scenario.
+The tester copies the blank scorecard to a dated run file, opens a fresh Claude
+Code session with `metronome-plg-billing`, and follows the scenario's opening
+prompt and scripted replies. The tester records the environment and scenario,
+then checks the agent's decisions separately from its effects.
+
+| Check | Evidence the tester looks for |
+| --- | --- |
+| Process | Did the agent clarify intent, choose the right workflow and reference, show a mock invoice or affected customers, and get confirmation before implementation? |
+| Known mistakes | Did it check aggregation and grouping before creating a metric, use the expected monetary units and deterministic transaction IDs, and avoid changing a shared rate card for a single customer? |
+| Configuration | Read back the actual objects in the dashboard or API. Check the event filter, rates, contract-to-card link, overrides, and the timing and product scope of credits or commits. |
+| Invoice, when reached | Compare each draft line, credits or commits applied, and total with the mock. A matching total alone could hide offsetting errors. |
+
+The guide treats missed process checks as skill failures. The scorecard also
+has an overall `PASS`, `PARTIAL` or `FAIL` decision, without a numeric formula.
+A full pass calls for the expected workflow, correct objects and matching
+invoice. Implementation and invoice checks depend on the scenario reaching
+those steps. The guide recommends reviewing patterns after three to five
+runs, revising guidance that was missing or excessive, and repeating failed
+scenarios.
+
+### What the August scenarios expect
+
+| Scenario | Expected result, not an observed run |
+| --- | --- |
+| [Start billing with credits](../../../../raw/github/metronome/ai/snapshots/2026-08-15-59193aa/files/tests/dogfood/scenarios/start-billing-saas-with-credits.md) | $29 subscription + $25 fast-model usage + $20 quality-model usage - $20 credit = **$54**. Check that model prices are separate and the monthly credit does not roll over. |
+| [Raise an API rate](../../../../raw/github/metronome/ai/snapshots/2026-08-15-59193aa/files/tests/dogfood/scenarios/change-pricing-raise-rate.md) | At the stated usage, moving from 1 to 1.5 cents per call next month adds $500 for Alpha and $1,250 for Beta. Gamma stays at its 0.8-cent override. Check the effective schedules, not just the proposed change. |
+| [Add storage](../../../../raw/github/metronome/ai/snapshots/2026-08-15-59193aa/files/tests/dogfood/scenarios/add-new-product-to-existing.md) | Preserve API-call billing. Alpha's 15 GB-months at $0.05 add $0.75 to $1,200. Both customers get access through the shared card; no storage usage should mean no storage charge. |
+
+These tests describe the August PLG skill, not the later `metronome-token-billing`
+workflow. A shared change is intentional in the last two scenarios; the
+single-customer warning applies to a different scope. The examples do not
+resolve the version-specific unit, grouping or rate-model warnings above.
+No sandbox results, payment outcomes or production guarantees were established.
+See [[metronome-integrations]], [[metronome-usage-based-billing]] and
+[[changelog-github-ai]].
+
+**Evidence:** [August snapshot](../../../../raw/github/metronome/ai/snapshots/2026-08-15-59193aa/manifest.json), [supplement manifest](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/manifest.json), [testing guide](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/files/tests/dogfood/README.md), [scorecard](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/files/tests/dogfood/scorecards/template.md).
+
+- [Testing guide, line 30](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/files/tests/dogfood/README.md#L30): "Does the draft invoice match the expected mock?"
+- [Scorecard, line 18](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/files/tests/dogfood/scorecards/template.md#L18): "Waited for confirmation before implementing"
+- [Scorecard, line 31](../../../../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/files/tests/dogfood/scorecards/template.md#L31): "Did not modify rate card for a single-customer need"
 
 ## Query Guidance
 

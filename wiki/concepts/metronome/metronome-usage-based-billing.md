@@ -61,6 +61,8 @@ Metronome documents two free-trial packaging patterns: a time-bounded credit gra
 
 The `Metronome-Industries/ai` repository adds an agent-oriented operating layer across these patterns. Its Stripe migration playbook recommends discovery, concept mapping, at least one complete parallel billing cycle, invoice-parity checks, remaining-credit migration, billing-boundary cutover, and rollback planning. These are workflow recommendations at one exact commit, not proof of API shape or universally safe cutover behavior. [[source-github-ai]]
 
+**Historical PLG billing check (`59193aa`).** The sample expects a $29 subscription, $25 and $20 in usage for two models, and a $20 monthly credit: $54 due. The tester checks each line and the credit against the draft, not just the total. A separate price-change scenario checks that an existing customer override survives a shared rate increase. These are expected outcomes for the August scenarios, not observed invoices or the later Token Billing skill. [[source-github-ai]] [[metronome-integrations]]
+
 ## Platform context
 
 This page describes the Metronome-specific implementation surface. For the cross-provider recurring model, see [[recurring-payments]]. Related platform context is available through [[metronome]] and [[stripe]].

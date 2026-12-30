@@ -6,6 +6,12 @@ tags: [metronome, usage-based-billing, operations]
 
 Newest entries appear first. Detailed collection evidence remains under `tracking/collections/metronome/`; ingest evidence remains under `tracking/ingest/metronome/`.
 
+## [2026-12-30] ingest | Metronome AI evaluation supplement at `59193aa`
+
+- Read the testing guide and blank scorecard in full at the August baseline SHA `59193aabd9c43cca32f320d6f68f5d63d04034d4` and checked them against all three retained PLG billing scenarios. [Supplement manifest](../raw/github/metronome/ai/supplements/2026-12-30-59193aa-c0dee0e3/manifest.json)
+- Added workflow, configuration and draft invoice checks to [[source-github-ai]] and [[changelog-github-ai]]. The amounts are expectations, not sandbox results. Updated [[metronome-integrations]], [[metronome-usage-based-billing]], [[metronome]] and [[metronome-index]].
+- Both prior ingests remain intact. The latest ingested revision is still `0519b4b` from October. No new repository, source page or work item; `metronome-industries/ai-eval` remains disabled.
+
 ## 2026-10-31 - Metronome Node SDK 3.11.0 full additive ingest
 
 - User-approved full override for `github-255c5762c0ce5e6af973`, `@metronome/sdk@3.10.0` (`f8ac11210fbca9616a220e82ea82ac1d340ea2df`) to `3.11.0` (`5e8d4ac4659f9378f2341e4e18f89274908523ed`), released 2026-10-27 and collected 2026-10-31. Generated packet remains delta; the approved full mode is authoritative.
