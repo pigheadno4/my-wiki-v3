@@ -3441,8 +3441,8 @@ Operations history: [[adyen-log]]
 - [[changelog-github-adyen-android]] — `5.20.0` through `5.23.0`, separate `5.21.0` and `5.22.0` notes revisions and paired API/UI supplements (github-repo, 2026-12-27)
 - [[source-github-adyen-react-native]] — through `@adyen/react-native@2.15.2`: SwiftPM, Android R8 checks, Drop-in timers and late callbacks (github-repo, updated 2026-12-27)
 - [[changelog-github-adyen-react-native]] — `2.12.0` to `2.15.2`, including revised notes, the 2.14.1 backport and the 2.15 release line (github-repo, updated 2026-12-27)
-- [[source-github-adyen-node-api-library]] — cumulative server history through `@adyen/api-library@32.2.0`: Session updates, model/multipart compatibility and HTTPS agent reuse; `32.0.0` preserved (github-repo, 2026-10-04)
-- [[changelog-github-adyen-node-api-library]] — package-qualified Adyen Node.js API Library release ledger, `32.0.0` -> `32.1.0` -> `32.2.0` (github-repo, 2026-10-04)
+- [[source-github-adyen-node-api-library]] — through `@adyen/api-library@32.3.0`: provisional sessions, forwarding, tax model gaps, HMAC and legacy Terminal migration (github-repo, 2026-12-30)
+- [[changelog-github-adyen-node-api-library]] — package-qualified Adyen Node.js API Library release ledger, `32.0.0` -> `32.1.0` -> `32.2.0` -> `32.3.0` (github-repo, 2026-12-30)
 
 ## Concepts
 
@@ -3573,14 +3573,14 @@ Operations history: [[adyen-log]]
 - [[adyen-becs-direct-debit]] — Adyen Web Australian Direct Debit form, payment data and agreement display
 - [[adyen-card-encryption]] — Adyen Card Encryption
 - [[adyen-network-tokenization]] — Adyen Network Tokenization
-- [[adyen-online-payments]] — Adyen Online Payments, including separate iOS, Android and Web payment method messaging rules
+- [[adyen-online-payments]] — Adyen Online Payments, including separate iOS, Android and Web payment method messaging rules; Node `32.3.0` session and tax differences
 - [[adyen-payment-capture]] — Adyen payment capture
 - [[adyen-payment-testing]] — Adyen Payment Testing
 - [[adyen-psd2-sca-and-3d-secure]] — Adyen PSD2 SCA and 3D Secure
 - [[adyen-refunds]] — Adyen Online Payment Refunds
 - [[adyen-surcharging]] — Adyen Surcharging
-- [[adyen-tokenization]] — Adyen Tokenization
-- [[adyen-webhooks]] — Adyen Webhooks
+- [[adyen-tokenization]] — Adyen Tokenization; Node `32.3.0` OPI and forwarding results
+- [[adyen-webhooks]] — Adyen Webhooks; Node `32.3.0` reversal and HMAC handling
 
 - [[adyen-web-disclaimers]] - merchant and backend precedence, Click to Pay, HTTPS links and accessibility boundaries
 - [[adyen-review-page-checkout]] - review callback, Sessions confirmation, action ownership, payment-method exceptions and ADR discrepancies from 6.45.0
@@ -3590,11 +3590,11 @@ Operations history: [[adyen-log]]
 - [[adyen-php-api-library]] — PHP server SDK, Checkout API v71, recurring, tokenization, transport, and evidence boundaries
 - [[adyen-3ds2-ios-sdk]] — independently versioned Objective-C-oriented and Swift-native iOS 3DS2 transaction, challenge, lifecycle, security, privacy, and UI runtimes
 - [[adyen-3ds2-android-sdk]] — standalone Android 3DS2 runtime, challenge flow and parent SDK build guidance
-- [[adyen-terminal-api]] — Nexo Terminal API message architecture, in-person flows, and Checkout/Management API boundaries
+- [[adyen-terminal-api]] — Nexo Terminal API message architecture, in-person flows, and Checkout/Management API boundaries; Node `32.3.0` legacy cloud setup
 - [[adyen-ios-sdk]] — native integration, server responsibilities, Apple Pay and [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]] for disclaimers, accessibility and 3DS2
 - [[adyen-android-sdk]] — native checkout, payment method disclaimers, SDK compatibility, server responsibilities and native 3DS2 release-build checks
 - [[adyen-react-native-sdk]] — Drop-in and Components, SwiftPM and Expo setup, Android 3DS2 build checks and callback handling
-- [[adyen-node-api-library]] — Node.js server SDK, Checkout API v72, Cloud Device, transport, and evidence boundaries
+- [[adyen-node-api-library]] — Node.js server SDK, Checkout v72 and Node `32.3.0` vs. REST, Cloud Device, transport, and evidence boundaries
 
 ## Cross-cutting concepts
 

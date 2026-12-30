@@ -65,7 +65,7 @@ Release `32.0.0` is a major migration boundary because Checkout v72 removes or c
 
 ### `32.2.0` transport delta
 
-The latest ingested release is `@adyen/api-library@32.2.0`. Its non-proxy
+The transport update shipped in `@adyen/api-library@32.2.0`. Its non-proxy
 `HttpURLConnectionClient` caches one HTTPS Agent per instance and accepts
 constructor `AgentOptions`, including opt-in `keepAlive`. Reuse the merchant
 `Client`/HTTP client instance to retain that cache. HTTPS 308 redirects preserve
@@ -79,6 +79,35 @@ loading failures reject the request before sending. The default constructor does
 not explicitly enable keep-alive; no latency benchmark was performed. Payments
 App sub-merchant boarding-token data is a release-note claim outside the retained
 domain model scope. Checkout stays v72 and Node.js stays >=18.
+
+### `32.3.0`: creating an updatable session
+
+The latest ingested tag is `@adyen/api-library@32.3.0` (`71f66e1`).
+Checkout stays at v72 and the package still requires Node.js >=18.
+
+- **Known final total:** omitting `payable` on `PaymentsApi.sessions` defaults
+  to true. The shopper can submit, and you cannot update the session.
+- **Provisional total:** create with `payable: false`. For the first update,
+  use the callback's `sessionData` and the server's amount. Call the existing
+  `PaymentsApi.updateSession` with `payable: true` only when the total is final.
+  That enables submission, not authorization. Session creation now also accepts
+  `enhancedSchemeData`. See [[adyen-online-payments]].
+- **Stored methods:** `opi` can request an issuer ID and, when a payment creates
+  a stored method, a transaction token. Neither is the stored method ID.
+  A forwarding response can report an account update and whether a network
+  token replaced the PAN. See [[adyen-tokenization]].
+
+> [!warning] Contradiction
+> The December 27 Checkout v72 TEST reference and this SDK differ. The SDK
+> still requires `amount` for PATCH. Its Indian tax utilities use `LRS_TCS`
+> rather than the reference's `lrsTcs`, and its `PaymentRequest` has neither
+> nested tax-token field. The two utility calls alone do not demonstrate an
+> end-to-end typed payment. See [[source-github-adyen-node-api-library]].
+
+Before upgrading, check webhook key formatting and signature handling
+([[adyen-webhooks]]) and configure the legacy cloud terminal endpoint before
+constructing the service ([[adyen-terminal-api]]). See
+[[changelog-github-adyen-node-api-library]] for the release boundary.
 
 For non-checkout API families, the current capsule supports only service/version inventory unless the retained source covers the queried domain. Detailed questions about those domains should trigger a temporary clone or focused immutable supplement.
 

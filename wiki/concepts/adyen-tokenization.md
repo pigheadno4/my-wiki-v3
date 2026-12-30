@@ -13,6 +13,13 @@ Adyen tokenization replaces sensitive payment details with a token. The 2026-09-
 
 A token must be associated with a shopper-unique reference. References and tokens are limited to one merchant account by default; cross-merchant-account sharing requires Support-enabled Token Groups. Collecting raw card data requires full PCI DSS compliance. The documentation snapshot does not prove current eligibility, enablement, compliance status, payment-method availability, or successful execution.
 
+## Node.js SDK and forwarding
+
+> [!warning] Contradiction
+> **Node `32.3.0` still types `shopperReference` as required** even though the December 27 v72 TEST reference permits omission for PAN forwarding when `options.tokenize` is false. [[source-adyen-api-explorer-checkout-latest-post-forward]] Its `RecurringApi.forward` result can report `accountUpdate.result` (pilot in the December guide) and `networkToken.swapped`: true means a network token, false means PAN fallback, and absence proves neither. These are outcomes, not options that guarantee a swap. [[source-github-adyen-node-api-library]]
+
+**Node payment tokens.** In `32.3.0`, `opi.includeTransToken` requests an OPI transaction token when the payment creates a stored method. Do not substitute it for `storedPaymentMethodId`. For UPI, `TokenMandate.previousMandateId` preserves the prior mandate number after a move. `purposeCode` distinguishes the registering provider only (`14`) from any provider (`AZ`). [[adyen-node-api-library]] · [[source-github-adyen-node-api-library]]
+
 ## Sources
 
 - [[source-adyen-api-explorer-checkout-latest-delete-storedpaymentmethods-storedpaymentmethodid]] — 2026-11-02-captured Checkout API v72 test-server reference for deleting one stored-payment-method token by ID, with merchant/shopper query identity, required credential role and HTTP `204` request status.

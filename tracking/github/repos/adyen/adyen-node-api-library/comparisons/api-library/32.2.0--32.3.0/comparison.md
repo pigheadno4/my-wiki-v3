@@ -1,0 +1,111 @@
+# GitHub package comparison
+
+- Repository: `adyen/adyen-node-api-library`
+- Package: `@adyen/api-library`
+- From: `32.2.0` (`134f50078ca8889ff21e6c76f71c6377ddcb2120`)
+- To: `32.3.0` (`71f66e15a6aa41e7aee7b7ec4e11d58d0a0566c6`)
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `VERSION`
+- `package.json`
+- `src/config.ts`
+- `src/httpClient/httpURLConnectionClient.ts`
+- `src/services/checkout/utilityApi.ts`
+- `src/services/terminalCloudAPI.ts`
+- `src/services/transfers/transfersApi.ts`
+- `src/typings/checkout/afterpayDetails.ts`
+- `src/typings/checkout/calculateTaxRequest.ts`
+- `src/typings/checkout/calculateTaxResponse.ts`
+- `src/typings/checkout/calculationType.ts`
+- `src/typings/checkout/checkoutForwardAccountUpdateResult.ts`
+- `src/typings/checkout/checkoutForwardNetworkTokenResult.ts`
+- `src/typings/checkout/checkoutForwardRequestOptions.ts`
+- `src/typings/checkout/checkoutForwardResponse.ts`
+- `src/typings/checkout/checkoutSessionInstallmentOption.ts`
+- `src/typings/checkout/createCheckoutSessionRequest.ts`
+- `src/typings/checkout/createCheckoutSessionResponse.ts`
+- `src/typings/checkout/klarnaNetworkDetails.ts`
+- `src/typings/checkout/lineItem.ts`
+- `src/typings/checkout/lrsContext.ts`
+- `src/typings/checkout/models.ts`
+- `src/typings/checkout/objectSerializer.ts`
+- `src/typings/checkout/opiRequest.ts`
+- `src/typings/checkout/opiResponse.ts`
+- `src/typings/checkout/payByBankCADirectDebitDetails.ts`
+- `src/typings/checkout/paymentDetails.ts`
+- `src/typings/checkout/paymentDetailsResponse.ts`
+- `src/typings/checkout/paymentRequest.ts`
+- `src/typings/checkout/paymentRequestPaymentMethod.ts`
+- `src/typings/checkout/paymentResponse.ts`
+- `src/typings/checkout/remittancePurpose.ts`
+- `src/typings/checkout/shopperTaxIdentification.ts`
+- `src/typings/checkout/storedPaymentMethodDetails.ts`
+- `src/typings/checkout/storedPaymentMethodRequest.ts`
+- `src/typings/checkout/storedPaymentMethodResource.ts`
+- `src/typings/checkout/sublimitStatus.ts`
+- `src/typings/checkout/taxAmount.ts`
+- `src/typings/checkout/taxCalculation.ts`
+- `src/typings/checkout/taxCalculationComponent.ts`
+- `src/typings/checkout/taxCalculationContext.ts`
+- `src/typings/checkout/taxIdentificationType.ts`
+- `src/typings/checkout/taxableAmount.ts`
+- `src/typings/checkout/tokenMandate.ts`
+- `src/typings/checkout/verifiedShopperTaxIdentification.ts`
+- `src/typings/checkout/verifyShopperTaxIdentificationRequest.ts`
+- `src/typings/checkout/verifyShopperTaxIdentificationResponse.ts`
+- `src/typings/notification/notificationRequestItem.ts`
+- `src/utils/hmacValidator.ts`
+
+## Upstream changes
+
+- `modified`: `VERSION`
+- `modified`: `package.json`
+- `modified`: `src/config.ts`
+- `modified`: `src/httpClient/httpURLConnectionClient.ts`
+- `modified`: `src/services/checkout/utilityApi.ts`
+- `modified`: `src/services/terminalCloudAPI.ts`
+- `modified`: `src/services/transfers/transfersApi.ts`
+- `modified`: `src/typings/checkout/afterpayDetails.ts`
+- `added`: `src/typings/checkout/calculateTaxRequest.ts`
+- `added`: `src/typings/checkout/calculateTaxResponse.ts`
+- `added`: `src/typings/checkout/calculationType.ts`
+- `added`: `src/typings/checkout/checkoutForwardAccountUpdateResult.ts`
+- `added`: `src/typings/checkout/checkoutForwardNetworkTokenResult.ts`
+- `modified`: `src/typings/checkout/checkoutForwardRequestOptions.ts`
+- `modified`: `src/typings/checkout/checkoutForwardResponse.ts`
+- `modified`: `src/typings/checkout/checkoutSessionInstallmentOption.ts`
+- `modified`: `src/typings/checkout/createCheckoutSessionRequest.ts`
+- `modified`: `src/typings/checkout/createCheckoutSessionResponse.ts`
+- `modified`: `src/typings/checkout/klarnaNetworkDetails.ts`
+- `modified`: `src/typings/checkout/lineItem.ts`
+- `added`: `src/typings/checkout/lrsContext.ts`
+- `modified`: `src/typings/checkout/models.ts`
+- `modified`: `src/typings/checkout/objectSerializer.ts`
+- `added`: `src/typings/checkout/opiRequest.ts`
+- `added`: `src/typings/checkout/opiResponse.ts`
+- `added`: `src/typings/checkout/payByBankCADirectDebitDetails.ts`
+- `modified`: `src/typings/checkout/paymentDetails.ts`
+- `modified`: `src/typings/checkout/paymentDetailsResponse.ts`
+- `modified`: `src/typings/checkout/paymentRequest.ts`
+- `modified`: `src/typings/checkout/paymentRequestPaymentMethod.ts`
+- `modified`: `src/typings/checkout/paymentResponse.ts`
+- `added`: `src/typings/checkout/remittancePurpose.ts`
+- `added`: `src/typings/checkout/shopperTaxIdentification.ts`
+- `modified`: `src/typings/checkout/storedPaymentMethodDetails.ts`
+- `modified`: `src/typings/checkout/storedPaymentMethodRequest.ts`
+- `modified`: `src/typings/checkout/storedPaymentMethodResource.ts`
+- `added`: `src/typings/checkout/sublimitStatus.ts`
+- `added`: `src/typings/checkout/taxAmount.ts`
+- `added`: `src/typings/checkout/taxCalculation.ts`
+- `added`: `src/typings/checkout/taxCalculationComponent.ts`
+- `added`: `src/typings/checkout/taxCalculationContext.ts`
+- `added`: `src/typings/checkout/taxIdentificationType.ts`
+- `added`: `src/typings/checkout/taxableAmount.ts`
+- `modified`: `src/typings/checkout/tokenMandate.ts`
+- `added`: `src/typings/checkout/verifiedShopperTaxIdentification.ts`
+- `added`: `src/typings/checkout/verifyShopperTaxIdentificationRequest.ts`
+- `added`: `src/typings/checkout/verifyShopperTaxIdentificationResponse.ts`
+- `modified`: `src/typings/notification/notificationRequestItem.ts`
+- `modified`: `src/utils/hmacValidator.ts`

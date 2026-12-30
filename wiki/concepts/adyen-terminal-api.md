@@ -87,6 +87,8 @@ These are exact-commit examples. Supported hardware, merchant enablement, region
 
 Terminal API defines terminal messages. Adyen's Cloud Device API, represented separately by the Node.js library baseline, is a newer cloud transport and device-management surface using generated `tapi` models. Local Terminal API communication and legacy cloud Terminal clients remain distinct architectures; do not merge their version histories.
 
+**Node.js `32.3.0`.** The legacy `TerminalCloudAPI` now throws at construction if `terminalApiCloudEndpoint` is missing. TEST sets one automatically. For LIVE, configure a valid `region` or supply the endpoint explicitly without a region. The client does not select a default LIVE region. This guard does not change the separate Cloud Device API. [[source-github-adyen-node-api-library]]
+
 ## Related
 
 - [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]] — 2026-11-07 Cloud Device API v1 merchant-scoped list of terminal or Mobile SDK installation IDs with active cloud connections; optional store filter, not a payment outcome.

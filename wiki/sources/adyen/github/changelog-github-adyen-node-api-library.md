@@ -2,8 +2,10 @@
 title: "GitHub changelog: Adyen/adyen-node-api-library"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-30
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/manifest.json"
   - "github/adyen/adyen-node-api-library/snapshots/2026-10-04-134f500/manifest.json"
   - "github/adyen/adyen-node-api-library/snapshots/2026-10-04-afd3bb4/manifest.json"
   - "github/adyen/adyen-node-api-library/snapshots/2026-08-02-99d1a0c/manifest.json"
@@ -103,3 +105,39 @@ unique ingested Adyen package releases becomes 21.
 - Notes: `raw/github/adyen/adyen-node-api-library/releases/api-library/32.2.0/2026-10-04/release-notes.md`
 - Transport: `raw/github/adyen/adyen-node-api-library/snapshots/2026-10-04-134f500/files/src/httpClient/httpURLConnectionClient.ts`
 - Comparison: `tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.1.0--32.2.0/comparison.json`, `comparison.md` and `diff.patch`
+
+## `@adyen/api-library@32.2.0` -> `@adyen/api-library@32.3.0` (2026-11-04)
+
+`134f50078ca8889ff21e6c76f71c6377ddcb2120` -> `71f66e15a6aa41e7aee7b7ec4e11d58d0a0566c6`.
+Full additive with approved focused reading, ingested 2026-12-30. The new
+session controls and webhook/Terminal compatibility changes warrant full
+coverage despite the minor version. The tag is the upper bound, not `HEAD`.
+
+**Checkout v72:** Set `payable: false` on session creation when the total
+can change. Finalize via the existing PATCH with the server amount, current
+`sessionData` and `payable: true`. Omission at creation defaults to true and
+locks updates. Session creation also gains `enhancedSchemeData`. New method
+mappings cover `paybybank_ca`, `satispay`, `afterpaytouch_US` and stored
+`revolutpay`. Review Klarna subtype/account ID and line-item risk category.
+
+**Stored methods and tax:** OPI issuer and conditional transaction-token
+fields, forwarding account updates and network-token/PAN outcomes, and UPI
+mandate history are now typed. India tax calculation and PAN verification
+are separate utility calls. The SDK's enum spellings and missing nested
+`PaymentRequest` token fields differ from the December 27 TEST references.
+Do not infer a complete typed payment from a successful utility call.
+
+**Migration:** Check HMAC key formatting and exact signature text. Handle
+`REVERSAL` by outcome. Configure the legacy Terminal endpoint before
+construction. The HTTP client now decodes UTF-8 across chunks; Node.js >=18
+is unchanged. The notes flag `allowOrigin` and Legal Entity type changes
+outside this checkout-focused snapshot.
+
+**Updated sections:** [[source-github-adyen-node-api-library]]: session
+creation, methods and forwarding, tax handoff, migration, domain limits and
+raw evidence. The `32.0.0` through `32.2.0` history remains intact.
+
+**Evidence:** [snapshot](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/manifest.json), [release record](raw/github/adyen/adyen-node-api-library/releases/api-library/32.3.0/2026-12-30/manifest.json), [release notes](raw/github/adyen/adyen-node-api-library/releases/api-library/32.3.0/2026-12-30/release-notes.md), [comparison](tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/comparison.json), [summary](tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/comparison.md), [patch](tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/diff.patch).
+
+- [Create session](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/createCheckoutSessionRequest.ts), [PATCH](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutSessionPatchSessionRequest.ts), [payment model](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentRequest.ts), [serializer](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/objectSerializer.ts), [tax methods](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/checkout/utilityApi.ts).
+- [Forward response](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardResponse.ts), [OPI](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/opiRequest.ts), [HMAC](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/utils/hmacValidator.ts), [Terminal](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/terminalCloudAPI.ts), [transport](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/httpClient/httpURLConnectionClient.ts).

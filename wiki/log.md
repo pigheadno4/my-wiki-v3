@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] ingest | Adyen Node `@adyen/api-library@32.3.0`
+
+Full additive: provisional Sessions, payment methods, tax-token differences from REST and webhook/Terminal migration. Earlier releases preserved; later branch commits excluded. See [[adyen-log]] and [[source-github-adyen-node-api-library]].
+
 ## [2026-12-30] ingest | Stripe Terminal Android 6.2.0
 
 Full additive: five supplements, reader and checkout changes, and comparison with iOS 6.2.0. See [[stripe-log]] and [[source-github-stripe-terminal-android]].

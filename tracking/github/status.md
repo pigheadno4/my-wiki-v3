@@ -6984,6 +6984,31 @@
   To SHA: `ecb2907c79a0aef2208aa2796a2bd0fc8ffd0cd7`
   Comparison: Not applicable
 
+## `github-ab44847a0602f80384d4`
+
+- Repository: `adyen/adyen-node-api-library`
+- SHA: `71f66e15a6aa41e7aee7b7ec4e11d58d0a0566c6`
+- Collection date: `2026-12-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/manifest.json)
+- Packet: [review packet](repos/adyen/adyen-node-api-library/ingest-packets/github-ab44847a0602f80384d4/packet.md)
+- Review priority: `high`
+- Required reading: `58` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `@adyen/api-library@32.3.0` (recommended `delta`)
+  Release: [manifest](../../raw/github/adyen/adyen-node-api-library/releases/api-library/32.3.0/2026-12-30/manifest.json)
+  Comparison: [manifest](repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/comparison.json)
+
 ## `github-ac14a515ca3bffb44e18`
 
 - Repository: `paypal/paypal-checkout-components`

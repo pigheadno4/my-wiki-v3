@@ -1,0 +1,2305 @@
+diff --git a/VERSION b/VERSION
+index d7af0d8..f7565e2 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-32.2.0
++32.3.0
+diff --git a/package.json b/package.json
+index eae668c..a69402b 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@adyen/api-library",
+-  "version": "32.2.0",
++  "version": "32.3.0",
+   "description": "The Adyen API Library for NodeJS enables you to work with Adyen APIs.",
+   "main": "lib/src/index.js",
+   "types": "lib/src/index.d.ts",
+@@ -65,6 +65,9 @@
+     "lodash-es": "^4.18.0",
+     "micromatch": "^4.0.8",
+     "picomatch": "^2.3.2",
+-    "ts-auto-mock": "~3.6.0"
++    "ts-auto-mock": "~3.6.0",
++    "@istanbuljs/load-nyc-config": {
++      "js-yaml": "^4.3.2"
++    }
+   }
+ }
+diff --git a/src/config.ts b/src/config.ts
+index a0d593e..4dc9d9f 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -1,5 +1,7 @@
+ 
+-// Test endpoint for Terminal API
++/**
++ * Test endpoint for Terminal API.
++ */
+ export const TERMINAL_API_ENDPOINT_TEST = "https://terminal-api-test.adyen.com";
+ 
+ // Live endpoints for Terminal API
+@@ -27,7 +29,9 @@ export enum RegionEnum {
+     APSE = "APSE"
+ }
+ 
+-// Terminal API Endpoints Map
++/**
++ * Maps each region to its Terminal API live endpoint.
++ */
+ export const TERMINAL_API_ENDPOINTS_MAP: Record<RegionEnum, string> = {
+     [RegionEnum.EU]: TERMINAL_API_ENDPOINT_LIVE,
+     [RegionEnum.AU]: TERMINAL_API_ENDPOINT_AU_LIVE,
+@@ -47,9 +51,21 @@ interface ConfigConstructor {
+     certificatePath?: string;
+     terminalApiCloudEndpoint?: string;
+     terminalApiLocalEndpoint?: string;
+-    liveEndpointUrlPrefix?: string; // must be provided for LIVE integration
+-    region?: RegionEnum; // must be provided for Terminal API integration
+-    enable308Redirect?: boolean; // enabling redirect upon 308 response status
++    /**
++     * The prefix of the live endpoint URL.
++     * Must be provided for LIVE integration.
++     */
++    liveEndpointUrlPrefix?: string;
++    /**
++     * The region used to determine the Terminal API live endpoint.
++     * Must be provided for LIVE Terminal API integration.
++     */
++    region?: RegionEnum;
++    /**
++     * Whether to redirect upon a 308 response status.
++     * Enabled by default.
++     */
++    enable308Redirect?: boolean;
+ }
+ 
+ const DEFAULT_TIMEOUT = 30000; // Default timeout value (30 sec)
+@@ -66,8 +82,20 @@ class Config {
+     public certificatePath?: string;
+     public terminalApiCloudEndpoint?: string;
+     public terminalApiLocalEndpoint?: string;
++    /**
++     * The prefix of the live endpoint URL.
++     * Must be provided for LIVE integration.
++     */
+     public liveEndpointUrlPrefix?: string;
++    /**
++     * The region used to determine the Terminal API live endpoint.
++     * Must be provided for LIVE Terminal API integration.
++     */
+     public region?: RegionEnum;
++    /**
++     * Whether to redirect upon a 308 response status.
++     * Enabled by default.
++     */
+     public enable308Redirect?: boolean;
+ 
+ 
+diff --git a/src/httpClient/httpURLConnectionClient.ts b/src/httpClient/httpURLConnectionClient.ts
+index 8bfa105..8992634 100644
+--- a/src/httpClient/httpURLConnectionClient.ts
++++ b/src/httpClient/httpURLConnectionClient.ts
+@@ -198,6 +198,7 @@ class HttpURLConnectionClient implements ClientInterface {
+                 });
+                 let exception: HttpClientException | Error = getException(response.body);
+ 
++                res.setEncoding("utf8");
+                 res.on("data", (chunk: string): void => {
+                     response.body += chunk;
+                 });
+diff --git a/src/services/checkout/utilityApi.ts b/src/services/checkout/utilityApi.ts
+index bb93a34..94d475f 100644
+--- a/src/services/checkout/utilityApi.ts
++++ b/src/services/checkout/utilityApi.ts
+@@ -16,12 +16,16 @@ import Resource from "../resource";
+ import { ObjectSerializer } from "../../typings/checkout/objectSerializer";
+ import { ApplePaySessionRequest } from "../../typings/checkout/models";
+ import { ApplePaySessionResponse } from "../../typings/checkout/models";
++import { CalculateTaxRequest } from "../../typings/checkout/models";
++import { CalculateTaxResponse } from "../../typings/checkout/models";
+ import { PaypalUpdateOrderRequest } from "../../typings/checkout/models";
+ import { PaypalUpdateOrderResponse } from "../../typings/checkout/models";
+ import { UtilityRequest } from "../../typings/checkout/models";
+ import { UtilityResponse } from "../../typings/checkout/models";
+ import { ValidateShopperIdRequest } from "../../typings/checkout/models";
+ import { ValidateShopperIdResponse } from "../../typings/checkout/models";
++import { VerifyShopperTaxIdentificationRequest } from "../../typings/checkout/models";
++import { VerifyShopperTaxIdentificationResponse } from "../../typings/checkout/models";
+ 
+ /**
+  * API handler for UtilityApi
+@@ -36,6 +40,26 @@ export class UtilityApi extends Service {
+         this.baseUrl = this.createBaseUrl(this.API_BASEPATH);
+     }
+ 
++    /**
++    * @summary Calculate the tax for a transaction.
++    * @param calculateTaxRequest {@link CalculateTaxRequest } 
++    * @param requestOptions {@link IRequest.Options }
++    * @return {@link CalculateTaxResponse }
++    */
++    public async calculateTax(calculateTaxRequest: CalculateTaxRequest, requestOptions?: IRequest.Options): Promise<CalculateTaxResponse> {
++        const endpoint = `${this.baseUrl}/calculateTax`;
++        const resource = new Resource(this, endpoint);
++        
++        const request: CalculateTaxRequest = ObjectSerializer.serialize(calculateTaxRequest, "CalculateTaxRequest");
++        const response = await getJsonResponse<CalculateTaxRequest, CalculateTaxResponse>(
++            resource,
++            request,
++            { ...requestOptions, method: "POST" }
++        );
++
++        return ObjectSerializer.deserialize(response, "CalculateTaxResponse");
++    }
++
+     /**
+     * @summary Get an Apple Pay session
+     * @param applePaySessionRequest {@link ApplePaySessionRequest } 
+@@ -118,4 +142,24 @@ export class UtilityApi extends Service {
+         return ObjectSerializer.deserialize(response, "ValidateShopperIdResponse");
+     }
+ 
++    /**
++    * @summary Verify the shopper\'s tax identification.
++    * @param verifyShopperTaxIdentificationRequest {@link VerifyShopperTaxIdentificationRequest } 
++    * @param requestOptions {@link IRequest.Options }
++    * @return {@link VerifyShopperTaxIdentificationResponse }
++    */
++    public async verifyShopperTaxIdentification(verifyShopperTaxIdentificationRequest: VerifyShopperTaxIdentificationRequest, requestOptions?: IRequest.Options): Promise<VerifyShopperTaxIdentificationResponse> {
++        const endpoint = `${this.baseUrl}/verifyShopperTaxIdentification`;
++        const resource = new Resource(this, endpoint);
++        
++        const request: VerifyShopperTaxIdentificationRequest = ObjectSerializer.serialize(verifyShopperTaxIdentificationRequest, "VerifyShopperTaxIdentificationRequest");
++        const response = await getJsonResponse<VerifyShopperTaxIdentificationRequest, VerifyShopperTaxIdentificationResponse>(
++            resource,
++            request,
++            { ...requestOptions, method: "POST" }
++        );
++
++        return ObjectSerializer.deserialize(response, "VerifyShopperTaxIdentificationResponse");
++    }
++
+ }
+diff --git a/src/services/terminalCloudAPI.ts b/src/services/terminalCloudAPI.ts
+index 5eeaf51..6c84e5b 100644
+--- a/src/services/terminalCloudAPI.ts
++++ b/src/services/terminalCloudAPI.ts
+@@ -32,6 +32,11 @@ class TerminalCloudAPI extends Service {
+ 
+     public constructor(client: Client) {
+         super(client);
++        if (!client.config.terminalApiCloudEndpoint) {
++            throw new Error(
++                "Terminal API endpoint is not configured. Please provide a valid region or an explicit terminalApiCloudEndpoint in your configuration."
++            );
++        }
+         this.apiKeyRequired = true;
+         this.terminalApiAsync = new Async(this);
+         this.terminalApiSync = new Sync(this);
+diff --git a/src/services/transfers/transfersApi.ts b/src/services/transfers/transfersApi.ts
+index b8065de..ecb561b 100644
+--- a/src/services/transfers/transfersApi.ts
++++ b/src/services/transfers/transfersApi.ts
+@@ -82,7 +82,7 @@ export class TransfersApi extends Service {
+     * @param balanceAccountId {@link string } The unique identifier of the [balance account](https://docs.adyen.com/api-explorer/#/balanceplatform/latest/get/balanceAccounts/{id}__queryParam_id).  Required if you don\&#39;t provide an &#x60;accountHolderId&#x60; or &#x60;balancePlatform&#x60;.  If you provide an &#x60;accountHolderId&#x60;, the &#x60;balanceAccountId&#x60; must be related to the &#x60;accountHolderId&#x60;.
+     * @param paymentInstrumentId {@link string } The unique identifier of the [payment instrument](https://docs.adyen.com/api-explorer/balanceplatform/latest/get/paymentInstruments/_id_).  To use this parameter, you must also provide a &#x60;balanceAccountId&#x60;, &#x60;accountHolderId&#x60;, or &#x60;balancePlatform&#x60;.  The &#x60;paymentInstrumentId&#x60; must be related to the &#x60;balanceAccountId&#x60; or &#x60;accountHolderId&#x60; that you provide.
+     * @param reference {@link string } The reference you provided in the POST [/transfers](https://docs.adyen.com/api-explorer/transfers/latest/post/transfers) request
+-    * @param category {@link &#39;bank&#39; | &#39;card&#39; | &#39;grants&#39; | &#39;interest&#39; | &#39;internal&#39; | &#39;issuedCard&#39; | &#39;migration&#39; | &#39;platformPayment&#39; | &#39;topUp&#39; | &#39;upgrade&#39; } The category of the transfer.  Possible values:   - **bank**: A transfer involving a [transfer instrument](https://docs.adyen.com/api-explorer/legalentity/latest/post/transferInstruments#responses-200-id) or a bank account.  - **card**: A transfer involving a third-party card.  - **internal**: A transfer between [balance accounts](https://docs.adyen.com/api-explorer/balanceplatform/latest/post/balanceAccounts#responses-200-id) within your platform.  - **issuedCard**: A transfer initiated by an Adyen-issued card.  - **platformPayment**: Funds movements related to payments that are acquired for your users.  - **topUp**: An incoming transfer initiated by your user to top up their balance account.
++    * @param category {@link &#39;bank&#39; | &#39;card&#39; | &#39;grants&#39; | &#39;interest&#39; | &#39;internal&#39; | &#39;issuedCard&#39; | &#39;migration&#39; | &#39;platformPayment&#39; | &#39;topUp&#39; | &#39;upgrade&#39; } The category of the transfer.  Possible values:   - **bank**: A transfer involving a [transfer instrument](https://docs.adyen.com/api-explorer/legalentity/latest/post/transferInstruments#responses-200-id) or a bank account.  - **card**: A transfer involving a third-party card.  - **interest**: A transfer that settles accrued [interest](https://docs.adyen.com/business-accounts/earn-returns) on a business account.  - **internal**: A transfer between [balance accounts](https://docs.adyen.com/api-explorer/balanceplatform/latest/post/balanceAccounts#responses-200-id) within your platform.  - **issuedCard**: A transfer initiated by an Adyen-issued card.  - **platformPayment**: Funds movements related to payments that are acquired for your users.  - **topUp**: An incoming transfer initiated by your user to top up their balance account.
+     * @param sortOrder {@link &#39;asc&#39; | &#39;desc&#39; } Determines the sort order of the returned transfers. The sort order is based on the creation date of the transfers.  Possible values:   - **asc**: Ascending order, from oldest to most recent.  - **desc**: Descending order, from most recent to oldest.  Default value: **asc**.
+     * @param cursor {@link string } The &#x60;cursor&#x60; returned in the links of the previous response.
+     * @param limit {@link number } The number of items returned per page, maximum of 100 items. By default, the response returns 10 items per page.
+diff --git a/src/typings/checkout/afterpayDetails.ts b/src/typings/checkout/afterpayDetails.ts
+index 38108ee..954b8e4 100644
+--- a/src/typings/checkout/afterpayDetails.ts
++++ b/src/typings/checkout/afterpayDetails.ts
+@@ -111,6 +111,7 @@ export namespace AfterpayDetails {
+     export enum TypeEnum {
+         AfterpayDefault = 'afterpay_default',
+         Afterpaytouch = 'afterpaytouch',
++        AfterpaytouchUs = 'afterpaytouch_US',
+         AfterpayB2b = 'afterpay_b2b',
+         Clearpay = 'clearpay'
+     }
+diff --git a/src/typings/checkout/calculateTaxRequest.ts b/src/typings/checkout/calculateTaxRequest.ts
+new file mode 100644
+index 0000000..02ec367
+--- /dev/null
++++ b/src/typings/checkout/calculateTaxRequest.ts
+@@ -0,0 +1,53 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { TaxCalculationContext } from "./taxCalculationContext";
++import { TaxableAmount } from "./taxableAmount";
++
++
++export class CalculateTaxRequest {
++    /**
++    * The merchant account identifier requesting the tax calculation.
++    */
++    "merchantAccount": string;
++    "taxCalculationContext": TaxCalculationContext;
++    "taxableAmount": TaxableAmount;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "merchantAccount",
++            "baseName": "merchantAccount",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "taxCalculationContext",
++            "baseName": "taxCalculationContext",
++            "type": "TaxCalculationContext",
++            "format": ""
++        },
++        {
++            "name": "taxableAmount",
++            "baseName": "taxableAmount",
++            "type": "TaxableAmount",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return CalculateTaxRequest.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/calculateTaxResponse.ts b/src/typings/checkout/calculateTaxResponse.ts
+new file mode 100644
+index 0000000..2a11326
+--- /dev/null
++++ b/src/typings/checkout/calculateTaxResponse.ts
+@@ -0,0 +1,55 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { TaxCalculation } from "./taxCalculation";
++
++
++export class CalculateTaxResponse {
++    "taxCalculation"?: TaxCalculation | null;
++    /**
++    * The unique reference for this calculation attempt.
++    */
++    "taxCalculationReference"?: string;
++    /**
++    * The opaque, encrypted, and signed token that represents the complete canonical calculation. Required in /payments.
++    */
++    "taxCalculationToken"?: string;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "taxCalculation",
++            "baseName": "taxCalculation",
++            "type": "TaxCalculation | null",
++            "format": ""
++        },
++        {
++            "name": "taxCalculationReference",
++            "baseName": "taxCalculationReference",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "taxCalculationToken",
++            "baseName": "taxCalculationToken",
++            "type": "string",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return CalculateTaxResponse.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/calculationType.ts b/src/typings/checkout/calculationType.ts
+new file mode 100644
+index 0000000..4a110a9
+--- /dev/null
++++ b/src/typings/checkout/calculationType.ts
+@@ -0,0 +1,12 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++export enum CalculationType {
++    LrsTcs = 'LRS_TCS'
++}
+diff --git a/src/typings/checkout/checkoutForwardAccountUpdateResult.ts b/src/typings/checkout/checkoutForwardAccountUpdateResult.ts
+new file mode 100644
+index 0000000..51626e3
+--- /dev/null
++++ b/src/typings/checkout/checkoutForwardAccountUpdateResult.ts
+@@ -0,0 +1,46 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++
++export class CheckoutForwardAccountUpdateResult {
++    /**
++    * The result of the [Real Time Account Updater](https://docs.adyen.com/online-payments/account-updater/real-time-account-updater). Possible values: * NoChange * CardChanged * CardExpiryChanged * CloseAccount * ContactCardAccountHolder * Error
++    */
++    "result"?: CheckoutForwardAccountUpdateResult.ResultEnum;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "result",
++            "baseName": "result",
++            "type": "CheckoutForwardAccountUpdateResult.ResultEnum",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return CheckoutForwardAccountUpdateResult.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
++export namespace CheckoutForwardAccountUpdateResult {
++    export enum ResultEnum {
++        CardChanged = 'CardChanged',
++        CardExpiryChanged = 'CardExpiryChanged',
++        CloseAccount = 'CloseAccount',
++        ContactCardAccountHolder = 'ContactCardAccountHolder',
++        Error = 'Error',
++        NoChange = 'NoChange'
++    }
++}
+diff --git a/src/typings/checkout/checkoutForwardNetworkTokenResult.ts b/src/typings/checkout/checkoutForwardNetworkTokenResult.ts
+new file mode 100644
+index 0000000..cdb589c
+--- /dev/null
++++ b/src/typings/checkout/checkoutForwardNetworkTokenResult.ts
+@@ -0,0 +1,36 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++
++export class CheckoutForwardNetworkTokenResult {
++    /**
++    * Indicates whether a network token was used in the forwarded request. When `true`, the Primary Account Number (PAN) was successfully swapped for a network token. When `false`, the request fell back to the PAN.
++    */
++    "swapped"?: boolean;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "swapped",
++            "baseName": "swapped",
++            "type": "boolean",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return CheckoutForwardNetworkTokenResult.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/checkoutForwardRequestOptions.ts b/src/typings/checkout/checkoutForwardRequestOptions.ts
+index 90c85e3..3965cb2 100644
+--- a/src/typings/checkout/checkoutForwardRequestOptions.ts
++++ b/src/typings/checkout/checkoutForwardRequestOptions.ts
+@@ -12,7 +12,7 @@ import { CheckoutNetworkTokenOption } from "./checkoutNetworkTokenOption";
+ 
+ export class CheckoutForwardRequestOptions {
+     /**
+-    * Whether to check for a card account update (true) or not (false)
++    * Set to **true** to check if the account tied to the card has been updated.
+     */
+     "accountUpdate"?: boolean;
+     /**
+@@ -21,15 +21,15 @@ export class CheckoutForwardRequestOptions {
+     "dryRun"?: boolean;
+     "networkToken"?: CheckoutNetworkTokenOption | null;
+     /**
+-    * Set in tokenize:true case when forwarding PAN. Addresses to the possible location(s) of networkTxReference in the incoming 3rd party response
++    * Only include when `tokenize` is set to **true**.<br><br>A list of addresses to possible location(s) of the `networkTxReference` that will be returned in the third party response.
+     */
+     "networkTxReferencePaths"?: Array<string>;
+     /**
+-    * Set to **true**, the payment details are [tokenized](https://docs.adyen.com/online-payments/tokenization).
++    * Set to **true** to [tokenize](https://docs.adyen.com/online-payments/tokenization) the payment details.
+     */
+     "tokenize"?: boolean;
+     /**
+-    * Set in tokenize:true case when forwarding PAN. Addresses to the possible location(s) of transactionLinkId in the incoming 3rd party response
++    * Only include when `tokenize` is set to **true**.<br><br>A list of addresses to possible location(s) of the `transactionLinkId` that will be returned in the third party response.
+     */
+     "transactionLinkIdPaths"?: Array<string>;
+ 
+diff --git a/src/typings/checkout/checkoutForwardResponse.ts b/src/typings/checkout/checkoutForwardResponse.ts
+index 2f19db6..7a598b9 100644
+--- a/src/typings/checkout/checkoutForwardResponse.ts
++++ b/src/typings/checkout/checkoutForwardResponse.ts
+@@ -7,14 +7,18 @@
+  * Do not edit this class manually.
+  */
+ 
++import { CheckoutForwardAccountUpdateResult } from "./checkoutForwardAccountUpdateResult";
++import { CheckoutForwardNetworkTokenResult } from "./checkoutForwardNetworkTokenResult";
+ import { CheckoutForwardResponseFromUrl } from "./checkoutForwardResponseFromUrl";
+ 
+ 
+ export class CheckoutForwardResponse {
++    "accountUpdate"?: CheckoutForwardAccountUpdateResult | null;
+     /**
+     * Merchant defined payment reference.
+     */
+     "merchantReference"?: string;
++    "networkToken"?: CheckoutForwardNetworkTokenResult | null;
+     /**
+     * Adyen\'s 16-character reference associated with the transaction/request. This value is globally unique. Use this reference when you communicate with us about this request.
+     */
+@@ -30,12 +34,24 @@ export class CheckoutForwardResponse {
+     static readonly mapping: {[index: string]: string} | undefined = undefined;
+ 
+     static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "accountUpdate",
++            "baseName": "accountUpdate",
++            "type": "CheckoutForwardAccountUpdateResult | null",
++            "format": ""
++        },
+         {
+             "name": "merchantReference",
+             "baseName": "merchantReference",
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "networkToken",
++            "baseName": "networkToken",
++            "type": "CheckoutForwardNetworkTokenResult | null",
++            "format": ""
++        },
+         {
+             "name": "pspReference",
+             "baseName": "pspReference",
+diff --git a/src/typings/checkout/checkoutSessionInstallmentOption.ts b/src/typings/checkout/checkoutSessionInstallmentOption.ts
+index 52f4565..8084a6a 100644
+--- a/src/typings/checkout/checkoutSessionInstallmentOption.ts
++++ b/src/typings/checkout/checkoutSessionInstallmentOption.ts
+@@ -10,7 +10,7 @@
+ 
+ export class CheckoutSessionInstallmentOption {
+     /**
+-    * Defines the type of installment plan. If not set, defaults to **regular**.  Possible values: * **regular** * **revolving** * **bonus** * **with_interest** * **buynow_paylater** * **nointerest_bonus** * **interest_bonus** * **refund_prctg** * **nointeres_refund_prctg** * **interes_refund_prctg**
++    * Defines the type of installment plan. If not set, defaults to **regular**.  Possible values: * **regular** * **revolving** * **bonus**
+     */
+     "plans"?: Array<CheckoutSessionInstallmentOption.PlansEnum>;
+     /**
+@@ -18,7 +18,7 @@ export class CheckoutSessionInstallmentOption {
+     */
+     "preselectedValue"?: number;
+     /**
+-    * An array of the number of installments that the shopper can choose from. For example, **[2,3,5]**. This cannot be specified simultaneously with `maxValue`.
++    * An array of the number of installments that the shopper can choose from. For example, **[2,3,5]**.
+     */
+     "values"?: Array<number>;
+ 
+diff --git a/src/typings/checkout/createCheckoutSessionRequest.ts b/src/typings/checkout/createCheckoutSessionRequest.ts
+index 220cebb..b2d75b2 100644
+--- a/src/typings/checkout/createCheckoutSessionRequest.ts
++++ b/src/typings/checkout/createCheckoutSessionRequest.ts
+@@ -16,6 +16,7 @@ import { CheckoutSessionInstallmentOption } from "./checkoutSessionInstallmentOp
+ import { CheckoutSessionThreeDS2RequestData } from "./checkoutSessionThreeDS2RequestData";
+ import { Company } from "./company";
+ import { DeliveryAddress } from "./deliveryAddress";
++import { EnhancedSchemeData } from "./enhancedSchemeData";
+ import { FundOrigin } from "./fundOrigin";
+ import { FundRecipient } from "./fundRecipient";
+ import { LineItem } from "./lineItem";
+@@ -81,6 +82,7 @@ export class CreateCheckoutSessionRequest {
+     * When true and `shopperReference` is provided, the payment details will be stored for [recurring payments](https://docs.adyen.com/online-payments/tokenization/#recurring-payment-types) where the shopper is not present, such as subscription or automatic top-up payments.
+     */
+     "enableRecurring"?: boolean;
++    "enhancedSchemeData"?: EnhancedSchemeData | null;
+     /**
+     * The date the session expires in [ISO8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. When not specified, the expiry date is set to 1 hour after session creation. You cannot set the session expiry to more than 24 hours after session creation.
+     */
+@@ -117,6 +119,10 @@ export class CreateCheckoutSessionRequest {
+     */
+     "mode"?: CreateCheckoutSessionRequest.ModeEnum;
+     "mpiData"?: ThreeDSecureData | null;
++    /**
++    * Indicates if the session is payable. If the payment amount is final, set this to **true** to indicate that the session is payable, so that the shopper can proceed to submit the payment. When you set this to **true**, you can no longer update the session.  If you set this to **false**, you must make another request to update the session and set this to **true** before the shopper can submit the payment.  If not specified, this defaults to **true**. 
++    */
++    "payable"?: boolean;
+     "platformChargebackLogic"?: PlatformChargebackLogic | null;
+     /**
+     * Date after which no further authorisations shall be performed. Only for 3D Secure 2.
+@@ -353,6 +359,12 @@ export class CreateCheckoutSessionRequest {
+             "type": "boolean",
+             "format": ""
+         },
++        {
++            "name": "enhancedSchemeData",
++            "baseName": "enhancedSchemeData",
++            "type": "EnhancedSchemeData | null",
++            "format": ""
++        },
+         {
+             "name": "expiresAt",
+             "baseName": "expiresAt",
+@@ -425,6 +437,12 @@ export class CreateCheckoutSessionRequest {
+             "type": "ThreeDSecureData | null",
+             "format": ""
+         },
++        {
++            "name": "payable",
++            "baseName": "payable",
++            "type": "boolean",
++            "format": ""
++        },
+         {
+             "name": "platformChargebackLogic",
+             "baseName": "platformChargebackLogic",
+diff --git a/src/typings/checkout/createCheckoutSessionResponse.ts b/src/typings/checkout/createCheckoutSessionResponse.ts
+index bf3fa7c..61d2e05 100644
+--- a/src/typings/checkout/createCheckoutSessionResponse.ts
++++ b/src/typings/checkout/createCheckoutSessionResponse.ts
+@@ -16,6 +16,7 @@ import { CheckoutSessionInstallmentOption } from "./checkoutSessionInstallmentOp
+ import { CheckoutSessionThreeDS2RequestData } from "./checkoutSessionThreeDS2RequestData";
+ import { Company } from "./company";
+ import { DeliveryAddress } from "./deliveryAddress";
++import { EnhancedSchemeData } from "./enhancedSchemeData";
+ import { FundOrigin } from "./fundOrigin";
+ import { FundRecipient } from "./fundRecipient";
+ import { LineItem } from "./lineItem";
+@@ -81,6 +82,7 @@ export class CreateCheckoutSessionResponse {
+     * When true and `shopperReference` is provided, the payment details will be stored for [recurring payments](https://docs.adyen.com/online-payments/tokenization/#recurring-payment-types) where the shopper is not present, such as subscription or automatic top-up payments.
+     */
+     "enableRecurring"?: boolean;
++    "enhancedSchemeData"?: EnhancedSchemeData | null;
+     /**
+     * The date the session expires in [ISO8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. When not specified, the expiry date is set to 1 hour after session creation. You cannot set the session expiry to more than 24 hours after session creation.
+     */
+@@ -121,6 +123,10 @@ export class CreateCheckoutSessionResponse {
+     */
+     "mode"?: CreateCheckoutSessionResponse.ModeEnum;
+     "mpiData"?: ThreeDSecureData | null;
++    /**
++    * Indicates if the session is payable. If the payment amount is final, set this to **true** to indicate that the session is payable, so that the shopper can proceed to submit the payment. When you set this to **true**, you can no longer update the session.  If you set this to **false**, you must make another request to update the session and set this to **true** before the shopper can submit the payment.  If not specified, this defaults to **true**. 
++    */
++    "payable"?: boolean;
+     "platformChargebackLogic"?: PlatformChargebackLogic | null;
+     /**
+     * Date after which no further authorisations shall be performed. Only for 3D Secure 2.
+@@ -361,6 +367,12 @@ export class CreateCheckoutSessionResponse {
+             "type": "boolean",
+             "format": ""
+         },
++        {
++            "name": "enhancedSchemeData",
++            "baseName": "enhancedSchemeData",
++            "type": "EnhancedSchemeData | null",
++            "format": ""
++        },
+         {
+             "name": "expiresAt",
+             "baseName": "expiresAt",
+@@ -439,6 +451,12 @@ export class CreateCheckoutSessionResponse {
+             "type": "ThreeDSecureData | null",
+             "format": ""
+         },
++        {
++            "name": "payable",
++            "baseName": "payable",
++            "type": "boolean",
++            "format": ""
++        },
+         {
+             "name": "platformChargebackLogic",
+             "baseName": "platformChargebackLogic",
+diff --git a/src/typings/checkout/klarnaNetworkDetails.ts b/src/typings/checkout/klarnaNetworkDetails.ts
+index 0dcd5fe..a36f032 100644
+--- a/src/typings/checkout/klarnaNetworkDetails.ts
++++ b/src/typings/checkout/klarnaNetworkDetails.ts
+@@ -18,6 +18,10 @@ export class KlarnaNetworkDetails {
+     */
+     "klarnaNetworkData"?: string;
+     /**
++    * The Klarna Network Payment Account identifier to use for the transaction. Required when `klarnaNetworkSessionToken` is provided.
++    */
++    "klarnaNetworkPaymentAccountId"?: string;
++    /**
+     * The token obtained from the Klarna SDK during an Express Checkout flow.
+     */
+     "klarnaNetworkSessionToken"?: string;
+@@ -37,6 +41,10 @@ export class KlarnaNetworkDetails {
+     */
+     "storedPaymentMethodId"?: string;
+     /**
++    * The type of flow to initiate. Defaults to redirect when omitted.
++    */
++    "subtype"?: KlarnaNetworkDetails.SubtypeEnum;
++    /**
+     * **klarna_network**
+     */
+     "type": KlarnaNetworkDetails.TypeEnum;
+@@ -58,6 +66,12 @@ export class KlarnaNetworkDetails {
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "klarnaNetworkPaymentAccountId",
++            "baseName": "klarnaNetworkPaymentAccountId",
++            "type": "string",
++            "format": ""
++        },
+         {
+             "name": "klarnaNetworkSessionToken",
+             "baseName": "klarnaNetworkSessionToken",
+@@ -82,6 +96,12 @@ export class KlarnaNetworkDetails {
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "subtype",
++            "baseName": "subtype",
++            "type": "KlarnaNetworkDetails.SubtypeEnum",
++            "format": ""
++        },
+         {
+             "name": "type",
+             "baseName": "type",
+@@ -98,6 +118,10 @@ export class KlarnaNetworkDetails {
+ }
+ 
+ export namespace KlarnaNetworkDetails {
++    export enum SubtypeEnum {
++        Redirect = 'redirect',
++        Sdk = 'sdk'
++    }
+     export enum TypeEnum {
+         KlarnaNetwork = 'klarna_network'
+     }
+diff --git a/src/typings/checkout/lineItem.ts b/src/typings/checkout/lineItem.ts
+index 86fbc31..1083d6b 100644
+--- a/src/typings/checkout/lineItem.ts
++++ b/src/typings/checkout/lineItem.ts
+@@ -74,6 +74,10 @@ export class LineItem {
+     */
+     "returnTrackingUri"?: string;
+     /**
++    * An optional, free-text category for the item to be used in the risk evaluation. When provided, Protect uses this value to evaluate custom risk rules.
++    */
++    "riskCategory"?: string;
++    /**
+     * Shipping company handling the delivery of the item.
+     */
+     "shippingCompany"?: string;
+@@ -211,6 +215,12 @@ export class LineItem {
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "riskCategory",
++            "baseName": "riskCategory",
++            "type": "string",
++            "format": ""
++        },
+         {
+             "name": "shippingCompany",
+             "baseName": "shippingCompany",
+diff --git a/src/typings/checkout/lrsContext.ts b/src/typings/checkout/lrsContext.ts
+new file mode 100644
+index 0000000..5608fad
+--- /dev/null
++++ b/src/typings/checkout/lrsContext.ts
+@@ -0,0 +1,45 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { RemittancePurpose } from "./remittancePurpose";
++import { SublimitStatus } from "./sublimitStatus";
++
++
++export class LrsContext {
++    "remittancePurpose": RemittancePurpose;
++    "sublimitStatus": SublimitStatus;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "remittancePurpose",
++            "baseName": "remittancePurpose",
++            "type": "RemittancePurpose",
++            "format": ""
++        },
++        {
++            "name": "sublimitStatus",
++            "baseName": "sublimitStatus",
++            "type": "SublimitStatus",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return LrsContext.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
++export namespace LrsContext {
++}
+diff --git a/src/typings/checkout/models.ts b/src/typings/checkout/models.ts
+index 3eae2db..3ee3e2a 100644
+--- a/src/typings/checkout/models.ts
++++ b/src/typings/checkout/models.ts
+@@ -42,6 +42,9 @@ export * from "./billDeskDetails"
+ export * from "./billingAddress"
+ export * from "./blikDetails"
+ export * from "./browserInfo"
++export * from "./calculateTaxRequest"
++export * from "./calculateTaxResponse"
++export * from "./calculationType"
+ export * from "./cancelOrderRequest"
+ export * from "./cancelOrderResponse"
+ export * from "./carRental"
+@@ -57,6 +60,8 @@ export * from "./checkoutBankAccount"
+ export * from "./checkoutBankTransferAction"
+ export * from "./checkoutDelegatedAuthenticationAction"
+ export * from "./checkoutErrorResponseEntity"
++export * from "./checkoutForwardAccountUpdateResult"
++export * from "./checkoutForwardNetworkTokenResult"
+ export * from "./checkoutForwardRequest"
+ export * from "./checkoutForwardRequestCard"
+ export * from "./checkoutForwardRequestOptions"
+@@ -130,6 +135,7 @@ export * from "./levelTwoThree"
+ export * from "./lineItem"
+ export * from "./listStoredPaymentMethodsResponse"
+ export * from "./lodging"
++export * from "./lrsContext"
+ export * from "./mandate"
+ export * from "./masterpassDetails"
+ export * from "./mbwayDetails"
+@@ -139,8 +145,11 @@ export * from "./mobilePayDetails"
+ export * from "./molPayDetails"
+ export * from "./name"
+ export * from "./openInvoiceDetails"
++export * from "./opiRequest"
++export * from "./opiResponse"
+ export * from "./passenger"
+ export * from "./payByBankAISDirectDebitDetails"
++export * from "./payByBankCADirectDebitDetails"
+ export * from "./payByBankDetails"
+ export * from "./payPalDetails"
+ export * from "./payPayDetails"
+@@ -196,6 +205,7 @@ export * from "./pseDetails"
+ export * from "./rakutenPayDetails"
+ export * from "./ratepayDetails"
+ export * from "./recurring"
++export * from "./remittancePurpose"
+ export * from "./rentalSurcharges"
+ export * from "./responseAdditionalData3DSecure"
+ export * from "./responseAdditionalDataBillingAddress"
+@@ -224,6 +234,7 @@ export * from "./sessionResultResponse"
+ export * from "./shopperIdPaymentMethod"
+ export * from "./shopperInteractionDevice"
+ export * from "./shopperName"
++export * from "./shopperTaxIdentification"
+ export * from "./shopperTaxInfo"
+ export * from "./split"
+ export * from "./splitAmount"
+@@ -236,8 +247,15 @@ export * from "./storedPaymentMethodResource"
+ export * from "./subInputDetail"
+ export * from "./subMerchant"
+ export * from "./subMerchantInfo"
++export * from "./sublimitStatus"
+ export * from "./surcharge"
++export * from "./taxAmount"
++export * from "./taxCalculation"
++export * from "./taxCalculationComponent"
++export * from "./taxCalculationContext"
++export * from "./taxIdentificationType"
+ export * from "./taxTotal"
++export * from "./taxableAmount"
+ export * from "./temporaryServices"
+ export * from "./thirdPartyTokenRedundancyInfo"
+ export * from "./threeDS2RequestData"
+@@ -261,6 +279,9 @@ export * from "./utilityRequest"
+ export * from "./utilityResponse"
+ export * from "./validateShopperIdRequest"
+ export * from "./validateShopperIdResponse"
++export * from "./verifiedShopperTaxIdentification"
++export * from "./verifyShopperTaxIdentificationRequest"
++export * from "./verifyShopperTaxIdentificationResponse"
+ export * from "./vippsDetails"
+ export * from "./visaCheckoutDetails"
+ export * from "./weChatPayDetails"
+diff --git a/src/typings/checkout/objectSerializer.ts b/src/typings/checkout/objectSerializer.ts
+index a5c6d84..94dabc9 100644
+--- a/src/typings/checkout/objectSerializer.ts
++++ b/src/typings/checkout/objectSerializer.ts
+@@ -44,6 +44,8 @@ import { BillDeskDetails } from "./billDeskDetails";
+ import { BillingAddress } from "./billingAddress";
+ import { BlikDetails } from "./blikDetails";
+ import { BrowserInfo } from "./browserInfo";
++import { CalculateTaxRequest } from "./calculateTaxRequest";
++import { CalculateTaxResponse } from "./calculateTaxResponse";
+ import { CancelOrderRequest } from "./cancelOrderRequest";
+ import { CancelOrderResponse } from "./cancelOrderResponse";
+ import { CarRental } from "./carRental";
+@@ -59,6 +61,8 @@ import { CheckoutBankAccount } from "./checkoutBankAccount";
+ import { CheckoutBankTransferAction } from "./checkoutBankTransferAction";
+ import { CheckoutDelegatedAuthenticationAction } from "./checkoutDelegatedAuthenticationAction";
+ import { CheckoutErrorResponseEntity } from "./checkoutErrorResponseEntity";
++import { CheckoutForwardAccountUpdateResult } from "./checkoutForwardAccountUpdateResult";
++import { CheckoutForwardNetworkTokenResult } from "./checkoutForwardNetworkTokenResult";
+ import { CheckoutForwardRequest } from "./checkoutForwardRequest";
+ import { CheckoutForwardRequestCard } from "./checkoutForwardRequestCard";
+ import { CheckoutForwardRequestOptions } from "./checkoutForwardRequestOptions";
+@@ -132,6 +136,7 @@ import { LevelTwoThree } from "./levelTwoThree";
+ import { LineItem } from "./lineItem";
+ import { ListStoredPaymentMethodsResponse } from "./listStoredPaymentMethodsResponse";
+ import { Lodging } from "./lodging";
++import { LrsContext } from "./lrsContext";
+ import { Mandate } from "./mandate";
+ import { MasterpassDetails } from "./masterpassDetails";
+ import { MbwayDetails } from "./mbwayDetails";
+@@ -141,8 +146,11 @@ import { MobilePayDetails } from "./mobilePayDetails";
+ import { MolPayDetails } from "./molPayDetails";
+ import { Name } from "./name";
+ import { OpenInvoiceDetails } from "./openInvoiceDetails";
++import { OpiRequest } from "./opiRequest";
++import { OpiResponse } from "./opiResponse";
+ import { Passenger } from "./passenger";
+ import { PayByBankAISDirectDebitDetails } from "./payByBankAISDirectDebitDetails";
++import { PayByBankCADirectDebitDetails } from "./payByBankCADirectDebitDetails";
+ import { PayByBankDetails } from "./payByBankDetails";
+ import { PayPalDetails } from "./payPalDetails";
+ import { PayPayDetails } from "./payPayDetails";
+@@ -225,6 +233,7 @@ import { SessionResultResponse } from "./sessionResultResponse";
+ import { ShopperIdPaymentMethod } from "./shopperIdPaymentMethod";
+ import { ShopperInteractionDevice } from "./shopperInteractionDevice";
+ import { ShopperName } from "./shopperName";
++import { ShopperTaxIdentification } from "./shopperTaxIdentification";
+ import { ShopperTaxInfo } from "./shopperTaxInfo";
+ import { Split } from "./split";
+ import { SplitAmount } from "./splitAmount";
+@@ -238,7 +247,12 @@ import { SubInputDetail } from "./subInputDetail";
+ import { SubMerchant } from "./subMerchant";
+ import { SubMerchantInfo } from "./subMerchantInfo";
+ import { Surcharge } from "./surcharge";
++import { TaxAmount } from "./taxAmount";
++import { TaxCalculation } from "./taxCalculation";
++import { TaxCalculationComponent } from "./taxCalculationComponent";
++import { TaxCalculationContext } from "./taxCalculationContext";
+ import { TaxTotal } from "./taxTotal";
++import { TaxableAmount } from "./taxableAmount";
+ import { TemporaryServices } from "./temporaryServices";
+ import { ThirdPartyTokenRedundancyInfo } from "./thirdPartyTokenRedundancyInfo";
+ import { ThreeDS2RequestData } from "./threeDS2RequestData";
+@@ -262,6 +276,9 @@ import { UtilityRequest } from "./utilityRequest";
+ import { UtilityResponse } from "./utilityResponse";
+ import { ValidateShopperIdRequest } from "./validateShopperIdRequest";
+ import { ValidateShopperIdResponse } from "./validateShopperIdResponse";
++import { VerifiedShopperTaxIdentification } from "./verifiedShopperTaxIdentification";
++import { VerifyShopperTaxIdentificationRequest } from "./verifyShopperTaxIdentificationRequest";
++import { VerifyShopperTaxIdentificationResponse } from "./verifyShopperTaxIdentificationResponse";
+ import { VippsDetails } from "./vippsDetails";
+ import { VisaCheckoutDetails } from "./visaCheckoutDetails";
+ import { WeChatPayDetails } from "./weChatPayDetails";
+@@ -318,6 +335,7 @@ let enumsMap: Set<string> = new Set<string>([
+     "BalanceCheckResponse.ResultCodeEnum",
+     "BillDeskDetails.TypeEnum",
+     "BlikDetails.TypeEnum",
++    "CalculationType",
+     "CancelOrderResponse.ResultCodeEnum",
+     "CarRental.RateTypeEnum",
+     "CardDetails.FundingSourceEnum",
+@@ -330,6 +348,7 @@ let enumsMap: Set<string> = new Set<string>([
+     "CheckoutBankAccount.AccountTypeEnum",
+     "CheckoutBankTransferAction.TypeEnum",
+     "CheckoutDelegatedAuthenticationAction.TypeEnum",
++    "CheckoutForwardAccountUpdateResult.ResultEnum",
+     "CheckoutForwardRequestCard.TypeEnum",
+     "CheckoutNativeRedirectAction.TypeEnum",
+     "CheckoutOutgoingForwardRequest.HttpMethodEnum",
+@@ -383,6 +402,7 @@ let enumsMap: Set<string> = new Set<string>([
+     "InstallmentOption.PlansEnum",
+     "Installments.PlanEnum",
+     "KlarnaDetails.TypeEnum",
++    "KlarnaNetworkDetails.SubtypeEnum",
+     "KlarnaNetworkDetails.TypeEnum",
+     "Lodging.LodgingChargeTypeEnum",
+     "Mandate.AmountRuleEnum",
+@@ -397,6 +417,7 @@ let enumsMap: Set<string> = new Set<string>([
+     "MolPayDetails.TypeEnum",
+     "OpenInvoiceDetails.TypeEnum",
+     "PayByBankAISDirectDebitDetails.TypeEnum",
++    "PayByBankCADirectDebitDetails.TypeEnum",
+     "PayByBankDetails.TypeEnum",
+     "PayPalDetails.SubtypeEnum",
+     "PayPalDetails.TypeEnum",
+@@ -453,6 +474,7 @@ let enumsMap: Set<string> = new Set<string>([
+     "RatepayDetails.TypeEnum",
+     "Recurring.ContractEnum",
+     "Recurring.TokenServiceEnum",
++    "RemittancePurpose",
+     "ResponseAdditionalDataCommon.FraudResultTypeEnum",
+     "ResponseAdditionalDataCommon.FraudRiskLevelEnum",
+     "ResponseAdditionalDataCommon.RecurringProcessingModelEnum",
+@@ -468,6 +490,8 @@ let enumsMap: Set<string> = new Set<string>([
+     "StandalonePaymentCancelResponse.StatusEnum",
+     "StoredPaymentMethodDetails.TypeEnum",
+     "StoredPaymentMethodRequest.RecurringProcessingModelEnum",
++    "SublimitStatus",
++    "TaxIdentificationType",
+     "ThreeDS2RequestData.AcctTypeEnum",
+     "ThreeDS2RequestData.AddrMatchEnum",
+     "ThreeDS2RequestData.ChallengeIndicatorEnum",
+@@ -554,6 +578,8 @@ let typeMap: {[index: string]: any} = {
+     "BillingAddress": BillingAddress,
+     "BlikDetails": BlikDetails,
+     "BrowserInfo": BrowserInfo,
++    "CalculateTaxRequest": CalculateTaxRequest,
++    "CalculateTaxResponse": CalculateTaxResponse,
+     "CancelOrderRequest": CancelOrderRequest,
+     "CancelOrderResponse": CancelOrderResponse,
+     "CarRental": CarRental,
+@@ -569,6 +595,8 @@ let typeMap: {[index: string]: any} = {
+     "CheckoutBankTransferAction": CheckoutBankTransferAction,
+     "CheckoutDelegatedAuthenticationAction": CheckoutDelegatedAuthenticationAction,
+     "CheckoutErrorResponseEntity": CheckoutErrorResponseEntity,
++    "CheckoutForwardAccountUpdateResult": CheckoutForwardAccountUpdateResult,
++    "CheckoutForwardNetworkTokenResult": CheckoutForwardNetworkTokenResult,
+     "CheckoutForwardRequest": CheckoutForwardRequest,
+     "CheckoutForwardRequestCard": CheckoutForwardRequestCard,
+     "CheckoutForwardRequestOptions": CheckoutForwardRequestOptions,
+@@ -642,6 +670,7 @@ let typeMap: {[index: string]: any} = {
+     "LineItem": LineItem,
+     "ListStoredPaymentMethodsResponse": ListStoredPaymentMethodsResponse,
+     "Lodging": Lodging,
++    "LrsContext": LrsContext,
+     "Mandate": Mandate,
+     "MasterpassDetails": MasterpassDetails,
+     "MbwayDetails": MbwayDetails,
+@@ -651,8 +680,11 @@ let typeMap: {[index: string]: any} = {
+     "MolPayDetails": MolPayDetails,
+     "Name": Name,
+     "OpenInvoiceDetails": OpenInvoiceDetails,
++    "OpiRequest": OpiRequest,
++    "OpiResponse": OpiResponse,
+     "Passenger": Passenger,
+     "PayByBankAISDirectDebitDetails": PayByBankAISDirectDebitDetails,
++    "PayByBankCADirectDebitDetails": PayByBankCADirectDebitDetails,
+     "PayByBankDetails": PayByBankDetails,
+     "PayPalDetails": PayPalDetails,
+     "PayPayDetails": PayPayDetails,
+@@ -735,6 +767,7 @@ let typeMap: {[index: string]: any} = {
+     "ShopperIdPaymentMethod": ShopperIdPaymentMethod,
+     "ShopperInteractionDevice": ShopperInteractionDevice,
+     "ShopperName": ShopperName,
++    "ShopperTaxIdentification": ShopperTaxIdentification,
+     "ShopperTaxInfo": ShopperTaxInfo,
+     "Split": Split,
+     "SplitAmount": SplitAmount,
+@@ -748,7 +781,12 @@ let typeMap: {[index: string]: any} = {
+     "SubMerchant": SubMerchant,
+     "SubMerchantInfo": SubMerchantInfo,
+     "Surcharge": Surcharge,
++    "TaxAmount": TaxAmount,
++    "TaxCalculation": TaxCalculation,
++    "TaxCalculationComponent": TaxCalculationComponent,
++    "TaxCalculationContext": TaxCalculationContext,
+     "TaxTotal": TaxTotal,
++    "TaxableAmount": TaxableAmount,
+     "TemporaryServices": TemporaryServices,
+     "ThirdPartyTokenRedundancyInfo": ThirdPartyTokenRedundancyInfo,
+     "ThreeDS2RequestData": ThreeDS2RequestData,
+@@ -772,6 +810,9 @@ let typeMap: {[index: string]: any} = {
+     "UtilityResponse": UtilityResponse,
+     "ValidateShopperIdRequest": ValidateShopperIdRequest,
+     "ValidateShopperIdResponse": ValidateShopperIdResponse,
++    "VerifiedShopperTaxIdentification": VerifiedShopperTaxIdentification,
++    "VerifyShopperTaxIdentificationRequest": VerifyShopperTaxIdentificationRequest,
++    "VerifyShopperTaxIdentificationResponse": VerifyShopperTaxIdentificationResponse,
+     "VippsDetails": VippsDetails,
+     "VisaCheckoutDetails": VisaCheckoutDetails,
+     "WeChatPayDetails": WeChatPayDetails,
+diff --git a/src/typings/checkout/opiRequest.ts b/src/typings/checkout/opiRequest.ts
+new file mode 100644
+index 0000000..1afed73
+--- /dev/null
++++ b/src/typings/checkout/opiRequest.ts
+@@ -0,0 +1,46 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++
++export class OpiRequest {
++    /**
++    * When set to true, includes the OPI issuer ID in the response.
++    */
++    "includeIssuerId"?: boolean;
++    /**
++    * When set to true, includes an OPI transaction token in the response when the payment creates a stored payment method.
++    */
++    "includeTransToken"?: boolean;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "includeIssuerId",
++            "baseName": "includeIssuerId",
++            "type": "boolean",
++            "format": ""
++        },
++        {
++            "name": "includeTransToken",
++            "baseName": "includeTransToken",
++            "type": "boolean",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return OpiRequest.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/opiResponse.ts b/src/typings/checkout/opiResponse.ts
+new file mode 100644
+index 0000000..8dc1821
+--- /dev/null
++++ b/src/typings/checkout/opiResponse.ts
+@@ -0,0 +1,46 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++
++export class OpiResponse {
++    /**
++    * The OPI issuer id.
++    */
++    "issuerId"?: string;
++    /**
++    * The OPI transaction token.
++    */
++    "transToken"?: string;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "issuerId",
++            "baseName": "issuerId",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "transToken",
++            "baseName": "transToken",
++            "type": "string",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return OpiResponse.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/payByBankCADirectDebitDetails.ts b/src/typings/checkout/payByBankCADirectDebitDetails.ts
+new file mode 100644
+index 0000000..ecae726
+--- /dev/null
++++ b/src/typings/checkout/payByBankCADirectDebitDetails.ts
+@@ -0,0 +1,84 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++
++export class PayByBankCADirectDebitDetails {
++    /**
++    * The checkout attempt identifier.
++    */
++    "checkoutAttemptId"?: string;
++    /**
++    * This is the `recurringDetailReference` returned in the response when you created the token.
++    *
++	* @deprecated since Adyen Checkout API v49
++	* Use `storedPaymentMethodId` instead.
++    */
++    "recurringDetailReference"?: string;
++    /**
++    * Base64-encoded JSON object containing SDK related parameters required by the SDK
++    */
++    "sdkData"?: string;
++    /**
++    * This is the `recurringDetailReference` returned in the response when you created the token.
++    */
++    "storedPaymentMethodId"?: string;
++    /**
++    * The type of payment method
++    */
++    "type": PayByBankCADirectDebitDetails.TypeEnum;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "checkoutAttemptId",
++            "baseName": "checkoutAttemptId",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "recurringDetailReference",
++            "baseName": "recurringDetailReference",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "sdkData",
++            "baseName": "sdkData",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "storedPaymentMethodId",
++            "baseName": "storedPaymentMethodId",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "type",
++            "baseName": "type",
++            "type": "PayByBankCADirectDebitDetails.TypeEnum",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return PayByBankCADirectDebitDetails.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
++export namespace PayByBankCADirectDebitDetails {
++    export enum TypeEnum {
++        PaybybankCa = 'paybybank_ca'
++    }
++}
+diff --git a/src/typings/checkout/paymentDetails.ts b/src/typings/checkout/paymentDetails.ts
+index 678bee5..dc16f5f 100644
+--- a/src/typings/checkout/paymentDetails.ts
++++ b/src/typings/checkout/paymentDetails.ts
+@@ -93,6 +93,7 @@ export namespace PaymentDetails {
+         Walley = 'walley',
+         WalleyB2b = 'walley_b2b',
+         Paypo = 'paypo',
++        Satispay = 'satispay',
+         Scalapay = 'scalapay',
+         Scalapay3x = 'scalapay_3x',
+         Scalapay4x = 'scalapay_4x',
+diff --git a/src/typings/checkout/paymentDetailsResponse.ts b/src/typings/checkout/paymentDetailsResponse.ts
+index 303e49b..006c7b9 100644
+--- a/src/typings/checkout/paymentDetailsResponse.ts
++++ b/src/typings/checkout/paymentDetailsResponse.ts
+@@ -11,6 +11,7 @@ import { Amount } from "./amount";
+ import { CheckoutOrderResponse } from "./checkoutOrderResponse";
+ import { CheckoutThreeDS2Action } from "./checkoutThreeDS2Action";
+ import { FraudResult } from "./fraudResult";
++import { OpiResponse } from "./opiResponse";
+ import { PaymentValidationsResponse } from "./paymentValidationsResponse";
+ import { ResponsePaymentMethod } from "./responsePaymentMethod";
+ import { ThreeDS2ResponseData } from "./threeDS2ResponseData";
+@@ -33,6 +34,7 @@ export class PaymentDetailsResponse {
+     * The reference used during the /payments request.
+     */
+     "merchantReference"?: string;
++    "opi"?: OpiResponse | null;
+     "order"?: CheckoutOrderResponse | null;
+     "paymentMethod"?: ResponsePaymentMethod | null;
+     "paymentValidations"?: PaymentValidationsResponse | null;
+@@ -104,6 +106,12 @@ export class PaymentDetailsResponse {
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "opi",
++            "baseName": "opi",
++            "type": "OpiResponse | null",
++            "format": ""
++        },
+         {
+             "name": "order",
+             "baseName": "order",
+diff --git a/src/typings/checkout/paymentRequest.ts b/src/typings/checkout/paymentRequest.ts
+index 848d659..59481fe 100644
+--- a/src/typings/checkout/paymentRequest.ts
++++ b/src/typings/checkout/paymentRequest.ts
+@@ -25,6 +25,7 @@ import { Installments } from "./installments";
+ import { LineItem } from "./lineItem";
+ import { Mandate } from "./mandate";
+ import { MerchantRiskIndicator } from "./merchantRiskIndicator";
++import { OpiRequest } from "./opiRequest";
+ import { PaymentRequestPaymentMethod } from "./paymentRequestPaymentMethod";
+ import { PaymentValidations } from "./paymentValidations";
+ import { PlatformChargebackLogic } from "./platformChargebackLogic";
+@@ -136,7 +137,7 @@ export class PaymentRequest {
+     */
+     "merchantAccount": string;
+     /**
+-    * You can use this reference to link multiple transactions to one another (for example, to track order authorization rate).For each billing cycle, this reference should be unique. After the first authorized payment attempt, do not reuse the reference. If you use this parameter, include it in all of the payment requests that you make.   We strongly recommend that you: * Always include this parameter, so that you can benefit from linking payment requests to one another, in case of authorization retries.  * Additionally include the following parameters in the `additionalData` object: [`retry.orderAttemptNumber`](https://docs.adyen.com/api-explorer/Checkout/latest/post/sessions#request-additionalData-AdditionalDataRetry-retry-orderAttemptNumber), [`retry.chainAttemptNumber`](https://docs.adyen.com/api-explorer/Checkout/latest/post/sessions#request-additionalData-AdditionalDataRetry-retry-chainAttemptNumber), and [`retry.skipRetry`](https://docs.adyen.com/api-explorer/Checkout/latest/post/sessions#request-additionalData-AdditionalDataRetry-retry-skipRetry)
++    * You can use this reference to link multiple transactions to one another (for example, to track order authorization rate). For each billing cycle, this reference should be unique. After the first authorized payment attempt, do not reuse the reference. If you use this parameter, include it in all of the payment requests that you make.   We strongly recommend that you: * Always include this parameter, so that you can benefit from linking payment requests to one another, in case of authorization retries.  * Additionally include the following parameters in the `additionalData` object: [`retry.orderAttemptNumber`](https://docs.adyen.com/api-explorer/Checkout/latest/post/sessions#request-additionalData-AdditionalDataRetry-retry-orderAttemptNumber), [`retry.chainAttemptNumber`](https://docs.adyen.com/api-explorer/Checkout/latest/post/sessions#request-additionalData-AdditionalDataRetry-retry-chainAttemptNumber), and [`retry.skipRetry`](https://docs.adyen.com/api-explorer/Checkout/latest/post/sessions#request-additionalData-AdditionalDataRetry-retry-skipRetry)
+     */
+     "merchantOrderReference"?: string;
+     "merchantRiskIndicator"?: MerchantRiskIndicator | null;
+@@ -145,6 +146,7 @@ export class PaymentRequest {
+     */
+     "metadata"?: { [key: string]: string; };
+     "mpiData"?: ThreeDSecureData | null;
++    "opi"?: OpiRequest | null;
+     "order"?: EncryptedOrderData | null;
+     /**
+     * When you are doing multiple partial (gift card) payments, this is the `pspReference` of the first payment. We use this to link the multiple payments to each other. As your own reference for linking multiple payments, use the `merchantOrderReference`instead.
+@@ -178,7 +180,7 @@ export class PaymentRequest {
+     */
+     "redirectToIssuerMethod"?: string;
+     /**
+-    * The reference to uniquely identify a payment. This reference is used in all communication with you about the payment status. To provide multiple references for one transaction, separate the reference values with the hyphen (`-`) character.We strongly recommend that you use a unique value for each transaction. Maximum length: 80 characters.
++    * The reference to uniquely identify a payment. This reference is used in all communication with you about the payment status. To provide multiple references for one transaction, separate the reference values with the hyphen (`-`) character. We strongly recommend that you use a unique value for each transaction. Maximum length: 80 characters.
+     */
+     "reference": string;
+     /**
+@@ -498,6 +500,12 @@ export class PaymentRequest {
+             "type": "ThreeDSecureData | null",
+             "format": ""
+         },
++        {
++            "name": "opi",
++            "baseName": "opi",
++            "type": "OpiRequest | null",
++            "format": ""
++        },
+         {
+             "name": "order",
+             "baseName": "order",
+diff --git a/src/typings/checkout/paymentRequestPaymentMethod.ts b/src/typings/checkout/paymentRequestPaymentMethod.ts
+index ef8e520..bfb5fa9 100644
+--- a/src/typings/checkout/paymentRequestPaymentMethod.ts
++++ b/src/typings/checkout/paymentRequestPaymentMethod.ts
+@@ -42,6 +42,7 @@ import { MobilePayDetails } from "./mobilePayDetails";
+ import { MolPayDetails } from "./molPayDetails";
+ import { OpenInvoiceDetails } from "./openInvoiceDetails";
+ import { PayByBankAISDirectDebitDetails } from "./payByBankAISDirectDebitDetails";
++import { PayByBankCADirectDebitDetails } from "./payByBankCADirectDebitDetails";
+ import { PayByBankDetails } from "./payByBankDetails";
+ import { PayPalDetails } from "./payPalDetails";
+ import { PayPayDetails } from "./payPayDetails";
+@@ -78,7 +79,7 @@ import { ZipDetails } from "./zipDetails";
+  * Type
+  * @export
+  */
+-export type PaymentRequestPaymentMethod = AchDetails | AffirmDetails | AfterpayDetails | AlmaDetails | AmazonPayDetails | AncvDetails | AndroidPayDetails | ApplePayDetails | AuPayDetails | BacsDirectDebitDetails | BillDeskDetails | BlikDetails | CardDetails | CashAppDetails | CellulantDetails | DBaraiDetails | DirectDebitAuDetails | DokuDetails | DragonpayDetails | EBankingFinlandDetails | EcontextVoucherDetails | EftDetails | ExternalTokenDetails | FastlaneDetails | GenericIssuerPaymentMethodDetails | GooglePayDetails | IdealDetails | KlarnaDetails | KlarnaNetworkDetails | MasterpassDetails | MbwayDetails | MobilePayDetails | MolPayDetails | OpenInvoiceDetails | PayByBankAISDirectDebitDetails | PayByBankDetails | PayPalDetails | PayPayDetails | PayToDetails | PayUUpiDetails | PayWithGoogleDetails | PaymentDetails | PixDetails | PixPayByBankDetails | PseDetails | RakutenPayDetails | RatepayDetails | RivertyDetails | SamsungPayDetails | SepaDirectDebitDetails | StoredPaymentMethodDetails | TwintDetails | UpiCollectDetails | UpiIntentDetails | UpiQrDetails | VippsDetails | VisaCheckoutDetails | WeChatPayDetails | WeChatPayMiniProgramDetails | ZipDetails;
++export type PaymentRequestPaymentMethod = AchDetails | AffirmDetails | AfterpayDetails | AlmaDetails | AmazonPayDetails | AncvDetails | AndroidPayDetails | ApplePayDetails | AuPayDetails | BacsDirectDebitDetails | BillDeskDetails | BlikDetails | CardDetails | CashAppDetails | CellulantDetails | DBaraiDetails | DirectDebitAuDetails | DokuDetails | DragonpayDetails | EBankingFinlandDetails | EcontextVoucherDetails | EftDetails | ExternalTokenDetails | FastlaneDetails | GenericIssuerPaymentMethodDetails | GooglePayDetails | IdealDetails | KlarnaDetails | KlarnaNetworkDetails | MasterpassDetails | MbwayDetails | MobilePayDetails | MolPayDetails | OpenInvoiceDetails | PayByBankAISDirectDebitDetails | PayByBankCADirectDebitDetails | PayByBankDetails | PayPalDetails | PayPayDetails | PayToDetails | PayUUpiDetails | PayWithGoogleDetails | PaymentDetails | PixDetails | PixPayByBankDetails | PseDetails | RakutenPayDetails | RatepayDetails | RivertyDetails | SamsungPayDetails | SepaDirectDebitDetails | StoredPaymentMethodDetails | TwintDetails | UpiCollectDetails | UpiIntentDetails | UpiQrDetails | VippsDetails | VisaCheckoutDetails | WeChatPayDetails | WeChatPayMiniProgramDetails | ZipDetails;
+ 
+ /**
+ * @type PaymentRequestPaymentMethodClass
+@@ -99,6 +100,7 @@ export class PaymentRequestPaymentMethodClass {
+         "afterpay_default": "AfterpayDetails",
+         "afterpay_directdebit": "OpenInvoiceDetails",
+         "afterpaytouch": "AfterpayDetails",
++        "afterpaytouch_US": "AfterpayDetails",
+         "afterpaytouch_pos": "AfterpayDetails",
+         "alipay": "PaymentDetails",
+         "alipay_hk": "PaymentDetails",
+@@ -273,6 +275,7 @@ export class PaymentRequestPaymentMethodClass {
+         "oxxo": "StoredPaymentMethodDetails",
+         "paybybank": "PayByBankDetails",
+         "paybybank_AIS_DD": "PayByBankAISDirectDebitDetails",
++        "paybybank_ca": "PayByBankCADirectDebitDetails",
+         "paybybank_pix": "PixPayByBankDetails",
+         "paymaya_wallet": "StoredPaymentMethodDetails",
+         "payme": "PaymentDetails",
+@@ -295,10 +298,12 @@ export class PaymentRequestPaymentMethodClass {
+         "rakutenpay": "RakutenPayDetails",
+         "ratepay": "RatepayDetails",
+         "ratepay_directdebit": "RatepayDetails",
++        "revolutpay": "StoredPaymentMethodDetails",
+         "riverty": "RivertyDetails",
+         "riverty_account": "RivertyDetails",
+         "riverty_installments": "RivertyDetails",
+         "samsungpay": "SamsungPayDetails",
++        "satispay": "PaymentDetails",
+         "scalapay": "PaymentDetails",
+         "scalapay_3x": "PaymentDetails",
+         "scalapay_4x": "PaymentDetails",
+diff --git a/src/typings/checkout/paymentResponse.ts b/src/typings/checkout/paymentResponse.ts
+index da34629..442376c 100644
+--- a/src/typings/checkout/paymentResponse.ts
++++ b/src/typings/checkout/paymentResponse.ts
+@@ -10,6 +10,7 @@
+ import { Amount } from "./amount";
+ import { CheckoutOrderResponse } from "./checkoutOrderResponse";
+ import { FraudResult } from "./fraudResult";
++import { OpiResponse } from "./opiResponse";
+ import { PaymentResponseAction } from "./paymentResponseAction";
+ import { PaymentValidationsResponse } from "./paymentValidationsResponse";
+ import { ResponsePaymentMethod } from "./responsePaymentMethod";
+@@ -33,6 +34,7 @@ export class PaymentResponse {
+     * The reference to uniquely identify a payment. This reference is used in all communication with you about the payment status. We recommend using a unique value per payment; however, it is not a requirement. If you need to provide multiple references for a transaction, separate them with hyphens (\"-\"). Maximum length: 80 characters.
+     */
+     "merchantReference"?: string;
++    "opi"?: OpiResponse | null;
+     "order"?: CheckoutOrderResponse | null;
+     "paymentMethod"?: ResponsePaymentMethod | null;
+     "paymentValidations"?: PaymentValidationsResponse | null;
+@@ -100,6 +102,12 @@ export class PaymentResponse {
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "opi",
++            "baseName": "opi",
++            "type": "OpiResponse | null",
++            "format": ""
++        },
+         {
+             "name": "order",
+             "baseName": "order",
+diff --git a/src/typings/checkout/remittancePurpose.ts b/src/typings/checkout/remittancePurpose.ts
+new file mode 100644
+index 0000000..9df065d
+--- /dev/null
++++ b/src/typings/checkout/remittancePurpose.ts
+@@ -0,0 +1,15 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++export enum RemittancePurpose {
++    TourProgramme = 'TOUR_PROGRAMME',
++    TravelNonTour = 'TRAVEL_NON_TOUR',
++    Education = 'EDUCATION',
++    Digital = 'DIGITAL'
++}
+diff --git a/src/typings/checkout/shopperTaxIdentification.ts b/src/typings/checkout/shopperTaxIdentification.ts
+new file mode 100644
+index 0000000..31ac7a8
+--- /dev/null
++++ b/src/typings/checkout/shopperTaxIdentification.ts
+@@ -0,0 +1,57 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { TaxIdentificationType } from "./taxIdentificationType";
++
++
++export class ShopperTaxIdentification {
++    /**
++    * The country governing the shopper\'s tax processing. Initially only IN is supported.
++    */
++    "taxCountryCode": string;
++    /**
++    * The tax identification number submitted for verification.
++    */
++    "taxIdentificationNumber": string;
++    "taxIdentificationType": TaxIdentificationType;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "taxCountryCode",
++            "baseName": "taxCountryCode",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "taxIdentificationNumber",
++            "baseName": "taxIdentificationNumber",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "taxIdentificationType",
++            "baseName": "taxIdentificationType",
++            "type": "TaxIdentificationType",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return ShopperTaxIdentification.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
++export namespace ShopperTaxIdentification {
++}
+diff --git a/src/typings/checkout/storedPaymentMethodDetails.ts b/src/typings/checkout/storedPaymentMethodDetails.ts
+index ba31983..9809ec0 100644
+--- a/src/typings/checkout/storedPaymentMethodDetails.ts
++++ b/src/typings/checkout/storedPaymentMethodDetails.ts
+@@ -96,6 +96,7 @@ export namespace StoredPaymentMethodDetails {
+         BcmcMobileApp = 'bcmc_mobile_app',
+         MomoWallet = 'momo_wallet',
+         MomoWalletApp = 'momo_wallet_app',
++        Revolutpay = 'revolutpay',
+         PaymayaWallet = 'paymaya_wallet',
+         GrabpaySg = 'grabpay_SG',
+         GrabpayMy = 'grabpay_MY',
+diff --git a/src/typings/checkout/storedPaymentMethodRequest.ts b/src/typings/checkout/storedPaymentMethodRequest.ts
+index c2377b0..46c2c71 100644
+--- a/src/typings/checkout/storedPaymentMethodRequest.ts
++++ b/src/typings/checkout/storedPaymentMethodRequest.ts
+@@ -7,6 +7,7 @@
+  * Do not edit this class manually.
+  */
+ 
++import { OpiRequest } from "./opiRequest";
+ import { PaymentMethodToStore } from "./paymentMethodToStore";
+ 
+ 
+@@ -15,6 +16,7 @@ export class StoredPaymentMethodRequest {
+     * The merchant account identifier, with which you want to process the transaction.
+     */
+     "merchantAccount": string;
++    "opi"?: OpiRequest | null;
+     "paymentMethod": PaymentMethodToStore;
+     /**
+     * Defines a recurring payment type. Required when creating a token to store payment details. Allowed values: * `Subscription` – A transaction for a fixed or variable amount, which follows a fixed schedule. * `CardOnFile` – With a card-on-file (CoF) transaction, card details are stored to enable one-click or omnichannel journeys, or simply to streamline the checkout process. Any subscription not following a fixed schedule is also considered a card-on-file transaction. * `UnscheduledCardOnFile` – An unscheduled card-on-file (UCoF) transaction is a transaction that occurs on a non-fixed schedule and/or have variable amounts. For example, automatic top-ups when a cardholder\'s balance drops below a certain amount. 
+@@ -44,6 +46,12 @@ export class StoredPaymentMethodRequest {
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "opi",
++            "baseName": "opi",
++            "type": "OpiRequest | null",
++            "format": ""
++        },
+         {
+             "name": "paymentMethod",
+             "baseName": "paymentMethod",
+diff --git a/src/typings/checkout/storedPaymentMethodResource.ts b/src/typings/checkout/storedPaymentMethodResource.ts
+index 5e17488..257b1d3 100644
+--- a/src/typings/checkout/storedPaymentMethodResource.ts
++++ b/src/typings/checkout/storedPaymentMethodResource.ts
+@@ -8,6 +8,7 @@
+  */
+ 
+ import { Address } from "./address";
++import { OpiResponse } from "./opiResponse";
+ import { TokenMandate } from "./tokenMandate";
+ 
+ 
+@@ -82,6 +83,7 @@ export class StoredPaymentMethodResource {
+     * Returned in the response if you are not tokenizing with Adyen and are using the Merchant-initiated transactions (MIT) framework from Mastercard or Visa.  This contains either the Mastercard Trace ID or the Visa Transaction ID.
+     */
+     "networkTxReference"?: string;
++    "opi"?: OpiResponse | null;
+     /**
+     * The name of the bank account holder.
+     */
+@@ -222,6 +224,12 @@ export class StoredPaymentMethodResource {
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "opi",
++            "baseName": "opi",
++            "type": "OpiResponse | null",
++            "format": ""
++        },
+         {
+             "name": "ownerName",
+             "baseName": "ownerName",
+diff --git a/src/typings/checkout/sublimitStatus.ts b/src/typings/checkout/sublimitStatus.ts
+new file mode 100644
+index 0000000..a09a74d
+--- /dev/null
++++ b/src/typings/checkout/sublimitStatus.ts
+@@ -0,0 +1,13 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++export enum SublimitStatus {
++    Exceeded = 'EXCEEDED',
++    NotExceeded = 'NOT_EXCEEDED'
++}
+diff --git a/src/typings/checkout/taxAmount.ts b/src/typings/checkout/taxAmount.ts
+new file mode 100644
+index 0000000..0970716
+--- /dev/null
++++ b/src/typings/checkout/taxAmount.ts
+@@ -0,0 +1,46 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++
++export class TaxAmount {
++    /**
++    * The three-character [ISO currency code](https://docs.adyen.com/development-resources/currency-codes).
++    */
++    "currency": string;
++    /**
++    * The amount in [minor units](https://docs.adyen.com/development-resources/currency-codes).
++    */
++    "value": number;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "currency",
++            "baseName": "currency",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "value",
++            "baseName": "value",
++            "type": "number",
++            "format": "int64"
++        }    ];
++
++    static getAttributeTypeMap() {
++        return TaxAmount.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/taxCalculation.ts b/src/typings/checkout/taxCalculation.ts
+new file mode 100644
+index 0000000..0d48218
+--- /dev/null
++++ b/src/typings/checkout/taxCalculation.ts
+@@ -0,0 +1,78 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { TaxAmount } from "./taxAmount";
++import { TaxCalculationComponent } from "./taxCalculationComponent";
++import { TaxCalculationContext } from "./taxCalculationContext";
++
++
++export class TaxCalculation {
++    /**
++    * The merchant account for which the calculation was made.
++    */
++    "merchantAccount"?: string;
++    "taxCalculationContext"?: TaxCalculationContext | null;
++    /**
++    * The individual tax components calculated by Adyen.
++    */
++    "taxCalculations"?: Array<TaxCalculationComponent>;
++    "taxableAmount"?: TaxAmount | null;
++    "totalAmount"?: TaxAmount | null;
++    "totalTaxAmount"?: TaxAmount | null;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "merchantAccount",
++            "baseName": "merchantAccount",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "taxCalculationContext",
++            "baseName": "taxCalculationContext",
++            "type": "TaxCalculationContext | null",
++            "format": ""
++        },
++        {
++            "name": "taxCalculations",
++            "baseName": "taxCalculations",
++            "type": "Array<TaxCalculationComponent>",
++            "format": ""
++        },
++        {
++            "name": "taxableAmount",
++            "baseName": "taxableAmount",
++            "type": "TaxAmount | null",
++            "format": ""
++        },
++        {
++            "name": "totalAmount",
++            "baseName": "totalAmount",
++            "type": "TaxAmount | null",
++            "format": ""
++        },
++        {
++            "name": "totalTaxAmount",
++            "baseName": "totalTaxAmount",
++            "type": "TaxAmount | null",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return TaxCalculation.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/taxCalculationComponent.ts b/src/typings/checkout/taxCalculationComponent.ts
+new file mode 100644
+index 0000000..2765068
+--- /dev/null
++++ b/src/typings/checkout/taxCalculationComponent.ts
+@@ -0,0 +1,45 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { CalculationType } from "./calculationType";
++import { TaxAmount } from "./taxAmount";
++
++
++export class TaxCalculationComponent {
++    "taxAmount"?: TaxAmount | null;
++    "type"?: CalculationType;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "taxAmount",
++            "baseName": "taxAmount",
++            "type": "TaxAmount | null",
++            "format": ""
++        },
++        {
++            "name": "type",
++            "baseName": "type",
++            "type": "CalculationType",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return TaxCalculationComponent.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
++export namespace TaxCalculationComponent {
++}
+diff --git a/src/typings/checkout/taxCalculationContext.ts b/src/typings/checkout/taxCalculationContext.ts
+new file mode 100644
+index 0000000..bd5fb36
+--- /dev/null
++++ b/src/typings/checkout/taxCalculationContext.ts
+@@ -0,0 +1,55 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { CalculationType } from "./calculationType";
++import { LrsContext } from "./lrsContext";
++
++
++export class TaxCalculationContext {
++    "calculationType": CalculationType;
++    "lrs": LrsContext;
++    /**
++    * The country governing tax processing. Initially only IN is supported.
++    */
++    "taxCountryCode": string;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "calculationType",
++            "baseName": "calculationType",
++            "type": "CalculationType",
++            "format": ""
++        },
++        {
++            "name": "lrs",
++            "baseName": "lrs",
++            "type": "LrsContext",
++            "format": ""
++        },
++        {
++            "name": "taxCountryCode",
++            "baseName": "taxCountryCode",
++            "type": "string",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return TaxCalculationContext.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
++export namespace TaxCalculationContext {
++}
+diff --git a/src/typings/checkout/taxIdentificationType.ts b/src/typings/checkout/taxIdentificationType.ts
+new file mode 100644
+index 0000000..a23db49
+--- /dev/null
++++ b/src/typings/checkout/taxIdentificationType.ts
+@@ -0,0 +1,12 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++export enum TaxIdentificationType {
++    Pan = 'PAN'
++}
+diff --git a/src/typings/checkout/taxableAmount.ts b/src/typings/checkout/taxableAmount.ts
+new file mode 100644
+index 0000000..fc1d407
+--- /dev/null
++++ b/src/typings/checkout/taxableAmount.ts
+@@ -0,0 +1,46 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++
++export class TaxableAmount {
++    /**
++    * The three-character [ISO currency code](https://docs.adyen.com/development-resources/currency-codes).
++    */
++    "currency": string;
++    /**
++    * The amount in [minor units](https://docs.adyen.com/development-resources/currency-codes).
++    */
++    "value": number;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "currency",
++            "baseName": "currency",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "value",
++            "baseName": "value",
++            "type": "number",
++            "format": "int64"
++        }    ];
++
++    static getAttributeTypeMap() {
++        return TaxableAmount.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/tokenMandate.ts b/src/typings/checkout/tokenMandate.ts
+index 980d5b8..d156dd9 100644
+--- a/src/typings/checkout/tokenMandate.ts
++++ b/src/typings/checkout/tokenMandate.ts
+@@ -58,10 +58,18 @@ export class TokenMandate {
+     */
+     "minAmount"?: string;
+     /**
++    * The previous value of the `mandateId`, if the scheme has replaced it.  For UPI mandates, the `mandateId` is the Unique Mandate Number (UMN), which the scheme replaces when the mandate moves to another payment provider. In that case, this field holds the UMN the mandate was registered with before the move.
++    */
++    "previousMandateId"?: string;
++    /**
+     * The provider-specific identifier for this mandate.
+     */
+     "providerId": string;
+     /**
++    * The purpose code the mandate is registered with at the scheme.  Possible values for UPI mandates:   * **14**: The mandate can only be debited by the payment provider that registered it.   * **AZ**: The mandate can be debited by any payment provider.  
++    */
++    "purposeCode"?: string;
++    /**
+     * For a billing plan where the payment amount is fixed, the amount the shopper will be charged for each recurring payment.
+     */
+     "recurringAmount"?: string;
+@@ -167,12 +175,24 @@ export class TokenMandate {
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "previousMandateId",
++            "baseName": "previousMandateId",
++            "type": "string",
++            "format": ""
++        },
+         {
+             "name": "providerId",
+             "baseName": "providerId",
+             "type": "string",
+             "format": ""
+         },
++        {
++            "name": "purposeCode",
++            "baseName": "purposeCode",
++            "type": "string",
++            "format": ""
++        },
+         {
+             "name": "recurringAmount",
+             "baseName": "recurringAmount",
+diff --git a/src/typings/checkout/verifiedShopperTaxIdentification.ts b/src/typings/checkout/verifiedShopperTaxIdentification.ts
+new file mode 100644
+index 0000000..c137799
+--- /dev/null
++++ b/src/typings/checkout/verifiedShopperTaxIdentification.ts
+@@ -0,0 +1,57 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { TaxIdentificationType } from "./taxIdentificationType";
++
++
++export class VerifiedShopperTaxIdentification {
++    /**
++    * The masked name of the tax identification holder.
++    */
++    "maskedName"?: string;
++    /**
++    * The country governing the shopper\'s tax processing.
++    */
++    "taxCountryCode"?: string;
++    "taxIdentificationType"?: TaxIdentificationType;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "maskedName",
++            "baseName": "maskedName",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "taxCountryCode",
++            "baseName": "taxCountryCode",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "taxIdentificationType",
++            "baseName": "taxIdentificationType",
++            "type": "TaxIdentificationType",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return VerifiedShopperTaxIdentification.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
++export namespace VerifiedShopperTaxIdentification {
++}
+diff --git a/src/typings/checkout/verifyShopperTaxIdentificationRequest.ts b/src/typings/checkout/verifyShopperTaxIdentificationRequest.ts
+new file mode 100644
+index 0000000..d0de4f3
+--- /dev/null
++++ b/src/typings/checkout/verifyShopperTaxIdentificationRequest.ts
+@@ -0,0 +1,55 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { ShopperTaxIdentification } from "./shopperTaxIdentification";
++
++
++export class VerifyShopperTaxIdentificationRequest {
++    /**
++    * The merchant account identifier requesting the tax verification.
++    */
++    "merchantAccount": string;
++    /**
++    * Your reference to uniquely identify this shopper, for example user ID or account ID. Used to bind the verification to the shopper context.  > Your reference must not include personally identifiable information (PII), for example name or email address.
++    */
++    "shopperReference": string;
++    "shopperTaxIdentification": ShopperTaxIdentification;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "merchantAccount",
++            "baseName": "merchantAccount",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "shopperReference",
++            "baseName": "shopperReference",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "shopperTaxIdentification",
++            "baseName": "shopperTaxIdentification",
++            "type": "ShopperTaxIdentification",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return VerifyShopperTaxIdentificationRequest.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
+diff --git a/src/typings/checkout/verifyShopperTaxIdentificationResponse.ts b/src/typings/checkout/verifyShopperTaxIdentificationResponse.ts
+new file mode 100644
+index 0000000..a57bbee
+--- /dev/null
++++ b/src/typings/checkout/verifyShopperTaxIdentificationResponse.ts
+@@ -0,0 +1,85 @@
++/*
++ * The version of the OpenAPI document: v72
++ * 
++ *
++ * NOTE: This class is auto generated by OpenAPI Generator (https://openapi-generator.tech).
++ * https://openapi-generator.tech
++ * Do not edit this class manually.
++ */
++
++import { Result } from "./result";
++import { VerifiedShopperTaxIdentification } from "./verifiedShopperTaxIdentification";
++
++
++export class VerifyShopperTaxIdentificationResponse {
++    /**
++    * The human-readable reason for the unsuccessful result.
++    */
++    "reason"?: string;
++    /**
++    * The reason code for the unsuccessful result, when available.
++    */
++    "reasonCode"?: string;
++    "result"?: Result;
++    /**
++    * The unique reference for the verification attempt.
++    */
++    "taxVerificationReference"?: string;
++    "verifiedShopperTaxIdentification"?: VerifiedShopperTaxIdentification | null;
++    /**
++    * The opaque, encrypted, and signed token representing the successful verification. Required in /payments.
++    */
++    "verifiedShopperTaxIdentificationToken"?: string;
++
++    static readonly discriminator: string | undefined = undefined;
++
++    static readonly mapping: {[index: string]: string} | undefined = undefined;
++
++    static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
++        {
++            "name": "reason",
++            "baseName": "reason",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "reasonCode",
++            "baseName": "reasonCode",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "result",
++            "baseName": "result",
++            "type": "Result",
++            "format": ""
++        },
++        {
++            "name": "taxVerificationReference",
++            "baseName": "taxVerificationReference",
++            "type": "string",
++            "format": ""
++        },
++        {
++            "name": "verifiedShopperTaxIdentification",
++            "baseName": "verifiedShopperTaxIdentification",
++            "type": "VerifiedShopperTaxIdentification | null",
++            "format": ""
++        },
++        {
++            "name": "verifiedShopperTaxIdentificationToken",
++            "baseName": "verifiedShopperTaxIdentificationToken",
++            "type": "string",
++            "format": ""
++        }    ];
++
++    static getAttributeTypeMap() {
++        return VerifyShopperTaxIdentificationResponse.attributeTypeMap;
++    }
++
++    public constructor() {
++    }
++}
++
++export namespace VerifyShopperTaxIdentificationResponse {
++}
+diff --git a/src/typings/notification/notificationRequestItem.ts b/src/typings/notification/notificationRequestItem.ts
+index 99ae21e..1b052ff 100644
+--- a/src/typings/notification/notificationRequestItem.ts
++++ b/src/typings/notification/notificationRequestItem.ts
+@@ -186,6 +186,7 @@ export namespace NotificationRequestItem {
+         RefundWithData = 'REFUND_WITH_DATA',
+         ReportAvailable = 'REPORT_AVAILABLE',
+         RequestForInformation = 'REQUEST_FOR_INFORMATION',
++        Reversal = 'REVERSAL',
+         SecondChargeback = 'SECOND_CHARGEBACK',
+         TechnicalCancel = 'TECHNICAL_CANCEL',
+         VoidPendingRefund = 'VOID_PENDING_REFUND'
+diff --git a/src/utils/hmacValidator.ts b/src/utils/hmacValidator.ts
+index c59d65c..44fe9ed 100644
+--- a/src/utils/hmacValidator.ts
++++ b/src/utils/hmacValidator.ts
+@@ -47,7 +47,7 @@ class HmacValidator {
+      * @returns 
+      */
+     public validateBankingHMAC(hmacKey: string, hmacSign: string, notification: string): boolean {
+-        const expectedSign = createHmac(HmacValidator.HMAC_SHA256_ALGORITHM, Buffer.from(hmacSign, "hex")).update(notification, "utf8").digest("base64");
++        const expectedSign = createHmac(HmacValidator.HMAC_SHA256_ALGORITHM, HmacValidator.keyFromHex(hmacSign)).update(notification, "utf8").digest("base64");
+         return HmacValidator.secureCompare(expectedSign, hmacKey);
+     }
+ 
+@@ -59,7 +59,7 @@ class HmacValidator {
+      * @returns true when HMAC signature is valid
+      */
+     public validateHMACSignature(hmacKey: string, hmacSignature: string, data: string): boolean {
+-        const expectedSign = createHmac(HmacValidator.HMAC_SHA256_ALGORITHM, Buffer.from(hmacKey, "hex")).update(data, "utf8").digest("base64");
++        const expectedSign = createHmac(HmacValidator.HMAC_SHA256_ALGORITHM, HmacValidator.keyFromHex(hmacKey)).update(data, "utf8").digest("base64");
+         return HmacValidator.secureCompare(expectedSign, hmacSignature);
+     }
+ 
+@@ -114,22 +114,35 @@ class HmacValidator {
+     }
+ 
+     public calculateHmacSignature(data: string, key: string): string {
+-        const rawKey = Buffer.from(key, "hex");
++        const rawKey = HmacValidator.keyFromHex(key);
+         return createHmac(HmacValidator.HMAC_SHA256_ALGORITHM, rawKey).update(data, "utf8").digest("base64");
+     }
+ 
+     /**
+-     * Constant-time comparison of two base64-encoded signatures. Guards on the
+-     * decoded buffer length first: timingSafeEqual throws a TypeError when the
+-     * buffers differ in length, and two base64 strings of equal character
+-     * length can still decode to different byte lengths.
++     * Decode a hex HMAC key. Buffer.from(key, "hex") stops at the first
++     * character that is not hex, so a malformed key would silently become a
++     * shorter or empty key. Throw instead, without echoing the key.
++     */
++    private static keyFromHex(key: string): Buffer {
++        if (typeof key !== "string" || !/^(?:[0-9a-fA-F]{2})+$/.test(key)) {
++            throw new Error("Invalid HMAC key: expected a non-empty hex string with an even number of characters");
++        }
++        return Buffer.from(key, "hex");
++    }
++
++    /**
++     * Constant-time comparison of two base64-encoded signatures. Compares the
++     * strings rather than the decoded bytes: Node's base64 decoding ignores
++     * invalid characters and anything after the padding, so different strings
++     * can decode to the same bytes. timingSafeEqual throws a TypeError when the
++     * buffers differ in length, so the length is checked first.
+      */
+     private static secureCompare(expected: string, received: string | undefined): boolean {
+-        if (!received) {
++        if (typeof received !== "string") {
+             return false;
+         }
+-        const expectedBuffer = Buffer.from(expected, "base64");
+-        const receivedBuffer = Buffer.from(received, "base64");
++        const expectedBuffer = Buffer.from(expected, "utf8");
++        const receivedBuffer = Buffer.from(received, "utf8");
+         return expectedBuffer.length === receivedBuffer.length && timingSafeEqual(expectedBuffer, receivedBuffer);
+     }
+     

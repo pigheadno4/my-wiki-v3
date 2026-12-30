@@ -53,6 +53,11 @@ The exact-version repository evidence adds a suppressible warning when more than
 
 Card installments now accept plan configuration without numeric `values`: one-time, revolving and bonus choices can remain while the numeric selector is omitted; regular-only configuration without values renders no installment selector. Existing amount/funding-source gates and Sessions-owned configuration remain. Drop-in changes scroll anchoring, delayed overflow visibility and reduced-motion handling, suppresses mobile tap highlights, and changes stored-method confirmation button classes. These are code/CSS findings, not browser-tested behavior or merchant enablement. Earlier release evidence remains in [[changelog-github-adyen-web]].
 
+## Node.js SDK and Checkout v72
+
+> [!warning] Contradiction
+> **REST vs. Node `32.3.0`.** The session creation model now exposes `payable` (default true). Start with false if the total can change. Unlike the December 27 v72 TEST PATCH table, the Node update model still requires `amount` and does not model `lineItems`, `returnUrl` or `splits`. For Indian tax, its enum uses `LRS_TCS`, not `lrsTcs`, and its `PaymentRequest` serializer has no `taxCalculation` or `shopperTaxIdentification` branch for the returned tokens. The REST fields are not a complete Node SDK recipe. See [[adyen-node-api-library]] and [[source-github-adyen-node-api-library]].
+
 ## Sources
 
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings-paymentmethodid-getapplepaydomains]] — 2026-11-05-captured Management API v3 TEST read of Apple Pay domains registered for a merchant/payment-method pair; `200` has optional domain-list readback, while `204` has no content, and neither proves Live Apple Pay readiness or a payment outcome.

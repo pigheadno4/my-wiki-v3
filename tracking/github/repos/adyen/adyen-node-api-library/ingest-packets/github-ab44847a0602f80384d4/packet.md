@@ -1,0 +1,200 @@
+# GitHub ingest packet
+
+- Repository: `adyen/adyen-node-api-library`
+- Work item: `github-ab44847a0602f80384d4`
+- Snapshot: `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/manifest.json`
+- Recommended mode: `delta`
+- Review priority: `high`
+
+## `@adyen/api-library`
+
+- Version: `32.2.0` -> `32.3.0`
+- Recommendation: `delta` / `high`
+- Unchanged retained files: `538`
+
+### Required reading
+
+- `raw/github/adyen/adyen-node-api-library/releases/api-library/32.3.0/2026-12-30/manifest.json`
+- `raw/github/adyen/adyen-node-api-library/releases/api-library/32.3.0/2026-12-30/release-notes.md`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-10-04-134f500/manifest.json`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/VERSION`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/package.json`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/config.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/httpClient/httpURLConnectionClient.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/checkout/utilityApi.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/terminalCloudAPI.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/transfers/transfersApi.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/afterpayDetails.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/calculateTaxRequest.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/calculateTaxResponse.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/calculationType.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardAccountUpdateResult.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardNetworkTokenResult.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardRequestOptions.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardResponse.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutSessionInstallmentOption.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/createCheckoutSessionRequest.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/createCheckoutSessionResponse.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/klarnaNetworkDetails.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/lineItem.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/lrsContext.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/models.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/objectSerializer.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/opiRequest.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/opiResponse.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/payByBankCADirectDebitDetails.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentDetails.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentDetailsResponse.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentRequest.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentRequestPaymentMethod.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentResponse.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/remittancePurpose.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/shopperTaxIdentification.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/storedPaymentMethodDetails.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/storedPaymentMethodRequest.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/storedPaymentMethodResource.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/sublimitStatus.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/taxAmount.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/taxCalculation.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/taxCalculationComponent.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/taxCalculationContext.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/taxIdentificationType.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/taxableAmount.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/tokenMandate.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/verifiedShopperTaxIdentification.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/verifyShopperTaxIdentificationRequest.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/verifyShopperTaxIdentificationResponse.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/notification/notificationRequestItem.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/utils/hmacValidator.ts`
+- `raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/manifest.json`
+- `tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/comparison.json`
+- `tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/comparison.md`
+- `tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/diff.patch`
+
+### Upstream changes
+
+- `modified` `VERSION`: `retained-evidence` (snapshot-file)
+- `modified` `package-lock.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `package.json`: `retained-evidence` (snapshot-file)
+- `modified` `sdk-generation-log/acswebhooks.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/checkout.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/configurationwebhooks.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/disputewebhooks.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/legalentitymanagement.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/managementwebhooks.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/sessionauthentication.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/transactionwebhooks.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/transfers.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `sdk-generation-log/transferwebhooks.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/__mocks__/checkout/calculateTaxSuccess.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__mocks__/checkout/forwardResponse.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/__mocks__/checkout/paymentRequestPayByBankCa.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/__mocks__/checkout/paymentRequestSatispay.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/__mocks__/checkout/paymentsOpiSuccess.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__mocks__/checkout/sessionsSuccess.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/__mocks__/checkout/verifyShopperTaxIdentificationSuccess.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/__mocks__/notification/reversalTrue.json`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__tests__/checkout.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__tests__/hmacValidator.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__tests__/httpURLConnectionClient.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__tests__/terminalCloudAPI.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__tests__/transfers.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__tests__/webhooks/bankingWebhooks.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__tests__/webhooks/notification.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/__tests__/webhooks/transferWebhook.spec.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/config.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/httpClient/httpURLConnectionClient.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/services/checkout/utilityApi.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/services/terminalCloudAPI.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/services/transfers/transfersApi.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/acsWebhooks/challengeInfo.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/checkout/afterpayDetails.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/calculateTaxRequest.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/calculateTaxResponse.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/calculationType.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/checkoutForwardAccountUpdateResult.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/checkoutForwardNetworkTokenResult.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/checkoutForwardRequestOptions.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/checkoutForwardResponse.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/checkoutSessionInstallmentOption.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/createCheckoutSessionRequest.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/createCheckoutSessionResponse.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/klarnaNetworkDetails.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/lineItem.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/lrsContext.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/models.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/objectSerializer.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/opiRequest.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/opiResponse.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/payByBankCADirectDebitDetails.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/paymentDetails.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/paymentDetailsResponse.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/paymentRequest.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/paymentRequestPaymentMethod.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/paymentResponse.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/remittancePurpose.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/shopperTaxIdentification.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/storedPaymentMethodDetails.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/storedPaymentMethodRequest.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/storedPaymentMethodResource.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/sublimitStatus.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/taxAmount.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/taxCalculation.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/taxCalculationComponent.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/taxCalculationContext.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/taxIdentificationType.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/taxableAmount.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/checkout/tokenMandate.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/verifiedShopperTaxIdentification.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/verifyShopperTaxIdentificationRequest.ts`: `retained-evidence` (snapshot-file)
+- `added` `src/typings/checkout/verifyShopperTaxIdentificationResponse.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/configurationWebhooks/configurationWebhooksHandler.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/configurationWebhooks/models.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/configurationWebhooks/objectSerializer.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/sweepExecutionNotificationData.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/sweepExecutionNotificationRequest.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/sweepResultDetails.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/topUpConfigurationEventRequest.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/topUpConfigurationUpdatedEventRequest.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/topUpUpdatedWebhookData.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/topUpWebhookData.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/webhookAmount.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/webhookTopUpAmount.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/webhookTopUpConfiguration.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/webhookTopUpConfigurationUpdated.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/webhookTopUpCounterparty.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/webhookTopUpMandate.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `added` `src/typings/configurationWebhooks/webhookTopUpTrigger.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/disputeWebhooks/disputeEventNotification.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/acceptTermsOfServiceResponse.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/address.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/bankAccountInfoAccountIdentification.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/calculateTermsOfServiceStatusResponse.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/financialReport.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/getTermsOfServiceDocumentRequest.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/getTermsOfServiceDocumentResponse.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/name.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/organization.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/soleProprietorship.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/termsOfServiceAcceptanceInfo.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/trust.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/legalEntityManagement/unincorporatedPartnership.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/managementWebhooks/midServiceNotificationData.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/notification/notificationRequestItem.ts`: `retained-evidence` (snapshot-file)
+- `modified` `src/typings/sessionAuthentication/authenticationSessionRequest.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transactionWebhooks/issuedCard.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transactionWebhooks/objectSerializer.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transferWebhooks/issuedCard.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transferWebhooks/modification.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transferWebhooks/networkReason.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transferWebhooks/objectSerializer.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transferWebhooks/transferData.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transferWebhooks/transferEvent.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transfers/issuedCard.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transfers/modification.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transfers/networkReason.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transfers/objectSerializer.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transfers/transfer.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transfers/transferData.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/typings/transfers/transferEvent.ts`: `intentional-policy-exclusion` (outside-capsule-policy)
+- `modified` `src/utils/hmacValidator.ts`: `retained-evidence` (snapshot-file)

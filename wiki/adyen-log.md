@@ -6,6 +6,13 @@ tags: [adyen, github-repository, operations]
 
 > Adyen-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-30] ingest | Adyen Node `@adyen/api-library@32.3.0`
+
+- Full additive, focused reading. [Work item github-ab44847a0602f80384d4](tracking/github/repos/adyen/adyen-node-api-library/ingest-packets/github-ab44847a0602f80384d4/packet.md) covers `134f500` to the published `71f66e1` tag only. The notes' `HEAD` link was not used. No unreleased branch ingestion.
+- Reviewed the 21 additions and 28 modifications with affected prior code. Verified 538 unchanged files, both snapshot inventories and all 49 patch paths. Retained `32.0.0` through `32.2.0`. No SDK or live payment execution.
+- [[source-github-adyen-node-api-library]] and [[changelog-github-adyen-node-api-library]] distinguish session creation from the existing update call, payment-method mappings, OPI/forwarding results, Indian tax utilities and compatibility checks. Compared the SDK types and serializer against December 27 TEST references for Sessions, payments, tax verification/calculation and forwarding. Kept the amount, enum, token handoff and shopper-reference differences visible without inferring live acceptance.
+- Updated [[adyen-node-api-library]], [[adyen-online-payments]], [[adyen-tokenization]], [[adyen-webhooks]], [[adyen-terminal-api]], [[adyen]] and [[adyen-index]]. Recounted distinct repository/package releases from work items: 42 before, 43 now (not 33 in the stale aggregate). No new repository source: 16 GitHub repositories.
+
 ## [2026-12-27] ingest | Adyen React Native `2.15.2`
 
 - Delta, focused reading: `github-b5607a25afd0e40e475b`, `@adyen/react-native@2.15.1` to `@adyen/react-native@2.15.2` at `97a0ca4781ae8073bb62e8b4d694d4ee866dc590`. Read all four changes and affected prior code, including Advanced and Sessions result routing. Verified 306 unchanged paths. Native versions remain iOS 5.27.0 and Android 5.22.0; develop stays separate.

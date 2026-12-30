@@ -2,8 +2,10 @@
 title: "GitHub: Adyen/adyen-node-api-library"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-30
 original_format: github-repo
 raw_files:
+  - "github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/manifest.json"
   - "github/adyen/adyen-node-api-library/snapshots/2026-10-04-134f500/manifest.json"
   - "github/adyen/adyen-node-api-library/snapshots/2026-10-04-afd3bb4/manifest.json"
   - "github/adyen/adyen-node-api-library/snapshots/2026-08-02-99d1a0c/manifest.json"
@@ -16,7 +18,10 @@ tags: [adyen, nodejs, typescript, server-sdk, checkout-api, cloud-device-api, gi
 
 Repository: <https://github.com/Adyen/adyen-node-api-library>
 
-Latest ingested update: `@adyen/api-library@32.2.0` at
+Latest ingested update: `@adyen/api-library@32.3.0` at
+`71f66e15a6aa41e7aee7b7ec4e11d58d0a0566c6` (2026-12-30 ingest).
+
+Previous update: `@adyen/api-library@32.2.0` at
 `134f50078ca8889ff21e6c76f71c6377ddcb2120`. The original `32.0.0` architecture
 and migration sections remain historical evidence, not replaced by this update.
 
@@ -100,6 +105,9 @@ The generated `tapi` models differ from legacy hand-written `terminal` models. M
 `EncryptedCloudDeviceApi` encrypts and decrypts the Terminal message payload using configured credential metadata. The implementation derives key material, uses AES-256-CBC, authenticates plaintext with HMAC-SHA256, checks nonce length, validates key metadata, and emits one generic decryption failure before metadata diagnostics to avoid distinguishable cryptographic failure paths. Unencrypted responses claiming a successful or partial terminal outcome are rejected.
 
 ## Notifications and HMAC
+
+The comparison behavior below describes the `32.0.0` baseline through `32.2.0`.
+For strict key and signature checks, see the `32.3.0` upgrade section.
 
 The retained notification handler parses standard payment notifications into `notificationItems`. Each item carries event code, amount, PSP reference, merchant reference, event date, merchant account, outcome, and optional operations or original reference. `AUTHORISATION` alone is not success; the item-level `success` field is also required.
 
@@ -279,6 +287,209 @@ so this is notes-level inventory, not validated field definitions or eligibility
 The notes' Full Changelog URL ends in `HEAD`; exact update claims here use the
 stored `32.1.0` -> `32.2.0` SHA comparison, not the mutable branch boundary.
 
+## `32.3.0` additive full update (2026-11-04)
+
+`@adyen/api-library@32.2.0` (`134f50078ca8889ff21e6c76f71c6377ddcb2120`)
+to `@adyen/api-library@32.3.0` (`71f66e15a6aa41e7aee7b7ec4e11d58d0a0566c6`).
+The release notes describe an "unreleased" range ending at `HEAD`, but the
+published tag, release record and package version identify `32.3.0`. This
+comparison stops at the tag. Later `main` commits are not part of this release.
+
+### Creating a session with a provisional amount
+
+The new control is on **creation**, not a new PATCH endpoint. In Checkout v72,
+`PaymentsApi.sessions` now serializes `payable` and `enhancedSchemeData` on
+`CreateCheckoutSessionRequest`. Both are also modeled on the response.
+The `updateSession` method introduced in `32.1.0` is unchanged.
+
+| Merchant's order | Create the session | Before submitting payment |
+| --- | --- | --- |
+| Total is final | Omit `payable` (defaults to true) or set true | The shopper may submit. No further session updates. |
+| Total can change | Set `payable: false` | Recalculate on the server and update the session. Set true only with the final amount. |
+
+Server-side outline using an existing `CheckoutAPI` instance and the merchant's
+validated order data. The two calls belong to separate stages:
+
+```ts
+// Create on the server. sessionRequest includes the initial order amount.
+const payments = checkout.PaymentsApi;
+const session = await payments.sessions({ ...sessionRequest, payable: false });
+
+// Later, on the first beforeSubmit callback, identify the same order/session.
+const updated = await payments.updateSession(session.id, {
+  amount: finalAmountFromServer, // { currency, value } in minor units
+  sessionData: callbackSessionData,
+  payable: true,
+});
+```
+
+Use the server-held session ID. A successful update permits submission; it
+does not authorize or capture money. The response types `sessionData` as
+optional. Return fresh data to the client when supplied. Do not reuse stale
+data after a successful update; if another update is needed, use the latest
+returned data, not the first callback value. The December 27 TEST guide says
+a rejected update preserves the current data. See [[adyen-online-payments]]
+and [[source-adyen-api-explorer-checkout-latest-post-sessions]].
+
+> [!warning] Contradiction
+> The `32.3.0` PATCH model still requires `amount` and `sessionData` and
+> permits `payable`. The December 27 v72 TEST reference allows omitting
+> `amount` to retain the total and also lists `lineItems`, `returnUrl` and
+> `splits`. Those fields are absent from this SDK's PATCH attribute map.
+> A broader REST schema is not a broader SDK contract.
+> [[source-adyen-api-explorer-checkout-latest-patch-sessions-sessionid]]
+
+### Payment methods, stored credentials and forwarding
+
+- The `PaymentRequestPaymentMethod` discriminator now routes `paybybank_ca`
+  to `PayByBankCADirectDebitDetails` (Canadian direct debit), `satispay` to
+  `PaymentDetails`, `afterpaytouch_US` to `AfterpayDetails`, and `revolutpay`
+  to `StoredPaymentMethodDetails`. These are typed mappings, not activation
+  or shopper eligibility. The Canadian model prefers `storedPaymentMethodId`
+  over deprecated `recurringDetailReference`.
+- For Klarna Network, `subtype` selects `redirect` (default) or `sdk`.
+  Supply `klarnaNetworkPaymentAccountId` when using `klarnaNetworkSessionToken`.
+  `LineItem.riskCategory` is a free-text input to Protect custom risk rules.
+  The shorter installment-plan comment does not remove the existing enum members.
+- For Oracle Payment Interface (OPI), use `PaymentRequest.opi` or
+  `StoredPaymentMethodRequest.opi` to request
+  `includeIssuerId` and/or `includeTransToken`. The transaction token is
+  conditional on creating a stored method. Check optional `opi.issuerId` and
+  `opi.transToken` on `PaymentResponse`, `PaymentDetailsResponse` or
+  `StoredPaymentMethodResource`. These are not substitutes for the stored ID.
+- `RecurringApi.forward` can now report `accountUpdate.result` (e.g.
+  `CardChanged`, `CardExpiryChanged`, `NoChange` or `Error`) and
+  `networkToken.swapped`. True means a network token replaced the PAN; false
+  means PAN fallback. Missing is unknown. The December reference calls the
+  updater result a pilot. Requesting an update does not guarantee its return.
+- For UPI, `TokenMandate.previousMandateId` records a replaced Unique Mandate
+  Number after moving providers. The model describes `purposeCode` as `14`
+  for debit by the registering provider only and `AZ` for any provider.
+  See [[adyen-tokenization]].
+
+> [!warning] Contradiction
+> `CheckoutForwardRequest.shopperReference` remains mandatory in the Node
+> type. The December 27 TEST reference permits omission for PAN forwarding
+> with `options.tokenize` false. Do not generalize that exception to the SDK.
+> [[source-adyen-api-explorer-checkout-latest-post-forward]]
+
+### India tax utilities and the payment handoff
+
+Checkout v72 `UtilityApi` adds two separate POSTs. Neither makes a payment.
+
+| Method | Required inputs in this SDK | Response fields to check |
+| --- | --- | --- |
+| `calculateTax` | `merchantAccount`, `taxableAmount` (currency and minor units), `taxCalculationContext` (country `IN`, calculation type, LRS remittance purpose and sublimit status) | Optional `taxCalculation` with components and totals, `taxCalculationReference` and `taxCalculationToken` |
+| `verifyShopperTaxIdentification` | `merchantAccount`, non-PII `shopperReference`, `shopperTaxIdentification` (country `IN`, type `PAN`, Indian Permanent Account Number) | Optional result, reason/code, reference, masked identity and `verifiedShopperTaxIdentificationToken` |
+
+> [!warning] Contradiction
+> The December 27 v72 TEST reference uses `lrsTcs`, `tourProgramme` and
+> `notExceeded` where this SDK declares `LRS_TCS`, `TOUR_PROGRAMME` and
+> `NOT_EXCEEDED`. Verification lists `valid` / `invalid` in the reference
+> versus uppercase `VALID` / `INVALID` in the shared SDK enum. The serializer
+> passes enum values through. These sources do not establish which spellings
+> the live service accepts. Check the actual request and response before rollout.
+> [[source-adyen-api-explorer-checkout-latest-post-calculatetax]]
+> [[source-adyen-api-explorer-checkout-latest-post-verifyshoppertaxidentification]]
+
+**REST and SDK support differ.** For the applicable Indian flows, the December
+reference describes passing the calculated total as the payment amount and
+`taxCalculation.taxCalculationToken` with country `IN`, or passing
+`shopperTaxIdentification.verifiedShopperTaxIdentificationToken` with the
+same shopper reference after successful verification. These are not universal
+payment requirements. See [[source-adyen-api-explorer-checkout-latest-post-payments]].
+
+In the tag, both tokens appear in utility response models. Neither parent
+object exists in `PaymentRequest`. The separate `shopperTaxInfo` model carries
+a country and tax ID, not the verification token. `PaymentsApi.payments`
+calls `ObjectSerializer.serialize` for the mapped `PaymentRequest` class:
+it emits only declared attributes. A TypeScript cast cannot add these branches
+to the outgoing JSON. The open `additionalData` map is not proof of alternative
+token keys. The retained SDK therefore does not demonstrate this typed handoff.
+
+### Upgrade checks: webhooks, terminals and transport
+
+- **Webhook handling:** `NotificationRequestItem.EventCodeEnum.Reversal`
+  adds `REVERSAL`. Check `success` and the action. The release notes mention
+  `additionalData`. The webhook reference describes `modification.action` but
+  does not specify its nesting in the table. The result can be a cancellation,
+  refund or cancellation of an authorized refund, not necessarily a refund.
+  [[source-adyen-api-explorer-webhooks-latest-post-reversal]]
+  See [[adyen-webhooks]].
+- **HMAC validation:** malformed keys now throw. Supply a nonempty, even-length
+  hex string without quotes, whitespace or other non-hex characters. In place
+  of the earlier decoded-byte comparison, the validator compares the exact
+  Base64 signature text with a length check and `timingSafeEqual`. A mismatch
+  returns false at comparison; a missing standard signature can throw first.
+  For generic payloads use `validateHMACSignature(key, signature, data)`.
+  The deprecated `validateBankingHMAC` uses its second argument as the key.
+- **Legacy Terminal cloud:** `TerminalCloudAPI` now throws at construction
+  when `terminalApiCloudEndpoint` is unset. TEST assigns an endpoint. For
+  LIVE, `Client` maps a valid region or retains an explicit endpoint when
+  no region is supplied. Invalid regions throw. No region is chosen by default.
+  This does not add a region requirement to online Checkout or change Cloud
+  Device API. See [[adyen-terminal-api]].
+- **HTTP and runtime:** the default client sets UTF-8 decoding on the response
+  stream before accumulating body chunks, preserving split multibyte characters
+  in successful and error responses. The `32.2.0` agent cache remains. Node.js
+  >=18 and runtime/optional dependency declarations are unchanged. The new
+  `js-yaml` override is under `@istanbuljs/load-nyc-config`.
+
+### Checkout v72 REST comparison evidence
+
+The REST differences above refer to the **2026-12-27 TEST documentation**,
+not to a later SDK commit or a live payment test. The links open the
+publisher's mutable documentation. Line numbers and SHA-256 prefixes
+identify the specific Markdown captures used for comparison.
+
+| Operation | Capture lines | SHA-256 prefix |
+| --- | --- | --- |
+| [PATCH /sessions/{sessionId}](https://docs.adyen.com/api-explorer/Checkout/latest/patch/sessions/%28sessionId%29.md) | 27, 43-76 | `73e48a7de864` |
+| [POST /sessions](https://docs.adyen.com/api-explorer/Checkout/latest/post/sessions.md) | 312 | `75675e0ba4f4` |
+| [POST /verifyShopperTaxIdentification](https://docs.adyen.com/api-explorer/Checkout/latest/post/verifyShopperTaxIdentification.md) | 18-22, 34-40 | `42bd1fd01b36` |
+| [POST /calculateTax](https://docs.adyen.com/api-explorer/Checkout/latest/post/calculateTax.md) | 19-22, 55 | `4fa7b8ee721e` |
+| [POST /payments](https://docs.adyen.com/api-explorer/Checkout/latest/post/payments.md) | 414-418, 451 | `07fbcdf0b732` |
+| [POST /forward](https://docs.adyen.com/api-explorer/Checkout/latest/post/forward.md) | 55, 86-90 | `f37ae947ed5e` |
+
+### Other API families and reading scope
+
+The release notes also flag strict TypeScript changes in Legal Entity Management
+and Session Authentication. In particular, `AuthenticationSessionRequest.allowOrigin`
+becomes optional in the type but the notes still require it for usable Platform
+Experience and Onboarding tokens. This is not the Checkout Sessions request.
+Recurring top-up and sweep outcome webhooks, ACS challenge options, disputes,
+transfer network variants, reversals, FX and interest payouts are notes-level
+inventory. The retained Transfers service change describes interest in a
+parameter comment, not a new operation. Recollect excluded models before
+answering detailed questions on those domains.
+
+Approved full additive ingest with focused reading: 21 added and 28 modified
+files reviewed with affected prior code. Verified 538 unchanged files and
+both inventories by hash. The 587-file snapshot covers the selected server
+code, not all upstream models or tests. No live request or SDK execution.
+
+### Grounding excerpts
+
+> "If not specified, this defaults to **true**."
+>
+> [src/typings/checkout/createCheckoutSessionRequest.ts:123](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/createCheckoutSessionRequest.ts#L123)
+
+> "when the payment creates a stored payment method."
+>
+> [src/typings/checkout/opiRequest.ts:17](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/opiRequest.ts#L17)
+
+> "Required in /payments."
+>
+> [src/typings/checkout/calculateTaxResponse.ts:20](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/calculateTaxResponse.ts#L20)
+
+> "Terminal API endpoint is not configured."
+>
+> [src/services/terminalCloudAPI.ts:37](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/terminalCloudAPI.ts#L37)
+
+> "Invalid HMAC key: expected a non-empty hex string with an even number of characters"
+>
+> [src/utils/hmacValidator.ts:128](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/utils/hmacValidator.ts#L128)
+
 ## Related
 
 - [[changelog-github-adyen-node-api-library]] - package-qualified release ledger
@@ -290,6 +501,15 @@ stored `32.1.0` -> `32.2.0` SHA comparison, not the mutable branch boundary.
 - [[adyen]] - company and knowledge-status page
 
 ## Raw sources
+
+- `32.3.0` evidence: [snapshot](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/manifest.json), [release record](raw/github/adyen/adyen-node-api-library/releases/api-library/32.3.0/2026-12-30/manifest.json), [release notes](raw/github/adyen/adyen-node-api-library/releases/api-library/32.3.0/2026-12-30/release-notes.md), [comparison](tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/comparison.json), [summary](tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/comparison.md), [patch](tracking/github/repos/adyen/adyen-node-api-library/comparisons/api-library/32.2.0--32.3.0/diff.patch).
+- Sessions: [Payments API](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/checkout/paymentsApi.ts), [create request](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/createCheckoutSessionRequest.ts), [create response](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/createCheckoutSessionResponse.ts), [PATCH request](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutSessionPatchSessionRequest.ts), [PATCH response](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutSessionPatchSessionResponse.ts), [amount](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/sessionAmountUpdate.ts).
+- Methods: [routing](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentRequestPaymentMethod.ts), [Canada](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/payByBankCADirectDebitDetails.ts), [Klarna](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/klarnaNetworkDetails.ts), [line items](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/lineItem.ts), [installments](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutSessionInstallmentOption.ts).
+- OPI: [request](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/opiRequest.ts), [response](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/opiResponse.ts), [payment](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentRequest.ts), [result](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentResponse.ts), [details](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/paymentDetailsResponse.ts), [storage](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/storedPaymentMethodRequest.ts), [stored method](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/storedPaymentMethodResource.ts).
+- Forwarding and mandates: [recurring](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/checkout/recurringApi.ts), [request](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardRequest.ts), [options](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardRequestOptions.ts), [response](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardResponse.ts), [account update](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardAccountUpdateResult.ts), [network token](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/checkoutForwardNetworkTokenResult.ts), [mandate](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/tokenMandate.ts).
+- Tax utilities: [utility API](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/checkout/utilityApi.ts), [calculation](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/calculateTaxRequest.ts), [output](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/calculateTaxResponse.ts), [context](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/taxCalculationContext.ts), [calculation type](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/calculationType.ts), [purpose](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/remittancePurpose.ts), [sublimit](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/sublimitStatus.ts), [verification](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/verifyShopperTaxIdentificationRequest.ts), [verification result](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/verifyShopperTaxIdentificationResponse.ts), [result enum](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/result.ts), [shopperTaxInfo](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/shopperTaxInfo.ts), [serializer](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/checkout/objectSerializer.ts).
+- Migration: [standard event](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/typings/notification/notificationRequestItem.ts), [HMAC](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/utils/hmacValidator.ts), [terminal](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/terminalCloudAPI.ts), [client](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/client.ts), [config](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/config.ts), [HTTP](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/httpClient/httpURLConnectionClient.ts), [transfers](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/src/services/transfers/transfersApi.ts).
+- [Package](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/package.json), [version](raw/github/adyen/adyen-node-api-library/snapshots/2026-12-30-71f66e1/files/VERSION), [prior snapshot](raw/github/adyen/adyen-node-api-library/snapshots/2026-10-04-134f500/manifest.json).
 
 - `32.2.0` snapshot: `raw/github/adyen/adyen-node-api-library/snapshots/2026-10-04-134f500/manifest.json`
 - `32.2.0` release manifest: `raw/github/adyen/adyen-node-api-library/releases/api-library/32.2.0/2026-10-04/manifest.json`

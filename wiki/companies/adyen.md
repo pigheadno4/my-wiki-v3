@@ -123,7 +123,15 @@ The wrapper does not merge the native repositories' histories. Native behavior r
 
 ## Node.js server surface
 
-Latest ingested Node update: `@adyen/api-library@32.2.0` (2026-10-04 ingest).
+Latest ingested Node update: `@adyen/api-library@32.3.0` (2026-12-30 ingest).
+For a provisional total, create a session with `payable: false` and use the
+existing PATCH when the server has the final amount. The default true locks
+further updates. The new India tax utilities do not by themselves cover the
+REST payment-token handoff. See [[adyen-node-api-library]] for the model
+differences, stored-method changes, stricter HMAC validation and the legacy
+Terminal cloud endpoint check.
+
+Previous Node update: `@adyen/api-library@32.2.0` (2026-10-04 ingest).
 It caches the non-proxy HTTPS agent per HTTP client instance, accepts optional
 keep-alive settings, and retains the agent on HTTPS redirects. Certificate-path
 changes invalidate the cache; an identical path does not detect in-place file
@@ -182,6 +190,8 @@ The independent `adyen/adyen-pos-mobile-ios-test` baseline also publishes `Adyen
 
 ## Knowledge status
 
+- Latest Node ingest: `@adyen/api-library@32.3.0` (`71f66e1`, 2026-12-30). Full additive update to the existing repository source. Unreleased branch work is separate.
+
 - Latest React Native ingest: `@adyen/react-native@2.15.2` (2026-12-27). The 2.15.1 R8 check and 2.15.2 Android Drop-in lifecycle fix are distinct deltas.
 - React Native full additive ingest: `@adyen/react-native@2.15.0` (2026-12-27), with the SwiftPM autolinking supplement. The `2.14.1` Android backport is a separate branch from the same `2.14.0` baseline.
 - Earlier React Native full additive ingest: `@adyen/react-native@2.14.0` (2026-11-07), preserving `2.13.0`/`2.12.0`; native Android/iOS pins and Android support/toolchain migration are qualified in the wrapper source and concept.
@@ -194,12 +204,12 @@ The independent `adyen/adyen-pos-mobile-ios-test` baseline also publishes `Adyen
 - Website breakdown: 2547 General Docs + 643 API Explorer sources (C56: Checkout 20, Payment 14, Recurring 7, Disputes 6, BinLookup 3; C57: Balance Platform 21, Transfers 9, Legal Entity 6, Management 12, Foreign Exchange 2; C58: Account 21, Fund 9, Payout 7, Notification Configuration 7, deprecated POS Terminal Management 6; C59: Configuration webhooks 30, Transfer 3, Balance 3, Transaction 2, Report 2, Dispute 3, Capital 5, Negative Balance Compensation Warning 2; C60: Standard Webhooks 35, Management Notifications 9, Forward API 2, relayed authorisation 2, onboarding-on-invite 2; C61: Classic Notification 9, Tokenization webhooks 5, managed-risk webhooks 9, payment webhooks 7, ACS webhooks 3, Capital 5, A2A issuer 7, transfers-api 3, open-banking 2; C62: final 36 complete-body API Explorer references; C63: ten recovered Checkout API operations; C64: Checkout2 and Balance Platform48; C65: Balance Platform29 and Legal Entity21; C66: Legal Entity8 and Management42; C67: Management50; C68: Management50; C69: 47 pages across ten API families).
 - Total source summaries: 3206 (3190 website + 16 GitHub).
 - Ingested cumulative GitHub repository sources: 16
-- Ingested repository-qualified package releases: 33 (count distinct repository/release identities; the main and TEST repositories each retain their own AdyenPOS 3.22.0 release; notes revisions do not add a release identity).
+- Ingested repository-qualified package releases: 43 as of 2026-12-30 (count distinct repository/release identities; the main and TEST repositories each retain their own AdyenPOS 3.22.0 release; notes revisions do not add a release identity).
 - New retained and ingested TEST-only Mobile POS baseline: `adyen/adyen-pos-mobile-ios-test`, `AdyenPOS@3.22.0`, exact SHA `5e2234351d6164f11911d09efed4630fe82e0050` (2026-10-30 ingest), independent of the main distribution below.
 - New retained and ingested Mobile POS baseline: `AdyenPOS@3.22.0`, exact SHA `689bdbdd7197545fbf15160ea64461a53b02b432` (2026-10-30 ingest).
 - Retained package releases: `@adyen/adyen-web@6.41.0`, `@adyen/adyen-web@6.41.1`, `@adyen/adyen-web@6.42.0`; `adyen-ios@5.25.1`; `AdyenWeChatPayInternal@2.2.0`; `adyen-android@5.20.0`; `adyen-3ds2-android@2.2.27`; `adyen-3ds2-ios@2.4.4`; `adyen-3ds2-ios-swift@3.0.1`; `@adyen/react-native@2.12.0`; `@adyen/api-library@32.0.0`; `adyen/php-api-library@30.0.2`; `adyen/module-payment@11.0.0`
 - Additional retained and ingested Web releases: `@adyen/adyen-web@6.43.0`, `@adyen/adyen-web@6.44.0`, `@adyen/adyen-web@6.45.0`, `@adyen/adyen-web@6.45.1`, `@adyen/adyen-web@6.45.2`, `@adyen/adyen-web@6.46.0`, `@adyen/adyen-web@6.47.0`.
-- Additional retained and ingested Node releases: `@adyen/api-library@32.1.0`, `@adyen/api-library@32.2.0`.
+- Additional retained and ingested Node releases: `@adyen/api-library@32.1.0`, `@adyen/api-library@32.2.0`, `@adyen/api-library@32.3.0`.
 - Additional retained and ingested iOS release: `adyen-ios@5.26.0`, exact SHA `da347498d07b843e5af3f9eb871376514ffdf38c` (2026-10-15 ingest), preserving `5.25.1`.
 - Historical GitHub checkpoint (2026-10-30): `adyen/adyen-pos-mobile-ios-test`, `AdyenPOS@3.22.0`, independent of the main distribution's same-day baseline and separate from online iOS checkout. Previous React Native ingest remained `@adyen/react-native@2.13.0` (2026-10-21); Web remained `@adyen/adyen-web@6.47.0` (2026-10-19); online iOS remained `adyen-ios@5.26.0` (2026-10-15). The preceding Postman boundary was `default-branch@78874d7`, exact SHA `78874d7b10d8cb438ed15eb01dd732c8d86540a7` (2026-10-07); latest Node release was `@adyen/api-library@32.2.0`.
 
@@ -3630,7 +3640,7 @@ The independent `adyen/adyen-pos-mobile-ios-test` baseline also publishes `Adyen
 - [[changelog-github-adyen-3ds2-ios-swift]] — package-qualified Swift-native release ledger
 - [[source-github-adyen-react-native]] — cumulative Adyen React Native wrapper baseline
 - [[changelog-github-adyen-react-native]] — package-qualified wrapper release ledger
-- [[source-github-adyen-node-api-library]] — cumulative Adyen Node.js server-library baseline
+- [[source-github-adyen-node-api-library]] — cumulative Adyen Node.js server-library history through `32.3.0`
 - [[changelog-github-adyen-node-api-library]] — package-qualified server-library release ledger
 - [[source-github-adyen-php-api-library]] — cumulative PHP history through 30.1.0: classic Payments TLID, bounded region setter and non-checkout announcement coverage; 30.0.2 preserved
 - [[changelog-github-adyen-php-api-library]] — package-qualified PHP server-library release ledger through 30.1.0 with implementation/security boundaries

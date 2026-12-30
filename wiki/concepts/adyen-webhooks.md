@@ -14,6 +14,12 @@ Adyen webhooks are event-driven HTTP POST messages sent by an Adyen service to a
 
 The overview's examples are flow- and object-qualified: delayed payment confirmation such as iDEAL, Adyen for Platforms account-holder and balance-account state, onboarding verification, shopper-initiated chargebacks, report availability, and Adyen Issuing relayed authorisation. Those examples do not by themselves establish payment finality, account eligibility, event-specific payloads, delivery guarantees, or GitHub/SDK implementation behavior.
 
+## Node.js SDK 32.3.0
+
+The standard notification enum now includes `REVERSAL`. Check `success` and the reported action. A reversal can cancel a payment, refund it, or cancel an authorized refund. It does not always mean money was refunded. The release notes mention `additionalData`; the retained webhook reference names `modification.action` but does not define its exact nesting in the table. [[source-adyen-api-explorer-webhooks-latest-post-reversal]] [[source-github-adyen-node-api-library]]
+
+The validator now throws for malformed hex keys, including quoted or whitespace-padded values. It compares the exact Base64 signature text. A mismatch returns false at comparison; a missing standard signature can throw earlier. Keep verification failures distinct from configuration errors. [[source-github-adyen-node-api-library]]
+
 ## Sources
 
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]] — 2026-11-07-captured Balance Platform skipped sweep-execution event payload and receiver acknowledgment contract; acceptance does not trigger a transfer.
